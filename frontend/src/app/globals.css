@@ -4218,15 +4218,19 @@ input[type="date"].filter-select {
 }
 
 .leaflet-control-scale-line {
-  background: rgba(15, 23, 42, 0.82) !important;
-  color: #f8fafc !important;
-  border-color: rgba(248, 250, 252, 0.75) !important;
-  border-radius: 4px !important;
-  font-size: 10px !important;
+  background: rgba(15, 23, 42, 0.8) !important;
+  color: #ffffff !important;
+  text-shadow: none !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
   font-weight: 600 !important;
   font-variant-numeric: tabular-nums !important;
-  padding: 1px 6px !important;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28) !important;
+  line-height: 1.35 !important;
+  padding: 3px 8px !important;
+  border: 0 !important;
+  outline: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22) !important;
 }
 
 .zone-stats {
