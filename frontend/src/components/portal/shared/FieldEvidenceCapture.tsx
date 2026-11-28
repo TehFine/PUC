@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { Sheet, useSheetClose } from "../ui";
 
 const IOS_PWA_DISMISSED_KEY = "puc:ios-pwa-guide-dismissed:v1";
@@ -372,8 +373,10 @@ function InAppCameraBody({
                 position: "absolute",
                 inset: 0,
                 display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
+                gap: 10,
                 padding: 16,
                 color: "#ffffff",
                 fontSize: 13,
@@ -381,7 +384,8 @@ function InAppCameraBody({
                 background: "rgba(18, 18, 18, 0.72)",
               }}
             >
-              Đang mở ống kính sau...
+              <IosSpinner size={24} color="#ffffff" />
+              <span>Đang mở ống kính sau…</span>
             </div>
           )}
           <div

@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { useIsDesktopViewport } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
@@ -480,7 +481,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             </div>
 
             {loading ? (
-              <div className="batch-qr-loading no-print">Đang tải danh sách tem...</div>
+              <div className="batch-qr-loading no-print">
+                <IosLoadingRow label="Đang tải danh sách tem…" size={24} vertical />
+              </div>
             ) : filteredItems.length === 0 ? (
               <div className="batch-qr-empty no-print">
                 <ContextualEmptyBox variant={itemType === "fruit" ? "tickets" : "box"} compact>

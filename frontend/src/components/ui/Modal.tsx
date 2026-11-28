@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { ArrowRight } from "@/components/ui/PublicIcon";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
@@ -320,7 +321,8 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={pending}
           >
-            {pending ? "Đang xử lý…" : confirmLabel}
+            {pending && <IosSpinner size={15} />}
+            <span>{pending ? "Đang xử lý…" : confirmLabel}</span>
           </button>
         </>
       }

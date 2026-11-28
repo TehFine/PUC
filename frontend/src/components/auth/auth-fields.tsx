@@ -1,62 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
-
-/** Đường kẻ mảnh góc vuông chạy quanh viền nút khi hệ thống đang xử lý xác thực. */
-export function AuthBusyBorderRing() {
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [size, setSize] = useState({ w: 360, h: 48 });
-
-  useEffect(() => {
-    const el = svgRef.current;
-    if (!el) return;
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        setSize({ w: Math.round(rect.width), h: Math.round(rect.height) });
-      }
-    };
-    update();
-    if (typeof ResizeObserver !== "undefined") {
-      const ro = new ResizeObserver(update);
-      ro.observe(el);
-      return () => ro.disconnect();
-    }
-  }, []);
-
-  const inset = 1;
-  const rw = Math.max(20, size.w - inset * 2);
-  const rh = Math.max(20, size.h - inset * 2);
-
-  return (
-    <svg
-      ref={svgRef}
-      className="auth-busy-ring"
-      viewBox={`0 0 ${size.w} ${size.h}`}
-      aria-hidden="true"
-    >
-      <rect
-        className="auth-busy-ring-track"
-        x={inset}
-        y={inset}
-        width={rw}
-        height={rh}
-        rx={0}
-        ry={0}
-      />
-      <rect
-        className="auth-busy-ring-stroke"
-        x={inset}
-        y={inset}
-        width={rw}
-        height={rh}
-        rx={0}
-        ry={0}
-        pathLength={100}
-      />
-    </svg>
-  );
-}
+import type { InputHTMLAttributes, ReactNode } from "react";
 
 /** Một ô nhập có nhãn phía trên và dòng gợi ý (tùy chọn) phía dưới. */
 export function AuthField({

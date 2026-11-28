@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import "./skeleton.css";
 
@@ -449,9 +450,8 @@ function ToastCard({ item }: { item: ToastItem }) {
       : item.tone === "info" || item.tone === "loading" || item.tone === "exit"
         ? "#14372f"
         : "#15803d";
-  const iconSrc = isSpinner
-    ? "/icons/spinner.svg"
-    : item.tone === "error"
+  const iconSrc =
+    item.tone === "error"
       ? "/icons/alert-triangle.svg"
       : item.tone === "exit"
         ? "/logout.png"
@@ -475,11 +475,11 @@ function ToastCard({ item }: { item: ToastItem }) {
       onKeyDown={handleKeyDown}
     >
       <span className="puc-toast-icon" aria-hidden="true">
-        <PublicIcon
-          src={iconSrc}
-          color={iconColor}
-          className={isSpinner ? "sk-apple-spinner" : ""}
-        />
+        {isSpinner ? (
+          <IosSpinner color={iconColor} />
+        ) : (
+          <PublicIcon src={iconSrc} color={iconColor} />
+        )}
       </span>
       <span className="puc-toast-text">{item.message}</span>
     </div>

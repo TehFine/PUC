@@ -1,31 +1,24 @@
 import type { CSSProperties, ReactNode } from "react";
+import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
 import { LoadingToastBridge } from "@/components/ui/Toast";
 import "./skeleton.css";
+
+export { IosLoadingRow, IosSpinner };
 
 type Size = number | string;
 const px = (value: Size) => (typeof value === "number" ? `${value}px` : value);
 
-/** Con quay 12 nan chuẩn phong cách Apple (sử dụng `/icons/spinner.svg` từ `public/`). */
+/** Vòng tải 8 thanh cố định chuẩn iOS (sáng lần lượt từng thanh và nhạt dần về phía sau). */
 export function AppleSpinner({
   size = 18,
+  color,
   className = "",
 }: {
   size?: number;
+  color?: string;
   className?: string;
 }) {
-  return (
-    <span
-      className={`pub-icon sk-apple-spinner ${className}`.trim()}
-      style={
-        {
-          "--pub-icon-size": `${size}px`,
-          WebkitMaskImage: 'url("/icons/spinner.svg")',
-          maskImage: 'url("/icons/spinner.svg")',
-        } as CSSProperties
-      }
-      aria-hidden="true"
-    />
-  );
+  return <IosSpinner size={size} color={color} className={className} />;
 }
 
 /** Một khối giữ chỗ có nhịp sáng. Chỉ trang trí nên ẩn khỏi trình đọc màn hình. */
@@ -160,36 +153,22 @@ export function SkeletonStats({
   );
 }
 
-/** Khung bản đồ giữ chỗ trong lúc tải thư viện bản đồ (thông báo tải hiển thị qua Toast). */
+/** Khung bản đồ đang tải thư viện bản đồ với vòng tải 8 thanh chuẩn iOS ở chính giữa. */
 export function MapSkeleton({ label = "Đang tải bản đồ…" }: { label?: string }) {
   return (
-    <SkeletonGroup label={label} showSpinner className="sk-map">
-      <Skeleton h="100%" r={8} />
-    </SkeletonGroup>
+    <div className="sk-map" role="status" aria-busy="true" aria-live="polite">
+      <IosSpinner size={28} />
+      <span className="sk-page-ios-label">{label}</span>
+    </div>
   );
 }
 
-/** Khung cả trang (thanh trên + tab + thẻ) dùng khi đang kiểm tra phiên hoặc tải trang. */
+/** Màn hình chờ toàn trang theo chuẩn iOS dùng khi đang kiểm tra phiên hoặc mở phân hệ. */
 export function PageSkeleton({ label = "Đang tải trang…" }: { label?: string }) {
   return (
-    <SkeletonGroup label={label} showSpinner className="sk-page">
-      <div className="sk-page-bar" aria-hidden="true">
-        <div className="sk-page-brand">
-          <Skeleton w={40} h={40} circle />
-          <div className="sk-lines" style={{ flex: 1, maxWidth: 160 }}>
-            <Skeleton h={14} />
-            <Skeleton h={10} w="60%" />
-          </div>
-        </div>
-      </div>
-      <div className="sk-tabs" aria-hidden="true">
-        {[88, 76, 82, 90, 70].map((width, index) => (
-          <Skeleton key={index} w={width} h={36} r={6} />
-        ))}
-      </div>
-      <SkeletonStats count={4} showSpinner={false} />
-      <SkeletonCard lines={3} />
-      <SkeletonCard lines={2} />
-    </SkeletonGroup>
+    <div className="sk-page" role="status" aria-busy="true" aria-live="polite">
+      <IosSpinner size={32} />
+      <span className="sk-page-ios-label">{label}</span>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Modal, FormError } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
@@ -207,7 +208,11 @@ export default function ApprovalDetailModal({
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
           Tệp đính kèm ({attachments.length || record.docsCount || 0})
         </div>
-        {loading && <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Đang tải danh sách tệp đính kèm…</div>}
+        {loading && (
+          <div style={{ padding: "8px 0" }}>
+            <IosLoadingRow label="Đang tải danh sách tệp đính kèm…" size={17} />
+          </div>
+        )}
         {error && <FormError message={error} />}
         {!loading && attachments.length === 0 && (
           <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Không có tệp đính kèm trực tuyến.</div>

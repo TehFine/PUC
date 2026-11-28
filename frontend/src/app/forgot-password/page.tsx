@@ -6,12 +6,12 @@ import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import AuthShell from "@/components/auth/AuthShell";
 import {
-  AuthBusyBorderRing,
   AuthError,
   AuthField,
   PasswordInput,
   ShowPasswordCheck,
 } from "@/components/auth/auth-fields";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api-client";
 import { homePathFor } from "@/lib/routes";
@@ -366,7 +366,7 @@ function ForgotPasswordContent() {
         >
           {submitting ? (
             <>
-              <AuthBusyBorderRing />
+              <IosSpinner size={17} />
               <span>
                 {mode === "cccd" ? "Đang xác minh…" : "Đang gửi yêu cầu…"}
               </span>

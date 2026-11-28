@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { EmptyState, Field, Sheet } from "@/components/portal/ui";
 import { ConfirmDialog, ModalDismissButton } from "@/components/ui/Modal";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
@@ -545,8 +546,8 @@ export function ActiveSessionsSheet({
         <InlineError message={err} />
 
         {loading ? (
-          <div style={{ padding: "18px 0", textAlign: "center", fontSize: 13, color: "#64748b" }}>
-            Đang tải danh sách thiết bị đang đăng nhập…
+          <div style={{ padding: "22px 0", textAlign: "center" }}>
+            <IosLoadingRow label="Đang tải danh sách thiết bị đang đăng nhập…" size={22} vertical />
           </div>
         ) : sessions.length === 0 ? (
           <EmptyState icon="empty" variant="sessionDevices" compact>

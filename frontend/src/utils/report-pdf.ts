@@ -228,6 +228,36 @@ export function openPrintProgressWindow(docTitle: string): Window | null {
       text-align: center;
       box-shadow: 0 8px 24px rgba(20, 55, 47, 0.08);
     }
+    .prep-spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 12px;
+      display: block;
+      color: #14372f;
+    }
+    .prep-spoke {
+      fill: currentColor;
+      animation: prep-ios-fade 0.8s linear infinite both;
+    }
+    .prep-spoke:nth-child(1) { animation-delay: -0.8s; }
+    .prep-spoke:nth-child(2) { animation-delay: -0.7s; }
+    .prep-spoke:nth-child(3) { animation-delay: -0.6s; }
+    .prep-spoke:nth-child(4) { animation-delay: -0.5s; }
+    .prep-spoke:nth-child(5) { animation-delay: -0.4s; }
+    .prep-spoke:nth-child(6) { animation-delay: -0.3s; }
+    .prep-spoke:nth-child(7) { animation-delay: -0.2s; }
+    .prep-spoke:nth-child(8) { animation-delay: -0.1s; }
+    @keyframes prep-ios-fade {
+      0%, 3.5% { opacity: 1; }
+      12.5% { opacity: 0.84; }
+      25% { opacity: 0.68; }
+      37.5% { opacity: 0.53; }
+      50% { opacity: 0.4; }
+      62.5% { opacity: 0.3; }
+      75% { opacity: 0.22; }
+      87.5%, 95.5% { opacity: 0.17; }
+      100% { opacity: 1; }
+    }
     .prep-title {
       font-size: 16px;
       font-weight: 700;
@@ -244,6 +274,16 @@ export function openPrintProgressWindow(docTitle: string): Window | null {
 </head>
 <body>
   <div class="prep-box">
+    <svg class="prep-spinner" viewBox="0 0 100 100" aria-hidden="true">
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" opacity="1" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(45 50 50)" opacity="0.17" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(90 50 50)" opacity="0.22" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(135 50 50)" opacity="0.3" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(180 50 50)" opacity="0.4" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(225 50 50)" opacity="0.53" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(270 50 50)" opacity="0.68" />
+      <rect class="prep-spoke" x="43.65" y="4" width="12.7" height="30.2" rx="6.35" ry="6.35" transform="rotate(315 50 50)" opacity="0.84" />
+    </svg>
     <p class="prep-title">Đang khởi tạo hồ sơ bản in A4</p>
     <p id="prep-status-text" class="prep-desc">Đang tải dữ liệu và đối chiếu minh chứng...</p>
   </div>

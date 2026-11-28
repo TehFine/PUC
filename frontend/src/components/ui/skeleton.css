@@ -22,12 +22,81 @@
   animation: sk-appear 0.2s ease both;
 }
 
-/* ─── Con quay 12 nan chuẩn Apple (iOS / macOS Activity Indicator) ─── */
-.sk-apple-spinner {
+/* ─── Vòng tải 8 thanh cố định chuẩn iOS (UIActivityIndicatorView) ───
+   8 thanh capsule đứng yên tại chỗ, lần lượt sáng theo chiều kim đồng hồ,
+   thanh vừa đi qua giữ độ sáng nối đuôi nhạt dần về trạng thái chờ nền. */
+svg.ios-spinner,
+.ios-spinner {
+  --ios-spinner-duration: 0.8s;
   flex: none;
   display: inline-block;
+  width: var(--ios-spinner-size, 18px) !important;
+  height: var(--ios-spinner-size, 18px) !important;
   color: currentColor;
-  animation: net-ios-spin 0.85s steps(12, end) infinite;
+  fill: none;
+  stroke: none !important;
+  vertical-align: middle;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ios-spinner-spoke {
+  fill: currentColor;
+  stroke: none;
+  animation-name: ios-spinner-spoke-fade;
+  animation-duration: var(--ios-spinner-duration, 0.8s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+}
+
+.ios-spinner-spoke-0 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -1);
+}
+.ios-spinner-spoke-1 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.875);
+}
+.ios-spinner-spoke-2 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.75);
+}
+.ios-spinner-spoke-3 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.625);
+}
+.ios-spinner-spoke-4 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.5);
+}
+.ios-spinner-spoke-5 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.375);
+}
+.ios-spinner-spoke-6 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.25);
+}
+.ios-spinner-spoke-7 {
+  animation-delay: calc(var(--ios-spinner-duration, 0.8s) * -0.125);
+}
+
+.ios-loading-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-secondary, #5f6d66);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-loading-row.is-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.ios-loading-label {
+  min-width: 0;
 }
 
 .sk {
@@ -57,9 +126,8 @@ html[data-perf="lite"] .sk::after {
   display: none;
   animation: none;
 }
-html[data-perf="lite"] .sk-apple-spinner {
-  animation-duration: 1.2s;
-  animation-timing-function: steps(8, end);
+html[data-perf="lite"] .ios-spinner {
+  --ios-spinner-duration: 1.04s;
 }
 .sk-circle {
   --sk-r: 999px;
@@ -119,29 +187,23 @@ html[data-perf="lite"] .sk-apple-spinner {
 .sk-page {
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 18px 16px 32px;
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  max-width: 920px;
-  margin: 0 auto;
-}
-.sk-page-bar {
+  padding: 24px 16px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
+  gap: 13px;
+  text-align: center;
+  color: #14372f;
 }
-.sk-page-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-}
-.sk-tabs {
-  display: flex;
-  gap: 8px;
-  overflow: hidden;
+.sk-page-ios-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #5f6d66;
+  letter-spacing: -0.006em;
+  font-variant-numeric: tabular-nums;
+  max-width: 340px;
 }
 .lp-sk-chips {
   display: flex;
@@ -152,10 +214,14 @@ html[data-perf="lite"] .sk-apple-spinner {
   position: relative;
   height: 100%;
   min-height: min(60vh, 420px);
-}
-.sk-map > .sk {
-  height: 100%;
-  min-height: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 8px;
+  background: rgba(20, 55, 47, 0.045);
+  color: #14372f;
 }
 
 /* Ảnh đang tải: nền tĩnh dịu mắt phía sau, ảnh tải xong sẽ phủ lên.
@@ -164,12 +230,35 @@ img[data-nimg="fill"] {
   background-color: rgba(20, 55, 47, 0.055);
 }
 
-@keyframes net-ios-spin {
-  0% {
-    transform: rotate(0deg);
+@keyframes ios-spinner-spoke-fade {
+  0%,
+  3.5% {
+    opacity: 1;
+  }
+  12.5% {
+    opacity: 0.84;
+  }
+  25% {
+    opacity: 0.68;
+  }
+  37.5% {
+    opacity: 0.53;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  62.5% {
+    opacity: 0.3;
+  }
+  75% {
+    opacity: 0.22;
+  }
+  87.5%,
+  95.5% {
+    opacity: 0.17;
   }
   100% {
-    transform: rotate(360deg);
+    opacity: 1;
   }
 }
 
@@ -262,6 +351,9 @@ img[data-nimg="fill"] {
 .puc-toast-icon .pub-icon {
   --pub-icon-size: 20px;
 }
+.puc-toast-icon .ios-spinner {
+  --ios-spinner-size: 20px;
+}
 
 .puc-toast-text {
   flex: 1;
@@ -337,6 +429,9 @@ img[data-nimg="fill"] {
   .puc-toast-icon .pub-icon {
     --pub-icon-size: 24px;
   }
+  .puc-toast-icon .ios-spinner {
+    --ios-spinner-size: 24px;
+  }
   .puc-toast.is-leaving {
     transform: translate3d(0, calc(-100% - 28px), 0);
     opacity: 0;
@@ -347,6 +442,9 @@ img[data-nimg="fill"] {
 @media (prefers-reduced-motion: reduce) {
   .sk::after {
     display: none !important;
+    animation: none !important;
+  }
+  .ios-spinner-spoke {
     animation: none !important;
   }
   .sk-group,

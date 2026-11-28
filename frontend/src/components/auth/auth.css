@@ -537,9 +537,7 @@ select.auth-input {
 
 .auth-check input:checked {
   border-color: var(--au-ink);
-  background: var(--au-ink)
-    url("/icons/check-white.svg")
-    center / 13px no-repeat;
+  background: var(--au-ink) url("/icons/check-white.svg") center / 13px no-repeat;
 }
 
 .auth-check input:focus-visible {
@@ -677,15 +675,18 @@ select.auth-input {
 
 /* Trạng thái báo lỗi tinh gọn, rõ ràng */
 @keyframes auth-shake {
+
   0%,
   100% {
     transform: translateX(0);
   }
+
   15%,
   45%,
   75% {
     transform: translateX(-4px);
   }
+
   30%,
   60%,
   90% {
@@ -744,7 +745,7 @@ select.auth-input {
     color 0.16s ease;
 }
 
-.auth-root .auth-submit > span {
+.auth-root .auth-submit>span {
   color: inherit;
 }
 
@@ -783,40 +784,6 @@ select.auth-input {
 .auth-root .auth-submit.is-link {
   color: #ffffff;
   text-align: center;
-}
-
-/* Viền chạy ánh bạc góc vuông khi đang xác thực */
-.auth-busy-ring {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: visible;
-}
-
-.auth-busy-ring-track {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.18);
-  stroke-width: 2px;
-}
-
-.auth-busy-ring-stroke {
-  fill: none;
-  stroke: #ffffff;
-  stroke-width: 2px;
-  stroke-linecap: square;
-  stroke-dasharray: 64 36;
-  animation: auth-busy-ring-spin 1.3s linear infinite;
-}
-
-@keyframes auth-busy-ring-spin {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
 }
 
 .auth-form.is-processing .auth-input:disabled {
@@ -900,6 +867,7 @@ select.auth-input {
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -922,6 +890,7 @@ select.auth-input {
   from {
     transform: translate3d(0, calc(50dvh + 50%), 0);
   }
+
   to {
     transform: translate3d(0, 0, 0);
   }
@@ -1176,7 +1145,7 @@ select.auth-input {
   color: #383834;
 }
 
-.auth-contact-line > span {
+.auth-contact-line>span {
   min-width: 0;
 }
 
@@ -1244,7 +1213,7 @@ select.auth-input {
   color: #2b2b29;
 }
 
-.auth-steps li > span:last-child {
+.auth-steps li>span:last-child {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -1354,20 +1323,25 @@ select.auth-input {
   .auth-media {
     min-height: 220px;
   }
+
   .auth-aside-sheet {
     padding: 18px 26px;
     gap: 10px;
   }
+
   .auth-aside-heading {
     font-size: clamp(19px, 1.8vw, 24px);
   }
+
   .auth-aside-lead {
     font-size: 13px;
     line-height: 1.52;
   }
+
   .auth-main {
     padding: 24px 36px;
   }
+
   .auth-head {
     margin-bottom: 18px;
     padding-bottom: 15px;
@@ -1574,7 +1548,8 @@ select.auth-input {
 
   .auth-input {
     height: 48px;
-    font-size: 16px; /* Tránh tự phóng to khung nhìn trên iOS Safari */
+    font-size: 16px;
+    /* Tránh tự phóng to khung nhìn trên iOS Safari */
   }
 
   .auth-root .auth-submit,
@@ -1631,7 +1606,6 @@ select.auth-input {
   }
 }
 
-html[data-perf="lite"] .auth-busy-ring-stroke,
 html[data-perf="lite"] .auth-google-backdrop {
   animation: none !important;
   -webkit-backdrop-filter: none !important;
@@ -1651,6 +1625,7 @@ html[data-perf="lite"] .auth-media .sw-dwell-layer.is-leaving {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .auth-arrow,
   .auth-top-link::after,
   .auth-top-cta,

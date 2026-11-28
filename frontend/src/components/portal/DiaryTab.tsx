@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { OfflinePendingDiaryCards } from "@/components/ui/OfflineSyncBar";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal, useCatalog, usePortal } from "@/hooks/use-portal";
@@ -241,7 +242,9 @@ function VisualCatalogPickerBody({
       </div>
 
       {loading && options.length === 0 ? (
-        <div className="pt-vpicker-empty">Đang tải danh mục hình ảnh…</div>
+        <div className="pt-vpicker-empty">
+          <IosLoadingRow label="Đang tải danh mục hình ảnh…" size={20} vertical />
+        </div>
       ) : filtered.length === 0 ? (
         <EmptyState icon="search" variant="catalogLens" compact>
           Không tìm thấy sản phẩm phù hợp với từ khóa.

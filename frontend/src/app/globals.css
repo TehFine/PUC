@@ -109,10 +109,6 @@ body {
   user-select: none;
 }
 
-.spin {
-  animation: net-ios-spin 0.9s linear infinite;
-}
-
 button,
 input,
 select,

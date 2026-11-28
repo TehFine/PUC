@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import AuthShell from "@/components/auth/AuthShell";
-import { AuthBusyBorderRing, AuthError, AuthField, PasswordInput, ShowPasswordCheck } from "@/components/auth/auth-fields";
+import { AuthError, AuthField, PasswordInput, ShowPasswordCheck } from "@/components/auth/auth-fields";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
 import { useBackLayer } from "@/lib/back-navigation";
@@ -90,7 +91,7 @@ function GoogleLogoIcon({ size = 19 }: { size?: number }) {
   );
 }
 
-const subscribeNoop = () => () => {};
+const subscribeNoop = () => () => { };
 const readSafeNextFromWindow = () => resolveSafeNextPath(new URLSearchParams(window.location.search).get("next"));
 const getServerNull = () => null;
 
@@ -163,8 +164,8 @@ export default function LoginPage() {
       const isFarmer = session?.user.role === "farmer";
       const roleCompatibleNext =
         candidate &&
-        !(isFarmer && (candidate === "/admin" || candidate.startsWith("/admin/") || candidate.startsWith("/admin?"))) &&
-        !(!isFarmer && (candidate === "/portal" || candidate.startsWith("/portal/") || candidate.startsWith("/portal?")))
+          !(isFarmer && (candidate === "/admin" || candidate.startsWith("/admin/") || candidate.startsWith("/admin?"))) &&
+          !(!isFarmer && (candidate === "/portal" || candidate.startsWith("/portal/") || candidate.startsWith("/portal?")))
           ? candidate
           : null;
       router.replace(roleCompatibleNext ?? homePathFor(session?.user.role));
@@ -478,7 +479,7 @@ export default function LoginPage() {
           >
             {otpSubmitting || isRedirectingAuth ? (
               <>
-                <AuthBusyBorderRing />
+                <IosSpinner size={17} />
                 <span>{isRedirectingAuth ? "Đang mở hồ sơ…" : "Đang kiểm tra mã OTP…"}</span>
               </>
             ) : (
@@ -500,122 +501,122 @@ export default function LoginPage() {
           </button>
         </form>
       ) : (
-      <form
-        ref={formRef}
-        className={`auth-form${isBusy ? " is-processing" : ""}`}
-        onSubmit={onSubmit}
-        autoComplete="off"
-        data-form-type="other"
-        noValidate
-        aria-busy={isBusy}
-      >
-        <AuthField id="login-username" label="Tên đăng nhập hoặc Số điện thoại">
-          <input
-            id="login-username"
-            className={`auth-input${error ? " is-error" : ""}`}
-            autoComplete="off"
-            spellCheck={false}
-            autoCorrect="off"
-            autoCapitalize="off"
-            data-lpignore="true"
-            data-1p-ignore="true"
-            data-form-type="other"
-            placeholder="Ví dụ: admin hoặc 0912345678"
-            value={username}
-            disabled={isBusy}
-            onChange={(event) => {
-              setUsername(event.target.value);
-              if (error) setError(null);
-            }}
-          />
-        </AuthField>
-
-        <AuthField id="login-password" label="Mật khẩu">
-          <PasswordInput
-            id="login-password"
-            className={error ? "is-error" : ""}
-            show={showPassword}
-            autoComplete="off"
-            placeholder="Nhập mật khẩu"
-            value={password}
-            disabled={isBusy}
-            onChange={(event) => {
-              setPassword(event.target.value);
-              if (error) setError(null);
-            }}
-          />
-        </AuthField>
-
-        <div className="auth-meta-row">
-          <ShowPasswordCheck id="login-show-password" checked={showPassword} onChange={setShowPassword} />
-          <Link href="/forgot-password" className="auth-forgot-link">
-            Quên mật khẩu?
-          </Link>
-        </div>
-
-        {error && <AuthError>{error}</AuthError>}
-
-        <button
-          id="login-submit"
-          type="submit"
-          className={`auth-submit${submitting || (isRedirectingAuth && !googleSubmitting) ? " is-busy" : ""}`}
-          disabled={isBusy || !username.trim() || !password}
+        <form
+          ref={formRef}
+          className={`auth-form${isBusy ? " is-processing" : ""}`}
+          onSubmit={onSubmit}
+          autoComplete="off"
+          data-form-type="other"
+          noValidate
+          aria-busy={isBusy}
         >
-          {submitting || (isRedirectingAuth && !googleSubmitting) ? (
-            <>
-              <AuthBusyBorderRing />
-              <span>
-                {isRedirectingAuth ? "Đang mở hệ thống…" : "Đang xác thực tài khoản…"}
-              </span>
-            </>
-          ) : (
-            <span>Đăng nhập</span>
-          )}
-        </button>
+          <AuthField id="login-username" label="Tên đăng nhập hoặc Số điện thoại">
+            <input
+              id="login-username"
+              className={`auth-input${error ? " is-error" : ""}`}
+              autoComplete="off"
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
+              placeholder="Ví dụ: admin hoặc 0912345678"
+              value={username}
+              disabled={isBusy}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                if (error) setError(null);
+              }}
+            />
+          </AuthField>
 
-        <div className="auth-divider" aria-hidden="true">
-          <span>hoặc</span>
-        </div>
+          <AuthField id="login-password" label="Mật khẩu">
+            <PasswordInput
+              id="login-password"
+              className={error ? "is-error" : ""}
+              show={showPassword}
+              autoComplete="off"
+              placeholder="Nhập mật khẩu"
+              value={password}
+              disabled={isBusy}
+              onChange={(event) => {
+                setPassword(event.target.value);
+                if (error) setError(null);
+              }}
+            />
+          </AuthField>
 
-        {process.env.NODE_ENV !== "development" && googleConfig && googleConfig.mode !== "oauth" ? (
-          <div
-            style={{
-              padding: "10px 14px",
-              borderRadius: 0,
-              background: "#f7f7f5",
-              border: "1px solid #d4d4d2",
-              fontSize: 12.5,
-              lineHeight: 1.5,
-              color: "#5f5f5c",
-              textAlign: "center",
-            }}
-          >
-            Đăng nhập bằng Google chưa được cấu hình. Vui lòng đăng nhập bằng tên đăng nhập và mật khẩu.
+          <div className="auth-meta-row">
+            <ShowPasswordCheck id="login-show-password" checked={showPassword} onChange={setShowPassword} />
+            <Link href="/forgot-password" className="auth-forgot-link">
+              Quên mật khẩu?
+            </Link>
           </div>
-        ) : (
+
+          {error && <AuthError>{error}</AuthError>}
+
           <button
-            id="login-google"
-            type="button"
-            className={`auth-google-btn${googleSubmitting ? " is-busy" : ""}`}
-            disabled={isBusy}
-            onClick={() => void onGoogleSignIn()}
+            id="login-submit"
+            type="submit"
+            className={`auth-submit${submitting || (isRedirectingAuth && !googleSubmitting) ? " is-busy" : ""}`}
+            disabled={isBusy || !username.trim() || !password}
           >
-            {googleSubmitting ? (
+            {submitting || (isRedirectingAuth && !googleSubmitting) ? (
               <>
-                <AuthBusyBorderRing />
+                <IosSpinner size={17} />
                 <span>
-                  {isRedirectingAuth ? "Đang mở hệ thống…" : "Đang đăng nhập bằng Google…"}
+                  {isRedirectingAuth ? "Đang mở hệ thống…" : "Đang xác thực tài khoản…"}
                 </span>
               </>
             ) : (
-              <>
-                <GoogleLogoIcon />
-                <span>Đăng nhập bằng Google</span>
-              </>
+              <span>Đăng nhập</span>
             )}
           </button>
-        )}
-      </form>
+
+          <div className="auth-divider" aria-hidden="true">
+            <span>hoặc</span>
+          </div>
+
+          {process.env.NODE_ENV !== "development" && googleConfig && googleConfig.mode !== "oauth" ? (
+            <div
+              style={{
+                padding: "10px 14px",
+                borderRadius: 0,
+                background: "#f7f7f5",
+                border: "1px solid #d4d4d2",
+                fontSize: 12.5,
+                lineHeight: 1.5,
+                color: "#5f5f5c",
+                textAlign: "center",
+              }}
+            >
+              Đăng nhập bằng Google chưa được cấu hình. Vui lòng đăng nhập bằng tên đăng nhập và mật khẩu.
+            </div>
+          ) : (
+            <button
+              id="login-google"
+              type="button"
+              className={`auth-google-btn${googleSubmitting ? " is-busy" : ""}`}
+              disabled={isBusy}
+              onClick={() => void onGoogleSignIn()}
+            >
+              {googleSubmitting ? (
+                <>
+                  <IosSpinner size={17} />
+                  <span>
+                    {isRedirectingAuth ? "Đang mở hệ thống…" : "Đang đăng nhập bằng Google…"}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <GoogleLogoIcon />
+                  <span>Đăng nhập bằng Google</span>
+                </>
+              )}
+            </button>
+          )}
+        </form>
       )}
 
       <p className="auth-switch-hint">

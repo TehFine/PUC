@@ -6,6 +6,7 @@ import jsQR from "jsqr";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ALLOWED_IMAGE_MIMES } from "@/components/portal/shared/media";
 import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Modal } from "@/components/ui/Modal";
 import { ROLE_LABELS } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
@@ -673,8 +674,16 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       )}
 
       {loading && (
-        <div style={{ padding: "18px 12px", textAlign: "center", fontSize: 13.5, color: "var(--text-secondary)" }}>
-          Đang kiểm tra xác thực quyền và phạm vi cho mã <strong>{scannedToken}</strong>…
+        <div style={{ padding: "18px 12px", textAlign: "center" }}>
+          <IosLoadingRow
+            size={22}
+            vertical
+            label={
+              <>
+                Đang kiểm tra xác thực quyền và phạm vi cho mã <strong>{scannedToken}</strong>…
+              </>
+            }
+          />
         </div>
       )}
 

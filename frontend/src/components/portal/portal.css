@@ -9843,24 +9843,7 @@ body.pt-body {
   }
 }
 
-/* ── Nút xoay tải, xác nhận 2 bước, đính kèm tệp, tem quả & chuông thông báo ── */
-.pt-spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: pt-spin 0.65s linear infinite;
-  margin-right: 6px;
-  vertical-align: -2px;
-}
-
-@keyframes pt-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
+/* ── Xác nhận 2 bước, đính kèm tệp, tem quả & chuông thông báo ── */
 
 .pt-btn-danger,
 .pt-btn.pt-btn-ghost.pt-btn-danger,

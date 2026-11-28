@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { useApi } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
@@ -513,8 +514,8 @@ export default function SystemAlertsTab() {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: 24, color: "#64748b" }}>
-                  Đang tải lịch sử thông báo khẩn…
+                <td colSpan={7} style={{ textAlign: "center", padding: 24 }}>
+                  <IosLoadingRow label="Đang tải lịch sử thông báo khẩn…" size={20} />
                 </td>
               </tr>
             )}
