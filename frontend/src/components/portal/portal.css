@@ -13521,11 +13521,12 @@ body.pt-body .pt-form-actions .pt-btn {
   min-width: 0;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
+  align-items: center;
   gap: 12px;
+  min-height: 276px;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 4px 2px 10px;
+  padding: 6px 4px 12px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
@@ -13534,8 +13535,8 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-vpicker-card {
-  flex: 0 0 172px;
-  width: 172px;
+  flex: 0 0 162px;
+  width: 162px;
   scroll-snap-align: center;
   background: #ffffff;
   border: 1px solid rgba(20, 55, 47, 0.14);
@@ -13544,25 +13545,46 @@ body.pt-body .pt-form-actions .pt-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   text-align: center;
   font-family: inherit;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    background-color 160ms ease,
+    box-shadow 220ms ease;
+}
+
+.pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) {
+  flex: 0 0 152px;
+  width: 152px;
+  opacity: 0.8;
 }
 
 @media screen and (min-width: 760px) {
+  .pt-vpicker-track {
+    min-height: 292px;
+  }
+
   .pt-vpicker-card {
-    flex: 0 0 184px;
-    width: 184px;
+    flex: 0 0 174px;
+    width: 174px;
+  }
+
+  .pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) {
+    flex: 0 0 162px;
+    width: 162px;
   }
 }
 
 .pt-vpicker-card:hover {
-  border-color: #14372f;
   background: #fafcfb;
+  opacity: 1 !important;
 }
 
 .pt-vpicker-card:focus,
@@ -13571,14 +13593,25 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-vpicker-card.is-selected {
-  border-color: #14372f;
-  box-shadow: inset 0 0 0 1px #14372f;
+  flex: 0 0 192px;
+  width: 192px;
+  padding: 12px 12px 14px;
+  border-color: rgba(20, 55, 47, 0.24);
   background: #f3f7ee;
+  box-shadow: 0 6px 18px rgba(20, 55, 47, 0.13);
+  opacity: 1;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-card.is-selected {
+    flex: 0 0 208px;
+    width: 208px;
+  }
 }
 
 .pt-vpicker-img-frame {
   width: 100%;
-  height: 138px;
+  height: 126px;
   border-radius: 6px;
   background: #ffffff;
   border: 1px solid rgba(20, 55, 47, 0.08);
@@ -13588,6 +13621,29 @@ body.pt-body .pt-form-actions .pt-btn {
   padding: 8px;
   box-sizing: border-box;
   overflow: hidden;
+  transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) .pt-vpicker-img-frame {
+  height: 116px;
+}
+
+.pt-vpicker-card.is-selected .pt-vpicker-img-frame {
+  height: 152px;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-img-frame {
+    height: 134px;
+  }
+
+  .pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) .pt-vpicker-img-frame {
+    height: 124px;
+  }
+
+  .pt-vpicker-card.is-selected .pt-vpicker-img-frame {
+    height: 164px;
+  }
 }
 
 .pt-vpicker-img {

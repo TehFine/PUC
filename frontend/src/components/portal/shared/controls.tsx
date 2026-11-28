@@ -1838,20 +1838,28 @@ export function StoredMediaGallery({
       ? Math.max(0, Math.min(viewerIndex, mediaItems.length - 1))
       : null;
 
-  const centerActiveThumb = useCallback((idx: number, instant = false) => {
-    const strip = thumbStripRef.current;
-    if (!strip || strip.scrollWidth <= strip.clientWidth) return;
-    const thumb = strip.children[idx] as HTMLElement | undefined;
-    if (!thumb) return;
-    const targetLeft = Math.max(
-      0,
-      Math.min(
-        strip.scrollWidth - strip.clientWidth,
-        thumb.offsetLeft - (strip.clientWidth - thumb.offsetWidth) / 2,
-      ),
-    );
-    strip.scrollTo({ left: targetLeft, behavior: instant ? "auto" : "smooth" });
-  }, []);
+  const centerActiveThumb = useCallback(
+    (idx: number, instant = false) => {
+      const strip = thumbStripRef.current;
+      const count = mediaItems.length;
+      if (!strip || count <= 1) return;
+      const cs = window.getComputedStyle(strip);
+      const pad = Number.parseFloat(cs.getPropertyValue("--strip-pad")) || 7;
+      const gap = Number.parseFloat(cs.getPropertyValue("--strip-gap")) || 7;
+      const inactiveW = Number.parseFloat(cs.getPropertyValue("--thumb-w")) || 56;
+      const activeW = Number.parseFloat(cs.getPropertyValue("--thumb-active-w")) || 78;
+      const totalWidth = pad * 2 + (count - 1) * (inactiveW + gap) + activeW;
+      const clientW = strip.clientWidth;
+      if (totalWidth <= clientW) return;
+      const activeLeft = pad + idx * (inactiveW + gap);
+      const targetLeft = Math.max(
+        0,
+        Math.min(totalWidth - clientW, activeLeft - (clientW - activeW) / 2),
+      );
+      strip.scrollTo({ left: targetLeft, behavior: instant ? "auto" : "smooth" });
+    },
+    [mediaItems.length],
+  );
 
   const resolveNearestSlideIndex = useCallback((track: HTMLDivElement): number => {
     const count = track.children.length;
