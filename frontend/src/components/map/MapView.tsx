@@ -51,7 +51,6 @@ import {
   attachSmoothMapZoom,
   createBaseLayers,
   createCrispCanvasRenderer,
-  fetchSatelliteCaptureInfo,
   MAP_CENTER,
   MAX_MAP_ZOOM,
   preconnectMapTileOrigins,
@@ -247,7 +246,6 @@ export default function MapView({
       v === "satellite" || v === "satellite-google" || v === "streets",
   );
   const [zoomLevel, setZoomLevel] = useState<number>(15);
-  const [imageryDateLabel, setImageryDateLabel] = useState<string | null>(null);
   const initialPlotsRef = useRef(plots);
   useEffect(() => {
     initialPlotsRef.current = plots;
@@ -1093,11 +1091,6 @@ export default function MapView({
 
     preconnectMapTileOrigins();
     warmSatelliteTilesAt(MAP_CENTER[0], MAP_CENTER[1], 15);
-    void fetchSatelliteCaptureInfo(MAP_CENTER[0], MAP_CENTER[1]).then((info) => {
-      if (!disposed && info?.dateLabel) {
-        setImageryDateLabel(info.dateLabel);
-      }
-    });
 
     const init = async () => {
       const imported = (await loadLeaflet()) as unknown as {
@@ -2160,9 +2153,6 @@ export default function MapView({
         onFit={fitPlots}
         onFocusSelected={selectedFeature && mode === "idle" ? focusSelectedPlot : undefined}
         zoomLevel={ready ? zoomLevel : undefined}
-        imageryDateLabel={
-          ready && baseLayer === "satellite" ? imageryDateLabel : null
-        }
         drawingActive={mode !== "idle"}
       />
 
