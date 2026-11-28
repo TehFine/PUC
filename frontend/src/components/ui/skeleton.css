@@ -148,8 +148,9 @@ html[data-perf="lite"] .ios-spinner {
   padding: 16px;
   border-radius: 8px;
   background: #fff;
-  border: 1px solid rgba(20, 55, 47, 0.1);
-  box-shadow: none;
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card);
 }
 .sk-card-head {
   display: flex;

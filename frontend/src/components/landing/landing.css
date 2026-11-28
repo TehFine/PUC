@@ -100,8 +100,7 @@ html:has(.lp) body {
   cursor: pointer;
 }
 .lp :focus-visible {
-  outline: 2px solid var(--lp-green-deep);
-  outline-offset: 2px;
+  outline: none;
   border-radius: 0;
 }
 .lp section[id] {
@@ -891,7 +890,7 @@ html:has(.lp) body {
 }
 
 .lp .eh-drawer-link:focus-visible {
-  outline-offset: -2px;
+  outline: none;
   border-radius: 0;
 }
 

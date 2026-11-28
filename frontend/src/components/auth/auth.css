@@ -47,8 +47,7 @@
 }
 
 .auth-root :focus-visible {
-  outline: 1.5px solid var(--au-ink);
-  outline-offset: 2px;
+  outline: none;
 }
 
 /* ─── Thanh điều hướng kiến trúc đầu trang (Đồng bộ Landing Page) ─── */
@@ -541,8 +540,7 @@ select.auth-input {
 }
 
 .auth-check input:focus-visible {
-  outline: 1.5px solid var(--au-ink);
-  outline-offset: 2px;
+  outline: none;
 }
 
 /* Hàng chứa "Hiện mật khẩu" và liên kết "Quên mật khẩu?" */
@@ -728,7 +726,8 @@ select.auth-input {
   min-height: 48px;
   padding: 0 20px;
   margin: 0;
-  border: 1px solid #1d1e20;
+  border: none;
+  outline: none;
   border-radius: 0;
   background: #1d1e20;
   color: #ffffff;
@@ -739,9 +738,10 @@ select.auth-input {
   letter-spacing: -0.01em;
   line-height: 1.3;
   cursor: pointer;
+  box-shadow: var(--shadow-btn-dark, 0 2px 6px rgba(15, 23, 42, 0.14), 0 8px 20px -4px rgba(15, 23, 42, 0.18));
   transition:
     background-color 0.16s ease,
-    border-color 0.16s ease,
+    box-shadow 0.16s ease,
     color 0.16s ease;
 }
 
@@ -751,7 +751,6 @@ select.auth-input {
 
 .auth-root .auth-submit:hover:not(:disabled) {
   background: #303236;
-  border-color: #303236;
   color: #ffffff;
 }
 
@@ -822,7 +821,8 @@ select.auth-input {
   height: 48px;
   min-height: 48px;
   padding: 0 20px;
-  border: 1px solid var(--au-border);
+  border: none;
+  outline: none;
   border-radius: 0;
   background: #ffffff;
   color: var(--au-ink);
@@ -832,15 +832,16 @@ select.auth-input {
   letter-spacing: -0.01em;
   line-height: 1.3;
   cursor: pointer;
+  box-shadow: var(--shadow-card-sm, 0 2px 6px rgba(15, 23, 42, 0.055), 0 6px 18px -4px rgba(15, 23, 42, 0.075));
   transition:
     background-color 0.16s ease,
-    border-color 0.16s ease,
+    box-shadow 0.16s ease,
     color 0.16s ease;
 }
 
 .auth-google-btn:hover:not(:disabled) {
-  border-color: var(--au-ink);
   background: #f7f7f5;
+  box-shadow: var(--shadow-btn-hover, 0 3px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -4px rgba(15, 23, 42, 0.11));
 }
 
 .auth-google-btn:disabled {
@@ -902,7 +903,8 @@ select.auth-input {
   max-height: calc(100vh - 48px);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
-  border: 1px solid var(--au-ink);
+  border: none;
+  outline: none;
   border-radius: 0;
   background: #ffffff;
   color: var(--au-ink);
@@ -1048,7 +1050,8 @@ select.auth-input {
 .auth-google-cancel-btn {
   height: 38px;
   padding: 0 16px;
-  border: 1px solid var(--au-border);
+  border: none;
+  outline: none;
   border-radius: 0;
   background: #ffffff;
   color: var(--au-ink);
@@ -1056,24 +1059,24 @@ select.auth-input {
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
+  box-shadow: var(--shadow-card-sm, 0 2px 6px rgba(15, 23, 42, 0.055), 0 6px 18px -4px rgba(15, 23, 42, 0.075));
   transition:
     background-color 0.16s ease,
-    border-color 0.16s ease;
+    box-shadow 0.16s ease;
 }
 
 .auth-google-cancel-btn:hover:not(:disabled) {
-  border-color: var(--au-ink);
   background: #f7f7f5;
+  box-shadow: var(--shadow-btn-hover, 0 3px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -4px rgba(15, 23, 42, 0.11));
 }
 
 .auth-google-cancel-btn.is-primary {
-  border-color: var(--au-ink);
   background: var(--au-ink);
   color: #ffffff;
+  box-shadow: var(--shadow-btn-dark, 0 2px 6px rgba(15, 23, 42, 0.14), 0 8px 20px -4px rgba(15, 23, 42, 0.18));
 }
 
 .auth-google-cancel-btn.is-primary:hover:not(:disabled) {
-  border-color: #2b2b29;
   background: #2b2b29;
   color: #ffffff;
 }

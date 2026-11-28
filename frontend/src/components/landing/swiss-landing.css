@@ -502,8 +502,7 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .sw-strip-dot:focus-visible {
-  outline: 1.5px solid var(--sw-ink);
-  outline-offset: 2px;
+  outline: none;
   border-radius: 0;
 }
 
@@ -712,8 +711,7 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .sw-legal-card:focus-visible {
-  outline: 1.5px solid var(--sw-ink);
-  outline-offset: -1.5px;
+  outline: none;
 }
 
 .sw-legal-doc-stage {
@@ -1308,8 +1306,7 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .sw-cat-card:focus-visible .sw-cat-stage {
-  outline: 2px solid var(--sw-ink);
-  outline-offset: 2px;
+  outline: none;
 }
 
 .sw-cat-caption {
