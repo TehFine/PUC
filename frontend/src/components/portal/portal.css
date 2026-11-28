@@ -1807,7 +1807,7 @@ body.pt-body {
   color: #14372f;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-              0 1px 2px rgba(15, 23, 42, 0.06);
+    0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 /* Nút tròn điều hướng (đặt ở góc phải trên giao diện di động) */
@@ -6558,7 +6558,7 @@ body.pt-body {
   color: #14372f;
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-              0 1px 2px rgba(15, 23, 42, 0.06);
+    0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .pt-segmented button:focus,
@@ -8048,29 +8048,34 @@ body.pt-body {
   padding: 14px 18px;
   border-radius: 12px;
   border: none;
+  outline: none;
   background: #f4f4f8;
+  box-shadow: none !important;
   color: #111827;
   text-align: left;
   font: inherit;
   cursor: pointer;
   box-sizing: border-box;
-  transition: background-color 0.2s ease, transform 0.16s ease;
+  transition: background-color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-radial-option-card:hover {
     background: #ececf3;
+    box-shadow: none !important;
   }
 }
 
 .pt-radial-option-card:active {
   background: #e6e6ef;
+  box-shadow: none !important;
 }
 
 .pt-radial-option-card.is-active {
   background: #fbe9e2;
   color: #e05a2b;
+  box-shadow: none !important;
 }
 
 .pt-radial-option-icon {
@@ -8169,6 +8174,7 @@ body.pt-body {
   height: 52px;
   border-radius: 11px;
   border: none;
+  outline: none;
   background: #e05a2b;
   color: #ffffff;
   font-family: var(--font-display-stack);
@@ -8179,18 +8185,19 @@ body.pt-body {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: none;
-  transition: background-color 0.18s ease, transform 0.15s ease;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .pt-radial-done-btn:hover {
   background: #d04e20;
-  box-shadow: none;
+  box-shadow: none !important;
 }
 
 .pt-radial-done-btn:active {
   background: #c24519;
+  box-shadow: none !important;
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -8973,7 +8980,7 @@ body.pt-body {
   color: #14372f;
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12),
-              0 1px 2px rgba(15, 23, 42, 0.06);
+    0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
 .pt-mapmodal-round-btn {
@@ -12886,7 +12893,7 @@ body.pt-body .pt-notif-filter-group .pt-btn.is-active,
   outline: none !important;
   font-weight: 600 !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-              0 1px 2px rgba(15, 23, 42, 0.06) !important;
+    0 1px 2px rgba(15, 23, 42, 0.06) !important;
 }
 
 html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled),
