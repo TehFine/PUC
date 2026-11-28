@@ -84,9 +84,11 @@ export default function ZonesOverviewCard({
 
       <div className="zones-zone-list">
         {zoneRows.length === 0 && (
-          <ContextualEmptyBox variant="mapCompass" compact>
-            Chưa có dữ liệu vùng trồng.
-          </ContextualEmptyBox>
+          <div className="zones-zone-list-empty">
+            <ContextualEmptyBox variant="mapCompass" compact>
+              Chưa có dữ liệu vùng trồng.
+            </ContextualEmptyBox>
+          </div>
         )}
         {zoneRows.map((zone, idx) => {
           const zc = getZoneColor(zone.code);
@@ -102,11 +104,11 @@ export default function ZonesOverviewCard({
               onKeyDown={
                 isMobile
                   ? (event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        onOpenZone(zone.code);
-                      }
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      onOpenZone(zone.code);
                     }
+                  }
                   : undefined
               }
             >

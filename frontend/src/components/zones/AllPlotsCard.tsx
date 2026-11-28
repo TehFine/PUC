@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { usePersistedState } from "@/lib/back-navigation";
 import type { PlotFeature } from "@/types/geo";
 import PlotRow from "./PlotRow";
 
@@ -22,6 +23,11 @@ function foldSearch(text: string): string {
 
 export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllPlotsCardProps) {
   const [query, setQuery] = useState("");
+  const [selectedCode] = usePersistedState<string | null>(
+    "admin:map:selected-plot",
+    null,
+    (v): v is string | null => v === null || typeof v === "string",
+  );
 
   const filtered = useMemo(() => {
     const q = foldSearch(query);
@@ -37,11 +43,11 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
 
   return (
     <aside className="card zones-sheet-card zones-sheet-list">
-      <div className="zones-sidebar-head" style={{ alignItems: "center" }}>
-        <div className="zones-sidebar-title" style={{ fontVariantNumeric: "tabular-nums" }}>
+      <div className="zones-sidebar-head zones-sheet-list-head">
+        <span className="zones-sheet-list-count">
           {filtered.length}/{features.length} thửa
-        </div>
-        <span className="badge badge-gray" style={{ fontVariantNumeric: "tabular-nums" }}>
+        </span>
+        <span className="zones-sheet-list-zones">
           {zoneCount} mã vùng
         </span>
       </div>
@@ -59,14 +65,17 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
 
       <div className="zones-zone-list">
         {filtered.length === 0 ? (
-          <ContextualEmptyBox variant="searchLens" compact>
-            Không tìm thấy hộ hoặc thửa đất phù hợp.
-          </ContextualEmptyBox>
+          <div className="zones-zone-list-empty">
+            <ContextualEmptyBox variant="searchLens" compact>
+              Không tìm thấy hộ hoặc thửa đất phù hợp.
+            </ContextualEmptyBox>
+          </div>
         ) : (
           filtered.map((feature) => (
             <PlotRow
               key={feature.properties.code}
               feature={feature}
+              selected={feature.properties.code === selectedCode}
               onSelect={onSelectPlot}
             />
           ))

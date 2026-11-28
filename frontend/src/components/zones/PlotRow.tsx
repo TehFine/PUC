@@ -6,10 +6,11 @@ import { getZoneColor, plotArea } from "./zone-data";
 
 interface PlotRowProps {
   feature: PlotFeature;
+  selected?: boolean;
   onSelect?: (code: string) => void;
 }
 
-export default function PlotRow({ feature, onSelect }: PlotRowProps) {
+export default function PlotRow({ feature, selected = false, onSelect }: PlotRowProps) {
   const props = feature.properties;
   const zc = getZoneColor(props.zone || props.code);
   const areaLabel = formatHa(plotArea(feature));
@@ -35,7 +36,8 @@ export default function PlotRow({ feature, onSelect }: PlotRowProps) {
     return (
       <button
         type="button"
-        className="zg-item zg-item-btn"
+        className={`zg-item zg-item-btn${selected ? " is-selected" : ""}`}
+        aria-current={selected ? "true" : undefined}
         onClick={() => onSelect(props.code)}
       >
         {content}
@@ -43,5 +45,5 @@ export default function PlotRow({ feature, onSelect }: PlotRowProps) {
     );
   }
 
-  return <div className="zg-item">{content}</div>;
+  return <div className={`zg-item${selected ? " is-selected" : ""}`}>{content}</div>;
 }

@@ -1,4 +1,5 @@
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { usePersistedState } from "@/lib/back-navigation";
 import { formatHa } from "@/utils/plot-utils";
 import type { PlotFeature } from "@/types/geo";
 import PlotRow from "./PlotRow";
@@ -12,6 +13,11 @@ interface ZoneDetailCardProps {
 
 export default function ZoneDetailCard({ zone, plots, onSelectPlot }: ZoneDetailCardProps) {
   const zc = zone ? getZoneColor(zone.code) : null;
+  const [selectedCode] = usePersistedState<string | null>(
+    "admin:map:selected-plot",
+    null,
+    (v): v is string | null => v === null || typeof v === "string",
+  );
   return (
     <aside className="card zones-sheet-card zones-sheet-zone">
       {zone && zc && (
@@ -48,14 +54,17 @@ export default function ZoneDetailCard({ zone, plots, onSelectPlot }: ZoneDetail
 
           <div className="zones-zone-list">
             {plots.length === 0 && (
-              <ContextualEmptyBox variant="zonePin" compact>
-                Chưa có thửa trong vùng này
-              </ContextualEmptyBox>
+              <div className="zones-zone-list-empty">
+                <ContextualEmptyBox variant="zonePin" compact>
+                  Chưa có thửa trong vùng này
+                </ContextualEmptyBox>
+              </div>
             )}
             {plots.map((feature) => (
               <PlotRow
                 key={feature.properties.code}
                 feature={feature}
+                selected={feature.properties.code === selectedCode}
                 onSelect={onSelectPlot}
               />
             ))}
