@@ -2,10 +2,12 @@
 import json
 import os
 import re
+import secrets
 import socket
 import ssl
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 
@@ -14,9 +16,15 @@ ROOT_DIR = os.path.dirname(os.path.dirname(SCRIPT_PATH))
 TG_ENV_PATH = os.path.join(ROOT_DIR, ".env.telegram")
 LEGACY_CONF_PATH = "/etc/puc-telegram.conf"
 PROD_ENV_PATH = os.path.join(ROOT_DIR, ".env.prod")
+COMPOSE_PATH = os.path.join(ROOT_DIR, "docker-compose.prod.yml")
 BACKUP_DIR = os.path.join(ROOT_DIR, "backups")
 BACKUP_SCRIPT = os.path.join(ROOT_DIR, "scripts", "puc-backup-db.sh")
+SYNC_SUPABASE_SCRIPT = os.path.join(ROOT_DIR, "scripts", "sync-from-supabase.sh")
 DEPLOY_LOCK_PATH = os.path.join(ROOT_DIR, ".deploying")
+STOPPED_FLAG_PATH = os.path.join(ROOT_DIR, ".stopped_by_bot")
+REBOOTED_FLAG_PATH = os.path.join(ROOT_DIR, ".rebooted_by_bot")
+
+CONFIRM_TTL_SECONDS = 90
 
 CONTAINER_MAP = {
     "": "puc-backend",
@@ -26,6 +34,237 @@ CONTAINER_MAP = {
     "db": "puc-db",
     "certbot": "puc-certbot",
 }
+
+VALID_ROLES = {
+    "admin": "Quản trị viên",
+    "htx_head": "Trưởng HTX",
+    "htx_deputy": "Phó HTX",
+    "support_specialist": "Chuyên viên hỗ trợ hệ thống",
+    "htx_officer": "Cán bộ HTX",
+    "inspector": "Cán bộ kiểm tra",
+    "village_officer": "Cán bộ thôn",
+    "enterprise": "Doanh nghiệp thu mua",
+    "farmer": "Nông hộ",
+}
+
+ROLE_ALIASES = {
+    "quantri": "admin",
+    "quan_tri": "admin",
+    "truong_htx": "htx_head",
+    "truonghtx": "htx_head",
+    "head": "htx_head",
+    "pho_htx": "htx_deputy",
+    "phohtx": "htx_deputy",
+    "deputy": "htx_deputy",
+    "ho_tro": "support_specialist",
+    "hotro": "support_specialist",
+    "support": "support_specialist",
+    "ky_thuat": "support_specialist",
+    "can_bo": "htx_officer",
+    "canbo": "htx_officer",
+    "officer": "htx_officer",
+    "kiem_tra": "inspector",
+    "kiemtra": "inspector",
+    "can_bo_thon": "village_officer",
+    "canbothon": "village_officer",
+    "thon": "village_officer",
+    "doanh_nghiep": "enterprise",
+    "doanhnghiep": "enterprise",
+    "nong_ho": "farmer",
+    "nongho": "farmer",
+    "nong_dan": "farmer",
+    "nongdan": "farmer",
+}
+
+ACCOUNT_MUTATION_NODE_SCRIPT = r"""
+const bcrypt = require("bcryptjs");
+const { Pool } = require("pg");
+
+const STAFF_DETACH_HOUSEHOLD = new Set([
+  "admin",
+  "htx_head",
+  "htx_deputy",
+  "support_specialist",
+  "htx_officer",
+  "inspector",
+]);
+
+async function main() {
+  const op = process.env.PUC_OP || "";
+  const username = (process.env.PUC_USERNAME || "").normalize("NFC").trim();
+  const role = (process.env.PUC_ROLE || "").trim();
+  const rawPassword = process.env.PUC_PASSWORD || "";
+  const fullName = (process.env.PUC_FULLNAME || "").normalize("NFC").trim();
+
+  const pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : false,
+  });
+
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const existingRes = await client.query(
+      "SELECT id, full_name, username, role, status FROM users WHERE lower(btrim(username)) = lower($1) LIMIT 1 FOR UPDATE",
+      [username],
+    );
+    const existing = existingRes.rows[0] || null;
+
+    if (existing && existing.role === "htx_deputy" && role !== "htx_deputy") {
+      const depCnt = await client.query(
+        "SELECT count(*)::int AS c FROM users WHERE role = 'htx_deputy' AND status = 'active' AND id <> $1",
+        [existing.id],
+      );
+      if ((depCnt.rows[0]?.c ?? 0) === 0) {
+        await client.query("ROLLBACK");
+        console.log(JSON.stringify({
+          ok: false,
+          error: "Không thể đổi vai trò của Phó HTX duy nhất đang hoạt động (cần giữ cơ chế kiểm soát chéo).",
+        }));
+        return;
+      }
+    }
+
+    if (op === "set_role") {
+      if (!existing) {
+        await client.query("ROLLBACK");
+        console.log(JSON.stringify({
+          ok: false,
+          error: `Chưa tìm thấy tài khoản "${username}". Dùng lệnh /adduser để tạo mới kèm mật khẩu.`,
+        }));
+        return;
+      }
+      const detachHousehold = STAFF_DETACH_HOUSEHOLD.has(role);
+      await client.query(
+        `UPDATE users
+         SET role = $1,
+             status = 'active',
+             household_id = CASE WHEN $2::boolean THEN NULL ELSE household_id END,
+             coop_code = COALESCE(NULLIF(btrim(coop_code), ''), 'HTX-CUNE'),
+             failed_login_count = 0,
+             locked_until = NULL,
+             token_version = token_version + 1,
+             updated_at = now()
+         WHERE id = $3`,
+        [role, detachHousehold, existing.id],
+      );
+      await client.query(
+        "UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+        [existing.id],
+      );
+      await client.query(
+        `INSERT INTO audit_logs (user_id, user_name, ip, action, object, detail)
+         VALUES ($1, 'Quản trị qua Telegram', '127.0.0.1', 'Phân quyền qua Telegram', $2, $3)`,
+        [existing.id, existing.username, `Đổi vai trò từ ${existing.role} sang ${role}`],
+      );
+      await client.query("COMMIT");
+      console.log(JSON.stringify({
+        ok: true,
+        mode: "role_updated",
+        username: existing.username,
+        fullName: existing.full_name,
+        oldRole: existing.role,
+        role,
+      }));
+      return;
+    }
+
+    if (op === "upsert_user") {
+      const normPw = rawPassword.normalize("NFC");
+      if (!normPw || Buffer.byteLength(normPw, "utf8") > 72) {
+        await client.query("ROLLBACK");
+        console.log(JSON.stringify({ ok: false, error: "Mật khẩu phải từ 1 đến 72 byte UTF-8." }));
+        return;
+      }
+      const pwHash = await bcrypt.hash(normPw, 12);
+      const detachHousehold = STAFF_DETACH_HOUSEHOLD.has(role);
+
+      if (existing) {
+        const nextName = fullName || existing.full_name;
+        await client.query(
+          `UPDATE users
+           SET full_name = $1,
+               password_hash = $2,
+               role = $3,
+               status = 'active',
+               household_id = CASE WHEN $4::boolean THEN NULL ELSE household_id END,
+               coop_code = COALESCE(NULLIF(btrim(coop_code), ''), 'HTX-CUNE'),
+               failed_login_count = 0,
+               locked_until = NULL,
+               two_factor_enabled = false,
+               two_factor_secret = NULL,
+               two_factor_pending_secret = NULL,
+               two_factor_backup_codes = '[]'::jsonb,
+               two_factor_failed_count = 0,
+               token_version = token_version + 1,
+               credential_reset_at = now(),
+               updated_at = now()
+           WHERE id = $5`,
+          [nextName, pwHash, role, detachHousehold, existing.id],
+        );
+        await client.query(
+          "UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+          [existing.id],
+        );
+        await client.query(
+          `INSERT INTO audit_logs (user_id, user_name, ip, action, object, detail)
+           VALUES ($1, 'Quản trị qua Telegram', '127.0.0.1', 'Cập nhật tài khoản qua Telegram', $2, $3)`,
+          [existing.id, existing.username, `Cập nhật vai trò (${role}) và đặt lại mật khẩu cho ${nextName}`],
+        );
+        await client.query("COMMIT");
+        console.log(JSON.stringify({
+          ok: true,
+          mode: "updated",
+          username: existing.username,
+          fullName: nextName,
+          role,
+        }));
+        return;
+      }
+
+      const finalName = fullName || username;
+      const ins = await client.query(
+        `INSERT INTO users (
+           full_name, username, password_hash, role, status, coop_code,
+           failed_login_count, two_factor_enabled, two_factor_backup_codes, credential_reset_at
+         )
+         VALUES ($1, $2, $3, $4, 'active', 'HTX-CUNE', 0, false, '[]'::jsonb, now())
+         RETURNING id, username, full_name`,
+        [finalName, username, pwHash, role],
+      );
+      const created = ins.rows[0];
+      await client.query(
+        `INSERT INTO audit_logs (user_id, user_name, ip, action, object, detail)
+         VALUES ($1, 'Quản trị qua Telegram', '127.0.0.1', 'Tạo tài khoản qua Telegram', $2, $3)`,
+        [created.id, created.username, `Khởi tạo tài khoản ${created.full_name} với vai trò ${role}`],
+      );
+      await client.query("COMMIT");
+      console.log(JSON.stringify({
+        ok: true,
+        mode: "created",
+        username: created.username,
+        fullName: created.full_name,
+        role,
+      }));
+      return;
+    }
+
+    await client.query("ROLLBACK");
+    console.log(JSON.stringify({ ok: false, error: "Thao tác không hợp lệ." }));
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    console.log(JSON.stringify({ ok: false, error: err && err.message ? err.message : String(err) }));
+  } finally {
+    client.release();
+    await pool.end().catch(() => undefined);
+  }
+}
+
+main();
+"""
+
+bg_lock = threading.Lock()
+sync_running = False
 
 
 def parse_kv_file(path):
@@ -42,6 +281,38 @@ def parse_kv_file(path):
     return conf
 
 
+def upsert_kv_file(path, key, value):
+    lines = []
+    if os.path.isfile(path) and os.access(path, os.R_OK):
+        with open(path, "r", encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
+    new_line = f'{key}="{escaped}"'
+    replaced = False
+    out_lines = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and not stripped.startswith("#") and "=" in stripped:
+            k = stripped.split("=", 1)[0].strip()
+            if k == key:
+                if not replaced:
+                    out_lines.append(new_line)
+                    replaced = True
+                continue
+        out_lines.append(line)
+    if not replaced:
+        out_lines.append(new_line)
+    tmp_path = path + ".tmp"
+    old_umask = os.umask(0o077)
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write("\n".join(out_lines) + "\n")
+        os.chmod(tmp_path, 0o600)
+        os.replace(tmp_path, path)
+    finally:
+        os.umask(old_umask)
+
+
 def load_tg_conf():
     conf = parse_kv_file(TG_ENV_PATH)
     if conf.get("TG_BOT_TOKEN") and conf.get("TG_CHAT_ID"):
@@ -49,10 +320,27 @@ def load_tg_conf():
     return parse_kv_file(LEGACY_CONF_PATH)
 
 
+def resolve_supabase_url():
+    tg_conf = parse_kv_file(TG_ENV_PATH)
+    if tg_conf.get("SUPABASE_DATABASE_URL"):
+        return tg_conf["SUPABASE_DATABASE_URL"].strip()
+    prod_conf = parse_kv_file(PROD_ENV_PATH)
+    if prod_conf.get("SUPABASE_DATABASE_URL"):
+        return prod_conf["SUPABASE_DATABASE_URL"].strip()
+    return os.environ.get("SUPABASE_DATABASE_URL", "").strip()
+
+
 def read_ssl_domain():
     prod = parse_kv_file(PROD_ENV_PATH)
     dom = prod.get("SSL_DOMAIN", "").strip()
     return dom if dom else "htxcune.com"
+
+
+def normalize_role(raw_role):
+    cleaned = (raw_role or "").strip().lower()
+    if cleaned in VALID_ROLES:
+        return cleaned
+    return ROLE_ALIASES.get(cleaned)
 
 
 def tg_call(token, method, payload=None, timeout=40):
@@ -75,21 +363,53 @@ def send_msg(token, chat_id, text):
         pass
 
 
-def run_cmd(args, timeout=12, cwd=None):
+def delete_msg(token, chat_id, message_id):
+    if not message_id:
+        return
+    try:
+        tg_call(
+            token,
+            "deleteMessage",
+            {"chat_id": chat_id, "message_id": int(message_id)},
+            timeout=10,
+        )
+    except Exception:
+        pass
+
+
+def run_cmd(args, timeout=12, cwd=None, extra_env=None, input_text=None):
+    env = None
+    if extra_env is not None:
+        env = os.environ.copy()
+        env.update(extra_env)
     try:
         r = subprocess.run(
             args,
+            input=input_text,
             capture_output=True,
             text=True,
             timeout=timeout,
             check=False,
             cwd=cwd,
+            env=env,
         )
         out = (r.stdout or "").strip()
         err = (r.stderr or "").strip()
         return r.returncode, out, err
     except Exception as e:
         return 1, "", str(e)
+
+
+def run_compose(sub_args, timeout=120, extra_env=None, input_text=None):
+    base = [
+        "/usr/bin/docker",
+        "compose",
+        "--env-file",
+        PROD_ENV_PATH,
+        "-f",
+        COMPOSE_PATH,
+    ]
+    return run_cmd(base + sub_args, timeout=timeout, cwd=ROOT_DIR, extra_env=extra_env, input_text=input_text)
 
 
 def run_priv_cmd(cmd_args, timeout=10):
@@ -110,9 +430,29 @@ def is_deploying_now():
         if not os.path.exists(DEPLOY_LOCK_PATH):
             return False
         age = time.time() - os.path.getmtime(DEPLOY_LOCK_PATH)
-        return age < 900
+        return age < 1200
     except Exception:
         return False
+
+
+def is_stopped_by_bot():
+    return os.path.exists(STOPPED_FLAG_PATH)
+
+
+def set_flag_file(path):
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(str(int(time.time())) + "\n")
+    except Exception:
+        pass
+
+
+def clear_flag_file(path):
+    try:
+        if os.path.exists(path):
+            os.remove(path)
+    except Exception:
+        pass
 
 
 def format_uptime():
@@ -164,6 +504,16 @@ def check_api_health():
         return False, f"Không phản hồi ({e})"
 
 
+def wait_for_api_ready(max_wait_sec=45):
+    steps = max(1, int(max_wait_sec // 2))
+    for _ in range(steps):
+        ok, detail = check_api_health()
+        if ok:
+            return True, detail
+        time.sleep(2)
+    return check_api_health()
+
+
 def inspect_ssl_cert():
     domain = read_ssl_domain()
     try:
@@ -208,6 +558,57 @@ def query_psql(sql):
     ])
 
 
+def sanitize_output(text, max_len=3000):
+    if not text:
+        return ""
+    cleaned = re.sub(
+        r"(?i)(password|secret|token|authorization|postgres(?:ql)?://[^\s\"']+)\S*",
+        "[REDACTED]",
+        text,
+    )
+    if len(cleaned) > max_len:
+        return "...\n" + cleaned[-max_len:]
+    return cleaned
+
+
+def run_account_mutation(op, username, role, password="", full_name=""):
+    env_args = [
+        "-e", f"PUC_OP={op}",
+        "-e", f"PUC_USERNAME={username}",
+        "-e", f"PUC_ROLE={role}",
+        "-e", f"PUC_PASSWORD={password}",
+        "-e", f"PUC_FULLNAME={full_name}",
+    ]
+    rc_run, running_out, _ = run_cmd(
+        ["/usr/bin/docker", "inspect", "-f", "{{.State.Running}}", "puc-backend"],
+        timeout=5,
+    )
+    if rc_run == 0 and running_out.strip() == "true":
+        rc, out, err = run_cmd(
+            ["/usr/bin/docker", "exec", "-i"] + env_args + ["puc-backend", "node", "-"],
+            timeout=25,
+            input_text=ACCOUNT_MUTATION_NODE_SCRIPT,
+        )
+    else:
+        run_compose(["up", "-d", "db"], timeout=30)
+        rc, out, err = run_compose(
+            ["run", "--rm", "--no-deps", "-T"] + env_args + ["backend", "node", "-"],
+            timeout=45,
+            input_text=ACCOUNT_MUTATION_NODE_SCRIPT,
+        )
+
+    last_line = out.splitlines()[-1].strip() if out else ""
+    if last_line.startswith("{"):
+        try:
+            return json.loads(last_line)
+        except Exception:
+            pass
+    return {
+        "ok": False,
+        "error": sanitize_output(err or out or f"Mã lỗi thực thi {rc}", 400),
+    }
+
+
 def handle_status():
     host = socket.gethostname()
     rev = get_git_revision()
@@ -216,7 +617,9 @@ def handle_status():
     cores = os.cpu_count() or 1
     m_used, m_tot, m_pct, sw_used, sw_tot = read_mem_swap()
     _, d_tot, d_free, d_pct = read_disk()
-    _, api_msg = check_api_health()
+    ok_api, api_msg = check_api_health()
+    if not ok_api and is_stopped_by_bot():
+        api_msg = "Đang tạm dừng chủ động qua Telegram (/start_web để bật lại)"
     bk = latest_backup_info()
     return "\n".join([
         f"[TÌNH TRẠNG MÁY CHỦ: {host}]",
@@ -282,6 +685,35 @@ def handle_db():
         f"- Tệp ảnh và video: {cols[7]}",
         f"- Yêu cầu mở QR chờ duyệt: {cols[8]}",
     ])
+
+
+def handle_roles():
+    lines = ["[DANH SÁCH MÃ VAI TRÒ HỢP LỆ]"]
+    for code, label in VALID_ROLES.items():
+        lines.append(f"- {code}: {label}")
+
+    sql = """
+    SELECT username, replace(full_name, '|', '/'), role, status
+    FROM users
+    WHERE role <> 'farmer'
+    ORDER BY id ASC
+    LIMIT 25;
+    """
+    rc, out, _ = query_psql(sql)
+    if rc == 0 and out.strip():
+        lines.append("")
+        lines.append("[TÀI KHOẢN CÁN BỘ, ĐIỀU HÀNH HIỆN CÓ]")
+        for row in out.splitlines():
+            parts = row.split("|")
+            if len(parts) >= 4:
+                r_label = VALID_ROLES.get(parts[2], parts[2])
+                st_label = "Hoạt động" if parts[3] == "active" else parts[3]
+                lines.append(f"- {parts[0]} ({parts[1]}): {r_label} [{st_label}]")
+
+    lines.append("")
+    lines.append("Cú pháp đổi vai trò: /role <số_điện_thoại> <mã_vai_trò>")
+    lines.append("Cú pháp tạo hoặc đặt lại mật khẩu: /adduser <số_điện_thoại> <mã_vai_trò> <mật_khẩu> <họ_và_tên>")
+    return "\n".join(lines)
 
 
 def handle_qr():
@@ -377,15 +809,232 @@ def handle_logs(target):
     combined = "\n".join(x for x in [out, err] if x).strip()
     if not combined:
         combined = "Chưa có dòng log mới."
-    combined = re.sub(r"(?i)(password|secret|token|authorization)\s*[:=]\s*\S+", r"\1=[REDACTED]", combined)
-    if len(combined) > 3200:
-        combined = "...\n" + combined[-3200:]
+    combined = sanitize_output(combined, 3200)
     return f"[15 DÒNG LOG MỚI NHẤT: {cname}]\n{combined}"
+
+
+def handle_start_web():
+    clear_flag_file(STOPPED_FLAG_PATH)
+    rc, _, err = run_compose(["up", "-d"], timeout=120)
+    if rc != 0:
+        return f"[LỖI BẬT DỊCH VỤ] Không thể khởi chạy Docker Compose: {sanitize_output(err, 600)}"
+    ok, detail = wait_for_api_ready(45)
+    if ok:
+        return f"[ĐÃ BẬT DỊCH VỤ WEB PUC]\nToàn bộ container đã hoạt động trở lại.\n- Trạng thái API: {detail}"
+    return (
+        "[ĐÃ GỬI LỆNH BẬT CONTAINER]\n"
+        f"Các container đang khởi động nhưng API chưa sẵn sàng ngay ({detail}). Gửi /status sau ít giây để kiểm tra."
+    )
+
+
+def run_supabase_sync_worker(token, chat_id, supabase_url):
+    global sync_running
+    try:
+        clear_flag_file(STOPPED_FLAG_PATH)
+        set_flag_file(DEPLOY_LOCK_PATH)
+        rc, out, err = run_cmd(
+            ["/bin/bash", SYNC_SUPABASE_SCRIPT],
+            timeout=1200,
+            cwd=ROOT_DIR,
+            extra_env={"SUPABASE_DATABASE_URL": supabase_url},
+        )
+        clear_flag_file(DEPLOY_LOCK_PATH)
+        if rc == 0:
+            db_summary = handle_db()
+            send_msg(
+                token,
+                chat_id,
+                "[ĐỒNG BỘ SUPABASE HOÀN TẤT]\n"
+                "Toàn bộ dữ liệu và kho ảnh, video từ Supabase đã đồng bộ sang VPS nguyên vẹn.\n\n"
+                f"{db_summary}",
+            )
+        else:
+            tail = sanitize_output("\n".join(x for x in [out, err] if x), 1800)
+            send_msg(
+                token,
+                chat_id,
+                f"[LỖI ĐỒNG BỘ SUPABASE] Quá trình dừng với mã {rc} (dữ liệu cũ trên VPS được bảo toàn):\n{tail}",
+            )
+    except Exception as e:
+        clear_flag_file(DEPLOY_LOCK_PATH)
+        send_msg(token, chat_id, f"[LỖI ĐỒNG BỘ SUPABASE] {sanitize_output(str(e), 500)}")
+    finally:
+        with bg_lock:
+            sync_running = False
+
+
+def make_pending_confirmation(kind, summary, payload):
+    code = f"{secrets.randbelow(9000) + 1000}"
+    expires_at = time.time() + CONFIRM_TTL_SECONDS
+    prompt = "\n".join([
+        "[XÁC NHẬN THAO TÁC QUẢN TRỊ]",
+        f"- Yêu cầu: {summary}",
+        f"- Hiệu lực: {CONFIRM_TTL_SECONDS} giây",
+        "",
+        f"Gửi lệnh sau để thực thi: /confirm {code}",
+        "Hoặc gửi /cancel để hủy bỏ.",
+    ])
+    return {
+        "code": code,
+        "kind": kind,
+        "summary": summary,
+        "payload": payload,
+        "expires_at": expires_at,
+    }, prompt
+
+
+def execute_confirmed_action(token, chat_id, action):
+    global sync_running
+    kind = action["kind"]
+    payload = action["payload"]
+
+    if kind == "set_role":
+        res = run_account_mutation("set_role", payload["username"], payload["role"])
+        if not res.get("ok"):
+            send_msg(token, chat_id, f"[KHÔNG THỂ ĐỔI VAI TRÒ] {res.get('error', 'Lỗi không xác định')}")
+            return
+        r_label = VALID_ROLES.get(res["role"], res["role"])
+        old_label = VALID_ROLES.get(res.get("oldRole", ""), res.get("oldRole", ""))
+        send_msg(
+            token,
+            chat_id,
+            "[ĐÃ CẬP NHẬT VAI TRÒ]\n"
+            f"- Tài khoản: {res['username']} ({res.get('fullName', '')})\n"
+            f"- Vai trò trước đó: {old_label}\n"
+            f"- Vai trò mới: {r_label} ({res['role']})\n"
+            "- Đã mở khóa và làm mới phiên đăng nhập.",
+        )
+        return
+
+    if kind == "upsert_user":
+        res = run_account_mutation(
+            "upsert_user",
+            payload["username"],
+            payload["role"],
+            payload["password"],
+            payload["full_name"],
+        )
+        if not res.get("ok"):
+            send_msg(token, chat_id, f"[LỖI TÀI KHOẢN] {res.get('error', 'Lỗi không xác định')}")
+            return
+        r_label = VALID_ROLES.get(res["role"], res["role"])
+        heading = "[ĐÃ TẠO TÀI KHOẢN MỚI]" if res.get("mode") == "created" else "[ĐÃ CẬP NHẬT TÀI KHOẢN VÀ MẬT KHẨU]"
+        send_msg(
+            token,
+            chat_id,
+            f"{heading}\n"
+            f"- Tên đăng nhập: {res['username']}\n"
+            f"- Họ và tên: {res.get('fullName', '')}\n"
+            f"- Vai trò: {r_label} ({res['role']})\n"
+            "- Mật khẩu đã được băm bcrypt an toàn (tin nhắn gốc chứa mật khẩu đã được xóa khỏi chat).",
+        )
+        return
+
+    if kind == "stop_web":
+        set_flag_file(STOPPED_FLAG_PATH)
+        send_msg(token, chat_id, "Đang tạm dừng cụm dịch vụ Web PUC (Bot giám sát vẫn hoạt động để chờ lệnh bật lại)...")
+        rc, _, err = run_compose(["stop", "nginx", "frontend", "backend"], timeout=60)
+        if rc != 0:
+            send_msg(token, chat_id, f"[LỖI DỪNG DỊCH VỤ] {sanitize_output(err, 600)}")
+            return
+        send_msg(
+            token,
+            chat_id,
+            "[ĐÃ TẮT DỊCH VỤ WEB PUC]\n"
+            "Các container nginx, frontend, backend đã dừng hoàn toàn.\n"
+            "Bot trên VPS vẫn đang trực tuyến; gửi /start_web bất cứ lúc nào để bật lại hệ thống.",
+        )
+        return
+
+    if kind == "restart_docker":
+        target = payload.get("target", "")
+        clear_flag_file(STOPPED_FLAG_PATH)
+        set_flag_file(DEPLOY_LOCK_PATH)
+        try:
+            if not target or target == "all":
+                send_msg(token, chat_id, "Đang khởi động lại toàn bộ cụm container Docker PUC, vui lòng đợi khoảng 15-30 giây...")
+                rc, _, err = run_compose(["up", "-d", "--force-recreate"], timeout=150)
+                if rc != 0:
+                    rc, _, err = run_compose(["restart"], timeout=120)
+                if rc != 0:
+                    send_msg(token, chat_id, f"[LỖI KHỞI ĐỘNG LẠI] {sanitize_output(err, 600)}")
+                    return
+                run_compose(["restart", "nginx"], timeout=30)
+            else:
+                cname = CONTAINER_MAP.get(target, target)
+                send_msg(token, chat_id, f"Đang khởi động lại container {cname}...")
+                rc, _, err = run_cmd(["/usr/bin/docker", "restart", cname], timeout=60)
+                if rc != 0:
+                    send_msg(token, chat_id, f"[LỖI KHỞI ĐỘNG LẠI {cname}] {sanitize_output(err, 600)}")
+                    return
+            ok, detail = wait_for_api_ready(45)
+            send_msg(
+                token,
+                chat_id,
+                "[KHỞI ĐỘNG LẠI DỊCH VỤ HOÀN TẤT]\n"
+                f"- Phạm vi: {'Toàn bộ cụm Docker' if not target or target == 'all' else CONTAINER_MAP.get(target, target)}\n"
+                f"- Phản hồi API: {detail if ok else 'Đang nạp (' + detail + ')'}",
+            )
+        finally:
+            clear_flag_file(DEPLOY_LOCK_PATH)
+        return
+
+    if kind == "reboot_vps":
+        clear_flag_file(STOPPED_FLAG_PATH)
+        set_flag_file(REBOOTED_FLAG_PATH)
+        send_msg(
+            token,
+            chat_id,
+            "[ĐANG KHỞI ĐỘNG LẠI MÁY CHỦ VPS]\n"
+            "Hệ điều hành VPS đang reboot. Bot sẽ tự động gửi tin nhắn thông báo ngay khi máy chủ khởi động xong (khoảng 30-60 giây).",
+        )
+        for cmd_candidate in (["/sbin/reboot"], ["/usr/sbin/reboot"], ["/bin/systemctl", "reboot"]):
+            rc, _, err = run_priv_cmd(cmd_candidate, timeout=10)
+            if rc == 0:
+                return
+        clear_flag_file(REBOOTED_FLAG_PATH)
+        send_msg(
+            token,
+            chat_id,
+            "[CHƯA ĐỦ QUYỀN REBOOT HỆ ĐIỀU HÀNH]\n"
+            "Vui lòng chạy lại một lần lệnh `sudo ./scripts/setup-tg-bot.sh` trên VPS để cấp quyền reboot không mật khẩu cho Bot (trong khi chờ, bạn vẫn dùng được /restart để khởi động lại toàn bộ Docker).",
+        )
+        return
+
+    if kind == "sync_supabase":
+        supabase_url = resolve_supabase_url()
+        if not supabase_url:
+            send_msg(
+                token,
+                chat_id,
+                "[CHƯA CÓ CHUỖI KẾT NỐI SUPABASE]\n"
+                "Gửi lệnh: `/set_supabase postgresql://...` (tin nhắn sẽ được tự động xóa ngay sau khi lưu) rồi chạy lại /sync.",
+            )
+            return
+        with bg_lock:
+            if sync_running:
+                send_msg(token, chat_id, "Hiện đang có một tiến trình đồng bộ Supabase đang chạy, vui lòng đợi hoàn tất.")
+                return
+            sync_running = True
+        send_msg(
+            token,
+            chat_id,
+            "[BẮT ĐẦU ĐỒNG BỘ TỪ SUPABASE SANG VPS]\n"
+            "Hệ thống đang tự tạo bản sao lưu dự phòng CSDL VPS, sau đó tải toàn bộ bảng và kho ảnh, video từ Supabase sang puc-db. Quá trình mất khoảng 1-3 phút, Bot sẽ nhắn kết quả ngay khi xong...",
+        )
+        t = threading.Thread(
+            target=run_supabase_sync_worker,
+            args=(token, chat_id, supabase_url),
+            daemon=True,
+        )
+        t.start()
+        return
 
 
 def handle_help():
     return "\n".join([
         "[DANH SÁCH LỆNH QUẢN TRỊ MÁY CHỦ PUC]",
+        "1. Giám sát và tra cứu:",
         "/status - Sức khỏe CPU, RAM, ổ đĩa, API và bản sao lưu",
         "/docker - Trạng thái và mức RAM các container",
         "/db - Số liệu bản ghi thực tế trong CSDL",
@@ -393,8 +1042,22 @@ def handle_help():
         "/ssl - Kiểm tra thời hạn chứng chỉ bảo mật HTTPS",
         "/security - Trạng thái tường lửa UFW và IP bị Fail2Ban khóa",
         "/logs - Xem 15 dòng log backend (hoặc /logs nginx, /logs frontend, /logs db)",
-        "/backup - Chạy sao lưu CSDL ngay lập tức",
-        "/help - Xem bảng hướng dẫn này",
+        "",
+        "2. Phân quyền và tài khoản:",
+        "/roles - Xem danh sách mã vai trò và tài khoản cán bộ hiện có",
+        "/role <sđt> <vai_trò> - Đổi vai trò và mở khóa tài khoản",
+        "/adduser <sđt> <vai_trò> <mật_khẩu> <họ_tên> - Tạo mới hoặc đặt lại mật khẩu, vai trò (tự xóa tin nhắn mật khẩu)",
+        "",
+        "3. Điều khiển nguồn và đồng bộ CSDL:",
+        "/backup - Sao lưu CSDL ngay lập tức",
+        "/sync - Đồng bộ toàn bộ dữ liệu và ảnh từ Supabase sang VPS",
+        "/set_supabase <url> - Lưu chuỗi kết nối Supabase an toàn (tự xóa tin nhắn)",
+        "/restart - Khởi động lại toàn bộ cụm Docker (hoặc /restart backend|frontend|nginx|db)",
+        "/stop_web - Tạm tắt ứng dụng Web từ xa (Bot vẫn sống để bật lại)",
+        "/start_web - Bật lại ứng dụng Web sau khi tạm tắt",
+        "/reboot - Khởi động lại toàn bộ hệ điều hành máy chủ VPS",
+        "/confirm <mã> - Xác nhận thực thi thao tác nhạy cảm",
+        "/cancel - Hủy thao tác đang chờ xác nhận",
     ])
 
 
@@ -403,12 +1066,20 @@ def register_menu(token):
         {"command": "status", "description": "Kiểm tra sức khỏe tổng quan máy chủ"},
         {"command": "docker", "description": "Xem trạng thái và RAM các container"},
         {"command": "db", "description": "Thống kê dữ liệu thực tế trong CSDL"},
+        {"command": "roles", "description": "Xem mã vai trò và danh sách cán bộ"},
+        {"command": "role", "description": "Đổi vai trò: /role <sđt> <vai_trò>"},
+        {"command": "adduser", "description": "Tạo/đặt lại TK: /adduser <sđt> <role> <mk> <tên>"},
+        {"command": "sync", "description": "Đồng bộ dữ liệu từ Supabase sang VPS"},
+        {"command": "backup", "description": "Sao lưu CSDL ngay lập tức"},
+        {"command": "restart", "description": "Khởi động lại cụm dịch vụ Docker"},
+        {"command": "stop_web", "description": "Tạm tắt Web từ xa (giữ Bot sống)"},
+        {"command": "start_web", "description": "Bật lại Web sau khi tạm tắt"},
+        {"command": "reboot", "description": "Khởi động lại hệ điều hành VPS"},
         {"command": "qr", "description": "Xem yêu cầu mở hồ sơ QR chờ duyệt"},
         {"command": "ssl", "description": "Kiểm tra thời hạn chứng chỉ HTTPS"},
         {"command": "security", "description": "Kiểm tra tường lửa UFW và Fail2Ban"},
         {"command": "logs", "description": "Xem log mới nhất (backend, nginx, frontend, db)"},
-        {"command": "backup", "description": "Sao lưu CSDL ngay lập tức"},
-        {"command": "help", "description": "Danh sách các lệnh điều khiển"},
+        {"command": "help", "description": "Danh sách toàn bộ lệnh điều khiển"},
     ]
     try:
         tg_call(token, "setMyCommands", {"commands": commands}, timeout=15)
@@ -464,6 +1135,8 @@ def notify_deploy_cli(state):
     chat_id = str(conf.get("TG_CHAT_ID", ""))
     if not token or not chat_id:
         return 0
+    if state == "ok":
+        clear_flag_file(STOPPED_FLAG_PATH)
     rev = get_git_revision()
     host = socket.gethostname()
     if state == "ok":
@@ -504,12 +1177,22 @@ def main():
         pass
 
     rev = get_git_revision()
-    send_msg(
-        token,
-        allowed_chat,
-        f"[PUC Bot] Trợ lý giám sát máy chủ đã sẵn sàng (phiên bản {rev}). Bấm nút Menu hoặc gửi /status để kiểm tra.",
-    )
+    if os.path.exists(REBOOTED_FLAG_PATH):
+        clear_flag_file(REBOOTED_FLAG_PATH)
+        ok_boot, boot_api = wait_for_api_ready(30)
+        send_msg(
+            token,
+            allowed_chat,
+            f"[KHỞI ĐỘNG LẠI VPS HOÀN TẤT]\nMáy chủ đã trực tuyến trở lại (phiên bản {rev}).\n- Phản hồi API: {boot_api if ok_boot else 'Đang nạp (' + boot_api + ')'}",
+        )
+    else:
+        send_msg(
+            token,
+            allowed_chat,
+            f"[PUC Bot] Trợ lý quản trị máy chủ đã sẵn sàng (phiên bản {rev}). Gửi /help để xem các lệnh điều khiển.",
+        )
 
+    pending_confirm = None
     fail_streak = 0
     api_down_alerted = False
     last_check_ts = 0.0
@@ -527,6 +1210,9 @@ def main():
         except Exception:
             pass
 
+        if pending_confirm and time.time() > pending_confirm["expires_at"]:
+            pending_confirm = None
+
         try:
             res = tg_call(token, "getUpdates", {"offset": offset, "timeout": 25}, timeout=35)
             for upd in res.get("result") or []:
@@ -535,12 +1221,17 @@ def main():
                 chat_id = str((msg.get("chat") or {}).get("id", ""))
                 if chat_id != allowed_chat:
                     continue
+                msg_id = msg.get("message_id")
                 text = (msg.get("text") or "").strip()
                 if not text.startswith("/"):
                     continue
                 parts = text.split()
                 cmd = parts[0].split("@")[0].lower()
                 arg = parts[1].lower() if len(parts) > 1 else ""
+
+                # Xóa ngay lập tức các tin nhắn chứa mật khẩu hoặc chuỗi kết nối bí mật khỏi lịch sử chat Telegram
+                if cmd in ("/adduser", "/set_supabase"):
+                    delete_msg(token, allowed_chat, msg_id)
 
                 if cmd in ("/start", "/help"):
                     send_msg(token, allowed_chat, handle_help())
@@ -550,6 +1241,8 @@ def main():
                     send_msg(token, allowed_chat, handle_docker())
                 elif cmd == "/db":
                     send_msg(token, allowed_chat, handle_db())
+                elif cmd == "/roles":
+                    send_msg(token, allowed_chat, handle_roles())
                 elif cmd == "/qr":
                     send_msg(token, allowed_chat, handle_qr())
                 elif cmd == "/ssl":
@@ -562,7 +1255,159 @@ def main():
                     send_msg(token, allowed_chat, "Đang tiến hành sao lưu CSDL theo yêu cầu, vui lòng đợi vài giây...")
                     rc, _, err = run_cmd(["/bin/bash", BACKUP_SCRIPT], timeout=180)
                     if rc != 0:
-                        send_msg(token, allowed_chat, f"[LỖI SAO LƯU] Mã lỗi {rc}: {err}")
+                        send_msg(token, allowed_chat, f"[LỖI SAO LƯU] Mã lỗi {rc}: {sanitize_output(err, 500)}")
+                elif cmd in ("/start_web", "/start_app", "/up"):
+                    send_msg(token, allowed_chat, "Đang bật lại cụm dịch vụ Web PUC, vui lòng đợi ít giây...")
+                    send_msg(token, allowed_chat, handle_start_web())
+                elif cmd in ("/stop_web", "/stop"):
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "stop_web",
+                        "Tạm dừng toàn bộ dịch vụ Web PUC (nginx, frontend, backend)",
+                        {},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/restart":
+                    if arg and arg != "all" and arg not in CONTAINER_MAP:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Tham số không hợp lệ. Dùng `/restart` (toàn bộ) hoặc `/restart backend|frontend|nginx|db|certbot`.",
+                        )
+                        continue
+                    scope_txt = "toàn bộ cụm Docker PUC" if not arg or arg == "all" else f"container {CONTAINER_MAP[arg]}"
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "restart_docker",
+                        f"Khởi động lại {scope_txt}",
+                        {"target": arg},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/reboot":
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "reboot_vps",
+                        "Khởi động lại toàn bộ hệ điều hành máy chủ VPS (gián đoạn khoảng 30-60 giây)",
+                        {},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/set_supabase":
+                    raw_url = text.split(None, 1)[1].strip() if len(parts) > 1 else ""
+                    raw_url = re.sub(r"^SUPABASE_DATABASE_URL=", "", raw_url).strip().strip('"').strip("'")
+                    if not re.match(r"^postgres(?:ql)?://\S+$", raw_url, re.IGNORECASE):
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Cú pháp: /set_supabase postgresql://postgres.<id>:<mật_khẩu>@aws-0-...pooler.supabase.com:5432/postgres\n(Tin nhắn vừa gửi đã được xóa tự động).",
+                        )
+                        continue
+                    upsert_kv_file(TG_ENV_PATH, "SUPABASE_DATABASE_URL", raw_url)
+                    send_msg(
+                        token,
+                        allowed_chat,
+                        "[ĐÃ LƯU KẾT NỐI SUPABASE AN TOÀN]\n"
+                        "Chuỗi kết nối đã được ghi vào .env.telegram (quyền 600) và tin nhắn gốc đã xóa khỏi lịch sử chat. Bạn có thể gửi /sync bất cứ lúc nào để đồng bộ.",
+                    )
+                elif cmd == "/sync":
+                    if not resolve_supabase_url():
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "[CHƯA CẤU HÌNH SUPABASE_DATABASE_URL]\n"
+                            "Hãy gửi một lần lệnh:\n"
+                            "/set_supabase postgresql://postgres.<id>:<mật_khẩu>@aws-0-...pooler.supabase.com:5432/postgres\n"
+                            "(Bot sẽ tự xóa tin nhắn chứa mật khẩu ngay lập tức), sau đó gửi lại /sync.",
+                        )
+                        continue
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "sync_supabase",
+                        "Sao lưu CSDL VPS hiện tại và đồng bộ toàn bộ dữ liệu, ảnh, video từ Supabase sang VPS",
+                        {},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/role":
+                    if len(parts) < 3:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Cú pháp: /role <số_điện_thoại> <mã_vai_trò>\nVí dụ: /role 0868060594 support_specialist\n(Gửi /roles để xem danh sách mã vai trò).",
+                        )
+                        continue
+                    u_name = parts[1].strip()
+                    r_key = normalize_role(parts[2])
+                    if not re.match(r"^[A-Za-z0-9_.-]{3,64}$", u_name):
+                        send_msg(token, allowed_chat, "Tên đăng nhập không hợp lệ (3-64 ký tự chữ, số).")
+                        continue
+                    if not r_key:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            f"Mã vai trò '{parts[2]}' không hợp lệ. Gửi /roles để xem danh sách vai trò hỗ trợ.",
+                        )
+                        continue
+                    r_label = VALID_ROLES[r_key]
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "set_role",
+                        f"Đổi vai trò tài khoản {u_name} thành {r_label} ({r_key})",
+                        {"username": u_name, "role": r_key},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/adduser":
+                    sub_parts = text.split(None, 4)
+                    if len(sub_parts) < 4:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Cú pháp: /adduser <số_điện_thoại> <mã_vai_trò> <mật_khẩu> [họ_và_tên]\n"
+                            "Ví dụ: /adduser 0868060594 support_specialist MatKhauMoi Đặng Xuân Thắng\n"
+                            "(Gửi /roles để xem các mã vai trò).",
+                        )
+                        continue
+                    u_name = sub_parts[1].strip()
+                    r_key = normalize_role(sub_parts[2])
+                    pw_val = sub_parts[3]
+                    full_name = sub_parts[4].strip() if len(sub_parts) >= 5 else ""
+                    if not re.match(r"^[A-Za-z0-9_.-]{3,64}$", u_name):
+                        send_msg(token, allowed_chat, "Tên đăng nhập không hợp lệ (3-64 ký tự chữ, số).")
+                        continue
+                    if not r_key:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            f"Mã vai trò '{sub_parts[2]}' không hợp lệ. Gửi /roles để xem danh sách vai trò hỗ trợ.",
+                        )
+                        continue
+                    if len(pw_val.encode("utf-8")) > 72:
+                        send_msg(token, allowed_chat, "Mật khẩu không được vượt quá 72 byte UTF-8.")
+                        continue
+                    r_label = VALID_ROLES[r_key]
+                    disp_name = f" ({full_name})" if full_name else ""
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "upsert_user",
+                        f"Tạo mới hoặc cập nhật mật khẩu tài khoản {u_name}{disp_name} với vai trò {r_label} ({r_key}) [tin nhắn gốc chứa mật khẩu đã xóa]",
+                        {
+                            "username": u_name,
+                            "role": r_key,
+                            "password": pw_val,
+                            "full_name": full_name,
+                        },
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/confirm":
+                    if not pending_confirm or time.time() > pending_confirm["expires_at"]:
+                        pending_confirm = None
+                        send_msg(token, allowed_chat, "Hiện không có thao tác nào đang chờ xác nhận (hoặc mã đã hết hạn 90 giây).")
+                        continue
+                    if arg != pending_confirm["code"]:
+                        send_msg(token, allowed_chat, f"Mã xác nhận không khớp. Vui lòng nhập `/confirm {pending_confirm['code']}` hoặc `/cancel`.")
+                        continue
+                    confirmed = pending_confirm
+                    pending_confirm = None
+                    execute_confirmed_action(token, allowed_chat, confirmed)
+                elif cmd == "/cancel":
+                    if pending_confirm:
+                        summary = pending_confirm["summary"]
+                        pending_confirm = None
+                        send_msg(token, allowed_chat, f"Đã hủy thao tác: {summary}")
+                    else:
+                        send_msg(token, allowed_chat, "Hiện không có thao tác nào đang chờ xác nhận.")
                 else:
                     send_msg(token, allowed_chat, "Lệnh không hợp lệ. Gửi /help để xem danh sách lệnh.")
         except Exception:
@@ -572,10 +1417,15 @@ def main():
         if now - last_check_ts >= 60:
             last_check_ts = now
 
-            # 1. Theo dõi sức khỏe API (tạm hoãn cảnh báo nếu đang trong lúc GitHub Actions deploy lại Docker)
+            # 1. Theo dõi sức khỏe API (tạm hoãn nếu đang deploy/sync hoặc đang chủ động tắt web qua /stop_web)
             if not is_deploying_now():
                 ok, detail = check_api_health()
-                if not ok:
+                if ok and is_stopped_by_bot():
+                    clear_flag_file(STOPPED_FLAG_PATH)
+                if is_stopped_by_bot():
+                    fail_streak = 0
+                    api_down_alerted = False
+                elif not ok:
                     fail_streak += 1
                     if fail_streak >= 3 and not api_down_alerted:
                         api_down_alerted = True
@@ -615,18 +1465,18 @@ def main():
                     )
 
             # 4. Báo tin tức thì khi có đoàn kiểm tra gửi yêu cầu mở hồ sơ QR mới ngoài thực địa
-            if last_qr_id is None:
-                last_qr_id = fetch_max_qr_request_id()
-            else:
-                for item in fetch_new_qr_requests(last_qr_id):
-                    last_qr_id = max(last_qr_id, item["id"])
-                    send_msg(
-                        token,
-                        allowed_chat,
-                        f"[YÊU CẦU MỞ QR MỚI] Mã {item['code']} từ {item['name']} ({item['org']}, SĐT: {item['phone']}) cho hồ sơ {item['target']}. Gửi /qr để xem danh sách chờ duyệt.",
-                    )
+            if not is_stopped_by_bot() and not is_deploying_now():
+                if last_qr_id is None:
+                    last_qr_id = fetch_max_qr_request_id()
+                else:
+                    for item in fetch_new_qr_requests(last_qr_id):
+                        last_qr_id = max(last_qr_id, item["id"])
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            f"[YÊU CẦU MỞ QR MỚI] Mã {item['code']} từ {item['name']} ({item['org']}, SĐT: {item['phone']}) cho hồ sơ {item['target']}. Gửi /qr để xem danh sách chờ duyệt.",
+                        )
 
 
 if __name__ == "__main__":
     main()
-

@@ -6,8 +6,10 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 ENV_FILE="$ROOT_DIR/.env.prod"
+TG_ENV_FILE="$ROOT_DIR/.env.telegram"
 COMPOSE_FILE="$ROOT_DIR/docker-compose.prod.yml"
 BACKUP_DIR="$ROOT_DIR/backups"
+DEPLOY_LOCK_FILE="$ROOT_DIR/.deploying"
 
 if [ ! -f "$ENV_FILE" ]; then
   echo "[LỖI] Không tìm thấy tệp $ENV_FILE trên máy chủ."
@@ -16,8 +18,13 @@ fi
 
 read_env_val() {
   local key="$1"
+  local file="${2:-$ENV_FILE}"
+  if [ ! -f "$file" ]; then
+    echo ""
+    return
+  fi
   local line
-  line="$(grep -E "^${key}=" "$ENV_FILE" | tail -n 1 || true)"
+  line="$(grep -E "^${key}=" "$file" | tail -n 1 || true)"
   if [ -z "$line" ]; then
     echo ""
     return
@@ -30,16 +37,27 @@ read_env_val() {
   printf '%s' "$val"
 }
 
-PG_USER="$(read_env_val POSTGRES_USER)"
+PG_USER="$(read_env_val POSTGRES_USER "$ENV_FILE")"
 PG_USER="${PG_USER:-puc_user}"
-PG_DB="$(read_env_val POSTGRES_DB)"
+PG_DB="$(read_env_val POSTGRES_DB "$ENV_FILE")"
 PG_DB="${PG_DB:-puc_cune}"
 
 RAW_URL="${SUPABASE_DATABASE_URL:-${1:-}}"
 if [ -z "$RAW_URL" ]; then
-  echo "Chuẩn bị sao chép nguyên vẹn 100% dữ liệu thực tế (kèm ảnh/video gốc trong bảng attachments) từ Supabase sang VPS."
-  printf "Dán chuỗi DATABASE_URL của Supabase/Render vào đây rồi nhấn Enter: "
-  read -r RAW_URL
+  RAW_URL="$(read_env_val SUPABASE_DATABASE_URL "$TG_ENV_FILE")"
+fi
+if [ -z "$RAW_URL" ]; then
+  RAW_URL="$(read_env_val SUPABASE_DATABASE_URL "$ENV_FILE")"
+fi
+if [ -z "$RAW_URL" ]; then
+  if [ -t 0 ]; then
+    echo "Chuẩn bị sao chép nguyên vẹn 100% dữ liệu thực tế (kèm ảnh/video gốc trong bảng attachments) từ Supabase sang VPS."
+    printf "Dán chuỗi DATABASE_URL của Supabase/Render vào đây rồi nhấn Enter: "
+    read -r RAW_URL
+  else
+    echo "[LỖI] Chưa cấu hình SUPABASE_DATABASE_URL trong .env.telegram hoặc .env.prod."
+    exit 1
+  fi
 fi
 
 # Làm sạch khoảng trắng, dấu nháy bao ngoài và tiền tố DATABASE_URL= nếu người dùng copy cả dòng từ Render
@@ -75,10 +93,11 @@ SRC_MANIFEST="$BACKUP_DIR/supabase-manifest-${STAMP}.txt"
 VPS_MANIFEST="$BACKUP_DIR/vps-manifest-${STAMP}.txt"
 
 cleanup_tmp() {
-  rm -f "$SRC_MANIFEST" "$VPS_MANIFEST" >/dev/null 2>&1 || true
+  rm -f "$SRC_MANIFEST" "$VPS_MANIFEST" "$DEPLOY_LOCK_FILE" >/dev/null 2>&1 || true
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" exec -T db rm -f "$TMP_CONTAINER_DUMP" >/dev/null 2>&1 || true
 }
 trap cleanup_tmp EXIT
+touch "$DEPLOY_LOCK_FILE" 2>/dev/null || true
 
 echo "=== BƯỚC 1/6: Đảm bảo container puc-db đang chạy và sao lưu dự phòng CSDL hiện tại của VPS ==="
 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up -d db

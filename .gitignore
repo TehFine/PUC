@@ -34,6 +34,8 @@ coverage/
 out/
 *.tsbuildinfo
 next-env.d.ts
+__pycache__/
+*.py[cod]
 
 # Dữ liệu PostgreSQL, bản sao lưu CSDL và tệp tải lên chạy cục bộ
 .local-db/
@@ -45,6 +47,8 @@ backups/
 
 # Nhật ký và tệp hệ thống
 .deploying
+.stopped_by_bot
+.rebooted_by_bot
 *.log
 npm-debug.log*
 .DS_Store

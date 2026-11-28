@@ -57,15 +57,15 @@ chown -R "$RUN_USER:$RUN_GROUP" "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 find "$BACKUP_DIR" -maxdepth 1 -type f -exec chmod 600 {} + 2>/dev/null || true
 
-# 2. Cấp quyền sudo tối thiểu (chỉ đọc UFW/Fail2Ban và khởi động lại dịch vụ Bot khi deploy code mới)
+# 2. Cấp quyền sudo tối thiểu (đọc UFW/Fail2Ban, khởi động lại dịch vụ Bot khi deploy và reboot VPS từ xa qua lệnh xác nhận 2 bước)
 SUDOERS_TMP="/etc/sudoers.d/puc-tg-monitor.tmp"
 cat > "$SUDOERS_TMP" <<EOF
-${RUN_USER} ALL=(root) NOPASSWD: /usr/sbin/ufw status, /usr/bin/fail2ban-client status sshd, /bin/systemctl restart puc-tg-bot.service, /usr/bin/systemctl restart puc-tg-bot.service
+${RUN_USER} ALL=(root) NOPASSWD: /usr/sbin/ufw status, /usr/bin/fail2ban-client status sshd, /bin/systemctl restart puc-tg-bot.service, /usr/bin/systemctl restart puc-tg-bot.service, /sbin/reboot, /usr/sbin/reboot, /bin/systemctl reboot
 EOF
 chmod 440 "$SUDOERS_TMP"
 visudo -cf "$SUDOERS_TMP" >/dev/null
 mv -f "$SUDOERS_TMP" /etc/sudoers.d/puc-tg-monitor
-echo "[2/4] Đã cấu hình quyền kiểm tra tường lửa và tự động khởi động lại Bot khi deploy."
+echo "[2/4] Đã cấu hình quyền kiểm tra tường lửa, tự khởi động lại Bot và quyền /reboot máy chủ."
 
 # 3. Chuẩn hóa lịch sao lưu 02:00 sáng hàng ngày về kịch bản trong kho mã nguồn
 if crontab -l >/dev/null 2>&1; then
