@@ -45,7 +45,7 @@ jobs:
           umask 077
           SERVER_PORT="${SERVER_PORT:-24700}"
           SERVER_USER="${SERVER_USER:-deploy}"
-          trap 'rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts' EXIT
+          trap 'rm -f ~/.ssh/deploy_key ~/.ssh/known_hosts ~/.ssh/remote_deploy.sh' EXIT
 
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
@@ -54,10 +54,14 @@ jobs:
             printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
             chmod 600 ~/.ssh/known_hosts
           else
-            echo "[deploy] Chưa khai báo SERVER_KNOWN_HOSTS; quét khóa SSH máy chủ cho phiên triển khai hiện tại..."
-            ssh-keyscan -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+            echo "[deploy] Chưa khai báo SERVER_KNOWN_HOSTS; quét khóa ed25519 (1 kết nối để không chạm ngưỡng UFW LIMIT)..."
+            ssh-keyscan -t ed25519 -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
             if [ ! -s ~/.ssh/known_hosts ]; then
-              ssh-keyscan -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+              ssh-keyscan -t rsa -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+            fi
+            if [ ! -s ~/.ssh/known_hosts ]; then
+              echo "::error::Không thể lấy khóa định danh SSH từ máy chủ trên cổng ${SERVER_PORT}."
+              exit 1
             fi
           fi
 
@@ -124,5 +128,15 @@ jobs:
 
           echo "[deploy] Hoàn tất triển khai thành công."
           EOF
-          } | ssh -T -i ~/.ssh/deploy_key -p "$SERVER_PORT" -o StrictHostKeyChecking=yes "${SERVER_USER}@${SERVER_HOST}" /bin/bash -s
+          } > ~/.ssh/remote_deploy.sh
+
+          rc=0
+          ssh -T -i ~/.ssh/deploy_key -p "$SERVER_PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "${SERVER_USER}@${SERVER_HOST}" /bin/bash -s < ~/.ssh/remote_deploy.sh || rc=$?
+          if [ "$rc" -eq 255 ]; then
+            echo "[deploy] Kết nối SSH lần 1 bị từ chối tạm thời (mã 255); chờ 32 giây qua cửa sổ UFW LIMIT rồi thử lại..."
+            sleep 32
+            ssh -T -i ~/.ssh/deploy_key -p "$SERVER_PORT" -o ConnectTimeout=15 -o StrictHostKeyChecking=yes "${SERVER_USER}@${SERVER_HOST}" /bin/bash -s < ~/.ssh/remote_deploy.sh
+          elif [ "$rc" -ne 0 ]; then
+            exit "$rc"
+          fi
 
