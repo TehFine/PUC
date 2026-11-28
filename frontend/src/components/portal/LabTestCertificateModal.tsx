@@ -1192,17 +1192,18 @@ export default function LabTestCertificateModal({ test, onClose }: Props) {
           justify-content: center;
           gap: 6px;
           padding: 7px 14px;
-          background: #dfe9f8;
+          background: #ffffff;
           color: #0084ff;
           border: none;
+          outline: none;
           border-radius: 8px;
           font-size: 13px;
           font-weight: 600;
           white-space: nowrap;
           flex-shrink: 0;
           cursor: pointer;
-          box-shadow: none;
-          transition: background 0.15s ease, color 0.15s ease;
+          box-shadow: var(--shadow-card-sm);
+          transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .cert-btn-text-mobile {
@@ -1210,8 +1211,9 @@ export default function LabTestCertificateModal({ test, onClose }: Props) {
         }
 
         .cert-btn-action:hover:not(:disabled) {
-          background: #d0dff5;
+          background: #f5f9ff;
           color: #006ee6;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .cert-btn-action:disabled {
@@ -1225,22 +1227,24 @@ export default function LabTestCertificateModal({ test, onClose }: Props) {
           justify-content: center;
           gap: 6px;
           padding: 7px 12px;
-          background: #dfe9f8;
+          background: #ffffff;
           color: #0084ff;
           border: none;
+          outline: none;
           border-radius: 8px;
           font-size: 13px;
           font-weight: 600;
           white-space: nowrap;
           flex-shrink: 0;
           cursor: pointer;
-          box-shadow: none;
-          transition: background 0.15s ease, color 0.15s ease;
+          box-shadow: var(--shadow-card-sm);
+          transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .cert-btn-print:hover {
-          background: #d0dff5;
+          background: #f5f9ff;
           color: #006ee6;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .cert-btn-close {

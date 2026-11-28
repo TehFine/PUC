@@ -182,8 +182,10 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           gap: 12px;
           padding: 14px 16px;
           border-radius: 8px;
-          border: 1px solid #d4d4d2;
+          border: none;
+          outline: none;
           background: #ffffff;
+          box-shadow: var(--shadow-card);
         }
         .pt-harvest-notice-body {
           flex: 1;

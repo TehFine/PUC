@@ -760,8 +760,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           height: 34px;
           padding: 0;
           border-radius: 6px;
-          border: 1px solid #d4d4d2;
+          border: none;
+          outline: none;
           background: #ffffff;
+          box-shadow: var(--shadow-card-sm);
           display: inline-flex;
           align-items: center;
           justify-content: center;
@@ -770,12 +772,12 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           font-size: 20px;
           line-height: 1;
           flex-shrink: 0;
-          transition: background-color 160ms ease, border-color 160ms ease;
+          transition: background-color 160ms ease, box-shadow 160ms ease;
         }
 
         .batch-qr-close:hover {
           background: #f7f7f5;
-          border-color: #14372f;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         /* ─── Thân cuộn dọc ─── */
@@ -941,23 +943,26 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .bqr-btn-secondary {
           background: #ffffff;
           color: #14372f;
-          border: 1px solid #d4d4d2;
+          border: none;
+          outline: none;
+          box-shadow: var(--shadow-card-sm);
         }
 
         .bqr-btn-secondary:hover:not(:disabled) {
           background: #f7f7f5;
-          border-color: #14372f;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .bqr-btn-primary {
           background: #14372f;
           color: #ffffff;
-          border: 1px solid #14372f;
+          border: none;
+          outline: none;
+          box-shadow: var(--shadow-btn-dark, var(--shadow-card-sm));
         }
 
         .bqr-btn-primary:hover:not(:disabled) {
           background: #0f2922;
-          border-color: #0f2922;
         }
 
         /* ─── Khung cấp mới dải tem ─── */
@@ -1107,8 +1112,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           text-align: center;
           padding: 36px 16px;
           background: #ffffff;
-          border: 1px solid #e2e5e3;
-          border-radius: 6px;
+          border: none;
+          outline: none;
+          border-radius: 8px;
+          box-shadow: var(--shadow-card);
           color: #5f6d66;
           font-size: 13px;
           line-height: 1.55;

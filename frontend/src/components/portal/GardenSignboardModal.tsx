@@ -854,36 +854,36 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           justify-content: center;
           gap: 7px;
           font-family: inherit;
-          background: #dfe9f8;
+          background: #ffffff;
           color: #0084ff;
-          border: 1px solid #bfdbfe;
+          border: none;
           border-radius: 6px;
           padding: 10px 18px;
           font-size: 13.5px;
           font-weight: 700;
           cursor: pointer;
           white-space: nowrap;
-          box-shadow: none;
+          box-shadow: var(--shadow-card-sm);
           outline: none;
-          transition: background-color 0.16s ease, color 0.16s ease;
+          transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
           flex-shrink: 0;
         }
 
         .signboard-download-btn {
-          background: #ecfdf5;
+          background: #ffffff;
           color: #15803d;
-          border-color: #a7f3d0;
         }
 
         .signboard-download-btn:hover:not(:disabled) {
-          background: #d1fae5;
+          background: #f4fbf7;
           color: #166534;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .signboard-print-btn:hover:not(:disabled) {
-          background: #d0dff5;
+          background: #f5f9ff;
           color: #006ee6;
-          box-shadow: none;
+          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .signboard-download-btn:disabled,
@@ -1040,8 +1040,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
         }
 
         .plate-qr-link:focus-visible {
-          outline: 2px solid #15803d;
-          outline-offset: 2px;
+          outline: none;
         }
 
         .plate-qr-img,
