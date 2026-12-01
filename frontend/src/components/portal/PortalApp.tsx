@@ -11,6 +11,7 @@ import {
   House,
   Mail,
   NotebookPen,
+  PublicIcon,
   Scale,
   TreePine,
   type LucideIcon,
@@ -31,6 +32,10 @@ import {
   warmPortalEssentialOfflineCache,
 } from "@/hooks/use-portal";
 import { PageSkeleton } from "@/components/ui/Skeleton";
+import {
+  isSecurityWarningNotification,
+  resolveNotificationIcon,
+} from "@/lib/notification-icons";
 import { isRealtimeStreamConnected, useRealtimeNotifications } from "@/lib/realtime-notifications";
 import {
   api,
@@ -1774,10 +1779,12 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
                       {group.items.map((item) => {
                         const isUnread = !item.readAt;
                         const timeLabel = formatTime(item.createdAt);
+                        const notifIcon = resolveNotificationIcon(item);
+                        const isSecurity = isSecurityWarningNotification(item);
                         return (
                           <li
                             key={item.id}
-                            className={`pt-notif-item ${isUnread ? "is-unread" : "is-read"} ${item.kind === "system" ? "is-system" : ""}`.trim()}
+                            className={`pt-notif-item ${isUnread ? "is-unread" : "is-read"} ${isSecurity ? "is-system" : ""}`.trim()}
                             role="button"
                             tabIndex={0}
                             onClick={() => void handleMarkRead(item)}
@@ -1788,6 +1795,14 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
                               }
                             }}
                           >
+                            {notifIcon && (
+                              <PublicIcon
+                                src={notifIcon.src}
+                                size={notifIcon.size ?? 18}
+                                color={notifIcon.color}
+                                className="pt-notif-lead-icon"
+                              />
+                            )}
                             <div className="pt-notif-content">
                               <div className="pt-notif-head">
                                 <strong>{item.title}</strong>

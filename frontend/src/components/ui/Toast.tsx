@@ -20,6 +20,8 @@ interface ToastItem {
   ttl: number;
   createdAt: number;
   leaving: boolean;
+  iconSrc?: string;
+  iconColor?: string;
 }
 
 const MAX_ACTIVE_TOASTS = 3;
@@ -237,7 +239,12 @@ function normalizeToastText(raw: string): string {
   return clean;
 }
 
-function push(tone: ToastTone, rawMessage: string, ttl: number) {
+function push(
+  tone: ToastTone,
+  rawMessage: string,
+  ttl: number,
+  options?: { iconSrc?: string; iconColor?: string },
+) {
   if (typeof window === "undefined") return;
   const message = normalizeToastText(rawMessage);
   if (!message) return;
@@ -253,7 +260,19 @@ function push(tone: ToastTone, rawMessage: string, ttl: number) {
   if (duplicate) return;
 
   const id = nextId++;
-  items = [...items, { id, tone, message, ttl, createdAt: now, leaving: false }];
+  items = [
+    ...items,
+    {
+      id,
+      tone,
+      message,
+      ttl,
+      createdAt: now,
+      leaving: false,
+      iconSrc: options?.iconSrc,
+      iconColor: options?.iconColor,
+    },
+  ];
 
   const activeItems = items.filter((it) => !it.leaving);
   if (activeItems.length > MAX_ACTIVE_TOASTS) {
@@ -273,6 +292,14 @@ export const toast = {
   error: (message: string) => push("error", message, 4800),
   info: (message: string) => push("info", message, 3200),
   exit: (message: string) => push("exit", message, 3000),
+  securityWarn: (message: string) =>
+    push("error", message, 5200, { iconSrc: "/warn.png", iconColor: "#b91c1c" }),
+  diaryNote: (message: string) =>
+    push("info", message, 3600, { iconSrc: "/edit.png", iconColor: "#15803d" }),
+  diaryConfirm: (message: string) =>
+    push("success", message, 3800, { iconSrc: "/confirm.png", iconColor: "#15803d" }),
+  plotChanges: (message: string) =>
+    push("success", message, 3800, { iconSrc: "/changes.png", iconColor: "#15803d" }),
 };
 
 function isMobileToastViewport(): boolean {
@@ -445,17 +472,19 @@ function ToastCard({ item }: { item: ToastItem }) {
 
   const isSpinner = item.tone === "loading" || item.tone === "offline";
   const iconColor =
-    item.tone === "error" || item.tone === "offline"
+    item.iconColor ??
+    (item.tone === "error" || item.tone === "offline"
       ? "#b91c1c"
       : item.tone === "info" || item.tone === "loading" || item.tone === "exit"
         ? "#14372f"
-        : "#15803d";
+        : "#15803d");
   const iconSrc =
-    item.tone === "error"
+    item.iconSrc ??
+    (item.tone === "error"
       ? "/icons/alert-triangle.svg"
       : item.tone === "exit"
         ? "/logout.png"
-        : "/accept.png";
+        : "/accept.png");
 
   return (
     <div

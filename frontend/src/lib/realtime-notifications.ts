@@ -17,6 +17,12 @@ import {
   AUTH_LOGOUT_EVENT,
   AUTH_SCOPE_CHANGED_EVENT,
 } from "@/lib/api-client";
+import {
+  isDiaryVerifiedNotification,
+  isFarmerDiaryNotification,
+  isPlotMapUpdateNotification,
+  isSecurityWarningNotification,
+} from "@/lib/notification-icons";
 import { notifySystemAlertsChanged } from "@/lib/system-alert";
 import type { NotificationKind } from "@/types/notifications";
 
@@ -204,6 +210,7 @@ function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
 
   if (item.kind === "system") {
     refreshMountedApiQueries("/system-alerts");
+    refreshMountedApiQueries("/audit-log");
     refreshMountedApiQueries("/households");
     refreshMountedApiQueries("/accounts");
     refreshMountedApiQueries("/registrations");
@@ -241,7 +248,17 @@ function handleStreamData(raw: string): void {
       document.visibilityState === "visible" &&
       rememberToastedId(parsed.item.id)
     ) {
-      toast.info(parsed.item.title);
+      if (isSecurityWarningNotification(parsed.item)) {
+        toast.securityWarn(parsed.item.title);
+      } else if (isPlotMapUpdateNotification(parsed.item)) {
+        toast.plotChanges(parsed.item.title);
+      } else if (isDiaryVerifiedNotification(parsed.item)) {
+        toast.diaryConfirm(parsed.item.title);
+      } else if (isFarmerDiaryNotification(parsed.item)) {
+        toast.diaryNote(parsed.item.title);
+      } else {
+        toast.info(parsed.item.title);
+      }
     }
     return;
   }

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { Bell } from "@/components/ui/PublicIcon";
+import { Bell, PublicIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import {
   notifyCountsChanged,
@@ -25,6 +25,11 @@ import { api } from "@/lib/api-client";
 import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import { markNotificationsReadBatch } from "@/lib/notification-badges";
+import {
+  isPlotMapUpdateNotification,
+  isSecurityWarningNotification,
+  resolveNotificationIcon,
+} from "@/lib/notification-icons";
 import type { Tone } from "@/lib/portal-labels";
 import { isRealtimeStreamConnected, useRealtimeNotifications } from "@/lib/realtime-notifications";
 import type { NotificationItem, NotificationList } from "@/types/notifications";
@@ -50,6 +55,12 @@ const BroadcastNoticeModal = dynamic(
 );
 
 function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
+  if (isSecurityWarningNotification(item)) {
+    return { label: "Cảnh báo bảo mật", tone: "red" };
+  }
+  if (isPlotMapUpdateNotification(item)) {
+    return { label: "Bản đồ thửa đất", tone: "green" };
+  }
   const link = (item.link || "").toLowerCase();
   if (link.includes("sub=trace-requests")) {
     const isHandled =
@@ -120,6 +131,8 @@ function navigateAdminNotification(
       requestSystemTab("trace-requests", parsedId);
     } else if (link.includes("sub=deletions")) {
       requestSystemTab("deletions", parsedId);
+    } else if (link.includes("sub=audit") || isSecurityWarningNotification(item)) {
+      requestSystemTab("audit");
     } else if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) {
       requestSystemTab("alerts");
     } else {
@@ -352,43 +365,56 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                         const meta = kindMeta(item);
                         const timeLabel = formatTime(item.createdAt);
                         const bodyText = formatDiaryNotificationBody(item);
+                        const notifIcon = resolveNotificationIcon(item);
                         return (
                           <button
                             key={item.id}
                             type="button"
-                            className={`admin-notif-card ${item.readAt ? "is-read" : "is-unread"}`}
+                            className={`admin-notif-card ${item.readAt ? "is-read" : "is-unread"}${
+                              notifIcon ? " has-lead-icon" : ""
+                            }`}
                             onClick={() => void handleSelect(item)}
                           >
-                            <div className="admin-notif-card-top">
-                              <span
-                                className="admin-notif-card-kind"
-                                style={{
-                                  color:
-                                    meta.tone === "red"
-                                      ? "#b91c1c"
-                                      : meta.tone === "gold"
-                                        ? "#9a6712"
-                                        : meta.tone === "green"
-                                          ? "#15803d"
-                                          : meta.tone === "blue"
-                                            ? "#007aff"
-                                            : "#5f6d66",
-                                }}
-                              >
-                                {meta.label}
-                              </span>
-                              {timeLabel && (
-                                <span className="admin-notif-card-time">{timeLabel}</span>
-                              )}
-                            </div>
-                            <strong className="admin-notif-card-title">
-                              {item.title}
-                            </strong>
-                            {bodyText && (
-                              <p className="admin-notif-card-body">
-                                {bodyText}
-                              </p>
+                            {notifIcon && (
+                              <PublicIcon
+                                src={notifIcon.src}
+                                size={notifIcon.size ?? 18}
+                                color={notifIcon.color}
+                                className="admin-notif-lead-icon"
+                              />
                             )}
+                            <span className="admin-notif-card-content">
+                              <span className="admin-notif-card-top">
+                                <span
+                                  className="admin-notif-card-kind"
+                                  style={{
+                                    color:
+                                      meta.tone === "red"
+                                        ? "#b91c1c"
+                                        : meta.tone === "gold"
+                                          ? "#9a6712"
+                                          : meta.tone === "green"
+                                            ? "#15803d"
+                                            : meta.tone === "blue"
+                                              ? "#007aff"
+                                              : "#5f6d66",
+                                  }}
+                                >
+                                  {meta.label}
+                                </span>
+                                {timeLabel && (
+                                  <span className="admin-notif-card-time">{timeLabel}</span>
+                                )}
+                              </span>
+                              <strong className="admin-notif-card-title">
+                                {item.title}
+                              </strong>
+                              {bodyText && (
+                                <p className="admin-notif-card-body">
+                                  {bodyText}
+                                </p>
+                              )}
+                            </span>
                           </button>
                         );
                       })}

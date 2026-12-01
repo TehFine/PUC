@@ -3,6 +3,7 @@ import { Bai_Jamjuree } from "next/font/google";
 import { headers } from "next/headers";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import DevToolsSecurityGuard from "@/components/auth/DevToolsSecurityGuard";
 import NetworkStatus from "@/components/ui/NetworkStatus";
 import SystemAlertBanner from "@/components/ui/SystemAlertBanner";
 import { Toaster } from "@/components/ui/Toast";
@@ -100,6 +101,7 @@ export default async function RootLayout({
         <KeyboardScrollGuard />
         <DockScrollCenterGuard />
         <AuthProvider>
+          <DevToolsSecurityGuard />
           <SystemAlertBanner />
           {children}
         </AuthProvider>
