@@ -107,7 +107,7 @@ svg.ios-spinner,
   display: block;
   width: var(--sk-w, 100%);
   height: var(--sk-h, 14px);
-  border-radius: var(--sk-r, 4px);
+  border-radius: var(--sk-r, 6px);
   background: var(--sk-base);
 }
 .sk::after {
