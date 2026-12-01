@@ -1544,7 +1544,7 @@ function JournalDetailModal({
             />
           </span>
         </div>
-        {(entry.updatedByName || entry.updatedAt) && (
+        {(Boolean(entry.updatedByName) || (entry.editCount ?? 0) > 0) && (
           <>
             <div className="pt-detail-cell">
               <span className="pt-detail-cell-label">Người chỉnh sửa</span>
@@ -1789,7 +1789,7 @@ function SprayDetailModal({
             <span className="pt-detail-cell-value">{formatDiaryRole(record.recordedByRole) || "Chủ hộ"}</span>
           </div>
         )}
-        {(record.updatedByName || record.updatedAt) && (
+        {(Boolean(record.updatedByName) || (record.editCount ?? 0) > 0) && (
           <>
             <div className="pt-detail-cell">
               <span className="pt-detail-cell-label">Người chỉnh sửa</span>

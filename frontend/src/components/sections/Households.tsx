@@ -6,6 +6,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { useApiList } from "@/hooks/use-api";
 import BlockState from "@/components/admin/shared/BlockState";
 import { requestSystemTab } from "@/components/admin/shared/counts-events";
+import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
 import Pagination from "@/components/admin/shared/Pagination";
 import DeletionRequestModal from "@/components/settings/DeletionRequestModal";
 import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
@@ -250,23 +251,27 @@ export default function Households() {
                     className="admin-diary-row admin-hh-row"
                     onClick={() => setViewing(h)}
                   >
-                    <span className="admin-audit-row-main">
-                      <strong className="admin-diary-hh">{h.name}</strong>
-                      {pendingDel ? (
-                        <span className="admin-audit-row-sub" style={{ color: "#9a6712" }}>
-                          Chờ Phó HTX duyệt xóa
+                    <span className="admin-hh-identity">
+                      <HouseholdAvatar
+                        name={h.name}
+                        avatarUrl={h.avatarUrl}
+                        bg={zc.bg}
+                        fg={zc.text}
+                      />
+                      <span className="admin-audit-row-main">
+                        <strong className="admin-diary-hh">{h.name}</strong>
+                        <span className="admin-hh-subarea">
+                          <span className="admin-hh-subarea-primary" style={{ color: zc.text }}>
+                            {primaryArea}
+                          </span>
+                          {subArea ? `, ${subArea}` : ""}
                         </span>
-                      ) : null}
-                    </span>
-                    <span className="admin-diary-right admin-hh-right">
-                      <span className="admin-diary-meta-stack">
-                        <span className="admin-hh-area" style={{ color: zc.text }}>
-                          {primaryArea}
-                        </span>
-                        {subArea ? (
-                          <span className="admin-diary-verify-sub">{subArea}</span>
-                        ) : null}
                       </span>
+                    </span>
+                    <span className="admin-diary-right">
+                      {pendingDel ? (
+                        <span className="admin-hh-pending-del">Chờ Phó HTX duyệt xóa</span>
+                      ) : null}
                       <DetailArrowIcon className="admin-diary-arrow" size={20} />
                     </span>
                   </button>

@@ -57,7 +57,11 @@ export function JournalDetailModal({
     setVerifying(true);
     try {
       await api.post(`/journal/${entry.id}/verify`, { verified: !isVerified });
-      toast.success(!isVerified ? "Đã xác minh bản ghi nhật ký canh tác." : "Đã chuyển về trạng thái tự khai báo.");
+      if (!isVerified) {
+        toast.diaryConfirm("Đã xác nhận bản ghi nhật ký canh tác");
+      } else {
+        toast.info("Đã chuyển về trạng thái tự khai báo");
+      }
       onVerified?.();
     } catch (err) {
       toast.error(errorMessage(err, "Không thể cập nhật trạng thái xác minh nhật ký."));
@@ -117,7 +121,7 @@ export function JournalDetailModal({
         </div>
       </div>
 
-      <div className="admin-detail-list-card" style={{ marginBottom: 0 }}>
+      <div className="admin-detail-list-card admin-detail-list-flat" style={{ marginBottom: 0 }}>
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Trạng thái kiểm chứng</span>
           <div className={`admin-detail-list-value ${isVerified ? "is-ok" : ""}`}>
@@ -186,7 +190,7 @@ export function JournalDetailModal({
           <span className="admin-detail-list-label">Người ghi ban đầu</span>
           <div className="admin-detail-list-value">{entry.recorder}</div>
         </div>
-        {(entry.updatedByName || entry.updatedAt) && (
+        {(Boolean(entry.updatedByName) || (entry.editCount ?? 0) > 0) && (
           <>
             <div className="admin-detail-list-row">
               <span className="admin-detail-list-label">Người chỉnh sửa</span>

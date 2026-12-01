@@ -5,6 +5,7 @@ export interface JournalRow {
   entryOn: string;
   householdId: number;
   householdName: string;
+  householdAvatarUrl?: string | null;
   plotCode: string;
   activity: string;
   detail: string | null;
@@ -73,6 +74,7 @@ export interface SprayRow {
   sprayedOn: string;
   householdId: number;
   householdName: string;
+  householdAvatarUrl?: string | null;
   pesticideId: number;
   pesticideName: string;
   source: string | null;

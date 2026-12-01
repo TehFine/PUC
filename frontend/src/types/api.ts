@@ -92,6 +92,7 @@ export interface HouseholdDto {
   areaHa: number;
   status: "qualified" | "improve" | "pending" | "violation";
   publicTraceConsent?: boolean;
+  avatarUrl?: string | null;
   diaryCount?: number;
   plotCodesSummary?: string | null;
 }
@@ -144,6 +145,7 @@ export interface JournalDto {
   entryOn: string;
   householdId?: number;
   householdName: string;
+  householdAvatarUrl?: string | null;
   plotCode: string;
   activity: string;
   detail: string | null;
@@ -177,6 +179,7 @@ export interface SprayDto {
   sprayedOn: string;
   householdId?: number;
   householdName: string;
+  householdAvatarUrl?: string | null;
   plotCode?: string | null;
   pesticideId?: number;
   pesticideName: string;

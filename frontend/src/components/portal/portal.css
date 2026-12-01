@@ -3295,7 +3295,7 @@ body.pt-body {
   .pt-diary-create-btn {
     min-height: 36px;
     padding: 8px 14px;
-    font-size: 13px;
+    font-size: 13.5px;
   }
 
   .pt-diary-day-groups {
@@ -3886,8 +3886,10 @@ body.pt-body {
   align-items: center;
   justify-content: center;
   padding: 12px 20px;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-family: var(--font-body-stack);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   border-radius: 6px;
 }
 
@@ -6784,9 +6786,11 @@ body.pt-body {
   border: none !important;
   outline: none !important;
   border-radius: 6px;
-  font: inherit;
-  font-size: 14px;
+  font-family: var(--font-body-stack);
+  font-variation-settings: normal;
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.25;
   cursor: pointer;
   user-select: none;
@@ -6818,7 +6822,10 @@ body.pt-body {
 .pt-btn-sm {
   min-height: 34px;
   padding: 6px 14px;
-  font-size: 13px;
+  font-family: var(--font-body-stack);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   border-radius: 6px;
 }
 
@@ -7016,20 +7023,25 @@ body.pt-body {
   cursor: grab;
 }
 
+.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal)>.pt-sheet-topbar {
+  background: #eeeef2;
+}
+
 .pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal)>.pt-sheet-topbar::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 20px;
+  top: calc(100% - 3px);
+  height: 23px;
   z-index: 6;
   pointer-events: none;
   background: linear-gradient(180deg,
       #eeeef2 0%,
-      rgba(238, 238, 242, 0.95) 22%,
-      rgba(238, 238, 242, 0.76) 48%,
-      rgba(238, 238, 242, 0.36) 76%,
+      #eeeef2 16%,
+      rgba(238, 238, 242, 0.95) 34%,
+      rgba(238, 238, 242, 0.76) 56%,
+      rgba(238, 238, 242, 0.36) 80%,
       rgba(238, 238, 242, 0) 100%);
 }
 
@@ -7279,7 +7291,7 @@ body.pt-body {
 
   .pt-sheet.is-drawer .pt-drawer-back-btn:hover svg,
   .pt-sheet.is-drawer .pt-drawer-back-btn:hover .pub-icon {
-    transform: translateX(2px);
+    transform: translateY(1.5px);
   }
 
   .pt-sheet.is-drawer .pt-drawer-back-btn:active {
@@ -8106,7 +8118,9 @@ body.pt-body {
   position: relative;
   z-index: 5;
   text-align: center;
-  padding: 2px 12px 6px;
+  margin: 0 -20px;
+  padding: 2px 32px 6px;
+  background: #eeeef2;
   flex-shrink: 0;
   user-select: none;
   -webkit-user-select: none;
@@ -8118,13 +8132,14 @@ body.pt-body {
   position: absolute;
   left: 0;
   right: 0;
-  top: 100%;
-  height: 16px;
+  top: calc(100% - 3px);
+  height: 20px;
   pointer-events: none;
   background: linear-gradient(180deg,
       #eeeef2 0%,
-      rgba(238, 238, 242, 0.92) 26%,
-      rgba(238, 238, 242, 0.54) 62%,
+      #eeeef2 18%,
+      rgba(238, 238, 242, 0.93) 38%,
+      rgba(238, 238, 242, 0.56) 68%,
       rgba(238, 238, 242, 0) 100%);
 }
 
@@ -8134,7 +8149,7 @@ body.pt-body {
   font-variation-settings: normal;
   font-size: 24px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 30px;
   letter-spacing: -0.025em;
   color: #0b0f19;
 }
@@ -8294,9 +8309,11 @@ body.pt-body {
   border: none !important;
   outline: none !important;
   color: #ffffff !important;
-  font-family: inherit;
+  font-family: var(--font-body-stack);
+  font-variation-settings: normal;
   font-size: 13.5px;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1.2;
   padding: 10px 22px;
   border-radius: 6px;
@@ -10402,6 +10419,11 @@ body.pt-body {
 .pt-notif-item:focus,
 .pt-notif-item:focus-visible {
   outline: none;
+}
+
+.pt-notif-lead-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
 }
 
 .pt-notif-content {

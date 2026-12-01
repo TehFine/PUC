@@ -25,9 +25,9 @@ import {
   type AdminJournalTabId,
 } from "@/components/admin/shared/counts-events";
 import DeleteDialog from "@/components/admin/shared/DeleteDialog";
+import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
 import Pagination from "@/components/admin/shared/Pagination";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
-import { formatVn } from "@/components/admin/shared/form-utils";
 import { badgeOf, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
 import { useHouseholdOptions, usePesticideOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
@@ -43,7 +43,6 @@ import {
   ViolationFormModal,
   ViolationResolveModal,
 } from "@/components/admin/journal/ViolationModals";
-import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { extractSafeMediaUrls, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import { formatDate, formatTime } from "@/utils/format";
 import type { DashboardSummary } from "@/types/dashboard";
@@ -57,25 +56,25 @@ const VIOLATION_STATUS_OPTIONS = optionsOf(VIOLATION_STATUS);
 
 type AdminCombinedDiaryItem =
   | {
-      kind: "journal";
-      key: string;
-      id: number;
-      date: string;
-      recordedAt: number;
-      householdId: number;
-      householdName: string;
-      entry: JournalRow;
-    }
+    kind: "journal";
+    key: string;
+    id: number;
+    date: string;
+    recordedAt: number;
+    householdId: number;
+    householdName: string;
+    entry: JournalRow;
+  }
   | {
-      kind: "spray";
-      key: string;
-      id: number;
-      date: string;
-      recordedAt: number;
-      householdId: number;
-      householdName: string;
-      record: SprayRow;
-    };
+    kind: "spray";
+    key: string;
+    id: number;
+    date: string;
+    recordedAt: number;
+    householdId: number;
+    householdName: string;
+    record: SprayRow;
+  };
 
 interface AdminDiaryDayGroup<T> {
   date: string;
@@ -220,35 +219,19 @@ export default function Journal() {
 
   // Options for selectors
   const { households, options: householdOptions } = useHouseholdOptions();
+  const householdById = useMemo(
+    () => new Map(households.map((h) => [Number(h.id), h])),
+    [households],
+  );
   const { pesticides, options: pesticideOptions } = usePesticideOptions(Boolean(editingSpray));
 
   // Dashboard summary
   const { data: summary, refresh: refreshSummary } = useApi<DashboardSummary>("/dashboard/summary");
 
-  // Compute real KPIs from summary & loaded lists (no hardcoded numbers)
-  const qualifiedHouseholds =
-    summary?.counts?.qualifiedHouseholds ?? households.filter((h) => h.status === "qualified").length;
-  const improveHouseholds = useMemo(() => {
-    const raw = summary?.householdStatus;
-    if (Array.isArray(raw)) {
-      let sum = 0;
-      for (const item of raw) {
-        if (item && (item.status === "improve" || item.status === "pending")) {
-          sum += Number(item.count) || 0;
-        }
-      }
-      return sum;
-    }
-    if (raw && typeof raw === "object") {
-      return (Number(raw.improve) || 0) + (Number(raw.pending) || 0);
-    }
-    return households.filter((h) => h.status === "improve" || h.status === "pending").length;
-  }, [summary?.householdStatus, households]);
   const openViolations =
     summary?.counts?.openViolations ??
     (canReadViolations ? violationsList.rows.filter((v) => v.status === "open").length : 0);
   const combinedTotal = (canReadJournal ? journalList.total : 0) + (canReadSpray ? sprayList.total : 0);
-  const journalRecent = summary?.counts?.journalLast30Days ?? combinedTotal;
 
   // Modals for Journal
   const [viewingJournal, setViewingJournal] = usePersistedRecordSelection(
@@ -303,19 +286,19 @@ export default function Journal() {
   const tabs: TabItem<Tab>[] = [
     {
       id: "journal",
-      label: "Nhật ký canh tác",
+      label: "Lịch sử nhật ký",
       badge: combinedTotal,
       pendingBadge: getSubBadge("journal", "journal"),
     },
     ...(canReadViolations
       ? [
-          {
-            id: "violations" as const,
-            label: "Vi phạm",
-            badge: openViolations || violationsList.total,
-            pendingBadge: getSubBadge("journal", "violations"),
-          },
-        ]
+        {
+          id: "violations" as const,
+          label: "Vi phạm",
+          badge: openViolations || violationsList.total,
+          pendingBadge: getSubBadge("journal", "violations"),
+        },
+      ]
       : []),
   ];
 
@@ -430,25 +413,6 @@ export default function Journal() {
         </div>
       )}
 
-      <div className="compliance-kpi" role="region" aria-label="Tổng hợp tuân thủ canh tác">
-        <div className="comp-kpi-row ok">
-          <span className="comp-kpi-label">Hộ đủ chuẩn xuất khẩu</span>
-          <strong className="comp-kpi-num">{formatVn(qualifiedHouseholds)}</strong>
-        </div>
-        <div className="comp-kpi-row warn">
-          <span className="comp-kpi-label">Hộ cần cải thiện, chờ duyệt</span>
-          <strong className="comp-kpi-num">{formatVn(improveHouseholds)}</strong>
-        </div>
-        <div className="comp-kpi-row danger">
-          <span className="comp-kpi-label">Vi phạm đang mở</span>
-          <strong className="comp-kpi-num">{formatVn(openViolations)}</strong>
-        </div>
-        <div className="comp-kpi-row info">
-          <span className="comp-kpi-label">Nhật ký 30 ngày</span>
-          <strong className="comp-kpi-num">{formatVn(journalRecent)}</strong>
-        </div>
-      </div>
-
       {tabs.length > 1 && (
         <TabBar
           tabs={tabs}
@@ -520,36 +484,41 @@ export default function Journal() {
                       {group.items.map((item) => {
                         if (item.kind === "journal") {
                           const j = item.entry;
+                          const hhInfo = householdById.get(Number(j.householdId));
                           const zc = getZoneColor(j.plotCode);
-                          const declaredTime = formatTime(j.serverRecordedAt || j.clientCapturedAt);
+                          const declaredTime = formatTime(j.serverRecordedAt || j.clientCapturedAt) || "Trong ngày";
+                          const avatarUrl = j.householdAvatarUrl ?? hhInfo?.avatarUrl;
+                          const isVerified = j.verificationStatus === "verified" || j.trustLevel === 1;
+                          const isNeedCheck = j.verificationStatus !== "verified" && j.trustLevel === 3;
 
                           return (
                             <li key={item.key}>
                               <button
                                 type="button"
-                                className="admin-diary-row"
+                                className="admin-diary-row admin-diary-ledger-row"
                                 onClick={() => setViewingJournal(j)}
                               >
-                                <span className="admin-diary-main">
-                                  <strong className="admin-diary-hh">{j.householdName}</strong>
-                                  <span className="admin-diary-plot" style={{ color: zc.text }}>
-                                    Thửa {j.plotCode}
+                                <HouseholdAvatar
+                                  name={j.householdName}
+                                  avatarUrl={avatarUrl}
+                                  bg={zc.bg}
+                                  fg={zc.text}
+                                />
+                                <span className="admin-diary-ledger-body">
+                                  <span className="admin-diary-main">
+                                    <strong className="admin-diary-hh">{j.householdName}</strong>
+                                    <span className="admin-diary-plot">Thửa {j.plotCode}</span>
                                   </span>
-                                </span>
-                                <span className="admin-diary-right">
-                                  <span className="admin-diary-meta-stack">
-                                    {declaredTime && (
-                                      <span className="admin-diary-time">{declaredTime}</span>
-                                    )}
+                                  <span
+                                    className={`admin-diary-meta-stack ${
+                                      isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                    }`.trim()}
+                                  >
+                                    <span className="admin-diary-time">{declaredTime}</span>
                                     <span
                                       className={`admin-diary-verify-sub ${
-                                        j.verificationStatus === "verified" || j.trustLevel === 1 ? "is-verified" : ""
-                                      }`}
-                                      style={
-                                        j.verificationStatus !== "verified" && j.trustLevel === 3
-                                          ? { color: "#9a6712", fontWeight: 600 }
-                                          : undefined
-                                      }
+                                        isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                      }`.trim()}
                                     >
                                       {j.verificationStatus === "verified"
                                         ? "HTX đã xác minh"
@@ -560,7 +529,6 @@ export default function Journal() {
                                             : "Tự khai báo"}
                                     </span>
                                   </span>
-                                  <DetailArrowIcon className="admin-diary-arrow" size={20} />
                                 </span>
                               </button>
                             </li>
@@ -568,39 +536,44 @@ export default function Journal() {
                         }
 
                         const s = item.record;
-                        const zc = s.plotCode ? getZoneColor(s.plotCode) : null;
-                        const declaredTime = formatTime(s.serverRecordedAt || s.clientCapturedAt);
+                        const hhInfo = householdById.get(Number(s.householdId));
+                        const firstHhPlot = hhInfo?.plotCodesSummary?.split(",")[0]?.trim();
+                        const zc = getZoneColor(s.plotCode || firstHhPlot || hhInfo?.villageName || String(s.householdId));
+                        const declaredTime = formatTime(s.serverRecordedAt || s.clientCapturedAt) || "Trong ngày";
+                        const avatarUrl = s.householdAvatarUrl ?? hhInfo?.avatarUrl;
+                        const isVerified = s.verificationStatus === "verified" || s.trustLevel === 1;
+                        const isNeedCheck = s.verificationStatus !== "verified" && s.trustLevel === 3;
 
                         return (
                           <li key={item.key}>
                             <button
                               type="button"
-                              className="admin-diary-row"
+                              className="admin-diary-row admin-diary-ledger-row"
                               onClick={() => setViewingSpray(s)}
                             >
-                              <span className="admin-diary-main">
-                                <strong className="admin-diary-hh">{s.householdName}</strong>
-                                <span
-                                  className="admin-diary-plot"
-                                  style={zc ? { color: zc.text } : undefined}
-                                >
-                                  {s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn"}
+                              <HouseholdAvatar
+                                name={s.householdName}
+                                avatarUrl={avatarUrl}
+                                bg={zc.bg}
+                                fg={zc.text}
+                              />
+                              <span className="admin-diary-ledger-body">
+                                <span className="admin-diary-main">
+                                  <strong className="admin-diary-hh">{s.householdName}</strong>
+                                  <span className="admin-diary-plot">
+                                    {s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn"}
+                                  </span>
                                 </span>
-                              </span>
-                              <span className="admin-diary-right">
-                                <span className="admin-diary-meta-stack">
-                                  {declaredTime && (
-                                    <span className="admin-diary-time">{declaredTime}</span>
-                                  )}
+                                <span
+                                  className={`admin-diary-meta-stack ${
+                                    isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                  }`.trim()}
+                                >
+                                  <span className="admin-diary-time">{declaredTime}</span>
                                   <span
                                     className={`admin-diary-verify-sub ${
-                                      s.verificationStatus === "verified" || s.trustLevel === 1 ? "is-verified" : ""
-                                    }`}
-                                    style={
-                                      s.verificationStatus !== "verified" && s.trustLevel === 3
-                                        ? { color: "#9a6712", fontWeight: 600 }
-                                        : undefined
-                                    }
+                                      isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                    }`.trim()}
                                   >
                                     {s.verificationStatus === "verified"
                                       ? "HTX đã xác minh"
@@ -611,7 +584,6 @@ export default function Journal() {
                                           : "Tự khai báo"}
                                   </span>
                                 </span>
-                                <DetailArrowIcon className="admin-diary-arrow" size={20} />
                               </span>
                             </button>
                           </li>
