@@ -69,7 +69,6 @@ export default function AccountsTab({
 }) {
   const { session, can } = useAuth();
   const currentUser = session?.user;
-  const canCreateAccount = can("accounts", "create");
   const canUpdateAccount = can("accounts", "update");
   const canDeleteAccount = can("accounts", "delete");
   const canReadDeletionRequests = can("deletion-requests", "read");
@@ -193,11 +192,6 @@ export default function AccountsTab({
           <option value="active">Hoạt động</option>
           <option value="locked">Đã khóa</option>
         </select>
-        {canCreateAccount && (
-          <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-            Thêm tài khoản
-          </button>
-        )}
       </div>
 
       <BlockState

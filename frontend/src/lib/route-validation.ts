@@ -32,14 +32,14 @@ export const ADMIN_SECTION_ALIASES: Record<string, { section: SectionId; sub?: s
   registrations: { section: "approval", sub: "registrations" },
   schedule: { section: "approval", sub: "schedule" },
   training: { section: "approval" },
-  spray: { section: "journal", sub: "spray" },
+  spray: { section: "journal", sub: "journal" },
   violations: { section: "journal", sub: "violations" },
 };
 
 const ADMIN_SUBTABS_BY_SECTION: Partial<Record<SectionId, ReadonlySet<string>>> = {
   zones: new Set(["map", "list"]),
   approval: new Set(["pending", "registrations", "schedule", "minutes"]),
-  journal: new Set(["protocol", "journal", "violations", "spray"]),
+  journal: new Set(["protocol", "journal", "violations"]),
   harvest: new Set(["lots", "plans", "stamps", "contracts", "enterprises"]),
   catalog: new Set(["protocol", "pesticide", "fertilizer", "variety", "diseases", "village", "standards"]),
   system: new Set(["accounts", "deletions", "trace-requests", "roles", "alerts", "audit"]),

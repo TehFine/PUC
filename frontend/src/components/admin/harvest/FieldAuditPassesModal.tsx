@@ -257,7 +257,7 @@ export default function FieldAuditPassesModal({
           className={`tab-btn ${activeTab === "passes" ? "active" : ""}`}
           onClick={() => setActiveTab("passes")}
         >
-          1. Cấp Thẻ Đoàn Thẩm định Thực địa (Đối tác / Tỉnh)
+          Cấp thẻ thẩm định
         </button>
         <button
           type="button"
@@ -266,7 +266,7 @@ export default function FieldAuditPassesModal({
           className={`tab-btn ${activeTab === "endorsement" ? "active" : ""}`}
           onClick={() => setActiveTab("endorsement")}
         >
-          2. Cấu hình Bảo chứng UBND Xã &amp; Cổng Tỉnh
+          Bảo chứng địa phương
         </button>
       </div>
 

@@ -232,14 +232,6 @@ export function SprayDetailModal({
             </div>
           </div>
         )}
-        {record.recordHash && (
-          <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Mã băm niêm phong</span>
-            <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums", fontSize: 12 }}>
-              {record.recordHash.slice(0, 20)}...
-            </div>
-          </div>
-        )}
       </div>
 
       {(canVerify || onExportHousehold) && (
@@ -261,7 +253,7 @@ export function SprayDetailModal({
               onClick={onExportHousehold}
               disabled={verifying}
             >
-              Xuất sổ PDF
+              Xuất PDF
             </button>
           )}
         </div>

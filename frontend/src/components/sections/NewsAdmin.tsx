@@ -194,9 +194,8 @@ export default function NewsAdmin() {
                       style={{
                         width: 68,
                         height: 48,
-                        borderRadius: 8,
+                        borderRadius: 6,
                         overflow: "hidden",
-                        border: "1px solid var(--border)",
                         background: "#f4f6f3",
                       }}
                     >

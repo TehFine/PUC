@@ -670,7 +670,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         }
 
         .batch-qr-modal {
-          background: #ffffff;
+          background: #eeeef2;
           width: 100%;
           max-width: 100%;
           height: auto;
@@ -678,7 +678,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           display: flex;
           flex-direction: column;
           border-radius: 8px 8px 0 0;
-          border-top: 1px solid rgba(20, 55, 47, 0.14);
+          border-top: none;
           box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
           overflow: hidden;
           backface-visibility: hidden;
@@ -701,9 +701,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             min-height: 100dvh;
             max-height: 100dvh;
             margin: 0;
-            border-radius: 0;
+            border-radius: 8px 0 0 8px;
             border: none;
-            border-left: 1px solid rgba(20, 55, 47, 0.14);
+            outline: none;
+            overflow: hidden;
             box-shadow: -16px 0 40px rgba(15, 23, 42, 0.14);
             animation: bqr-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
           }
@@ -711,24 +712,45 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         /* ─── Thanh tiêu đề ─── */
         .batch-qr-topbar {
+          position: relative;
+          z-index: 6;
           flex-shrink: 0;
-          background: #ffffff;
-          border-bottom: 1px solid #e2e5e3;
+          background: #eeeef2;
+          border-bottom: none;
           touch-action: pinch-zoom;
         }
 
+        .batch-qr-topbar::after {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          top: 100%;
+          height: 20px;
+          z-index: 6;
+          pointer-events: none;
+          background: linear-gradient(
+            180deg,
+            #eeeef2 0%,
+            rgba(238, 238, 242, 0.95) 22%,
+            rgba(238, 238, 242, 0.76) 48%,
+            rgba(238, 238, 242, 0.36) 76%,
+            rgba(238, 238, 242, 0) 100%
+          );
+        }
+
         .batch-qr-header {
-          padding: 14px 16px;
+          padding: 14px 16px 6px;
           display: grid;
           grid-template-columns: 36px minmax(0, 1fr) 36px;
           align-items: center;
           gap: 12px;
-          background: #ffffff;
+          background: #eeeef2;
         }
 
         @media screen and (min-width: 760px) {
           .batch-qr-header {
-            padding: 18px 24px 16px;
+            padding: 16px 24px 7px;
           }
         }
 
@@ -791,13 +813,16 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           touch-action: pan-y pinch-zoom;
           display: flex;
           flex-direction: column;
-          background: #f7f7f5;
+          background: #eeeef2;
         }
 
         /* ─── Thanh chuyển chế độ và nút thao tác ─── */
         .batch-qr-toolbar {
+          margin: 20px 16px 0;
           padding: 12px 16px;
-          border-bottom: 1px solid #e2e5e3;
+          border: none;
+          border-radius: 8px;
+          box-shadow: var(--shadow-card);
           display: flex;
           flex-direction: column;
           gap: 10px;
@@ -807,7 +832,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         @media screen and (min-width: 760px) {
           .batch-qr-toolbar {
-            padding: 14px 24px;
+            margin: 20px 24px 0;
+            padding: 14px 20px;
           }
         }
 

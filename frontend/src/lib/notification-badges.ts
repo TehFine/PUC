@@ -97,7 +97,7 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (link.includes("sub=spray") || link.includes("section=spray")) {
-    return { section: "journal", sub: "spray", entityId };
+    return { section: "journal", sub: "journal", entityId };
   }
   if (item.kind === "violation" || link.includes("violation")) {
     return { section: "journal", sub: "violations", entityId };
@@ -290,8 +290,7 @@ function canStaffSeeTarget(
       return can("plots", "read");
     case "journal":
       if (target.sub === "violations") return can("violations", "read");
-      if (target.sub === "spray") return can("spray", "read");
-      return can("journal", "read");
+      return can("journal", "read") || can("spray", "read");
     case "reports":
       return can("reports", "read");
     case "testing":

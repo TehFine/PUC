@@ -252,7 +252,7 @@ export default function HouseholdDetailModal({
                 className="btn btn-outline btn-sm"
                 onClick={() => setExportLogbookOpen(true)}
               >
-                Xuất sổ PDF hộ này
+                Xuất PDF
               </button>
             </div>
           )}

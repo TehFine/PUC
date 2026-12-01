@@ -28,7 +28,7 @@ import DeleteDialog from "@/components/admin/shared/DeleteDialog";
 import Pagination from "@/components/admin/shared/Pagination";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import { formatVn } from "@/components/admin/shared/form-utils";
-import { badgeOf, MRL_STATUS, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
+import { badgeOf, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
 import { useHouseholdOptions, usePesticideOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { getZoneColor } from "@/components/zones/zone-data";
@@ -45,7 +45,7 @@ import {
 } from "@/components/admin/journal/ViolationModals";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { extractSafeMediaUrls, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
-import { formatDate } from "@/utils/format";
+import { formatDate, formatTime } from "@/utils/format";
 import type { DashboardSummary } from "@/types/dashboard";
 import type { JournalRow, SprayRow, ViolationRow } from "@/types/journal";
 
@@ -54,7 +54,28 @@ const PAGE_SIZE = 25;
 
 const SEVERITY_OPTIONS = optionsOf(SEVERITY);
 const VIOLATION_STATUS_OPTIONS = optionsOf(VIOLATION_STATUS);
-const MRL_OPTIONS = optionsOf(MRL_STATUS);
+
+type AdminCombinedDiaryItem =
+  | {
+      kind: "journal";
+      key: string;
+      id: number;
+      date: string;
+      recordedAt: number;
+      householdId: number;
+      householdName: string;
+      entry: JournalRow;
+    }
+  | {
+      kind: "spray";
+      key: string;
+      id: number;
+      date: string;
+      recordedAt: number;
+      householdId: number;
+      householdName: string;
+      record: SprayRow;
+    };
 
 interface AdminDiaryDayGroup<T> {
   date: string;
@@ -106,6 +127,8 @@ function groupDiaryRowsByDay<T>(
 
 export default function Journal() {
   const { can } = useAuth();
+  const canReadJournal = can("journal", "read");
+  const canReadSpray = can("spray", "read");
   const canReadViolations = can("violations", "read");
   const canVerifyDiary = can("approvals", "read");
   const canExportReports = can("reports", "read");
@@ -121,7 +144,7 @@ export default function Journal() {
   const canDeleteSpray = can("spray", "delete");
 
   const isJournalTab = (raw: string): raw is Tab =>
-    raw === "journal" || raw === "violations" || raw === "spray";
+    raw === "journal" || raw === "violations";
 
   const [tab, setTab] = useState<Tab>(
     () => consumePendingJournalTab() ?? readInitialUrlSubTab("sub", "journal", isJournalTab, ADMIN_LAST_URL_KEY),
@@ -145,7 +168,7 @@ export default function Journal() {
     return () => window.removeEventListener(ADMIN_JOURNAL_TAB_EVENT, onTab);
   }, [selectTab]);
 
-  // Filters & pagination for Journal
+  // Filters & pagination for unified Cultivation & Spray Journal
   const [jSearch, setJSearch] = useState("");
   const debouncedJSearch = useDebounced(jSearch);
   const [jHouseholdId, setJHouseholdId] = usePersistedState("admin:journal:hh", "");
@@ -158,17 +181,11 @@ export default function Journal() {
   const [vStatus, setVStatus] = usePersistedState("admin:violations:status", "");
   const [vPage, setVPage] = usePersistedState("admin:violations:page", 1);
 
-  // Filters & pagination for Spray
-  const [sSearch, setSSearch] = useState("");
-  const debouncedSSearch = useDebounced(sSearch);
-  const [sMrl, setSMrl] = usePersistedState("admin:spray:mrl", "");
-  const [sPage, setSPage] = usePersistedState("admin:spray:page", 1);
-
-  const journalList = useApiList<JournalRow>("journal", {
+  const journalList = useApiList<JournalRow>(canReadJournal ? "journal" : null, {
     q: debouncedJSearch || undefined,
     householdId: jHouseholdId || undefined,
-    page: jPage,
-    pageSize: PAGE_SIZE,
+    page: 1,
+    pageSize: 500,
   });
 
   const violationsList = useApiList<ViolationRow>(canReadViolations ? "violations" : null, {
@@ -179,11 +196,11 @@ export default function Journal() {
     pageSize: PAGE_SIZE,
   });
 
-  const sprayList = useApiList<SprayRow>("spray", {
-    q: debouncedSSearch || undefined,
-    mrlStatus: sMrl || undefined,
-    page: sPage,
-    pageSize: PAGE_SIZE,
+  const sprayList = useApiList<SprayRow>(canReadSpray ? "spray" : null, {
+    q: debouncedJSearch || undefined,
+    householdId: jHouseholdId || undefined,
+    page: 1,
+    pageSize: 500,
   });
 
   // Modals for Spray (chỉ tải danh mục thuốc BVTV khi cần mở biểu mẫu)
@@ -230,7 +247,8 @@ export default function Journal() {
   const openViolations =
     summary?.counts?.openViolations ??
     (canReadViolations ? violationsList.rows.filter((v) => v.status === "open").length : 0);
-  const journalRecent = summary?.counts?.journalLast30Days ?? journalList.total;
+  const combinedTotal = (canReadJournal ? journalList.total : 0) + (canReadSpray ? sprayList.total : 0);
+  const journalRecent = summary?.counts?.journalLast30Days ?? combinedTotal;
 
   // Modals for Journal
   const [viewingJournal, setViewingJournal] = usePersistedRecordSelection(
@@ -286,7 +304,7 @@ export default function Journal() {
     {
       id: "journal",
       label: "Nhật ký canh tác",
-      badge: journalList.total,
+      badge: combinedTotal,
       pendingBadge: getSubBadge("journal", "journal"),
     },
     ...(canReadViolations
@@ -299,12 +317,6 @@ export default function Journal() {
           },
         ]
       : []),
-    {
-      id: "spray",
-      label: "Nhật ký phun thuốc",
-      badge: sprayList.total,
-      pendingBadge: getSubBadge("journal", "spray"),
-    },
   ];
 
   const activeTab: Tab = !canReadViolations && tab === "violations" ? "journal" : tab;
@@ -319,25 +331,64 @@ export default function Journal() {
   }, [viewingViolation?.id, resolvingViolation?.id]);
 
   useEffect(() => {
-    if (viewingJournal?.id) {
+    if (viewingJournal?.id || viewingSpray?.id) {
       acknowledgeAdminScope("journal", "journal");
     }
-  }, [viewingJournal?.id]);
+  }, [viewingJournal?.id, viewingSpray?.id]);
 
-  useEffect(() => {
-    if (viewingSpray?.id) {
-      acknowledgeAdminScope("journal", "spray");
+  const combinedDiaryItems = useMemo<AdminCombinedDiaryItem[]>(() => {
+    const out: AdminCombinedDiaryItem[] = [];
+    if (canReadJournal) {
+      for (const j of journalList.rows) {
+        const dayKey = normalizeDayKey(j.entryOn);
+        const ts = Date.parse(j.serverRecordedAt || j.clientCapturedAt || `${dayKey}T00:00:00Z`);
+        out.push({
+          kind: "journal",
+          key: `j-${j.id}`,
+          id: j.id,
+          date: dayKey,
+          recordedAt: Number.isFinite(ts) ? ts : 0,
+          householdId: j.householdId,
+          householdName: j.householdName,
+          entry: j,
+        });
+      }
     }
-  }, [viewingSpray?.id]);
+    if (canReadSpray) {
+      for (const s of sprayList.rows) {
+        const dayKey = normalizeDayKey(s.sprayedOn);
+        const ts = Date.parse(s.serverRecordedAt || s.clientCapturedAt || `${dayKey}T00:00:00Z`);
+        out.push({
+          kind: "spray",
+          key: `s-${s.id}`,
+          id: s.id,
+          date: dayKey,
+          recordedAt: Number.isFinite(ts) ? ts : 0,
+          householdId: s.householdId,
+          householdName: s.householdName,
+          record: s,
+        });
+      }
+    }
+    out.sort((a, b) => {
+      if (b.date !== a.date) return b.date.localeCompare(a.date);
+      if (b.recordedAt !== a.recordedAt) return b.recordedAt - a.recordedAt;
+      return b.id - a.id;
+    });
+    return out;
+  }, [canReadJournal, canReadSpray, journalList.rows, sprayList.rows]);
 
-  const journalDayGroups = useMemo(
-    () => groupDiaryRowsByDay(journalList.rows, (r) => r.entryOn, (r) => r.householdId || r.householdName),
-    [journalList.rows],
+  const totalDiaryPages = Math.max(1, Math.ceil(combinedDiaryItems.length / PAGE_SIZE));
+  const safeJPage = Math.min(Math.max(1, jPage), totalDiaryPages);
+
+  const pagedDiaryItems = useMemo(
+    () => combinedDiaryItems.slice((safeJPage - 1) * PAGE_SIZE, safeJPage * PAGE_SIZE),
+    [combinedDiaryItems, safeJPage],
   );
 
-  const sprayDayGroups = useMemo(
-    () => groupDiaryRowsByDay(sprayList.rows, (r) => r.sprayedOn, (r) => r.householdId || r.householdName),
-    [sprayList.rows],
+  const journalDayGroups = useMemo(
+    () => groupDiaryRowsByDay(pagedDiaryItems, (r) => r.date, (r) => r.householdId || r.householdName),
+    [pagedDiaryItems],
   );
 
   const openExportModalFromCurrentFilter = () => {
@@ -346,19 +397,9 @@ export default function Journal() {
       setExportModalOpen(true);
       return;
     }
-    if (activeTab === "journal" && jSearch.trim() && journalList.rows.length > 0) {
+    if (activeTab === "journal" && jSearch.trim() && combinedDiaryItems.length > 0) {
       const distinctHhIds = Array.from(
-        new Set(journalList.rows.map((r) => r.householdId).filter((id) => Number(id) > 0)),
-      );
-      if (distinctHhIds.length === 1) {
-        setExportTargetHouseholdId(String(distinctHhIds[0]));
-        setExportModalOpen(true);
-        return;
-      }
-    }
-    if (activeTab === "spray" && sSearch.trim() && sprayList.rows.length > 0) {
-      const distinctHhIds = Array.from(
-        new Set(sprayList.rows.map((r) => r.householdId).filter((id) => Number(id) > 0)),
+        new Set(combinedDiaryItems.map((r) => r.householdId).filter((id) => Number(id) > 0)),
       );
       if (distinctHhIds.length === 1) {
         setExportTargetHouseholdId(String(distinctHhIds[0]));
@@ -377,7 +418,7 @@ export default function Journal() {
           <div className="header-actions">
             {canExportReports && (
               <button type="button" className="btn btn-outline" onClick={openExportModalFromCurrentFilter}>
-                Xuất sổ PDF
+                Xuất PDF
               </button>
             )}
             {canReadViolations && canCreateViolation && (
@@ -408,12 +449,14 @@ export default function Journal() {
         </div>
       </div>
 
-      <TabBar
-        tabs={tabs}
-        active={activeTab}
-        onChange={selectTab}
-        onActivate={(id) => acknowledgeAdminScope("journal", id)}
-      />
+      {tabs.length > 1 && (
+        <TabBar
+          tabs={tabs}
+          active={activeTab}
+          onChange={selectTab}
+          onActivate={(id) => acknowledgeAdminScope("journal", id)}
+        />
+      )}
 
       {activeTab === "journal" && (
         <>
@@ -422,7 +465,7 @@ export default function Journal() {
               <input
                 type="text"
                 className="filter-input"
-                placeholder="Tìm theo hộ, mã thửa, hoạt động, người ghi…"
+                placeholder="Tìm theo hộ, mã thửa, hoạt động, tên thuốc…"
                 value={jSearch}
                 onChange={(e) => {
                   setJSearch(e.target.value);
@@ -449,12 +492,15 @@ export default function Journal() {
           </div>
 
           <BlockState
-            loading={journalList.loading}
-            error={journalList.error}
-            empty={journalList.rows.length === 0}
+            loading={journalList.loading || sprayList.loading}
+            error={combinedDiaryItems.length === 0 ? (journalList.error || sprayList.error) : null}
+            empty={combinedDiaryItems.length === 0}
             emptyText="Chưa có nhật ký canh tác nào phù hợp."
             variant="journal"
-            onRetry={() => void journalList.refresh()}
+            onRetry={() => {
+              void journalList.refresh();
+              void sprayList.refresh();
+            }}
           />
 
           {journalDayGroups.length > 0 && (
@@ -471,37 +517,96 @@ export default function Journal() {
                       </span>
                     </div>
                     <ul className="admin-diary-day-card" role="list">
-                      {group.items.map((j) => {
-                        const zc = getZoneColor(j.plotCode);
+                      {group.items.map((item) => {
+                        if (item.kind === "journal") {
+                          const j = item.entry;
+                          const zc = getZoneColor(j.plotCode);
+                          const declaredTime = formatTime(j.serverRecordedAt || j.clientCapturedAt);
 
-                        return (
-                          <li key={j.id}>
-                            <button
-                              type="button"
-                              className="admin-diary-row"
-                              onClick={() => setViewingJournal(j)}
-                            >
-                              <strong className="admin-diary-hh">{j.householdName}</strong>
-                              <span className="admin-diary-right">
-                                <span className="admin-diary-meta-stack">
+                          return (
+                            <li key={item.key}>
+                              <button
+                                type="button"
+                                className="admin-diary-row"
+                                onClick={() => setViewingJournal(j)}
+                              >
+                                <span className="admin-diary-main">
+                                  <strong className="admin-diary-hh">{j.householdName}</strong>
                                   <span className="admin-diary-plot" style={{ color: zc.text }}>
                                     Thửa {j.plotCode}
                                   </span>
+                                </span>
+                                <span className="admin-diary-right">
+                                  <span className="admin-diary-meta-stack">
+                                    {declaredTime && (
+                                      <span className="admin-diary-time">{declaredTime}</span>
+                                    )}
+                                    <span
+                                      className={`admin-diary-verify-sub ${
+                                        j.verificationStatus === "verified" || j.trustLevel === 1 ? "is-verified" : ""
+                                      }`}
+                                      style={
+                                        j.verificationStatus !== "verified" && j.trustLevel === 3
+                                          ? { color: "#9a6712", fontWeight: 600 }
+                                          : undefined
+                                      }
+                                    >
+                                      {j.verificationStatus === "verified"
+                                        ? "HTX đã xác minh"
+                                        : j.trustLevel === 3
+                                          ? "Cần đối chiếu thực địa"
+                                          : j.trustLevel === 1
+                                            ? "Xác thực thực địa cao"
+                                            : "Tự khai báo"}
+                                    </span>
+                                  </span>
+                                  <DetailArrowIcon className="admin-diary-arrow" size={20} />
+                                </span>
+                              </button>
+                            </li>
+                          );
+                        }
+
+                        const s = item.record;
+                        const zc = s.plotCode ? getZoneColor(s.plotCode) : null;
+                        const declaredTime = formatTime(s.serverRecordedAt || s.clientCapturedAt);
+
+                        return (
+                          <li key={item.key}>
+                            <button
+                              type="button"
+                              className="admin-diary-row"
+                              onClick={() => setViewingSpray(s)}
+                            >
+                              <span className="admin-diary-main">
+                                <strong className="admin-diary-hh">{s.householdName}</strong>
+                                <span
+                                  className="admin-diary-plot"
+                                  style={zc ? { color: zc.text } : undefined}
+                                >
+                                  {s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn"}
+                                </span>
+                              </span>
+                              <span className="admin-diary-right">
+                                <span className="admin-diary-meta-stack">
+                                  {declaredTime && (
+                                    <span className="admin-diary-time">{declaredTime}</span>
+                                  )}
                                   <span
                                     className={`admin-diary-verify-sub ${
-                                      j.verificationStatus === "verified" || j.trustLevel === 1 ? "is-verified" : ""
+                                      s.verificationStatus === "verified" || s.trustLevel === 1 ? "is-verified" : ""
                                     }`}
                                     style={
-                                      j.verificationStatus !== "verified" && j.trustLevel === 3
+                                      s.verificationStatus !== "verified" && s.trustLevel === 3
                                         ? { color: "#9a6712", fontWeight: 600 }
                                         : undefined
                                     }
                                   >
-                                    {j.verificationStatus === "verified"
+                                    {s.verificationStatus === "verified"
                                       ? "HTX đã xác minh"
-                                      : j.trustLevel === 3
+                                      : s.trustLevel === 3
                                         ? "Cần đối chiếu thực địa"
-                                        : j.trustLevel === 1
+                                        : s.trustLevel === 1
                                           ? "Xác thực thực địa cao"
                                           : "Tự khai báo"}
                                   </span>
@@ -517,7 +622,13 @@ export default function Journal() {
                 ))}
               </div>
               <div className="admin-diary-pagination">
-                <Pagination page={jPage} pageSize={PAGE_SIZE} total={journalList.total} unit="bản ghi" onChange={setJPage} />
+                <Pagination
+                  page={safeJPage}
+                  pageSize={PAGE_SIZE}
+                  total={combinedDiaryItems.length}
+                  unit="bản ghi"
+                  onChange={setJPage}
+                />
               </div>
             </>
           )}
@@ -606,7 +717,8 @@ export default function Journal() {
                               padding: "8px 12px",
                               borderRadius: 6,
                               background: "#f3f7ee",
-                              border: "1px solid #d4d4d2",
+                              border: "none",
+                              outline: "none",
                               fontSize: 12.5,
                             }}
                           >
@@ -676,122 +788,6 @@ export default function Journal() {
                   unit="vi phạm"
                   onChange={setVPage}
                 />
-              </div>
-            </>
-          )}
-        </>
-      )}
-
-      {activeTab === "spray" && (
-        <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo hộ, tên thuốc BVTV, nguồn gốc…"
-                value={sSearch}
-                onChange={(e) => {
-                  setSSearch(e.target.value);
-                  setSPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={sMrl}
-              aria-label="Lọc theo trạng thái MRL"
-              onChange={(e) => {
-                setSMrl(e.target.value);
-                setSPage(1);
-              }}
-            >
-              <option value="">Mọi trạng thái MRL</option>
-              {MRL_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <BlockState
-            loading={sprayList.loading}
-            error={sprayList.error}
-            empty={sprayList.rows.length === 0}
-            emptyText="Chưa có nhật ký phun thuốc nào phù hợp."
-            variant="sprayer"
-            onRetry={() => void sprayList.refresh()}
-          />
-
-          {sprayDayGroups.length > 0 && (
-            <>
-              <div className="admin-diary-day-groups">
-                {sprayDayGroups.map((group) => (
-                  <section
-                    key={group.date}
-                    className="admin-diary-day-group"
-                    aria-label={`Nhật ký phun thuốc ngày ${group.label}`}
-                  >
-                    <div className="admin-diary-day-head">
-                      <span className="admin-diary-day-label">{group.label}</span>
-                      <span className="admin-diary-day-count">
-                        {group.householdCount > 1
-                          ? `${group.householdCount} hộ, ${group.items.length} lần phun`
-                          : `${group.items.length} lần phun`}
-                      </span>
-                    </div>
-                    <ul className="admin-diary-day-card" role="list">
-                      {group.items.map((s) => {
-                        const zc = s.plotCode ? getZoneColor(s.plotCode) : null;
-
-                        return (
-                          <li key={s.id}>
-                            <button
-                              type="button"
-                              className="admin-diary-row"
-                              onClick={() => setViewingSpray(s)}
-                            >
-                              <strong className="admin-diary-hh">{s.householdName}</strong>
-                              <span className="admin-diary-right">
-                                <span className="admin-diary-meta-stack">
-                                  <span
-                                    className="admin-diary-plot"
-                                    style={zc ? { color: zc.text } : undefined}
-                                  >
-                                    {s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn"}
-                                  </span>
-                                  <span
-                                    className={`admin-diary-verify-sub ${
-                                      s.verificationStatus === "verified" || s.trustLevel === 1 ? "is-verified" : ""
-                                    }`}
-                                    style={
-                                      s.verificationStatus !== "verified" && s.trustLevel === 3
-                                        ? { color: "#9a6712", fontWeight: 600 }
-                                        : undefined
-                                    }
-                                  >
-                                    {s.verificationStatus === "verified"
-                                      ? "HTX đã xác minh"
-                                      : s.trustLevel === 3
-                                        ? "Cần đối chiếu thực địa"
-                                        : s.trustLevel === 1
-                                          ? "Xác thực thực địa cao"
-                                          : "Tự khai báo"}
-                                  </span>
-                                </span>
-                                <DetailArrowIcon className="admin-diary-arrow" size={20} />
-                              </span>
-                            </button>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-              <div className="admin-diary-pagination">
-                <Pagination page={sPage} pageSize={PAGE_SIZE} total={sprayList.total} unit="lần phun" onChange={setSPage} />
               </div>
             </>
           )}
@@ -982,7 +978,10 @@ export default function Journal() {
           pesticides={pesticides}
           pesticideOptions={pesticideOptions}
           onClose={() => setEditingSpray(null)}
-          onSaved={() => void sprayList.refresh()}
+          onSaved={() => {
+            void sprayList.refresh();
+            void refreshSummary();
+          }}
         />
       )}
 
@@ -998,7 +997,10 @@ export default function Journal() {
           path={`/spray/${deletingSpray.id}`}
           successMessage="Đã xóa nhật ký phun thuốc."
           onClose={() => setDeletingSpray(null)}
-          onDeleted={() => void sprayList.refresh()}
+          onDeleted={() => {
+            void sprayList.refresh();
+            void refreshSummary();
+          }}
         />
       )}
 

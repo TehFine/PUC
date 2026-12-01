@@ -58,7 +58,7 @@ export default function NewsPreviewModal({
         Tác giả: <strong>{article.author}</strong> - Slug: <code>{article.slug}</code>
       </div>
 
-      <div style={{ width: "100%", height: 220, borderRadius: 6, overflow: "hidden", marginBottom: 16, border: "1px solid var(--border)" }}>
+      <div style={{ width: "100%", height: 220, borderRadius: 6, overflow: "hidden", marginBottom: 16 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imgSrc} alt={article.imageAlt || article.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>

@@ -140,7 +140,7 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("sub=spray") || link.includes("section=spray")) {
-    requestJournalTab("spray");
+    requestJournalTab("journal");
     return;
   }
   if (item.kind === "protocol" || link.includes("tab=protocol")) {

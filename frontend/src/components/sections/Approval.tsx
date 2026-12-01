@@ -461,11 +461,6 @@ export default function Approval() {
                 </option>
               ))}
             </select>
-            {canCreateSchedule && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditingSchedule("new")}>
-                Lên lịch kiểm tra
-              </button>
-            )}
           </div>
 
           <BlockState
@@ -569,11 +564,6 @@ export default function Approval() {
                 </option>
               ))}
             </select>
-            {canCreateMinute && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditingMinute("new")}>
-                Tạo biên bản
-              </button>
-            )}
           </div>
 
           <div className="table-wrap">

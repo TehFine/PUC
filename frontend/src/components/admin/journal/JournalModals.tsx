@@ -219,14 +219,6 @@ export function JournalDetailModal({
             </div>
           </div>
         )}
-        {entry.recordHash && (
-          <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Mã băm niêm phong</span>
-            <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums", fontSize: 12 }}>
-              {entry.recordHash.slice(0, 20)}...
-            </div>
-          </div>
-        )}
       </div>
 
       {(canVerify || onExportHousehold) && (
@@ -248,7 +240,7 @@ export function JournalDetailModal({
               onClick={onExportHousehold}
               disabled={verifying}
             >
-              Xuất sổ PDF
+              Xuất PDF
             </button>
           )}
         </div>
@@ -662,7 +654,7 @@ export function HouseholdLogbookExportModal({
       ? photoProgress && photoProgress.total > 0
         ? `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})…`
         : "Đang tạo PDF…"
-      : "Xuất sổ PDF";
+      : "Xuất PDF";
 
   return (
     <Modal
@@ -737,9 +729,11 @@ export function HouseholdLogbookExportModal({
             marginTop: -4,
             marginBottom: 12,
             padding: "9px 12px",
-            border: "1px solid var(--border)",
+            border: "none",
+            outline: "none",
             borderRadius: 6,
-            background: (selectedHousehold.diaryCount ?? 0) > 0 ? "#f7f9f7" : "#fdf8ee",
+            background: (selectedHousehold.diaryCount ?? 0) > 0 ? "#ffffff" : "#fdf8ee",
+            boxShadow: "var(--shadow-card-sm)",
             color: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--ink)" : "#9a6712",
             fontSize: 12.5,
             lineHeight: 1.48,
@@ -801,7 +795,7 @@ export function HouseholdLogbookExportModal({
             onClick={() => setTimeScope("all")}
             disabled={busyMode !== null}
           >
-            Toàn bộ lịch sử nhật ký
+            Toàn thời gian
           </button>
           <button
             type="button"
@@ -812,7 +806,7 @@ export function HouseholdLogbookExportModal({
             }}
             disabled={busyMode !== null}
           >
-            Tính đến thời điểm chỉ định
+            Chọn ngày
           </button>
         </div>
       </div>
@@ -820,7 +814,7 @@ export function HouseholdLogbookExportModal({
       {timeScope === "range" && (
         <FormGrid>
           <TextField
-            label="Từ ngày (để trống = từ đầu lịch sử)"
+            label="Từ ngày"
             type="date"
             max={to || todayIso()}
             value={from}
@@ -828,7 +822,7 @@ export function HouseholdLogbookExportModal({
             disabled={busyMode !== null}
           />
           <TextField
-            label="Tính đến ngày"
+            label="Đến ngày"
             type="date"
             max={todayIso()}
             value={to}
@@ -849,7 +843,7 @@ export function HouseholdLogbookExportModal({
                 disabled={busyMode !== null}
               />
               <span>
-                Đính kèm phụ lục hình ảnh minh chứng thực địa trên khổ giấy A4 (tự động nén tối ưu dung lượng)
+                Đính kèm phụ lục ảnh minh chứng trên khổ A4
               </span>
             </label>
             {canExportAudit && includePhotos && (
@@ -861,7 +855,7 @@ export function HouseholdLogbookExportModal({
                   disabled={busyMode !== null}
                 />
                 <span>
-                  Bao gồm ảnh chứng từ, hóa đơn vật tư lưu nội bộ HTX (dành cho kiểm toán nội bộ)
+                  Kèm ảnh chứng từ và hóa đơn vật tư nội bộ
                 </span>
               </label>
             )}

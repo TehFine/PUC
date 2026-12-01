@@ -483,7 +483,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   position: "relative",
                   borderRadius: 8,
                   overflow: "hidden",
-                  background: "#f5f6f8",
+                  background: "#eeeef2",
                   border: "1px solid rgba(20, 55, 47, 0.1)",
                   minHeight: 240,
                   display: "flex",

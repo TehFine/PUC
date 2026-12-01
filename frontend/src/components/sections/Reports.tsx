@@ -504,7 +504,7 @@ export default function Reports() {
                   setTo("");
                 }}
               >
-                Toàn bộ lịch sử
+                Toàn thời gian
               </button>
               <button
                 type="button"
@@ -513,14 +513,14 @@ export default function Reports() {
                   if (!from && !to) setTo(todayIso());
                 }}
               >
-                Tính đến thời điểm
+                Chọn ngày
               </button>
             </div>
           </div>
           {(from || to) && (
             <FormGrid>
-              <TextField label="Từ ngày (để trống = từ đầu)" type="date" value={from} onChange={setFrom} />
-              <TextField label="Tính đến ngày" type="date" value={to} onChange={setTo} />
+              <TextField label="Từ ngày" type="date" value={from} onChange={setFrom} />
+              <TextField label="Đến ngày" type="date" value={to} onChange={setTo} />
             </FormGrid>
           )}
           <FormGrid>
