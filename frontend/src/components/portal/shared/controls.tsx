@@ -1812,8 +1812,8 @@ export function StoredMediaGallery({
   const carouselTrackRef = useRef<HTMLDivElement | null>(null);
   const thumbStripRef = useRef<HTMLDivElement | null>(null);
   const scrollRafRef = useRef<number>(0);
+  const animRafRef = useRef<number>(0);
   const programmaticTargetRef = useRef<number | null>(null);
-  const programmaticTimerRef = useRef<number>(0);
   const didCarouselDragRef = useRef(false);
   const carouselDragRef = useRef<{
     active: boolean;
@@ -1837,6 +1837,10 @@ export function StoredMediaGallery({
   const brokenCount = allImageCount - mediaItems.filter((m) => !m.isVideo).length;
 
   const safeSlide = mediaItems.length > 0 ? Math.min(activeSlide, mediaItems.length - 1) : 0;
+  const safeSlideRef = useRef(safeSlide);
+  useEffect(() => {
+    safeSlideRef.current = safeSlide;
+  }, [safeSlide]);
   const safeViewerIndex =
     viewerIndex !== null && mediaItems.length > 0
       ? Math.max(0, Math.min(viewerIndex, mediaItems.length - 1))
@@ -1882,10 +1886,22 @@ export function StoredMediaGallery({
     return bestIdx;
   }, []);
 
+  const cancelCarouselAnim = useCallback(() => {
+    if (animRafRef.current) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = 0;
+    }
+    programmaticTargetRef.current = null;
+    if (carouselTrackRef.current && !carouselDragRef.current.active) {
+      carouselTrackRef.current.style.scrollSnapType = "";
+    }
+  }, []);
+
   const scrollToSlide = useCallback(
     (idx: number, instant = false) => {
       if (mediaItems.length === 0) return;
       const clamped = Math.max(0, Math.min(idx, mediaItems.length - 1));
+      safeSlideRef.current = clamped;
       setActiveSlide(clamped);
       centerActiveThumb(clamped, instant);
 
@@ -1894,24 +1910,42 @@ export function StoredMediaGallery({
       const slideEl = track.children[clamped] as HTMLElement | undefined;
       const targetLeft = slideEl ? slideEl.offsetLeft : clamped * track.clientWidth;
 
-      if (programmaticTimerRef.current) {
-        window.clearTimeout(programmaticTimerRef.current);
-        programmaticTimerRef.current = 0;
+      if (animRafRef.current) {
+        cancelAnimationFrame(animRafRef.current);
+        animRafRef.current = 0;
       }
 
-      if (instant || Math.abs(track.scrollLeft - targetLeft) < 2) {
+      const startLeft = track.scrollLeft;
+      const distance = targetLeft - startLeft;
+      if (instant || Math.abs(distance) < 1.5) {
         programmaticTargetRef.current = null;
-        track.scrollTo({ left: targetLeft, behavior: "auto" });
+        track.style.scrollSnapType = "";
+        track.scrollLeft = targetLeft;
         return;
       }
 
-      // Khóa đồng bộ ngược từ sự kiện onScroll trong lúc cuộn mượt để khung hình nhỏ bên dưới không bị nháy qua các hình trung gian.
+      // Khóa đồng bộ ngược từ sự kiện onScroll trong lúc lướt mượt để khung hình nhỏ bên dưới không bị nháy qua các hình trung gian.
       programmaticTargetRef.current = clamped;
-      track.scrollTo({ left: targetLeft, behavior: "smooth" });
-      programmaticTimerRef.current = window.setTimeout(() => {
-        programmaticTargetRef.current = null;
-        programmaticTimerRef.current = 0;
-      }, 420);
+      track.style.scrollSnapType = "none";
+      const durationMs = Math.min(340, Math.max(210, Math.abs(distance) * 0.36));
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 4);
+        track.scrollLeft = startLeft + distance * eased;
+        if (t < 1) {
+          animRafRef.current = requestAnimationFrame(tick);
+        } else {
+          animRafRef.current = 0;
+          programmaticTargetRef.current = null;
+          track.scrollLeft = targetLeft;
+          track.style.scrollSnapType = "";
+        }
+      };
+
+      animRafRef.current = requestAnimationFrame(tick);
     },
     [mediaItems.length, centerActiveThumb],
   );
@@ -1930,33 +1964,20 @@ export function StoredMediaGallery({
       scrollRafRef.current = 0;
       const track = carouselTrackRef.current;
       if (!track || track.clientWidth <= 0) return;
-
-      const lockedTarget = programmaticTargetRef.current;
-      if (lockedTarget !== null) {
-        const targetEl = track.children[lockedTarget] as HTMLElement | undefined;
-        if (targetEl && Math.abs(track.scrollLeft - targetEl.offsetLeft) <= 2) {
-          programmaticTargetRef.current = null;
-          if (programmaticTimerRef.current) {
-            window.clearTimeout(programmaticTimerRef.current);
-            programmaticTimerRef.current = 0;
-          }
-        }
-        return;
-      }
+      if (programmaticTargetRef.current !== null || carouselDragRef.current.active) return;
 
       const idx = resolveNearestSlideIndex(track);
-      setActiveSlide((prev) => {
-        if (prev === idx) return prev;
-        centerActiveThumb(idx);
-        return idx;
-      });
+      if (idx === safeSlideRef.current) return;
+      safeSlideRef.current = idx;
+      setActiveSlide(idx);
+      centerActiveThumb(idx);
     });
   }, [resolveNearestSlideIndex, centerActiveThumb]);
 
   useEffect(() => {
     return () => {
       if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
-      if (programmaticTimerRef.current) window.clearTimeout(programmaticTimerRef.current);
+      if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
     };
   }, []);
 
@@ -2000,6 +2021,10 @@ export function StoredMediaGallery({
             ref={carouselTrackRef}
             className="pt-media-carousel-track"
             onScroll={handleCarouselScroll}
+            onTouchStart={() => cancelCarouselAnim()}
+            onWheel={() => {
+              if (animRafRef.current) cancelCarouselAnim();
+            }}
             data-no-sheet-drag="true"
             onClickCapture={(e) => {
               if (didCarouselDragRef.current) {
@@ -2013,6 +2038,7 @@ export function StoredMediaGallery({
               if ((e.target as HTMLElement | null)?.closest("video")) return;
               const track = carouselTrackRef.current;
               if (!track) return;
+              cancelCarouselAnim();
               didCarouselDragRef.current = false;
               carouselDragRef.current = {
                 active: true,

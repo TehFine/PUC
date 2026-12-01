@@ -6,7 +6,7 @@ import jsQR from "jsqr";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ALLOWED_IMAGE_MIMES } from "@/components/portal/shared/media";
 import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt";
-import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
 import { Modal } from "@/components/ui/Modal";
 import { ROLE_LABELS } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
@@ -216,6 +216,15 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
     }
 
     let cancelled = false;
+    let attachedVideoEl: HTMLVideoElement | null = null;
+    const markReadyWhenFrameAvailable = () => {
+      if (cancelled) return;
+      const v = videoRef.current;
+      if (v && v.videoWidth > 0 && v.videoHeight > 0) {
+        setCameraError(null);
+        setCameraReady(true);
+      }
+    };
 
     let detector: BarcodeDetectorLike | null = null;
     if (typeof window !== "undefined" && "BarcodeDetector" in window) {
@@ -233,7 +242,6 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         video: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1280 },
-          height: { ideal: 720 },
         },
         audio: false,
       })
@@ -245,15 +253,23 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         streamRef.current = stream;
         const video = videoRef.current;
         if (video) {
+          video.playsInline = true;
+          video.muted = true;
+          video.setAttribute("playsinline", "true");
+          video.setAttribute("webkit-playsinline", "true");
+          video.addEventListener("loadeddata", markReadyWhenFrameAvailable);
+          video.addEventListener("playing", markReadyWhenFrameAvailable);
+          video.addEventListener("resize", markReadyWhenFrameAvailable);
+          attachedVideoEl = video;
           video.srcObject = stream;
           try {
             await video.play();
           } catch {
-            // Một số trình duyệt mobile tự phát qua autoPlay
+            // Một số trình duyệt mobile tự phát qua autoPlay + playsInline
           }
+          markReadyWhenFrameAvailable();
         }
         setCameraError(null);
-        setCameraReady(true);
 
         scanTimerRef.current = window.setInterval(async () => {
           if (cancelled || busyLookupRef.current) return;
@@ -301,6 +317,11 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
 
     return () => {
       cancelled = true;
+      if (attachedVideoEl) {
+        attachedVideoEl.removeEventListener("loadeddata", markReadyWhenFrameAvailable);
+        attachedVideoEl.removeEventListener("playing", markReadyWhenFrameAvailable);
+        attachedVideoEl.removeEventListener("resize", markReadyWhenFrameAvailable);
+      }
       releaseCameraResources();
     };
   }, [mode, result, loading, releaseCameraResources, fetchAuthenticatedTrace]);
@@ -427,6 +448,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       title="Quét mã QR"
+      className="qr-scanner-modal"
       onClose={() => {
         stopCamera();
         onClose();
@@ -483,8 +505,9 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   position: "relative",
                   borderRadius: 8,
                   overflow: "hidden",
-                  background: "#eeeef2",
-                  border: "1px solid rgba(20, 55, 47, 0.1)",
+                  background: "#ffffff",
+                  border: "none",
+                  boxShadow: "var(--shadow-card-sm)",
                   minHeight: 240,
                   display: "flex",
                   alignItems: "center",
@@ -542,63 +565,25 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                 </div>
               </div>
             ) : (
-              <div
-                style={{
-                  position: "relative",
-                  width: "100%",
-                  height: "clamp(290px, 58vw, 340px)",
-                  borderRadius: 8,
-                  overflow: "hidden",
-                  background: "#0f172a",
-                }}
-              >
+              <div className="qr-scanner-stage">
                 <video
                   ref={videoRef}
                   playsInline
                   muted
                   autoPlay
-                  style={{
-                    position: "absolute",
-                    inset: 0,
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "cover",
-                    objectPosition: "center",
-                    display: "block",
-                  }}
+                  disablePictureInPicture
+                  controls={false}
+                  className={`qr-scanner-video ${cameraReady ? "is-ready" : ""}`}
                 />
-                <div
-                  aria-hidden="true"
-                  style={{
-                    position: "absolute",
-                    top: "50%",
-                    left: "50%",
-                    width: 186,
-                    height: 186,
-                    transform: "translate(-50%, calc(-50% - 10px))",
-                    border: "2px solid rgba(74, 222, 128, 0.9)",
-                    borderRadius: 8,
-                    boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.32)",
-                    pointerEvents: "none",
-                  }}
-                />
-                <div
-                  style={{
-                    position: "absolute",
-                    bottom: 10,
-                    left: 12,
-                    right: 12,
-                    textAlign: "center",
-                    fontSize: 12,
-                    color: "#f8fafc",
-                    background: "rgba(15, 23, 42, 0.72)",
-                    padding: "5px 10px",
-                    borderRadius: 6,
-                  }}
-                >
-                  {cameraReady
-                    ? "Đưa mã QR vào khung để tự động nhận diện"
-                    : "Đang khởi tạo máy ảnh..."}
+                {!cameraReady && (
+                  <div className="qr-scanner-boot">
+                    <IosSpinner size={24} color="#ffffff" />
+                    <span>Đang mở máy ảnh…</span>
+                  </div>
+                )}
+                <div aria-hidden="true" className="qr-scanner-reticle" />
+                <div className="qr-scanner-caption">
+                  Đưa mã QR vào khung để tự động nhận diện
                 </div>
               </div>
             )
@@ -626,14 +611,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
             </form>
           )}
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
-              gap: 8,
-              marginTop: 14,
-            }}
-          >
+          <div className="qr-scanner-controls">
             <button
               type="button"
               className={`btn btn-sm btn-filter-toggle ${mode === "camera" ? "is-active" : ""}`}
@@ -674,7 +652,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       )}
 
       {loading && (
-        <div style={{ padding: "18px 12px", textAlign: "center" }}>
+        <div className="qr-scanner-feedback" style={{ padding: "18px 12px", textAlign: "center" }}>
           <IosLoadingRow
             size={22}
             vertical
@@ -688,11 +666,13 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       )}
 
       {lookupError && !loading && (
-        <ContextualEmptyBox variant="qrNotFound" compact>
-          <span role="alert" style={{ color: "#b91c1c", fontWeight: 500 }}>
-            {lookupError}
-          </span>
-        </ContextualEmptyBox>
+        <div className="qr-scanner-feedback">
+          <ContextualEmptyBox variant="qrNotFound" compact>
+            <span role="alert" style={{ color: "#b91c1c", fontWeight: 500 }}>
+              {lookupError}
+            </span>
+          </ContextualEmptyBox>
+        </div>
       )}
 
       {result && (

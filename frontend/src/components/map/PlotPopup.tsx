@@ -22,10 +22,8 @@ import {
 interface PlotPopupProps {
   feature: PlotFeature;
   overlaps: PlotOverlap[];
-  onCompare: () => void;
   onEditShape?: () => void;
   onRedrawShape?: () => void;
-  onFocusPlot?: () => void;
   onClose: () => void;
 }
 
@@ -43,10 +41,8 @@ const STATUS_TONE_CLASS: Record<PlotStatus, string> = {
 export default function PlotPopup({
   feature,
   overlaps,
-  onCompare,
   onEditShape,
   onRedrawShape,
-  onFocusPlot,
   onClose,
 }: PlotPopupProps) {
   const props = feature.properties;
@@ -226,45 +222,31 @@ export default function PlotPopup({
         </div>
       </div>
 
-      {/* Thanh nút hành động cố định dưới cùng */}
-      <div className="pp-actions">
-        {onRedrawShape && (
-          <button
-            type="button"
-            className="pp-btn pp-btn-primary"
-            onClick={onRedrawShape}
-            title="Xóa khung tạm hiện tại để chấm hoặc vẽ lại ranh giới thực tế của hộ trên ảnh vệ tinh"
-          >
-            Vẽ lại hình dạng
-          </button>
-        )}
-        {onEditShape && (
-          <button
-            type="button"
-            className={onRedrawShape ? "pp-btn pp-btn-secondary" : "pp-btn pp-btn-primary"}
-            onClick={onEditShape}
-            title="Kéo dời các đỉnh ranh giới hiện có của thửa đất"
-          >
-            Sửa hình dạng
-          </button>
-        )}
-        {onFocusPlot && (
-          <button
-            type="button"
-            className="pp-btn pp-btn-secondary"
-            onClick={onFocusPlot}
-            title="Phóng sát thửa đất để xem ranh giới chi tiết và số đo từng cạnh"
-          >
-            Phóng sát thửa
-          </button>
-        )}
-        <button type="button" className="pp-btn pp-btn-secondary" onClick={onCompare}>
-          Đối chiếu thửa này
-        </button>
-        <button type="button" className="pp-btn pp-btn-ghost" onClick={handleClose}>
-          Đóng
-        </button>
-      </div>
+      {/* Thanh nút hành động cố định dưới cùng (chỉ hiển thị khi có quyền chỉnh sửa ranh giới) */}
+      {(onRedrawShape || onEditShape) && (
+        <div className="pp-actions">
+          {onRedrawShape && (
+            <button
+              type="button"
+              className="pp-btn pp-btn-primary"
+              onClick={onRedrawShape}
+              title="Xóa khung tạm hiện tại để chấm hoặc vẽ lại ranh giới thực tế của hộ trên ảnh vệ tinh"
+            >
+              Vẽ lại hình dạng
+            </button>
+          )}
+          {onEditShape && (
+            <button
+              type="button"
+              className={onRedrawShape ? "pp-btn pp-btn-secondary" : "pp-btn pp-btn-primary"}
+              onClick={onEditShape}
+              title="Kéo dời các đỉnh ranh giới hiện có của thửa đất"
+            >
+              Sửa hình dạng
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

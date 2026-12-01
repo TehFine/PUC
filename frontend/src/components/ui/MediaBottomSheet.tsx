@@ -96,27 +96,164 @@ export function MediaBottomSheet({
   const panelRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const dragZoneRef = useRef<HTMLDivElement>(null);
-  const stageInnerRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
   const backdropDownRef = useRef(false);
   const isClosingRef = useRef(false);
   const onCloseRef = useRef(onClose);
-  const swipeRef = useRef<{
+  const onIndexChangeRef = useRef(onIndexChange);
+  const scrollRafRef = useRef<number>(0);
+  const animRafRef = useRef<number>(0);
+  const programmaticTargetRef = useRef<number | null>(null);
+  const safeIndexRef = useRef(0);
+  const mouseDragRef = useRef<{
     active: boolean;
+    moved: boolean;
     startX: number;
-    startY: number;
+    lastX: number;
+    lastTime: number;
+    velocityX: number;
+    startScrollLeft: number;
     dx: number;
-    axis: "x" | "y" | null;
-  }>({ active: false, startX: 0, startY: 0, dx: 0, axis: null });
-
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
+  }>({
+    active: false,
+    moved: false,
+    startX: 0,
+    lastX: 0,
+    lastTime: 0,
+    velocityX: 0,
+    startScrollLeft: 0,
+    dx: 0,
+  });
 
   const safeIndex = items.length > 0 ? Math.max(0, Math.min(index, items.length - 1)) : 0;
   const activeItem = items[safeIndex] ?? null;
 
   useEffect(() => {
+    onCloseRef.current = onClose;
+    onIndexChangeRef.current = onIndexChange;
+  }, [onClose, onIndexChange]);
+
+  useLayoutEffect(() => {
+    safeIndexRef.current = safeIndex;
+  }, [safeIndex]);
+
+  const cancelTrackAnimation = useCallback(() => {
+    if (animRafRef.current) {
+      cancelAnimationFrame(animRafRef.current);
+      animRafRef.current = 0;
+    }
+    programmaticTargetRef.current = null;
+    if (trackRef.current && !mouseDragRef.current.active) {
+      trackRef.current.style.scrollSnapType = "";
+    }
+  }, []);
+
+  const resolveNearestSlide = useCallback((track: HTMLDivElement): number => {
+    const count = track.children.length;
+    if (count === 0) return 0;
+    const scrollLeft = track.scrollLeft;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < count; i++) {
+      const child = track.children[i] as HTMLElement;
+      const dist = Math.abs(child.offsetLeft - scrollLeft);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }, []);
+
+  const animateTrackToSlide = useCallback(
+    (targetIdx: number, instant = false) => {
+      if (items.length === 0) return;
+      const clamped = Math.max(0, Math.min(targetIdx, items.length - 1));
+      safeIndexRef.current = clamped;
+      setIndex(clamped);
+      onIndexChangeRef.current?.(clamped);
+
+      const track = trackRef.current;
+      if (!track) return;
+      const slideEl = track.children[clamped] as HTMLElement | undefined;
+      const targetLeft = slideEl ? slideEl.offsetLeft : clamped * track.clientWidth;
+
+      if (animRafRef.current) {
+        cancelAnimationFrame(animRafRef.current);
+        animRafRef.current = 0;
+      }
+
+      const startLeft = track.scrollLeft;
+      const distance = targetLeft - startLeft;
+      if (instant || Math.abs(distance) < 1.5) {
+        programmaticTargetRef.current = null;
+        track.style.scrollSnapType = "";
+        track.scrollLeft = targetLeft;
+        return;
+      }
+
+      programmaticTargetRef.current = clamped;
+      track.style.scrollSnapType = "none";
+      const durationMs = Math.min(340, Math.max(210, Math.abs(distance) * 0.36));
+      const startTime = performance.now();
+
+      const tick = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - t, 4);
+        track.scrollLeft = startLeft + distance * eased;
+        if (t < 1) {
+          animRafRef.current = requestAnimationFrame(tick);
+        } else {
+          animRafRef.current = 0;
+          programmaticTargetRef.current = null;
+          track.scrollLeft = targetLeft;
+          track.style.scrollSnapType = "";
+        }
+      };
+
+      animRafRef.current = requestAnimationFrame(tick);
+    },
+    [items.length],
+  );
+
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    if (!track || items.length <= 1) return;
+    const clamped = Math.max(0, Math.min(initialIndex, items.length - 1));
+    const slideEl = track.children[clamped] as HTMLElement | undefined;
+    track.scrollLeft = slideEl ? slideEl.offsetLeft : clamped * track.clientWidth;
+    // Chỉ căn vị trí ban đầu ngay khi mở để không chớp hình 1 trước khi sang hình đang chọn
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (mouseDragRef.current.active || animRafRef.current) return;
+      const cur = safeIndexRef.current;
+      const slideEl = track.children[cur] as HTMLElement | undefined;
+      if (slideEl) {
+        track.scrollLeft = slideEl.offsetLeft;
+      }
+    });
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [items.length]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (track) {
+      const videos = track.querySelectorAll("video");
+      videos.forEach((vid, idx) => {
+        if (idx !== safeIndex && !vid.paused) {
+          vid.pause();
+        }
+      });
+    }
+
     const strip = thumbsRef.current;
     if (strip && items.length > 1) {
       const cs = window.getComputedStyle(strip);
@@ -147,15 +284,43 @@ export function MediaBottomSheet({
     }
   }, [safeIndex, items]);
 
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
+      if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+    };
+  }, []);
+
   const goTo = useCallback(
     (next: number) => {
-      if (items.length === 0) return;
-      const clamped = Math.max(0, Math.min(next, items.length - 1));
-      setIndex(clamped);
-      onIndexChange?.(clamped);
+      animateTrackToSlide(next, false);
     },
-    [items.length, onIndexChange],
+    [animateTrackToSlide],
   );
+
+  const stepSlide = useCallback(
+    (delta: number) => {
+      const base = programmaticTargetRef.current ?? safeIndex;
+      animateTrackToSlide(base + delta, false);
+    },
+    [animateTrackToSlide, safeIndex],
+  );
+
+  const handleTrackScroll = useCallback(() => {
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+      const track = trackRef.current;
+      if (!track || track.clientWidth <= 0) return;
+      if (programmaticTargetRef.current !== null || mouseDragRef.current.active) return;
+
+      const idx = resolveNearestSlide(track);
+      if (idx === safeIndexRef.current) return;
+      safeIndexRef.current = idx;
+      setIndex(idx);
+      onIndexChangeRef.current?.(idx);
+    });
+  }, [resolveNearestSlide]);
 
   const handleClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -204,10 +369,10 @@ export function MediaBottomSheet({
         handleClose();
       } else if (ev.key === "ArrowLeft" && items.length > 1) {
         ev.preventDefault();
-        goTo(safeIndex - 1);
+        stepSlide(-1);
       } else if (ev.key === "ArrowRight" && items.length > 1) {
         ev.preventDefault();
-        goTo(safeIndex + 1);
+        stepSlide(1);
       }
     };
 
@@ -216,57 +381,9 @@ export function MediaBottomSheet({
       document.removeEventListener("keydown", onKeyDown);
       unlockScroll();
     };
-  }, [handleClose, items.length, safeIndex, goTo]);
+  }, [handleClose, items.length, stepSlide]);
 
   if (typeof document === "undefined" || items.length === 0 || !activeItem) return null;
-
-  const resetStageTransform = (animate: boolean) => {
-    const el = stageInnerRef.current;
-    if (!el) return;
-    el.style.transition = animate ? "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-    el.style.transform = "translate3d(0, 0, 0)";
-  };
-
-  const beginSwipe = (x: number, y: number) => {
-    if (items.length <= 1) return;
-    swipeRef.current = { active: true, startX: x, startY: y, dx: 0, axis: null };
-    resetStageTransform(false);
-  };
-
-  const moveSwipe = (x: number, y: number) => {
-    const st = swipeRef.current;
-    if (!st.active) return;
-    const dx = x - st.startX;
-    const dy = y - st.startY;
-    if (!st.axis) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      st.axis = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
-    }
-    if (st.axis !== "x") return;
-    st.dx = dx;
-    const atEdge = (safeIndex <= 0 && dx > 0) || (safeIndex >= items.length - 1 && dx < 0);
-    const damped = atEdge ? dx * 0.25 : dx * 0.65;
-    if (stageInnerRef.current) {
-      stageInnerRef.current.style.transition = "none";
-      stageInnerRef.current.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
-    }
-  };
-
-  const endSwipe = () => {
-    const st = swipeRef.current;
-    if (!st.active) return;
-    st.active = false;
-    const { dx, axis } = st;
-    st.dx = 0;
-    st.axis = null;
-    resetStageTransform(true);
-    if (axis !== "x") return;
-    if (dx <= -42 && safeIndex < items.length - 1) {
-      goTo(safeIndex + 1);
-    } else if (dx >= 42 && safeIndex > 0) {
-      goTo(safeIndex - 1);
-    }
-  };
 
   return createPortal(
     <div
@@ -322,72 +439,117 @@ export function MediaBottomSheet({
         </div>
 
         <div className="media-bs-body">
-          <div
-            className="media-bs-stage"
-            data-no-sheet-drag="true"
-            onTouchStart={(e) => {
-              if (e.touches.length !== 1) return;
-              const target = e.target as HTMLElement | null;
-              if (target?.tagName === "VIDEO") {
-                const rect = target.getBoundingClientRect();
-                if (e.touches[0].clientY > rect.bottom - 52) return;
-              }
-              beginSwipe(e.touches[0].clientX, e.touches[0].clientY);
-            }}
-            onTouchMove={(e) => {
-              if (e.touches.length === 1) {
-                moveSwipe(e.touches[0].clientX, e.touches[0].clientY);
-              }
-            }}
-            onTouchEnd={() => endSwipe()}
-            onTouchCancel={() => endSwipe()}
-            onPointerDown={(e) => {
-              if (
-                e.pointerType === "mouse" &&
-                e.button === 0 &&
-                !(e.target as HTMLElement | null)?.closest("video")
-              ) {
-                e.currentTarget.setPointerCapture?.(e.pointerId);
-                beginSwipe(e.clientX, e.clientY);
-              }
-            }}
-            onPointerMove={(e) => {
-              if (e.pointerType === "mouse") moveSwipe(e.clientX, e.clientY);
-            }}
-            onPointerUp={(e) => {
-              if (e.pointerType === "mouse") endSwipe();
-            }}
-            onPointerCancel={(e) => {
-              if (e.pointerType === "mouse") endSwipe();
-            }}
-          >
-            <div ref={stageInnerRef} className="media-bs-stage-inner">
-              {activeItem.isVideo ? (
-                <video
-                  key={activeItem.url}
-                  src={activeItem.url}
-                  controls
-                  autoPlay
-                  playsInline
-                  preload="metadata"
-                  className="media-bs-media"
-                />
-              ) : failedUrls[activeItem.url] ? (
-                <div className="media-bs-missing">Không tải được ảnh minh chứng này.</div>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element -- ảnh minh chứng người dùng tải lên (/api/uploads)
-                <img
-                  key={activeItem.url}
-                  src={activeItem.url}
-                  alt={`${title} ${safeIndex + 1}`}
-                  className="media-bs-media"
-                  draggable={false}
-                  decoding="async"
-                  onError={() =>
-                    setFailedUrls((prev) => ({ ...prev, [activeItem.url]: true }))
+          <div className="media-bs-stage" data-no-sheet-drag="true">
+            <div
+              ref={trackRef}
+              className={`media-bs-track ${items.length > 1 ? "is-multi" : ""}`}
+              data-no-sheet-drag="true"
+              onScroll={handleTrackScroll}
+              onTouchStart={() => cancelTrackAnimation()}
+              onWheel={() => {
+                if (animRafRef.current) cancelTrackAnimation();
+              }}
+              onPointerDown={(e) => {
+                if (items.length <= 1) return;
+                if (e.pointerType !== "mouse" || e.button !== 0) return;
+                if ((e.target as HTMLElement | null)?.closest("video")) return;
+                const track = trackRef.current;
+                if (!track) return;
+                cancelTrackAnimation();
+                const now = performance.now();
+                mouseDragRef.current = {
+                  active: true,
+                  moved: false,
+                  startX: e.clientX,
+                  lastX: e.clientX,
+                  lastTime: now,
+                  velocityX: 0,
+                  startScrollLeft: track.scrollLeft,
+                  dx: 0,
+                };
+              }}
+              onPointerMove={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const st = mouseDragRef.current;
+                const track = trackRef.current;
+                if (!st.active || !track) return;
+                const dx = e.clientX - st.startX;
+                const now = performance.now();
+                const dt = Math.max(1, now - st.lastTime);
+                st.velocityX = (e.clientX - st.lastX) / dt;
+                st.lastX = e.clientX;
+                st.lastTime = now;
+                st.dx = dx;
+                if (!st.moved && Math.abs(dx) > 6) {
+                  st.moved = true;
+                  track.style.scrollSnapType = "none";
+                  track.classList.add("is-dragging");
+                  e.currentTarget.setPointerCapture?.(e.pointerId);
+                }
+                if (st.moved) {
+                  track.scrollLeft = st.startScrollLeft - dx;
+                }
+              }}
+              onPointerUp={(e) => {
+                if (e.pointerType !== "mouse") return;
+                const st = mouseDragRef.current;
+                const track = trackRef.current;
+                if (!st.active) return;
+                st.active = false;
+                if (track) track.classList.remove("is-dragging");
+                if (st.moved && track) {
+                  const threshold = Math.min(72, Math.max(36, track.clientWidth * 0.1));
+                  let target = resolveNearestSlide(track);
+                  if (st.dx <= -threshold || st.velocityX <= -0.35) {
+                    target = Math.min(items.length - 1, safeIndex + 1);
+                  } else if (st.dx >= threshold || st.velocityX >= 0.35) {
+                    target = Math.max(0, safeIndex - 1);
                   }
-                />
-              )}
+                  animateTrackToSlide(target, false);
+                }
+              }}
+              onPointerCancel={(e) => {
+                if (e.pointerType !== "mouse") return;
+                mouseDragRef.current.active = false;
+                const track = trackRef.current;
+                if (track) {
+                  track.classList.remove("is-dragging");
+                  track.style.scrollSnapType = "";
+                }
+              }}
+            >
+              {items.map((item, idx) => {
+                const isNear = Math.abs(idx - safeIndex) <= 1;
+                return (
+                  <div key={item.url} className="media-bs-slide">
+                    {item.isVideo ? (
+                      <video
+                        src={item.url}
+                        controls
+                        autoPlay={idx === safeIndex}
+                        playsInline
+                        preload={isNear ? "metadata" : "none"}
+                        className="media-bs-media"
+                      />
+                    ) : failedUrls[item.url] ? (
+                      <div className="media-bs-missing">Không tải được ảnh minh chứng này.</div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element -- ảnh minh chứng người dùng tải lên (/api/uploads)
+                      <img
+                        src={item.url}
+                        alt={`${title} ${idx + 1}`}
+                        className="media-bs-media"
+                        draggable={false}
+                        loading={isNear ? "eager" : "lazy"}
+                        decoding="async"
+                        onError={() =>
+                          setFailedUrls((prev) => ({ ...prev, [item.url]: true }))
+                        }
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -420,7 +582,7 @@ export function MediaBottomSheet({
                   type="button"
                   className="btn btn-outline btn-sm"
                   disabled={safeIndex <= 0}
-                  onClick={() => goTo(safeIndex - 1)}
+                  onClick={() => stepSlide(-1)}
                 >
                   Trước
                 </button>
@@ -428,7 +590,7 @@ export function MediaBottomSheet({
                   type="button"
                   className="btn btn-outline btn-sm"
                   disabled={safeIndex >= items.length - 1}
-                  onClick={() => goTo(safeIndex + 1)}
+                  onClick={() => stepSlide(1)}
                 >
                   Tiếp
                 </button>

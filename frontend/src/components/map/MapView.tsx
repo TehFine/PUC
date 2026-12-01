@@ -927,7 +927,7 @@ export default function MapView({
             tone: "ok",
             text: `Đã cập nhật ranh giới (${cleaned.length} đỉnh) cho thửa ${res.feature.properties.code}.`,
           });
-          toast.success(`Đã cập nhật ranh giới thửa ${res.feature.properties.code}`);
+          toast.plotChanges(`Đã cập nhật bản đồ thửa đất ${res.feature.properties.code} thành công`);
           notifyCountsChanged();
           onChanged?.();
         })
@@ -1232,6 +1232,7 @@ export default function MapView({
       smoothZoomRef.current = null;
       resizeObserver?.disconnect();
       if (mapRef.current) {
+        mapRef.current.stop();
         mapRef.current.remove();
         mapRef.current = null;
       }
@@ -1984,7 +1985,7 @@ export default function MapView({
           ? "Đã lưu thông tin ranh giới thửa đất."
           : "Đã lưu tạm ranh giới thửa đất trong phiên hiện tại.",
       });
-      toast.success(`Đã lưu thửa đất ${data.feature.properties.code}`);
+      toast.plotChanges(`Đã cập nhật bản đồ thửa đất ${data.feature.properties.code} thành công`);
       onChanged?.();
     } catch (error) {
       setMessage({
@@ -2044,7 +2045,7 @@ export default function MapView({
         tone: "ok",
         text: `Đã áp dụng ranh giới mới cho thửa ${res.feature.properties.code}.`,
       });
-      toast.success(`Đã cập nhật ranh giới thửa ${res.feature.properties.code}`);
+      toast.plotChanges(`Đã cập nhật bản đồ thửa đất ${res.feature.properties.code} thành công`);
       notifyCountsChanged();
       onChanged?.();
     } catch (error) {
@@ -2269,10 +2270,8 @@ export default function MapView({
         <PlotPopup
           feature={selectedFeature}
           overlaps={overlaps}
-          onCompare={startCompare}
           onEditShape={canEditShape ? () => startEditShape(selectedFeature, false) : undefined}
           onRedrawShape={canEditShape ? () => startEditShape(selectedFeature, true) : undefined}
-          onFocusPlot={focusSelectedPlot}
           onClose={() => setSelectedCode(null)}
         />
       )}

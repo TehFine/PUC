@@ -71,7 +71,6 @@ export const TreePine = createPublicIcon("/land.png", "TreePine");
 /* ── Icon vector tĩnh tại `public/icons/*.svg` ── */
 export const AlertTriangle = createPublicIcon("/icons/alert-triangle.svg", "AlertTriangle");
 export const ArrowLeft = createPublicIcon("/icons/arrow-left.svg", "ArrowLeft");
-export const ArrowRight = createPublicIcon("/icons/arrow-right.svg", "ArrowRight");
 export const ArrowUpRight = createPublicIcon("/icons/arrow-up-right.svg", "ArrowUpRight");
 export const CalendarDays = createPublicIcon("/icons/calendar.svg", "CalendarDays");
 export const Check = createPublicIcon("/icons/check.svg", "Check");

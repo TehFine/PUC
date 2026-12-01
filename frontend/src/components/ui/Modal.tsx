@@ -12,7 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { ArrowRight } from "@/components/ui/PublicIcon";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -243,7 +243,7 @@ export function Modal({
                   aria-label="Thu gọn bảng"
                   title="Thu gọn"
                 >
-                  <ArrowRight size={19} strokeWidth={2.2} aria-hidden="true" />
+                  <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
                 </button>
               )}
               <h2 id={titleId}>{title}</h2>

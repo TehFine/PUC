@@ -78,10 +78,13 @@ interface InternalCanvasRenderer {
   _zoom?: number;
   _layers?: Record<string, { _project: () => void; _update: () => void }>;
   _redrawBounds?: Leaflet.Bounds | null;
+  _redrawRequest?: number | null;
   _postponeUpdatePaths?: boolean;
   options: { padding: number };
   fire: (type: string) => void;
   _redraw: () => void;
+  _draw?: (clear?: boolean) => void;
+  onRemove?: (map: Leaflet.Map) => void;
   _updateTransform: (center: Leaflet.LatLng, zoom: number) => void;
 }
 
@@ -97,6 +100,36 @@ export function createCrispCanvasRenderer(
 ): Leaflet.Canvas {
   const renderer = L.canvas({ padding });
   const raw = renderer as unknown as InternalCanvasRenderer;
+
+  const origRedraw = raw._redraw;
+  raw._redraw = function safeRedraw(this: InternalCanvasRenderer) {
+    this._redrawRequest = null;
+    if (!this._ctx || !this._map) {
+      this._redrawBounds = null;
+      return;
+    }
+    origRedraw.call(this);
+  };
+
+  if (typeof raw._draw === "function") {
+    const origDraw = raw._draw;
+    raw._draw = function safeDraw(this: InternalCanvasRenderer, clear?: boolean) {
+      if (!this._ctx || !this._map) return;
+      origDraw.call(this, clear);
+    };
+  }
+
+  if (typeof raw.onRemove === "function") {
+    const origOnRemove = raw.onRemove;
+    raw.onRemove = function safeOnRemove(this: InternalCanvasRenderer, map: Leaflet.Map) {
+      if (this._redrawRequest) {
+        L.Util.cancelAnimFrame(this._redrawRequest);
+        this._redrawRequest = null;
+      }
+      this._redrawBounds = null;
+      origOnRemove.call(this, map);
+    };
+  }
 
   (raw as unknown as { _update: () => void })._update = function updateWithoutGpuRealloc(
     this: InternalCanvasRenderer,

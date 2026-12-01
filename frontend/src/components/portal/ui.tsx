@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight } from "@/components/ui/PublicIcon";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { SkeletonCards, SkeletonRows, SkeletonStats } from "@/components/ui/Skeleton";
@@ -287,7 +287,7 @@ export function Sheet({
                   aria-label="Thu gọn bảng"
                   title="Thu gọn"
                 >
-                  <ArrowRight size={19} strokeWidth={2.2} aria-hidden="true" />
+                  <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
                 </button>
               )}
               <h2 id={titleId}>{title}</h2>
