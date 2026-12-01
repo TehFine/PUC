@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Mail, QrCode } from "@/components/ui/PublicIcon";
+import { ArrowLeft, Mail, PublicIcon } from "@/components/ui/PublicIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AdminNotificationBell } from "@/components/admin/notifications/AdminNotificationsSheet";
 import ChangePasswordModal from "@/components/admin/notifications/ChangePasswordModal";
@@ -134,7 +134,7 @@ export default function UserMenu({
           aria-label="Quét QR truy xuất"
           onClick={() => setScanningQr(true)}
         >
-          <QrCode size={16} />
+          <PublicIcon src="/qr-code.png" size={16} />
           <span className="admin-qr-label">Quét QR</span>
         </button>
       )}
@@ -235,23 +235,6 @@ export default function UserMenu({
             </div>
 
             <div className="pt-profile-footer">
-              {role !== "farmer" && (
-                <button
-                  type="button"
-                  className="pt-profile-intro-btn"
-                  onClick={() => {
-                    setOpen(false);
-                    setScanningQr(true);
-                  }}
-                >
-                  <span className="pt-profile-action-icon" aria-hidden="true">
-                    <RadialPngIcon src="/qr-code.png" size={22} />
-                  </span>
-                  <span className="pt-profile-action-title">Quét QR truy xuất nhanh</span>
-                  <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-                </button>
-              )}
-
               <button
                 type="button"
                 className="pt-profile-intro-btn"

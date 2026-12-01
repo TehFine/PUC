@@ -178,17 +178,21 @@ export function TwoFactorSecuritySheet({
           style={{
             padding: "12px 14px",
             borderRadius: 8,
-            background: enabled ? "#f0fdf4" : "#f8fafc",
-            border: "1px solid #d4d4d2",
+            background: enabled ? "#f3f7ee" : "#f5f6f4",
+            border: "none",
+            outline: "none",
+            boxShadow: "none",
             fontSize: 13,
-            lineHeight: 1.5,
+            lineHeight: 1.45,
           }}
         >
-          <div style={{ fontWeight: 600, marginBottom: 4, color: enabled ? "#15803d" : "#121212" }}>
-            Trạng thái hiện tại: {enabled ? "Đang bật bảo vệ OTP" : "Chưa kích hoạt"}
+          <div style={{ fontWeight: 600, marginBottom: 4, color: enabled ? "#15803d" : "#14372f" }}>
+            {enabled ? "Trạng thái: Đang bật" : "Trạng thái: Chưa kích hoạt"}
           </div>
-          <div style={{ color: "#475569", fontSize: 12.5 }}>
-            Tài khoản xem dữ liệu chi tiết vùng trồng, cơ sở đóng gói và hồ sơ thanh tra nên bật xác thực 2 lớp (TOTP) bằng ứng dụng Google Authenticator, Microsoft Authenticator hoặc Authy.
+          <div style={{ color: "#5f6d66", fontSize: 12.5 }}>
+            {enabled
+              ? "Mỗi lần đăng nhập cần nhập thêm mã 6 chữ số từ ứng dụng xác thực."
+              : "Dùng ứng dụng Google Authenticator hoặc Authy để lấy mã 6 chữ số bảo vệ tài khoản khi đăng nhập."}
           </div>
         </div>
 
@@ -198,14 +202,16 @@ export function TwoFactorSecuritySheet({
               padding: "14px",
               borderRadius: 8,
               background: "#fffbeb",
-              border: "1px solid #d4d4d2",
+              border: "none",
+              outline: "none",
+              boxShadow: "none",
             }}
           >
-            <strong style={{ display: "block", fontSize: 13.5, color: "#78350f", marginBottom: 6 }}>
-              Lưu ngay 8 mã khôi phục dự phòng (chỉ hiển thị một lần)
+            <strong style={{ display: "block", fontSize: 13.5, color: "#78350f", marginBottom: 4 }}>
+              Lưu ngay 8 mã dự phòng (chỉ hiện một lần)
             </strong>
             <p style={{ fontSize: 12.5, color: "#92400e", margin: "0 0 10px", lineHeight: 1.45 }}>
-              Mỗi mã dự phòng chỉ dùng được 1 lần để đăng nhập khi bạn mất điện thoại cài ứng dụng OTP.
+              Mỗi mã dùng 1 lần để đăng nhập khi bạn mất điện thoại.
             </p>
             <div
               style={{
@@ -223,7 +229,8 @@ export function TwoFactorSecuritySheet({
                   style={{
                     padding: "6px 8px",
                     background: "#ffffff",
-                    border: "1px solid #d4d4d2",
+                    border: "none",
+                    outline: "none",
                     borderRadius: 5,
                     textAlign: "center",
                     fontWeight: 700,
@@ -238,10 +245,10 @@ export function TwoFactorSecuritySheet({
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
               <button type="button" className="pt-btn pt-btn-ghost" onClick={() => void copyBackupCodes()}>
-                <span>{copiedCodes ? "Đã sao chép danh sách mã" : "Sao chép mã dự phòng"}</span>
+                <span>{copiedCodes ? "Đã sao chép" : "Sao chép mã dự phòng"}</span>
               </button>
               <ModalDismissButton className="pt-btn pt-btn-primary" onFallbackClose={onClose}>
-                Đã lưu mã, hoàn tất
+                Đã lưu mã
               </ModalDismissButton>
             </div>
           </div>
@@ -254,17 +261,26 @@ export function TwoFactorSecuritySheet({
               type="button"
               className="pt-btn pt-btn-danger pt-2fa-setup-btn"
               busy={busy}
-              busyLabel="Đang tạo mã bảo mật…"
+              busyLabel="Đang tạo mã…"
               onClick={() => void startSetup()}
             >
-              Thiết lập xác thực 2 lớp (OTP)
+              Bật xác thực 2 lớp
             </BusyButton>
           </div>
         )}
 
         {!enabled && setupData && (
           <form autoComplete="off" data-form-type="other" onSubmit={(e) => void handleEnable(e)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ textAlign: "center", padding: "12px", background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 8 }}>
+            <div
+              style={{
+                textAlign: "center",
+                padding: "14px",
+                background: "#f5f6f4",
+                border: "none",
+                outline: "none",
+                borderRadius: 8,
+              }}
+            >
               {qrDataUrl && (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -272,19 +288,19 @@ export function TwoFactorSecuritySheet({
                   alt="Mã QR thiết lập ứng dụng xác thực OTP"
                   width={200}
                   height={200}
-                  style={{ margin: "0 auto 8px", display: "block" }}
+                  style={{ margin: "0 auto 8px", display: "block", borderRadius: 6 }}
                 />
               )}
-              <div style={{ fontSize: 12, color: "#475569", marginBottom: 4 }}>
-                Quét mã QR bằng ứng dụng Authenticator hoặc nhập khóa thủ công:
+              <div style={{ fontSize: 12, color: "#5f6d66", marginBottom: 6 }}>
+                Quét mã QR bằng ứng dụng xác thực hoặc nhập khóa:
               </div>
               <code
                 data-no-translate="true"
                 translate="no"
                 style={{
                   display: "inline-block",
-                  padding: "4px 8px",
-                  background: "#f1f5f9",
+                  padding: "4px 10px",
+                  background: "#ffffff",
                   borderRadius: 4,
                   fontSize: 12.5,
                   fontWeight: 700,

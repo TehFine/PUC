@@ -198,13 +198,6 @@ export default function Sidebar({ active, onNavigate }: Props) {
     }, 110);
   };
 
-  const handleDone = () => {
-    handleClose();
-    if (selectedTab !== active) {
-      onNavigate(selectedTab);
-    }
-  };
-
   useSheetSwipe({ sheetRef, handleRef: headRef, onDismiss: handleClose, enabled: isOpen });
 
   return (
@@ -321,12 +314,6 @@ export default function Sidebar({ active, onNavigate }: Props) {
                     </button>
                   );
                 })}
-              </div>
-
-              <div className="pt-radial-sheet-footer">
-                <button type="button" className="pt-radial-done-btn" onClick={handleDone}>
-                  Xong
-                </button>
               </div>
             </div>
           </div>,
