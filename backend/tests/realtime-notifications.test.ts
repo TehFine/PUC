@@ -229,7 +229,13 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
     let createdLabId = 0;
     let createdMinuteId = 0;
     let createdJournalId = 0;
+    let createdPlotCode = "";
     let registeredPendingUserId = 0;
+    const origHh1 = (
+      await db.query<{ plot_count: number; area_ha: string }>(
+        "SELECT plot_count, area_ha::text FROM households WHERE id = 1",
+      )
+    ).rows[0];
 
     try {
       // 1a. Thao tác cá nhân (tùy chọn hiển thị tên trên QR) KHÔNG bắn thông báo chuông lên cán bộ / quản trị viên
@@ -266,6 +272,94 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       expect(
         villageEvents.some(
           (e) => e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",
+        ),
+      ).toBe(true);
+
+      // 1c. Cán bộ HTX đánh dấu xác nhận nhật ký -> Nông hộ nhận ngay SSE xác nhận, bấm lặp không bắn trùng
+      farmerEvents.length = 0;
+      const verifyJournalRes = await htxSession.agent
+        .post(`/api/journal/${createdJournalId}/verify`)
+        .send({ verified: true });
+      expect(verifyJournalRes.status).toBe(200);
+      expect(
+        farmerEvents.some(
+          (e) =>
+            e.type === "notification" &&
+            e.item.kind === "protocol" &&
+            e.item.title === "Nhật ký canh tác đã được HTX xác nhận" &&
+            e.item.link === "/portal?tab=diary",
+        ),
+      ).toBe(true);
+
+      farmerEvents.length = 0;
+      const repeatVerifyRes = await htxSession.agent
+        .post(`/api/journal/${createdJournalId}/verify`)
+        .send({ verified: true });
+      expect(repeatVerifyRes.status).toBe(200);
+      expect(
+        farmerEvents.some(
+          (e) => e.type === "notification" && e.item.title === "Nhật ký canh tác đã được HTX xác nhận",
+        ),
+      ).toBe(false);
+
+      // 1d. Cán bộ HTX cập nhật ranh giới bản đồ thửa đất -> Nông hộ nhận ngay thông báo cập nhật thành công
+      createdPlotCode = `RT-PLOT-${Date.now().toString().slice(-6)}`;
+      farmerEvents.length = 0;
+      const createPlotRes = await htxSession.agent.post("/api/plots").send({
+        code: createdPlotCode,
+        householdId: 1,
+        village: "Thôn 1",
+        zone: "KB-VT-001",
+        variety: "Ri6",
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [108.221, 12.891],
+              [108.222, 12.891],
+              [108.222, 12.892],
+              [108.221, 12.892],
+              [108.221, 12.891],
+            ],
+          ],
+        },
+      });
+      expect(createPlotRes.status).toBe(201);
+      expect(
+        farmerEvents.some(
+          (e) =>
+            e.type === "notification" &&
+            e.item.title === `Đã cập nhật bản đồ thửa đất ${createdPlotCode} thành công` &&
+            e.item.link === `/portal?tab=plots&plot=${encodeURIComponent(createdPlotCode)}`,
+        ),
+      ).toBe(true);
+
+      const { agent: adminPlotAgent } = await loggedIn(USERS.admin);
+      farmerEvents.length = 0;
+      const patchPlotRes = await adminPlotAgent
+        .patch(`/api/plots/${encodeURIComponent(createdPlotCode)}/geometry`)
+        .send({
+          updateArea: false,
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [108.221, 12.891],
+                [108.2225, 12.891],
+                [108.2225, 12.8922],
+                [108.221, 12.8922],
+                [108.221, 12.891],
+              ],
+            ],
+          },
+        });
+      expect(patchPlotRes.status).toBe(200);
+      expect(
+        farmerEvents.some(
+          (e) =>
+            e.type === "notification" &&
+            e.item.title === `Đã cập nhật bản đồ thửa đất ${createdPlotCode} thành công` &&
+            e.item.link === `/portal?tab=plots&plot=${encodeURIComponent(createdPlotCode)}`,
         ),
       ).toBe(true);
 
@@ -430,6 +524,19 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       }
       if (createdJournalId) {
         await db.query("DELETE FROM journal_entries WHERE id = $1", [createdJournalId]);
+      }
+      if (createdPlotCode) {
+        await db.query("DELETE FROM plot_signboard_tokens WHERE plot_code = $1", [createdPlotCode]);
+        const hasPlotsTbl = await db.query<{ t: string | null }>("SELECT to_regclass('public.plots')::text AS t");
+        if (hasPlotsTbl.rows[0]?.t) {
+          await db.query("DELETE FROM plots WHERE code = $1", [createdPlotCode]);
+        }
+        if (origHh1) {
+          await db.query("UPDATE households SET plot_count = $1, area_ha = $2::numeric WHERE id = 1", [
+            origHh1.plot_count,
+            origHh1.area_ha,
+          ]);
+        }
       }
       await db.query("UPDATE households SET public_trace_consent = false WHERE id = 1");
       if (registeredPendingUserId) {

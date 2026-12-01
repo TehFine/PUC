@@ -224,6 +224,96 @@ function normalizeGeometry(geometry: unknown): Polygon {
   return { type: "Polygon", coordinates: rings };
 }
 
+const SAFE_PORTAL_PLOT_PARAM_RE = /^[A-Za-z0-9._-]{1,64}$/;
+
+function buildPortalPlotLink(code: string): string {
+  return SAFE_PORTAL_PLOT_PARAM_RE.test(code)
+    ? `/portal?tab=plots&plot=${encodeURIComponent(code)}`
+    : "/portal?tab=plots";
+}
+
+function polygonCentroid(geometry: Polygon): { lat: number; lng: number } {
+  const ring = geometry.coordinates[0] ?? [];
+  const count = ring.length > 1 ? ring.length - 1 : ring.length;
+  if (count === 0) return { lat: 12.89, lng: 108.22 };
+  let sumLng = 0;
+  let sumLat = 0;
+  let area2 = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < count; i += 1) {
+    const [x0, y0] = ring[i];
+    const [x1, y1] = ring[(i + 1) % count];
+    sumLng += x0;
+    sumLat += y0;
+    const cross = x0 * y1 - x1 * y0;
+    area2 += cross;
+    cx += (x0 + x1) * cross;
+    cy += (y0 + y1) * cross;
+  }
+  if (Math.abs(area2) > 1e-12) {
+    return {
+      lng: Number((cx / (3 * area2)).toFixed(6)),
+      lat: Number((cy / (3 * area2)).toFixed(6)),
+    };
+  }
+  return {
+    lng: Number((sumLng / count).toFixed(6)),
+    lat: Number((sumLat / count).toFixed(6)),
+  };
+}
+
+function segmentsProperlyIntersect(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): boolean {
+  const cross = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
+    (qx - px) * (ry - py) - (qy - py) * (rx - px);
+  const onSegment = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
+    qx >= Math.min(px, rx) - 1e-12 &&
+    qx <= Math.max(px, rx) + 1e-12 &&
+    qy >= Math.min(py, ry) - 1e-12 &&
+    qy <= Math.max(py, ry) + 1e-12;
+
+  const d1 = cross(ax, ay, bx, by, cx, cy);
+  const d2 = cross(ax, ay, bx, by, dx, dy);
+  const d3 = cross(cx, cy, dx, dy, ax, ay);
+  const d4 = cross(cx, cy, dx, dy, bx, by);
+
+  if (((d1 > 1e-12 && d2 < -1e-12) || (d1 < -1e-12 && d2 > 1e-12)) && ((d3 > 1e-12 && d4 < -1e-12) || (d3 < -1e-12 && d4 > 1e-12))) {
+    return true;
+  }
+  if (Math.abs(d1) <= 1e-12 && onSegment(ax, ay, cx, cy, bx, by)) return true;
+  if (Math.abs(d2) <= 1e-12 && onSegment(ax, ay, dx, dy, bx, by)) return true;
+  if (Math.abs(d3) <= 1e-12 && onSegment(cx, cy, ax, ay, dx, dy)) return true;
+  if (Math.abs(d4) <= 1e-12 && onSegment(cx, cy, bx, by, dx, dy)) return true;
+  return false;
+}
+
+function hasRingSelfIntersection(ring: number[][]): boolean {
+  const segCount = ring.length - 1;
+  if (segCount < 3) return true;
+  for (let i = 0; i < segCount; i += 1) {
+    const [ax, ay] = ring[i];
+    const [bx, by] = ring[i + 1];
+    for (let j = i + 2; j < segCount; j += 1) {
+      if (i === 0 && j === segCount - 1) continue;
+      const [cx, cy] = ring[j];
+      const [dx, dy] = ring[j + 1];
+      if (segmentsProperlyIntersect(ax, ay, bx, by, cx, cy, dx, dy)) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function normalizeCode(value: unknown, fallback?: string): string {
   const code = String(value ?? fallback ?? "").trim();
   if (!code) throw new PlotInputError("Mã thửa không được để trống.");
@@ -432,11 +522,29 @@ export class PlotsService {
     return this.db.cache.getOrLoad(`plots:list:${scopeKey}`, 30_000, ["plots"], loadCollection);
   }
 
-  /** Kiểm định hình học PostGIS: ST_IsValid, ST_NPoints <= 2000 và ST_Area(geom::geography)/10000 trong [0.005, 500] ha. */
+  /** Kiểm định hình học PostGIS (hoặc dự phòng WGS84 khi chạy DB không có PostGIS): ST_IsValid, ST_NPoints <= MAX_POINTS_PER_RING và diện tích trong [0.005, 500] ha. */
   private async validatePostgisGeometry(
     queryable: { query: typeof DatabaseService.prototype.query },
     geometry: Polygon,
   ): Promise<number> {
+    if (!(await this.hasPlotsTable())) {
+      let totalPoints = 0;
+      for (const ring of geometry.coordinates) {
+        totalPoints += ring.length;
+        if (hasRingSelfIntersection(ring)) {
+          throw badRequest("Hình học ranh giới thửa đất không hợp lệ (tự cắt hoặc đảo chiều vòng).");
+        }
+      }
+      if (totalPoints > MAX_POINTS_PER_RING) {
+        throw badRequest(`Hình học thửa đất không được vượt quá ${MAX_POINTS_PER_RING} điểm tọa độ.`);
+      }
+      const fallbackAreaHa = polygonAreaHa(geometry);
+      if (!Number.isFinite(fallbackAreaHa) || fallbackAreaHa < 0.005 || fallbackAreaHa > 500) {
+        throw badRequest("Diện tích thửa đất tính theo ranh giới thực địa phải nằm trong khoảng 0.005 đến 500 ha.");
+      }
+      return Number(fallbackAreaHa.toFixed(4));
+    }
+
     let row: { is_valid: boolean; n_points: number; area_ha: number } | undefined;
     try {
       const res = await queryable.query<{ is_valid: boolean; n_points: number; area_ha: number }>(
@@ -571,6 +679,95 @@ export class PlotsService {
       throw forbidden("Bạn không có quyền tạo thửa đất ngoài địa bàn quản lý.");
     }
 
+    const hasPlots = await this.hasPlotsTable();
+    if (!hasPlots) {
+      if (!(await this.hasSignboardTable())) {
+        throw badRequest("Cơ sở dữ liệu chưa khởi tạo bảng thửa đất.");
+      }
+      const center = polygonCentroid(geometry);
+      const geomJson = JSON.stringify(geometry);
+      const dup = await pool.query(
+        "SELECT 1 FROM plot_signboard_tokens WHERE upper(btrim(plot_code)) = upper(btrim($1)) LIMIT 1",
+        [properties.code],
+      );
+      if (dup.rows.length > 0) {
+        throw new PlotInputError("Mã thửa đã tồn tại.");
+      }
+      try {
+        const fbRes = await pool.query<{
+          code: string;
+          qr_token: string;
+          household_id: string | number | null;
+          zone: string | null;
+          village: string | null;
+          variety: string | null;
+          year: number | null;
+          area_ha: string | number | null;
+          tree_count: string | number | null;
+          lat: string | number | null;
+          lng: string | number | null;
+          geometry_json: string;
+        }>(
+          `INSERT INTO plot_signboard_tokens
+             (plot_code, qr_token, household_id, zone_code, village_name, variety, planted_year, area_ha, tree_count, center_lat, center_lng, geometry_json)
+           VALUES ($1, puc_random_qr_token(14), $2, COALESCE($3, ''), $4, $5, $6, $7, 0, $8, $9, $10)
+           RETURNING plot_code AS code, qr_token, household_id, NULLIF(btrim(zone_code), '') AS zone,
+                     village_name AS village, variety, planted_year AS year, area_ha, tree_count,
+                     center_lat AS lat, center_lng AS lng, geometry_json`,
+          [
+            properties.code,
+            linkedHouseholdId ?? null,
+            properties.zone || "",
+            properties.village || null,
+            properties.variety || null,
+            properties.year ?? null,
+            properties.areaHa,
+            center.lat,
+            center.lng,
+            geomJson,
+          ],
+        );
+        const fbRow = fbRes.rows[0];
+        this.db.cache?.invalidateTags(["plots", "dashboard", "portal", "trace"], true);
+        if (linkedHouseholdId) {
+          await this.notifications?.notifyHousehold(linkedHouseholdId, {
+            kind: "system",
+            title: `Đã cập nhật bản đồ thửa đất ${fbRow.code} thành công`,
+            body: `Thửa đất ${fbRow.code} (${properties.areaHa} ha) của gia đình đã được cập nhật thành công lên bản đồ vùng trồng.`,
+            link: buildPortalPlotLink(fbRow.code),
+          });
+        }
+        return {
+          feature: rowToFeature({
+            id: fbRow.code,
+            code: fbRow.code,
+            sheet: properties.sheet,
+            parcel: properties.parcel,
+            owner: properties.owner,
+            village: fbRow.village ?? properties.village,
+            zone: fbRow.zone ?? properties.zone,
+            variety: fbRow.variety ?? properties.variety,
+            year: fbRow.year ?? properties.year ?? null,
+            area_ha: fbRow.area_ha,
+            source: properties.source,
+            status: properties.status,
+            source_ref: properties.sourceRef ?? null,
+            household_id: fbRow.household_id,
+            qr_token: fbRow.qr_token,
+            tree_count: fbRow.tree_count,
+            lat: fbRow.lat,
+            lng: fbRow.lng,
+            geometry_json: fbRow.geometry_json,
+          }),
+          persisted: true,
+        };
+      } catch (error) {
+        const errCode = (error as { code?: string }).code;
+        if (errCode === "23505") throw new PlotInputError("Mã thửa đã tồn tại.");
+        throw error;
+      }
+    }
+
     try {
       const { rows } = await pool.query<PlotRow>(
         `
@@ -648,9 +845,9 @@ export class PlotsService {
       if (linkedHouseholdId) {
         await this.notifications?.notifyHousehold(linkedHouseholdId, {
           kind: "system",
-          title: `Gắn mới thửa đất ${rows[0].code}`,
-          body: `Thửa đất ${rows[0].code} (${properties.areaHa} ha) đã được cập nhật vào hồ sơ canh tác của gia đình.`,
-          link: `/portal?tab=plots&plot=${encodeURIComponent(rows[0].code)}`,
+          title: `Đã cập nhật bản đồ thửa đất ${rows[0].code} thành công`,
+          body: `Thửa đất ${rows[0].code} (${properties.areaHa} ha) của gia đình đã được cập nhật thành công lên bản đồ vùng trồng.`,
+          link: buildPortalPlotLink(rows[0].code),
         });
       }
 
@@ -675,6 +872,7 @@ export class PlotsService {
     const geometry = normalizeGeometry(geometryInput);
     const scopedVillage = await this.resolveScopedVillageName(user);
     const officerVillageName = scopedVillage || null;
+    const hasPlots = await this.hasPlotsTable();
     const pool = this.db.pool;
     const client = await pool.connect();
 
@@ -682,15 +880,133 @@ export class PlotsService {
       await client.query("BEGIN");
       const computedAreaHa = await this.validatePostgisGeometry(client, geometry);
 
+      if (!hasPlots) {
+        if (!(await this.hasSignboardTable())) {
+          throw badRequest("Cơ sở dữ liệu chưa khởi tạo bảng thửa đất.");
+        }
+        const fbEx = await client.query<{
+          code: string;
+          household_id: string | number | null;
+          village_name: string | null;
+          zone_code: string | null;
+          owner_name: string | null;
+          hh_village_id: number | null;
+          hh_village_name: string | null;
+        }>(
+          `SELECT pst.plot_code AS code, pst.household_id, pst.village_name, pst.zone_code,
+                  h.name AS owner_name, h.village_id AS hh_village_id, v.name AS hh_village_name
+           FROM plot_signboard_tokens pst
+           LEFT JOIN households h ON h.id = pst.household_id
+           LEFT JOIN villages v ON v.id = h.village_id
+           WHERE upper(btrim(pst.plot_code)) = upper(btrim($1))
+           FOR UPDATE OF pst`,
+          [code],
+        );
+        if (fbEx.rows.length === 0) {
+          throw new PlotInputError(`Không tìm thấy thửa đất có mã ${code}.`);
+        }
+        const fbExRow = fbEx.rows[0];
+        if (
+          user &&
+          !isStaffInParcelScope(
+            user,
+            {
+              villageId: fbExRow.hh_village_id,
+              villageName: fbExRow.village_name || fbExRow.hh_village_name,
+              zoneCode: fbExRow.zone_code,
+              plotCode: code,
+            },
+            officerVillageName,
+          )
+        ) {
+          throw forbidden("Bạn không có quyền chỉnh sửa thửa đất ngoài địa bàn quản lý.");
+        }
+        const center = polygonCentroid(geometry);
+        const geomJson = JSON.stringify(geometry);
+        const fbUpd = await client.query<{
+          code: string;
+          qr_token: string;
+          household_id: string | number | null;
+          zone: string | null;
+          village: string | null;
+          variety: string | null;
+          year: number | null;
+          area_ha: string | number | null;
+          tree_count: string | number | null;
+          lat: string | number | null;
+          lng: string | number | null;
+          geometry_json: string;
+        }>(
+          `UPDATE plot_signboard_tokens
+           SET geometry_json = $2,
+               center_lat = $3,
+               center_lng = $4,
+               area_ha = CASE WHEN $5::boolean THEN $6::numeric ELSE area_ha END
+           WHERE upper(btrim(plot_code)) = upper(btrim($1))
+           RETURNING plot_code AS code, qr_token, household_id, NULLIF(btrim(zone_code), '') AS zone,
+                     village_name AS village, variety, planted_year AS year, area_ha, tree_count,
+                     center_lat AS lat, center_lng AS lng, geometry_json`,
+          [fbExRow.code, geomJson, center.lat, center.lng, Boolean(updateArea), computedAreaHa],
+        );
+        const fbRow = fbUpd.rows[0];
+        const fbHhId = fbRow.household_id != null ? Number(fbRow.household_id) : null;
+        await client.query("COMMIT");
+        this.db.cache?.invalidateTags(["plots", "dashboard", "portal", "trace"], true);
+        if (fbHhId) {
+          await this.notifications?.notifyHousehold(fbHhId, {
+            kind: "system",
+            title: `Đã cập nhật bản đồ thửa đất ${fbRow.code} thành công`,
+            body: updateArea
+              ? `Ranh giới bản đồ và diện tích thửa đất ${fbRow.code} (${asNumber(fbRow.area_ha)} ha) của gia đình đã được cập nhật thành công.`
+              : `Ranh giới bản đồ thửa đất ${fbRow.code} của gia đình đã được cập nhật thành công.`,
+            link: buildPortalPlotLink(fbRow.code),
+          });
+        }
+        return {
+          feature: rowToFeature({
+            id: fbRow.code,
+            code: fbRow.code,
+            sheet: "",
+            parcel: "",
+            owner: fbExRow.owner_name ?? "",
+            village: fbRow.village ?? fbExRow.hh_village_name ?? "",
+            zone: fbRow.zone,
+            variety: fbRow.variety,
+            year: fbRow.year,
+            area_ha: fbRow.area_ha,
+            source: "declared",
+            status: "approved",
+            source_ref: null,
+            household_id: fbRow.household_id,
+            qr_token: fbRow.qr_token,
+            tree_count: fbRow.tree_count,
+            lat: fbRow.lat,
+            lng: fbRow.lng,
+            geometry_json: fbRow.geometry_json,
+          }),
+          persisted: true,
+        };
+      }
+
       const existing = await client.query<{
         id: string | number;
+        owner_name: string | null;
         village: string | null;
         zone_code: string | null;
         household_id: string | number | null;
+        pst_household_id: string | number | null;
         hh_village_id: number | null;
         hh_village_name: string | null;
       }>(
-        `SELECT p.id, p.village, p.zone_code, p.household_id,
+        `SELECT p.id, p.owner_name, p.village, p.zone_code, p.household_id,
+                (
+                  SELECT pst0.household_id
+                  FROM plot_signboard_tokens pst0
+                  WHERE upper(btrim(pst0.plot_code)) = upper(btrim(p.code))
+                    AND pst0.household_id IS NOT NULL
+                  ORDER BY pst0.created_at DESC
+                  LIMIT 1
+                ) AS pst_household_id,
                 h.village_id AS hh_village_id, v.name AS hh_village_name
          FROM plots p
          LEFT JOIN households h ON h.id = p.household_id
@@ -783,25 +1099,42 @@ export class PlotsService {
         await client.query("ROLLBACK TO SAVEPOINT sp_sync_signboard");
       }
 
+      let resolvedHouseholdId =
+        exRow.household_id != null
+          ? Number(exRow.household_id)
+          : exRow.pst_household_id != null
+            ? Number(exRow.pst_household_id)
+            : null;
+      if (resolvedHouseholdId === null && exRow.owner_name) {
+        resolvedHouseholdId = await resolvePlotHouseholdId(client, {
+          ownerName: exRow.owner_name,
+          villageName: exRow.village || exRow.hh_village_name || undefined,
+        });
+      }
+      if (exRow.household_id == null && resolvedHouseholdId !== null) {
+        await client.query("UPDATE plots SET household_id = $2 WHERE id = $1 AND household_id IS NULL", [
+          exRow.id,
+          resolvedHouseholdId,
+        ]);
+      }
+
       if (updateArea) {
-        const hhId = existing.rows[0].household_id != null ? Number(existing.rows[0].household_id) : null;
         await syncHouseholdAndVillageStats(client, {
-          householdIds: hhId ? [hhId] : [],
+          householdIds: resolvedHouseholdId ? [resolvedHouseholdId] : [],
           hasPlots: true,
         });
       }
 
       await client.query("COMMIT");
       this.db.cache?.invalidateTags(["plots", "dashboard", "portal", "trace"], true);
-      const updatedHouseholdId = exRow.household_id != null ? Number(exRow.household_id) : null;
-      if (updatedHouseholdId) {
-        await this.notifications?.notifyHousehold(updatedHouseholdId, {
+      if (resolvedHouseholdId) {
+        await this.notifications?.notifyHousehold(resolvedHouseholdId, {
           kind: "system",
-          title: `Cập nhật ranh giới thửa đất ${rows[0].code}`,
+          title: `Đã cập nhật bản đồ thửa đất ${rows[0].code} thành công`,
           body: updateArea
-            ? `Ranh giới và diện tích thửa đất ${rows[0].code} (${asNumber(rows[0].area_ha)} ha) vừa được cập nhật.`
-            : `Ranh giới bản đồ thửa đất ${rows[0].code} vừa được cập nhật.`,
-          link: `/portal?tab=plots&plot=${encodeURIComponent(rows[0].code)}`,
+            ? `Ranh giới bản đồ và diện tích thửa đất ${rows[0].code} (${asNumber(rows[0].area_ha)} ha) của gia đình đã được cập nhật thành công.`
+            : `Ranh giới bản đồ thửa đất ${rows[0].code} của gia đình đã được cập nhật thành công.`,
+          link: buildPortalPlotLink(rows[0].code),
         });
       }
       return { feature: rowToFeature(rows[0]), persisted: true };
@@ -993,6 +1326,7 @@ export class PlotsService {
         }
       }
 
+      let importedByHousehold: Array<{ householdId: number; codes: string[] }> = [];
       if (savedCodes.length > 0) {
         // Tự gắn household_id khi tên chủ thửa trùng duy nhất trong cùng thôn (hoặc trong phạm vi xã của cán bộ khi thửa chưa khai thôn), đồng thời đồng bộ tên thôn.
         await client.query(
@@ -1037,14 +1371,19 @@ export class PlotsService {
           [savedCodes],
         );
 
-        const affectedHh = await client.query<{ household_id: number | string }>(
-          `SELECT DISTINCT household_id
+        const affectedHh = await client.query<{ household_id: number | string; codes: string[] }>(
+          `SELECT household_id, array_agg(code ORDER BY code) AS codes
            FROM plots
-           WHERE code = ANY($1::text[]) AND household_id IS NOT NULL`,
+           WHERE code = ANY($1::text[]) AND household_id IS NOT NULL
+           GROUP BY household_id`,
           [savedCodes],
         );
+        importedByHousehold = affectedHh.rows.map((r) => ({
+          householdId: Number(r.household_id),
+          codes: Array.isArray(r.codes) ? r.codes : [],
+        }));
         await syncHouseholdAndVillageStats(client, {
-          householdIds: affectedHh.rows.map((r) => Number(r.household_id)),
+          householdIds: importedByHousehold.map((r) => r.householdId),
           hasPlots: true,
         });
 
@@ -1074,6 +1413,28 @@ export class PlotsService {
 
       await client.query("COMMIT");
       this.db.cache?.invalidateTags(["plots", "dashboard", "portal", "trace"], true);
+      if (importedByHousehold.length > 0 && this.notifications) {
+        await Promise.all(
+          importedByHousehold.map(({ householdId, codes }) => {
+            if (!householdId || codes.length === 0) return Promise.resolve();
+            const isSingle = codes.length === 1;
+            const previewCodes =
+              codes.length > 4
+                ? `${codes.slice(0, 4).join(", ")} và ${codes.length - 4} thửa khác`
+                : codes.join(", ");
+            return this.notifications!.notifyHousehold(householdId, {
+              kind: "system",
+              title: isSingle
+                ? `Đã cập nhật bản đồ thửa đất ${codes[0]} thành công`
+                : `Đã cập nhật bản đồ ${codes.length} thửa đất thành công`,
+              body: isSingle
+                ? `Ranh giới bản đồ thửa đất ${codes[0]} của gia đình đã được cập nhật thành công.`
+                : `Ranh giới bản đồ các thửa ${previewCodes} của gia đình đã được cập nhật thành công.`,
+              link: isSingle ? buildPortalPlotLink(codes[0]) : "/portal?tab=plots",
+            });
+          }),
+        );
+      }
       return { imported: savedCodes.length, persisted: true };
     } catch (error) {
       await client.query("ROLLBACK");

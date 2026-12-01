@@ -4,7 +4,7 @@ import { AuditService } from "../../audit/audit.service";
 import { BaseCrudService, type WriteContext } from "../../common/crud/base-crud.service";
 import { assertHouseholdInScope, isStaffInCuneCoopScope, villageScope } from "../../common/crud/village-scope";
 import { badRequest, forbidden, notFound } from "../../common/errors/app.exception";
-import { attachmentUrlSql, attachmentUrlsSql, nowClockVn, todayVn } from "../../common/sql/rows";
+import { attachmentUrlSql, attachmentUrlsSql, nowClockVn, publicAttachmentUrlSql, todayVn } from "../../common/sql/rows";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { assertPlotOwned } from "../../portal/common/portal-context";
@@ -57,7 +57,8 @@ export class JournalService extends BaseCrudService {
       resource: "journal",
       label: "Nhật ký canh tác",
       table: "journal_entries",
-      fields: `t.id, t.entry_on, t.household_id, h.name AS household_name, t.plot_code,
+      fields: `t.id, t.entry_on, t.household_id, h.name AS household_name,
+      ${publicAttachmentUrlSql("h.avatar_id")} AS household_avatar_url, t.plot_code,
       t.activity, t.detail, t.recorder, t.has_photo, t.photo_id, t.photo_ids,
       ${attachmentUrlSql("t.photo_id")} AS photo_url,
       ${attachmentUrlsSql("t.photo_ids", "t.photo_id")} AS photo_urls,
@@ -335,7 +336,8 @@ export class JournalService extends BaseCrudService {
       household_id: number;
       plot_code: string | null;
       activity: string;
-    }>("SELECT id, household_id, plot_code, activity FROM journal_entries WHERE id = $1", [id]);
+      verification_status: string | null;
+    }>("SELECT id, household_id, plot_code, activity, verification_status FROM journal_entries WHERE id = $1", [id]);
     const existing = exRes.rows[0];
     if (!existing) throw notFound("Không tìm thấy bản ghi nhật ký canh tác.");
 
@@ -375,6 +377,8 @@ export class JournalService extends BaseCrudService {
       { "puc.verifying_diary": "on" },
     );
 
+    this.db.cache?.invalidateTags(["portal", "dashboard", "trace"], true);
+
     await this.audit.write(
       { ip, user },
       {
@@ -383,6 +387,17 @@ export class JournalService extends BaseCrudService {
         detail: `${existing.activity}${existing.plot_code ? ` (thửa ${existing.plot_code})` : ""}`,
       },
     );
+
+    if (dto.verified && existing.verification_status !== "verified") {
+      const roleLabel = STAFF_ROLE_LABELS[user.role] ?? "Ban quản trị HTX";
+      const plotText = existing.plot_code ? ` tại thửa ${existing.plot_code}` : "";
+      await this.notifications.notifyHousehold(Number(existing.household_id), {
+        kind: "protocol",
+        title: "Nhật ký canh tác đã được HTX xác nhận",
+        body: `Bản ghi "${existing.activity}"${plotText} đã được ${roleLabel} ${user.fullName} kiểm tra và xác nhận hợp lệ.`,
+        link: "/portal?tab=diary",
+      });
+    }
 
     return this.findOne(id, user);
   }

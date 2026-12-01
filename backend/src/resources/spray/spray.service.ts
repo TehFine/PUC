@@ -4,7 +4,7 @@ import { AuditService } from "../../audit/audit.service";
 import { BaseCrudService, type WriteContext } from "../../common/crud/base-crud.service";
 import { assertHouseholdInScope, isStaffInCuneCoopScope, villageScope } from "../../common/crud/village-scope";
 import { badRequest, forbidden, notFound } from "../../common/errors/app.exception";
-import { attachmentUrlSql, attachmentUrlsSql, nowClockVn, todayVn } from "../../common/sql/rows";
+import { attachmentUrlSql, attachmentUrlsSql, nowClockVn, publicAttachmentUrlSql, todayVn } from "../../common/sql/rows";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { assertPlotOwned } from "../../portal/common/portal-context";
@@ -57,7 +57,8 @@ export class SprayService extends BaseCrudService {
       resource: "spray",
       label: "Nhật ký phun thuốc",
       table: "spray_records",
-      fields: `t.id, t.sprayed_on, t.household_id, h.name AS household_name, t.plot_code,
+      fields: `t.id, t.sprayed_on, t.household_id, h.name AS household_name,
+      ${publicAttachmentUrlSql("h.avatar_id")} AS household_avatar_url, t.plot_code,
       t.pesticide_id, p.name AS pesticide_name, t.source, t.dose, t.area_ha, t.isolation_days, t.mrl_status,
       t.note, t.photo_id, t.photo_ids,
       ${attachmentUrlSql("t.photo_id")} AS photo_url,
@@ -393,8 +394,9 @@ export class SprayService extends BaseCrudService {
       household_id: number;
       plot_code: string | null;
       pesticide_name: string;
+      verification_status: string | null;
     }>(
-      `SELECT sr.id, sr.household_id, sr.plot_code, p.name AS pesticide_name
+      `SELECT sr.id, sr.household_id, sr.plot_code, p.name AS pesticide_name, sr.verification_status
        FROM spray_records sr
        JOIN pesticides p ON p.id = sr.pesticide_id
        WHERE sr.id = $1`,
@@ -439,6 +441,8 @@ export class SprayService extends BaseCrudService {
       { "puc.verifying_diary": "on" },
     );
 
+    this.db.cache?.invalidateTags(["portal", "dashboard", "trace"], true);
+
     await this.audit.write(
       { ip, user },
       {
@@ -447,6 +451,17 @@ export class SprayService extends BaseCrudService {
         detail: `${existing.pesticide_name}${existing.plot_code ? ` (thửa ${existing.plot_code})` : ""}`,
       },
     );
+
+    if (dto.verified && existing.verification_status !== "verified") {
+      const roleLabel = STAFF_ROLE_LABELS[user.role] ?? "Ban quản trị HTX";
+      const plotText = existing.plot_code ? ` tại thửa ${existing.plot_code}` : "";
+      await this.notifications.notifyHousehold(Number(existing.household_id), {
+        kind: "protocol",
+        title: "Nhật ký phun thuốc đã được HTX xác nhận",
+        body: `Bản ghi phun "${existing.pesticide_name}"${plotText} đã được ${roleLabel} ${user.fullName} kiểm tra và xác nhận hợp lệ.`,
+        link: "/portal?tab=diary",
+      });
+    }
 
     return this.findOne(id, user);
   }
