@@ -695,7 +695,7 @@ export class PlotsService {
          FROM plots p
          LEFT JOIN households h ON h.id = p.household_id
          LEFT JOIN villages v ON v.id = h.village_id
-         WHERE p.code = $1
+         WHERE upper(btrim(p.code)) = upper(btrim($1))
          FOR UPDATE OF p`,
         [code],
       );
@@ -725,27 +725,27 @@ export class PlotsService {
           SET geom = ST_SetSRID(ST_GeomFromGeoJSON($2), 4326),
               area_ha = CASE WHEN $3::boolean THEN $4::numeric ELSE area_ha END,
               updated_at = now()
-          WHERE code = $1
+          WHERE id = $1
           RETURNING id, code, sheet_no AS sheet, parcel_no AS parcel, owner_name AS owner,
                     village, zone_code AS zone, variety, planted_year AS year, area_ha,
-                    source, status, source_ref, household_id,
+                    source, status, source_ref, household_id, qr_token,
                     ST_Y(ST_Centroid(geom)) AS lat, ST_X(ST_Centroid(geom)) AS lng,
                     ST_AsGeoJSON(geom) AS geometry_json
         `,
-        [code, JSON.stringify(geometry), Boolean(updateArea), computedAreaHa],
+        [exRow.id, JSON.stringify(geometry), Boolean(updateArea), computedAreaHa],
       );
 
       await client.query("SAVEPOINT sp_sync_signboard");
       try {
-        await client.query(
+        const updSb = await client.query(
           `UPDATE plot_signboard_tokens
            SET geometry_json = $2,
                center_lat = $3,
                center_lng = $4,
                area_ha = CASE WHEN $5::boolean THEN $6::numeric ELSE area_ha END
-           WHERE upper(plot_code) = upper($1)`,
+           WHERE upper(btrim(plot_code)) = upper(btrim($1))`,
           [
-            code,
+            rows[0].code,
             rows[0].geometry_json,
             rows[0].lat ?? null,
             rows[0].lng ?? null,
@@ -753,6 +753,31 @@ export class PlotsService {
             computedAreaHa,
           ],
         );
+        if ((updSb.rowCount ?? 0) === 0) {
+          await client.query(
+            `INSERT INTO plot_signboard_tokens
+               (plot_code, qr_token, household_id, zone_code, village_name, variety, planted_year, area_ha, tree_count, center_lat, center_lng, geometry_json)
+             VALUES ($1, COALESCE($2, puc_random_qr_token(14)), $3, COALESCE($4, ''), $5, $6, $7, $8, 0, $9, $10, $11)
+             ON CONFLICT (plot_code) DO UPDATE
+               SET geometry_json = EXCLUDED.geometry_json,
+                   center_lat = EXCLUDED.center_lat,
+                   center_lng = EXCLUDED.center_lng,
+                   area_ha = EXCLUDED.area_ha`,
+            [
+              rows[0].code,
+              rows[0].qr_token ?? null,
+              rows[0].household_id != null ? Number(rows[0].household_id) : null,
+              rows[0].zone || "",
+              rows[0].village || null,
+              rows[0].variety || null,
+              rows[0].year ?? null,
+              asNumber(rows[0].area_ha),
+              rows[0].lat ?? null,
+              rows[0].lng ?? null,
+              rows[0].geometry_json,
+            ],
+          );
+        }
         await client.query("RELEASE SAVEPOINT sp_sync_signboard");
       } catch {
         await client.query("ROLLBACK TO SAVEPOINT sp_sync_signboard");
@@ -1022,6 +1047,29 @@ export class PlotsService {
           householdIds: affectedHh.rows.map((r) => Number(r.household_id)),
           hasPlots: true,
         });
+
+        await client.query("SAVEPOINT sp_sync_import_signboard");
+        try {
+          await client.query(
+            `UPDATE plot_signboard_tokens pst
+             SET geometry_json = ST_AsGeoJSON(p.geom),
+                 center_lat = ST_Y(ST_Centroid(p.geom)),
+                 center_lng = ST_X(ST_Centroid(p.geom)),
+                 area_ha = COALESCE(p.area_ha, pst.area_ha),
+                 household_id = COALESCE(p.household_id, pst.household_id),
+                 zone_code = CASE WHEN COALESCE(btrim(p.zone_code), '') <> '' THEN p.zone_code ELSE pst.zone_code END,
+                 village_name = COALESCE(NULLIF(btrim(p.village), ''), pst.village_name),
+                 variety = COALESCE(NULLIF(btrim(p.variety), ''), pst.variety),
+                 planted_year = COALESCE(p.planted_year, pst.planted_year)
+             FROM plots p
+             WHERE p.code = ANY($1::text[])
+               AND upper(btrim(pst.plot_code)) = upper(btrim(p.code))`,
+            [savedCodes],
+          );
+          await client.query("RELEASE SAVEPOINT sp_sync_import_signboard");
+        } catch {
+          await client.query("ROLLBACK TO SAVEPOINT sp_sync_import_signboard");
+        }
       }
 
       await client.query("COMMIT");
@@ -1144,7 +1192,7 @@ export class PlotsService {
     );
 
     const row = rows[0];
-    this.db.cache?.invalidateTags(["plots", "dashboard"], true);
+    this.db.cache?.invalidateTags(["plots", "dashboard", "portal", "trace"], true);
     return {
       measurement: {
         id: String(row.id),

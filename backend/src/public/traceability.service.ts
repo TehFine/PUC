@@ -4191,15 +4191,19 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
                 ${CCCD_MASKED_SQL} AS cccd_masked,
                 COALESCE(v.name, '') AS village_name,
                 ${publicAttachmentUrlSql("h.avatar_id")} AS avatar_url,
-                p.zone_code, p.variety, COALESCE(p.area_ha, h.area_ha)::float8 AS area_ha, p.planted_year,
+                ${hasSignboards ? "COALESCE(p.zone_code, pst.zone_code)" : "p.zone_code"} AS zone_code,
+                ${hasSignboards ? "COALESCE(p.variety, pst.variety)" : "p.variety"} AS variety,
+                ${hasSignboards ? "COALESCE(p.area_ha, pst.area_ha, h.area_ha)::float8" : "COALESCE(p.area_ha, h.area_ha)::float8"} AS area_ha,
+                ${hasSignboards ? "COALESCE(p.planted_year, pst.planted_year)" : "p.planted_year"} AS planted_year,
                 p.sheet_no, p.parcel_no, p.source AS plot_source, p.status AS plot_status,
-                ST_AsGeoJSON(p.geom) AS geometry_json,
-                ST_Y(ST_Centroid(p.geom))::float8 AS lat,
-                ST_X(ST_Centroid(p.geom))::float8 AS lng
+                ${hasSignboards ? "COALESCE(ST_AsGeoJSON(p.geom), pst.geometry_json)" : "ST_AsGeoJSON(p.geom)"} AS geometry_json,
+                ${hasSignboards ? "COALESCE(ST_Y(ST_Centroid(p.geom))::float8, pst.center_lat::float8)" : "ST_Y(ST_Centroid(p.geom))::float8"} AS lat,
+                ${hasSignboards ? "COALESCE(ST_X(ST_Centroid(p.geom))::float8, pst.center_lng::float8)" : "ST_X(ST_Centroid(p.geom))::float8"} AS lng
          FROM farmer_stamps fs
          JOIN households h ON h.id = fs.household_id
          LEFT JOIN villages v ON v.id = h.village_id
-         LEFT JOIN plots p ON upper(p.code) = upper(fs.plot_code)
+         LEFT JOIN plots p ON upper(btrim(p.code)) = upper(btrim(fs.plot_code))
+         ${hasSignboards ? "LEFT JOIN plot_signboard_tokens pst ON upper(btrim(pst.plot_code)) = upper(btrim(fs.plot_code))" : ""}
          ${stampWhereSql}
          LIMIT 1`
             : hasSignboards
@@ -4250,7 +4254,7 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
         // ─── NHÁNH C: QUÉT BẢNG QR THỬA ĐẤT / BIỂN VƯỜN (plots + plot_signboard_tokens) ───
         if (hasPlots) {
             const plotWhereSql = allowHumanCodeLookup
-                ? "WHERE p.qr_token = $1 OR pst.qr_token = $1 OR upper(p.code) = upper($1) ORDER BY (p.qr_token = $1 OR pst.qr_token = $1) DESC"
+                ? "WHERE p.qr_token = $1 OR pst.qr_token = $1 OR upper(btrim(p.code)) = upper(btrim($1)) ORDER BY (p.qr_token = $1 OR pst.qr_token = $1) DESC"
                 : "WHERE p.qr_token = $1 OR pst.qr_token = $1";
             const plotRes = await this.db.query(
                 `SELECT COALESCE(p.household_id, pst.household_id) AS household_id,
@@ -4280,7 +4284,7 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
                 COALESCE(ST_Y(ST_Centroid(p.geom))::float8, pst.center_lat::float8) AS lat,
                 COALESCE(ST_X(ST_Centroid(p.geom))::float8, pst.center_lng::float8) AS lng
          FROM plots p
-         LEFT JOIN plot_signboard_tokens pst ON upper(pst.plot_code) = upper(p.code)
+         LEFT JOIN plot_signboard_tokens pst ON upper(btrim(pst.plot_code)) = upper(btrim(p.code))
          LEFT JOIN households h ON h.id = COALESCE(p.household_id, pst.household_id)
          LEFT JOIN villages v ON v.id = h.village_id
          ${plotWhereSql}
@@ -6187,7 +6191,7 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
              THEN CASE WHEN $5::boolean THEN COALESCE(NULLIF(btrim(je.verified_by_name), ''), 'Ban Kỹ thuật HTX') ELSE 'Ban Kỹ thuật HTX' END
              ELSE NULL END AS verified_by_name`
                 : `'self_declared'::text AS verification_status, NULL::timestamptz AS verified_at, NULL::text AS verified_by_name`;
-            const [diariesRes, minutesRows, violationRows, immutableChangeLogs] = await Promise.all([
+            const [diariesRes, minutesRows, violationRows, immutableChangeLogs, fallbackHhPlotsRes] = await Promise.all([
                 householdVisible
                     ? this.db.query(
                         `SELECT entry_on, plot_code, activity, detail, recorder, household_name, kind, mrl_status, isolation_days,
@@ -6276,6 +6280,39 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
                         limit: 20,
                     })
                     : Promise.resolve([]),
+                !stampPlotCode && householdVisible && hasPlots
+                    ? this.db.query<{
+                        code: string;
+                        zone_code: string | null;
+                        sheet_no: string | null;
+                        parcel_no: string | null;
+                        variety: string | null;
+                        planted_year: number | null;
+                        area_ha: number;
+                        status: string;
+                        source: string | null;
+                        geometry_json: string | null;
+                        lat: number | null;
+                        lng: number | null;
+                    }>(
+                        `SELECT p.code,
+                                p.zone_code,
+                                p.sheet_no,
+                                p.parcel_no,
+                                p.variety,
+                                p.planted_year,
+                                COALESCE(p.area_ha, 0)::float8 AS area_ha,
+                                p.status,
+                                p.source,
+                                ST_AsGeoJSON(p.geom) AS geometry_json,
+                                ST_Y(ST_Centroid(p.geom))::float8 AS lat,
+                                ST_X(ST_Centroid(p.geom))::float8 AS lng
+                         FROM plots p
+                         WHERE p.household_id = $1
+                         ORDER BY (p.status = 'approved') DESC, p.id ASC`,
+                        [householdId],
+                    )
+                    : Promise.resolve({ rows: [] }),
             ]);
 
             authorityData = {
@@ -6294,7 +6331,7 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
                             status: String(raw.householdStatus || "qualified"),
                             publicTraceConsent: Boolean(raw.publicTraceConsent),
                             contributedKg: stampWeightKg,
-                            contributedPlotCode: stampPlotCode,
+                            contributedPlotCode: stampPlotCode ?? fallbackHhPlotsRes.rows[0]?.code ?? null,
                             plots: stampPlotCode
                                 ? [
                                     {
@@ -6313,7 +6350,20 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
                                         geometryJson: (raw.geometryJson as string | null) ?? null,
                                     },
                                 ]
-                                : [],
+                                : fallbackHhPlotsRes.rows.map((p) => ({
+                                    plotCode: p.code,
+                                    zoneCode: p.zone_code || pucCode,
+                                    sheetNo: p.sheet_no,
+                                    parcelNo: p.parcel_no,
+                                    variety: p.variety,
+                                    plantedYear: p.planted_year,
+                                    areaHa: p.area_ha,
+                                    status: p.status,
+                                    source: p.source,
+                                    lat: p.lat,
+                                    lng: p.lng,
+                                    geometryJson: p.geometry_json,
+                                })),
                         },
                     ]
                     : [],
