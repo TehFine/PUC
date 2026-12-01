@@ -1049,13 +1049,12 @@ export function PesticideDetailModal({
       <div className="pt-pesticide-header-info">
         <div className="pt-modal-meta-stack">
           <span
-            className={`pt-modal-meta-line ${
-              item.status === "banned"
-                ? "is-danger"
-                : item.status === "restricted"
-                  ? "is-warn"
-                  : "is-ok"
-            }`}
+            className={`pt-modal-meta-line ${item.status === "banned"
+              ? "is-danger"
+              : item.status === "restricted"
+                ? "is-warn"
+                : "is-ok"
+              }`}
           >
             {status.label}
           </span>
@@ -1151,15 +1150,15 @@ export function PesticideDetailModal({
             {isAllowed
               ? "Quy định canh tác an toàn sinh học VietGAP"
               : isRestricted
-              ? "Cảnh báo kiểm soát dư lượng nghiêm ngặt"
-              : "Cảnh báo đỏ: Nghiêm cấm tuyệt đối"}
+                ? "Cảnh báo kiểm soát dư lượng nghiêm ngặt"
+                : "Cảnh báo đỏ: Nghiêm cấm tuyệt đối"}
           </strong>
           <p>
             {isAllowed
               ? "Thuốc nằm trong danh mục được phép sử dụng phòng trừ sâu rầy trên sầu riêng. Bà con cần tuân thủ đúng liều lượng khuyến cáo, ghi chép nhật ký phun và đảm bảo đủ thời gian cách ly trước ngày thu hoạch."
               : isRestricted
-              ? "Hoạt chất có nguy cơ tồn dư kéo dài. Chỉ sử dụng khi dịch hại bùng phát mạnh và có sự đồng ý của cán bộ kỹ thuật HTX hoặc Chi cục Trồng trọt & BVTV."
-              : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc (GACC) và Bộ Nông nghiệp & PTNT cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
+                ? "Hoạt chất có nguy cơ tồn dư kéo dài. Chỉ sử dụng khi dịch hại bùng phát mạnh và có sự đồng ý của cán bộ kỹ thuật HTX hoặc Chi cục Trồng trọt & BVTV."
+                : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc (GACC) và Bộ Nông nghiệp & PTNT cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
           </p>
         </div>
       </div>
@@ -1860,12 +1859,12 @@ export function FertilizerDetailModal({
             {item.category === "organic"
               ? "Hữu cơ vi sinh"
               : item.category === "npk"
-              ? "Khoáng NPK cao cấp"
-              : item.category === "foliar"
-              ? "Trung vi lượng qua lá"
-              : item.category === "microbial"
-              ? "Vi sinh & Rễ"
-              : "Kiểm soát đặc biệt"}
+                ? "Khoáng NPK cao cấp"
+                : item.category === "foliar"
+                  ? "Trung vi lượng qua lá"
+                  : item.category === "microbial"
+                    ? "Vi sinh & Rễ"
+                    : "Kiểm soát đặc biệt"}
           </span>
         </div>
         <h3 className="pt-pesticide-modal-title">{item.name}</h3>
@@ -1944,15 +1943,15 @@ export function FertilizerDetailModal({
             {isWarning
               ? "Cảnh báo đỏ: Nghiêm cấm bón phân chứa Clo trên sầu riêng"
               : isEncouraged
-              ? "Khuyến khích canh tác hữu cơ bền vững VietGAP"
-              : "Quy chuẩn bón phân cân đối & Quản lý dinh dưỡng"}
+                ? "Khuyến khích canh tác hữu cơ bền vững VietGAP"
+                : "Quy chuẩn bón phân cân đối & Quản lý dinh dưỡng"}
           </strong>
           <p>
             {isWarning
               ? "Phân Kali đỏ (KCl) chứa hàm lượng ion Clorua trên 45% làm tế bào cơm sầu riêng ngậm nước, gây hiện tượng sượng cơm, nhão thịt và làm chua đất. Toàn bộ sầu riêng phục vụ xuất khẩu bắt buộc phải dùng Kali Sunfat (K2SO4)."
               : isEncouraged
-              ? "Khuyến khích tăng cường bón phân hữu cơ vi sinh và Axit Humic hàng năm giúp đất tơi xốp, kích thích giun đất và vi sinh vật đối kháng tự nhiên bảo vệ bộ rễ sầu riêng bền lực qua nhiều mùa vụ."
-              : "Bón phân đúng thời điểm sinh trưởng của cây, kết hợp tưới đủ ẩm. Bắt buộc ghi chép ngày bón, tên phân và khối lượng vào Cổng nhật ký điện tử PUC HTX Cư Né."}
+                ? "Khuyến khích tăng cường bón phân hữu cơ vi sinh và Axit Humic hàng năm giúp đất tơi xốp, kích thích giun đất và vi sinh vật đối kháng tự nhiên bảo vệ bộ rễ sầu riêng bền lực qua nhiều mùa vụ."
+                : "Bón phân đúng thời điểm sinh trưởng của cây, kết hợp tưới đủ ẩm. Bắt buộc ghi chép ngày bón, tên phân và khối lượng vào Cổng nhật ký điện tử PUC HTX Cư Né."}
           </p>
         </div>
       </div>
@@ -2345,10 +2344,10 @@ export function VarietyDetailModal({
             {item.category === "export"
               ? "Giống xuất khẩu chủ lực"
               : item.category === "native"
-              ? "Giống bản địa chất lượng cao"
-              : item.category === "premium"
-              ? "Giống nhập khẩu cao cấp"
-              : "Giống mới tiềm năng"}
+                ? "Giống bản địa chất lượng cao"
+                : item.category === "premium"
+                  ? "Giống nhập khẩu cao cấp"
+                  : "Giống mới tiềm năng"}
           </span>
         </div>
         <h3 className="pt-pesticide-modal-title">{item.name}</h3>
@@ -2729,7 +2728,6 @@ export function DiseaseDetailModal({
               height: 230,
               objectFit: "cover",
               borderRadius: 8,
-              border: "1px solid var(--border)",
             }}
           />
         </div>
@@ -3269,8 +3267,8 @@ export function CareProtocol2026List() {
             const q = query.trim().toLowerCase();
             const matchedMilestone = q
               ? stage.milestones.find((m) =>
-                  `${m.treeState} ${m.targetDay} ${m.action}`.toLowerCase().includes(q),
-                )
+                `${m.treeState} ${m.targetDay} ${m.action}`.toLowerCase().includes(q),
+              )
               : undefined;
 
             return (

@@ -50,6 +50,44 @@ import { RadialPngIcon } from "./RadialIcons";
 import type { PortalAction } from "./PortalSearch";
 import { EmptyState, Field, Sheet, StateBlock, useSheetClose } from "./ui";
 
+const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
+  "Tưới nước": "/watering-can.png",
+  "Bón phân": "/npk.png",
+  "Phun thuốc BVTV": "/pest-control.png",
+  "Làm đất & Cải tạo đất": "/gardening-tools.png",
+  "Xử lý ra hoa & Nuôi đọt": "/flowerTakeCare.png",
+  "Thụ phấn bổ sung": "/nectar.png",
+  "Tỉa cành & Tỉa quả non": "/pruning-shears.png",
+  "Bao trái sầu riêng": "/packaging.png",
+  "Cắt cỏ & Dọn vườn": "/lawnmower.png",
+  "Thu hoạch": "/harvesting.png",
+  "Khác": "/note.png",
+};
+
+function resolveJournalActivityIcon(rawActivity: string | null | undefined): string {
+  const trimmed = (rawActivity || "").trim();
+  if (!trimmed) return "/note.png";
+  if (JOURNAL_ACTIVITY_ICONS[trimmed]) return JOURNAL_ACTIVITY_ICONS[trimmed];
+
+  const primary = trimmed.split(/\s*(?:,|và\s+\d+\s+việc\s+khác)\s*/i)[0]?.trim() || trimmed;
+  if (JOURNAL_ACTIVITY_ICONS[primary]) return JOURNAL_ACTIVITY_ICONS[primary];
+
+  const lower = primary.toLowerCase();
+  if (lower.includes("phun thuốc") || lower.includes("bvtv") || lower.includes("sâu bệnh")) {
+    return "/pest-control.png";
+  }
+  if (lower.includes("tưới")) return "/watering-can.png";
+  if (lower.includes("bón phân")) return "/npk.png";
+  if (lower.includes("làm đất") || lower.includes("cải tạo đất")) return "/gardening-tools.png";
+  if (lower.includes("ra hoa") || lower.includes("nuôi đọt")) return "/flowerTakeCare.png";
+  if (lower.includes("thụ phấn")) return "/nectar.png";
+  if (lower.includes("tỉa")) return "/pruning-shears.png";
+  if (lower.includes("bao trái")) return "/packaging.png";
+  if (lower.includes("cắt cỏ") || lower.includes("dọn vườn")) return "/lawnmower.png";
+  if (lower.includes("thu hoạch")) return "/harvesting.png";
+  return "/note.png";
+}
+
 function canDeleteEntry(entry: PortalJournalEntry): boolean {
   if (typeof entry.canDelete === "boolean") return entry.canDelete;
   if (entry.recorder !== "Chủ hộ") return false;
@@ -1086,6 +1124,7 @@ function UnifiedDiaryForm({
           <div className="pt-diary-task-grid" role="group" aria-label="Công việc thực hiện">
             {JOURNAL_ACTIVITIES.map((item) => {
               const active = selectedActivities.includes(item);
+              const iconSrc = JOURNAL_ACTIVITY_ICONS[item];
               return (
                 <button
                   key={item}
@@ -1094,7 +1133,12 @@ function UnifiedDiaryForm({
                   className={`pt-diary-task-chip ${active ? "is-selected" : ""}`.trim()}
                   onClick={() => toggleActivity(item)}
                 >
-                  {item}
+                  {iconSrc && (
+                    <span className="pt-diary-task-icon" aria-hidden="true">
+                      <RadialPngIcon src={iconSrc} size={22} />
+                    </span>
+                  )}
+                  <span className="pt-diary-task-label">{item}</span>
                 </button>
               );
             })}
@@ -1247,7 +1291,8 @@ function UnifiedDiaryForm({
                 role="status"
                 style={{
                   background: "#fffbeb",
-                  border: "1px solid #d4d4d2",
+                  border: "none",
+                  outline: "none",
                   color: "#92400e",
                   borderRadius: 6,
                   padding: "8px 10px",
@@ -1435,13 +1480,9 @@ function JournalDetailModal({
     <div className="pt-diary-detail-body">
       <div className="pt-detail-hero">
         <div className="pt-detail-hero-icon-box">
-          <img
-            src="/note.png?v=2"
-            alt=""
-            width={28}
-            height={28}
-            loading="lazy"
-            decoding="async"
+          <RadialPngIcon
+            src={resolveJournalActivityIcon(entry.activity)}
+            size={24}
             className="pt-detail-hero-icon"
           />
         </div>
@@ -1503,14 +1544,6 @@ function JournalDetailModal({
             />
           </span>
         </div>
-        {entry.recordHash && (
-          <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Mã niêm phong dữ liệu</span>
-            <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums", fontSize: 12 }}>
-              {entry.recordHash.slice(0, 16)}...
-            </span>
-          </div>
-        )}
         {(entry.updatedByName || entry.updatedAt) && (
           <>
             <div className="pt-detail-cell">
@@ -1682,13 +1715,9 @@ function SprayDetailModal({
     <div className="pt-diary-detail-body">
       <div className="pt-detail-hero">
         <div className="pt-detail-hero-icon-box">
-          <img
-            src="/note.png?v=2"
-            alt=""
-            width={28}
-            height={28}
-            loading="lazy"
-            decoding="async"
+          <RadialPngIcon
+            src="/pest-control.png"
+            size={24}
             className="pt-detail-hero-icon"
           />
         </div>
@@ -1754,14 +1783,6 @@ function SprayDetailModal({
             />
           </span>
         </div>
-        {record.recordHash && (
-          <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Mã niêm phong dữ liệu</span>
-            <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums", fontSize: 12 }}>
-              {record.recordHash.slice(0, 16)}...
-            </span>
-          </div>
-        )}
         {record.recordedByRole && (
           <div className="pt-detail-cell">
             <span className="pt-detail-cell-label">Người ghi ban đầu</span>
@@ -2069,15 +2090,10 @@ export default function DiaryTab({ initialAction }: { initialAction?: PortalActi
                               }}
                               title="Bấm để xem chi tiết nhật ký"
                             >
-                              <img
-                                src="/note.png?v=2"
-                                alt=""
-                                width={20}
-                                height={20}
-                                loading="lazy"
-                                decoding="async"
+                              <RadialPngIcon
+                                src={resolveJournalActivityIcon(entry.activity)}
+                                size={20}
                                 className="pt-widget-note-icon"
-                                aria-hidden="true"
                               />
                               <span className="pt-diary-item-body">
                                 <span className="pt-diary-item-title">{entry.activity}</span>
@@ -2127,15 +2143,10 @@ export default function DiaryTab({ initialAction }: { initialAction?: PortalActi
                             }}
                             title="Bấm để xem chi tiết lần phun thuốc"
                           >
-                            <img
-                              src="/note.png?v=2"
-                              alt=""
-                              width={20}
-                              height={20}
-                              loading="lazy"
-                              decoding="async"
+                            <RadialPngIcon
+                              src="/pest-control.png"
+                              size={20}
                               className="pt-widget-note-icon"
-                              aria-hidden="true"
                             />
                             <span className="pt-diary-item-body">
                               <span className="pt-diary-item-title">Phun thuốc: {record.pesticide}</span>

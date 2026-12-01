@@ -195,6 +195,24 @@ const EXACT_MAP: Record<string, string> = {
   "Xác thực 2 lớp (OTP)": "两步验证 (OTP)",
   "Xác thực 2 lớp (OTP) - Đang bật": "两步验证 (OTP) - 已开启",
   "Bảo mật xác thực 2 lớp (OTP)": "两步验证安全设置 (OTP)",
+  "Trạng thái: Đang bật": "当前状态：已开启",
+  "Trạng thái: Chưa kích hoạt": "当前状态：未开启",
+  "Mỗi lần đăng nhập cần nhập thêm mã 6 chữ số từ ứng dụng xác thực.":
+    "每次登录时需输入身份验证器应用中的 6 位数字验证码。",
+  "Dùng ứng dụng Google Authenticator hoặc Authy để lấy mã 6 chữ số bảo vệ tài khoản khi đăng nhập.":
+    "使用 Google Authenticator 或 Authy 获取 6 位动态验证码，在登录时保护账户安全。",
+  "Lưu ngay 8 mã dự phòng (chỉ hiện một lần)": "请立即保存 8 个备用恢复码（仅显示一次）",
+  "Mỗi mã dùng 1 lần để đăng nhập khi bạn mất điện thoại.":
+    "手机遗失时可使用备用码登录，每个备用码仅限使用一次。",
+  "Sao chép mã dự phòng": "复制备用码",
+  "Đã sao chép": "已复制",
+  "Đã lưu mã": "已保存",
+  "Bật xác thực 2 lớp": "开启两步验证",
+  "Đang tạo mã…": "正在生成…",
+  "Quét mã QR bằng ứng dụng xác thực hoặc nhập khóa:":
+    "请使用身份验证器扫描二维码，或手动输入密钥：",
+  "Kích hoạt OTP": "启用动态验证码",
+  "Tắt xác thực 2 lớp": "关闭两步验证",
   "Phiên đăng nhập và đăng xuất từ xa": "登录会话与远程退出",
   "Phiên đăng nhập": "登录会话",
   "Mật khẩu hiện tại": "当前密码",
@@ -1863,6 +1881,10 @@ const EXACT_MAP: Record<string, string> = {
   "Đã tải ảnh biển cắm vườn": "已下载地块标牌图片",
   "Đã tải PDF phiếu kiểm nghiệm": "已下载检测报告 PDF",
   "Đã xóa bản ghi chờ gửi": "已移除待同步记录",
+  "Hướng dẫn ghim ứng dụng ra Màn hình chính": "添加到主屏幕指南",
+  "Ghim ra Màn hình chính": "添加到主屏幕",
+  "Đã hiểu": "知道了",
+  "Mở menu trình duyệt (dấu 3 chấm trên Android hoặc Chia sẻ trên iPhone), chọn Thêm vào Màn hình chính để ghi nhật ký an toàn ngay cả khi mất sóng.": "打开浏览器菜单（安卓点击右上角三点菜单，苹果点击分享按钮），选择“添加到主屏幕”，无信号下乡也能安全记录农事日志。",
 };
 
 /** Bản đồ chữ thường giúp tra cứu không phân biệt hoa/thường (ví dụ "ĐỦ CHUẨN XUẤT KHẨU"). */

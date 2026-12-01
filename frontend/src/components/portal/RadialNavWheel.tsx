@@ -212,11 +212,6 @@ export default function RadialNavWheel({
     }, delayMs);
   };
 
-  const handleDone = () => {
-    onSelectTab(selectedTab);
-    handleClose();
-  };
-
   // Vuốt kiểu khung bình luận TikTok / Facebook (dùng chung với các popup Sheet)
   useSheetSwipe({ sheetRef, handleRef: headRef, onDismiss: handleClose, enabled: isOpen });
 
@@ -277,16 +272,6 @@ export default function RadialNavWheel({
               </button>
             );
           })}
-        </div>
-
-        <div className="pt-radial-sheet-footer">
-          <button
-            type="button"
-            className="pt-radial-done-btn"
-            onClick={handleDone}
-          >
-            {t("Xong")}
-          </button>
         </div>
       </div>
     </div>

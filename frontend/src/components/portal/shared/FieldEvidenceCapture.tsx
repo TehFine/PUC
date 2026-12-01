@@ -5,6 +5,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { Sheet, useSheetClose } from "../ui";
 
 const IOS_PWA_DISMISSED_KEY = "puc:ios-pwa-guide-dismissed:v1";
+const PWA_GUIDE_DISMISSED_KEY = "puc:pwa-guide-dismissed:v1";
 const OS_CAMERA_MAX_FRESH_AGE_MS = 3 * 60_000;
 
 export interface TrustTierSummary {
@@ -131,21 +132,20 @@ export function FieldTrustBadge({
 
   const color =
     info.tone === "ok" ? "#15803d" : info.tone === "warn" ? "#9a6712" : "#14372f";
-  const background =
-    info.tone === "ok" ? "#f3f7ee" : info.tone === "warn" ? "#fdf8ee" : "#f7f7f5";
 
   return (
     <span
       style={{
         display: "inline-flex",
         alignItems: "center",
-        padding: compact ? "2px 8px" : "4px 10px",
-        borderRadius: 5,
-        border: "1px solid #d4d4d2",
-        background,
+        padding: 0,
+        borderRadius: 0,
+        border: "none",
+        outline: "none",
+        background: "transparent",
         color,
-        fontSize: compact ? 11.5 : 12.5,
-        fontWeight: 600,
+        fontSize: compact ? "inherit" : 14,
+        fontWeight: 650,
         lineHeight: 1.35,
         fontVariantNumeric: "tabular-nums",
       }}
@@ -523,25 +523,32 @@ export function FieldCameraCaptureModal({
 }
 
 /**
- * Thẻ hướng dẫn gọn cho nông hộ dùng iPhone/iPad mở bằng Safari thường (chưa ghim ra Màn hình chính):
- * giúp tránh việc iOS tự dọn bộ nhớ tạm khi đi rẫy dài ngày và nhắc đồng bộ khi về nhà có sóng.
+ * Thẻ hướng dẫn gọn cho nông hộ mở bằng trình duyệt di động (Android và iPhone/iPad, chưa ghim ra Màn hình chính):
+ * giúp lưu an toàn dữ liệu nhật ký khi đi rẫy mất sóng và đồng bộ tự động khi có mạng lại.
  */
 export function IosPwaInstallGuideBanner() {
   const [visible, setVisible] = useState(() => {
     if (typeof window === "undefined" || typeof navigator === "undefined") return false;
     try {
-      if (window.localStorage.getItem(IOS_PWA_DISMISSED_KEY) === "1") return false;
+      if (
+        window.localStorage.getItem(PWA_GUIDE_DISMISSED_KEY) === "1" ||
+        window.localStorage.getItem(IOS_PWA_DISMISSED_KEY) === "1"
+      ) {
+        return false;
+      }
     } catch {
       // ignore
     }
     const ua = navigator.userAgent || "";
-    const isIosDevice =
-      /iPad|iPhone|iPod/.test(ua) ||
+    const isMobileBrowser =
+      /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isStandalone =
       window.matchMedia?.("(display-mode: standalone)")?.matches ||
-      Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-    return Boolean(isIosDevice && !isStandalone);
+      window.matchMedia?.("(display-mode: fullscreen)")?.matches ||
+      Boolean((navigator as Navigator & { standalone?: boolean }).standalone) ||
+      (typeof document !== "undefined" && document.referrer.startsWith("android-app://"));
+    return Boolean(isMobileBrowser && !isStandalone);
   });
 
   if (!visible) return null;
@@ -549,6 +556,7 @@ export function IosPwaInstallGuideBanner() {
   const dismiss = () => {
     setVisible(false);
     try {
+      window.localStorage.setItem(PWA_GUIDE_DISMISSED_KEY, "1");
       window.localStorage.setItem(IOS_PWA_DISMISSED_KEY, "1");
     } catch {
       // ignore
@@ -557,42 +565,21 @@ export function IosPwaInstallGuideBanner() {
 
   return (
     <section
-      aria-label="Hướng dẫn lưu ứng dụng ra màn hình chính trên iPhone"
-      style={{
-        padding: "12px 14px",
-        borderRadius: 8,
-        border: "1px solid #d4d4d2",
-        background: "#f7f7f5",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-      }}
+      className="pt-pwa-guide-card"
+      aria-label="Hướng dẫn ghim ứng dụng ra Màn hình chính"
     >
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10 }}>
-        <strong style={{ fontSize: 13.5, color: "#14372f", lineHeight: 1.4 }}>
-          Ghim ra Màn hình chính để ghi nhật ký mất sóng an toàn trên iPhone
-        </strong>
+      <div className="pt-pwa-guide-head">
+        <strong className="pt-pwa-guide-title">Ghim ra Màn hình chính</strong>
         <button
           type="button"
+          className="pt-pwa-guide-dismiss"
           onClick={dismiss}
-          style={{
-            minHeight: 28,
-            padding: "2px 10px",
-            borderRadius: 5,
-            border: "1px solid #d4d4d2",
-            background: "#ffffff",
-            color: "#14372f",
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: "pointer",
-            flexShrink: 0,
-          }}
         >
           Đã hiểu
         </button>
       </div>
-      <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: "#5f6d66" }}>
-        Trên Safari, bấm nút <strong>Chia sẻ</strong> ở thanh dưới rồi chọn <strong>Thêm vào Màn hình chính</strong>. Cách này giúp điện thoại giữ an toàn ảnh chụp tại rẫy không sóng và nhắc gửi ngay khi mở lại ở nơi có mạng.
+      <p className="pt-pwa-guide-desc">
+        Mở menu trình duyệt (dấu 3 chấm trên Android hoặc Chia sẻ trên iPhone), chọn Thêm vào Màn hình chính để ghi nhật ký an toàn ngay cả khi mất sóng.
       </p>
     </section>
   );

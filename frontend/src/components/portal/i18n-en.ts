@@ -228,6 +228,24 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Xác thực 2 lớp (OTP)": "Two-Factor Authentication (OTP)",
   "Xác thực 2 lớp (OTP) - Đang bật": "Two-Factor Authentication (OTP) - Enabled",
   "Bảo mật xác thực 2 lớp (OTP)": "Two-Factor Security (OTP)",
+  "Trạng thái: Đang bật": "Status: Enabled",
+  "Trạng thái: Chưa kích hoạt": "Status: Not enabled",
+  "Mỗi lần đăng nhập cần nhập thêm mã 6 chữ số từ ứng dụng xác thực.":
+    "Enter the 6-digit code from your authenticator app each time you sign in.",
+  "Dùng ứng dụng Google Authenticator hoặc Authy để lấy mã 6 chữ số bảo vệ tài khoản khi đăng nhập.":
+    "Use Google Authenticator or Authy to get a 6-digit code that protects your account at sign-in.",
+  "Lưu ngay 8 mã dự phòng (chỉ hiện một lần)": "Save these 8 backup codes now (shown once)",
+  "Mỗi mã dùng 1 lần để đăng nhập khi bạn mất điện thoại.":
+    "Each code can be used once to sign in if you lose your phone.",
+  "Sao chép mã dự phòng": "Copy backup codes",
+  "Đã sao chép": "Copied",
+  "Đã lưu mã": "Saved",
+  "Bật xác thực 2 lớp": "Enable two-factor authentication",
+  "Đang tạo mã…": "Generating…",
+  "Quét mã QR bằng ứng dụng xác thực hoặc nhập khóa:":
+    "Scan the QR code with your authenticator app or enter this key:",
+  "Kích hoạt OTP": "Enable OTP",
+  "Tắt xác thực 2 lớp": "Turn off two-factor authentication",
   "Phiên đăng nhập và đăng xuất từ xa": "Active Sessions and Remote Sign-Out",
   "Phiên đăng nhập": "Active Sessions",
   "Mật khẩu hiện tại": "Current password",
@@ -1230,6 +1248,10 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Đã tải ảnh biển cắm vườn": "Plot signboard image downloaded",
   "Đã tải PDF phiếu kiểm nghiệm": "Lab certificate PDF downloaded",
   "Đã xóa bản ghi chờ gửi": "Queued entry removed",
+  "Hướng dẫn ghim ứng dụng ra Màn hình chính": "Home Screen shortcut guide",
+  "Ghim ra Màn hình chính": "Add to Home Screen",
+  "Đã hiểu": "Got it",
+  "Mở menu trình duyệt (dấu 3 chấm trên Android hoặc Chia sẻ trên iPhone), chọn Thêm vào Màn hình chính để ghi nhật ký an toàn ngay cả khi mất sóng.": "Open your browser menu (three-dot menu on Android or Share on iPhone) and tap Add to Home Screen for safe offline field logging.",
 };
 
 const LOWER_EN_MAP: Record<string, string> = {};
