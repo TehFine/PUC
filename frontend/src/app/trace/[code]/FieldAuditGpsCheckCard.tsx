@@ -16,13 +16,10 @@ import {
 import {
   TRACE_UI_COPY,
   formatTraceNumber,
-  getTraceEmptyText,
   localizeAdminLocation,
   localizeAssessedBy,
   localizeCoopName,
   localizeMarket,
-  localizeOwnerLabel,
-  localizeVariety,
   rememberTraceKindHint,
   type TraceLang,
 } from "./trace-i18n";
@@ -145,6 +142,7 @@ interface Props {
   coopName?: string;
   auditPass: string | null;
   isAuthenticated: boolean;
+  hideLinkedLots?: boolean;
   lang: TraceLang;
   formatDate: (dateStr: string | null | undefined, lang: TraceLang) => string;
   formatDateTime: (dateStr: string | null | undefined, lang: TraceLang) => string;
@@ -294,17 +292,14 @@ const AUDIT_A4_COPY: Record<
   TraceLang,
   {
     docTitle: string;
-    plotSubPrefix: string;
     mapSectionHeading: string;
     specsSectionHeading: string;
-    rowOwner: string;
-    rowPuc: string;
-    rowScale: string;
-    rowVariety: string;
-    rowSheetParcel: string;
     rowPhiStatus: string;
     rowSeasonQuota: string;
     rowAssessedBy: string;
+    phiSafeFromFmt: (dateText: string) => string;
+    quotaSubFmt: (pct: number, remainText: string) => string;
+    assessedDateFmt: (dateText: string) => string;
     colNo: string;
     colDate: string;
     colActivity: string;
@@ -330,17 +325,14 @@ const AUDIT_A4_COPY: Record<
 > = {
   vi: {
     docTitle: "HỒ SƠ THỰC ĐỊA",
-    plotSubPrefix: "THỬA CANH TÁC:",
     mapSectionHeading: "BẢN ĐỒ VỆ TINH RANH GIỚI THỬA VƯỜN",
-    specsSectionHeading: "THÔNG SỐ ĐỊNH DANH VÀ ĐỊNH MỨC",
-    rowOwner: "Chủ hộ canh tác",
-    rowPuc: "Mã vùng trồng (PUC)",
-    rowScale: "Quy mô thửa",
-    rowVariety: "Giống canh tác",
-    rowSheetParcel: "Số tờ / Số thửa địa chính",
+    specsSectionHeading: "ĐỐI SOÁT CÁCH LY VÀ ĐỊNH MỨC THỰC ĐỊA",
     rowPhiStatus: "Thời gian cách ly",
     rowSeasonQuota: "Định mức đầu vụ",
     rowAssessedBy: "Đơn vị thẩm định",
+    phiSafeFromFmt: (d) => `An toàn thu hoạch từ ngày ${d}`,
+    quotaSubFmt: (pct, rem) => `Đã dùng ${pct}% hạn ngạch, còn lại ${rem} kg`,
+    assessedDateFmt: (d) => `Ngày thẩm định: ${d}`,
     colNo: "STT",
     colDate: "NGÀY",
     colActivity: "CÔNG VIỆC CANH TÁC",
@@ -354,8 +346,8 @@ const AUDIT_A4_COPY: Record<
     colMinuteCode: "MÃ BIÊN BẢN",
     colInspector: "CÁN BỘ VÀ ĐỊA ĐIỂM",
     colResult: "KẾT LUẬN",
-    partSuffixFmt: (c, t) => ` (PHẦN ${c}/${t})`,
-    insideParcelText: "Trong thửa (0m)",
+    partSuffixFmt: (c, t) => `, PHẦN ${c}/${t}`,
+    insideParcelText: "Trong ranh thửa",
     viewPhotosFmt: (n) => (n > 1 ? `Xem ${n} ảnh` : "Xem ảnh thực địa"),
     minutePassText: "Đạt yêu cầu",
     footerLeft: "Hồ sơ kiểm tra thực địa tại vườn - Bảo mật thông tin cá nhân nông hộ",
@@ -365,17 +357,14 @@ const AUDIT_A4_COPY: Record<
   },
   en: {
     docTitle: "FIELD AUDIT",
-    plotSubPrefix: "ORCHARD PLOT:",
     mapSectionHeading: "SATELLITE PARCEL BOUNDARY MAP",
-    specsSectionHeading: "PLOT IDENTITY & SEASON QUOTA",
-    rowOwner: "Member grower",
-    rowPuc: "Growing zone (PUC)",
-    rowScale: "Parcel scale",
-    rowVariety: "Cultivated variety",
-    rowSheetParcel: "Cadastral sheet / parcel",
+    specsSectionHeading: "WITHDRAWAL & SEASON QUOTA CHECK",
     rowPhiStatus: "Withdrawal status",
     rowSeasonQuota: "Seasonal quota",
     rowAssessedBy: "Assessed by",
+    phiSafeFromFmt: (d) => `Safe to harvest from ${d}`,
+    quotaSubFmt: (pct, rem) => `${pct}% utilized, ${rem} kg remaining`,
+    assessedDateFmt: (d) => `Assessed on ${d}`,
     colNo: "NO",
     colDate: "DATE",
     colActivity: "CULTIVATION ACTIVITY",
@@ -389,8 +378,8 @@ const AUDIT_A4_COPY: Record<
     colMinuteCode: "MINUTE NO",
     colInspector: "INSPECTOR & SITE",
     colResult: "RESULT",
-    partSuffixFmt: (c, t) => ` (PART ${c}/${t})`,
-    insideParcelText: "Inside parcel (0m)",
+    partSuffixFmt: (c, t) => `, PART ${c}/${t}`,
+    insideParcelText: "Inside parcel",
     viewPhotosFmt: (n) => (n > 1 ? `View ${n} photos` : "Field photo"),
     minutePassText: "Passed",
     footerLeft: "On-site orchard field audit sheet - Grower personal data protected",
@@ -400,17 +389,14 @@ const AUDIT_A4_COPY: Record<
   },
   zh: {
     docTitle: "实地核验单",
-    plotSubPrefix: "果园地块:",
     mapSectionHeading: "果园地块卫星边界图",
-    specsSectionHeading: "地块身份与产季定额",
-    rowOwner: "种植主体",
-    rowPuc: "注册产区编码",
-    rowScale: "核定规模",
-    rowVariety: "栽培品种",
-    rowSheetParcel: "地籍图号 / 地块号",
+    specsSectionHeading: "安全间隔期与产季定额核查",
     rowPhiStatus: "安全间隔期",
     rowSeasonQuota: "产季定额核销",
     rowAssessedBy: "核定单位",
+    phiSafeFromFmt: (d) => `安全采收起始日期：${d}`,
+    quotaSubFmt: (pct, rem) => `已使用 ${pct}% 定额，剩余 ${rem} kg`,
+    assessedDateFmt: (d) => `核定日期：${d}`,
     colNo: "序号",
     colDate: "日期",
     colActivity: "农事作业记录",
@@ -424,8 +410,8 @@ const AUDIT_A4_COPY: Record<
     colMinuteCode: "笔录编号",
     colInspector: "核查员与地点",
     colResult: "结论",
-    partSuffixFmt: (c, t) => `（第 ${c}/${t} 部分）`,
-    insideParcelText: "地块内 (0m)",
+    partSuffixFmt: (c, t) => `，第 ${c}/${t} 部分`,
+    insideParcelText: "位于地块内",
     viewPhotosFmt: (n) => (n > 1 ? `查看 ${n} 张照片` : "现场照片"),
     minutePassText: "核查合格",
     footerLeft: "果园实地核验专页 - 农户个人隐私受保护",
@@ -441,6 +427,7 @@ export default function FieldAuditGpsCheckCard({
   coopName = "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né",
   auditPass,
   isAuthenticated,
+  hideLinkedLots = false,
   lang,
   formatDate,
   formatDateTime,
@@ -703,13 +690,25 @@ export default function FieldAuditGpsCheckCard({
   const isDemoPass =
     process.env.NODE_ENV !== "production" && auditPass?.toUpperCase() === "AUDIT-2026-CN01";
 
+  const geomSignature = plotProfile.geometryJson
+    ? `${plotProfile.geometryJson.length}:${plotProfile.geometryJson.slice(0, 64)}:${plotProfile.geometryJson.slice(-64)}`
+    : "no-geom";
+
   const measureKey = [
     "field-audit-a4",
     plotProfile.plotCode,
     plotProfile.zoneCode,
+    plotProfile.ownerLabel,
+    plotProfile.variety,
+    plotProfile.plantedYear ?? "",
+    plotProfile.sheetNo ?? "",
+    plotProfile.parcelNo ?? "",
     plotProfile.areaHa,
     plotProfile.treeCount,
     plotProfile.status,
+    plotProfile.centerLat ?? "",
+    plotProfile.centerLng ?? "",
+    geomSignature,
     lang,
     phiSafety.safeToHarvestToday ? "phi-ok" : `phi-lock:${phiSafety.activeIsolationUntil || ""}`,
     quota
@@ -718,7 +717,7 @@ export default function FieldAuditGpsCheckCard({
     liveResult ? `${liveResult.checkedAt}:${liveResult.verified}` : "no-live",
     checkins.length,
     checkins[0]?.checkedAt || "",
-    data.linkedLots.length,
+    hideLinkedLots ? "hide-lots" : `lots:${data.linkedLots.length}`,
     data.linkedLots.map((l) => `${l.lotCode}:${l.contributedKg}`).join(","),
     data.sealedLedger.length,
     data.sealedLedger[0]?.recordHash || data.sealedLedger[0]?.entryOn || "",
@@ -754,9 +753,6 @@ export default function FieldAuditGpsCheckCard({
 
       <div className="tr-doc-title-block">
         <h2 className="tr-doc-main-title">{acopy.docTitle}</h2>
-        <div className="tr-doc-date-line">
-          {acopy.plotSubPrefix} <span>{plotProfile.plotCode}</span>
-        </div>
       </div>
     </header>
   );
@@ -764,55 +760,20 @@ export default function FieldAuditGpsCheckCard({
   const headerContNode = (
     <header className="tr-doc-head-cont">
       <strong className="tr-doc-cont-org">{coopDisplay}</strong>
-      <span className="tr-doc-cont-meta">
-        {acopy.docTitle} / {acopy.plotSubPrefix} {plotProfile.plotCode}
-      </span>
+      <span className="tr-doc-cont-meta">{acopy.docTitle}</span>
     </header>
   );
 
-  const specRows: Array<{ label: string; value: string; tone?: string; href?: string }> = [
-    {
-      label: acopy.rowOwner,
-      value: localizeOwnerLabel(plotProfile.ownerLabel, lang),
-      href:
-        plotProfile.householdRefCode && isSafeTraceCode(plotProfile.householdRefCode)
-          ? `/trace/${encodeURIComponent(plotProfile.householdRefCode)}`
-          : undefined,
-    },
-    {
-      label: acopy.rowPuc,
-      value: plotProfile.zoneCode || getTraceEmptyText("notRegistered", lang),
-    },
-    {
-      label: acopy.rowScale,
-      value: f.areaTreesFmt(plotProfile.areaHa, plotProfile.treeCount),
-    },
-    {
-      label: acopy.rowVariety,
-      value: `${localizeVariety(plotProfile.variety, lang)}${plotProfile.plantedYear ? ` (${plotProfile.plantedYear})` : ""}`,
-    },
-    ...(plotProfile.sheetNo || plotProfile.parcelNo
-      ? [
-        {
-          label: acopy.rowSheetParcel,
-          value:
-            lang === "zh"
-              ? `第 ${plotProfile.sheetNo || "-"} 图 / 第 ${plotProfile.parcelNo || "-"} 号`
-              : lang === "en"
-                ? `Sheet ${plotProfile.sheetNo || "-"} / Parcel ${plotProfile.parcelNo || "-"}`
-                : `Tờ ${plotProfile.sheetNo || "-"} / Thửa ${plotProfile.parcelNo || "-"}`,
-        },
-      ]
-      : []),
+  const specRows: Array<{ label: string; value: string; subValue?: string; tone?: string }> = [
     {
       label: acopy.rowPhiStatus,
       value: phiSafety.safeToHarvestToday
         ? f.phiSafeBadge
-        : f.phiLockedFmt(
-          phiSafety.activeIsolationUntil
-            ? formatDate(phiSafety.activeIsolationUntil, lang)
-            : null,
-        ),
+        : f.phiLockedFmt(null),
+      subValue:
+        !phiSafety.safeToHarvestToday && phiSafety.activeIsolationUntil
+          ? acopy.phiSafeFromFmt(formatDate(phiSafety.activeIsolationUntil, lang))
+          : undefined,
       tone: phiSafety.safeToHarvestToday ? "is-ok" : "is-danger",
     },
   ];
@@ -820,13 +781,20 @@ export default function FieldAuditGpsCheckCard({
   if (quota && quota.maxQuotaKg > 0) {
     specRows.push({
       label: acopy.rowSeasonQuota,
-      value: `${formatTraceNumber(quota.usedKg, lang)} / ${formatTraceNumber(quota.maxQuotaKg, lang)} kg (${quota.utilizationPct}%)`,
+      value: `${formatTraceNumber(quota.usedKg, lang)} / ${formatTraceNumber(quota.maxQuotaKg, lang)} kg`,
+      subValue: acopy.quotaSubFmt(
+        quota.utilizationPct,
+        formatTraceNumber(quota.remainingKg, lang),
+      ),
       tone: quota.withinQuota ? "is-ok" : "is-danger",
     });
     if (quota.assessedBy) {
       specRows.push({
         label: acopy.rowAssessedBy,
-        value: `${localizeAssessedBy(quota.assessedBy, lang)}${quota.assessedOn ? ` (${formatDate(quota.assessedOn, lang)})` : ""}`,
+        value: localizeAssessedBy(quota.assessedBy, lang),
+        subValue: quota.assessedOn
+          ? acopy.assessedDateFmt(formatDate(quota.assessedOn, lang))
+          : undefined,
       });
     }
   }
@@ -906,7 +874,12 @@ export default function FieldAuditGpsCheckCard({
               </g>
             ))}
 
-            {svgProjection.vertices.slice(0, 12).map((v, idx) => (
+            {(svgProjection.vertices.length <= 64
+              ? svgProjection.vertices
+              : svgProjection.vertices.filter(
+                  (_, i) => i % Math.ceil(svgProjection.vertices.length / 64) === 0,
+                )
+            ).map((v, idx) => (
               <rect
                 key={idx}
                 x={v.x - 3}
@@ -1046,15 +1019,6 @@ export default function FieldAuditGpsCheckCard({
                   ? `Parcel center: ${svgProjection.cLat.toFixed(5)}°N, ${svgProjection.cLng.toFixed(5)}°E`
                   : `Tâm vườn: ${svgProjection.cLat.toFixed(5)}°B, ${svgProjection.cLng.toFixed(5)}°Đ`}
             </span>
-            {plotProfile.sheetNo || plotProfile.parcelNo ? (
-              <span>
-                {lang === "zh"
-                  ? `第 ${plotProfile.sheetNo || "-"} 图 / 第 ${plotProfile.parcelNo || "-"} 号`
-                  : lang === "en"
-                    ? `Sheet ${plotProfile.sheetNo || "-"} / Parcel ${plotProfile.parcelNo || "-"}`
-                    : `Tờ ${plotProfile.sheetNo || "-"} / Thửa ${plotProfile.parcelNo || "-"}`}
-              </span>
-            ) : null}
           </div>
         </div>
       </section>
@@ -1078,7 +1042,6 @@ export default function FieldAuditGpsCheckCard({
         title: acopy.specsSectionHeading,
         partTitleFmt: (part, total) =>
           `${acopy.specsSectionHeading}${acopy.partSuffixFmt(part, total)}`,
-        metaRight: plotProfile.plotCode,
         tableClassName: "tr-doc-table is-audit-specs",
         rows: specRows.map((sr) => ({
           key: sr.label,
@@ -1086,19 +1049,10 @@ export default function FieldAuditGpsCheckCard({
             <tr>
               <td className="col-audit-k">{sr.label}</td>
               <td className={`col-audit-v${sr.tone ? ` ${sr.tone}` : ""}`}>
-                {sr.href ? (
-                  <Link
-                    href={sr.href}
-                    className="tr-doc-code-link"
-                    onClick={() =>
-                      rememberTraceKindHint(plotProfile.householdRefCode, "household")
-                    }
-                  >
-                    {sr.value}
-                  </Link>
-                ) : (
-                  sr.value
-                )}
+                <span>{sr.value}</span>
+                {sr.subValue ? (
+                  <span className="tr-doc-audit-v-sub">{sr.subValue}</span>
+                ) : null}
               </td>
             </tr>
           ),
@@ -1153,7 +1107,7 @@ export default function FieldAuditGpsCheckCard({
         } satisfies A4DossierSectionItem,
       ]
       : []),
-    ...(data.linkedLots.length > 0
+    ...(!hideLinkedLots && data.linkedLots.length > 0
       ? [
         {
           key: "audit-lots",
@@ -1282,15 +1236,6 @@ export default function FieldAuditGpsCheckCard({
                       )}
                       {entry.gpsVerified && (
                         <span className="tr-doc-status-sub">{f.gpsVerifiedTag}</span>
-                      )}
-                      {entry.recordHash && (
-                        <span className="tr-doc-status-sub is-tabular">
-                          {lang === "zh"
-                            ? `防伪哈希: ${entry.recordHash.slice(0, 10)}...`
-                            : lang === "en"
-                              ? `Seal: ${entry.recordHash.slice(0, 10)}...`
-                              : `Niêm phong: ${entry.recordHash.slice(0, 10)}...`}
-                        </span>
                       )}
                     </td>
                   </tr>
@@ -1425,17 +1370,20 @@ export default function FieldAuditGpsCheckCard({
             {gpsError ? (
               <strong>{gpsError}</strong>
             ) : liveResult ? (
-              <span>
+              <div className="tr-audit-gps-lines">
                 <strong>
                   {liveResult.insidePolygon
                     ? f.gpsInsideTitle
                     : liveResult.verified
                       ? f.gpsNearTitle(Math.round(liveResult.distanceMeters ?? 0))
                       : f.gpsOutsideTitle(Math.round(liveResult.distanceMeters ?? 0))}
-                </strong>{" "}
-                ({liveResult.userLat.toFixed(5)}°N, {liveResult.userLng.toFixed(5)}°E,{" "}
-                {f.gpsAccuracyFmt(liveResult.accuracyMeters)})
-              </span>
+                </strong>
+                <span className="tr-doc-audit-v-sub">
+                  {lang === "vi"
+                    ? `${liveResult.userLat.toFixed(5)}°B, ${liveResult.userLng.toFixed(5)}°Đ, ${f.gpsAccuracyFmt(liveResult.accuracyMeters)}`
+                    : `${liveResult.userLat.toFixed(5)}°N, ${liveResult.userLng.toFixed(5)}°E, ${f.gpsAccuracyFmt(liveResult.accuracyMeters)}`}
+                </span>
+              </div>
             ) : null}
           </div>
         )}

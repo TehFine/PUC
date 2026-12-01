@@ -181,7 +181,7 @@
   padding: 0 16px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f4f1;
   color: var(--tr-ink);
   font-size: 13px;
@@ -278,7 +278,7 @@
   padding: 22px 24px;
   background: #ffffff;
   border: 1px solid var(--tr-line);
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: none;
   color: var(--tr-ink);
   overflow: hidden;
@@ -502,7 +502,7 @@
 .tr-card {
   background: #ffffff;
   border: 1px solid var(--tr-line);
-  border-radius: 0;
+  border-radius: 8px;
   padding: 24px 24px;
   box-shadow: none;
 }
@@ -823,7 +823,7 @@
   width: 100%;
   min-height: 46px;
   padding: 0 14px;
-  border-radius: 0;
+  border-radius: 6px;
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
@@ -1028,7 +1028,7 @@
   height: 48px;
   min-height: 48px;
   padding: 0 16px 0 44px;
-  border-radius: 0;
+  border-radius: 6px;
   border: 1px solid var(--tr-line-strong);
   background-color: var(--tr-surface-alt);
   background-image: url("/icons/search-muted.svg");
@@ -1060,7 +1060,7 @@
   width: 100%;
   height: 48px;
   min-height: 48px;
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--tr-ink);
   color: #ffffff;
   font-size: 14px;
@@ -1150,7 +1150,7 @@
 .tr-item-banner {
   background: #ffffff;
   border: 1px solid var(--tr-line);
-  border-radius: 0;
+  border-radius: 8px;
   padding: 20px 22px;
   color: var(--tr-ink);
 }
@@ -1743,7 +1743,7 @@
   width: 100%;
   min-height: 42px;
   padding: 8px 14px;
-  border-radius: 0;
+  border-radius: 6px;
   background: var(--tr-ink);
   color: #ffffff;
   border: none;
@@ -2509,7 +2509,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 14px 24px;
   background: #ffffff;
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: var(--tr-card-shadow);
 }
 
@@ -2627,7 +2627,7 @@ html[data-perf="lite"] .tr-req-modal-close {
 /* ─── Cảnh báo Thu hồi Lô hàng / Tần suất quét bất thường ─── */
 .tr-alert-banner {
   padding: 16px 24px;
-  border-radius: 0;
+  border-radius: 8px;
   border: none;
   background: #ffffff;
   box-shadow: var(--tr-card-shadow);
@@ -2992,7 +2992,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 12px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f4f1;
   color: var(--tr-ink);
   font-size: 11.5px;
@@ -3036,7 +3036,8 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-coarse-map-canvas.is-satellite-live .leaflet-control-zoom {
   border: none !important;
   outline: none !important;
-  border-radius: 0;
+  border-radius: 6px;
+  overflow: hidden;
   box-shadow: var(--tr-btn-shadow) !important;
 }
 
@@ -3061,11 +3062,40 @@ html[data-perf="lite"] .tr-req-modal-close {
   gap: 2px;
   padding: 6px 12px;
   background: rgba(255, 255, 255, 0.96);
-  border: 1px solid #121212;
-  border-radius: 0;
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.tr-parcel-chip-icon .tr-sat-plaque-card.is-parcel-chip {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 4px 9px;
+}
+
+.tr-parcel-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--font-bai-jamjuree), "Bai Jamjuree", Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #14372f;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-parcel-popup-code {
+  font-size: 13px;
+  font-weight: 700;
+  color: #14372f;
+  margin-bottom: 1px;
+}
+
+.tr-parcel-popup span {
+  color: #5f6d66;
 }
 
 .tr-sat-plaque-code {
@@ -3736,7 +3766,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 12px 16px;
   background: #f3f8f4;
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: var(--tr-card-shadow);
 }
 
@@ -3773,7 +3803,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 14px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #ffffff;
   color: #1c4e30;
   font-size: 12.5px;
@@ -3797,7 +3827,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   gap: 16px;
   background: #ffffff;
   border: 1px solid var(--tr-line-strong);
-  border-radius: 0;
+  border-radius: 8px;
   box-shadow: none;
 }
 
@@ -3869,7 +3899,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 14px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f4f1;
   color: var(--tr-ink);
   font-size: 12.5px;
@@ -4100,7 +4130,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 6px 12px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f9f5;
   color: #1c4e30;
   font-size: 12.5px;
@@ -4346,11 +4376,11 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-doc-page-body {
-  margin-top: 22px;
-  margin-bottom: 22px;
+  margin-top: 28px;
+  margin-bottom: 26px;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 36px;
   min-height: 0;
 }
 
@@ -4529,10 +4559,10 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-doc-party-lines {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
   font-size: 12px;
   color: #575752;
-  line-height: 1.5;
+  line-height: 1.52;
 }
 
 .tr-doc-party-code {
@@ -4546,13 +4576,19 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-doc-party-code-sub {
   margin-top: 3px;
   font-size: 11.5px;
-  font-weight: 600;
-  color: #3f3f3b;
+  font-weight: 500;
+  color: #575752;
   font-variant-numeric: tabular-nums;
+}
+
+.tr-doc-party-code-sub.is-ok {
+  color: #15803d;
+  font-weight: 600;
 }
 
 .tr-doc-party-code-sub.is-warn {
   color: #9a6712;
+  font-weight: 600;
 }
 
 .tr-doc-event-code {
@@ -4751,16 +4787,16 @@ html[data-perf="lite"] .tr-req-modal-close {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
 }
 
 .tr-doc-meta-left {
   min-width: 0;
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 11.5px;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.035em;
-  color: #6b6b66;
+  letter-spacing: 0.045em;
+  color: #18181b;
 }
 
 .tr-doc-meta-right {
@@ -5062,7 +5098,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 7.5px;
+  gap: 0;
 }
 
 .tr-doc-kv-row {
@@ -5070,7 +5106,13 @@ html[data-perf="lite"] .tr-req-modal-close {
   grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
   gap: 14px;
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f0ec;
   font-size: 11.5px;
+}
+
+.tr-doc-kv-row:first-child {
+  padding-top: 0;
 }
 
 .tr-doc-kv-row dt {
@@ -5087,7 +5129,22 @@ html[data-perf="lite"] .tr-req-modal-close {
   font-weight: 600;
   color: #18181b;
   font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.tr-doc-kv-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #666662;
   line-height: 1.35;
+}
+
+.tr-doc-kv-gis-wrap {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
 }
 
 .tr-doc-kv-row dd.is-ok {
@@ -5103,9 +5160,11 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-doc-kv-row.is-grand {
-  margin-top: 3px;
-  padding-top: 7px;
-  border-top: 1px solid #e4e4df;
+  margin-top: 0;
+  padding-top: 9px;
+  padding-bottom: 0;
+  border-bottom: none;
+  border-top: 1px solid #d8d8d2;
   font-size: 12px;
 }
 
@@ -5235,11 +5294,11 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 15px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #ffffff;
   color: #18181b;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   box-shadow: var(--tr-btn-shadow);
@@ -5256,7 +5315,8 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-doc-external-map {
   background: #ffffff;
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
+  overflow: hidden;
   padding: 0;
   box-shadow: var(--tr-card-shadow);
 }
@@ -5400,11 +5460,11 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 14px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f4f1;
   color: var(--tr-ink);
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   font-family: inherit;
   box-shadow: var(--tr-btn-shadow);
   cursor: pointer;
@@ -5433,7 +5493,8 @@ html[data-perf="lite"] .tr-req-modal-close {
   flex-direction: column;
   background: #ffffff;
   border: none;
-  border-radius: 0;
+  border-radius: 8px;
+  overflow: hidden;
   box-shadow: var(--tr-card-shadow);
 }
 
@@ -5499,7 +5560,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   height: 38px;
   padding: 0 12px;
   border: 1px solid var(--tr-line-strong);
-  border-radius: 0;
+  border-radius: 6px;
   outline: none;
   background: #ffffff;
   color: var(--tr-ink);
@@ -5533,7 +5594,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   height: 38px;
   padding: 0 15px;
   border: none;
-  border-radius: 0;
+  border-radius: 6px;
   outline: none;
   font-family: inherit;
   font-size: 12.5px;
@@ -5649,7 +5710,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   align-items: center;
   padding: 2px 9px;
   border: 1px solid var(--tr-line-strong);
-  border-radius: 0;
+  border-radius: 6px;
   background: #ffffff;
   color: var(--tr-ink);
   font-size: 12.5px;
@@ -5699,22 +5760,44 @@ html[data-perf="lite"] .tr-req-modal-close {
   width: 100%;
   max-width: 560px;
   max-height: calc(100vh - 32px);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 8px;
+  overflow: hidden;
   box-shadow: 0 22px 52px rgba(15, 23, 42, 0.2), 0 6px 18px rgba(15, 23, 42, 0.1);
 }
 
 .tr-req-modal-head {
   position: relative;
+  z-index: 4;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 18px 52px 14px;
-  border-bottom: 1px solid var(--tr-line);
+  padding: 18px 52px 10px;
+  background: #ffffff;
+  border-bottom: none;
+}
+
+.tr-req-modal-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.92) 28%,
+    rgba(255, 255, 255, 0.52) 64%,
+    rgba(255, 255, 255, 0) 100%
+  );
 }
 
 .tr-req-modal-title {
@@ -5740,7 +5823,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   height: 32px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   background: #f4f4f1;
   color: var(--tr-ink);
   font-size: 18px;
@@ -5756,6 +5839,10 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-req-modal-form {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   gap: 13px;
@@ -5838,7 +5925,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   width: 100%;
   padding: 8px 11px;
   border: 1px solid var(--tr-line-strong);
-  border-radius: 0;
+  border-radius: 6px;
   background: #ffffff;
   color: var(--tr-ink);
   font-size: 13px;
@@ -5879,7 +5966,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0 16px;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
   font-family: inherit;
@@ -6385,8 +6472,53 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 10.5px 8px;
 }
 
+.tr-doc-table.is-hh-plots tbody td {
+  padding: 10.5px 8px;
+}
+
+.tr-doc-table.is-hh-plots th.col-no,
+.tr-doc-table.is-hh-plots td.col-no {
+  width: 36px;
+}
+
+.tr-doc-table.is-hh-plots th.col-plot-code,
+.tr-doc-table.is-hh-plots td.col-plot-code {
+  width: 116px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-doc-table.is-hh-plots th.col-cadastral,
+.tr-doc-table.is-hh-plots td.col-cadastral {
+  width: 144px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-doc-table.is-hh-plots th.col-scale,
+.tr-doc-table.is-hh-plots td.col-scale {
+  width: 112px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-doc-table.is-hh-plots th.col-coord,
+.tr-doc-table.is-hh-plots td.col-coord {
+  width: 196px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tr-doc-table.is-hh-plots th.col-status,
+.tr-doc-table.is-hh-plots td.col-status {
+  width: 112px;
+}
+
+.tr-doc-gis-plot-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .tr-doc-external-audit {
-  margin-top: 8px;
+  margin-top: 18px;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -6426,10 +6558,19 @@ html[data-perf="lite"] .tr-req-modal-close {
 
 /* Bảng thông số định danh và định mức thửa trải rộng 716px ở khu vực trên */
 .tr-doc-table.is-audit-specs tbody td {
-  padding: 9.5px 8px;
-  vertical-align: baseline;
+  padding: 10px 8px;
+  vertical-align: top;
   font-size: 12px;
   line-height: 1.44;
+}
+
+.tr-doc-audit-v-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #666662;
+  line-height: 1.36;
 }
 
 .tr-doc-table.is-audit-specs td.col-audit-k {
@@ -6608,6 +6749,12 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-audit-gps-feedback.is-warn {
   background: #fdf8ee;
   color: #9a6712;
+}
+
+.tr-audit-gps-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 @media print {

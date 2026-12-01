@@ -655,6 +655,10 @@ const DOSSIER_SHEET_COPY: Record<
     verifiedDatePending: string;
     originHeading: string;
     destinationHeading: string;
+    zoneCodeLabel: string;
+    zoneStatusPrefix: string;
+    phcCodeLabel: string;
+    phcStatusPrefix: string;
     farmersPrefix: string;
     producerEntityPrefix: string;
     taxCodePrefix: string;
@@ -668,6 +672,8 @@ const DOSSIER_SHEET_COPY: Record<
     marketPrefix: string;
     validUntilPrefix: string;
     productMetaPrefix: string;
+    varietyMetaPrefix: string;
+    issuedDatePrefix: string;
     lotNoPrefix: string;
     unitSerialPrefix: string;
     colNo: string;
@@ -688,7 +694,7 @@ const DOSSIER_SHEET_COPY: Record<
       verified: number,
       selfDeclared: number,
       minuteCount?: number,
-    ) => string;
+    ) => { main: string; sub: string | null };
     rowYieldCheck: string;
     rowPhytosanitary: string;
     rowFinalStatus: string;
@@ -708,6 +714,7 @@ const DOSSIER_SHEET_COPY: Record<
     labUnitPrefix: string;
     labCertPrefix: string;
     supervisionPrefix: string;
+    supervisionUnitValue: string;
     showMapBtn: string;
     hideMapBtn: string;
     termsColHeading: string;
@@ -724,11 +731,15 @@ const DOSSIER_SHEET_COPY: Record<
     verifiedDatePending: "CHỜ XÁC THỰC",
     originHeading: "VÙNG TRỒNG NGUỒN",
     destinationHeading: "ĐÓNG GÓI VÀ XUẤT KHẨU",
+    zoneCodeLabel: "Mã vùng trồng",
+    zoneStatusPrefix: "Trạng thái vùng",
+    phcCodeLabel: "Mã cơ sở đóng gói",
+    phcStatusPrefix: "Trạng thái cơ sở",
     farmersPrefix: "Hộ tham gia",
     producerEntityPrefix: "Đơn vị sản xuất",
-    taxCodePrefix: "MST",
+    taxCodePrefix: "Mã số thuế",
     brandPrefix: "Nhãn hiệu",
-    gaccPrefix: "GACC",
+    gaccPrefix: "Mã GACC",
     geoCheckOkFmt: (count) => `Đối chiếu ranh giới: ${count}/${count} thửa khớp mã vùng`,
     geoCheckWarnFmt: (mismatch, total) =>
       `Cần đối chiếu mã vùng: ${mismatch}/${total} thửa khác mã chính`,
@@ -738,6 +749,8 @@ const DOSSIER_SHEET_COPY: Record<
     marketPrefix: "Thị trường",
     validUntilPrefix: "Hiệu lực đến",
     productMetaPrefix: "SẢN PHẨM",
+    varietyMetaPrefix: "GIỐNG",
+    issuedDatePrefix: "cấp ngày",
     lotNoPrefix: "MÃ LÔ",
     unitSerialPrefix: "MÃ ĐƠN VỊ",
     colNo: "STT",
@@ -755,15 +768,22 @@ const DOSSIER_SHEET_COPY: Record<
     rowFarmJournal: "NHẬT KÝ CANH TÁC:",
     journalBreakdownFmt: (diaryTotal, verified, selfDeclared, minuteCount = 0) => {
       if (diaryTotal <= 0) {
-        return minuteCount > 0 ? `${minuteCount} biên bản kiểm tra` : "Chưa có bản ghi";
+        return {
+          main: minuteCount > 0 ? `${minuteCount} biên bản kiểm tra` : "Chưa có bản ghi",
+          sub: null,
+        };
       }
-      const diaryPart =
+      const main =
+        minuteCount > 0
+          ? `${diaryTotal} bản ghi, ${minuteCount} biên bản`
+          : `${diaryTotal} bản ghi điện tử`;
+      const sub =
         verified > 0 && selfDeclared > 0
-          ? `${diaryTotal} bản ghi (${verified} HTX xác minh, ${selfDeclared} tự khai báo)`
+          ? `HTX xác minh ${verified}, tự khai báo ${selfDeclared}`
           : verified > 0
-            ? `${diaryTotal} bản ghi (HTX đã xác minh)`
-            : `${diaryTotal} bản ghi (nông hộ khai báo)`;
-      return minuteCount > 0 ? `${diaryPart}, ${minuteCount} biên bản` : diaryPart;
+            ? "HTX đã xác minh"
+            : "Nông hộ khai báo";
+      return { main, sub };
     },
     rowYieldCheck: "SẢN LƯỢNG VÙNG TRỒNG:",
     rowPhytosanitary: "KIỂM DỊCH THỰC VẬT:",
@@ -783,10 +803,11 @@ const DOSSIER_SHEET_COPY: Record<
         : `Phiếu ${code}: Cần kiểm tra lại chỉ tiêu an toàn`,
     viewLabScanLabel: "Xem bản scan phiếu kiểm nghiệm",
     verifyLabPortalLabel: "Đối chiếu tại đơn vị kiểm nghiệm",
-    certColHeading: "Hồ sơ Kiểm nghiệm và Vùng trồng:",
+    certColHeading: "Đơn vị Giám sát và Kiểm định:",
     labUnitPrefix: "Đơn vị kiểm nghiệm",
-    labCertPrefix: "Mã phiếu",
-    supervisionPrefix: "Giám sát",
+    labCertPrefix: "Mã phiếu kiểm nghiệm",
+    supervisionPrefix: "Giám sát nội bộ",
+    supervisionUnitValue: "Ban Kiểm soát Nội bộ HTX Cư Né",
     showMapBtn: "Xem bản đồ vệ tinh vùng trồng",
     hideMapBtn: "Thu gọn bản đồ vệ tinh",
     termsColHeading: "Cam kết Chất lượng và Xuất xứ:",
@@ -804,11 +825,15 @@ const DOSSIER_SHEET_COPY: Record<
     verifiedDatePending: "PENDING REVIEW",
     originHeading: "ORIGIN GROWING ZONE",
     destinationHeading: "PACKHOUSE & DESTINATION",
+    zoneCodeLabel: "Growing zone",
+    zoneStatusPrefix: "Zone status",
+    phcCodeLabel: "Packhouse code",
+    phcStatusPrefix: "Facility status",
     farmersPrefix: "Consented growers",
     producerEntityPrefix: "Producer",
     taxCodePrefix: "Tax ID",
     brandPrefix: "Brand",
-    gaccPrefix: "GACC",
+    gaccPrefix: "GACC ID",
     geoCheckOkFmt: (count) => `Boundary check: ${count}/${count} plots match zone`,
     geoCheckWarnFmt: (mismatch, total) =>
       `Zone check required: ${mismatch}/${total} plots differ from primary zone`,
@@ -818,6 +843,8 @@ const DOSSIER_SHEET_COPY: Record<
     marketPrefix: "Market",
     validUntilPrefix: "Valid until",
     productMetaPrefix: "PRODUCT",
+    varietyMetaPrefix: "VARIETY",
+    issuedDatePrefix: "issued",
     lotNoPrefix: "LOT NO",
     unitSerialPrefix: "UNIT ID",
     colNo: "NO",
@@ -835,15 +862,22 @@ const DOSSIER_SHEET_COPY: Record<
     rowFarmJournal: "CULTIVATION LOG:",
     journalBreakdownFmt: (diaryTotal, verified, selfDeclared, minuteCount = 0) => {
       if (diaryTotal <= 0) {
-        return minuteCount > 0 ? `${minuteCount} inspection minutes` : "No entries yet";
+        return {
+          main: minuteCount > 0 ? `${minuteCount} inspection minutes` : "No entries yet",
+          sub: null,
+        };
       }
-      const diaryPart =
+      const main =
+        minuteCount > 0
+          ? `${diaryTotal} entries, ${minuteCount} inspections`
+          : `${diaryTotal} digital entries`;
+      const sub =
         verified > 0 && selfDeclared > 0
-          ? `${diaryTotal} entries (${verified} coop-verified, ${selfDeclared} self-declared)`
+          ? `${verified} coop-verified, ${selfDeclared} self-declared`
           : verified > 0
-            ? `${diaryTotal} entries (coop-verified)`
-            : `${diaryTotal} entries (grower self-declared)`;
-      return minuteCount > 0 ? `${diaryPart}, ${minuteCount} inspections` : diaryPart;
+            ? "Coop-verified"
+            : "Grower self-declared";
+      return { main, sub };
     },
     rowYieldCheck: "ORCHARD YIELD CHECK:",
     rowPhytosanitary: "PHYTOSANITARY CERT:",
@@ -863,10 +897,11 @@ const DOSSIER_SHEET_COPY: Record<
         : `Report ${code}: Safety parameter requires review before circulation`,
     viewLabScanLabel: "View scanned lab certificate",
     verifyLabPortalLabel: "Verify with testing lab",
-    certColHeading: "Testing & Zone Credentials:",
+    certColHeading: "Oversight & Testing Units:",
     labUnitPrefix: "Testing facility",
-    labCertPrefix: "Certificate",
-    supervisionPrefix: "Oversight",
+    labCertPrefix: "Lab certificate",
+    supervisionPrefix: "Internal oversight",
+    supervisionUnitValue: "Cư Né Cooperative Internal Supervisory Board",
     showMapBtn: "Show satellite growing zone map",
     hideMapBtn: "Hide satellite map",
     termsColHeading: "Origin & Quality Commitment:",
@@ -884,11 +919,15 @@ const DOSSIER_SHEET_COPY: Record<
     verifiedDatePending: "待核验",
     originHeading: "原产种植区",
     destinationHeading: "包装厂与出口市场",
+    zoneCodeLabel: "产区编码",
+    zoneStatusPrefix: "产区状态",
+    phcCodeLabel: "包装厂编码",
+    phcStatusPrefix: "机构状态",
     farmersPrefix: "公开农户",
     producerEntityPrefix: "生产单位",
-    taxCodePrefix: "税号",
+    taxCodePrefix: "统一税号",
     brandPrefix: "品牌商标",
-    gaccPrefix: "海关总署 (GACC)",
+    gaccPrefix: "海关总署注册号",
     geoCheckOkFmt: (count) => `产区核对：${count}/${count} 个供货地块与注册编码一致`,
     geoCheckWarnFmt: (mismatch, total) =>
       `产区提示：${mismatch}/${total} 个地块与主产区编码不同`,
@@ -898,6 +937,8 @@ const DOSSIER_SHEET_COPY: Record<
     marketPrefix: "出口市场",
     validUntilPrefix: "有效期至",
     productMetaPrefix: "产品名称",
+    varietyMetaPrefix: "品种",
+    issuedDatePrefix: "签发于",
     lotNoPrefix: "批次编号",
     unitSerialPrefix: "单件编码",
     colNo: "序号",
@@ -915,15 +956,22 @@ const DOSSIER_SHEET_COPY: Record<
     rowFarmJournal: "果园农事记录:",
     journalBreakdownFmt: (diaryTotal, verified, selfDeclared, minuteCount = 0) => {
       if (diaryTotal <= 0) {
-        return minuteCount > 0 ? `${minuteCount} 条巡检记录` : "暂无记录";
+        return {
+          main: minuteCount > 0 ? `${minuteCount} 条巡检记录` : "暂无记录",
+          sub: null,
+        };
       }
-      const diaryPart =
+      const main =
+        minuteCount > 0
+          ? `${diaryTotal} 条记录，巡检 ${minuteCount} 条`
+          : `${diaryTotal} 条电子记录`;
+      const sub =
         verified > 0 && selfDeclared > 0
-          ? `${diaryTotal} 条（合作社已核验 ${verified} 条，农户申报 ${selfDeclared} 条）`
+          ? `合作社已核验 ${verified} 条，农户申报 ${selfDeclared} 条`
           : verified > 0
-            ? `${diaryTotal} 条（合作社已核验）`
-            : `${diaryTotal} 条（农户自主申报）`;
-      return minuteCount > 0 ? `${diaryPart}，巡检 ${minuteCount} 条` : diaryPart;
+            ? "合作社已核验"
+            : "农户自主申报";
+      return { main, sub };
     },
     rowYieldCheck: "果园产量核对:",
     rowPhytosanitary: "植物检疫证书:",
@@ -943,15 +991,16 @@ const DOSSIER_SHEET_COPY: Record<
         : `报告 ${code}：发现安全指标需重新复核`,
     viewLabScanLabel: "查看检测报告扫描件",
     verifyLabPortalLabel: "检测机构官网核实",
-    certColHeading: "检测机构与产区资质:",
+    certColHeading: "监管与检测机构:",
     labUnitPrefix: "检测机构",
-    labCertPrefix: "报告编号",
-    supervisionPrefix: "果园监管",
+    labCertPrefix: "检测报告编号",
+    supervisionPrefix: "内部监管",
+    supervisionUnitValue: "Cư Né 合作社内部监督委员会",
     showMapBtn: "展开产区卫星地图",
     hideMapBtn: "收起卫星地图",
     termsColHeading: "原产地与品质承诺:",
     assuranceLine1:
-      "采自已获注册编码的合作社成员果园，严格执行良好农业规范 (VietGAP) 与采前安全间隔期管理。",
+      "采自已获注册编码的合作社成员果园，严格执行良好农业规范与采前安全间隔期管理。",
     assuranceLine2: "",
     issuerHeading: "签发合作社",
     continuedLabel: "续见下页",
@@ -978,13 +1027,18 @@ const PLOT_DOSSIER_COPY: Record<
     zoneOversightHeading: string;
     plotTitleFmt: (code: string) => string;
     varietyYearFmt: (variety: string, year: number | null) => string;
+    cropVarietyYearFmt: (variety: string, year: number | null) => string;
     plotCodePrefix: string;
     cropMetaPrefix: string;
     cropName: string;
+    processSectionTitle: string;
     colStage: string;
     plotScaleHeading: string;
     treesUnit: string;
+    fruitingTreesFmt: (treesText: string) => string;
     rowPucCode: string;
+    rowCadastral: string;
+    rowParcelCoord: string;
     rowCareJournal: string;
     rowPesticidePhi: string;
     rowPlotSampleTest: string;
@@ -1033,13 +1087,19 @@ const PLOT_DOSSIER_COPY: Record<
     zoneOversightHeading: "VÙNG TRỒNG ĐỊNH DANH VÀ GIÁM SÁT",
     plotTitleFmt: (code) => `Thửa canh tác ${code}`,
     varietyYearFmt: (v, yr) => (yr ? `Giống ${v}, trồng năm ${yr}` : `Giống canh tác: ${v}`),
+    cropVarietyYearFmt: (v, yr) =>
+      yr ? `Cây trồng: Sầu riêng ${v}, trồng năm ${yr}` : `Cây trồng: Sầu riêng ${v}`,
     plotCodePrefix: "MÃ THỬA",
     cropMetaPrefix: "CÂY TRỒNG CANH TÁC",
     cropName: "Sầu riêng tại vườn",
-    colStage: "QUY TRÌNH CANH TÁC",
+    processSectionTitle: "QUY TRÌNH CANH TÁC VÀ GIÁM SÁT",
+    colStage: "HẠNG MỤC KIỂM SOÁT",
     plotScaleHeading: "DIỆN TÍCH VÀ QUY MÔ THỬA",
     treesUnit: "cây",
+    fruitingTreesFmt: (t) => `${t} cây cho trái`,
     rowPucCode: "MÃ SỐ VÙNG TRỒNG:",
+    rowCadastral: "ĐỊA CHÍNH THỬA ĐẤT:",
+    rowParcelCoord: "TỌA ĐỘ TÂM VƯỜN:",
     rowCareJournal: "NHẬT KÝ CHĂM SÓC VƯỜN:",
     rowPesticidePhi: "AN TOÀN THUỐC BVTV:",
     rowPlotSampleTest: "MẪU KIỂM NGHIỆM THỬA:",
@@ -1067,8 +1127,8 @@ const PLOT_DOSSIER_COPY: Record<
             : "Định danh thửa đất và ranh giới canh tác",
           unit: ctx.coopName,
           detail: ctx.isHousehold
-            ? `Mã hộ ${ctx.plotCode}${ctx.pucCode ? ` thuộc vùng trồng ${ctx.pucCode}` : ""}, quy mô ${ctx.areaText}${ctx.treesText ? ` (${ctx.treesText})` : ""}`
-            : `Thửa ${ctx.plotCode}${ctx.pucCode ? ` thuộc mã vùng trồng ${ctx.pucCode}` : ""}, quy mô ${ctx.areaText}${ctx.treesText ? ` (${ctx.treesText})` : ""}`,
+            ? "Đối chiếu hồ sơ thành viên và đăng ký thửa vườn liên kết"
+            : "Đối chiếu hồ sơ địa chính và ranh giới canh tác thực tế",
           date: ctx.assessedOn,
           statusLabel: ctx.isSuspended ? "Cảnh báo" : ctx.isPending ? "Chờ duyệt" : "Đã xác thực",
           statusTone: ctx.isSuspended ? "is-danger" : ctx.isPending ? "is-muted" : "is-ok",
@@ -1078,10 +1138,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "Nhật ký chăm sóc tại vườn",
           unit: "Tổ kỹ thuật HTX Cư Né",
-          detail:
-            (ctx.journalCount ?? 0) > 0
-              ? `Đã ghi nhận ${ctx.journalCount} bản ghi chăm sóc điện tử trên hệ thống`
-              : `Cập nhật nhật ký chăm sóc gần nhất ngày ${ctx.lastCareOn}`,
+          detail: "Ghi nhận và đối soát lịch tưới nước, bón phân và chăm sóc định kỳ",
           date: ctx.lastCareOn,
           statusLabel: ctx.journalOk ? "Đã xác thực" : "Đang rà soát",
           statusTone: ctx.journalOk ? "is-ok" : "is-muted",
@@ -1089,11 +1146,11 @@ const PLOT_DOSSIER_COPY: Record<
       }
       if ((ctx.sprayCount ?? 0) > 0 || ctx.isSuspended) {
         rawSteps.push({
-          title: "Nhật ký bảo vệ thực vật và cách ly PHI",
+          title: "Kiểm soát vật tư và thời gian cách ly",
           unit: "Ban giám sát nội bộ HTX Cư Né",
           detail: ctx.isSuspended
             ? "Tạm dừng để rà soát nhật ký bảo vệ thực vật tại vườn"
-            : `Đã ghi nhận ${ctx.sprayCount} đợt sử dụng vật tư trong danh mục cho phép`,
+            : `Tuân thủ danh mục vật tư cho phép và thời gian cách ly, ${ctx.sprayCount} đợt phun`,
           date: ctx.lastCareOn,
           statusLabel: ctx.isSuspended ? "Cảnh báo" : "Đạt an toàn",
           statusTone: ctx.isSuspended ? "is-danger" : "is-ok",
@@ -1105,7 +1162,7 @@ const PLOT_DOSSIER_COPY: Record<
           unit: "Đoàn kiểm tra HTX và Cấp xã",
           detail: ctx.minuteCode
             ? `Biên bản ${ctx.minuteCode}${ctx.minuteOfficer ? `, cán bộ: ${ctx.minuteOfficer}` : ""}`
-            : "Đã kiểm tra thực địa tại vườn",
+            : "Đã kiểm tra điều kiện canh tác thực tế tại vườn",
           date: ctx.lastInspOn,
           statusLabel: "Đã kiểm tra",
           statusTone: "is-ok",
@@ -1115,7 +1172,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "Phân tích mẫu an toàn thực phẩm",
           unit: ctx.firstLabName || "Phòng kiểm nghiệm độc lập",
-          detail: `Phiếu ${ctx.firstLabCode}: Phân tích Cadimi, Vàng O và dư lượng thuốc BVTV`,
+          detail: "Kiểm tra chỉ tiêu Cadimi, Vàng O và dư lượng thuốc bảo vệ thực vật",
           date: ctx.firstLabOn,
           statusLabel: ctx.anyLabFail ? "Cảnh báo" : "Đạt chuẩn",
           statusTone: ctx.anyLabFail ? "is-danger" : "is-ok",
@@ -1133,13 +1190,19 @@ const PLOT_DOSSIER_COPY: Record<
     zoneOversightHeading: "REGISTERED ZONE & OVERSIGHT",
     plotTitleFmt: (code) => `Orchard Plot ${code}`,
     varietyYearFmt: (v, yr) => (yr ? `Variety: ${v}, planted ${yr}` : `Cultivated variety: ${v}`),
+    cropVarietyYearFmt: (v, yr) =>
+      yr ? `Crop: ${v} Durian, planted ${yr}` : `Crop: ${v} Durian`,
     plotCodePrefix: "PLOT CODE",
     cropMetaPrefix: "CULTIVATED CROP",
     cropName: "Orchard Durian",
-    colStage: "CULTIVATION STAGE",
+    processSectionTitle: "CULTIVATION & OVERSIGHT PROCESS",
+    colStage: "VERIFICATION STAGE",
     plotScaleHeading: "VERIFIED PLOT SCALE",
     treesUnit: "trees",
+    fruitingTreesFmt: (t) => `${t} bearing trees`,
     rowPucCode: "GROWING ZONE CODE:",
+    rowCadastral: "CADASTRAL PARCEL:",
+    rowParcelCoord: "PARCEL CENTER GPS:",
     rowCareJournal: "ORCHARD CARE LOG:",
     rowPesticidePhi: "PESTICIDE SAFETY:",
     rowPlotSampleTest: "ORCHARD SAMPLE TEST:",
@@ -1166,7 +1229,9 @@ const PLOT_DOSSIER_COPY: Record<
             ? "Grower & Linked Zone Registration"
             : "Plot Registration & Boundary Verification",
           unit: ctx.coopName,
-          detail: `${ctx.isHousehold ? "Grower" : "Plot"} ${ctx.plotCode}${ctx.pucCode ? ` under zone ${ctx.pucCode}` : ""}, scale ${ctx.areaText}${ctx.treesText ? ` (${ctx.treesText})` : ""}`,
+          detail: ctx.isHousehold
+            ? "Verified cooperative membership and linked orchard plots"
+            : "Verified cadastral parcel records and active cultivation boundary",
           date: ctx.assessedOn,
           statusLabel: ctx.isSuspended ? "Warning" : ctx.isPending ? "Pending" : "Verified",
           statusTone: ctx.isSuspended ? "is-danger" : ctx.isPending ? "is-muted" : "is-ok",
@@ -1176,10 +1241,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "Orchard Care Log",
           unit: "Cư Né Cooperative Technical Team",
-          detail:
-            (ctx.journalCount ?? 0) > 0
-              ? `${ctx.journalCount} electronic care entries recorded`
-              : `Latest orchard care entry on ${ctx.lastCareOn}`,
+          detail: "Recorded and cross-checked irrigation, fertilization, and routine orchard care",
           date: ctx.lastCareOn,
           statusLabel: ctx.journalOk ? "Verified" : "In Review",
           statusTone: ctx.journalOk ? "is-ok" : "is-muted",
@@ -1187,11 +1249,11 @@ const PLOT_DOSSIER_COPY: Record<
       }
       if ((ctx.sprayCount ?? 0) > 0 || ctx.isSuspended) {
         rawSteps.push({
-          title: "Crop Protection & Withdrawal Log",
+          title: "Input Control & Withdrawal Period",
           unit: "Cư Né Internal Supervisory Board",
           detail: ctx.isSuspended
             ? "Paused to review orchard crop protection records"
-            : `${ctx.sprayCount} approved crop protection applications recorded`,
+            : `Approved inputs and pre-harvest withdrawal compliance, ${ctx.sprayCount} applications`,
           date: ctx.lastCareOn,
           statusLabel: ctx.isSuspended ? "Warning" : "Compliant",
           statusTone: ctx.isSuspended ? "is-danger" : "is-ok",
@@ -1203,7 +1265,7 @@ const PLOT_DOSSIER_COPY: Record<
           unit: "Cooperative & Commune Inspection Team",
           detail: ctx.minuteCode
             ? `Inspection minute ${ctx.minuteCode}${ctx.minuteOfficer ? `, inspector: ${ctx.minuteOfficer}` : ""}`
-            : "On-site orchard inspection completed",
+            : "Completed on-site orchard cultivation verification",
           date: ctx.lastInspOn,
           statusLabel: "Inspected",
           statusTone: "is-ok",
@@ -1213,7 +1275,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "Food Safety Sample Testing",
           unit: ctx.firstLabName || "Independent Testing Lab",
-          detail: `Report ${ctx.firstLabCode}: Tested for Cadmium, Yellow O, and pesticide residues`,
+          detail: "Tested for Cadmium, Yellow O, and pesticide residue limits",
           date: ctx.firstLabOn,
           statusLabel: ctx.anyLabFail ? "Warning" : "Compliant",
           statusTone: ctx.anyLabFail ? "is-danger" : "is-ok",
@@ -1230,14 +1292,20 @@ const PLOT_DOSSIER_COPY: Record<
     plotProfileHeading: "果园地块信息",
     zoneOversightHeading: "注册产区与技术监管",
     plotTitleFmt: (code) => `${code} 号果园地块`,
-    varietyYearFmt: (v, yr) => (yr ? `栽培品种：${v}（${yr} 年定植）` : `栽培品种：${v}`),
+    varietyYearFmt: (v, yr) => (yr ? `栽培品种：${v}，${yr} 年定植` : `栽培品种：${v}`),
+    cropVarietyYearFmt: (v, yr) =>
+      yr ? `栽培作物：${v}榴莲，${yr} 年定植` : `栽培作物：${v}榴莲`,
     plotCodePrefix: "地块编号",
     cropMetaPrefix: "栽培作物",
     cropName: "在园鲜食榴莲",
-    colStage: "果园管护与核查环节",
+    processSectionTitle: "果园管护与核查流程",
+    colStage: "核查环节",
     plotScaleHeading: "地块核定面积与规模",
     treesUnit: "株",
+    fruitingTreesFmt: (t) => `结果树 ${t} 株`,
     rowPucCode: "注册果园编码:",
+    rowCadastral: "地块地籍图号:",
+    rowParcelCoord: "果园中心坐标:",
     rowCareJournal: "果园管护台账:",
     rowPesticidePhi: "农药安全间隔期:",
     rowPlotSampleTest: "果园采样检测:",
@@ -1262,7 +1330,9 @@ const PLOT_DOSSIER_COPY: Record<
         {
           title: ctx.isHousehold ? "成员农户与产区登记" : "地块登记与种植边界核查",
           unit: ctx.coopName,
-          detail: `${ctx.isHousehold ? "农户" : "地块"} ${ctx.plotCode}${ctx.pucCode ? ` 隶属注册产区 ${ctx.pucCode}` : ""}，核定规模 ${ctx.areaText}${ctx.treesText ? `（${ctx.treesText}）` : ""}`,
+          detail: ctx.isHousehold
+            ? "核对合作社成员档案及联营果园登记信息"
+            : "核对地籍档案与果园实际种植边界",
           date: ctx.assessedOn,
           statusLabel: ctx.isSuspended ? "警示" : ctx.isPending ? "待审" : "已核验",
           statusTone: ctx.isSuspended ? "is-danger" : ctx.isPending ? "is-muted" : "is-ok",
@@ -1272,10 +1342,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "果园管护电子台账",
           unit: "Cư Né 合作社技术组",
-          detail:
-            (ctx.journalCount ?? 0) > 0
-              ? `系统已记录 ${ctx.journalCount} 条电子农事管护记录`
-              : `最近管护记录日期 ${ctx.lastCareOn}`,
+          detail: "记录并核对果园灌溉、施肥及日常管护台账",
           date: ctx.lastCareOn,
           statusLabel: ctx.journalOk ? "已核验" : "复核中",
           statusTone: ctx.journalOk ? "is-ok" : "is-muted",
@@ -1283,11 +1350,11 @@ const PLOT_DOSSIER_COPY: Record<
       }
       if ((ctx.sprayCount ?? 0) > 0 || ctx.isSuspended) {
         rawSteps.push({
-          title: "植保用药与间隔期记录",
+          title: "农资管控与安全间隔期",
           unit: "Cư Né 合作社内部监督组",
           detail: ctx.isSuspended
             ? "暂停待复查果园植保记录"
-            : `系统已记录 ${ctx.sprayCount} 次合规农资施用`,
+            : `符合允许使用农资目录及安全间隔期，共 ${ctx.sprayCount} 次施用记录`,
           date: ctx.lastCareOn,
           statusLabel: ctx.isSuspended ? "警示" : "安全合规",
           statusTone: ctx.isSuspended ? "is-danger" : "is-ok",
@@ -1299,7 +1366,7 @@ const PLOT_DOSSIER_COPY: Record<
           unit: "合作社与乡级联合巡检组",
           detail: ctx.minuteCode
             ? `巡检笔录编号 ${ctx.minuteCode}${ctx.minuteOfficer ? `，核查员：${ctx.minuteOfficer}` : ""}`
-            : "已完成果园现场巡检",
+            : "已完成果园现场种植合规巡检",
           date: ctx.lastInspOn,
           statusLabel: "已巡检",
           statusTone: "is-ok",
@@ -1309,7 +1376,7 @@ const PLOT_DOSSIER_COPY: Record<
         rawSteps.push({
           title: "食品安全采样检测",
           unit: ctx.firstLabName || "独立检测实验室",
-          detail: `报告 ${ctx.firstLabCode}：检测重金属镉、碱性嫩黄O及农药残留`,
+          detail: "检测重金属镉、碱性嫩黄O及农药残留安全指标",
           date: ctx.firstLabOn,
           statusLabel: ctx.anyLabFail ? "待复查" : "检测合格",
           statusTone: ctx.anyLabFail ? "is-danger" : "is-ok",
@@ -1339,6 +1406,7 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
     memberByCodeFmt: (code: string) => string;
     outOfVillageFmt: (idx: number) => string;
     plotAreaFmt: (plotCode: string, areaText: string | null) => string;
+    plotAreaSubFmt: (areaText: string) => string;
     phonePrefix: string;
     cccdPrefix: string;
     statusValid: string;
@@ -1348,10 +1416,10 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
 > = {
   vi: {
     sectionTitle: "HỘ THÀNH VIÊN ĐÓNG GÓP",
-    continuedTitleFmt: (p, total) => `HỘ THÀNH VIÊN ĐÓNG GÓP (PHẦN ${p}/${total})`,
+    continuedTitleFmt: (p, total) => `HỘ THÀNH VIÊN ĐÓNG GÓP - PHẦN ${p}/${total}`,
     colNo: "STT",
     colHousehold: "HỘ CANH TÁC",
-    colZonePublic: "MÃ VÙNG (PUC)",
+    colZonePublic: "MÃ VÙNG TRỒNG",
     colPlot: "THỬA ĐẤT",
     colSharePublic: "TỶ TRỌNG",
     colWeightShare: "SẢN LƯỢNG",
@@ -1359,7 +1427,8 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
     anonGrowerFmt: (idx) => `Hộ thành viên #${String(idx).padStart(2, "0")}`,
     memberByCodeFmt: (code) => `Hộ thành viên ${code}`,
     outOfVillageFmt: (idx) => `Hộ liên kết #${String(idx).padStart(2, "0")}`,
-    plotAreaFmt: (pCode, area) => (area ? `Thửa ${pCode} (${area} ha)` : `Thửa ${pCode}`),
+    plotAreaFmt: (pCode) => `Thửa ${pCode}`,
+    plotAreaSubFmt: (area) => `Diện tích: ${area} ha`,
     phonePrefix: "SĐT",
     cccdPrefix: "CCCD",
     statusValid: "Đủ điều kiện",
@@ -1368,10 +1437,10 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
   },
   en: {
     sectionTitle: "CONTRIBUTING GROWERS",
-    continuedTitleFmt: (p, total) => `CONTRIBUTING GROWERS (PART ${p}/${total})`,
+    continuedTitleFmt: (p, total) => `CONTRIBUTING GROWERS, PART ${p}/${total}`,
     colNo: "NO",
     colHousehold: "GROWER",
-    colZonePublic: "ZONE (PUC)",
+    colZonePublic: "ZONE CODE",
     colPlot: "ORCHARD PLOT",
     colSharePublic: "SHARE",
     colWeightShare: "WEIGHT",
@@ -1379,7 +1448,8 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
     anonGrowerFmt: (idx) => `Member Grower #${String(idx).padStart(2, "0")}`,
     memberByCodeFmt: (code) => `Member Household ${code}`,
     outOfVillageFmt: (idx) => `Linked Grower #${String(idx).padStart(2, "0")}`,
-    plotAreaFmt: (pCode, area) => (area ? `Plot ${pCode} (${area} ha)` : `Plot ${pCode}`),
+    plotAreaFmt: (pCode) => `Plot ${pCode}`,
+    plotAreaSubFmt: (area) => `Area: ${area} ha`,
     phonePrefix: "Tel",
     cccdPrefix: "ID",
     statusValid: "Compliant",
@@ -1388,7 +1458,7 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
   },
   zh: {
     sectionTitle: "供货成员农户",
-    continuedTitleFmt: (p, total) => `供货成员农户（第 ${p}/${total} 部分）`,
+    continuedTitleFmt: (p, total) => `供货成员农户，第 ${p}/${total} 部分`,
     colNo: "序号",
     colHousehold: "种植农户",
     colZonePublic: "产区编码",
@@ -1399,7 +1469,8 @@ const DOSSIER_CONTRIBUTORS_COPY: Record<
     anonGrowerFmt: (idx) => `合作社农户 #${String(idx).padStart(2, "0")}`,
     memberByCodeFmt: (code) => `成员户 ${code}`,
     outOfVillageFmt: (idx) => `联营农户 #${String(idx).padStart(2, "0")}`,
-    plotAreaFmt: (pCode, area) => (area ? `地块 ${pCode}（${area} 公顷）` : `地块 ${pCode}`),
+    plotAreaFmt: (pCode) => `地块 ${pCode}`,
+    plotAreaSubFmt: (area) => `面积：${area} 公顷`,
     phonePrefix: "电话",
     cccdPrefix: "证件",
     statusValid: "合格",
@@ -1497,12 +1568,12 @@ const HOUSEHOLD_COMMUNE_COPY: Record<
     hhScaleLineFmt: (plots, area, trees) => {
       if (plots <= 0 && (area === "0" || !area)) return "Quy mô: Chưa đăng ký thửa canh tác";
       const plotPart = plots > 0 ? `${plots} thửa, ${area} ha` : `${area} ha`;
-      return trees ? `Quy mô: ${plotPart} (${trees})` : `Quy mô: ${plotPart}`;
+      return trees ? `Quy mô: ${plotPart}, ${trees}` : `Quy mô: ${plotPart}`;
     },
     communeContribSectionTitle: "ĐÓNG GÓP LÔ HÀNG TRÊN ĐỊA BÀN XÃ",
     communeContribTotalFmt: (lots, kg) => `ĐÃ GHI NHẬN: ${lots} LÔ, ${kg} KG`,
-    communeHouseholdWideFmt: (lots, kg) => `Toàn hộ: ${lots} lô (${kg} kg)`,
-    communeLotsInlineFmt: (lots, kg) => `${lots} lô (${kg} kg)`,
+    communeHouseholdWideFmt: (lots, kg) => `Toàn hộ: ${lots} lô, ${kg} kg`,
+    communeLotsInlineFmt: (lots, kg) => `${lots} lô, tổng ${kg} kg`,
     colLotAndPackhouse: "LÔ HÀNG VÀ ĐƠN VỊ TIẾP NHẬN",
     colPlotOrZone: "THỬA NGUỒN",
     colHarvestDate: "THU HOẠCH",
@@ -1537,12 +1608,12 @@ const HOUSEHOLD_COMMUNE_COPY: Record<
       if (plots <= 0 && (area === "0" || !area)) return "Scale: No registered plots yet";
       const plotUnit = plots === 1 ? "1 plot" : `${plots} plots`;
       const plotPart = plots > 0 ? `${plotUnit}, ${area} ha` : `${area} ha`;
-      return trees ? `Scale: ${plotPart} (${trees})` : `Scale: ${plotPart}`;
+      return trees ? `Scale: ${plotPart}, ${trees}` : `Scale: ${plotPart}`;
     },
     communeContribSectionTitle: "RECORDED COMMUNE LOT CONTRIBUTIONS",
     communeContribTotalFmt: (lots, kg) => `RECORDED: ${lots} LOTS, ${kg} KG`,
-    communeHouseholdWideFmt: (lots, kg) => `Household total: ${lots} lots (${kg} kg)`,
-    communeLotsInlineFmt: (lots, kg) => `${lots} lots (${kg} kg)`,
+    communeHouseholdWideFmt: (lots, kg) => `Household total: ${lots} lots, ${kg} kg`,
+    communeLotsInlineFmt: (lots, kg) => `${lots} lots, ${kg} kg`,
     colLotAndPackhouse: "LOT & RECEIVING PACKHOUSE",
     colPlotOrZone: "SOURCE PLOT",
     colHarvestDate: "HARVESTED",
@@ -1576,12 +1647,12 @@ const HOUSEHOLD_COMMUNE_COPY: Record<
     hhScaleLineFmt: (plots, area, trees) => {
       if (plots <= 0 && (area === "0" || !area)) return "规模：暂未登记地块";
       const plotPart = plots > 0 ? `${plots} 个地块，${area} 公顷` : `${area} 公顷`;
-      return trees ? `规模：${plotPart}（${trees}）` : `规模：${plotPart}`;
+      return trees ? `规模：${plotPart}，${trees}` : `规模：${plotPart}`;
     },
     communeContribSectionTitle: "乡域系统已登记出货批次供货记录",
     communeContribTotalFmt: (lots, kg) => `累计登记：${lots} 批次，${kg} KG`,
-    communeHouseholdWideFmt: (lots, kg) => `全户累计：${lots} 批（${kg} kg）`,
-    communeLotsInlineFmt: (lots, kg) => `${lots} 批（${kg} kg）`,
+    communeHouseholdWideFmt: (lots, kg) => `全户累计：${lots} 批，${kg} kg`,
+    communeLotsInlineFmt: (lots, kg) => `${lots} 批，共 ${kg} kg`,
     colLotAndPackhouse: "批次编号与接收包装厂",
     colPlotOrZone: "来源地块",
     colHarvestDate: "采收日期",
@@ -1761,6 +1832,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     colUsed: string;
     colRemain: string;
     orchardScaleFmt: (areaText: string, treesText: string | null) => string;
+    quotaPctSubFmt: (pct: number) => string;
     labsTitle: string;
     colLabCert: string;
     colSampleDate: string;
@@ -1784,8 +1856,11 @@ const DOSSIER_EXTENDED_COPY: Record<
     specSchedule: string;
     notRecordedYet: string;
     authHhTitlePlot: string;
+    hhPlotsTitle: string;
     colHhIdentity: string;
     colCadastralGis: string;
+    colCadastralOnly: string;
+    colCoordOnly: string;
     hhCodePrefix: string;
     areaLocPrefix: string;
     phonePrefix: string;
@@ -1811,7 +1886,6 @@ const DOSSIER_EXTENDED_COPY: Record<
     trustHighShort: string;
     trustReviewShort: string;
     offlineSyncShort: string;
-    hashShortFmt: (prefix: string) => string;
     viewFieldPhotoBtn: string;
     emptyDiaries: string;
     minutesTitle: string;
@@ -1838,10 +1912,10 @@ const DOSSIER_EXTENDED_COPY: Record<
   vi: {
     zonesTitle: "VÙNG TRỒNG THAM GIA",
     zonesTotalFmt: (kg) => `TỔNG: ${kg} KG`,
-    partSuffixFmt: (c, t) => ` (PHẦN ${c}/${t})`,
-    continuedInlineSuffix: " (tiếp)",
+    partSuffixFmt: (c, t) => ` - PHẦN ${c}/${t}`,
+    continuedInlineSuffix: ", phần tiếp",
     colNo: "STT",
-    colPuc: "MÃ VÙNG (PUC)",
+    colPuc: "MÃ VÙNG TRỒNG",
     colVillage: "KHU VỰC",
     colZoneScale: "QUY MÔ",
     colContribWeight: "SẢN LƯỢNG",
@@ -1859,7 +1933,8 @@ const DOSSIER_EXTENDED_COPY: Record<
     colUsed: "ĐÃ XUẤT",
     colRemain: "CÒN LẠI",
     orchardScaleFmt: (area, trees) => (trees ? `${area} ha, ${trees} cây` : `${area} ha`),
-    labsTitle: "KẾT QUẢ KIỂM NGỰA MẪU".replace("NGỰA", "NGHIỆM"),
+    quotaPctSubFmt: (pct) => `Đạt ${pct}% định mức`,
+    labsTitle: "KẾT QUẢ KIỂM NGHIỆM MẪU",
     colLabCert: "SỐ PHIẾU",
     colSampleDate: "NGÀY MẪU",
     colCd: "CADIMI",
@@ -1882,8 +1957,11 @@ const DOSSIER_EXTENDED_COPY: Record<
     specSchedule: "Lịch xuất / dự kiến đến",
     notRecordedYet: "Chưa cập nhật",
     authHhTitlePlot: "CHỦ HỘ VÀ ĐỊA CHÍNH THỬA ĐẤT",
+    hhPlotsTitle: "DANH MỤC THỬA ĐẤT CANH TÁC",
     colHhIdentity: "CHỦ HỘ",
     colCadastralGis: "ĐỊA CHÍNH VÀ TỌA ĐỘ",
+    colCadastralOnly: "ĐỊA CHÍNH",
+    colCoordOnly: "TỌA ĐỘ TÂM",
     hhCodePrefix: "Mã hộ",
     areaLocPrefix: "Khu vực",
     phonePrefix: "SĐT",
@@ -1901,7 +1979,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     diaryValid: "Hợp lệ",
     diaryHtxVerified: "HTX đã xác minh",
     diarySelfDeclared: "Tự khai báo",
-    verifiedByFmt: (who, dt) => (dt ? `${who} (${dt})` : who),
+    verifiedByFmt: (who, dt) => (dt ? `${who}, ngày ${dt}` : who),
     diaryLate: "Bổ sung sau",
     diaryWarn: "Vượt ngưỡng",
     gpsShort: "Khớp GPS thửa",
@@ -1909,7 +1987,6 @@ const DOSSIER_EXTENDED_COPY: Record<
     trustHighShort: "Xác thực thực địa cao",
     trustReviewShort: "Cần đối chiếu thực địa",
     offlineSyncShort: "Ghi ngoại tuyến, đã đồng bộ",
-    hashShortFmt: (p) => `Niêm phong: ${p}`,
     viewFieldPhotoBtn: "Xem ảnh",
     emptyDiaries: "Chưa có nhật ký canh tác.",
     minutesTitle: "BIÊN BẢN KIỂM TRA THỰC ĐỊA",
@@ -1926,7 +2003,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     immutableTitle: "NHẬT KÝ KIỂM TOÁN THAY ĐỔI BẤT BIẾN",
     colAuditTime: "THỜI ĐIỂM",
     colAuditActor: "ĐỐI TƯỢNG VÀ NGƯỜI SỬA",
-    colAuditDiff: "NỘI DUNG THAY ĐỔI (CŨ -> MỚI)",
+    colAuditDiff: "NỘI DUNG THAY ĐỔI",
     colAuditHash: "NIÊM PHONG",
     opUpdate: "Cập nhật dữ liệu",
     opDelete: "Xóa bản ghi",
@@ -1935,10 +2012,10 @@ const DOSSIER_EXTENDED_COPY: Record<
   en: {
     zonesTitle: "SOURCE GROWING ZONES",
     zonesTotalFmt: (kg) => `TOTAL: ${kg} KG`,
-    partSuffixFmt: (c, t) => ` (PART ${c}/${t})`,
-    continuedInlineSuffix: " (cont.)",
+    partSuffixFmt: (c, t) => `, PART ${c}/${t}`,
+    continuedInlineSuffix: ", continued",
     colNo: "NO",
-    colPuc: "ZONE (PUC)",
+    colPuc: "ZONE CODE",
     colVillage: "AREA",
     colZoneScale: "SCALE",
     colContribWeight: "WEIGHT",
@@ -1956,6 +2033,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     colUsed: "USED",
     colRemain: "REMAINING",
     orchardScaleFmt: (area, trees) => (trees ? `${area} ha, ${trees} trees` : `${area} ha`),
+    quotaPctSubFmt: (pct) => `${pct}% of cap`,
     labsTitle: "LAB TEST RESULTS",
     colLabCert: "REPORT NO",
     colSampleDate: "SAMPLED",
@@ -1979,8 +2057,11 @@ const DOSSIER_EXTENDED_COPY: Record<
     specSchedule: "Departure / ETA",
     notRecordedYet: "Not updated",
     authHhTitlePlot: "GROWER & CADASTRAL GIS",
+    hhPlotsTitle: "REGISTERED ORCHARD PLOTS",
     colHhIdentity: "GROWER",
     colCadastralGis: "CADASTRAL & GIS",
+    colCadastralOnly: "CADASTRAL",
+    colCoordOnly: "CENTER GPS",
     hhCodePrefix: "ID",
     areaLocPrefix: "Area",
     phonePrefix: "Tel",
@@ -1998,7 +2079,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     diaryValid: "Verified",
     diaryHtxVerified: "Coop verified",
     diarySelfDeclared: "Self-declared",
-    verifiedByFmt: (who, dt) => (dt ? `${who} (${dt})` : who),
+    verifiedByFmt: (who, dt) => (dt ? `${who}, ${dt}` : who),
     diaryLate: "Logged later",
     diaryWarn: "Over limit",
     gpsShort: "In-plot GPS",
@@ -2006,7 +2087,6 @@ const DOSSIER_EXTENDED_COPY: Record<
     trustHighShort: "High field assurance",
     trustReviewShort: "Field check advised",
     offlineSyncShort: "Offline captured & synced",
-    hashShortFmt: (p) => `Seal: ${p}`,
     viewFieldPhotoBtn: "View photo",
     emptyDiaries: "No cultivation logs.",
     minutesTitle: "FIELD INSPECTION MINUTES",
@@ -2023,7 +2103,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     immutableTitle: "IMMUTABLE CHANGE AUDIT TRAIL",
     colAuditTime: "TIMESTAMP",
     colAuditActor: "TARGET & ACTOR",
-    colAuditDiff: "RECORDED CHANGE (OLD -> NEW)",
+    colAuditDiff: "RECORDED CHANGE",
     colAuditHash: "HASH SEAL",
     opUpdate: "Updated record",
     opDelete: "Deleted record",
@@ -2032,8 +2112,8 @@ const DOSSIER_EXTENDED_COPY: Record<
   zh: {
     zonesTitle: "供货种植产区",
     zonesTotalFmt: (kg) => `总重：${kg} KG`,
-    partSuffixFmt: (c, t) => `（第 ${c}/${t} 部分）`,
-    continuedInlineSuffix: "（续）",
+    partSuffixFmt: (c, t) => `，第 ${c}/${t} 部分`,
+    continuedInlineSuffix: "，续",
     colNo: "序号",
     colPuc: "产区编码",
     colVillage: "所属村组",
@@ -2053,6 +2133,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     colUsed: "已出货",
     colRemain: "剩余额度",
     orchardScaleFmt: (area, trees) => (trees ? `${area} 公顷, ${trees} 株` : `${area} 公顷`),
+    quotaPctSubFmt: (pct) => `占上限 ${pct}%`,
     labsTitle: "实验室检测结果",
     colLabCert: "报告编号",
     colSampleDate: "采样日期",
@@ -2066,7 +2147,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     labFail: "不合格",
     packingTitle: "分级包装与冷链运输",
     specZoneGeoCheck: "供货地块产区编码核对",
-    zoneGeoMatchFmt: (count, puc) => `全部一致（${count}/${count} 个地块属 ${puc}）`,
+    zoneGeoMatchFmt: (count, puc) => `全部一致，${count}/${count} 个地块属 ${puc}`,
     zoneGeoMismatchFmt: (codes) => `跨片区地块：${codes.join(", ")}`,
     specGradeRatio: "A / B / C 级占比",
     specAvgBrix: "平均糖度",
@@ -2076,8 +2157,11 @@ const DOSSIER_EXTENDED_COPY: Record<
     specSchedule: "发车 / 预计到达",
     notRecordedYet: "未更新",
     authHhTitlePlot: "种植户与地籍边界",
+    hhPlotsTitle: "登记种植地块明细",
     colHhIdentity: "农户",
     colCadastralGis: "地籍与坐标",
+    colCadastralOnly: "地籍图号",
+    colCoordOnly: "中心坐标",
     hhCodePrefix: "户号",
     areaLocPrefix: "村组",
     phonePrefix: "电话",
@@ -2095,7 +2179,7 @@ const DOSSIER_EXTENDED_COPY: Record<
     diaryValid: "合规",
     diaryHtxVerified: "合作社已核验",
     diarySelfDeclared: "自主申报",
-    verifiedByFmt: (who, dt) => (dt ? `${who}（${dt}）` : who),
+    verifiedByFmt: (who, dt) => (dt ? `${who}，${dt}` : who),
     diaryLate: "事后补录",
     diaryWarn: "超标预警",
     gpsShort: "地块内GPS核实",
@@ -2103,7 +2187,6 @@ const DOSSIER_EXTENDED_COPY: Record<
     trustHighShort: "高可信现场核验",
     trustReviewShort: "建议现场复核",
     offlineSyncShort: "离线采集已同步",
-    hashShortFmt: (p) => `防伪哈希: ${p}`,
     viewFieldPhotoBtn: "查看照片",
     emptyDiaries: "暂无农事记录。",
     minutesTitle: "现场巡检笔录",
@@ -2778,19 +2861,42 @@ export default function TraceView() {
     };
   }, [code, selectedView, auditPass, suppressTempGrant, isAuthenticated, reloadNonce]);
 
-  // Đồng bộ ngầm thời gian thực (SSE + khi quay lại tab / có mạng + kiểm tra định kỳ an toàn):
-  // Tự động nạp lại dữ liệu mới nhất khi lô hàng, kiểm nghiệm, vùng trồng hoặc nhật ký thay đổi mà không nháy trang hay mất vị trí cuộn.
+  // Đồng bộ ngầm thời gian thực (SSE + BroadcastChannel liên tab + khi quay lại tab / có mạng + kiểm tra định kỳ an toàn):
+  // Tự động nạp lại dữ liệu mới nhất khi lô hàng, kiểm nghiệm, ranh giới thửa đất hoặc nhật ký thay đổi mà không nháy trang hay mất vị trí cuộn.
   useEffect(() => {
     if (!code || loading) return;
     let disposed = false;
     let inflightController: AbortController | null = null;
     let lastRefreshAt = 0;
+    let pendingRealtimeRefresh = false;
+    let followupTimer: number | null = null;
 
-    const refreshSilently = (forceApplyTimestamp = false) => {
+    const refreshSilently = (forceApplyTimestamp = false, bypassThrottle = false) => {
       if (disposed || typeof window === "undefined") return;
-      if (document.visibilityState === "hidden") return;
+      if (document.visibilityState === "hidden") {
+        if (forceApplyTimestamp || bypassThrottle) {
+          pendingRealtimeRefresh = true;
+        }
+        return;
+      }
       const now = Date.now();
-      if (inflightController || now - lastRefreshAt < TRACE_BG_MIN_GAP_MS) return;
+      if (inflightController) {
+        if (forceApplyTimestamp || bypassThrottle) {
+          pendingRealtimeRefresh = true;
+        }
+        return;
+      }
+      if (!bypassThrottle && !pendingRealtimeRefresh && now - lastRefreshAt < TRACE_BG_MIN_GAP_MS) {
+        if (forceApplyTimestamp && followupTimer === null) {
+          const waitMs = Math.max(80, TRACE_BG_MIN_GAP_MS - (now - lastRefreshAt));
+          followupTimer = window.setTimeout(() => {
+            followupTimer = null;
+            refreshSilently(true, true);
+          }, waitMs);
+        }
+        return;
+      }
+      pendingRealtimeRefresh = false;
       lastRefreshAt = now;
 
       const controller = new AbortController();
@@ -2801,6 +2907,7 @@ export default function TraceView() {
       if (selectedView) qs.set("view", selectedView);
       if (suppressTempGrant) qs.set("noGrant", "1");
       qs.set("bg", "1");
+      qs.set("_rt", String(now));
       const querySuffix = `?${qs.toString()}`;
       const encodedCode = encodeURIComponent(code);
       const preferAuth = isAuthenticatedRef.current;
@@ -2887,6 +2994,10 @@ export default function TraceView() {
           if (inflightController === controller) {
             inflightController = null;
           }
+          if (!disposed && pendingRealtimeRefresh && document.visibilityState === "visible") {
+            pendingRealtimeRefresh = false;
+            refreshSilently(true, true);
+          }
         });
     };
 
@@ -2895,20 +3006,39 @@ export default function TraceView() {
       try {
         eventSource = new EventSource("/api/public/trace-stream");
         eventSource.onmessage = () => {
-          refreshSilently(true);
+          refreshSilently(true, true);
         };
       } catch {
         eventSource = null;
       }
     }
 
-    const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === "visible") {
-        refreshSilently(false);
+    let broadcastChannel: BroadcastChannel | null = null;
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        broadcastChannel = new BroadcastChannel("puc-trace-realtime");
+        broadcastChannel.onmessage = () => {
+          refreshSilently(true, true);
+        };
+      } catch {
+        broadcastChannel = null;
+      }
+    }
+
+    const handleStorageSignal = (e: StorageEvent) => {
+      if (e.key === "puc:trace:mutated_at") {
+        refreshSilently(true, true);
       }
     };
-    const handleOnline = () => refreshSilently(false);
 
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        refreshSilently(pendingRealtimeRefresh, pendingRealtimeRefresh);
+      }
+    };
+    const handleOnline = () => refreshSilently(false, true);
+
+    window.addEventListener("storage", handleStorageSignal);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
     window.addEventListener("focus", handleVisibilityOrFocus);
     window.addEventListener("online", handleOnline);
@@ -2921,9 +3051,14 @@ export default function TraceView() {
 
     return () => {
       disposed = true;
+      if (followupTimer !== null) {
+        window.clearTimeout(followupTimer);
+      }
       inflightController?.abort();
       eventSource?.close();
+      broadcastChannel?.close();
       window.clearInterval(pollTimer);
+      window.removeEventListener("storage", handleStorageSignal);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       window.removeEventListener("focus", handleVisibilityOrFocus);
       window.removeEventListener("online", handleOnline);
@@ -3725,10 +3860,7 @@ export default function TraceView() {
                   ? `${formatTraceNumber(plotAreaHa, lang)} ha`
                   : plotCode
                 : pub.lotIdentity.itemWeightKg !== null
-                  ? `${formatTraceNumber(pub.lotIdentity.itemWeightKg, lang)} kg${pub.lotIdentity.itemGrade
-                    ? ` (${t.hero.gradeFmt(pub.lotIdentity.itemGrade)})`
-                    : ""
-                  }`
+                  ? `${formatTraceNumber(pub.lotIdentity.itemWeightKg, lang)} kg`
                   : pub.lotIdentity.weightTons > 0
                     ? `${formatTraceNumber(pub.lotIdentity.weightTons * 1000, lang)} kg`
                     : localizeTraceUnitLabel(
@@ -3741,17 +3873,19 @@ export default function TraceView() {
                 ? hhPlotCount > 0 && plotTreeCount > 0
                   ? `${formatTracePlotsUnit(hhPlotCount, lang)}, ${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}`
                   : hhPlotCount > 0
-                    ? `${formatTracePlotsUnit(hhPlotCount, lang)}, ${localizedVariety}`
+                    ? formatTracePlotsUnit(hhPlotCount, lang)
                     : plotTreeCount > 0
-                      ? `${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}, ${localizedVariety}`
-                      : localizedVariety
+                      ? plotCopy.fruitingTreesFmt(formatTraceNumber(plotTreeCount, lang))
+                      : ""
                 : isPlotDossier
                   ? plotTreeCount > 0
-                    ? `${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}, ${localizedVariety}`
-                    : localizedVariety
-                  : pub.lotIdentity.itemWeightKg === null && pub.lotIdentity.weightTons > 0
-                    ? `${formatTraceNumber(pub.lotIdentity.weightTons, lang)} ${docCopy.tonsUnit}, ${localizedVariety}`
-                    : localizedVariety;
+                    ? plotCopy.fruitingTreesFmt(formatTraceNumber(plotTreeCount, lang))
+                    : ""
+                  : pub.lotIdentity.itemGrade
+                    ? t.hero.gradeFmt(pub.lotIdentity.itemGrade)
+                    : pub.lotIdentity.itemWeightKg === null && pub.lotIdentity.weightTons > 0
+                      ? `${formatTraceNumber(pub.lotIdentity.weightTons, lang)} ${docCopy.tonsUnit}`
+                      : "";
 
               const lotStatusTone =
                 pub.lotIdentity.status === "revoked"
@@ -3888,7 +4022,11 @@ export default function TraceView() {
                 (entData.massBalance.plots.length > 0 || entData.massBalance.zoneMaxQuotaKg > 0),
               );
               const packingSpecRows: Array<{ label: string; value: string; tabular?: boolean }> = [];
-              if (entData?.zoneGeoCheck && entData.zoneGeoCheck.checkedPlotCount > 0) {
+              if (
+                entData?.zoneGeoCheck &&
+                entData.zoneGeoCheck.checkedPlotCount > 0 &&
+                (!pub.growingZone.geoCheck || pub.growingZone.geoCheck.checkedPlotCount === 0)
+              ) {
                 const gc = entData.zoneGeoCheck;
                 packingSpecRows.push({
                   label: extCopy.specZoneGeoCheck,
@@ -3953,6 +4091,45 @@ export default function TraceView() {
               }
               const hasRealPackingSpecs = packingSpecRows.length > 0;
 
+              const authPrimaryHh =
+                isOrchardOrHousehold && authData && authData.sourceHouseholds.length > 0
+                  ? authData.sourceHouseholds[0]
+                  : null;
+              const authPrimaryPlotEntry = isPlotDossier
+                ? authPlotByCode.get(plotCode.trim().toUpperCase()) ??
+                (authPrimaryHh && authPrimaryHh.plots.length > 0
+                  ? { hh: authPrimaryHh, plot: authPrimaryHh.plots[0] }
+                  : null)
+                : null;
+              const plotCadastralSheet =
+                authPrimaryPlotEntry?.plot.sheetNo ??
+                data.fieldAuditData?.plotProfile.sheetNo ??
+                null;
+              const plotCadastralParcel =
+                authPrimaryPlotEntry?.plot.parcelNo ??
+                data.fieldAuditData?.plotProfile.parcelNo ??
+                null;
+              const plotCenterLat = authPrimaryPlotEntry?.plot.lat ?? null;
+              const plotCenterLng = authPrimaryPlotEntry?.plot.lng ?? null;
+              const hasAuthPrimaryPlotGis = Boolean(
+                authPrimaryPlotEntry &&
+                (authPrimaryPlotEntry.plot.geometryJson ||
+                  (authPrimaryPlotEntry.plot.lat !== null &&
+                    authPrimaryPlotEntry.plot.lng !== null)),
+              );
+
+              const authHouseholdPlots: Array<{
+                hh: TraceAuthorityHousehold;
+                plot: TraceAuthorityPlot;
+              }> = [];
+              if (isHouseholdDossier && authData && authData.sourceHouseholds.length > 0) {
+                for (const hh of authData.sourceHouseholds) {
+                  for (const p of hh.plots) {
+                    authHouseholdPlots.push({ hh, plot: p });
+                  }
+                }
+              }
+
               type AuthHhSlice = {
                 hh: TraceAuthorityHousehold;
                 hhNumber: number;
@@ -3960,7 +4137,12 @@ export default function TraceView() {
                 isContinuation: boolean;
               };
               const authHhSlices: AuthHhSlice[] = [];
-              if (authData && !showContributorsTable && authData.sourceHouseholds.length > 0) {
+              if (
+                authData &&
+                !showContributorsTable &&
+                !isOrchardOrHousehold &&
+                authData.sourceHouseholds.length > 0
+              ) {
                 authData.sourceHouseholds.forEach((hh, idx) => {
                   if (hh.plots.length <= 3) {
                     authHhSlices.push({
@@ -4061,6 +4243,8 @@ export default function TraceView() {
                 authData
                   ? [
                     authHhSlices.length,
+                    authHouseholdPlots.length,
+                    `${plotCadastralSheet || ""}:${plotCadastralParcel || ""}:${plotCenterLat ?? ""}:${plotCenterLng ?? ""}`,
                     authData.cultivationDiaries
                       .map((d) => `${d.entryOn}:${d.verificationStatus || ""}:${d.detail?.length ?? 0}`)
                       .join(","),
@@ -4200,46 +4384,49 @@ export default function TraceView() {
                                 : plotCopy.plotTitleFmt(plotCode)}
                             </strong>
                             <div className="tr-doc-party-lines">
-                              {!isHouseholdDossier && (
-                                <span>
-                                  {hhCommuneCopy.ownerPrefix}: {farmerDisplayTitle}
-                                </span>
-                              )}
-                              {householdCodeRef && !isHouseholdDossier && isSafeTraceCode(householdCodeRef) && (
-                                <span>
-                                  {extCopy.hhCodePrefix}:{" "}
-                                  <Link
-                                    href={`/trace/${encodeURIComponent(householdCodeRef)}`}
-                                    className="tr-doc-code-link"
-                                    onClick={() =>
-                                      rememberTraceKindHint(householdCodeRef, "household")
-                                    }
-                                  >
-                                    {householdCodeRef}
-                                  </Link>
-                                </span>
-                              )}
-                              <span>
-                                {plotVillageText ||
-                                  localizeAdminLocation(pub.growingZone.adminLocation, lang)}
-                              </span>
                               {isHouseholdDossier ? (
                                 <span>
-                                  {hhCommuneCopy.hhScaleLineFmt(
-                                    hhPlotCount,
-                                    formatTraceNumber(plotAreaHa, lang),
-                                    plotTreeCount > 0
-                                      ? `${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}`
-                                      : null,
-                                  )}
+                                  {extCopy.hhCodePrefix}: {plotCode}
                                 </span>
-                              ) : null}
-                              <span>{plotCopy.varietyYearFmt(localizedVariety, plotPlantedYear)}</span>
-                            </div>
-                            <div className="tr-doc-party-code">
-                              {isHouseholdDossier
-                                ? `${hhCommuneCopy.hhCodePrefix}: ${plotCode} (${plotFinalStatusText})`
-                                : `${plotCopy.plotCodePrefix}: ${plotCode} (${plotFinalStatusText})`}
+                              ) : (
+                                <>
+                                  <span>
+                                    {hhCommuneCopy.ownerPrefix}: {farmerDisplayTitle}
+                                  </span>
+                                  {householdCodeRef && isSafeTraceCode(householdCodeRef) && (
+                                    <span>
+                                      {extCopy.hhCodePrefix}:{" "}
+                                      <Link
+                                        href={`/trace/${encodeURIComponent(householdCodeRef)}`}
+                                        className="tr-doc-code-link"
+                                        onClick={() =>
+                                          rememberTraceKindHint(householdCodeRef, "household")
+                                        }
+                                      >
+                                        {householdCodeRef}
+                                      </Link>
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                              {plotVillageText &&
+                                plotVillageText.trim().toLowerCase() !==
+                                localizeAdminLocation(pub.growingZone.adminLocation, lang)
+                                  .trim()
+                                  .toLowerCase() && <span>{plotVillageText}</span>}
+                              <span>
+                                {plotCopy.cropVarietyYearFmt(localizedVariety, plotPlantedYear)}
+                              </span>
+                              {authPrimaryHh?.phone && (
+                                <span>
+                                  {extCopy.phonePrefix}: {authPrimaryHh.phone}
+                                </span>
+                              )}
+                              {authPrimaryHh?.cccdMasked && (
+                                <span>
+                                  {extCopy.cccdPrefix}: {authPrimaryHh.cccdMasked}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -4251,7 +4438,6 @@ export default function TraceView() {
                           {localizeGrowingZoneName(pub.growingZone.name, lang)}
                         </strong>
                         <div className="tr-doc-party-lines">
-                          <span>{localizeAdminLocation(pub.growingZone.adminLocation, lang)}</span>
                           <span>{t.processPhyto.standardValue}</span>
                           {pub.growingZone.validUntil && (
                             <span>
@@ -4259,30 +4445,22 @@ export default function TraceView() {
                               {formatTraceDate(pub.growingZone.validUntil, lang)}
                             </span>
                           )}
-                          {communeContrib && communeContrib.totalLots > 0 ? (
-                            <span>
-                              {hhCommuneCopy.rowCommuneContrib.replace(/[:：]$/, "")}:{" "}
-                              {hhCommuneCopy.communeLotsInlineFmt(
-                                communeContrib.totalLots,
-                                formatTraceNumber(communeContrib.totalContributedKg, lang),
-                              )}
-                            </span>
-                          ) : plotLinkedLotCode ? (
-                            <span>
-                              {plotCopy.linkedLotPrefix}: {plotLinkedLotCode}
-                            </span>
-                          ) : null}
                         </div>
                         <div className="tr-doc-party-code">
-                          PUC: {displayPucCode}
-                          {pub.growingZone.pucCode
-                            ? ` (${localizeZoneStatusLabel(
+                          {docCopy.zoneCodeLabel}: {displayPucCode}
+                        </div>
+                        {pub.growingZone.pucCode && (
+                          <div
+                            className={`tr-doc-party-code-sub${pub.growingZone.status === "active" || !pub.growingZone.status ? " is-ok" : " is-warn"}`}
+                          >
+                            {docCopy.zoneStatusPrefix}:{" "}
+                            {localizeZoneStatusLabel(
                               pub.growingZone.status,
                               pub.growingZone.statusLabel,
                               lang,
-                            )})`
-                            : ""}
-                        </div>
+                            )}
+                          </div>
+                        )}
                         {pub.growingZone.gaccCode && (
                           <div className="tr-doc-party-code-sub">
                             {docCopy.gaccPrefix}: {pub.growingZone.gaccCode}
@@ -4294,6 +4472,26 @@ export default function TraceView() {
                     <section className="tr-doc-parties" aria-label={t.zone.title}>
                       <div className="tr-doc-party-col">
                         {(() => {
+                          const localizedLegalCoop = pub.producer.coopLegalName
+                            ? localizeCoopName(pub.producer.coopLegalName, lang)
+                            : "";
+                          const hasDistinctLegalCoop = Boolean(
+                            localizedLegalCoop &&
+                            localizedLegalCoop.trim().toLowerCase() !==
+                            coopDisplay.trim().toLowerCase(),
+                          );
+                          const localizedAdminLoc = localizeAdminLocation(
+                            pub.growingZone.adminLocation,
+                            lang,
+                          );
+                          const localizedCoopAddr = pub.producer.coopAddress
+                            ? localizeAddress(pub.producer.coopAddress, lang)
+                            : "";
+                          const hasDistinctCoopAddr = Boolean(
+                            localizedCoopAddr &&
+                            localizedCoopAddr.trim().toLowerCase() !==
+                            localizedAdminLoc.trim().toLowerCase(),
+                          );
                           const originTextNode = (
                             <div className="tr-doc-farmer-meta">
                               <span className="tr-doc-party-kicker">{docCopy.originHeading}</span>
@@ -4301,22 +4499,17 @@ export default function TraceView() {
                                 {localizeGrowingZoneName(pub.growingZone.name, lang)}
                               </strong>
                               <div className="tr-doc-party-lines">
-                                <span>
-                                  {docCopy.producerEntityPrefix}:{" "}
-                                  {localizeCoopName(
-                                    pub.producer.coopLegalName || pub.producer.cooperativeName,
-                                    lang,
-                                  )}
-                                  {pub.producer.coopTaxCode
-                                    ? ` (${docCopy.taxCodePrefix}: ${pub.producer.coopTaxCode})`
-                                    : ""}
-                                </span>
-                                <span>
-                                  {localizeAddress(
-                                    pub.producer.coopAddress || pub.growingZone.adminLocation,
-                                    lang,
-                                  )}
-                                </span>
+                                {hasDistinctLegalCoop && (
+                                  <span>
+                                    {docCopy.producerEntityPrefix}: {localizedLegalCoop}
+                                  </span>
+                                )}
+                                {pub.producer.coopTaxCode && (
+                                  <span>
+                                    {docCopy.taxCodePrefix}: {pub.producer.coopTaxCode}
+                                  </span>
+                                )}
+                                {hasDistinctCoopAddr && <span>{localizedCoopAddr}</span>}
                                 {pub.growingZone.validUntil && (
                                   <span>
                                     {docCopy.validUntilPrefix}:{" "}
@@ -4325,18 +4518,23 @@ export default function TraceView() {
                                 )}
                               </div>
                               <div className="tr-doc-party-code">
-                                PUC: {displayPucCode}
+                                {docCopy.zoneCodeLabel}: {displayPucCode}
                                 {pub.growingZone.additionalZoneCount > 0
                                   ? t.zone.linkedZonesSuffix(pub.growingZone.additionalZoneCount)
                                   : ""}
-                                {pub.growingZone.pucCode
-                                  ? ` (${localizeZoneStatusLabel(
+                              </div>
+                              {pub.growingZone.pucCode && (
+                                <div
+                                  className={`tr-doc-party-code-sub${pub.growingZone.status === "active" || !pub.growingZone.status ? " is-ok" : " is-warn"}`}
+                                >
+                                  {docCopy.zoneStatusPrefix}:{" "}
+                                  {localizeZoneStatusLabel(
                                     pub.growingZone.status,
                                     pub.growingZone.statusLabel,
                                     lang,
-                                  )})`
-                                  : ""}
-                              </div>
+                                  )}
+                                </div>
+                              )}
                               {pub.growingZone.gaccCode && (
                                 <div className="tr-doc-party-code-sub">
                                   {docCopy.gaccPrefix}: {pub.growingZone.gaccCode}
@@ -4422,15 +4620,20 @@ export default function TraceView() {
                           <span>{t.processPhyto.standardValue}</span>
                         </div>
                         <div className="tr-doc-party-code">
-                          PHC: {displayPhcCode}
-                          {pub.packhouse.code
-                            ? ` (${localizePackhouseStatusLabel(
+                          {docCopy.phcCodeLabel}: {displayPhcCode}
+                        </div>
+                        {pub.packhouse.code && (
+                          <div
+                            className={`tr-doc-party-code-sub${pub.packhouse.status === "active" || !pub.packhouse.status ? " is-ok" : " is-warn"}`}
+                          >
+                            {docCopy.phcStatusPrefix}:{" "}
+                            {localizePackhouseStatusLabel(
                               pub.packhouse.status,
                               pub.packhouse.statusLabel,
                               lang,
-                            )})`
-                            : ""}
-                        </div>
+                            )}
+                          </div>
+                        )}
                         {pub.packhouse.gaccCode && (
                           <div className="tr-doc-party-code-sub">
                             {docCopy.gaccPrefix}: {pub.packhouse.gaccCode}
@@ -4492,13 +4695,15 @@ export default function TraceView() {
                           );
 
                           let primaryHhTitle: string;
+                          let hhCodeSubLine: string | null = null;
                           let secondaryHhLine: string;
 
                           if (contribTier === "authority") {
                             if (row.visibilityLevel === "authority" && row.displayName) {
-                              primaryHhTitle = row.householdCode
-                                ? `${row.displayName} (${row.householdCode})`
-                                : row.displayName;
+                              primaryHhTitle = row.displayName;
+                              hhCodeSubLine = row.householdCode
+                                ? hhCommuneCopy.hhLookupHintFmt(row.householdCode)
+                                : null;
                               const idParts = [
                                 row.phone ? `${contribCopy.phonePrefix}: ${row.phone}` : null,
                                 row.cccdMasked
@@ -4513,7 +4718,8 @@ export default function TraceView() {
                             }
                           } else if (contribTier === "enterprise") {
                             if (row.displayName && row.householdCode) {
-                              primaryHhTitle = `${row.displayName} (${row.householdCode})`;
+                              primaryHhTitle = row.displayName;
+                              hhCodeSubLine = hhCommuneCopy.hhLookupHintFmt(row.householdCode);
                             } else if (row.householdCode) {
                               primaryHhTitle = contribCopy.memberByCodeFmt(row.householdCode);
                             } else {
@@ -4524,12 +4730,27 @@ export default function TraceView() {
                           } else {
                             primaryHhTitle =
                               row.displayName || contribCopy.anonGrowerFmt(row.index);
+                            hhCodeSubLine = row.householdCode
+                              ? hhCommuneCopy.hhLookupHintFmt(row.householdCode)
+                              : null;
                             secondaryHhLine = villageText;
                           }
 
                           const plotTitleLabel = row.plotCode
                             ? contribCopy.plotAreaFmt(row.plotCode, areaText)
                             : "";
+                          const hasDistinctRowPuc = Boolean(
+                            row.pucCode &&
+                            row.pucCode.trim().toUpperCase() !==
+                            (pub.growingZone.pucCode || "").trim().toUpperCase(),
+                          );
+                          const plotSubLine = [
+                            areaText ? contribCopy.plotAreaSubFmt(areaText) : null,
+                            row.cadastralLabel || null,
+                            hasDistinctRowPuc ? `${docCopy.zoneCodeLabel}: ${row.pucCode}` : null,
+                          ]
+                            .filter(Boolean)
+                            .join(", ");
                           const hhTraceHref =
                             row.householdCode && isSafeTraceCode(row.householdCode)
                               ? `/trace/${encodeURIComponent(row.householdCode)}`
@@ -4558,24 +4779,26 @@ export default function TraceView() {
                                       {primaryHhTitle}
                                     </strong>
                                   )}
-                                  {row.householdCode && contribTier === "public" && hhTraceHref && (
+                                  {hhCodeSubLine && (
                                     <span className="tr-doc-item-sub is-tabular">
-                                      <Link
-                                        href={hhTraceHref}
-                                        className="tr-doc-code-link"
-                                        onClick={() =>
-                                          rememberTraceKindHint(row.householdCode, "household")
-                                        }
-                                      >
-                                        {hhCommuneCopy.hhLookupHintFmt(row.householdCode)}
-                                      </Link>
-                                      {secondaryHhLine ? `, ${secondaryHhLine}` : ""}
+                                      {hhTraceHref && contribTier === "public" ? (
+                                        <Link
+                                          href={hhTraceHref}
+                                          className="tr-doc-code-link"
+                                          onClick={() =>
+                                            rememberTraceKindHint(row.householdCode, "household")
+                                          }
+                                        >
+                                          {hhCodeSubLine}
+                                        </Link>
+                                      ) : (
+                                        hhCodeSubLine
+                                      )}
                                     </span>
                                   )}
-                                  {(!row.householdCode || contribTier !== "public" || !hhTraceHref) &&
-                                    secondaryHhLine && (
-                                      <span className="tr-doc-item-sub">{secondaryHhLine}</span>
-                                    )}
+                                  {secondaryHhLine && (
+                                    <span className="tr-doc-item-sub">{secondaryHhLine}</span>
+                                  )}
                                 </td>
                                 <td className="col-plot">
                                   {contribTier === "public" || !row.plotCode ? (
@@ -4600,11 +4823,11 @@ export default function TraceView() {
                                           {plotTitleLabel}
                                         </strong>
                                       )}
-                                      <span className="tr-doc-item-sub">
-                                        {row.cadastralLabel
-                                          ? `${row.cadastralLabel}, PUC: ${row.pucCode || displayPucCode}`
-                                          : `PUC: ${row.pucCode || displayPucCode}`}
-                                      </span>
+                                      {plotSubLine && (
+                                        <span className="tr-doc-item-sub is-tabular">
+                                          {plotSubLine}
+                                        </span>
+                                      )}
                                       {hasAuthGis && authPlotEntry && (
                                         <button
                                           type="button"
@@ -4652,18 +4875,18 @@ export default function TraceView() {
                   ]
                   : []),
                 (() => {
+                  const hasEntDetailedLabs = Boolean(
+                    entData && entData.detailedLabTests.length > 0,
+                  );
                   const ledgerLeftMeta = isOrchardOrHousehold
-                    ? `${plotCopy.cropMetaPrefix}: ${plotCopy.cropName} (${localizedVariety})`
+                    ? plotCopy.processSectionTitle
                     : `${docCopy.productMetaPrefix}: ${localizeProductName(
                       pub.lotIdentity.productName,
                       pub.lotIdentity.traceUnit,
                       lang,
-                    )} (${localizedVariety})${pub.lotIdentity.brandName
-                      ? `, ${docCopy.brandPrefix}: ${pub.lotIdentity.brandName}`
-                      : ""
-                    }`;
+                    )}, ${docCopy.varietyMetaPrefix}: ${localizedVariety}`;
                   const ledgerRightMeta = isOrchardOrHousehold
-                    ? `${activePrimaryPrefix}: ${plotCode} / PUC: ${displayPucCode}`
+                    ? undefined
                     : isBoxDossier || isFruitDossier
                       ? `${activePrimaryPrefix}: ${unitPrimaryCode}${hasDistinctParentLot
                         ? ` / ${unitCopy.parentLotPrefix}: ${pub.lotIdentity.lotCode}`
@@ -4787,7 +5010,7 @@ export default function TraceView() {
                                     </span>
                                   )}
 
-                                  {isLabStep && labs.length > 0 && (
+                                  {isLabStep && !hasEntDetailedLabs && labs.length > 0 && (
                                     <div className="tr-doc-lab-proofs">
                                       {labs.map((lt) => {
                                         const ltPassed =
@@ -4810,7 +5033,7 @@ export default function TraceView() {
                                     <span className="tr-doc-item-proof">
                                       {t.processPhyto.phytoLabel}: {pub.phytosanitary.certNo}
                                       {pub.phytosanitary.issuedOn
-                                        ? ` (${formatTraceDate(pub.phytosanitary.issuedOn, lang)})`
+                                        ? `, ${docCopy.issuedDatePrefix} ${formatTraceDate(pub.phytosanitary.issuedOn, lang)}`
                                         : ""}
                                     </span>
                                   )}
@@ -4849,46 +5072,91 @@ export default function TraceView() {
                           >
                             {scaleDisplay}
                           </strong>
-                          <span className="tr-doc-hatch-sub">{scaleSubline}</span>
+                          {scaleSubline ? (
+                            <span className="tr-doc-hatch-sub">{scaleSubline}</span>
+                          ) : null}
                         </div>
                       </div>
 
                       {isOrchardOrHousehold ? (
                         <dl className="tr-doc-kv-totals">
-                          <div className="tr-doc-kv-row">
-                            <dt>{plotCopy.rowPucCode}</dt>
-                            <dd>{displayPucCode}</dd>
-                          </div>
-                          {(pub.integritySeal?.totalSealedRecords ?? 0) > 0 && (
+                          {isPlotDossier && (plotCadastralSheet || plotCadastralParcel) && (
                             <div className="tr-doc-kv-row">
-                              <dt>{plotCopy.rowCareJournal}</dt>
+                              <dt>{plotCopy.rowCadastral}</dt>
+                              <dd>{extCopy.cadastralFmt(plotCadastralSheet, plotCadastralParcel)}</dd>
+                            </div>
+                          )}
+                          {isPlotDossier && plotCenterLat !== null && plotCenterLng !== null && (
+                            <div className="tr-doc-kv-row">
+                              <dt>{plotCopy.rowParcelCoord}</dt>
                               <dd>
-                                {!journalOk
-                                  ? docCopy.journalReviewText
-                                  : pub.integritySeal!.verifiedDiaryRecords !== undefined
-                                    ? docCopy.journalBreakdownFmt(
-                                      sealDiaryTotal,
-                                      pub.integritySeal!.verifiedDiaryRecords,
-                                      pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
-                                      sealMinuteCount,
-                                    )
-                                    : hhCommuneCopy.sealedRecordsCountFmt(
-                                      pub.integritySeal!.totalSealedRecords,
+                                <div className="tr-doc-kv-gis-wrap">
+                                  <span>
+                                    {extCopy.coordFmt(
+                                      Number(plotCenterLat).toFixed(5),
+                                      Number(plotCenterLng).toFixed(5),
                                     )}
+                                  </span>
+                                  {hasAuthPrimaryPlotGis && authPrimaryPlotEntry && (
+                                    <button
+                                      type="button"
+                                      className="tr-doc-gis-btn no-print"
+                                      onClick={() =>
+                                        openAuthorityPlotGis(
+                                          authPrimaryPlotEntry.hh,
+                                          authPrimaryPlotEntry.plot,
+                                        )
+                                      }
+                                    >
+                                      {extCopy.openGisBtn}
+                                    </button>
+                                  )}
+                                </div>
                               </dd>
                             </div>
                           )}
-                          {firstLab && (
+                          {(pub.integritySeal?.totalSealedRecords ?? 0) > 0 && (() => {
+                            const jInfo = !journalOk
+                              ? { main: docCopy.journalReviewText, sub: null }
+                              : pub.integritySeal!.verifiedDiaryRecords !== undefined
+                                ? docCopy.journalBreakdownFmt(
+                                  sealDiaryTotal,
+                                  pub.integritySeal!.verifiedDiaryRecords,
+                                  pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
+                                  sealMinuteCount,
+                                )
+                                : {
+                                  main: hhCommuneCopy.sealedRecordsCountFmt(
+                                    pub.integritySeal!.totalSealedRecords,
+                                  ),
+                                  sub: null,
+                                };
+                            return (
+                              <div className="tr-doc-kv-row">
+                                <dt>{plotCopy.rowCareJournal}</dt>
+                                <dd>
+                                  <span>{jInfo.main}</span>
+                                  {jInfo.sub && <span className="tr-doc-kv-sub">{jInfo.sub}</span>}
+                                </dd>
+                              </div>
+                            );
+                          })()}
+                          {firstLab && !(entData && entData.detailedLabTests.length > 0) && (
                             <div className="tr-doc-kv-row">
                               <dt>{plotCopy.rowPlotSampleTest}</dt>
                               <dd className={anyLabFail ? "is-danger" : ""}>
-                                {anyLabFail
-                                  ? `${firstLab.code} (${docCopy.heavyMetalFailText})`
-                                  : `${firstLab.code} (${docCopy.heavyMetalPassText})`}
+                                <span>{firstLab.code}</span>
+                                <span className="tr-doc-kv-sub">
+                                  {anyLabFail
+                                    ? docCopy.heavyMetalFailText
+                                    : docCopy.heavyMetalPassText}
+                                </span>
                               </dd>
                             </div>
                           )}
-                          {communeContrib && communeContrib.totalLots > 0 ? (
+                          {communeContrib &&
+                            communeContrib.totalLots > 0 &&
+                            communeContrib.lots.length === 0 ? (
                             <div className="tr-doc-kv-row">
                               <dt>{hhCommuneCopy.rowCommuneContrib}</dt>
                               <dd>
@@ -4898,7 +5166,8 @@ export default function TraceView() {
                                 )}
                               </dd>
                             </div>
-                          ) : plotLinkedLotCode ? (
+                          ) : (!communeContrib || communeContrib.totalLots === 0) &&
+                            plotLinkedLotCode ? (
                             <div className="tr-doc-kv-row">
                               <dt>{plotCopy.rowLatestLot}</dt>
                               <dd>{plotLinkedLotCode}</dd>
@@ -4948,25 +5217,32 @@ export default function TraceView() {
                               </div>
                             </>
                           )}
-                          {(pub.integritySeal?.totalSealedRecords ?? 0) > 0 && (
-                            <div className="tr-doc-kv-row">
-                              <dt>{docCopy.rowFarmJournal}</dt>
-                              <dd>
-                                {!pub.integritySeal!.chainVerified
-                                  ? docCopy.journalReviewText
-                                  : pub.integritySeal!.verifiedDiaryRecords !== undefined
-                                    ? docCopy.journalBreakdownFmt(
-                                      sealDiaryTotal,
-                                      pub.integritySeal!.verifiedDiaryRecords,
-                                      pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
-                                      sealMinuteCount,
-                                    )
-                                    : hhCommuneCopy.sealedRecordsCountFmt(
-                                      pub.integritySeal!.totalSealedRecords,
-                                    )}
-                              </dd>
-                            </div>
-                          )}
+                          {(pub.integritySeal?.totalSealedRecords ?? 0) > 0 && (() => {
+                            const jInfo = !pub.integritySeal!.chainVerified
+                              ? { main: docCopy.journalReviewText, sub: null }
+                              : pub.integritySeal!.verifiedDiaryRecords !== undefined
+                                ? docCopy.journalBreakdownFmt(
+                                  sealDiaryTotal,
+                                  pub.integritySeal!.verifiedDiaryRecords,
+                                  pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
+                                  sealMinuteCount,
+                                )
+                                : {
+                                  main: hhCommuneCopy.sealedRecordsCountFmt(
+                                    pub.integritySeal!.totalSealedRecords,
+                                  ),
+                                  sub: null,
+                                };
+                            return (
+                              <div className="tr-doc-kv-row">
+                                <dt>{docCopy.rowFarmJournal}</dt>
+                                <dd>
+                                  <span>{jInfo.main}</span>
+                                  {jInfo.sub && <span className="tr-doc-kv-sub">{jInfo.sub}</span>}
+                                </dd>
+                              </div>
+                            );
+                          })()}
                           {mb && mb.zoneMaxQuotaKg > 0 && (
                             <div className="tr-doc-kv-row">
                               <dt>{docCopy.rowYieldCheck}</dt>
@@ -4975,12 +5251,18 @@ export default function TraceView() {
                               </dd>
                             </div>
                           )}
-                          {pub.phytosanitary.certNo && (
-                            <div className="tr-doc-kv-row">
-                              <dt>{docCopy.rowPhytosanitary}</dt>
-                              <dd>{pub.phytosanitary.certNo}</dd>
-                            </div>
-                          )}
+                          {pub.phytosanitary.certNo &&
+                            !visibleLotTimelineSteps.some(
+                              (st) =>
+                                st.step === 5 ||
+                                st.key.includes("export") ||
+                                st.key.includes("phyto"),
+                            ) && (
+                              <div className="tr-doc-kv-row">
+                                <dt>{docCopy.rowPhytosanitary}</dt>
+                                <dd>{pub.phytosanitary.certNo}</dd>
+                              </div>
+                            )}
                           <div className="tr-doc-kv-row is-grand">
                             <dt>
                               {isBoxDossier
@@ -5100,8 +5382,10 @@ export default function TraceView() {
                                       </strong>
                                     )}
                                     <span className="tr-doc-item-sub">
-                                      {localizePackhouseName(cl.packhouseName, lang)} (
-                                      {localizeMarket(cl.market, lang)})
+                                      {localizePackhouseName(cl.packhouseName, lang)}
+                                    </span>
+                                    <span className="tr-doc-item-sub">
+                                      {docCopy.marketPrefix}: {localizeMarket(cl.market, lang)}
                                     </span>
                                   </td>
                                   <td className="col-plot-src">
@@ -5257,9 +5541,9 @@ export default function TraceView() {
                                           <td className="col-used is-tabular">
                                             <strong>
                                               {formatTraceNumber(emb.cumulativeUsedKg, lang)} kg
-                                            </strong>{" "}
-                                            <span className="tr-doc-inline-pct">
-                                              ({emb.utilizationPct}%)
+                                            </strong>
+                                            <span className="tr-doc-item-sub">
+                                              {extCopy.quotaPctSubFmt(emb.utilizationPct)}
                                             </span>
                                           </td>
                                           <td
@@ -5317,9 +5601,9 @@ export default function TraceView() {
                                           <td className="col-used is-tabular">
                                             <strong>
                                               {formatTraceNumber(pq.usedKg, lang)} kg
-                                            </strong>{" "}
-                                            <span className="tr-doc-inline-pct">
-                                              ({pq.utilizationPct}%)
+                                            </strong>
+                                            <span className="tr-doc-item-sub">
+                                              {extCopy.quotaPctSubFmt(pq.utilizationPct)}
                                             </span>
                                           </td>
                                           <td
@@ -5599,11 +5883,6 @@ export default function TraceView() {
                                           {extCopy.gpsShort}
                                         </span>
                                       )}
-                                      {d.recordHash && (
-                                        <span className="tr-doc-status-sub is-tabular">
-                                          {extCopy.hashShortFmt(`${d.recordHash.slice(0, 10)}...`)}
-                                        </span>
-                                      )}
                                     </td>
                                   </tr>
                                 ),
@@ -5617,6 +5896,113 @@ export default function TraceView() {
                   : []),
                 ...(authData
                   ? [
+                    ...(authHouseholdPlots.length > 0
+                      ? [
+                        {
+                          key: "auth-hh-plots",
+                          kind: "table",
+                          table: {
+                            sectionClassName: "tr-doc-ledger tr-doc-ext-block",
+                            title: extCopy.hhPlotsTitle,
+                            partTitleFmt: (part, total) =>
+                              `${extCopy.hhPlotsTitle}${extCopy.partSuffixFmt(part, total)}`,
+                            tableClassName: "tr-doc-table is-hh-plots",
+                            thead: (
+                              <tr>
+                                <th className="col-no">{extCopy.colNo}</th>
+                                <th className="col-plot-code">{extCopy.colPlotCode}</th>
+                                <th className="col-cadastral">{extCopy.colCadastralOnly}</th>
+                                <th className="col-scale">{extCopy.colOrchardScale}</th>
+                                <th className="col-coord">{extCopy.colCoordOnly}</th>
+                                <th className="col-status">{extCopy.colStatus}</th>
+                              </tr>
+                            ),
+                            rows: authHouseholdPlots.map(({ hh, plot: p }, pIdx) => {
+                              const pHref =
+                                p.plotCode && isSafeTraceCode(p.plotCode)
+                                  ? `/trace/${encodeURIComponent(p.plotCode)}`
+                                  : null;
+                              const hasGis = Boolean(
+                                p.geometryJson || (p.lat !== null && p.lng !== null),
+                              );
+                              const isPlotOk =
+                                !p.status ||
+                                p.status === "active" ||
+                                p.status === "verified" ||
+                                p.status.toLowerCase().includes("đủ điều kiện");
+                              return {
+                                key: `hh-plot-${p.plotCode}-${pIdx}`,
+                                node: (
+                                  <tr>
+                                    <td className="col-no">
+                                      {String(pIdx + 1).padStart(2, "0")}.
+                                    </td>
+                                    <td className="col-plot-code is-tabular">
+                                      {pHref ? (
+                                        <Link
+                                          href={pHref}
+                                          className="tr-doc-item-title tr-doc-inline-link"
+                                          onClick={() =>
+                                            rememberTraceKindHint(p.plotCode, "plot")
+                                          }
+                                        >
+                                          {p.plotCode}
+                                        </Link>
+                                      ) : (
+                                        <strong className="tr-doc-item-title">
+                                          {p.plotCode}
+                                        </strong>
+                                      )}
+                                      {p.variety && (
+                                        <span className="tr-doc-item-sub">
+                                          {localizeVariety(p.variety, lang)}
+                                        </span>
+                                      )}
+                                    </td>
+                                    <td className="col-cadastral is-tabular">
+                                      {extCopy.cadastralFmt(p.sheetNo, p.parcelNo)}
+                                    </td>
+                                    <td className="col-scale is-tabular">
+                                      <strong>
+                                        {formatTraceNumber(p.areaHa || 0, lang)} ha
+                                      </strong>
+                                    </td>
+                                    <td className="col-coord is-tabular">
+                                      {p.lat !== null && p.lng !== null ? (
+                                        <span className="tr-doc-item-title is-tabular">
+                                          {extCopy.coordFmt(
+                                            Number(p.lat).toFixed(5),
+                                            Number(p.lng).toFixed(5),
+                                          )}
+                                        </span>
+                                      ) : (
+                                        <span className="tr-doc-item-sub">-</span>
+                                      )}
+                                      {hasGis && (
+                                        <button
+                                          type="button"
+                                          className="tr-doc-sub-btn no-print"
+                                          onClick={() => openAuthorityPlotGis(hh, p)}
+                                        >
+                                          {extCopy.openGisBtn}
+                                        </button>
+                                      )}
+                                    </td>
+                                    <td
+                                      className={`col-status ${isPlotOk ? "is-ok" : "is-danger"}`}
+                                    >
+                                      {isPlotOk
+                                        ? extCopy.statusQualified
+                                        : extCopy.statusReview}
+                                    </td>
+                                  </tr>
+                                ),
+                              };
+                            }),
+                          },
+                        } satisfies A4DossierSectionItem,
+                      ]
+                      : []),
                     ...(authHhSlices.length > 0
                       ? [
                         {
@@ -5700,18 +6086,21 @@ export default function TraceView() {
                                                 key={p.plotCode}
                                                 className="tr-doc-gis-plot-line"
                                               >
-                                                <span className="is-tabular">
-                                                  <strong>{p.plotCode}</strong> (
-                                                  {extCopy.cadastralFmt(p.sheetNo, p.parcelNo)}
-                                                  , {formatTraceNumber(p.areaHa || 0, lang)} ha
-                                                  {p.lat !== null && p.lng !== null
-                                                    ? `, ${extCopy.coordFmt(
-                                                      Number(p.lat).toFixed(5),
-                                                      Number(p.lng).toFixed(5),
-                                                    )}`
-                                                    : ""}
-                                                  )
-                                                </span>
+                                                <div className="tr-doc-gis-plot-info is-tabular">
+                                                  <strong>
+                                                    {p.plotCode},{" "}
+                                                    {formatTraceNumber(p.areaHa || 0, lang)} ha
+                                                  </strong>
+                                                  <span className="tr-doc-item-sub is-tabular">
+                                                    {extCopy.cadastralFmt(p.sheetNo, p.parcelNo)}
+                                                    {p.lat !== null && p.lng !== null
+                                                      ? `, ${extCopy.coordFmt(
+                                                        Number(p.lat).toFixed(5),
+                                                        Number(p.lng).toFixed(5),
+                                                      )}`
+                                                      : ""}
+                                                  </span>
+                                                </div>
                                                 {hasGis && (
                                                   <button
                                                     type="button"
@@ -5874,11 +6263,6 @@ export default function TraceView() {
                                       {d.gpsVerified && (
                                         <span className="tr-doc-status-sub">
                                           {extCopy.gpsShort}
-                                        </span>
-                                      )}
-                                      {d.recordHash && (
-                                        <span className="tr-doc-status-sub is-tabular">
-                                          {extCopy.hashShortFmt(`${d.recordHash.slice(0, 10)}...`)}
                                         </span>
                                       )}
                                     </td>
@@ -6065,8 +6449,12 @@ export default function TraceView() {
                                     <td className="col-audit-actor">
                                       <strong className="tr-doc-item-title is-tabular">
                                         {entityTitle}
-                                        {log.plotCode ? ` (${log.plotCode})` : ""}
                                       </strong>
+                                      {log.plotCode && (
+                                        <span className="tr-doc-item-sub is-tabular">
+                                          {extCopy.plotRefFmt(log.plotCode)}
+                                        </span>
+                                      )}
                                       <span className="tr-doc-item-sub">{log.actorLabel}</span>
                                     </td>
                                     <td className="col-audit-diff">
@@ -6107,44 +6495,27 @@ export default function TraceView() {
                         <strong className="tr-doc-attest-heading">
                           {isOrchardOrHousehold ? plotCopy.certColHeading : docCopy.certColHeading}
                         </strong>
-                        {isOrchardOrHousehold ? (
-                          <>
-                            <p>PUC: {displayPucCode}</p>
-                            {(isHouseholdDossier
-                              ? hhDossier?.latestMinuteCode
-                              : plotSb?.latestMinuteCode) && (
-                                <p>
-                                  {plotCopy.fieldRecordPrefix}:{" "}
-                                  {isHouseholdDossier
-                                    ? hhDossier?.latestMinuteCode
-                                    : plotSb?.latestMinuteCode}
-                                </p>
-                              )}
-                            {firstLab && (
-                              <p>
-                                {docCopy.labUnitPrefix}: {localizeLabName(firstLab.lab, lang)} (
-                                {firstLab.code})
-                              </p>
-                            )}
-                          </>
-                        ) : (
-                          <>
-                            <p>
-                              PUC: {displayPucCode} / PHC: {displayPhcCode}
-                            </p>
-                            {firstLab && (
-                              <p>
-                                {docCopy.labUnitPrefix}: {localizeLabName(firstLab.lab, lang)} (
-                                {firstLab.code})
-                              </p>
-                            )}
-                            {pub.phytosanitary.certNo && (
-                              <p>
-                                {t.processPhyto.phytoLabel}: {pub.phytosanitary.certNo}
-                              </p>
-                            )}
-                          </>
+                        <p>
+                          {docCopy.supervisionPrefix}: {docCopy.supervisionUnitValue}
+                        </p>
+                        {firstLab && (
+                          <p>
+                            {docCopy.labUnitPrefix}: {localizeLabName(firstLab.lab, lang)}
+                          </p>
                         )}
+                        {!isOrchardOrHousehold &&
+                          firstLab &&
+                          !(entData && entData.detailedLabTests.length > 0) &&
+                          !visibleLotTimelineSteps.some(
+                            (st) =>
+                              st.step === 4 ||
+                              st.key.includes("lab") ||
+                              st.key.includes("test"),
+                          ) && (
+                            <p>
+                              {docCopy.labCertPrefix}: {firstLab.code}
+                            </p>
+                          )}
                       </div>
 
                       <div className="tr-doc-attest-col">
@@ -6197,13 +6568,89 @@ export default function TraceView() {
                           )
                           : docCopy.continuedLabel}
                         {totalPages > 1
-                          ? ` (${docCopy.pageIndicatorFmt(pageIdx + 1, totalPages)})`
+                          ? `, ${docCopy.pageIndicatorFmt(pageIdx + 1, totalPages)}`
                           : ""}
                       </span>
                     </div>
                   </footer>
                 );
               };
+
+              const authorizedMapParcels = (() => {
+                const seenCodes = new Set<string>();
+                const list: Array<{
+                  plotCode: string;
+                  householdName?: string | null;
+                  areaHa?: number | null;
+                  variety?: string | null;
+                  sheetNo?: string | null;
+                  parcelNo?: string | null;
+                  status?: string | null;
+                  lat?: number | null;
+                  lng?: number | null;
+                  geometryJson?: string | null;
+                }> = [];
+
+                if (ac.actualTier === "authority" && data.authorityData?.sourceHouseholds) {
+                  for (const hh of data.authorityData.sourceHouseholds) {
+                    for (const p of hh.plots) {
+                      const key = (p.plotCode || "").trim().toUpperCase();
+                      if (!key || seenCodes.has(key)) continue;
+                      if (!p.geometryJson && (p.lat === null || p.lng === null)) continue;
+                      seenCodes.add(key);
+                      list.push({
+                        plotCode: p.plotCode,
+                        householdName: hh.householdName || null,
+                        areaHa: p.areaHa,
+                        variety: p.variety,
+                        sheetNo: p.sheetNo,
+                        parcelNo: p.parcelNo,
+                        status: p.status,
+                        lat: p.lat,
+                        lng: p.lng,
+                        geometryJson: p.geometryJson,
+                      });
+                    }
+                  }
+                }
+
+                if (list.length === 0 && data.fieldAuditData?.plotProfile) {
+                  const fp = data.fieldAuditData.plotProfile;
+                  if (fp.geometryJson || (fp.centerLat !== null && fp.centerLng !== null)) {
+                    list.push({
+                      plotCode: fp.plotCode,
+                      householdName: fp.ownerLabel || null,
+                      areaHa: fp.areaHa,
+                      variety: fp.variety,
+                      sheetNo: fp.sheetNo,
+                      parcelNo: fp.parcelNo,
+                      status: fp.status,
+                      lat: fp.centerLat,
+                      lng: fp.centerLng,
+                      geometryJson: fp.geometryJson,
+                    });
+                  }
+                }
+
+                return list;
+              })();
+
+              const mapToggleLabel =
+                authorizedMapParcels.length > 0
+                  ? showZoneMap
+                    ? lang === "zh"
+                      ? "收起地块卫星图"
+                      : lang === "en"
+                        ? "Hide parcel map"
+                        : "Thu gọn bản đồ thửa đất"
+                    : lang === "zh"
+                      ? "查看地块卫星图"
+                      : lang === "en"
+                        ? "Show satellite parcel map"
+                        : "Xem bản đồ vệ tinh thửa đất"
+                  : showZoneMap
+                    ? docCopy.hideMapBtn
+                    : docCopy.showMapBtn;
 
               return (
                 <>
@@ -6224,7 +6671,7 @@ export default function TraceView() {
                         className="tr-doc-act-btn"
                         onClick={() => setShowZoneMap((v) => !v)}
                       >
-                        {showZoneMap ? docCopy.hideMapBtn : docCopy.showMapBtn}
+                        {mapToggleLabel}
                       </button>
                       {firstLab && isSafeMediaUrl(firstLab.scanUrl) && (
                         <a
@@ -6261,21 +6708,22 @@ export default function TraceView() {
                     </div>
                   </div>
 
-                  {showZoneMap && (
-                    <div className="tr-doc-external-map no-print">
-                      <CoarseZoneOverviewMap
-                        centerLat={pub.growingZone.coarseMap.centerLat}
-                        centerLng={pub.growingZone.coarseMap.centerLng}
-                        radiusMeters={pub.growingZone.coarseMap.radiusMeters}
-                        zoom={pub.growingZone.coarseMap.zoom}
-                        label={pub.growingZone.coarseMap.label}
-                        privacyNote={pub.growingZone.coarseMap.privacyNote}
-                        pucCode={pub.growingZone.pucCode}
-                        adminLocation={localizeAdminLocation(pub.growingZone.adminLocation, lang)}
-                        lang={lang}
-                      />
-                    </div>
-                  )}
+                      {showZoneMap && (
+                        <div className="tr-doc-external-map no-print">
+                          <CoarseZoneOverviewMap
+                            centerLat={pub.growingZone.coarseMap.centerLat}
+                            centerLng={pub.growingZone.coarseMap.centerLng}
+                            radiusMeters={pub.growingZone.coarseMap.radiusMeters}
+                            zoom={pub.growingZone.coarseMap.zoom}
+                            label={pub.growingZone.coarseMap.label}
+                            privacyNote={pub.growingZone.coarseMap.privacyNote}
+                            pucCode={pub.growingZone.pucCode}
+                            adminLocation={localizeAdminLocation(pub.growingZone.adminLocation, lang)}
+                            lang={lang}
+                            authorizedParcels={authorizedMapParcels}
+                          />
+                        </div>
+                      )}
 
                   {data.fieldAuditData && (
                     <div className="tr-doc-external-audit">
@@ -6285,6 +6733,7 @@ export default function TraceView() {
                         coopName={pub.producer.cooperativeName}
                         auditPass={auditPass}
                         isAuthenticated={ac.isAuthenticated}
+                        hideLinkedLots={Boolean(communeContrib && communeContrib.lots.length > 0)}
                         lang={lang}
                         formatDate={formatTraceDate}
                         formatDateTime={formatTraceDateTime}

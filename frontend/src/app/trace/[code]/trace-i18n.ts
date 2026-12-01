@@ -860,12 +860,12 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       title: "Vùng trồng nguyên liệu",
       nameLabel: "Tên vùng trồng",
       pucLabel: "Mã số vùng trồng (PUC)",
-      linkedZonesSuffix: (count) => ` (kèm ${count} vùng liên kết)`,
+      linkedZonesSuffix: (count) => `, kèm ${count} vùng liên kết`,
       adminLocationLabel: "Xã / Tỉnh",
       statusRowLabel: "Trạng thái hiệu lực",
-      validUntilFmt: (statusText, validUntil) => `${statusText} (Hiệu lực đến ${validUntil})`,
+      validUntilFmt: (statusText, validUntil) => `${statusText}, hiệu lực đến ${validUntil}`,
       coarseMapTitle: (pucCode) =>
-        pucCode ? `Bản đồ vệ tinh vùng trồng (${pucCode})` : "Bản đồ vệ tinh vùng trồng",
+        pucCode ? `Bản đồ vệ tinh vùng trồng ${pucCode}` : "Bản đồ vệ tinh vùng trồng",
       coarseTabTerrain: "Vệ tinh",
       coarseTabGrid: "Giao thông",
       coarseRadiusLabel: "Phạm vi vùng trồng khoảng 2.5 km",
@@ -975,14 +975,14 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       pucZoneLabel: "Mã vùng trồng (PUC)",
       areaTreesLabel: "Quy mô thửa",
       areaTreesFmt: (ha, trees) =>
-        trees && trees > 0 ? `${ha} ha (${trees} cây kinh doanh)` : `${ha} ha`,
+        trees && trees > 0 ? `${ha} ha, ${trees} cây kinh doanh` : `${ha} ha`,
       varietyYearLabel: "Giống và năm trồng",
       phiSafeBadge: "Đủ thời gian cách ly an toàn",
       phiLockedFmt: (safeFrom) =>
-        `Đang cách ly thuốc BVTV${safeFrom ? ` (An toàn từ ${safeFrom})` : ""}`,
+        `Đang cách ly thuốc BVTV${safeFrom ? `, an toàn từ ${safeFrom}` : ""}`,
       quotaTitle: "Định mức sản lượng đầu vụ của thửa",
-      quotaUsedFmt: (usedKg, capKg, pct) => `Đã xuất: ${usedKg} / ${capKg} kg (${pct}%)`,
-      quotaAssessedFmt: (unit, dateText) => `Đơn vị thẩm định: ${unit} (${dateText})`,
+      quotaUsedFmt: (usedKg, capKg, pct) => `Đã xuất ${usedKg} / ${capKg} kg, đạt ${pct}%`,
+      quotaAssessedFmt: (unit, dateText) => `Đơn vị thẩm định: ${unit}, ngày ${dateText}`,
       gpsMapTitle: "Sơ đồ ranh giới thửa vườn và đối chiếu vị trí thực tế",
       gpsVerifyBtn: "Đối chiếu vị trí hiện tại ở vườn",
       gpsVerifyingBtn: "Đang xác định vị trí tại vườn...",
@@ -1044,7 +1044,7 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
     },
     footer: {
       line1: "Hệ thống quản lý vùng trồng và truy xuất nguồn gốc sầu riêng điện tử",
-      line2: "Hợp Tác Xã Kinh Doanh - Dịch Vụ Tổng Hợp Cư Né (Tỉnh Đắk Lắk, Việt Nam)",
+      line2: "Hợp Tác Xã Kinh Doanh - Dịch Vụ Tổng Hợp Cư Né, Tỉnh Đắk Lắk",
       line3:
         "Hồ sơ truy xuất nguồn gốc chính thức do Hợp tác xã Cư Né kiểm chứng và phát hành.",
     },
@@ -1133,12 +1133,12 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       title: "Registered Growing Zone",
       nameLabel: "Growing Zone Name",
       pucLabel: "Production Unit Code (PUC)",
-      linkedZonesSuffix: (count) => ` (with ${count} linked zones)`,
+      linkedZonesSuffix: (count) => `, with ${count} linked zones`,
       adminLocationLabel: "Commune / Province",
       statusRowLabel: "Validity Status",
-      validUntilFmt: (statusText, validUntil) => `${statusText} (Valid until ${validUntil})`,
+      validUntilFmt: (statusText, validUntil) => `${statusText}, valid until ${validUntil}`,
       coarseMapTitle: (pucCode) =>
-        pucCode ? `Growing Zone Satellite Map (${pucCode})` : "Growing Zone Satellite Map",
+        pucCode ? `Growing Zone Satellite Map ${pucCode}` : "Growing Zone Satellite Map",
       coarseTabTerrain: "Satellite",
       coarseTabGrid: "Streets",
       coarseRadiusLabel: "General zone scope approx. 2.5 km",
@@ -1248,14 +1248,14 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       pucZoneLabel: "Production Unit Code (PUC)",
       areaTreesLabel: "Parcel Scale",
       areaTreesFmt: (ha, trees) =>
-        trees && trees > 0 ? `${ha} ha (${trees} fruiting trees)` : `${ha} ha`,
+        trees && trees > 0 ? `${ha} ha, ${trees} fruiting trees` : `${ha} ha`,
       varietyYearLabel: "Variety and Planted Year",
       phiSafeBadge: "Safe Withdrawal Period Met",
       phiLockedFmt: (safeFrom) =>
-        `Active Safety Isolation${safeFrom ? ` (Safe from ${safeFrom})` : ""}`,
+        `Active Safety Isolation${safeFrom ? `, safe from ${safeFrom}` : ""}`,
       quotaTitle: "Assessed Parcel Season Yield Limit",
-      quotaUsedFmt: (usedKg, capKg, pct) => `Used: ${usedKg} / ${capKg} kg (${pct}%)`,
-      quotaAssessedFmt: (unit, dateText) => `Assessed by: ${unit} (${dateText})`,
+      quotaUsedFmt: (usedKg, capKg, pct) => `Used ${usedKg} / ${capKg} kg, ${pct}%`,
+      quotaAssessedFmt: (unit, dateText) => `Assessed by ${unit}, ${dateText}`,
       gpsMapTitle: "Orchard Parcel Boundary Map and On-Site Location Check",
       gpsVerifyBtn: "Verify Current Position at Orchard",
       gpsVerifyingBtn: "Checking on-site position...",
@@ -1316,7 +1316,7 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
     },
     footer: {
       line1: "Durian Growing Zone & Digital Origin Traceability System",
-      line2: "Cư Né General Business & Service Cooperative (Đắk Lắk Province, Vietnam)",
+      line2: "Cư Né General Business & Service Cooperative, Đắk Lắk Province, Vietnam",
       line3:
         "Official origin traceability dossier verified and published by Cư Né Cooperative.",
     },
@@ -1405,12 +1405,12 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       title: "注册出境水果果园信息",
       nameLabel: "种植区名称",
       pucLabel: "果园注册编码 (PUC)",
-      linkedZonesSuffix: (count) => `（含 ${count} 个联合注册片区）`,
+      linkedZonesSuffix: (count) => `，含 ${count} 个联合注册片区`,
       adminLocationLabel: "所在乡 / 省",
       statusRowLabel: "资质有效状态",
-      validUntilFmt: (statusText, validUntil) => `${statusText}（有效期至 ${validUntil}）`,
+      validUntilFmt: (statusText, validUntil) => `${statusText}，有效期至 ${validUntil}`,
       coarseMapTitle: (pucCode) =>
-        pucCode ? `注册种植区卫星地图 (${pucCode})` : "注册种植区卫星地图",
+        pucCode ? `注册种植区卫星地图 ${pucCode}` : "注册种植区卫星地图",
       coarseTabTerrain: "卫星影像",
       coarseTabGrid: "道路地图",
       coarseRadiusLabel: "产区概览范围约 2.5 公里",
@@ -1517,14 +1517,14 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       pucZoneLabel: "注册果园编码 (PUC)",
       areaTreesLabel: "地块面积与树数",
       areaTreesFmt: (ha, trees) =>
-        trees && trees > 0 ? `${ha} 公顷（${trees} 株挂果树）` : `${ha} 公顷`,
+        trees && trees > 0 ? `${ha} 公顷，${trees} 株挂果树` : `${ha} 公顷`,
       varietyYearLabel: "品种与定植年份",
-      phiSafeBadge: "已满安全间隔期（准予采收）",
+      phiSafeBadge: "已满安全间隔期，准予采收",
       phiLockedFmt: (safeFrom) =>
-        `处于采前安全隔离期${safeFrom ? `（安全日期 ${safeFrom}）` : ""}`,
+        `处于采前安全隔离期${safeFrom ? `，安全日期 ${safeFrom}` : ""}`,
       quotaTitle: "单地块产季核定产量上限",
-      quotaUsedFmt: (usedKg, capKg, pct) => `已归集出货：${usedKg} / ${capKg} 公斤（${pct}%）`,
-      quotaAssessedFmt: (unit, dateText) => `核定单位：${unit}（${dateText}）`,
+      quotaUsedFmt: (usedKg, capKg, pct) => `已归集出货 ${usedKg} / ${capKg} 公斤，占 ${pct}%`,
+      quotaAssessedFmt: (unit, dateText) => `核定单位：${unit}，${dateText}`,
       gpsMapTitle: "果园地块边界示意图与现场位置核对",
       gpsVerifyBtn: "现场核对当前果园位置",
       gpsVerifyingBtn: "正在定位当前果园位置...",
@@ -2366,12 +2366,29 @@ export function localizeTimelineStep(
     rawLotStatus,
   } = context;
 
-  // Tiếng Việt: hiển thị trực tiếp 100% nội dung động thực tế từ máy chủ (không ghi đè cứng)
+  // Tiếng Việt: hiển thị trực tiếp nội dung thực tế từ máy chủ, lọc bỏ mã trùng lặp và dấu ngoặc đơn lồng nhau
   if (lang === "vi") {
+    let cleanUnit = step.responsibleUnit.replace(/\s*&\s*/g, " và ");
+    if (packhouseCode && cleanUnit.includes(`(${packhouseCode})`)) {
+      cleanUnit = cleanUnit.replace(new RegExp(`\\s*\\(${packhouseCode.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\)`, "g"), "").trim();
+    }
+    let cleanDetail = step.detail.replace(/\s*&\s*/g, " và ");
+    if (step.key === "orchard" && step.status !== "warning") {
+      cleanDetail = cleanDetail
+        .replace(/^Mã vùng trồng\s+\S+,\s*/i, "")
+        .replace(/^Mã vùng trồng\s+\S+\s*\(([^)]+)\),\s*/i, "$1, ");
+      if (cleanDetail.length > 0) {
+        cleanDetail = cleanDetail[0]!.toUpperCase() + cleanDetail.slice(1);
+      }
+    }
+    cleanDetail = cleanDetail
+      .replace(/\s*\(([^()]+)\)/g, ", $1")
+      .replace(/,\s*,+/g, ", ")
+      .trim();
     return {
       title: step.title.replace(/\s*&\s*/g, " và "),
-      responsibleUnit: step.responsibleUnit.replace(/\s*&\s*/g, " và "),
-      detail: step.detail.replace(/\s*&\s*/g, " và "),
+      responsibleUnit: cleanUnit,
+      detail: cleanDetail,
     };
   }
 
@@ -2385,9 +2402,7 @@ export function localizeTimelineStep(
       ? pucCode.trim()
       : getTraceEmptyText("notRegistered", lang);
   const packhouseUnitText =
-    localizedPhName && packhouseCode
-      ? `${localizedPhName} (${packhouseCode})`
-      : localizedPhName || packhouseCode || getTraceEmptyText("notUpdated", lang);
+    localizedPhName || packhouseCode || getTraceEmptyText("notUpdated", lang);
 
   switch (step.key) {
     case "orchard": {
@@ -2397,7 +2412,7 @@ export function localizeTimelineStep(
           : "";
       const hhZh =
         participatingHouseholdCount && participatingHouseholdCount > 0
-          ? `（${participatingHouseholdCount} 户联营果农）`
+          ? `，${participatingHouseholdCount} 户联营果农`
           : "";
       return lang === "zh"
         ? {
@@ -2405,14 +2420,14 @@ export function localizeTimelineStep(
           responsibleUnit: localizeCoopName(step.responsibleUnit, "zh") || "Cư Né 农业合作社",
           detail: isWarn
             ? `提示：果园注册编码 ${safePucLabel} 当前处于暂停或复核状态`
-            : `注册果园 ${safePucLabel}${hhZh}，全程执行 VietGAP 栽培规程与采前安全间隔期管理`,
+            : `全程执行 VietGAP 栽培规程与采前安全间隔期管理${hhZh}`,
         }
         : {
           title: "Orchard",
           responsibleUnit: localizeCoopName(step.responsibleUnit, "en") || "Cư Né Agricultural Cooperative",
           detail: isWarn
             ? `Alert: Production Unit Code ${safePucLabel} is currently suspended or under review`
-            : `PUC ${safePucLabel}${hhEn}, monitored under VietGAP orchard care logs and pre-harvest withdrawal safety`,
+            : `Monitored under VietGAP orchard care logs and pre-harvest withdrawal safety${hhEn}`,
         };
     }
 
@@ -2430,21 +2445,21 @@ export function localizeTimelineStep(
           title: "成熟采收",
           responsibleUnit: "Cư Né 合作社采收与品控组",
           detail: isDone
-            ? `按自然成熟度标准采收，果园现场初筛归集批次${zhMetrics.length ? `（${zhMetrics.join("，")}）` : ""}`
+            ? `按自然成熟度标准采收，果园现场初筛归集批次${zhMetrics.length ? `，${zhMetrics.join("，")}` : ""}`
             : "待记录本批次商业采收日期",
         }
         : {
           title: "Harvest",
           responsibleUnit: "Cư Né Cooperative Harvest & Quality Team",
           detail: isDone
-            ? `Harvested at natural maturity, field-sorted, and aggregated from member orchards${enMetrics.length ? ` (${enMetrics.join(", ")})` : ""}`
+            ? `Harvested at natural maturity, field-sorted, and aggregated from member orchards${enMetrics.length ? `, ${enMetrics.join(", ")}` : ""}`
             : "Commercial harvest milestone pending registration",
         };
     }
 
     case "packing": {
-      const gradeEn = gradeAPct && gradeAPct > 0 ? ` (Grade A: ${gradeAPct}%)` : "";
-      const gradeZh = gradeAPct && gradeAPct > 0 ? `（A级果占比 ${gradeAPct}%）` : "";
+      const gradeEn = gradeAPct && gradeAPct > 0 ? `, Grade A ${gradeAPct}%` : "";
+      const gradeZh = gradeAPct && gradeAPct > 0 ? `，A级果占比 ${gradeAPct}%` : "";
       return lang === "zh"
         ? {
           title: "分级包装",
@@ -2508,11 +2523,11 @@ export function localizeTimelineStep(
             ? "该批次已召回并停止流通"
             : isDone
               ? rawLotStatus === "delivered"
-                ? `已完成交付验收，目标市场：${mkt}${zhChain.length ? `（${zhChain.join("，")}）` : ""}`
-                : `已完成植物检疫单证核验并发运出库，目标市场：${mkt}${zhChain.length ? `（${zhChain.join("，")}）` : ""}`
+                ? `已完成交付验收${zhChain.length ? `，${zhChain.join("，")}` : ""}`
+                : `已完成植物检疫单证核验并发运出库${zhChain.length ? `，${zhChain.join("，")}` : ""}`
               : isCurrent || rawLotStatus === "in_transit"
-                ? `正在冷链发运途中，目标市场：${mkt}${zhChain.length ? `（${zhChain.join("，")}）` : ""}`
-                : "正在办理出厂前最终检疫核验手续",
+                ? `正在冷链发运途中${zhChain.length ? `，${zhChain.join("，")}` : ""}`
+                : `目标市场：${mkt}，正在办理出厂前最终检疫核验手续`,
         }
         : {
           title: "Export / Dispatch",
@@ -2523,10 +2538,10 @@ export function localizeTimelineStep(
             ? "Shipment lot has been recalled and halted from circulation"
             : isDone
               ? rawLotStatus === "delivered"
-                ? `Completed delivery for market: ${mkt}${enChain.length ? ` (${enChain.join(", ")})` : ""}`
-                : `Completed phytosanitary clearance and dispatched for market: ${mkt}${enChain.length ? ` (${enChain.join(", ")})` : ""}`
+                ? `Completed delivery clearance${enChain.length ? `, ${enChain.join(", ")}` : ""}`
+                : `Completed phytosanitary clearance and dispatched${enChain.length ? `, ${enChain.join(", ")}` : ""}`
               : isCurrent || rawLotStatus === "in_transit"
-                ? `In cold-chain transit for market: ${mkt}${enChain.length ? ` (${enChain.join(", ")})` : ""}`
+                ? `In cold-chain transit${enChain.length ? `, ${enChain.join(", ")}` : ""}`
                 : "Completing final pre-dispatch quarantine verification",
         };
     }

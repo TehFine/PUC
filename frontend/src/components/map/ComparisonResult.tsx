@@ -8,6 +8,7 @@ interface ComparisonResultProps {
   saved: boolean;
   onMeasuredByChange: (value: string) => void;
   onSave: () => void;
+  onApplyToPlot?: () => void;
   onRedraw: () => void;
   onClose: () => void;
 }
@@ -19,6 +20,7 @@ export default function ComparisonResult({
   saved,
   onMeasuredByChange,
   onSave,
+  onApplyToPlot,
   onRedraw,
   onClose,
 }: ComparisonResultProps) {
@@ -81,10 +83,15 @@ export default function ComparisonResult({
         <button type="button" className="btn btn-primary btn-sm" onClick={onSave} disabled={saving || saved}>
           {saved ? "Đã lưu kết quả đo" : saving ? "Đang lưu…" : "Lưu kết quả đo"}
         </button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={onRedraw}>
+        {onApplyToPlot && (
+          <button type="button" className="btn btn-outline btn-sm" onClick={onApplyToPlot} disabled={saving}>
+            Cập nhật ranh giới thửa
+          </button>
+        )}
+        <button type="button" className="btn btn-outline btn-sm" onClick={onRedraw} disabled={saving}>
           Vẽ lại
         </button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={onClose}>
+        <button type="button" className="btn btn-outline btn-sm" onClick={onClose} disabled={saving}>
           Đóng
         </button>
       </div>

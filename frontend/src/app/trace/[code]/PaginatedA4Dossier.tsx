@@ -9,9 +9,9 @@ const A4_PAD_TOP_PX = 44;
 const A4_PAD_BOTTOM_PX = 36;
 const A4_INNER_HEIGHT_PX = A4_SHEET_HEIGHT_PX - A4_PAD_TOP_PX - A4_PAD_BOTTOM_PX; // 1080px
 const A4_SAFETY_BUFFER_PX = 8; // Đệm an toàn chống sai số sub-pixel làm chạm chân trang
-const A4_HEADER_GAP_PX = 22;
-const A4_SECTION_GAP_PX = 22;
-const A4_FOOTER_GAP_PX = 22;
+const A4_HEADER_GAP_PX = 28;
+const A4_SECTION_GAP_PX = 36;
+const A4_FOOTER_GAP_PX = 26;
 
 export interface A4DossierTableRowItem {
   key: string;

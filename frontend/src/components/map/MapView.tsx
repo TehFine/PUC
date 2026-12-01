@@ -2026,6 +2026,37 @@ export default function MapView({
     }
   };
 
+  const applyComparisonToPlot = async () => {
+    if (!comparison || saving) return;
+    const plotCode = comparison.target.properties.code;
+    setSaving(true);
+    try {
+      const res = await updatePlotGeometry(plotCode, {
+        geometry: comparison.geometry,
+        updateArea: true,
+      });
+      compareGroupRef.current?.clearLayers();
+      compareTargetRef.current = null;
+      setComparison(null);
+      setMeasureSaved(false);
+      setSelectedCode(res.feature.properties.code);
+      setMessage({
+        tone: "ok",
+        text: `Đã áp dụng ranh giới mới cho thửa ${res.feature.properties.code}.`,
+      });
+      toast.success(`Đã cập nhật ranh giới thửa ${res.feature.properties.code}`);
+      notifyCountsChanged();
+      onChanged?.();
+    } catch (error) {
+      setMessage({
+        tone: "error",
+        text: error instanceof Error ? error.message : "Không áp dụng được ranh giới mới.",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -2129,6 +2160,7 @@ export default function MapView({
     <div
       className={`plotmap-shell ${mode !== "idle" ? "drawing" : ""} ${mode !== "idle" && drawStyle === "freehand" ? "is-freehand" : ""
         }`}
+      data-base-layer={baseLayer}
     >
       <div ref={mapElementRef} className="plotmap-canvas" />
 
@@ -2224,6 +2256,7 @@ export default function MapView({
                 saved={measureSaved}
                 onMeasuredByChange={setMeasuredBy}
                 onSave={saveMeasurement}
+                onApplyToPlot={canEditShape ? applyComparisonToPlot : undefined}
                 onRedraw={startCompare}
                 onClose={closePanel}
               />
