@@ -1,6 +1,7 @@
 import {
   buildMessage,
   IsEmail,
+  IsIn,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -265,4 +266,15 @@ export class DisableTwoFactorDto {
   code!: string;
 }
 
+/** Tín hiệu cảnh báo bảo mật phía trình duyệt (ví dụ người dùng mở công cụ F12 / DevTools khi đang có phiên đăng nhập). */
+export class ReportClientSecurityEventDto {
+  @IsString()
+  @IsIn(["devtools_f12"], { message: "Loại sự kiện bảo mật không hợp lệ." })
+  event!: "devtools_f12";
 
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => (typeof value === "string" ? value.trim() : value))
+  @IsString()
+  @MaxLength(200)
+  path?: string | null;
+}

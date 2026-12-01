@@ -15,9 +15,11 @@ import {
   GoogleLoginDto,
   LoginDto,
   RegisterDto,
+  ReportClientSecurityEventDto,
   UpdateProfileDto,
   VerifyOtpChallengeDto,
 } from "./dto/auth.dto";
+import { SecurityDefenseService } from "./security-defense.service";
 import { ACCESS_COOKIE, REFRESH_COOKIE, TokensService } from "./tokens.service";
 
 @Controller("auth")
@@ -25,6 +27,7 @@ export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly tokens: TokensService,
+    private readonly securityDefense: SecurityDefenseService,
   ) {}
 
   @Public()
@@ -208,5 +211,26 @@ export class AuthController {
   @HttpCode(200)
   revokeOtherSessions(@CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.auth.revokeOtherSessions(user, ip);
+  }
+
+  @Throttle(RateLimitTier.AUTH_SESSION)
+  @Post("security-event")
+  @HttpCode(200)
+  reportClientSecurityEvent(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ReportClientSecurityEventDto,
+    @Req() req: Request,
+    @Ip() ip: string,
+  ) {
+    return this.securityDefense.recordClientDevToolsEvent({
+      userId: user.id,
+      username: user.username,
+      fullName: user.fullName,
+      role: user.role,
+      sessionId: user.sessionId ?? null,
+      ip,
+      userAgent: req.get("user-agent"),
+      path: dto.path ?? null,
+    });
   }
 }

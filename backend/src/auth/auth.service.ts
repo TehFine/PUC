@@ -1023,7 +1023,7 @@ export class AuthService {
         kind: "system",
         title: "Cảnh báo bảo mật: Chặn nghi vấn đánh cắp refresh token",
         body: `Tài khoản ${row.full_name} (${row.username}) vừa được thu hồi toàn bộ phiên do phát hiện làm mới phiên từ môi trường lạ (${actualFp}).`,
-        link: "/admin?section=system",
+        link: "/admin?section=system&sub=audit",
       });
       throw new RefreshRejected();
     }

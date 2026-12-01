@@ -669,6 +669,67 @@ describe("7. Khóa chặt phiên theo thiết bị (Session Binding) chống đ�
         [HTX_USERNAME],
       );
       expect(Number(auditCheck.rows[0].cnt)).toBeGreaterThanOrEqual(1);
+
+      // 7.4. Ghi nhận tín hiệu bấm F12 trên phiên hợp lệ -> đẩy thông báo thời gian thực tới Quản trị viên kèm lưu vết kiểm toán
+      const login3 = await request(app)
+        .post("/api/auth/login")
+        .set("User-Agent", chrome131Win)
+        .send({ username: HTX_USERNAME, password: TEST_PASSWORD });
+      expect(login3.status).toBe(200);
+      const setCookies3 = login3.headers["set-cookie"] as unknown as string[];
+      const access3 = extractCookieValue(setCookies3, "htx_access")!;
+      const csrf3 = extractCookieValue(setCookies3, "htx_csrf")!;
+      const cookieRef3 = { cookie: `htx_csrf=${encodeURIComponent(csrf3)}` };
+      const rt3 = loadFrontendSecurityRuntime(cookieRef3, []);
+      const f12Body = JSON.stringify({ event: "devtools_f12", path: "/admin" });
+      const f12Headers = rt3.buildSignedSecurityHeaders(
+        "POST",
+        "/api/auth/security-event",
+        f12Body,
+        Date.now(),
+      );
+
+      const f12Res = await request(app)
+        .post("/api/auth/security-event")
+        .set("User-Agent", chrome131Win)
+        .set("Cookie", `htx_access=${encodeURIComponent(access3)}; htx_csrf=${encodeURIComponent(csrf3)}`)
+        .set("Content-Type", "application/json")
+        .set(f12Headers)
+        .send(f12Body);
+      expect(f12Res.status).toBe(200);
+      expect(f12Res.body.alerted).toBe(true);
+
+      // Bấm F12 lặp lại ngay trong 60 giây trên cùng phiên -> chống dội thông báo trùng lặp
+      const f12HeadersDup = rt3.buildSignedSecurityHeaders(
+        "POST",
+        "/api/auth/security-event",
+        f12Body,
+        Date.now(),
+      );
+      const f12DupRes = await request(app)
+        .post("/api/auth/security-event")
+        .set("User-Agent", chrome131Win)
+        .set("Cookie", `htx_access=${encodeURIComponent(access3)}; htx_csrf=${encodeURIComponent(csrf3)}`)
+        .set("Content-Type", "application/json")
+        .set(f12HeadersDup)
+        .send(f12Body);
+      expect(f12DupRes.status).toBe(200);
+      expect(f12DupRes.body.alerted).toBe(false);
+
+      expect(
+        liveAlerts.some(
+          (ev) =>
+            ev.type === "notification" &&
+            ev.item.title.includes("Phát hiện mở công cụ F12") &&
+            (ev.item.body ?? "").includes(HTX_USERNAME),
+        ),
+      ).toBe(true);
+
+      const f12AuditCheck = await db.query<{ cnt: string }>(
+        "SELECT count(*)::text AS cnt FROM audit_logs WHERE action = 'Cảnh báo mở công cụ trình duyệt (F12)' AND object = $1",
+        [HTX_USERNAME],
+      );
+      expect(Number(f12AuditCheck.rows[0].cnt)).toBeGreaterThanOrEqual(1);
     } finally {
       unsubscribe();
     }

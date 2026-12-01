@@ -29,6 +29,7 @@ const STRIKE_WINDOW_MS = 60_000;
 const STRIKE_THRESHOLD = 6; // Ví dụ: 3 lần sửa gói tin PAYLOAD_TAMPERED / INVALID_SIGNATURE (3 x 2 = 6) hoặc 6 lần phát lại gói tin trong 60 giây
 const QUARANTINE_TTL_MS = 15 * 60_000; // Khóa tạm thiết bị vi phạm trong 15 phút
 const ALERT_COOLDOWN_MS = 5 * 60_000; // Chống dội thông báo trùng lặp trong 5 phút
+const DEVTOOLS_ALERT_COOLDOWN_MS = 60_000; // Chống dội thông báo F12 liên tiếp trong 60 giây trên cùng phiên
 const MAX_TRACKED_KEYS = 10_000;
 
 const SCRIPTING_TOOL_PATTERNS: ReadonlyArray< readonly [RegExp, string]> = [
@@ -344,7 +345,7 @@ export class SecurityDefenseService {
         body: actorInfo.username
           ? `Tài khoản ${actorInfo.name} (${actorInfo.username}) vừa bị thu hồi phiên #${params.sessionId} và khóa tạm 15 phút do sửa hoặc phát lại gói tin bất thường từ IP ${cleanIp}.`
           : `Một thiết bị tại IP ${cleanIp} vừa bị khóa tạm 15 phút do liên tục gửi gói tin API giả mạo hoặc phát lại trái phép.`,
-        link: "/admin?section=system",
+        link: "/admin?section=system&sub=audit",
       });
     }
 
@@ -421,7 +422,7 @@ export class SecurityDefenseService {
         kind: "system",
         title: "Cảnh báo bảo mật: Chặn nghi vấn đánh cắp cookie phiên",
         body: `Phiên #${params.sessionId} của tài khoản ${params.fullName} (${params.username}) vừa bị thu hồi tự động do xuất hiện trên công cụ hoặc thiết bị lạ (${actualFp}) từ IP ${cleanIp}.`,
-        link: "/admin?section=system",
+        link: "/admin?section=system&sub=audit",
       }),
       this.notifications.notifyUsers([params.userId], {
         kind: "system",
@@ -430,6 +431,73 @@ export class SecurityDefenseService {
         link: "/login",
       }),
     ]);
+  }
+
+  /**
+   * Ghi nhận sự kiện người dùng đang đăng nhập bấm mở công cụ kiểm tra trình duyệt (F12 / DevTools)
+   * để lưu vết kiểm toán và gửi thông báo cảnh báo nguy cơ lộ cookie, token phiên.
+   */
+  async recordClientDevToolsEvent(params: {
+    userId: number;
+    username: string;
+    fullName: string;
+    role: string;
+    sessionId?: number | null;
+    ip?: string;
+    userAgent?: string | null;
+    path?: string | null;
+  }): Promise<{ ok: true; alerted: boolean }> {
+    const now = Date.now();
+    this.pruneMaps(now);
+
+    const alertKey = `devtools:u:${params.userId}:s:${params.sessionId ?? 0}`;
+    const last = this.lastAlertAt.get(alertKey);
+    if (last !== undefined && now - last < DEVTOOLS_ALERT_COOLDOWN_MS) {
+      return { ok: true, alerted: false };
+    }
+    this.lastAlertAt.set(alertKey, now);
+
+    const cleanIp = normalizeIp(params.ip);
+    const rawPath = typeof params.path === "string" ? params.path.split(/[?#]/)[0]?.trim() ?? "" : "";
+    const safePath = rawPath.startsWith("/") && rawPath.length <= 120 ? rawPath : "/";
+    const agentFp = computeSessionAgentFingerprint(params.userAgent);
+
+    await this.audit.write(
+      { ip: params.ip },
+      {
+        action: "Cảnh báo mở công cụ trình duyệt (F12)",
+        object: params.username,
+        detail: `Tài khoản ${params.fullName} (${params.username}) mở công cụ kiểm tra trình duyệt (F12) tại trang ${safePath} trên ${agentFp} (IP ${cleanIp}).`,
+      },
+      { id: params.userId, name: params.fullName },
+    );
+
+    const tasks: Promise<unknown>[] = [
+      this.notifications.notifyRoles(["admin", "htx_head", "support_specialist"], {
+        kind: "system",
+        title: "Cảnh báo bảo mật: Phát hiện mở công cụ F12 trên trình duyệt",
+        body: `Tài khoản ${params.fullName} (${params.username}) vừa mở công cụ kiểm tra trình duyệt (F12) tại trang ${safePath} từ IP ${cleanIp}. Lưu ý bảo vệ cookie và token phiên.`,
+        link: "/admin?section=system&sub=audit",
+      }),
+    ];
+
+    if (
+      params.role !== "admin" &&
+      params.role !== "htx_head" &&
+      params.role !== "support_specialist"
+    ) {
+      tasks.push(
+        this.notifications.notifyUsers([params.userId], {
+          kind: "system",
+          title: "Cảnh báo bảo mật: Không chia sẻ cookie hoặc token phiên",
+          body: "Bạn vừa mở công cụ kiểm tra trình duyệt (F12). Tuyệt đối không sao chép cookie, token hay dán mã lạ vào đây để bảo vệ tài khoản.",
+          link: params.role === "farmer" ? "/portal" : "/admin",
+        }),
+      );
+    }
+
+    await Promise.all(tasks);
+    return { ok: true, alerted: true };
   }
 }
 
