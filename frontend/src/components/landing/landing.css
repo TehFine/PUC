@@ -581,7 +581,7 @@ html:has(.lp) body {
   position: absolute;
   inset: 0;
   height: 100%;
-  padding: 0 var(--eh-pad-x);
+  padding: 0 max(var(--eh-pad-x), env(safe-area-inset-right, 0px)) 0 max(var(--eh-pad-x), env(safe-area-inset-left, 0px));
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -1470,13 +1470,14 @@ html[data-perf="lite"] .eh-sticky-inner {
     inset: 0;
     width: 100%;
     max-width: none;
+    height: 100%;
     height: 100dvh;
     border-left: none;
   }
 
   .eh-drawer-head {
     min-height: 54px;
-    padding: 9px var(--eh-pad-x);
+    padding: calc(9px + env(safe-area-inset-top, 0px)) max(var(--eh-pad-x), env(safe-area-inset-right, 0px)) 9px max(var(--eh-pad-x), env(safe-area-inset-left, 0px));
   }
 
   .eh-drawer-item {

@@ -58,14 +58,15 @@
   top: 0;
   z-index: 45;
   width: 100%;
-  height: var(--au-header-h);
+  min-height: calc(var(--au-header-h) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
   background: rgba(255, 255, 255, 0.985);
   border-bottom: 1px solid var(--au-line);
 }
 
 .auth-topbar-inner {
-  height: 100%;
-  padding: 0 var(--au-edge-x);
+  min-height: var(--au-header-h);
+  padding: 0 max(var(--au-edge-x), env(safe-area-inset-right, 0px)) 0 max(var(--au-edge-x), env(safe-area-inset-left, 0px));
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -218,8 +219,9 @@
   flex: 1 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
-  margin: 0 var(--au-edge-x);
+  margin: 0 max(var(--au-edge-x), env(safe-area-inset-right, 0px)) 0 max(var(--au-edge-x), env(safe-area-inset-left, 0px));
   border-bottom: 1px solid var(--au-line);
+  min-height: calc(100vh - var(--au-header-h) - 60px);
   min-height: calc(100dvh - var(--au-header-h) - 60px);
 }
 
@@ -236,6 +238,7 @@
   .auth-aside {
     position: sticky;
     top: var(--au-header-h);
+    height: calc(100vh - var(--au-header-h));
     height: calc(100dvh - var(--au-header-h));
     max-height: 980px;
   }
@@ -892,7 +895,7 @@ select.auth-input {
   z-index: 1200;
   display: grid;
   place-items: center;
-  padding: 24px;
+  padding: max(16px, env(safe-area-inset-top, 16px)) max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
   background: rgba(18, 18, 18, 0.52);
   backdrop-filter: none;
   animation: none;
