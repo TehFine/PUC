@@ -7,7 +7,7 @@
  *    và xóa sạch bộ đệm khung /portal ngay khi đăng xuất hoặc đổi tài khoản trên thiết bị dùng chung.
  */
 
-const STATIC_CACHE = "puc-static-v1";
+const STATIC_CACHE = "puc-static-v2";
 const SHELL_CACHE = "puc-portal-shell-v1";
 const TILE_CACHE = "puc-map-tiles-v1";
 const MAX_STATIC_ENTRIES = 180;
@@ -15,15 +15,7 @@ const MAX_TILE_ENTRIES = 600;
 const NAV_TIMEOUT_MS = 3500;
 let shellPurgeEpoch = 0;
 
-const PRECACHE_ASSETS = [
-  "/manifest.webmanifest",
-  "/note.png",
-  "/location-pin.png",
-  "/map-pin.png",
-  "/photo-camera.png",
-  "/video.png",
-  "/empty.png",
-];
+const PRECACHE_ASSETS = ["/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
