@@ -702,7 +702,10 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head {
 
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn {
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {
   background: #ffffff;
   border: none;
   outline: none;
@@ -781,7 +784,6 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer {
 .pt-app .pt-diary-day-card,
 .pt-app .pt-variety-card,
 .pt-app .pt-ticket-card,
-.pt-app .pt-notif-detail-card,
 .pt-app .pt-senpro-box,
 .pt-app .cp-progress-box,
 .pt-app .cp-current-card,
@@ -961,7 +963,7 @@ html:has(.pt-app) .pt-list>li.pt-notif-item:first-child {
 
 html:has(.app-shell) .pt-sheet .pt-notif-item.is-read,
 html:has(.pt-app) .pt-notif-item.is-read {
-  background: #ffffff !important;
+  background: rgba(255, 255, 255, 0.76) !important;
 }
 
 html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-footer,

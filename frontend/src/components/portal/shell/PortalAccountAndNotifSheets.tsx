@@ -34,10 +34,10 @@ import {
 } from "../ui";
 import {
   formatHouseholdLocation,
-  inferBroadcastShortcut,
   isSecurityWarningNotification,
+  portalNotificationCategory,
   resolveNotificationIcon,
-  type PortalTabId,
+  resolvePortalActionLabel,
 } from "./portal-shell-helpers";
 
 function DrawerCloseCta({ label }: { label: string }) {
@@ -667,9 +667,9 @@ export function PortalNotificationsDrawerSheet({
   error,
   selectedNotif,
   onSelectNotif,
-  onMarkItemReadAndAct,
+  onOpenNotifDetail,
+  onNavigateNotifTarget,
   rememberLocalReadKeys,
-  onNavigateTab,
   onClose,
 }: {
   notifItems: Array<AppNotification & { _readKey?: string }>;
@@ -682,9 +682,9 @@ export function PortalNotificationsDrawerSheet({
   error: string | null;
   selectedNotif: AppNotification | null;
   onSelectNotif: (next: AppNotification | null) => void;
-  onMarkItemReadAndAct: (item: AppNotification & { _readKey?: string }) => void | Promise<void>;
+  onOpenNotifDetail: (item: AppNotification & { _readKey?: string }) => void | Promise<void>;
+  onNavigateNotifTarget: (item: AppNotification) => void;
   rememberLocalReadKeys: (keys: string[]) => void;
-  onNavigateTab: (tab: PortalTabId) => void;
   onClose: () => void;
 }) {
   const { lang, t } = usePortalLang();
@@ -698,7 +698,11 @@ export function PortalNotificationsDrawerSheet({
 
   const readCount = readNotifItems.length;
   const visibleNotifItems = notifFilter === "unread" ? unreadNotifItems : readNotifItems;
-  const selectedNotifShortcut = selectedNotif ? inferBroadcastShortcut(selectedNotif) : null;
+  const selectedActionLabel = selectedNotif ? resolvePortalActionLabel(selectedNotif) : null;
+  const selectedCategory = selectedNotif ? portalNotificationCategory(selectedNotif) : null;
+  const selectedIcon = selectedNotif ? resolveNotificationIcon(selectedNotif) : null;
+  const selectedTime = selectedNotif ? formatTime(selectedNotif.createdAt) : "";
+  const selectedDate = selectedNotif ? formatDate(selectedNotif.createdAt) : "";
 
   const handleMarkAllRead = async () => {
     setMarkingAll(true);
@@ -723,34 +727,32 @@ export function PortalNotificationsDrawerSheet({
     <Sheet
       variant="drawer"
       title={selectedNotif ? t("Chi tiết thông báo") : t("Thông báo")}
+      onBack={selectedNotif ? () => onSelectNotif(null) : undefined}
+      backLabel={t("Quay lại danh sách")}
       onClose={() => {
         onSelectNotif(null);
         onClose();
       }}
-      className="pt-notif-sheet"
+      className={`pt-notif-sheet ${selectedNotif ? "is-detail-open" : ""}`.trim()}
       footer={
         selectedNotif ? (
           <DrawerSummaryFooter
             actions={
-              selectedNotifShortcut ? (
+              selectedActionLabel ? (
                 <div className="pt-notif-detail-actions">
                   <button
                     type="button"
                     className="pt-btn pt-btn-ghost"
                     onClick={() => onSelectNotif(null)}
                   >
-                    {t("Quay lại danh sách")}
+                    {t("Quay lại")}
                   </button>
                   <button
                     type="button"
                     className="pt-btn pt-btn-primary"
-                    onClick={() => {
-                      onSelectNotif(null);
-                      onClose();
-                      onNavigateTab(selectedNotifShortcut.tab);
-                    }}
+                    onClick={() => onNavigateNotifTarget(selectedNotif)}
                   >
-                    {t(selectedNotifShortcut.label)}
+                    {t(selectedActionLabel)}
                   </button>
                 </div>
               ) : (
@@ -785,18 +787,36 @@ export function PortalNotificationsDrawerSheet({
         )
       }
     >
-      {selectedNotif ? (
-        <div className="pt-notif-detail-card">
-          <div className="pt-notif-detail-meta" data-no-translate="true">
-            <span>{t("Thời gian gửi")}:</span>
-            <strong>
-              {formatDate(selectedNotif.createdAt)}
-              {formatTime(selectedNotif.createdAt) ? `, ${formatTime(selectedNotif.createdAt)}` : ""}
-            </strong>
+      {selectedNotif && selectedCategory && selectedIcon ? (
+        <article className="notif-detail-surface">
+          <div className="notif-detail-head">
+            <span className="notif-detail-category" style={{ color: selectedCategory.color }}>
+              <PublicIcon
+                src={selectedIcon.src}
+                size={19}
+                color={selectedIcon.color}
+                aria-hidden="true"
+              />
+              <span>{t(selectedCategory.label)}</span>
+            </span>
+            <span className="notif-detail-timestamp" data-no-translate="true">
+              {selectedTime ? `${selectedTime}, ${selectedDate}` : selectedDate}
+            </span>
           </div>
-          <h3 className="pt-notif-detail-title">{selectedNotif.title}</h3>
-          {selectedNotif.body && <p className="pt-notif-detail-body">{selectedNotif.body}</p>}
-        </div>
+
+          <h3
+            className={`notif-detail-title ${
+              isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
+            }`.trim()}
+          >
+            {selectedNotif.title}
+          </h3>
+
+          <p className="notif-detail-body">
+            {selectedNotif.body ||
+              t("Thông báo từ Hợp tác xã Nông nghiệp Công nghệ cao Cư Né. Bạn có thể bấm nút bên dưới để mở trực tiếp mục liên quan.")}
+          </p>
+        </article>
       ) : (
         <div className="pt-stack" style={{ gap: 14 }}>
           {notifItems.length > 0 && (
@@ -863,30 +883,32 @@ export function PortalNotificationsDrawerSheet({
                       const timeLabel = formatTime(item.createdAt);
                       const notifIcon = resolveNotificationIcon(item);
                       const isSecurity = isSecurityWarningNotification(item);
+                      const category = portalNotificationCategory(item);
+                      const singleLinePreview = item.body
+                        ? item.body.replace(/\s+/g, " ").trim()
+                        : t(category.label);
                       return (
                         <li
                           key={item.id}
                           className={`pt-notif-item ${isUnread ? "is-unread" : "is-read"} ${isSecurity ? "is-system" : ""}`.trim()}
                           role="button"
                           tabIndex={0}
-                          onClick={() => void onMarkItemReadAndAct(item)}
+                          onClick={() => void onOpenNotifDetail(item)}
                           onKeyDown={(e) => {
                             if (e.key === "Enter" || e.key === " ") {
                               e.preventDefault();
-                              void onMarkItemReadAndAct(item);
+                              void onOpenNotifDetail(item);
                             }
                           }}
                         >
-                          {notifIcon && (
-                            <span className="pt-notif-lead-slot" aria-hidden="true">
-                              <PublicIcon
-                                src={notifIcon.src}
-                                size={notifIcon.size ?? 22}
-                                color={notifIcon.color}
-                                className="pt-notif-lead-icon"
-                              />
-                            </span>
-                          )}
+                          <span className="pt-notif-lead-slot" aria-hidden="true">
+                            <PublicIcon
+                              src={notifIcon.src}
+                              size={notifIcon.size ?? 22}
+                              color={notifIcon.color}
+                              className="pt-notif-lead-icon"
+                            />
+                          </span>
                           <div className="pt-notif-content">
                             <div className="pt-notif-head">
                               <strong>{item.title}</strong>
@@ -896,7 +918,7 @@ export function PortalNotificationsDrawerSheet({
                                 </span>
                               )}
                             </div>
-                            {item.body && <p className="pt-notif-body">{item.body}</p>}
+                            <p className="pt-notif-body">{singleLinePreview}</p>
                           </div>
                         </li>
                       );

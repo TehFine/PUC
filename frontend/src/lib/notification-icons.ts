@@ -1,5 +1,20 @@
+export type NotificationIconSrc =
+  | "/warning.png"
+  | "/edit.png"
+  | "/changes.png"
+  | "/confirm.png"
+  | "/approval.png"
+  | "/harvest.png"
+  | "/qr-code.png"
+  | "/education.png"
+  | "/report.png"
+  | "/newspaper.png"
+  | "/face-id.png"
+  | "/signal.png"
+  | "/bell.png";
+
 export type NotificationIconMeta = {
-  src: "/warning.png" | "/edit.png" | "/changes.png" | "/confirm.png";
+  src: NotificationIconSrc;
   color: string;
   size?: number;
 };
@@ -95,18 +110,63 @@ export function isFarmerDiaryNotification(item: NotificationCandidate): boolean 
   );
 }
 
-export function resolveNotificationIcon(item: NotificationCandidate): NotificationIconMeta | null {
-  if (isSecurityWarningNotification(item)) {
-    return { src: "/warning.png", color: "#b91c1c", size: 26 };
+export function resolveNotificationIcon(item: NotificationCandidate): NotificationIconMeta {
+  const kind = (item.kind || "").toLowerCase();
+  const link = (item.link || "").toLowerCase();
+  const title = (item.title || "").toLowerCase();
+
+  if (isSecurityWarningNotification(item) || kind === "violation" || link.includes("violation")) {
+    return { src: "/warning.png", color: "#b91c1c", size: 22 };
   }
   if (isPlotMapUpdateNotification(item)) {
-    return { src: "/changes.png", color: "#15803d", size: 22 };
+    return { src: "/changes.png", color: "#15803d", size: 21 };
   }
   if (isDiaryVerifiedNotification(item)) {
-    return { src: "/confirm.png", color: "#15803d", size: 24 };
+    return { src: "/confirm.png", color: "#15803d", size: 22 };
   }
   if (isFarmerDiaryNotification(item)) {
-    return { src: "/edit.png", color: "#15803d", size: 21 };
+    return { src: "/edit.png", color: "#15803d", size: 20 };
   }
-  return null;
+  if (
+    link.includes("sub=trace-requests") ||
+    link.includes("sub=stamps") ||
+    link.includes("tab=stamps") ||
+    link.startsWith("/trace/")
+  ) {
+    return { src: "/qr-code.png", color: "#14372f", size: 21 };
+  }
+  if (kind === "harvest" || link.includes("harvest")) {
+    return { src: "/harvest.png", color: "#15803d", size: 22 };
+  }
+  if (kind === "training" || link.includes("tab=learn") || link.includes("section=catalog")) {
+    return { src: "/education.png", color: "#15803d", size: 22 };
+  }
+  if (
+    kind === "lab" ||
+    kind === "schedule" ||
+    link.includes("inspection") ||
+    link.includes("section=testing") ||
+    link.includes("schedule") ||
+    link.includes("minutes")
+  ) {
+    return { src: "/report.png", color: "#14372f", size: 21 };
+  }
+  if (
+    kind === "approval" ||
+    link.includes("approval") ||
+    link.includes("registration") ||
+    link.includes("sub=deletions")
+  ) {
+    return { src: "/approval.png", color: "#14372f", size: 22 };
+  }
+  if (link.includes("section=news")) {
+    return { src: "/newspaper.png", color: "#15803d", size: 21 };
+  }
+  if (title.includes("xác thực 2 lớp") || title.includes("otp")) {
+    return { src: "/face-id.png", color: "#14372f", size: 21 };
+  }
+  if (link === "/login" || title.includes("phiên đăng nhập")) {
+    return { src: "/signal.png", color: "#14372f", size: 21 };
+  }
+  return { src: "/bell.png", color: "#14372f", size: 21 };
 }

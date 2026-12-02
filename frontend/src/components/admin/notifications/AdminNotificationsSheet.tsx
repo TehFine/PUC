@@ -14,7 +14,7 @@ import {
   requestJournalTab,
   requestSystemTab,
 } from "@/components/admin/shared/counts-events";
-import { EmptyState, Sheet } from "@/components/portal/ui";
+import { DrawerSummaryFooter, EmptyState, Sheet } from "@/components/portal/ui";
 import {
   invalidateQueries,
   NOTIFICATIONS_PATH,
@@ -22,7 +22,7 @@ import {
   useSharedQuery,
 } from "@/hooks/use-portal";
 import { api } from "@/lib/api-client";
-import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
+import { resetOverlayHistoryOnRouteLeave, useBackLayer, usePersistedState } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import { markNotificationsReadBatch } from "@/lib/notification-badges";
 import {
@@ -108,6 +108,45 @@ function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
   return { label: "Hệ thống", tone: "gray" };
 }
 
+function toneTextColor(tone: Tone): string {
+  if (tone === "red") return "#b91c1c";
+  if (tone === "gold") return "#9a6712";
+  if (tone === "green") return "#15803d";
+  if (tone === "blue") return "#14372f";
+  return "#5f6d66";
+}
+
+function resolveAdminActionLabel(item: NotificationItem): string | null {
+  const rawLink = (item.link || "").trim();
+  const link = rawLink.toLowerCase();
+  if (rawLink.startsWith("/trace/")) return "Mở hồ sơ truy xuất";
+  if (link.includes("sub=trace-requests")) return "Mở yêu cầu truy xuất";
+  if (link.includes("sub=deletions")) return "Mở yêu cầu xóa hồ sơ";
+  if (link.includes("sub=audit") || isSecurityWarningNotification(item)) return "Xem nhật ký bảo mật";
+  if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) return "Mở thông báo hệ thống";
+  if (link.includes("section=system")) return "Mở quản trị tài khoản";
+  if (link.includes("section=zones") || link.includes("section=map") || isPlotMapUpdateNotification(item)) {
+    return "Mở bản đồ vùng trồng";
+  }
+  if (link.includes("section=households")) return "Mở danh sách nông hộ";
+  if (link.includes("section=news")) return "Mở bản tin HTX";
+  if (item.kind === "training" || link.includes("section=catalog")) return "Mở danh mục tập huấn";
+  if (link.includes("sub=spray") || link.includes("section=spray")) return "Mở nhật ký phun thuốc";
+  if (item.kind === "violation" || link.includes("violation")) return "Mở cảnh báo vi phạm";
+  if (item.kind === "protocol" || link.includes("tab=protocol") || link.includes("section=journal")) {
+    return "Mở nhật ký canh tác";
+  }
+  if (link.includes("registration")) return "Mở duyệt tài khoản";
+  if (link.includes("schedule")) return "Mở lịch kiểm tra";
+  if (link.includes("minutes")) return "Mở biên bản kiểm tra";
+  if (link.includes("section=approval") || item.kind === "approval") return "Mở hồ sơ chờ duyệt";
+  if (link.includes("sub=stamps")) return "Mở cấp phát tem QR";
+  if (link.includes("sub=plans")) return "Mở kế hoạch thu hoạch";
+  if (link.includes("section=harvest") || item.kind === "harvest") return "Mở quản lý thu hoạch";
+  if (link.includes("section=testing") || item.kind === "lab") return "Mở phiếu kiểm nghiệm";
+  return rawLink ? "Đi tới mục liên quan" : null;
+}
+
 function navigateAdminNotification(
   item: NotificationItem,
   pushRoute: (href: string) => void,
@@ -138,6 +177,10 @@ function navigateAdminNotification(
     } else {
       requestSystemTab("accounts");
     }
+    return;
+  }
+  if (link.includes("section=zones") || link.includes("section=map") || isPlotMapUpdateNotification(item)) {
+    requestAdminNavigate("zones");
     return;
   }
   if (link.includes("section=households")) {
@@ -198,6 +241,11 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
   const { can } = useAuth();
   const canBroadcastNotice = can("system-alerts", "create");
   const [open, setOpen] = usePersistedState("admin:notif:open", false);
+  const [selectedNotifId, setSelectedNotifId] = usePersistedState<number | null>(
+    "admin:notif:selected-id",
+    null,
+    (v): v is number | null => v === null || (typeof v === "number" && Number.isInteger(v)),
+  );
   const [composingNotice, setComposingNotice] = useState(false);
   const [filter, setFilter] = usePersistedState<"unread" | "read">(
     "admin:notif:filter",
@@ -209,6 +257,9 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
   useRealtimeNotifications(enabled);
   const notifications = useSharedQuery<NotificationList>(enabled ? NOTIFICATIONS_PATH : null);
   const items = notifications.data?.data ?? [];
+  const selectedNotif = selectedNotifId !== null ? (items.find((n) => n.id === selectedNotifId) ?? null) : null;
+  useBackLayer(Boolean(open && selectedNotif), () => setSelectedNotifId(null));
+
   const unreadItems = items.filter((n) => !n.readAt);
   const readItems = items.filter((n) => Boolean(n.readAt));
   const unread = unreadItems.length;
@@ -240,12 +291,17 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
 
   if (!enabled) return null;
 
-  const handleSelect = async (item: NotificationItem) => {
+  const handleSelect = (item: NotificationItem) => {
+    setSelectedNotifId(item.id);
+    if (!item.readAt) {
+      void markNotificationsReadBatch([item.id]);
+    }
+  };
+
+  const handleOpenDestination = (item: NotificationItem) => {
+    setSelectedNotifId(null);
     setOpen(false);
     navigateAdminNotification(item, (href) => router.push(href));
-    if (!item.readAt) {
-      await markNotificationsReadBatch([item.id]);
-    }
   };
 
   const handleMarkAll = async () => {
@@ -285,156 +341,213 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
         )}
       </button>
 
-      {open && (
-        <Sheet
-          variant="drawer"
-          title="Thông báo"
-          onClose={() => setOpen(false)}
-          className="pt-notif-sheet"
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-              {canBroadcastNotice && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    setOpen(false);
-                    setComposingNotice(true);
-                  }}
-                  style={{ width: "100%", justifyContent: "center", minHeight: 38 }}
-                >
-                  Soạn thông báo
-                </button>
-              )}
+      {open && (() => {
+        const selectedMeta = selectedNotif ? kindMeta(selectedNotif) : null;
+        const selectedIcon = selectedNotif ? resolveNotificationIcon(selectedNotif) : null;
+        const selectedBody = selectedNotif ? formatDiaryNotificationBody(selectedNotif) : null;
+        const selectedActionLabel = selectedNotif ? resolveAdminActionLabel(selectedNotif) : null;
+        const selectedTime = selectedNotif ? formatTime(selectedNotif.createdAt) : "";
+        const selectedDate = selectedNotif ? formatDate(selectedNotif.createdAt) : "";
 
-              <div className="tab-bar" role="tablist" aria-label="Bộ lọc thông báo" style={{ marginBottom: 0 }}>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === "unread"}
-                  className={`tab-btn ${filter === "unread" ? "active" : ""}`}
-                  onClick={() => setFilter("unread")}
-                  style={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  Chưa đọc ({unread})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === "read"}
-                  className={`tab-btn ${filter === "read" ? "active" : ""}`}
-                  onClick={() => setFilter("read")}
-                  style={{ fontVariantNumeric: "tabular-nums" }}
-                >
-                  Đã đọc ({readItems.length})
-                </button>
-              </div>
+        return (
+          <Sheet
+            variant="drawer"
+            title={selectedNotif ? "Chi tiết thông báo" : "Thông báo"}
+            onBack={selectedNotif ? () => setSelectedNotifId(null) : undefined}
+            backLabel="Quay lại danh sách thông báo"
+            onClose={() => {
+              setSelectedNotifId(null);
+              setOpen(false);
+            }}
+            className={`pt-notif-sheet ${selectedNotif ? "is-detail-open" : ""}`.trim()}
+            footer={
+              selectedNotif ? (
+                <DrawerSummaryFooter
+                  actions={
+                    selectedActionLabel ? (
+                      <div className="pt-notif-detail-actions">
+                        <button
+                          type="button"
+                          className="pt-btn pt-btn-ghost"
+                          onClick={() => setSelectedNotifId(null)}
+                        >
+                          Quay lại
+                        </button>
+                        <button
+                          type="button"
+                          className="pt-btn pt-btn-primary"
+                          onClick={() => handleOpenDestination(selectedNotif)}
+                        >
+                          {selectedActionLabel}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pt-drawer-cta"
+                        onClick={() => setSelectedNotifId(null)}
+                      >
+                        <span>Quay lại thông báo</span>
+                      </button>
+                    )
+                  }
+                />
+              ) : undefined
+            }
+          >
+            {selectedNotif && selectedMeta && selectedIcon ? (
+              <article className="notif-detail-surface">
+                <div className="notif-detail-head">
+                  <span className="notif-detail-category" style={{ color: toneTextColor(selectedMeta.tone) }}>
+                    <PublicIcon
+                      src={selectedIcon.src}
+                      size={19}
+                      color={selectedIcon.color}
+                      aria-hidden="true"
+                    />
+                    <span>{selectedMeta.label}</span>
+                  </span>
+                  <span className="notif-detail-timestamp">
+                    {selectedTime ? `${selectedTime}, ${selectedDate}` : selectedDate}
+                  </span>
+                </div>
 
-              {filter === "unread" && unread > 0 && (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-filter-toggle"
-                  onClick={() => void handleMarkAll()}
-                  disabled={markingAll}
-                  style={{ width: "100%", justifyContent: "center", minHeight: 36, color: "#14372f" }}
+                <h3
+                  className={`notif-detail-title ${
+                    isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
+                  }`.trim()}
                 >
-                  {markingAll ? "Đang xử lý…" : "Đọc hết"}
-                </button>
-              )}
-            </div>
+                  {selectedNotif.title}
+                </h3>
 
-            {visibleItems.length === 0 ? (
-              <EmptyState
-                icon="ok"
-                variant={items.length > 0 && filter === "read" ? "inboxRead" : "notify"}
-              >
-                {items.length === 0
-                  ? "Chưa có thông báo nào."
-                  : filter === "unread"
-                    ? "Chưa có thông báo mới."
-                    : "Chưa có thông báo nào đã đọc."}
-              </EmptyState>
+                <p className="notif-detail-body">
+                  {selectedBody ||
+                    `Thông báo thuộc nhóm ${selectedMeta.label.toLowerCase()}. Bạn có thể bấm nút bên dưới để chuyển trực tiếp tới màn hình xử lý tương ứng.`}
+                </p>
+              </article>
             ) : (
-              <div className="admin-notif-day-list">
-                {groupNotificationsByDay(visibleItems).map((group) => (
-                  <section key={group.dayKey} className="admin-notif-day-group" aria-label={group.heading}>
-                    <div className="admin-notif-day-heading">{group.heading}</div>
-                    <div className="admin-notif-card-list">
-                      {group.items.map((item) => {
-                        const meta = kindMeta(item);
-                        const timeLabel = formatTime(item.createdAt);
-                        const bodyText = formatDiaryNotificationBody(item);
-                        const notifIcon = resolveNotificationIcon(item);
-                        const rawTitle = item.title.trim();
-                        const redundantPrefix = `${meta.label}:`;
-                        const displayTitle =
-                          rawTitle.toLowerCase().startsWith(redundantPrefix.toLowerCase()) &&
-                          rawTitle.length > redundantPrefix.length
-                            ? rawTitle.slice(redundantPrefix.length).trim()
-                            : rawTitle;
-                        return (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className={`admin-notif-card ${item.readAt ? "is-read" : "is-unread"}${
-                              notifIcon ? " has-lead-icon" : ""
-                            }`}
-                            onClick={() => void handleSelect(item)}
-                          >
-                            {notifIcon && (
-                              <span className="admin-notif-lead-slot" aria-hidden="true">
-                                <PublicIcon
-                                  src={notifIcon.src}
-                                  size={notifIcon.size ?? 22}
-                                  color={notifIcon.color}
-                                  className="admin-notif-lead-icon"
-                                />
-                              </span>
-                            )}
-                            <span className="admin-notif-card-content">
-                              <span className="admin-notif-card-top">
-                                <span
-                                  className="admin-notif-card-kind"
-                                  style={{
-                                    color:
-                                      meta.tone === "red"
-                                        ? "#b91c1c"
-                                        : meta.tone === "gold"
-                                          ? "#9a6712"
-                                          : meta.tone === "green"
-                                            ? "#15803d"
-                                            : meta.tone === "blue"
-                                              ? "#007aff"
-                                              : "#5f6d66",
-                                  }}
-                                >
-                                  {meta.label}
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                  {canBroadcastNotice && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => {
+                        setSelectedNotifId(null);
+                        setOpen(false);
+                        setComposingNotice(true);
+                      }}
+                      style={{ width: "100%", justifyContent: "center", minHeight: 38 }}
+                    >
+                      Soạn thông báo
+                    </button>
+                  )}
+
+                  <div className="tab-bar" role="tablist" aria-label="Bộ lọc thông báo" style={{ marginBottom: 0 }}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === "unread"}
+                      className={`tab-btn ${filter === "unread" ? "active" : ""}`}
+                      onClick={() => setFilter("unread")}
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      Chưa đọc ({unread})
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === "read"}
+                      className={`tab-btn ${filter === "read" ? "active" : ""}`}
+                      onClick={() => setFilter("read")}
+                      style={{ fontVariantNumeric: "tabular-nums" }}
+                    >
+                      Đã đọc ({readItems.length})
+                    </button>
+                  </div>
+
+                  {filter === "unread" && unread > 0 && (
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-filter-toggle"
+                      onClick={() => void handleMarkAll()}
+                      disabled={markingAll}
+                      style={{ width: "100%", justifyContent: "center", minHeight: 36, color: "#14372f" }}
+                    >
+                      {markingAll ? "Đang xử lý…" : "Đọc hết"}
+                    </button>
+                  )}
+                </div>
+
+                {visibleItems.length === 0 ? (
+                  <EmptyState
+                    icon="ok"
+                    variant={items.length > 0 && filter === "read" ? "inboxRead" : "notify"}
+                  >
+                    {items.length === 0
+                      ? "Chưa có thông báo nào."
+                      : filter === "unread"
+                        ? "Chưa có thông báo mới."
+                        : "Chưa có thông báo nào đã đọc."}
+                  </EmptyState>
+                ) : (
+                  <div className="admin-notif-day-list">
+                    {groupNotificationsByDay(visibleItems).map((group) => (
+                      <section key={group.dayKey} className="admin-notif-day-group" aria-label={group.heading}>
+                        <div className="admin-notif-day-heading">{group.heading}</div>
+                        <div className="admin-notif-card-list">
+                          {group.items.map((item) => {
+                            const meta = kindMeta(item);
+                            const timeLabel = formatTime(item.createdAt);
+                            const bodyText = formatDiaryNotificationBody(item);
+                            const notifIcon = resolveNotificationIcon(item);
+                            const rawTitle = item.title.trim();
+                            const redundantPrefix = `${meta.label}:`;
+                            const displayTitle =
+                              rawTitle.toLowerCase().startsWith(redundantPrefix.toLowerCase()) &&
+                              rawTitle.length > redundantPrefix.length
+                                ? rawTitle.slice(redundantPrefix.length).trim()
+                                : rawTitle;
+                            const singleLinePreview = bodyText
+                              ? bodyText.replace(/\s+/g, " ").trim()
+                              : meta.label;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                className={`admin-notif-card has-lead-icon ${
+                                  item.readAt ? "is-read" : "is-unread"
+                                }${isSecurityWarningNotification(item) ? " is-security" : ""}`}
+                                onClick={() => handleSelect(item)}
+                              >
+                                <span className="admin-notif-lead-slot" aria-hidden="true">
+                                  <PublicIcon
+                                    src={notifIcon.src}
+                                    size={notifIcon.size ?? 22}
+                                    color={notifIcon.color}
+                                    className="admin-notif-lead-icon"
+                                  />
                                 </span>
-                                {timeLabel && (
-                                  <span className="admin-notif-card-time">{timeLabel}</span>
-                                )}
-                              </span>
-                              <strong className="admin-notif-card-title">
-                                {displayTitle}
-                              </strong>
-                              {bodyText && (
-                                <p className="admin-notif-card-body">
-                                  {bodyText}
-                                </p>
-                              )}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </section>
-                ))}
+                                <span className="admin-notif-card-content">
+                                  <span className="admin-notif-card-top">
+                                    <strong className="admin-notif-card-title">{displayTitle}</strong>
+                                    {timeLabel && <span className="admin-notif-card-time">{timeLabel}</span>}
+                                  </span>
+                                  <p className="admin-notif-card-body">{singleLinePreview}</p>
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-          </div>
-        </Sheet>
-      )}
+          </Sheet>
+        );
+      })()}
 
       {composingNotice && (
         <BroadcastNoticeModal onClose={() => setComposingNotice(false)} />

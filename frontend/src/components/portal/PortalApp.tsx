@@ -60,6 +60,7 @@ import {
   clearAllReadNotifStorage,
   computeDisplayInitials,
   hashReminderReadKey,
+  inferBroadcastShortcut,
   LEGACY_READ_NOTIFS_KEY,
   loadScopedReadKeys,
   resolveClientPortalTab,
@@ -122,8 +123,19 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
   const pendingSearchTargetRef = useRef<PortalSearchTarget | null>(null);
   const [navWheelOpen, setNavWheelOpen] = usePersistedState("portal:nav-open", false);
   const [notifOpen, setNotifOpen] = usePersistedState("portal:notif-open", false);
-  const [selectedNotif, setSelectedNotif] = useState<AppNotification | null>(null);
-  useBackLayer(Boolean(notifOpen && selectedNotif), () => setSelectedNotif(null));
+  const [selectedNotifId, setSelectedNotifId] = usePersistedState<number | null>(
+    "portal:notif-selected-id",
+    null,
+    (v): v is number | null => v === null || (typeof v === "number" && Number.isInteger(v)),
+  );
+  const [selectedNotifSnapshot, setSelectedNotifSnapshot] = useState<AppNotification | null>(null);
+  const setSelectedNotif = useCallback(
+    (next: AppNotification | null) => {
+      setSelectedNotifSnapshot(next);
+      setSelectedNotifId(next ? next.id : null);
+    },
+    [setSelectedNotifId],
+  );
   const [passwordOpen, setPasswordOpen] = usePersistedState("portal:password-open", false);
   const [twoFactorOpen, setTwoFactorOpen] = usePersistedState("portal:2fa-open", false);
   const [sessionsOpen, setSessionsOpen] = usePersistedState("portal:sessions-open", false);
@@ -467,6 +479,14 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
     () => (apiNotifItems.length > 0 ? apiNotifItems : fallbackNotifItems),
     [apiNotifItems, fallbackNotifItems],
   );
+  const selectedNotif = useMemo<AppNotification | null>(() => {
+    if (selectedNotifId === null) return null;
+    return (
+      notifItems.find((n) => n.id === selectedNotifId) ??
+      (selectedNotifSnapshot?.id === selectedNotifId ? selectedNotifSnapshot : null)
+    );
+  }, [notifItems, selectedNotifId, selectedNotifSnapshot]);
+  useBackLayer(Boolean(notifOpen && selectedNotif), () => setSelectedNotif(null));
   const unreadNotifItems = useMemo(() => notifItems.filter((n) => !n.readAt), [notifItems]);
   const readNotifItems = useMemo(() => notifItems.filter((n) => Boolean(n.readAt)), [notifItems]);
   const portalTabBadges = useMemo<Partial<Record<PortalTabId, number>>>(() => {
@@ -559,7 +579,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         ? overview.stats.unreadNotifications
         : unreadNotifItems.length;
 
-  const handleMarkRead = async (item: AppNotification & { _readKey?: string }) => {
+  const handleOpenNotificationDetail = (item: AppNotification & { _readKey?: string }) => {
     if (!item.readAt) {
       if (item.id < 0) {
         if (item._readKey) rememberLocalReadKeys([item._readKey]);
@@ -568,6 +588,10 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         void markNotificationsReadBatch([item.id], { syncPortalOverview: true });
       }
     }
+    setSelectedNotif(item);
+  };
+
+  const handleNavigateNotificationTarget = (item: AppNotification) => {
     const rawLink = (item.link || "").trim();
     if (item.kind === "system") {
       const lowerTitle = (item.title || "").toLowerCase();
@@ -600,7 +624,12 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         router.push(introTarget);
         return;
       }
-      setSelectedNotif(item);
+      const shortcut = inferBroadcastShortcut(item);
+      if (shortcut) {
+        setSelectedNotif(null);
+        setNotifOpen(false);
+        navigate(shortcut.tab);
+      }
       return;
     }
     const target = resolveNotificationTarget(item);
@@ -787,9 +816,9 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
           error={notifications.error}
           selectedNotif={selectedNotif}
           onSelectNotif={setSelectedNotif}
-          onMarkItemReadAndAct={handleMarkRead}
+          onOpenNotifDetail={handleOpenNotificationDetail}
+          onNavigateNotifTarget={handleNavigateNotificationTarget}
           rememberLocalReadKeys={rememberLocalReadKeys}
-          onNavigateTab={(nextTab) => navigate(nextTab)}
           onClose={() => setNotifOpen(false)}
         />
       )}

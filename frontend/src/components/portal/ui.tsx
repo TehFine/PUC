@@ -147,6 +147,8 @@ export function DrawerSummaryFooter({
 export function Sheet({
   title,
   onClose,
+  onBack,
+  backLabel = "Quay lại",
   children,
   footer,
   variant = "drawer",
@@ -156,6 +158,8 @@ export function Sheet({
 }: {
   title: string;
   onClose: () => void;
+  onBack?: () => void;
+  backLabel?: string;
   children: ReactNode;
   footer?: ReactNode;
   variant?: "modal" | "drawer";
@@ -167,17 +171,27 @@ export function Sheet({
   const sheetRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const dragZoneRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const backdropDownRef = useRef(false);
   const isClosingRef = useRef(false);
   const onCloseRef = useRef(onClose);
+  const onBackRef = useRef(onBack);
   const variantRef = useRef(variant);
   const isDesktop = useIsDesktopViewport(760);
   const isDesktopDrawer = variant === "drawer" && isDesktop;
 
   useEffect(() => {
     onCloseRef.current = onClose;
+    onBackRef.current = onBack;
     variantRef.current = variant;
-  }, [onClose, variant]);
+  }, [onClose, onBack, variant]);
+
+  const hasSubBack = Boolean(onBack);
+  useEffect(() => {
+    if (hasSubBack && bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
+  }, [hasSubBack]);
 
   // Đóng dialog mượt mà trực tiếp từ vị trí hiện tại đồng bộ hoàn toàn với Modal khu quản trị
   const handleClose = useCallback(() => {
@@ -218,6 +232,11 @@ export function Sheet({
         ".pt-sheet-backdrop, .modal-overlay, .cert-modal-backdrop, .pt-radial-backdrop",
       );
       if (overlays.length > 0 && overlays[overlays.length - 1] !== backdropRef.current) return;
+      if (onBackRef.current) {
+        event.stopPropagation();
+        onBackRef.current();
+        return;
+      }
       if (!closeOnBackdrop) return;
       event.stopPropagation();
       handleClose();
@@ -274,21 +293,37 @@ export function Sheet({
         >
           {/* Vùng tiêu đề (hỗ trợ kéo xuống để đóng) */}
           <div ref={dragZoneRef} className="pt-sheet-topbar">
-            <header className="pt-sheet-head">
-              {variant === "drawer" && (
+            <header className={`pt-sheet-head ${onBack ? "has-step-back" : ""}`.trim()}>
+              {onBack ? (
                 <button
                   type="button"
-                  className="pt-drawer-back-btn"
+                  className="pt-sheet-step-back-btn"
                   onClick={(e) => {
                     e.stopPropagation();
-                    handleClose();
+                    onBack();
                   }}
                   onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Thu gọn bảng"
-                  title="Thu gọn"
+                  aria-label={backLabel}
+                  title={backLabel}
                 >
-                  <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
+                  <PublicIcon src="/icons/arrow-left.svg" size={18} color="#14372f" aria-hidden="true" />
                 </button>
+              ) : (
+                variant === "drawer" && (
+                  <button
+                    type="button"
+                    className="pt-drawer-back-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleClose();
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    aria-label="Thu gọn bảng"
+                    title="Thu gọn"
+                  >
+                    <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
+                  </button>
+                )
               )}
               <h2 id={titleId}>{title}</h2>
               {!hideCloseButton && (
@@ -309,7 +344,7 @@ export function Sheet({
             </header>
           </div>
 
-          <div className="pt-sheet-body">{children}</div>
+          <div ref={bodyRef} className="pt-sheet-body">{children}</div>
 
           {footer && <footer className="pt-sheet-footer">{footer}</footer>}
         </div>

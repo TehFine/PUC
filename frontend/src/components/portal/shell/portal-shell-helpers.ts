@@ -175,6 +175,71 @@ export function resolveNotificationTarget(item: AppNotification): { tab: PortalT
   return { tab: "home" };
 }
 
+export function portalNotificationCategory(item: AppNotification): { label: string; color: string } {
+  if (isSecurityWarningNotification(item)) {
+    return { label: "Cảnh báo bảo mật", color: "#b91c1c" };
+  }
+  const kind = (item.kind || "").toLowerCase();
+  const link = (item.link || "").toLowerCase();
+  if (kind === "violation" || link.includes("violation")) {
+    return { label: "Cảnh báo canh tác", color: "#b91c1c" };
+  }
+  if (kind === "protocol" || link.includes("diary") || link.includes("journal") || link.includes("spray")) {
+    return { label: "Nhật ký canh tác", color: "#15803d" };
+  }
+  if (link.includes("plot")) {
+    return { label: "Bản đồ thửa đất", color: "#15803d" };
+  }
+  if (kind === "harvest" || link.includes("harvest") || link.includes("stamp")) {
+    return { label: "Thu hoạch và tem QR", color: "#15803d" };
+  }
+  if (kind === "schedule" || kind === "lab" || link.includes("inspection")) {
+    return { label: "Kiểm tra và kiểm nghiệm", color: "#14372f" };
+  }
+  if (kind === "training" || link.includes("learn")) {
+    return { label: "Tập huấn kỹ thuật", color: "#15803d" };
+  }
+  if (kind === "approval") {
+    return { label: "Phê duyệt hồ sơ", color: "#14372f" };
+  }
+  return { label: "Thông báo từ Hợp tác xã", color: "#14372f" };
+}
+
+export function resolvePortalActionLabel(item: AppNotification): string | null {
+  const rawLink = (item.link || "").trim();
+  const lowerTitle = (item.title || "").toLowerCase();
+  if (item.kind === "system") {
+    if (lowerTitle.includes("xác thực 2 lớp") || lowerTitle.includes("otp")) {
+      return "Cài đặt xác thực 2 lớp";
+    }
+    if (rawLink === "/login" || lowerTitle.includes("phiên đăng nhập")) {
+      return "Quản lý phiên đăng nhập";
+    }
+    if (rawLink.startsWith("/#") || rawLink.startsWith("/gioi-thieu")) {
+      return "Xem trang giới thiệu";
+    }
+    if (rawLink.startsWith("/portal")) {
+      const target = resolveNotificationTarget(item);
+      if (target.tab === "diary") return "Mở Nhật ký";
+      if (target.tab === "plots") return "Mở Thửa đất";
+      if (target.tab === "stamps") return "Mở Thu hoạch";
+      if (target.tab === "inspection") return "Mở Kiểm nghiệm";
+      if (target.tab === "learn") return "Mở Kiến thức";
+      return null;
+    }
+    const shortcut = inferBroadcastShortcut(item);
+    return shortcut ? shortcut.label : null;
+  }
+
+  const target = resolveNotificationTarget(item);
+  if (target.tab === "diary") return "Mở Nhật ký";
+  if (target.tab === "plots") return "Mở Thửa đất";
+  if (target.tab === "stamps") return "Mở Thu hoạch";
+  if (target.tab === "inspection") return "Mở Kiểm nghiệm";
+  if (target.tab === "learn") return "Mở Kiến thức";
+  return rawLink ? "Về Trang chủ" : null;
+}
+
 export function inferBroadcastShortcut(item: AppNotification): { tab: PortalTabId; label: string } | null {
   const combined = `${item.title || ""} ${item.body || ""}`.toLowerCase();
   if (
