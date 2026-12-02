@@ -105,14 +105,17 @@ const REPORTS: ReportSpec[] = [
 export default function Reports() {
   const { session } = useAuth();
   const canExportAudit = isCoopStaffRole(session?.user.role);
-  const villages = useApiList<VillageRecord>(session ? "villages" : null, { pageSize: 500 });
-  const households = useApiList<HouseholdDto>(session ? "households" : null, { pageSize: 500 });
-
   const [selectedReport, setSelectedReport] = usePersistedRecordSelection(
     "admin:reports:selected",
     REPORTS,
     (r) => r.id,
   );
+  const villages = useApiList<VillageRecord>(session && selectedReport ? "villages" : null, {
+    pageSize: 500,
+  });
+  const households = useApiList<HouseholdDto>(session && selectedReport ? "households" : null, {
+    pageSize: 500,
+  });
   const [from, setFrom] = usePersistedState<string>("admin:reports:from", "");
   const [to, setTo] = usePersistedState<string>("admin:reports:to-v2", "");
   const [villageId, setVillageId] = usePersistedState<string>("admin:reports:village", "");
@@ -336,77 +339,6 @@ export default function Reports() {
 
   return (
     <>
-      {/* Bộ lọc nhanh trên trang */}
-      <div className="filter-bar report-filter-bar">
-        <label className="report-filter-field">
-          <span className="report-filter-label">Từ ngày</span>
-          <input
-            type="date"
-            className="filter-select"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </label>
-        <label className="report-filter-field">
-          <span className="report-filter-label">Đến ngày</span>
-          <input
-            type="date"
-            className="filter-select"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </label>
-        <label className="report-filter-field report-filter-village">
-          <span className="report-filter-label">Thôn / Tổ</span>
-          <select
-            className="filter-select"
-            value={villageId}
-            onChange={(e) => handleVillageChange(e.target.value)}
-          >
-            <option value="">Tất cả thôn / tổ</option>
-            {villages.rows.map((v) => (
-              <option key={v.id} value={String(v.id)}>
-                {v.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="report-filter-field report-filter-household">
-          <span className="report-filter-label">Nông hộ</span>
-          <select
-            className="filter-select"
-            value={effectiveHouseholdId}
-            onChange={(e) => setHouseholdId(e.target.value)}
-          >
-            <option value="">Tất cả nông hộ (Tổng hợp)</option>
-            {filteredHouseholds.map((h) => (
-              <option key={h.id} value={String(h.id)}>
-                {h.name} ({h.code})
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="report-filter-meta">
-          {(from || villageId || effectiveHouseholdId) && (
-            <button
-              type="button"
-              className="report-reset-btn"
-              onClick={() => {
-                setFrom("");
-                setTo(todayIso());
-                setVillageId("");
-                setHouseholdId("");
-              }}
-            >
-              Đặt lại
-            </button>
-          )}
-          <span className="report-filter-count">
-            {String(REPORTS.length).padStart(2, "0")} biểu mẫu
-          </span>
-        </div>
-      </div>
-
       <div className="report-grid">
         {REPORTS.map((r) => (
           <article key={r.id} className="report-card">
@@ -439,7 +371,7 @@ export default function Reports() {
 
       {selectedReport && (
         <Modal
-          title={`${format === "PDF" ? "Xuất PDF" : "Xuất Excel"}: ${selectedReport.title}`}
+          title={selectedReport.title}
           onClose={() => !downloading && setSelectedReport(null)}
           width={680}
           footer={
@@ -463,17 +395,6 @@ export default function Reports() {
             </>
           }
         >
-          <p
-            style={{
-              marginTop: 0,
-              marginBottom: 12,
-              fontSize: 13,
-              lineHeight: 1.45,
-              color: "var(--text-secondary)",
-            }}
-          >
-            {selectedReport.desc}
-          </p>
           <div className="form-group">
             <label>Phạm vi thời gian</label>
             <div className="format-btns">

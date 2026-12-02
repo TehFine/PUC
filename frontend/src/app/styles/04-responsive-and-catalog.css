@@ -2142,57 +2142,6 @@
     grid-template-columns: 1fr;
   }
 
-  .report-filter-bar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    padding: 12px;
-    margin-bottom: 14px !important;
-  }
-
-  .report-filter-field {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 5px;
-    min-width: 0;
-  }
-
-  .report-filter-field.report-filter-village,
-  .report-filter-field.report-filter-household {
-    grid-column: 1 / -1;
-  }
-
-  .report-filter-label {
-    font-size: 11.5px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    padding-left: 2px;
-  }
-
-  .report-filter-field .filter-select {
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-  }
-
-  .report-filter-field input[type="date"].filter-select {
-    min-width: 0;
-    background-image: none;
-    padding: 0 9px;
-    font-size: 14.5px;
-  }
-
-  .report-filter-field.report-filter-village .filter-select {
-    min-width: 0;
-  }
-
-  .report-filter-meta {
-    margin-left: 0;
-    justify-content: space-between;
-    padding-top: 2px;
-  }
-
   .report-card {
     padding: 0;
     border-radius: 8px;
@@ -2356,12 +2305,6 @@
   .zones-left-col {
     max-height: calc(100vh - 52px - env(safe-area-inset-top, 0px));
     max-height: calc(100dvh - 52px - env(safe-area-inset-top, 0px));
-  }
-}
-
-@media (max-width: 370px) {
-  .report-filter-bar {
-    grid-template-columns: 1fr;
   }
 }
 

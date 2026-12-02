@@ -75,10 +75,6 @@ export default function NewsAdmin() {
     }
   };
 
-  const publishedCount = allNews.rows.filter((a) => a.status === "published").length;
-  const draftCount = allNews.rows.filter((a) => a.status === "draft").length;
-  const categoryCount = NEWS_CATEGORIES.filter((c) => c.id !== "all").length;
-
   return (
     <>
       {canCreateNews && (
@@ -91,48 +87,8 @@ export default function NewsAdmin() {
         </div>
       )}
 
-      {/* Thẻ tổng hợp chỉ số bài viết */}
-      <section className="news-summary-card" aria-label="Thống kê bài viết">
-        <div className="news-summary-row">
-          <div className="news-summary-meta">
-            <span className="news-summary-label">Tổng số bài viết</span>
-            <span className="news-summary-sub">Trong hệ thống</span>
-          </div>
-          <strong className="news-summary-val">
-            <span className="news-summary-num">{allNews.total}</span>
-          </strong>
-        </div>
-        <div className="news-summary-row">
-          <div className="news-summary-meta">
-            <span className="news-summary-label">Đã xuất bản</span>
-            <span className="news-summary-sub">Hiển thị trang chủ</span>
-          </div>
-          <strong className="news-summary-val">
-            <span className="news-summary-num">{publishedCount}</span>
-          </strong>
-        </div>
-        <div className="news-summary-row">
-          <div className="news-summary-meta">
-            <span className="news-summary-label">Bản nháp</span>
-            <span className="news-summary-sub">Chờ duyệt đăng</span>
-          </div>
-          <strong className="news-summary-val">
-            <span className="news-summary-num">{draftCount}</span>
-          </strong>
-        </div>
-        <div className="news-summary-row">
-          <div className="news-summary-meta">
-            <span className="news-summary-label">Chuyên mục tin</span>
-            <span className="news-summary-sub">{categoryCount} nhóm chủ đề</span>
-          </div>
-          <strong className="news-summary-val">
-            <span className="news-summary-num">{categoryCount}</span>
-          </strong>
-        </div>
-      </section>
-
       {/* Bộ lọc & Danh sách bài viết */}
-      <div className="filter-bar" style={{ marginTop: 16 }}>
+      <div className="filter-bar">
         <div style={{ flex: 1, minWidth: 220 }}>
           <input
             type="text"
