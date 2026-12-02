@@ -750,7 +750,7 @@ export default function Catalog() {
         id: `stage-${stage.id}`,
         title: `${stage.order}. ${stage.name}`,
         subtitle: stage.cardSubtitle,
-        imageSrc: resolveSafeCatalogImage(stage.imageSrc, "/stages/stage-1.jpg"),
+        imageSrc: resolveSafeCatalogImage(stage.imageSrc, "/stages/stage-01-dat.jpg"),
         imageAlt: stage.imageAlt,
         drawerObjectPosition: stage.drawerObjectPosition,
         imageFit: "photo",

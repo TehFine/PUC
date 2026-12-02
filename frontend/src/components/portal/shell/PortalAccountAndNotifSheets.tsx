@@ -1,0 +1,913 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { type ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { Camera, Globe, Mail, PublicIcon } from "@/components/ui/PublicIcon";
+import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { ConfirmDialog } from "@/components/ui/Modal";
+import { toast } from "@/components/ui/Toast";
+import {
+  invalidateQueries,
+  NOTIFICATIONS_PATH,
+  optimisticMarkNotificationRead,
+  portalPath,
+} from "@/hooks/use-portal";
+import { api, errorMessage } from "@/lib/api-client";
+import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
+import { HOUSEHOLD_STATUS } from "@/lib/portal-labels";
+import { INTRO_PATH } from "@/lib/routes";
+import type { AppNotification, PortalOverview, PortalProfile } from "@/types/portal";
+import { formatDate, formatTime, groupNotificationsByDay } from "@/utils/format";
+import { usePortalLang } from "../i18n";
+import { RadialPngIcon } from "../RadialIcons";
+import { BusyButton, InlineError } from "../shared/controls";
+import { uploadPortalFile, validatePickedFile } from "../shared/media";
+import {
+  DrawerSummaryFooter,
+  EmptyState,
+  Field,
+  Sheet,
+  StateBlock,
+  useIsDesktopViewport,
+  useSheetClose,
+} from "../ui";
+import {
+  formatHouseholdLocation,
+  inferBroadcastShortcut,
+  isSecurityWarningNotification,
+  resolveNotificationIcon,
+  type PortalTabId,
+} from "./portal-shell-helpers";
+
+function DrawerCloseCta({ label }: { label: string }) {
+  const close = useSheetClose();
+  return (
+    <button
+      type="button"
+      className="pt-drawer-cta"
+      onClick={() => close?.()}
+    >
+      <span>{label}</span>
+    </button>
+  );
+}
+
+export function PortalProfileDrawerSheet({
+  profile,
+  overview,
+  displayName,
+  initials,
+  avatarUrl,
+  linkedEmail,
+  twoFactorEnabled,
+  onAvatarOverrideChange,
+  onClose,
+  onOpenTwoFactor,
+  onOpenSessions,
+  onOpenEditAccount,
+  onOpenChangePassword,
+  onLogout,
+}: {
+  profile: PortalProfile | null | undefined;
+  overview: PortalOverview | null | undefined;
+  displayName: string;
+  initials: string;
+  avatarUrl: string | null;
+  linkedEmail: string | null;
+  twoFactorEnabled: boolean;
+  onAvatarOverrideChange: (nextUrl: string | null) => void;
+  onClose: () => void;
+  onOpenTwoFactor: () => void;
+  onOpenSessions: () => void;
+  onOpenEditAccount: () => void;
+  onOpenChangePassword: () => void;
+  onLogout: () => void;
+}) {
+  const { lang, setLang, t } = usePortalLang();
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [confirmRemoveAvatar, setConfirmRemoveAvatar] = useState(false);
+  const [savingConsent, setSavingConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
+  const [localConsentOverride, setLocalConsentOverride] = useState<boolean | undefined>(undefined);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+
+  const profHousehold = profile?.household ?? overview?.household;
+  const householdStatus = HOUSEHOLD_STATUS[profHousehold?.status ?? "pending"] ?? HOUSEHOLD_STATUS.pending;
+  const publicTraceConsent =
+    localConsentOverride !== undefined ? localConsentOverride : Boolean(profile?.household?.publicTraceConsent);
+
+  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || uploadingAvatar) return;
+
+    const validationError = validatePickedFile(file);
+    if (validationError) {
+      setAvatarError(validationError);
+      return;
+    }
+
+    setUploadingAvatar(true);
+    setAvatarError(null);
+    try {
+      const attachmentId = await uploadPortalFile(file, "avatar");
+      const saved = await api.patch<{ avatarUrl: string | null }>("/portal/profile/avatar", {
+        avatarId: attachmentId,
+      });
+      onAvatarOverrideChange(saved.avatarUrl);
+      invalidateQueries(portalPath("profile"));
+      invalidateQueries(portalPath("overview"));
+      toast.success(t("Đã cập nhật ảnh đại diện"));
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể tải ảnh đại diện lên. Vui lòng thử lại."));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    if (uploadingAvatar || !avatarUrl) return;
+    setUploadingAvatar(true);
+    setAvatarError(null);
+    try {
+      await api.patch<{ avatarUrl: string | null }>("/portal/profile/avatar", { avatarId: null });
+      onAvatarOverrideChange(null);
+      setConfirmRemoveAvatar(false);
+      invalidateQueries(portalPath("profile"));
+      invalidateQueries(portalPath("overview"));
+      toast.success(t("Đã gỡ ảnh đại diện"));
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể gỡ ảnh đại diện."));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleToggleTraceConsent = async (next: boolean) => {
+    if (savingConsent) return;
+    setSavingConsent(true);
+    setConsentError(null);
+    try {
+      const saved = await api.patch<{ publicTraceConsent: boolean }>("/portal/profile/trace-consent", {
+        publicTraceConsent: next,
+      });
+      setLocalConsentOverride(saved.publicTraceConsent);
+      invalidateQueries(portalPath("profile"));
+      toast.success(
+        saved.publicTraceConsent
+          ? t("Đã bật hiển thị tên trên QR")
+          : t("Đã ẩn tên trên QR công khai"),
+      );
+    } catch (err) {
+      setConsentError(errorMessage(err, "Không thể cập nhật tùy chọn hiển thị tên trên QR."));
+    } finally {
+      setSavingConsent(false);
+    }
+  };
+
+  return (
+    <Sheet
+      variant="drawer"
+      title={t("Thông tin tài khoản")}
+      onClose={onClose}
+      className="pt-profile-sheet"
+    >
+      <div id="portal-profile-dropdown" className="pt-profile-sheet-content">
+        <input
+          ref={avatarInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          onChange={(e) => void handleAvatarChange(e)}
+          style={{ display: "none" }}
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+
+        <div className="pt-profile-popup-head is-split-card">
+          <div className="pt-profile-head-top">
+            <button
+              type="button"
+              className="pt-profile-avatar-trigger"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={uploadingAvatar}
+              title={t("Bấm để tải lên hoặc đổi ảnh đại diện hộ")}
+              aria-label={t("Tải lên hoặc đổi ảnh đại diện hộ")}
+            >
+              <div className="pt-profile-avatar-lg">
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarUrl} alt={displayName} className="pt-profile-avatar-img" loading="lazy" decoding="async" />
+                ) : (
+                  <span>{initials}</span>
+                )}
+              </div>
+              <span className="pt-profile-avatar-cam" aria-hidden="true">
+                <Camera size={13} strokeWidth={2.4} />
+              </span>
+            </button>
+
+            <div className="pt-profile-head-info">
+              <strong className="pt-profile-name" data-no-translate="true">{displayName}</strong>
+            </div>
+          </div>
+
+          <div className="pt-profile-head-split">
+            <div className="pt-profile-head-cell">
+              <span className="pt-profile-kicker" data-no-translate={profHousehold?.code ? "true" : undefined}>
+                {profHousehold?.code || "HỘ THÀNH VIÊN"}
+              </span>
+            </div>
+            <div className="pt-profile-head-cell">
+              <span className={`pt-profile-status is-${householdStatus.tone}`}>
+                {householdStatus.label}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-profile-photo-card">
+          <div className="pt-profile-photo-main">
+            <div className="pt-profile-photo-info">
+              <strong className="pt-profile-photo-title">
+                {t("Ảnh đại diện hộ")}
+              </strong>
+              <span className="pt-profile-photo-desc">
+                {t("Hiển thị trên hồ sơ truy xuất QR")}
+              </span>
+            </div>
+            <div className="pt-profile-photo-actions">
+              <button
+                type="button"
+                className="pt-profile-photo-upload-btn"
+                onClick={() => avatarInputRef.current?.click()}
+                disabled={uploadingAvatar}
+              >
+                <span>
+                  {uploadingAvatar
+                    ? t("Đang tải ảnh…")
+                    : avatarUrl
+                      ? t("Đổi ảnh")
+                      : t("Tải ảnh lên")}
+                </span>
+              </button>
+              {avatarUrl && (
+                <button
+                  type="button"
+                  className="pt-profile-photo-remove-btn"
+                  onClick={() => setConfirmRemoveAvatar(true)}
+                  disabled={uploadingAvatar}
+                  title={t("Gỡ ảnh đại diện hiện tại")}
+                  aria-label={t("Gỡ ảnh đại diện hiện tại")}
+                >
+                  <span>{t("Xóa ảnh")}</span>
+                </button>
+              )}
+            </div>
+          </div>
+          {avatarError && <InlineError message={avatarError} />}
+          {confirmRemoveAvatar && (
+            <ConfirmDialog
+              title={t("Xóa ảnh đại diện")}
+              message={t("Xác nhận xóa ảnh đại diện hiện tại của hộ nông dân?")}
+              confirmLabel={t("Xóa ảnh")}
+              danger
+              pending={uploadingAvatar}
+              error={avatarError}
+              onConfirm={() => void handleRemoveAvatar()}
+              onClose={() => {
+                if (!uploadingAvatar) setConfirmRemoveAvatar(false);
+              }}
+            />
+          )}
+        </div>
+
+        <div className="pt-profile-photo-card">
+          <div className="pt-profile-photo-main">
+            <div className="pt-profile-photo-info">
+              <strong className="pt-profile-photo-title">
+                {t("Hiển thị tên hộ trên QR công khai")}
+              </strong>
+              <span className="pt-profile-photo-desc">
+                {publicTraceConsent
+                  ? t("Đang bật - Người tiêu dùng quét QR thấy tên hộ cùng HTX Cư Né")
+                  : t("Đang tắt - Mặc định bảo mật, chỉ hiển thị tên HTX Cư Né")}
+              </span>
+            </div>
+            <div className="pt-profile-photo-actions">
+              <button
+                type="button"
+                className="pt-profile-photo-upload-btn"
+                onClick={() => void handleToggleTraceConsent(!publicTraceConsent)}
+                disabled={savingConsent}
+                aria-pressed={publicTraceConsent}
+              >
+                <span>
+                  {savingConsent
+                    ? t("Đang lưu…")
+                    : publicTraceConsent
+                      ? t("Tắt hiển thị")
+                      : t("Đồng ý hiển thị")}
+                </span>
+              </button>
+            </div>
+          </div>
+          {consentError && <InlineError message={consentError} />}
+        </div>
+
+        <div className="pt-profile-details">
+          <div className="pt-profile-row">
+            <RadialPngIcon src="/call.png" size={24} className="pt-profile-icon" />
+            <div className="pt-profile-row-content">
+              <span className="pt-profile-label">Số điện thoại</span>
+              <strong className="pt-profile-val" data-no-translate="true">
+                {profHousehold?.phone || "Chưa cập nhật"}
+              </strong>
+            </div>
+          </div>
+
+          <div className="pt-profile-row">
+            <span className="pt-profile-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, color: "#166534" }}>
+              <Mail size={20} />
+            </span>
+            <div className="pt-profile-row-content">
+              <span className="pt-profile-label">Email liên kết Google</span>
+              <strong className="pt-profile-val" data-no-translate="true">
+                {linkedEmail || "Chưa liên kết"}
+              </strong>
+            </div>
+          </div>
+
+          {profile?.household?.cccdMasked && (
+            <div className="pt-profile-row">
+              <RadialPngIcon src="/id-card.png" size={24} className="pt-profile-icon" />
+              <div className="pt-profile-row-content">
+                <span className="pt-profile-label">CCCD chủ hộ</span>
+                <strong className="pt-profile-val" data-no-translate="true">{profile.household.cccdMasked}</strong>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-profile-row">
+            <RadialPngIcon src="/placeholder.png" size={24} className="pt-profile-icon" />
+            <div className="pt-profile-row-content">
+              <span className="pt-profile-label">Địa bàn</span>
+              <strong className="pt-profile-val">
+                {formatHouseholdLocation(profHousehold?.villageName, profHousehold?.communeLocation)}
+              </strong>
+            </div>
+          </div>
+
+          {profHousehold?.villageLeader && (
+            <div className="pt-profile-row">
+              <RadialPngIcon src="/leader.png" size={24} className="pt-profile-icon" />
+              <div className="pt-profile-row-content">
+                <span className="pt-profile-label">Trưởng thôn</span>
+                <strong className="pt-profile-val" data-no-translate="true">{profHousehold.villageLeader}</strong>
+              </div>
+            </div>
+          )}
+
+          <div className="pt-profile-row">
+            <RadialPngIcon src="/scale.png" size={24} className="pt-profile-icon" />
+            <div className="pt-profile-row-content">
+              <span className="pt-profile-label">Quy mô vườn</span>
+              <strong className="pt-profile-val">
+                {profHousehold?.plotCount ?? 0} thửa -{" "}
+                {(profHousehold?.areaHa ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha
+              </strong>
+            </div>
+          </div>
+        </div>
+
+        <div className="pt-profile-footer">
+          <div className="pt-profile-lang-row" role="group" aria-label={t("Ngôn ngữ")}>
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <Globe size={21} strokeWidth={2.1} />
+            </span>
+            <span className="pt-profile-action-title">{t("Ngôn ngữ")}</span>
+            <div className="pt-lang-seg" data-no-translate translate="no">
+              <button
+                type="button"
+                className={`pt-lang-seg-btn ${lang === "vi" ? "is-active" : ""}`}
+                onClick={() => setLang("vi")}
+                aria-pressed={lang === "vi"}
+              >
+                Tiếng Việt
+              </button>
+              <button
+                type="button"
+                className={`pt-lang-seg-btn ${lang === "en" ? "is-active" : ""}`}
+                onClick={() => setLang("en")}
+                aria-pressed={lang === "en"}
+              >
+                English
+              </button>
+              <button
+                type="button"
+                className={`pt-lang-seg-btn ${lang === "zh" ? "is-active" : ""}`}
+                onClick={() => setLang("zh")}
+                aria-pressed={lang === "zh"}
+              >
+                中文
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="pt-profile-intro-btn"
+            onClick={() => {
+              onClose();
+              onOpenTwoFactor();
+            }}
+          >
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <RadialPngIcon src="/face-id.png" size={22} />
+            </span>
+            <span className="pt-profile-action-title">
+              {twoFactorEnabled ? t("Xác thực 2 lớp (OTP) - Đang bật") : t("Xác thực 2 lớp (OTP)")}
+            </span>
+            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
+          </button>
+
+          <button
+            type="button"
+            className="pt-profile-intro-btn"
+            onClick={() => {
+              onClose();
+              onOpenSessions();
+            }}
+          >
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <RadialPngIcon src="/signal.png" size={22} />
+            </span>
+            <span className="pt-profile-action-title">{t("Phiên đăng nhập và đăng xuất từ xa")}</span>
+            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
+          </button>
+
+          <button
+            type="button"
+            className="pt-profile-intro-btn"
+            onClick={() => {
+              onClose();
+              onOpenEditAccount();
+            }}
+          >
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <RadialPngIcon src="/update.png" size={21} />
+            </span>
+            <span className="pt-profile-action-title">{t("Cập nhật Email Google & Tài khoản")}</span>
+            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
+          </button>
+
+          <button
+            type="button"
+            className="pt-profile-intro-btn"
+            onClick={() => {
+              onClose();
+              onOpenChangePassword();
+            }}
+          >
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <RadialPngIcon src="/key.png" size={22} />
+            </span>
+            <span className="pt-profile-action-title">{t("Đổi mật khẩu")}</span>
+            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
+          </button>
+
+          <Link
+            href={INTRO_PATH}
+            className="pt-profile-intro-btn"
+            onClick={() => {
+              resetOverlayHistoryOnRouteLeave();
+              onClose();
+            }}
+            title={t("Về trang giới thiệu HTX Cư Né")}
+          >
+            <span className="pt-profile-action-icon" aria-hidden="true">
+              <Image src="/newlogo.png" alt="" width={24} height={24} />
+            </span>
+            <span className="pt-profile-action-title">{t("Trang giới thiệu HTX")}</span>
+            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
+          </Link>
+
+          <button
+            id="portal-logout"
+            type="button"
+            className="pt-profile-logout-btn"
+            onClick={() => {
+              onClose();
+              toast.exit(t("Đã đăng xuất"));
+              onLogout();
+            }}
+          >
+            <RadialPngIcon src="/logout.png" size={20} />
+            <span>{t("Đăng xuất")}</span>
+          </button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
+
+export function PortalEditAccountSheet({
+  initialFullName,
+  linkedEmail,
+  updateProfile,
+  onClose,
+}: {
+  initialFullName: string;
+  linkedEmail: string | null;
+  updateProfile: (payload: { fullName?: string; email?: string | null; currentPassword?: string }) => Promise<void>;
+  onClose: () => void;
+}) {
+  const { t } = usePortalLang();
+  const [accountNameInput, setAccountNameInput] = useState(initialFullName);
+  const [accountEmailInput, setAccountEmailInput] = useState(linkedEmail ?? "");
+  const [accountPasswordInput, setAccountPasswordInput] = useState("");
+  const [savingAccount, setSavingAccount] = useState(false);
+  const [accountError, setAccountError] = useState<string | null>(null);
+
+  const wipePassword = useCallback(() => {
+    setAccountPasswordInput("");
+  }, []);
+
+  useEffect(() => {
+    const onPageHide = () => {
+      wipePassword();
+    };
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      wipePassword();
+    };
+  }, [wipePassword]);
+
+  const normalizedLinkedEmail = linkedEmail ? linkedEmail.trim().toLowerCase() : null;
+  const normalizedAccountEmailInput = accountEmailInput.trim() ? accountEmailInput.trim().toLowerCase() : null;
+  const accountEmailChanged = normalizedAccountEmailInput !== normalizedLinkedEmail;
+
+  const handleClose = () => {
+    wipePassword();
+    onClose();
+  };
+
+  const handleSaveAccount = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!accountNameInput.trim()) {
+      setAccountError("Tên hiển thị không được để trống.");
+      return;
+    }
+    if (accountEmailChanged && !accountPasswordInput) {
+      setAccountError("Vui lòng nhập mật khẩu hiện tại để xác nhận thay đổi địa chỉ email liên kết.");
+      return;
+    }
+    setSavingAccount(true);
+    setAccountError(null);
+    try {
+      await updateProfile({
+        fullName: accountNameInput.trim(),
+        email: normalizedAccountEmailInput,
+        ...(accountEmailChanged ? { currentPassword: accountPasswordInput } : {}),
+      });
+      wipePassword();
+      invalidateQueries(portalPath("profile"), portalPath("overview"));
+      onClose();
+      toast.success(t("Đã lưu thông tin tài khoản"));
+    } catch (err) {
+      setAccountError(errorMessage(err, "Không thể cập nhật thông tin tài khoản."));
+    } finally {
+      setSavingAccount(false);
+    }
+  };
+
+  return (
+    <Sheet
+      variant="drawer"
+      title={t("Cập nhật Email Google và Tài khoản")}
+      onClose={handleClose}
+      className="pt-password-sheet"
+    >
+      <form className="pt-form" autoComplete="off" data-form-type="other" onSubmit={handleSaveAccount}>
+        <Field label="Tên hiển thị tài khoản" htmlFor="pt-acc-name">
+          <input
+            id="pt-acc-name"
+            type="text"
+            autoComplete="off"
+            value={accountNameInput}
+            onChange={(e) => setAccountNameInput(e.target.value)}
+            required
+          />
+        </Field>
+        <Field label="Email liên kết đăng nhập Google" htmlFor="pt-acc-email">
+          <input
+            id="pt-acc-email"
+            type="email"
+            autoComplete="off"
+            placeholder="vi-du@gmail.com"
+            value={accountEmailInput}
+            onChange={(e) => setAccountEmailInput(e.target.value)}
+          />
+        </Field>
+        {accountEmailChanged && (
+          <Field label="Mật khẩu hiện tại (xác nhận đổi email)" htmlFor="pt-acc-current-password">
+            <input
+              id="pt-acc-current-password"
+              type="password"
+              autoComplete="off"
+              spellCheck={false}
+              autoCorrect="off"
+              autoCapitalize="off"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              placeholder="Nhập mật khẩu hiện tại của bạn"
+              value={accountPasswordInput}
+              onChange={(e) => setAccountPasswordInput(e.target.value)}
+              required
+            />
+          </Field>
+        )}
+        <p className="pt-hint">
+          Email này giúp bạn đăng nhập 1 chạm bằng nút <strong>Tiếp tục với Google</strong> trên màn hình đăng nhập. Các thông tin pháp lý hộ canh tác (CCCD, diện tích, thửa đất) do Ban quản trị HTX thiết lập và quản lý.
+        </p>
+        <InlineError message={accountError} />
+        <div className="pt-form-actions">
+          <button
+            type="button"
+            className="pt-btn pt-btn-ghost"
+            onClick={handleClose}
+            disabled={savingAccount}
+          >
+            Hủy
+          </button>
+          <BusyButton
+            type="submit"
+            className="pt-btn pt-btn-primary"
+            busy={savingAccount}
+            busyLabel="Đang lưu…"
+          >
+            Lưu thay đổi
+          </BusyButton>
+        </div>
+      </form>
+    </Sheet>
+  );
+}
+
+export function PortalNotificationsDrawerSheet({
+  notifItems,
+  unreadNotifItems,
+  readNotifItems,
+  unreadCount,
+  apiNotifItems,
+  fallbackNotifItems,
+  loading,
+  error,
+  selectedNotif,
+  onSelectNotif,
+  onMarkItemReadAndAct,
+  rememberLocalReadKeys,
+  onNavigateTab,
+  onClose,
+}: {
+  notifItems: Array<AppNotification & { _readKey?: string }>;
+  unreadNotifItems: Array<AppNotification & { _readKey?: string }>;
+  readNotifItems: Array<AppNotification & { _readKey?: string }>;
+  unreadCount: number;
+  apiNotifItems: AppNotification[];
+  fallbackNotifItems: Array<AppNotification & { _readKey: string }>;
+  loading: boolean;
+  error: string | null;
+  selectedNotif: AppNotification | null;
+  onSelectNotif: (next: AppNotification | null) => void;
+  onMarkItemReadAndAct: (item: AppNotification & { _readKey?: string }) => void | Promise<void>;
+  rememberLocalReadKeys: (keys: string[]) => void;
+  onNavigateTab: (tab: PortalTabId) => void;
+  onClose: () => void;
+}) {
+  const { lang, t } = usePortalLang();
+  const isDesktopDrawer = useIsDesktopViewport(760);
+  const [markingAll, setMarkingAll] = useState(false);
+  const [notifFilter, setNotifFilter] = usePersistedState<"unread" | "read">(
+    "portal:notif-filter",
+    "unread",
+    (v): v is "unread" | "read" => v === "unread" || v === "read",
+  );
+
+  const readCount = readNotifItems.length;
+  const visibleNotifItems = notifFilter === "unread" ? unreadNotifItems : readNotifItems;
+  const selectedNotifShortcut = selectedNotif ? inferBroadcastShortcut(selectedNotif) : null;
+
+  const handleMarkAllRead = async () => {
+    setMarkingAll(true);
+    try {
+      if (apiNotifItems.length === 0 && fallbackNotifItems.length > 0) {
+        rememberLocalReadKeys(fallbackNotifItems.map((n) => n._readKey));
+      } else {
+        rememberLocalReadKeys(apiNotifItems.map((n) => `api:${n.id}`));
+        optimisticMarkNotificationRead();
+        await api.post("/notifications/read-all");
+        invalidateQueries(NOTIFICATIONS_PATH, portalPath("overview"));
+      }
+      toast.success(t("Đã đánh dấu đã đọc tất cả"));
+    } catch {
+      // Ignore
+    } finally {
+      setMarkingAll(false);
+    }
+  };
+
+  return (
+    <Sheet
+      variant="drawer"
+      title={selectedNotif ? t("Chi tiết thông báo") : t("Thông báo")}
+      onClose={() => {
+        onSelectNotif(null);
+        onClose();
+      }}
+      className="pt-notif-sheet"
+      footer={
+        selectedNotif ? (
+          <DrawerSummaryFooter
+            actions={
+              selectedNotifShortcut ? (
+                <div className="pt-notif-detail-actions">
+                  <button
+                    type="button"
+                    className="pt-btn pt-btn-ghost"
+                    onClick={() => onSelectNotif(null)}
+                  >
+                    {t("Quay lại danh sách")}
+                  </button>
+                  <button
+                    type="button"
+                    className="pt-btn pt-btn-primary"
+                    onClick={() => {
+                      onSelectNotif(null);
+                      onClose();
+                      onNavigateTab(selectedNotifShortcut.tab);
+                    }}
+                  >
+                    {t(selectedNotifShortcut.label)}
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="pt-drawer-cta"
+                  onClick={() => onSelectNotif(null)}
+                >
+                  <span>{t("Quay lại danh sách")}</span>
+                </button>
+              )
+            }
+          />
+        ) : (
+          <DrawerSummaryFooter
+            actions={
+              unreadCount > 0 ? (
+                <BusyButton
+                  type="button"
+                  className="pt-drawer-cta"
+                  busy={markingAll}
+                  busyLabel={t("Đang đánh dấu…")}
+                  onClick={() => void handleMarkAllRead()}
+                >
+                  <span>{t("Đánh dấu đọc hết")}</span>
+                </BusyButton>
+              ) : (
+                <DrawerCloseCta label={t("Đã nắm thông tin")} />
+              )
+            }
+          />
+        )
+      }
+    >
+      {selectedNotif ? (
+        <div className="pt-notif-detail-card">
+          <div className="pt-notif-detail-meta" data-no-translate="true">
+            <span>{t("Thời gian gửi")}:</span>
+            <strong>
+              {formatDate(selectedNotif.createdAt)}
+              {formatTime(selectedNotif.createdAt) ? `, ${formatTime(selectedNotif.createdAt)}` : ""}
+            </strong>
+          </div>
+          <h3 className="pt-notif-detail-title">{selectedNotif.title}</h3>
+          {selectedNotif.body && <p className="pt-notif-detail-body">{selectedNotif.body}</p>}
+        </div>
+      ) : (
+        <div className="pt-stack" style={{ gap: 14 }}>
+          {notifItems.length > 0 && (
+            <div className="pt-notif-toolbar">
+              <div className="pt-notif-filter-group">
+                <button
+                  type="button"
+                  className={`pt-btn pt-btn-sm ${notifFilter === "unread" ? "pt-btn-primary is-active" : "pt-btn-ghost"}`}
+                  aria-pressed={notifFilter === "unread"}
+                  onClick={() => setNotifFilter("unread")}
+                >
+                  Chưa đọc ({unreadCount})
+                </button>
+                <button
+                  type="button"
+                  className={`pt-btn pt-btn-sm ${notifFilter === "read" ? "pt-btn-primary is-active" : "pt-btn-ghost"}`}
+                  aria-pressed={notifFilter === "read"}
+                  onClick={() => setNotifFilter("read")}
+                >
+                  Đã đọc ({readCount})
+                </button>
+              </div>
+              {!isDesktopDrawer && notifFilter === "unread" && unreadCount > 0 && (
+                <div className="pt-notif-action-group">
+                  <BusyButton
+                    type="button"
+                    className="pt-btn pt-btn-ghost pt-btn-sm pt-notif-markall-btn"
+                    busy={markingAll}
+                    busyLabel="Đang đánh dấu…"
+                    onClick={() => void handleMarkAllRead()}
+                  >
+                    <span>Đọc hết</span>
+                  </BusyButton>
+                </div>
+              )}
+            </div>
+          )}
+
+          <StateBlock loading={loading} error={error} variant="rows" />
+
+          {!loading && visibleNotifItems.length === 0 && (
+            <EmptyState
+              icon="none"
+              variant={notifItems.length > 0 && notifFilter === "read" ? "inboxRead" : "notify"}
+            >
+              {notifItems.length === 0
+                ? t("Hiện chưa có thông báo mới nào từ HTX.")
+                : notifFilter === "unread"
+                  ? t("Bạn đã đọc hết tất cả thông báo.")
+                  : t("Chưa có thông báo nào đã đọc.")}
+            </EmptyState>
+          )}
+
+          {visibleNotifItems.length > 0 && (
+            <div className="pt-notif-day-list">
+              {groupNotificationsByDay(visibleNotifItems, lang).map((group) => (
+                <section key={group.dayKey} className="pt-notif-day-group" aria-label={group.heading}>
+                  <div className="pt-notif-day-heading" data-no-translate="true">
+                    {group.heading}
+                  </div>
+                  <ul className="pt-notif-list">
+                    {group.items.map((item) => {
+                      const isUnread = !item.readAt;
+                      const timeLabel = formatTime(item.createdAt);
+                      const notifIcon = resolveNotificationIcon(item);
+                      const isSecurity = isSecurityWarningNotification(item);
+                      return (
+                        <li
+                          key={item.id}
+                          className={`pt-notif-item ${isUnread ? "is-unread" : "is-read"} ${isSecurity ? "is-system" : ""}`.trim()}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => void onMarkItemReadAndAct(item)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              void onMarkItemReadAndAct(item);
+                            }
+                          }}
+                        >
+                          {notifIcon && (
+                            <span className="pt-notif-lead-slot" aria-hidden="true">
+                              <PublicIcon
+                                src={notifIcon.src}
+                                size={notifIcon.size ?? 22}
+                                color={notifIcon.color}
+                                className="pt-notif-lead-icon"
+                              />
+                            </span>
+                          )}
+                          <div className="pt-notif-content">
+                            <div className="pt-notif-head">
+                              <strong>{item.title}</strong>
+                              {timeLabel && (
+                                <span className="pt-notif-time" data-no-translate="true">
+                                  {timeLabel}
+                                </span>
+                              )}
+                            </div>
+                            {item.body && <p className="pt-notif-body">{item.body}</p>}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </Sheet>
+  );
+}

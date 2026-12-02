@@ -197,11 +197,6 @@ export function encodedImageName(name: string, mimeType: string): string {
   return `${base}.${ext}`;
 }
 
-/** Giữ tương thích cho các chỗ gọi cũ. */
-export function jpegName(name: string): string {
-  return encodedImageName(name, "image/jpeg");
-}
-
 /**
  * Kiểm tra nhanh siêu dữ liệu video trên trình duyệt (thời lượng + chụp 1 khung hình đại diện siêu nhẹ ~12 KB)
  * rồi giải phóng bộ giải mã video ngay lập tức để không giữ bộ đệm video trong RAM điện thoại.
@@ -345,48 +340,10 @@ export async function uploadOptimizedFile(file: File, purpose: UploadPurpose): P
   return api.upload(blob, purpose, name, { sha256 });
 }
 
-/** Bí danh chuẩn cho luồng kiểm tra MIME + nén + tải tệp phương tiện lên máy chủ. */
-export const uploadMedia = uploadOptimizedFile;
-
 /** Nén (nếu là ảnh) rồi tải lên `/api/uploads`, trả về id tệp. */
 export async function uploadPortalFile(file: File, purpose: UploadPurpose): Promise<number> {
   const uploaded = await uploadOptimizedFile(file, purpose);
   return uploaded.id;
-}
-
-/**
- * Tải hàng loạt ảnh/video theo hàng đợi giới hạn đồng thời (tối đa 2 luồng nén + tải cùng lúc)
- * để tránh tràn bộ nhớ trên điện thoại phổ thông và không nghẽn băng thông 3G/4G tại vườn.
- */
-export async function uploadOptimizedFilesBatch(
-  files: File[],
-  purpose: UploadPurpose,
-  options: {
-    concurrency?: number;
-    onProgress?: (completed: number, total: number) => void;
-  } = {},
-): Promise<UploadedFile[]> {
-  const total = files.length;
-  if (total === 0) return [];
-  const concurrency = Math.max(1, Math.min(options.concurrency ?? 2, 3));
-  const results = new Array<UploadedFile>(total);
-  let nextIndex = 0;
-  let completed = 0;
-
-  async function worker() {
-    while (true) {
-      const current = nextIndex;
-      nextIndex += 1;
-      if (current >= total) return;
-      results[current] = await uploadOptimizedFile(files[current], purpose);
-      completed += 1;
-      options.onProgress?.(completed, total);
-    }
-  }
-
-  const workers = Array.from({ length: Math.min(concurrency, total) }, () => worker());
-  await Promise.all(workers);
-  return results;
 }
 
 export function formatBytesCompact(bytes: number): string {

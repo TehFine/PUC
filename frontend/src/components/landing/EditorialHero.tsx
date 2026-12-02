@@ -134,8 +134,12 @@ const HeroGridSection = memo(function HeroGridSection({
         </div>
         <div className="eh-mobile-numbers" aria-label="Quy mô vùng trồng Cư Né">
           <div className="eh-num-item">
-            <strong>{qualifiedStr}</strong>
-            <span>hộ thành viên đạt chuẩn</span>
+            <strong>{householdsStr}</strong>
+            <span>
+              {qualifiedStr !== "-"
+                ? `hộ thành viên (${qualifiedStr} đạt chuẩn)`
+                : "hộ thành viên liên kết"}
+            </span>
           </div>
           <div className="eh-num-item">
             <strong>{areaStr}</strong>

@@ -109,10 +109,6 @@ export function setActiveDomLang(lang: PortalLang): void {
   activeDomLang = lang;
 }
 
-export function getActiveDomLang(): PortalLang {
-  return activeDomLang;
-}
-
 export function clearDynTranslationCache(): void {
   translationEpoch += 1;
   for (const lang of ["en", "zh"] as const) {

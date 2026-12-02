@@ -75,10 +75,11 @@ interface StoreEntry {
 }
 
 const OVERVIEW_STORAGE_KEY = "puc:public-overview:v1";
+const PUBLIC_STREAM_URL = "/api/public/trace-stream";
 const REQUEST_TIMEOUT_MS = 20_000;
 const RETRY_DELAY_MS = 1500;
-const MOUNT_FRESH_MS = 15_000;
-const FOCUS_REVALIDATE_MS = 20_000;
+const MOUNT_FRESH_MS = 2_500;
+const FOCUS_REVALIDATE_MS = 2_000;
 
 const SERVER_SNAPSHOT: State<never> = Object.freeze({
   data: null,
@@ -116,6 +117,9 @@ function getCachedInitialSnapshot<T>(initialData: T | null): State<T> {
 const entries = new Map<string, StoreEntry>();
 const listeners = new Set<() => void>();
 let globalListenersAttached = false;
+let publicStream: EventSource | null = null;
+let streamReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let streamAttempt = 0;
 
 function emitChange() {
   for (const listener of listeners) {
@@ -177,11 +181,15 @@ function ensureEntry(path: string): StoreEntry {
 }
 
 /** Đối chiếu qua If-None-Match (304 Not Modified) để tránh tải lại JSON lớn trên trang giới thiệu khi dữ liệu chưa đổi. */
-async function fetchJson<T>(path: string, entry: StoreEntry): Promise<{ status: 304 } | { status: 200; data: T; etag: string | null }> {
+async function fetchJson<T>(
+  path: string,
+  entry: StoreEntry,
+  force = false,
+): Promise<{ status: 304 } | { status: 200; data: T; etag: string | null }> {
   const startedAt = performance.now();
   try {
     const headers: Record<string, string> | undefined =
-      entry.etag && entry.state.data !== null ? { "If-None-Match": entry.etag } : undefined;
+      !force && entry.etag && entry.state.data !== null ? { "If-None-Match": entry.etag } : undefined;
     const response = await fetch(`/api/public/${path}`, {
       cache: "no-store",
       headers,
@@ -205,10 +213,10 @@ function revalidate(path: string, force = false): Promise<unknown> {
     return Promise.resolve(entry.state.data);
   }
 
-  const request = fetchJson<unknown>(path, entry)
+  const request = fetchJson<unknown>(path, entry, force)
     .catch(async () => {
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
-      return fetchJson<unknown>(path, entry);
+      return fetchJson<unknown>(path, entry, force);
     })
     .then((result) => {
       entry.updatedAt = Date.now();
@@ -257,6 +265,56 @@ export function invalidatePublicCache() {
   }
 }
 
+function closePublicStream(): void {
+  if (streamReconnectTimer !== null) {
+    clearTimeout(streamReconnectTimer);
+    streamReconnectTimer = null;
+  }
+  if (publicStream) {
+    publicStream.close();
+    publicStream = null;
+  }
+}
+
+function syncPublicStreamLifecycle(): void {
+  if (typeof window === "undefined" || typeof EventSource === "undefined") return;
+  const isVisible = typeof document === "undefined" || document.visibilityState === "visible";
+  if (listeners.size === 0 || !isVisible) {
+    closePublicStream();
+    return;
+  }
+  if (publicStream || streamReconnectTimer !== null) return;
+
+  try {
+    const es = new EventSource(PUBLIC_STREAM_URL);
+    publicStream = es;
+    es.onopen = () => {
+      streamAttempt = 0;
+    };
+    es.onmessage = () => {
+      streamAttempt = 0;
+      invalidatePublicCache();
+    };
+    es.onerror = () => {
+      if (publicStream === es) {
+        es.close();
+        publicStream = null;
+      }
+      if (listeners.size === 0 || (typeof document !== "undefined" && document.visibilityState !== "visible")) {
+        return;
+      }
+      const delay = Math.min(30_000, 2_000 * 2 ** Math.min(streamAttempt, 4));
+      streamAttempt += 1;
+      streamReconnectTimer = setTimeout(() => {
+        streamReconnectTimer = null;
+        syncPublicStreamLifecycle();
+      }, delay);
+    };
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn EventSource
+  }
+}
+
 function attachGlobalListeners() {
   if (globalListenersAttached || typeof window === "undefined") return;
   globalListenersAttached = true;
@@ -273,6 +331,7 @@ function attachGlobalListeners() {
   }
 
   const revalidateOnFocus = () => {
+    syncPublicStreamLifecycle();
     if (listeners.size === 0) return;
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     const now = Date.now();
@@ -285,6 +344,7 @@ function attachGlobalListeners() {
 
   window.addEventListener("focus", revalidateOnFocus);
   document.addEventListener("visibilitychange", revalidateOnFocus);
+  window.addEventListener("pagehide", closePublicStream);
 }
 
 export function usePublic<T>(path: string, initialData: T | null = null): State<T> {
@@ -292,16 +352,18 @@ export function usePublic<T>(path: string, initialData: T | null = null): State<
     (onStoreChange: () => void) => {
       attachGlobalListeners();
       listeners.add(onStoreChange);
+      syncPublicStreamLifecycle();
       const entry = ensureEntry(path);
-      if (initialData !== null && entry.state.data === null && entry.updatedAt === 0) {
+      if (initialData !== null && entry.updatedAt === 0) {
         entry.state = getCachedInitialSnapshot(initialData);
-        entry.updatedAt = Date.now();
+        persistData(path, initialData);
       }
       if (Date.now() - entry.updatedAt >= MOUNT_FRESH_MS) {
         void revalidate(path).catch(() => undefined);
       }
       return () => {
         listeners.delete(onStoreChange);
+        syncPublicStreamLifecycle();
       };
     },
     [initialData, path],
@@ -309,7 +371,7 @@ export function usePublic<T>(path: string, initialData: T | null = null): State<
 
   const getSnapshot = useCallback((): State<T> => {
     const entry = ensureEntry(path);
-    if (entry.state.data === null && initialData !== null && !entry.state.error) {
+    if (initialData !== null && entry.updatedAt === 0 && !entry.state.error) {
       return getCachedInitialSnapshot(initialData);
     }
     return entry.state as State<T>;

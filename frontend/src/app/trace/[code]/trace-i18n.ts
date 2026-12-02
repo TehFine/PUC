@@ -2168,23 +2168,6 @@ export function localizeGrowingZoneName(rawName: string, lang: TraceLang): strin
     : "Cư Né Cooperative Linked Durian Growing Zone";
 }
 
-export function localizeGroupName(rawGroup: string, householdCount: number, lang: TraceLang): string {
-  const normalizedGroup = normalizeKrongBukAdminText(rawGroup || "");
-  if (lang === "vi") return normalizedGroup;
-  const cleaned = normalizedGroup.replace(/\([^)]*\)/g, "").trim();
-  const placeMatch = /(?:xã|thôn|buôn|HTX)\s+(.+)$/i.exec(cleaned);
-  const proper = placeMatch?.[1]?.trim() || "Krông Búk";
-
-  if (householdCount > 1) {
-    return lang === "zh"
-      ? `${proper} VietGAP 榴莲联合生产组（${householdCount} 户成员果园）`
-      : `${proper} VietGAP Durian Producer Group (${householdCount} member households)`;
-  }
-  return lang === "zh"
-    ? `${proper} VietGAP 榴莲生产组`
-    : `${proper} VietGAP Durian Producer Group`;
-}
-
 export function localizeLabName(rawLab: string, lang: TraceLang): string {
   const trimmed = (rawLab || "").trim();
   if (!trimmed || lang === "vi") return trimmed;
@@ -2229,28 +2212,6 @@ export function localizeLabName(rawLab: string, lang: TraceLang): string {
 
   return trimmed
     .replace(/\bViệt\s+Nam\b/gi, lang === "zh" ? "越南" : "Vietnam");
-}
-
-export function localizeOwnerLabel(rawOwner: string, lang: TraceLang): string {
-  const trimmed = (rawOwner || "").trim();
-  if (!trimmed || lang === "vi") return trimmed;
-
-  const memberMatch = /^Hộ\s+thành\s+viên\s+(.+)$/i.exec(trimmed);
-  if (memberMatch) {
-    const rest = memberMatch[1].trim();
-    if (/^(?:HTX\s+)?Cư\s+Né$/i.test(rest)) {
-      return lang === "zh" ? "Cư Né 合作社成员农户" : "Cư Né Cooperative Member Grower";
-    }
-    return lang === "zh" ? `合作社成员户 ${rest}` : `Member Household ${rest}`;
-  }
-
-  const hhPrefix = /^Hộ\s+(.+)$/i.exec(trimmed);
-  if (hhPrefix) {
-    const proper = hhPrefix[1].trim();
-    return lang === "zh" ? `农户 ${proper}` : `Grower ${proper}`;
-  }
-
-  return trimmed;
 }
 
 export function localizeAssessedBy(rawUnit: string, lang: TraceLang): string {
@@ -2308,24 +2269,6 @@ export function localizeVillageLabel(rawVillage: string, lang: TraceLang): strin
   });
 
   return lang === "zh" ? [...mapped].reverse().join(" ") : mapped.join(", ");
-}
-
-export function localizeInspectionNote(rawNote: string, lang: TraceLang): string {
-  const m = /(\d{4})-(\d{2})-(\d{2})/.exec(rawNote);
-  if (m?.[1] && m[2] && m[3]) {
-    if (lang === "vi") {
-      return `Kiểm tra định kỳ tại vườn (gần nhất ngày ${m[3]}/${m[2]}/${m[1]}).`;
-    }
-    return lang === "zh"
-      ? `种植区已完成定期现场核查（最近日期：${m[1]}-${m[2]}-${m[3]}）。`
-      : `Growing zone periodically inspected (latest: ${m[1]}-${m[2]}-${m[3]}).`;
-  }
-  if (lang === "vi") {
-    return "Vùng trồng được Ban Kỹ thuật Hợp tác xã Cư Né kiểm tra định kỳ trong vụ.";
-  }
-  return lang === "zh"
-    ? "种植区已由 Cư Né 合作社技术委员会完成定期农事与安全间隔期核查。"
-    : "Growing zone inspected and supervised by Cư Né Cooperative Technical Board.";
 }
 
 export function localizeTimelineStep(

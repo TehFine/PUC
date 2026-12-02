@@ -1,5 +1,4 @@
 import React from "react";
-import type { PortalTabId } from "./PortalApp";
 
 export interface RadialIconProps {
   size?: number;
@@ -65,12 +64,3 @@ export function AuditIcon({ size = 24, className }: RadialIconProps) {
 export function BrainQuestionMarkIcon({ size = 24, className }: RadialIconProps) {
   return <RadialPngIcon src="/education.png" size={size} className={className} />;
 }
-
-export const RADIAL_ICONS: Record<PortalTabId, React.ComponentType<RadialIconProps>> = {
-  home: HouseCircleCheckIcon,
-  plots: LandLayerLocationIcon,
-  diary: DocumentWriterIcon,
-  stamps: QrTagIcon,
-  inspection: AuditIcon,
-  learn: BrainQuestionMarkIcon,
-};

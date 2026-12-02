@@ -9,7 +9,7 @@ import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { useIsDesktopViewport } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
-import type { HarvestItem } from "@/types/entities";
+import type { HarvestItem } from "@/types/harvest";
 import { api, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT, AUTH_SCOPE_CHANGED_EVENT } from "@/lib/api-client";
 import { useBackLayer } from "@/lib/back-navigation";
 import {
@@ -714,8 +714,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-topbar {
           position: relative;
           z-index: 6;
+          isolation: isolate;
           flex-shrink: 0;
-          background: #eeeef2;
+          background: transparent;
           border-bottom: none;
           touch-action: pinch-zoom;
         }
@@ -725,16 +726,17 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           position: absolute;
           left: 0;
           right: 0;
-          top: 100%;
-          height: 20px;
-          z-index: 6;
+          top: 0;
+          bottom: -22px;
+          z-index: -1;
           pointer-events: none;
           background: linear-gradient(
             180deg,
-            #eeeef2 0%,
-            rgba(238, 238, 242, 0.95) 22%,
-            rgba(238, 238, 242, 0.76) 48%,
-            rgba(238, 238, 242, 0.36) 76%,
+            rgba(238, 238, 242, 0.9) 0%,
+            rgba(238, 238, 242, 0.79) 36%,
+            rgba(238, 238, 242, 0.62) 58%,
+            rgba(238, 238, 242, 0.34) 78%,
+            rgba(238, 238, 242, 0.11) 91%,
             rgba(238, 238, 242, 0) 100%
           );
         }
@@ -745,7 +747,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           grid-template-columns: 36px minmax(0, 1fr) 36px;
           align-items: center;
           gap: 12px;
-          background: #eeeef2;
+          background: transparent;
         }
 
         @media screen and (min-width: 760px) {
@@ -806,6 +808,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-body {
           flex: 1;
           min-height: 0;
+          margin-top: -54px;
+          padding-top: 54px;
+          scroll-padding-top: 66px;
           overflow-y: auto;
           overflow-x: hidden;
           -webkit-overflow-scrolling: touch;
