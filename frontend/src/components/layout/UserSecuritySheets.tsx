@@ -1,14 +1,36 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { EmptyState, Field, Sheet } from "@/components/portal/ui";
 import { ConfirmDialog, ModalDismissButton } from "@/components/ui/Modal";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
-import { api, errorMessage } from "@/lib/api-client";
+import {
+  api,
+  ApiError,
+  AUTH_EXPIRED_EVENT,
+  AUTH_LOGOUT_EVENT,
+  AUTH_SCOPE_CHANGED_EVENT,
+  errorMessage,
+} from "@/lib/api-client";
+import { SESSIONS_SYNC_EVENT } from "@/lib/realtime-notifications";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
 import type { TwoFactorSetupResponse, UserSessionItem } from "@/types/api";
+
+let warmSessionsCache: UserSessionItem[] | null = null;
+let warmSessionsListenersBound = false;
+
+function bindWarmSessionsResetListeners(): void {
+  if (warmSessionsListenersBound || typeof window === "undefined") return;
+  warmSessionsListenersBound = true;
+  const clearWarmCache = () => {
+    warmSessionsCache = null;
+  };
+  window.addEventListener(AUTH_LOGOUT_EVENT, clearWarmCache);
+  window.addEventListener(AUTH_EXPIRED_EVENT, clearWarmCache);
+  window.addEventListener(AUTH_SCOPE_CHANGED_EVENT, clearWarmCache);
+}
 
 function summarizeUserAgent(ua: string | null | undefined): string {
   if (!ua) return "Trình duyệt không xác định";
@@ -461,76 +483,170 @@ export function ActiveSessionsSheet({
   onClose: () => void;
   onRevokedCurrent: () => Promise<void>;
 }) {
-  const [sessions, setSessions] = useState<UserSessionItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<number | "others" | null>(null);
+  bindWarmSessionsResetListeners();
+  const [sessions, setSessions] = useState<UserSessionItem[]>(() => warmSessionsCache ?? []);
+  const [loading, setLoading] = useState(() => warmSessionsCache === null);
   const [err, setErr] = useState<string | null>(null);
   const [confirmRevoke, setConfirmRevoke] = useState<UserSessionItem | "others" | null>(null);
+  const pendingRevokeIdsRef = useRef<Set<number>>(new Set());
+  const mountedRef = useRef(true);
 
-  const loadSessions = useCallback(async () => {
-    setLoading(true);
-    setErr(null);
-    try {
-      const res = await api.get<{ data: UserSessionItem[] }>("/auth/sessions");
-      setSessions(res.data ?? []);
-    } catch (e) {
-      setErr(errorMessage(e, "Không tải được danh sách phiên đăng nhập."));
-    } finally {
-      setLoading(false);
+  const applyServerSessions = useCallback((incoming: UserSessionItem[]) => {
+    const inFlight = pendingRevokeIdsRef.current;
+    const filtered = inFlight.size > 0 ? incoming.filter((s) => !inFlight.has(s.id)) : incoming;
+    warmSessionsCache = filtered;
+    if (mountedRef.current) {
+      setSessions(filtered);
     }
   }, []);
 
+  const silentRefreshSessions = useCallback(async () => {
+    try {
+      const res = await api.get<{ data: UserSessionItem[] }>("/auth/sessions");
+      applyServerSessions(res.data ?? []);
+    } catch {
+      // Giữ nguyên danh sách đang hiển thị khi làm mới ngầm gặp gián đoạn mạng tạm thời.
+    }
+  }, [applyServerSessions]);
+
   useEffect(() => {
-    let active = true;
+    mountedRef.current = true;
+    const hadWarmCache = warmSessionsCache !== null;
     api
       .get<{ data: UserSessionItem[] }>("/auth/sessions")
       .then((res) => {
-        if (active) setSessions(res.data ?? []);
+        applyServerSessions(res.data ?? []);
       })
       .catch((e) => {
-        if (active) setErr(errorMessage(e, "Không tải được danh sách phiên đăng nhập."));
+        if (mountedRef.current && !hadWarmCache) {
+          setErr(errorMessage(e, "Không tải được danh sách phiên đăng nhập."));
+        }
       })
       .finally(() => {
-        if (active) setLoading(false);
+        if (mountedRef.current) setLoading(false);
       });
-    return () => {
-      active = false;
-    };
-  }, []);
 
-  const handleRevokeOne = async (session: UserSessionItem) => {
-    setBusyId(session.id);
-    setErr(null);
-    try {
-      const res = await api.delete<{ revokedCurrent?: boolean }>(`/auth/sessions/${session.id}`);
-      setConfirmRevoke(null);
-      if (res?.revokedCurrent || session.isCurrent) {
-        toast.exit("Đã đăng xuất");
-        await onRevokedCurrent();
-        return;
+    const onSessionsSync = () => {
+      void silentRefreshSessions();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void silentRefreshSessions();
       }
-      toast.exit("Đã xóa phiên đăng nhập từ xa.");
-      await loadSessions();
-    } catch (e) {
-      setErr(errorMessage(e, "Không thể thu hồi phiên đăng nhập này."));
-    } finally {
-      setBusyId(null);
+    };
+    window.addEventListener(SESSIONS_SYNC_EVENT, onSessionsSync);
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      mountedRef.current = false;
+      window.removeEventListener(SESSIONS_SYNC_EVENT, onSessionsSync);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [applyServerSessions, silentRefreshSessions]);
+
+  const handleRevokeOne = (session: UserSessionItem) => {
+    setConfirmRevoke(null);
+    setErr(null);
+
+    if (session.isCurrent) {
+      toast.exit("Đã đăng xuất");
+      void api
+        .delete<{ revokedCurrent?: boolean }>(`/auth/sessions/${session.id}`)
+        .catch(() => undefined)
+        .finally(() => {
+          void onRevokedCurrent();
+        });
+      return;
     }
+
+    pendingRevokeIdsRef.current.add(session.id);
+    setSessions((prev) => {
+      const next = prev.filter((s) => s.id !== session.id);
+      warmSessionsCache = next;
+      return next;
+    });
+    toast.exit("Đã xóa phiên đăng nhập từ xa.");
+
+    void api
+      .delete<{ revokedCurrent?: boolean }>(`/auth/sessions/${session.id}`)
+      .then((res) => {
+        pendingRevokeIdsRef.current.delete(session.id);
+        if (res?.revokedCurrent) {
+          void onRevokedCurrent();
+        }
+      })
+      .catch((e) => {
+        pendingRevokeIdsRef.current.delete(session.id);
+        if (e instanceof ApiError && e.status === 404) {
+          return;
+        }
+        const msg = errorMessage(e, "Không thể thu hồi phiên đăng nhập này.");
+        toast.error(msg);
+        if (mountedRef.current) {
+          setErr(msg);
+          setSessions((prev) => {
+            if (prev.some((s) => s.id === session.id)) return prev;
+            const restored = [...prev, session].sort((a, b) => {
+              if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
+              return (
+                new Date(b.lastUsedAt || b.createdAt).getTime() -
+                new Date(a.lastUsedAt || a.createdAt).getTime()
+              );
+            });
+            warmSessionsCache = restored;
+            return restored;
+          });
+        }
+      });
   };
 
-  const handleRevokeOthers = async () => {
-    setBusyId("others");
+  const handleRevokeOthers = () => {
+    const removedSessions = sessions.filter((s) => !s.isCurrent);
+    setConfirmRevoke(null);
     setErr(null);
-    try {
-      const res = await api.post<{ revokedCount: number }>("/auth/sessions/revoke-others");
-      setConfirmRevoke(null);
-      toast.exit(`Đã xóa phiên đăng nhập trên ${res.revokedCount ?? 0} thiết bị khác.`);
-      await loadSessions();
-    } catch (e) {
-      setErr(errorMessage(e, "Không thể đăng xuất các thiết bị khác."));
-    } finally {
-      setBusyId(null);
+    if (removedSessions.length === 0) return;
+
+    for (const s of removedSessions) {
+      pendingRevokeIdsRef.current.add(s.id);
     }
+    setSessions((prev) => {
+      const next = prev.filter((s) => s.isCurrent);
+      warmSessionsCache = next;
+      return next;
+    });
+    toast.exit(`Đã xóa phiên đăng nhập trên ${removedSessions.length} thiết bị khác.`);
+
+    void api
+      .post<{ revokedCount: number }>("/auth/sessions/revoke-others")
+      .then(() => {
+        for (const s of removedSessions) {
+          pendingRevokeIdsRef.current.delete(s.id);
+        }
+      })
+      .catch((e) => {
+        for (const s of removedSessions) {
+          pendingRevokeIdsRef.current.delete(s.id);
+        }
+        const msg = errorMessage(e, "Không thể đăng xuất các thiết bị khác.");
+        toast.error(msg);
+        if (mountedRef.current) {
+          setErr(msg);
+          setSessions((prev) => {
+            const existingIds = new Set(prev.map((s) => s.id));
+            const merged = [...prev, ...removedSessions.filter((s) => !existingIds.has(s.id))].sort(
+              (a, b) => {
+                if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
+                return (
+                  new Date(b.lastUsedAt || b.createdAt).getTime() -
+                  new Date(a.lastUsedAt || a.createdAt).getTime()
+                );
+              },
+            );
+            warmSessionsCache = merged;
+            return merged;
+          });
+        }
+      });
   };
 
   const otherCount = sessions.filter((s) => !s.isCurrent).length;
@@ -548,15 +664,13 @@ export function ActiveSessionsSheet({
         </p>
 
         {otherCount > 0 && (
-          <BusyButton
+          <button
             type="button"
             className="pt-btn pt-btn-danger session-revoke-all-btn"
-            busy={busyId === "others"}
-            busyLabel="Đang thu hồi…"
             onClick={() => setConfirmRevoke("others")}
           >
             Xóa phiên tất cả thiết bị khác ({otherCount})
-          </BusyButton>
+          </button>
         )}
 
         <InlineError message={err} />
@@ -596,10 +710,9 @@ export function ActiveSessionsSheet({
                     <button
                       type="button"
                       className="btn btn-danger btn-sm session-revoke-btn"
-                      disabled={busyId !== null}
                       onClick={() => setConfirmRevoke(s)}
                     >
-                      {busyId === s.id ? "Đang xóa…" : "Xóa phiên"}
+                      Xóa phiên
                     </button>
                   </div>
                 )}
@@ -626,13 +739,14 @@ export function ActiveSessionsSheet({
           }
           confirmLabel={confirmRevoke === "others" ? "Xóa tất cả" : "Xóa phiên"}
           danger
-          pending={busyId !== null}
-          onConfirm={() =>
-            void (confirmRevoke === "others" ? handleRevokeOthers() : handleRevokeOne(confirmRevoke))
-          }
-          onClose={() => {
-            if (busyId === null) setConfirmRevoke(null);
+          onConfirm={() => {
+            if (confirmRevoke === "others") {
+              handleRevokeOthers();
+            } else {
+              handleRevokeOne(confirmRevoke);
+            }
           }}
+          onClose={() => setConfirmRevoke(null)}
         />
       )}
     </Sheet>

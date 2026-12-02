@@ -431,15 +431,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     let lastSecurityRevokeToastAt = 0;
     const onExpired = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ code?: string; message?: string }>).detail;
-      if (detail?.code === "SESSION_BINDING_MISMATCH" && detail.message) {
+      const detail = (ev as CustomEvent<{ code?: string; reason?: string; message?: string }>).detail;
+      if (
+        (detail?.code === "SESSION_BINDING_MISMATCH" || detail?.code === "SESSION_REVOKED") &&
+        detail.message
+      ) {
         const now = Date.now();
         if (now - lastSecurityRevokeToastAt >= 4_000) {
           lastSecurityRevokeToastAt = now;
-          toast.securityWarn(detail.message);
+          if (detail.code === "SESSION_REVOKED" && detail.reason === "remote_logout") {
+            toast.exit(detail.message);
+          } else {
+            toast.securityWarn(detail.message);
+          }
         }
       }
       clearClientAuthState({ redirectProtected: true, broadcastLogout: true });
+      if (
+        typeof window !== "undefined" &&
+        detail?.code === "SESSION_REVOKED" &&
+        isProtectedPath(window.location.pathname)
+      ) {
+        window.setTimeout(() => {
+          if (isProtectedPath(window.location.pathname)) {
+            window.location.replace("/login");
+          }
+        }, 280);
+      }
     };
 
     const onPageShow = (e: PageTransitionEvent) => {

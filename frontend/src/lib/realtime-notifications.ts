@@ -13,6 +13,7 @@ import {
   type PortalKey,
 } from "@/hooks/use-portal";
 import {
+  api,
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
   AUTH_SCOPE_CHANGED_EVENT,
@@ -36,11 +37,15 @@ interface RealtimeNotificationPayload {
   createdAt: string;
 }
 
+export const SESSIONS_SYNC_EVENT = "puc:sessions-sync";
+
 type RealtimeStreamMessage =
   | { type: "notification"; item: RealtimeNotificationPayload }
   | { type: "notifications-sync"; readIds?: number[]; readAll?: boolean }
   | { type: "system-alert"; audience: "all" | "farmer" | "staff"; active: boolean }
-  | { type: "data-sync"; tags: string[] };
+  | { type: "data-sync"; tags: string[] }
+  | { type: "session-revoked"; reason?: "remote_logout" | "security"; sessionId?: number | null }
+  | { type: "sessions-sync" };
 
 const STREAM_URL = "/api/notifications/stream";
 const SEEN_IDS_CAP = 120;
@@ -70,6 +75,7 @@ let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 let reconnectAttempt = 0;
 let hasOpenedOnce = false;
 let lifecycleBound = false;
+let lastAuthProbeAt = 0;
 const toastedIds = new Set<number>();
 
 function rememberToastedId(id: number): boolean {
@@ -240,6 +246,32 @@ function handleStreamData(raw: string): void {
   }
   if (!parsed || typeof parsed !== "object") return;
 
+  if (parsed.type === "session-revoked") {
+    closeActiveStream();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent(AUTH_EXPIRED_EVENT, {
+          detail: {
+            code: "SESSION_REVOKED",
+            reason: parsed.reason ?? "remote_logout",
+            message:
+              parsed.reason === "security"
+                ? "Phiên đăng nhập đã được thu hồi để bảo vệ tài khoản."
+                : "Phiên đăng nhập trên thiết bị này đã bị xóa từ xa.",
+          },
+        }),
+      );
+    }
+    return;
+  }
+
+  if (parsed.type === "sessions-sync") {
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event(SESSIONS_SYNC_EVENT));
+    }
+    return;
+  }
+
   if (parsed.type === "notification" && parsed.item) {
     prependRealtimeNotification(parsed.item);
     syncRelatedLiveQueries(parsed.item);
@@ -386,6 +418,14 @@ function connectStreamIfNeeded(): void {
       if (eventSource === es) {
         es.close();
         eventSource = null;
+        if (
+          subscriberCount > 0 &&
+          (typeof navigator === "undefined" || navigator.onLine !== false) &&
+          Date.now() - lastAuthProbeAt >= 2_500
+        ) {
+          lastAuthProbeAt = Date.now();
+          void api.get("/auth/me").catch(() => undefined);
+        }
         scheduleReconnect();
       }
     };

@@ -448,13 +448,25 @@ export default function AccountsTab({
           method="post"
           confirmLabel="Thu hồi phiên"
           danger
+          optimistic
           successMessage={`Đã đăng xuất từ xa các phiên của tài khoản ${revokingAccount.username}.`}
           onClose={() => setRevokingAccount(null)}
           onDone={() => {
+            const targetId = revokingAccount.id;
             setViewingSnapshot((prev) =>
-              prev && prev.id === revokingAccount.id ? { ...prev, activeSessionCount: 0 } : prev,
+              prev && prev.id === targetId ? { ...prev, activeSessionCount: 0 } : prev,
             );
             setRevokingAccount(null);
+          }}
+          onOptimisticSettled={() => {
+            void list.refresh();
+          }}
+          onOptimisticError={() => {
+            const prevCount = revokingAccount.activeSessionCount ?? 1;
+            const targetId = revokingAccount.id;
+            setViewingSnapshot((prev) =>
+              prev && prev.id === targetId ? { ...prev, activeSessionCount: prevCount } : prev,
+            );
             void list.refresh();
           }}
         />
