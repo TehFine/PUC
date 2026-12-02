@@ -135,18 +135,18 @@
 }
 
 .map-toolgroup.plotmap-dock {
-  padding: 0 !important;
-  overflow: visible !important;
+  padding: var(--map-dock-padding, 3px) !important;
+  overflow: hidden !important;
 }
 
 .plotmap-dock-track {
   display: flex;
   align-items: center;
   gap: 2px;
-  height: calc(100% + 8px);
-  margin-block: -4px;
-  padding: calc(var(--map-dock-padding, 3px) + 4px) var(--map-dock-padding, 3px);
-  scroll-padding-inline: var(--map-dock-padding, 3px);
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  scroll-padding-inline: 2px;
   max-width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -155,9 +155,9 @@
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
-  border-radius: var(--map-dock-radius, 8px);
-  -webkit-clip-path: inset(-4px 0 -4px 0 round var(--map-dock-radius, 8px));
-  clip-path: inset(-4px 0 -4px 0 round var(--map-dock-radius, 8px));
+  border-radius: 5.5px;
+  -webkit-clip-path: inset(0 round 5.5px);
+  clip-path: inset(0 round 5.5px);
 }
 
 .plotmap-dock-track::-webkit-scrollbar {
@@ -209,10 +209,10 @@
 }
 
 .map-tool.active {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12),
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12),
     0 1px 2px rgba(15, 23, 42, 0.06);
 }
 
@@ -1377,12 +1377,18 @@
 @media (max-width: 900px) {
   .plotmap-popup {
     --dock-blur-r: 8px 8px 0 0;
+    position: fixed;
     top: auto;
     left: 0;
     right: 0;
     bottom: 0;
     width: 100%;
-    max-height: 78dvh;
+    max-height: calc(100vh - 102px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px));
+    max-height: min(
+      calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
+      calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px))
+    );
     padding: 0;
     border: 0 !important;
     outline: none !important;
@@ -1394,35 +1400,83 @@
   }
 
   .pp-topbar {
-    padding: 12px 16px;
+    padding: 10px 14px;
   }
 
   .pp-title {
-    font-size: 19.5px;
+    font-size: 18px;
   }
 
   .pp-close {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
   }
 
   .pp-body {
-    padding: 10px 12px 12px;
-    gap: 10px;
+    padding: 8px 12px 10px;
+    gap: 7px;
+  }
+
+  .pp-sec-head {
+    padding: 5px 10px;
+    font-size: 10.5px;
+  }
+
+  .pp-areas>div {
+    padding: 8px 10px;
+  }
+
+  .pp-areas span {
+    font-size: 10.5px;
+    margin-bottom: 2px;
+  }
+
+  .pp-areas strong {
+    font-size: 16.5px;
+  }
+
+  .pp-area-sub {
+    margin-top: 1px;
+    font-size: 11px;
+  }
+
+  .pp-cell {
+    padding: 6px 10px;
+  }
+
+  .pp-cell dt {
+    font-size: 10.5px;
+    margin-bottom: 1px;
+  }
+
+  .pp-cell dd {
+    font-size: 12.5px;
+    line-height: 1.34;
+  }
+
+  .pp-overlap {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .pp-overlap strong {
+    font-size: 12px;
+    margin-bottom: 1px;
   }
 
   .pp-body:last-child {
-    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .plotmap-popup .pp-actions {
-    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid #e5e7eb;
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid rgba(20, 55, 47, 0.08);
   }
 
   .plotmap-popup .pp-btn {
-    min-height: 40px;
-    font-size: 13px;
+    min-height: 38px;
+    font-size: 12.5px;
   }
 }
 
