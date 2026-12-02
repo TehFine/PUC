@@ -713,18 +713,24 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {
   color: #1c1c1e;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body {
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body {
   background: #eeeef2;
   padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
+html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-body {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+
 @media (min-width: 760px) {
 
-  html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
-  html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
-  body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body {
+  html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body,
+  html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body,
+  body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal) .pt-sheet-body {
     padding: 24px 24px 28px;
   }
 }
@@ -2023,9 +2029,9 @@ body.pt-body .pt-form-actions .pt-btn {
   padding-bottom: 0 !important;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
   scroll-padding-top: 16px;
   scroll-padding-bottom: 148px;
   padding-bottom: clamp(132px, 30vh, 230px) !important;
@@ -2033,16 +2039,16 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):no
 
 @media screen and (min-width: 760px) and (pointer: fine) {
 
-  html:has(.pt-app) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-  html:has(.app-shell) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-  body.pt-body .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  html:has(.pt-app) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+  html:has(.app-shell) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+  body.pt-body .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
     padding-bottom: 22px !important;
   }
 }
 
 @media (max-width: 900px),
 (pointer: coarse) {
-  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:focus-within {
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:focus-within {
     padding-bottom: max(46vh, 320px) !important;
   }
 }

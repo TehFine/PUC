@@ -2471,8 +2471,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 }
 
 /* Đệm cuộn dư bên dưới biểu mẫu trong Modal / Drawer / Sheet để ô cuối cùng luôn kéo được lên ngang tầm mắt */
-.modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
   scroll-padding-top: 16px;
   scroll-padding-bottom: 132px;
   padding-bottom: clamp(120px, 26vh, 210px) !important;
@@ -2480,8 +2480,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 
 @media screen and (min-width: 760px) and (pointer: fine) {
 
-  .modal:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-  .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  .modal:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+  .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
     padding-bottom: 22px !important;
   }
 }
@@ -2489,15 +2489,15 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 @media (max-width: 900px),
 (pointer: coarse) {
 
-  .modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
-  .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
+  .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
     scroll-padding-bottom: 160px;
     padding-bottom: clamp(150px, 34vh, 260px) !important;
   }
 
   /* Dự phòng cho WebView không cập nhật visualViewport: mở rộng hành trình cuộn khi đang gõ chữ */
-  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:focus-within,
-  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:focus-within {
+  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:focus-within,
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:focus-within {
     padding-bottom: max(46vh, 320px) !important;
   }
 
@@ -3591,27 +3591,51 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ── Khung camera quét mã QR tràn viền trên di động và ngăn kéo Laptop ── */
+/* ── Khung camera quét mã QR gọn chiều dọc, tràn ngang tức thì trên di động và Laptop ── */
+@media screen and (max-width: 759px) {
+  html body .modal-overlay.pt-sheet-backdrop:has(>.qr-scanner-modal:not(.has-dossier-result)) {
+    align-items: flex-end !important;
+  }
+
+  html body .modal.pt-sheet.qr-scanner-modal:not(.has-dossier-result) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(100vh - 16px - env(safe-area-inset-top, 0px)) !important;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)) !important;
+    border-radius: 8px 8px 0 0 !important;
+  }
+
+  html body .modal.pt-sheet.qr-scanner-modal:not(.has-dossier-result)>.modal-topbar>.modal-header {
+    padding: 14px 18px 12px !important;
+  }
+}
+
+html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-topbar,
 html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-topbar {
   background: var(--surface-sheet, #eeeef2) !important;
 }
 
+html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-topbar::after,
 html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-topbar::after {
   display: none !important;
 }
 
+html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-body,
 html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt-sheet-body {
   padding: 0 !important;
-  display: flex;
-  flex-direction: column;
-  overflow-x: hidden;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
 }
 
 .qr-scanner-stage {
   position: relative;
   width: 100%;
-  flex: 1 1 auto;
-  min-height: 310px;
+  flex: 0 0 auto;
+  height: clamp(268px, 38vh, 316px);
+  height: clamp(268px, 38dvh, 316px);
+  min-height: 0;
   border-radius: 0;
   overflow: hidden;
   background: #0b1220;
@@ -3629,7 +3653,6 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   object-position: center !important;
   display: block;
   opacity: 0;
-  transition: opacity 140ms ease;
   transform: translateZ(0);
 }
 
@@ -3658,9 +3681,9 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   top: 50%;
   left: 50%;
   z-index: 3;
-  width: min(200px, 56vw);
-  height: min(200px, 56vw);
-  transform: translate(-50%, calc(-50% - 14px));
+  width: min(180px, 50vw);
+  height: min(180px, 50vw);
+  transform: translate(-50%, calc(-50% - 12px));
   border: 2px solid rgba(74, 222, 128, 0.92);
   border-radius: 8px;
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.34);
@@ -3669,7 +3692,7 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
 
 .qr-scanner-caption {
   position: absolute;
-  bottom: 12px;
+  bottom: 10px;
   left: 16px;
   right: 16px;
   z-index: 4;
@@ -3690,13 +3713,15 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   margin-top: 14px;
 }
 
+.qr-scanner-modal.is-camera-stage .qr-scanner-controls,
 .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-controls {
   flex-shrink: 0;
   margin-top: 0;
-  padding: 14px 18px;
+  padding: 12px 16px;
   background: var(--surface-sheet, #eeeef2);
 }
 
+.qr-scanner-modal.is-camera-stage .qr-scanner-feedback,
 .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-feedback {
   padding: 0 18px 14px;
 }
@@ -3704,19 +3729,69 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
 @media screen and (min-width: 760px) {
   .qr-scanner-stage {
     flex: 0 0 auto;
-    height: clamp(360px, 54dvh, 480px);
+    height: clamp(290px, 40vh, 344px);
+    height: clamp(290px, 40dvh, 344px);
   }
 
   .qr-scanner-reticle {
-    width: 204px;
-    height: 204px;
+    width: 188px;
+    height: 188px;
   }
 
+  .qr-scanner-modal.is-camera-stage .qr-scanner-controls,
   .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-controls {
-    padding: 16px 24px;
+    padding: 14px 24px;
   }
 
+  .qr-scanner-modal.is-camera-stage .qr-scanner-feedback,
   .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-feedback {
     padding: 0 24px 16px;
   }
+}
+
+html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-sheet-body {
+  background: #efefec !important;
+  padding: 12px 10px 20px !important;
+}
+
+@media screen and (min-width: 760px) {
+  html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-sheet-body {
+    padding: 18px 24px 26px !important;
+  }
+}
+
+.qr-scanner-dossier-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.qr-scanner-scope-notice {
+  max-width: 820px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 11px 14px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d2;
+  background: #fffbeb;
+  color: #78350f;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.48;
+}
+
+.tr-root.tr-embedded-modal {
+  min-height: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.tr-root.tr-embedded-modal .tr-doc-a4-deck {
+  width: 100%;
+  max-width: 820px;
+  margin-inline: auto;
 }

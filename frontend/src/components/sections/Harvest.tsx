@@ -393,7 +393,13 @@ export default function Harvest() {
     <>
       <div className="page-header">
         <div className="header-actions">
-          <button type="button" className="btn btn-outline" onClick={() => setScanningQr(true)}>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
+            onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
+            onClick={() => setScanningQr(true)}
+          >
             <span>Quét QR</span>
           </button>
           {canReadHouseholds && (

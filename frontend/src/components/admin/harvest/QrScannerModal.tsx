@@ -1,112 +1,27 @@
 "use client";
 
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import jsQR from "jsqr";
-import { formatVn } from "@/components/admin/catalog/form-utils";
+import dynamic from "next/dynamic";
+import type { TraceData } from "@/app/trace/[code]/trace-types";
 import { ALLOWED_IMAGE_MIMES } from "@/components/portal/shared/media";
 import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
 import { Modal } from "@/components/ui/Modal";
-import { ROLE_LABELS } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
-import { resetOverlayHistoryOnRouteLeave } from "@/lib/back-navigation";
-import type { Role } from "@/types/api";
 import { isSafeTraceCode, safeDecodeURIComponent } from "@/utils/url-safety";
 
-interface ScopedTraceResponse {
-  verifiedAt: string;
-  isPlotSignboard?: boolean;
-  plotSignboard?: {
-    plotCode: string;
-    qrToken?: string | null;
-    zoneCode: string;
-    areaHa: number;
-    treeCount: number;
-  };
-  accessControl: {
-    viewerTier: "public" | "enterprise" | "authority";
-    actualTier: "public" | "enterprise" | "authority";
-    viewerTierLabel: string;
-    isAuthenticated: boolean;
-    viewerRole: Role | null;
-    viewerName: string | null;
-    scopeDenied?: boolean;
-    scopeDeniedMessage?: string | null;
-    scopeReason?: string | null;
-    auditLogged: boolean;
-  };
-  publicData: {
-    lotIdentity: {
-      productName: string;
-      variety: string;
-      lotCode: string;
-      qrToken?: string | null;
-      scannedCode: string;
-      traceUnit?: "lot" | "box" | "fruit" | "puc_zone" | string;
-      traceUnitLabel?: string;
-      weightTons: number;
-      itemWeightKg?: number | null;
-      itemGrade?: string | null;
-      market: string;
-      status: string;
-      statusLabel: string;
-    };
-    growingZone: {
-      name: string;
-      pucCode: string;
-      adminLocation: string;
-      status: string;
-      statusLabel: string;
-    };
-    packhouse: {
-      name: string;
-      code: string;
-      status?: string;
-      statusLabel?: string;
-    };
-    realtimeStatus?: {
-      hasSuspensionAlert: boolean;
-      pucCode: string;
-      pucStatusLabel: string;
-      packhouseCode: string;
-      packhouseStatusLabel: string;
-    };
-    labTests: Array<{
-      code: string;
-      sampledOn: string;
-      result: string;
-    }>;
-  };
-  enterpriseData?: {
-    sourceZones: Array<{
-      zoneCode: string;
-      villageName: string;
-      householdCount: number;
-      weightKg: number;
-      sharePct: number;
-    }>;
-    totalSourceWeightKg: number;
-    detailedLabTests: Array<{ code: string; result: string }>;
-  };
-  authorityData?: {
-    sourceHouseholds: Array<{
-      householdCode: string;
-      householdName: string;
-      villageName: string;
-      phone: string;
-      contributedKg: number | null;
-      contributedPlotCode?: string | null;
-    }>;
-    cultivationDiaries: Array<unknown>;
-    inspectionMinutes: Array<unknown>;
-    internalViolations: Array<unknown>;
-  };
-}
+const QrScannedDossierView = dynamic(() => import("./QrScannedDossierView"), {
+  ssr: false,
+});
 
 interface BarcodeDetectorLike {
   detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
 }
+
+type VideoWithFrameCallback = HTMLVideoElement & {
+  requestVideoFrameCallback?: (cb: () => void) => number;
+  cancelVideoFrameCallback?: (handle: number) => void;
+};
 
 /** Trích xuất token chống giả hoặc mã lô từ chuỗi nội dung QR (/t/<token>, /trace/<code> hoặc mã thuần). */
 export function extractTraceTokenFromQrPayload(raw: string): string | null {
@@ -142,6 +57,34 @@ export function extractTraceTokenFromQrPayload(raw: string): string | null {
   return isSafeTraceCode(candidate) ? candidate : null;
 }
 
+async function generateDossierQrDataUrl(tokenOrCode: string, qrToken?: string | null): Promise<string> {
+  const safeToken =
+    qrToken && !/^\.+$/.test(qrToken) && isSafeTraceCode(qrToken) ? qrToken.trim() : null;
+  const origin =
+    typeof window !== "undefined" && window.location.origin
+      ? window.location.origin
+      : "https://krongbuk.puc.vn";
+  const targetUrl = safeToken
+    ? `${origin}/t/${encodeURIComponent(safeToken)}`
+    : `${origin}/trace/${encodeURIComponent(tokenOrCode)}`;
+
+  try {
+    const mod = await import("qrcode");
+    const QRCode = mod.default ?? mod;
+    return await QRCode.toDataURL(targetUrl, {
+      margin: 1,
+      width: 320,
+      color: {
+        dark: "#000000",
+        light: "#ffffff",
+      },
+      errorCorrectionLevel: "Q",
+    });
+  } catch {
+    return "";
+  }
+}
+
 export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<"camera" | "manual">("camera");
   const [manualInput, setManualInput] = useState("");
@@ -150,7 +93,8 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   const [loading, setLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
   const [scannedToken, setScannedToken] = useState<string | null>(null);
-  const [result, setResult] = useState<ScopedTraceResponse | null>(null);
+  const [result, setResult] = useState<TraceData | null>(null);
+  const [qrSrc, setQrSrc] = useState<string>("");
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -158,6 +102,14 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   const streamRef = useRef<MediaStream | null>(null);
   const scanTimerRef = useRef<number | null>(null);
   const busyLookupRef = useRef(false);
+
+  // Tải nền sẵn phân hệ hiển thị tờ A4 ngay sau khi mở camera để quét xong hiển thị tức thì
+  useEffect(() => {
+    const idleId = window.setTimeout(() => {
+      void import("./QrScannedDossierView");
+    }, 180);
+    return () => window.clearTimeout(idleId);
+  }, []);
 
   const releaseCameraResources = useCallback(() => {
     if (scanTimerRef.current !== null) {
@@ -193,10 +145,19 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       setScannedToken(token);
 
       try {
-        const res = await api.get<ScopedTraceResponse>(`/trace/${encodeURIComponent(token)}`);
+        const [, res] = await Promise.all([
+          import("./QrScannedDossierView"),
+          api.get<TraceData>(`/trace/${encodeURIComponent(token)}`),
+        ]);
+        const nextQrSrc = await generateDossierQrDataUrl(
+          token,
+          res.publicData?.lotIdentity?.qrToken ?? res.plotSignboard?.qrToken ?? null,
+        );
+        setQrSrc(nextQrSrc);
         setResult(res);
       } catch (err) {
         setResult(null);
+        setQrSrc("");
         setLookupError(errorMessage(err, `Không tìm thấy hồ sơ truy xuất cho mã "${token}".`));
       } finally {
         setLoading(false);
@@ -216,8 +177,12 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
     }
 
     let cancelled = false;
-    let attachedVideoEl: HTMLVideoElement | null = null;
-    const markReadyWhenFrameAvailable = () => {
+    let attachedVideoEl: VideoWithFrameCallback | null = null;
+    let frameCallbackId: number | null = null;
+    let rafRevealId: number | null = null;
+    let jsQrDecodeFn: typeof import("jsqr").default | null = null;
+
+    const commitCameraReady = () => {
       if (cancelled) return;
       const v = videoRef.current;
       if (v && v.videoWidth > 0 && v.videoHeight > 0) {
@@ -226,15 +191,49 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       }
     };
 
+    const scheduleFirstPaintedFrame = () => {
+      if (cancelled) return;
+      const v = videoRef.current as VideoWithFrameCallback | null;
+      if (!v) return;
+      if (typeof v.requestVideoFrameCallback === "function") {
+        if (frameCallbackId !== null && typeof v.cancelVideoFrameCallback === "function") {
+          v.cancelVideoFrameCallback(frameCallbackId);
+        }
+        frameCallbackId = v.requestVideoFrameCallback(() => {
+          frameCallbackId = null;
+          commitCameraReady();
+        });
+        return;
+      }
+      if (v.videoWidth > 0 && v.videoHeight > 0 && v.readyState >= 2) {
+        if (rafRevealId !== null) window.cancelAnimationFrame(rafRevealId);
+        rafRevealId = window.requestAnimationFrame(() => {
+          rafRevealId = null;
+          commitCameraReady();
+        });
+      }
+    };
+
     let detector: BarcodeDetectorLike | null = null;
     if (typeof window !== "undefined" && "BarcodeDetector" in window) {
       try {
-        const Ctor = (window as unknown as { BarcodeDetector: new (opts: { formats: string[] }) => BarcodeDetectorLike })
-          .BarcodeDetector;
+        const Ctor = (
+          window as unknown as {
+            BarcodeDetector: new (opts: { formats: string[] }) => BarcodeDetectorLike;
+          }
+        ).BarcodeDetector;
         detector = new Ctor({ formats: ["qr_code"] });
       } catch {
         detector = null;
       }
+    }
+
+    if (!detector) {
+      void import("jsqr")
+        .then((mod) => {
+          jsQrDecodeFn = mod.default ?? mod;
+        })
+        .catch(() => {});
     }
 
     navigator.mediaDevices
@@ -242,6 +241,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         video: {
           facingMode: { ideal: "environment" },
           width: { ideal: 1280 },
+          height: { ideal: 720 },
         },
         audio: false,
       })
@@ -251,23 +251,24 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
           return;
         }
         streamRef.current = stream;
-        const video = videoRef.current;
+        const video = videoRef.current as VideoWithFrameCallback | null;
         if (video) {
           video.playsInline = true;
           video.muted = true;
           video.setAttribute("playsinline", "true");
           video.setAttribute("webkit-playsinline", "true");
-          video.addEventListener("loadeddata", markReadyWhenFrameAvailable);
-          video.addEventListener("playing", markReadyWhenFrameAvailable);
-          video.addEventListener("resize", markReadyWhenFrameAvailable);
+          video.addEventListener("playing", scheduleFirstPaintedFrame);
+          video.addEventListener("timeupdate", commitCameraReady);
+          video.addEventListener("resize", commitCameraReady);
           attachedVideoEl = video;
           video.srcObject = stream;
+          scheduleFirstPaintedFrame();
           try {
             await video.play();
           } catch {
             // Một số trình duyệt mobile tự phát qua autoPlay + playsInline
           }
-          markReadyWhenFrameAvailable();
+          scheduleFirstPaintedFrame();
         }
         setCameraError(null);
 
@@ -290,6 +291,15 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
             }
           }
 
+          if (!jsQrDecodeFn) {
+            try {
+              const mod = await import("jsqr");
+              jsQrDecodeFn = mod.default ?? mod;
+            } catch {
+              return;
+            }
+          }
+
           const targetW = Math.min(640, v.videoWidth);
           const scale = targetW / v.videoWidth;
           const targetH = Math.max(1, Math.round(v.videoHeight * scale));
@@ -299,7 +309,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
           if (!ctx) return;
           ctx.drawImage(v, 0, 0, targetW, targetH);
           const imageData = ctx.getImageData(0, 0, targetW, targetH);
-          const decoded = jsQR(imageData.data, imageData.width, imageData.height, {
+          const decoded = jsQrDecodeFn(imageData.data, imageData.width, imageData.height, {
             inversionAttempts: "dontInvert",
           });
           if (decoded?.data?.trim()) {
@@ -317,10 +327,19 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
 
     return () => {
       cancelled = true;
+      if (rafRevealId !== null) {
+        window.cancelAnimationFrame(rafRevealId);
+      }
       if (attachedVideoEl) {
-        attachedVideoEl.removeEventListener("loadeddata", markReadyWhenFrameAvailable);
-        attachedVideoEl.removeEventListener("playing", markReadyWhenFrameAvailable);
-        attachedVideoEl.removeEventListener("resize", markReadyWhenFrameAvailable);
+        if (
+          frameCallbackId !== null &&
+          typeof attachedVideoEl.cancelVideoFrameCallback === "function"
+        ) {
+          attachedVideoEl.cancelVideoFrameCallback(frameCallbackId);
+        }
+        attachedVideoEl.removeEventListener("playing", scheduleFirstPaintedFrame);
+        attachedVideoEl.removeEventListener("timeupdate", commitCameraReady);
+        attachedVideoEl.removeEventListener("resize", commitCameraReady);
       }
       releaseCameraResources();
     };
@@ -365,6 +384,8 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
             }
           }
 
+          const mod = await import("jsqr");
+          const jsQR = mod.default ?? mod;
           const canvas = canvasRef.current ?? document.createElement("canvas");
           const ctx = canvas.getContext("2d", { willReadFrequently: true });
           if (!ctx) {
@@ -413,6 +434,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
 
   const handleResetScan = () => {
     setResult(null);
+    setQrSrc("");
     setLookupError(null);
     setCameraError(null);
     setCameraReady(false);
@@ -425,68 +447,10 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
       ? "Trình duyệt hoặc kết nối hiện tại không hỗ trợ mở camera trực tiếp. Bạn có thể chọn ảnh chụp mã QR hoặc nhập mã thủ công."
       : null);
 
-  const resolvedQrToken = result?.publicData.lotIdentity.qrToken ?? result?.plotSignboard?.qrToken ?? null;
-  const resolvedFallbackCode = result?.isPlotSignboard
-    ? result.plotSignboard?.plotCode ?? result.publicData.lotIdentity.scannedCode
-    : result?.publicData.lotIdentity.lotCode ?? null;
-
-  const fullDossierHref = result
-    ? isSafeTraceCode(resolvedQrToken)
-      ? `/t/${encodeURIComponent(resolvedQrToken.trim())}`
-      : isSafeTraceCode(resolvedFallbackCode)
-        ? `/trace/${encodeURIComponent(resolvedFallbackCode.trim())}`
-        : null
-    : null;
-
-  const statusToneColor =
-    result?.publicData.lotIdentity.status === "revoked"
-      ? "#b91c1c"
-      : result?.publicData.lotIdentity.status === "valid"
-        ? "#15803d"
-        : "#9a6712";
+  const isCameraStageActive = !result && mode === "camera" && !effectiveCameraError && !loading;
 
   return (
-    <Modal
-      title="Quét mã QR"
-      className="qr-scanner-modal"
-      onClose={() => {
-        stopCamera();
-        onClose();
-      }}
-      width={680}
-      footer={
-        <>
-          {result && (
-            <button type="button" className="btn btn-outline" onClick={handleResetScan}>
-              <span>Quét tiếp</span>
-            </button>
-          )}
-          {fullDossierHref && (
-            <Link
-              href={fullDossierHref}
-              className="btn btn-primary"
-              onClick={() => {
-                resetOverlayHistoryOnRouteLeave();
-                stopCamera();
-                onClose();
-              }}
-            >
-              <span>Xem hồ sơ</span>
-            </Link>
-          )}
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={() => {
-              stopCamera();
-              onClose();
-            }}
-          >
-            Đóng
-          </button>
-        </>
-      }
-    >
+    <>
       <canvas ref={canvasRef} style={{ display: "none" }} />
       <input
         ref={fileInputRef}
@@ -496,401 +460,226 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         onChange={handleImageFile}
       />
 
-      {!result && (
-        <>
-          {mode === "camera" ? (
-            effectiveCameraError ? (
-              <div
-                style={{
-                  position: "relative",
-                  borderRadius: 8,
-                  overflow: "hidden",
-                  background: "#ffffff",
-                  border: "none",
-                  boxShadow: "var(--shadow-card-sm)",
-                  minHeight: 240,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <div
-                  style={{
-                    padding: "22px 20px 24px",
-                    textAlign: "center",
-                    color: "#334155",
-                    width: "100%",
-                    maxWidth: 380,
-                    margin: "0 auto",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                  }}
-                >
-                  <EmptyStateArt variant="qrCamera" compact />
-                  <div style={{ fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 16px" }}>
-                    {effectiveCameraError}
-                  </div>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                      gap: 8,
-                      width: "100%",
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-primary"
-                      style={{ width: "100%", minHeight: 40, justifyContent: "center", padding: "0 12px" }}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <span>Tải ảnh QR</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline"
-                      style={{
-                        width: "100%",
-                        minHeight: 40,
-                        justifyContent: "center",
-                        padding: "0 12px",
-                        background: "#ffffff",
-                      }}
-                      onClick={() => setMode("manual")}
-                    >
-                      Nhập mã
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <div className="qr-scanner-stage">
-                <video
-                  ref={videoRef}
-                  playsInline
-                  muted
-                  autoPlay
-                  disablePictureInPicture
-                  controls={false}
-                  className={`qr-scanner-video ${cameraReady ? "is-ready" : ""}`}
-                />
-                {!cameraReady && (
-                  <div className="qr-scanner-boot">
-                    <IosSpinner size={24} color="#ffffff" />
-                    <span>Đang mở máy ảnh…</span>
-                  </div>
-                )}
-                <div aria-hidden="true" className="qr-scanner-reticle" />
-                <div className="qr-scanner-caption">
-                  Đưa mã QR vào khung để tự động nhận diện
-                </div>
-              </div>
-            )
-          ) : (
-            <form
-              onSubmit={handleManualSubmit}
-              style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8, alignItems: "stretch" }}
-            >
-              <input
-                type="text"
-                className="filter-input"
-                style={{ width: "100%", minWidth: 0, minHeight: 42 }}
-                placeholder="Dán đường dẫn QR hoặc nhập mã lô (VD: LH-2024-038)"
-                value={manualInput}
-                onChange={(e) => setManualInput(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="btn btn-primary"
-                style={{ minHeight: 42, padding: "0 18px", whiteSpace: "nowrap" }}
-                disabled={loading}
-              >
-                <span>{loading ? "Đang tra…" : "Tra cứu"}</span>
+      <Modal
+        title="Quét mã QR"
+        className={`qr-scanner-modal ${
+          result ? "has-dossier-result" : isCameraStageActive ? "is-camera-stage" : ""
+        }`.trim()}
+        onClose={() => {
+          stopCamera();
+          onClose();
+        }}
+        width={result ? 868 : 680}
+        footer={
+          <>
+            {result && (
+              <button type="button" className="btn btn-outline" onClick={handleResetScan}>
+                <span>Quét tiếp</span>
               </button>
-            </form>
-          )}
-
-          <div className="qr-scanner-controls">
+            )}
             <button
               type="button"
-              className={`btn btn-sm btn-filter-toggle ${mode === "camera" ? "is-active" : ""}`}
-              aria-pressed={mode === "camera"}
-              style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
-              onClick={() => {
-                setLookupError(null);
-                setCameraError(null);
-                setCameraReady(false);
-                setMode("camera");
-              }}
-            >
-              <span>Máy ảnh</span>
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm btn-filter-toggle ${mode === "manual" ? "is-active" : ""}`}
-              aria-pressed={mode === "manual"}
-              style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
+              className="btn btn-outline"
               onClick={() => {
                 stopCamera();
-                setLookupError(null);
-                setMode("manual");
+                onClose();
               }}
             >
-              <span>Nhập mã</span>
+              Đóng
             </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-filter-toggle"
-              style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <span>Tải ảnh QR</span>
-            </button>
-          </div>
-        </>
-      )}
-
-      {loading && (
-        <div className="qr-scanner-feedback" style={{ padding: "18px 12px", textAlign: "center" }}>
-          <IosLoadingRow
-            size={22}
-            vertical
-            label={
-              <>
-                Đang kiểm tra xác thực quyền và phạm vi cho mã <strong>{scannedToken}</strong>…
-              </>
-            }
-          />
-        </div>
-      )}
-
-      {lookupError && !loading && (
-        <div className="qr-scanner-feedback">
-          <ContextualEmptyBox variant="qrNotFound" compact>
-            <span role="alert" style={{ color: "#b91c1c", fontWeight: 500 }}>
-              {lookupError}
-            </span>
-          </ContextualEmptyBox>
-        </div>
-      )}
-
-      {result && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {/* Dải kết quả phân quyền & phạm vi */}
-          {result.accessControl.scopeDenied ? (
-            <div
-              role="alert"
-              style={{
-                padding: "12px 14px",
-                borderRadius: 8,
-                background: "#fffbeb",
-                border: "1px solid #d4d4d2",
-                color: "#78350f",
-                fontSize: 13,
-                lineHeight: 1.5,
-              }}
-            >
-              <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                {result.accessControl.scopeDeniedMessage || "Bạn không có quyền xem chi tiết lô này"}
-              </div>
-              <div>
-                Tài khoản <strong>{result.accessControl.viewerName}</strong> (
-                {result.accessControl.viewerRole ? ROLE_LABELS[result.accessControl.viewerRole] : ""}) nằm ngoài phạm vi quản lý của lô này.
-                {result.accessControl.scopeReason ? ` ${result.accessControl.scopeReason}` : ""} Hệ thống chỉ trả về dữ liệu công khai và đã ghi nhận lượt kiểm tra.
-              </div>
-            </div>
-          ) : (
-            <div
-              style={{
-                padding: "11px 14px",
-                borderRadius: 8,
-                background: "#f0fdf4",
-                border: "1px solid #d4d4d2",
-                color: "#14532d",
-                fontSize: 13,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 10,
-                flexWrap: "wrap",
-              }}
-            >
-              <div>
-                Đã mở khóa <strong>{result.accessControl.viewerTierLabel}</strong> cho{" "}
-                <strong>{result.accessControl.viewerName}</strong>
-              </div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: "#15803d" }}>Đúng phạm vi quản lý</span>
-            </div>
-          )}
-
-          {/* Thông tin nhận diện lô, tem hoặc thửa vườn theo thời gian thực */}
-          <div
-            style={{
-              padding: "14px 16px",
-              borderRadius: 8,
-              border: "1px solid var(--border)",
-              background: "#ffffff",
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-              <div>
+          </>
+        }
+      >
+        {!result && (
+          <>
+            {mode === "camera" ? (
+              effectiveCameraError ? (
                 <div
                   style={{
-                    fontSize: 12,
-                    color: "var(--text-secondary)",
-                    fontVariantNumeric: "tabular-nums",
+                    position: "relative",
+                    borderRadius: 8,
+                    overflow: "hidden",
+                    background: "#ffffff",
+                    border: "none",
+                    boxShadow: "var(--shadow-card-sm)",
+                    minHeight: 240,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
-                  {result.isPlotSignboard && result.plotSignboard ? (
-                    <>
-                      Mã thửa vườn: <strong>{result.plotSignboard.plotCode}</strong>
-                    </>
+                  <div
+                    style={{
+                      padding: "22px 20px 24px",
+                      textAlign: "center",
+                      color: "#334155",
+                      width: "100%",
+                      maxWidth: 380,
+                      margin: "0 auto",
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                    }}
+                  >
+                    <EmptyStateArt variant="qrCamera" compact />
+                    <div style={{ fontSize: 13.5, lineHeight: 1.55, margin: "6px 0 16px" }}>
+                      {effectiveCameraError}
+                    </div>
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+                        gap: 8,
+                        width: "100%",
+                      }}
+                    >
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-primary"
+                        style={{ width: "100%", minHeight: 40, justifyContent: "center", padding: "0 12px" }}
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        <span>Tải ảnh QR</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline"
+                        style={{
+                          width: "100%",
+                          minHeight: 40,
+                          justifyContent: "center",
+                          padding: "0 12px",
+                          background: "#ffffff",
+                        }}
+                        onClick={() => setMode("manual")}
+                      >
+                        Nhập mã
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="qr-scanner-stage">
+                  <video
+                    ref={videoRef}
+                    playsInline
+                    muted
+                    autoPlay
+                    disablePictureInPicture
+                    controls={false}
+                    className={`qr-scanner-video ${cameraReady ? "is-ready" : ""}`}
+                  />
+                  {!cameraReady ? (
+                    <div className="qr-scanner-boot">
+                      <IosSpinner size={24} color="#ffffff" />
+                      <span>Đang mở máy ảnh…</span>
+                    </div>
                   ) : (
                     <>
-                      Mã định danh: <strong>{result.publicData.lotIdentity.lotCode}</strong>
+                      <div aria-hidden="true" className="qr-scanner-reticle" />
+                      <div className="qr-scanner-caption">
+                        Đưa mã QR vào khung để tự động nhận diện
+                      </div>
                     </>
                   )}
                 </div>
-                <strong style={{ fontSize: 15.5 }}>{result.publicData.lotIdentity.productName}</strong>
-              </div>
-              <span
-                style={{
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  color: statusToneColor,
+              )
+            ) : (
+              <form
+                onSubmit={handleManualSubmit}
+                style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8, alignItems: "stretch" }}
+              >
+                <input
+                  type="text"
+                  className="filter-input"
+                  style={{ width: "100%", minWidth: 0, minHeight: 42 }}
+                  placeholder="Dán đường dẫn QR hoặc nhập mã lô (VD: LH-2024-038)"
+                  value={manualInput}
+                  onChange={(e) => setManualInput(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  style={{ minHeight: 42, padding: "0 18px", whiteSpace: "nowrap" }}
+                  disabled={loading}
+                >
+                  <span>{loading ? "Đang tra…" : "Tra cứu"}</span>
+                </button>
+              </form>
+            )}
+
+            <div className="qr-scanner-controls">
+              <button
+                type="button"
+                className={`btn btn-sm btn-filter-toggle ${mode === "camera" ? "is-active" : ""}`}
+                aria-pressed={mode === "camera"}
+                style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
+                onClick={() => {
+                  setLookupError(null);
+                  setCameraError(null);
+                  setCameraReady(false);
+                  setMode("camera");
                 }}
               >
-                {result.publicData.lotIdentity.statusLabel}
-              </span>
+                <span>Máy ảnh</span>
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm btn-filter-toggle ${mode === "manual" ? "is-active" : ""}`}
+                aria-pressed={mode === "manual"}
+                style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
+                onClick={() => {
+                  stopCamera();
+                  setLookupError(null);
+                  setMode("manual");
+                }}
+              >
+                <span>Nhập mã</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-sm btn-filter-toggle"
+                style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <span>Tải ảnh QR</span>
+              </button>
             </div>
+          </>
+        )}
 
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-                gap: "8px 14px",
-                fontSize: 12.5,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              <div>
-                <span style={{ color: "var(--text-secondary)" }}>Giống: </span>
-                <strong>{result.publicData.lotIdentity.variety}</strong>
-              </div>
-              {result.isPlotSignboard && result.plotSignboard ? (
-                <div>
-                  <span style={{ color: "var(--text-secondary)" }}>Quy mô thửa: </span>
-                  <strong>
-                    {formatVn(result.plotSignboard.areaHa, 2)} ha
-                    {result.plotSignboard.treeCount > 0 ? ` (${result.plotSignboard.treeCount} cây)` : ""}
-                  </strong>
-                </div>
-              ) : result.publicData.lotIdentity.itemWeightKg ? (
-                <div>
-                  <span style={{ color: "var(--text-secondary)" }}>Quy cách tem: </span>
-                  <strong>
-                    {formatVn(result.publicData.lotIdentity.itemWeightKg, 1)} kg
-                    {result.publicData.lotIdentity.itemGrade ? `, Hạng ${result.publicData.lotIdentity.itemGrade}` : ""}
-                  </strong>
-                </div>
-              ) : (
-                <div>
-                  <span style={{ color: "var(--text-secondary)" }}>Quy mô và thị trường: </span>
-                  <strong>
-                    {formatVn(result.publicData.lotIdentity.weightTons, 1)} tấn ({result.publicData.lotIdentity.market})
-                  </strong>
-                </div>
-              )}
-              <div>
-                <span style={{ color: "var(--text-secondary)" }}>Mã vùng PUC: </span>
-                <strong>{result.publicData.growingZone.pucCode}</strong> ({result.publicData.growingZone.statusLabel})
-              </div>
-              <div>
-                <span style={{ color: "var(--text-secondary)" }}>Cơ sở đóng gói: </span>
-                <strong>{result.publicData.packhouse.code}</strong> ({result.publicData.packhouse.statusLabel || "Đang hoạt động"})
-              </div>
-              <div>
-                <span style={{ color: "var(--text-secondary)" }}>Kiểm nghiệm đã duyệt: </span>
-                <strong>{result.publicData.labTests.length} phiếu</strong>
-              </div>
-            </div>
+        {loading && (
+          <div className="qr-scanner-feedback" style={{ padding: "18px 12px", textAlign: "center" }}>
+            <IosLoadingRow
+              size={22}
+              vertical
+              label={
+                <>
+                  Đang tải hồ sơ truy xuất cho mã <strong>{scannedToken}</strong>…
+                </>
+              }
+            />
           </div>
+        )}
 
-          {/* Tóm tắt dữ liệu Cấp 2 (Doanh nghiệp) nếu được cấp quyền */}
-          {result.enterpriseData && (
-            <div
-              style={{
-                padding: "13px 15px",
-                borderRadius: 8,
-                border: "1px solid var(--border)",
-                background: "#fafaf8",
-              }}
-            >
-              <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 8 }}>
-                Dữ liệu Cấp 2 (Doanh nghiệp): Vùng nguồn ({formatVn(result.enterpriseData.totalSourceWeightKg, 0)} kg)
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}>
-                {result.enterpriseData.sourceZones.map((z, idx) => (
-                  <div
-                    key={`${z.zoneCode}-${idx}`}
-                    style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}
-                  >
-                    <span>
-                      <strong>{z.zoneCode}</strong> ({z.villageName}, {z.householdCount} hộ)
-                    </span>
-                    <strong>
-                      {formatVn(z.weightKg, 0)} kg ({z.sharePct}%)
-                    </strong>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+        {lookupError && !loading && (
+          <div className="qr-scanner-feedback">
+            <ContextualEmptyBox variant="qrNotFound" compact>
+              <span role="alert" style={{ color: "#b91c1c", fontWeight: 500 }}>
+                {lookupError}
+              </span>
+            </ContextualEmptyBox>
+          </div>
+        )}
 
-          {/* Tóm tắt dữ liệu Cấp 3 (Cơ quan quản lý) nếu được cấp quyền */}
-          {result.authorityData && (
-            <div
-              style={{
-                padding: "13px 15px",
-                borderRadius: 8,
-                border: "1px solid #d4d4d2",
-                background: "#f7fbf8",
-              }}
-            >
-              <div style={{ fontWeight: 600, fontSize: 13.5, marginBottom: 8, color: "#14532d" }}>
-                Dữ liệu Cấp 3 (Quản lý): {result.authorityData.sourceHouseholds.length} hộ nguồn,{" "}
-                {result.authorityData.cultivationDiaries.length} nhật ký,{" "}
-                {result.authorityData.inspectionMinutes.length} biên bản
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 12.5 }}>
-                {result.authorityData.sourceHouseholds.slice(0, 5).map((hh, idx) => (
-                  <div
-                    key={`${hh.householdCode}-${idx}`}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      gap: 8,
-                      flexWrap: "wrap",
-                      paddingTop: idx > 0 ? 5 : 0,
-                      borderTop: idx > 0 ? "1px solid #e2ece5" : "none",
-                    }}
-                  >
-                    <span>
-                      <strong>{hh.householdName}</strong> ({hh.householdCode}, {hh.villageName}
-                      {hh.contributedPlotCode ? `, Mã lô vườn: ${hh.contributedPlotCode}` : ""})
-                    </span>
-                    <span style={{ fontVariantNumeric: "tabular-nums" }}>
-                      {hh.contributedKg !== null ? <strong>{formatVn(hh.contributedKg, 0)} kg</strong> : "Chưa ghi nhận"}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-    </Modal>
+        {result && (
+          <QrScannedDossierView
+            result={result}
+            scannedToken={scannedToken}
+            qrSrc={qrSrc}
+          />
+        )}
+      </Modal>
+    </>
   );
 }
-

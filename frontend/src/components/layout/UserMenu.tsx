@@ -132,6 +132,8 @@ export default function UserMenu({
           className="admin-qr-btn"
           title="Quét mã QR truy xuất nhanh bằng phiên đăng nhập hiện tại"
           aria-label="Quét QR truy xuất"
+          onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
+          onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
           onClick={() => setScanningQr(true)}
         >
           <PublicIcon src="/qr-code.png" size={16} />
