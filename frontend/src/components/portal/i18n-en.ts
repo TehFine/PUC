@@ -537,6 +537,7 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Chuyển chế độ xem bản đồ giao thông chi tiết": "Switch to detailed road map view",
   "Chuyển chế độ xem ảnh vệ tinh": "Switch to satellite imagery view",
   "Chuyển chế độ xem bản đồ giao thông": "Switch to road map view",
+  "Mã thửa": "Plot Code",
   "Số thửa / Tờ bản đồ": "Parcel / Map Sheet",
   "- Tờ #": "- Sheet #",
   "· Tờ #": "- Sheet #",

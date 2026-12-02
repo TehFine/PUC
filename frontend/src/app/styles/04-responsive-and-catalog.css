@@ -3275,7 +3275,7 @@ html.is-scrolling-down .zones-map-area .plotmap-zoom,
 @media (max-width: 999px) {
 
   *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-  *:not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-top-tag):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+  *:not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
   *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -3288,10 +3288,10 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-top-tag):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-net="slow"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-html[data-net="slow"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-top-tag):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+html[data-net="slow"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 html[data-net="slow"] *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;

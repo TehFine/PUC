@@ -474,6 +474,7 @@ const EXACT_MAP: Record<string, string> = {
   "Toàn cảnh": "全景",
   "Chuyển chế độ xem ảnh vệ tinh": "切换至卫星影像视图",
   "Chuyển chế độ xem bản đồ giao thông": "切换至道路地图视图",
+  "Mã thửa": "地块编码",
   "Số thửa / Tờ bản đồ": "地块号 / 图幅号",
   "- Tờ #": "- 图幅 #",
   "· Tờ #": "- 图幅 #",

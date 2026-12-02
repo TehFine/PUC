@@ -31,10 +31,8 @@ import { PLOT_STATUS } from "@/lib/portal-labels";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useAutoCenterDock } from "@/lib/dock-scroll";
 import {
-  canUseNativeFullscreen,
   exitNativeFullscreen,
   getNativeFullscreenElement,
-  requestNativeFullscreen,
   scheduleLeafletResize,
 } from "@/lib/fullscreen";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -75,7 +73,7 @@ function resolvePlotLocationText(
   return [v, c].filter(Boolean).join(", ") || "Chưa cập nhật";
 }
 
-type LayerMode = "satellite" | "satellite-google" | "streets";
+type LayerMode = "satellite-google" | "streets";
 
 let leafletModulePromise: Promise<typeof import("leaflet")> | null = null;
 function loadLeaflet() {
@@ -119,8 +117,8 @@ export default function PlotMapModal({
   const layerCleanupTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const polygonLayerRef = useRef<Leaflet.GeoJSON | null>(null);
 
-  const [layerMode, setLayerMode] = useState<LayerMode>("satellite");
-  const layerModeRef = useRef<LayerMode>("satellite");
+  const [layerMode, setLayerMode] = useState<LayerMode>("satellite-google");
+  const layerModeRef = useRef<LayerMode>("satellite-google");
   const [imageryDateLabel, setImageryDateLabel] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [infoExpanded, setInfoExpanded] = useState(() => {
@@ -131,11 +129,7 @@ export default function PlotMapModal({
   });
   const [mounted] = useState(() => typeof document !== "undefined");
   const modalRootRef = useRef<HTMLDivElement>(null);
-  const [isNativeFs, setIsNativeFs] = useState(false);
-  const layerDockRef = useAutoCenterDock<HTMLDivElement>(`${layerMode}:${isNativeFs ? "1" : "0"}`);
-  const [supportsNativeFs] = useState(() =>
-    typeof document !== "undefined" ? canUseNativeFullscreen() : false,
-  );
+  const layerDockRef = useAutoCenterDock<HTMLDivElement>(layerMode);
 
   // Vuốt lên để mở rộng popup, vuốt xuống để thu gọn / tắt popup (cập nhật trực tiếp trên DOM qua rAF, không setState mỗi frame)
   const [isClosing, setIsClosing] = useState(false);
@@ -224,36 +218,18 @@ export default function PlotMapModal({
     }, 300);
   }, [onClose]);
 
-  const toggleNativeFs = useCallback(() => {
-    const el = modalRootRef.current;
-    if (!el) return;
-    if (getNativeFullscreenElement()) {
-      void exitNativeFullscreen();
-      setIsNativeFs(false);
-    } else {
-      void requestNativeFullscreen(el).then((ok) => {
-        if (ok) setIsNativeFs(true);
-      });
-    }
-    scheduleLeafletResize(mapRef.current);
-  }, []);
-
   useEffect(() => {
     if (typeof document === "undefined") return;
-    const onFsChange = () => {
-      setIsNativeFs(Boolean(getNativeFullscreenElement()));
-      scheduleLeafletResize(mapRef.current);
-    };
     const onViewportSync = () => {
       scheduleLeafletResize(mapRef.current);
     };
-    document.addEventListener("fullscreenchange", onFsChange);
-    document.addEventListener("webkitfullscreenchange", onFsChange);
+    document.addEventListener("fullscreenchange", onViewportSync);
+    document.addEventListener("webkitfullscreenchange", onViewportSync);
     window.addEventListener("orientationchange", onViewportSync);
     window.visualViewport?.addEventListener("resize", onViewportSync);
     return () => {
-      document.removeEventListener("fullscreenchange", onFsChange);
-      document.removeEventListener("webkitfullscreenchange", onFsChange);
+      document.removeEventListener("fullscreenchange", onViewportSync);
+      document.removeEventListener("webkitfullscreenchange", onViewportSync);
       window.removeEventListener("orientationchange", onViewportSync);
       window.visualViewport?.removeEventListener("resize", onViewportSync);
     };
@@ -452,11 +428,13 @@ export default function PlotMapModal({
     let smoothZoom: SmoothMapZoomHandle | null = null;
 
     preconnectMapTileOrigins({ chinaSafe });
-    void fetchSatelliteCaptureInfo(lat, lng).then((info) => {
-      if (!disposed && info?.dateLabel) {
-        setImageryDateLabel(info.dateLabel);
-      }
-    });
+    if (chinaSafe) {
+      void fetchSatelliteCaptureInfo(lat, lng).then((info) => {
+        if (!disposed && info?.dateLabel) {
+          setImageryDateLabel(info.dateLabel);
+        }
+      });
+    }
 
     const init = async () => {
       try {
@@ -538,27 +516,24 @@ export default function PlotMapModal({
         smoothZoom = attachSmoothMapZoom(L, map);
         L.control.scale({ imperial: false, metric: true, position: "bottomright" }).addTo(map);
 
-        // 1. Lớp vệ tinh mới nhất (Esri Maxar Vivid cập nhật mới nhất; ở chế độ chinaSafe chỉ nạp ảnh vệ tinh thực tế không phụ thuộc Google)
-        const satellite = createLatestSatelliteLayer(L, lowEnd, MAX_MAP_ZOOM, undefined, { chinaSafe });
-        satLayerRef.current = satellite;
-
         if (chinaSafe) {
+          const satellite = createLatestSatelliteLayer(L, lowEnd, MAX_MAP_ZOOM, undefined, { chinaSafe: true });
+          satLayerRef.current = satellite;
           satGoogleLayerRef.current = null;
           streetLayerRef.current = null;
           satellite.addTo(map);
         } else {
+          satLayerRef.current = null;
           const satelliteGoogle = createGoogleSatelliteLayer(L, lowEnd, MAX_MAP_ZOOM);
           satGoogleLayerRef.current = satelliteGoogle;
 
           const streets = createGoogleStreetsLayer(L, lowEnd, MAX_MAP_ZOOM);
           streetLayerRef.current = streets;
 
-          if (layerModeRef.current === "satellite") {
-            satellite.addTo(map);
-          } else if (layerModeRef.current === "satellite-google") {
-            satelliteGoogle.addTo(map);
-          } else {
+          if (layerModeRef.current === "streets") {
             streets.addTo(map);
+          } else {
+            satelliteGoogle.addTo(map);
           }
         }
 
@@ -707,12 +682,10 @@ export default function PlotMapModal({
     if (mode === layerMode) return;
     const map = mapRef.current;
     const street = streetLayerRef.current;
-    const sat = satLayerRef.current;
     const satGoogle = satGoogleLayerRef.current;
-    if (!map || !street || !sat || !satGoogle) return;
+    if (!map || !street || !satGoogle) return;
 
-    const target =
-      mode === "satellite" ? sat : mode === "satellite-google" ? satGoogle : street;
+    const target = mode === "satellite-google" ? satGoogle : street;
     if (!map.hasLayer(target)) {
       target.addTo(map);
     }
@@ -723,26 +696,20 @@ export default function PlotMapModal({
     layerCleanupTimerRef.current = setTimeout(() => {
       layerCleanupTimerRef.current = null;
       if (!mapRef.current) return;
-      const candidates: Array<[LayerMode, Leaflet.Layer]> = [
-        ["satellite", sat],
-        ["satellite-google", satGoogle],
-        ["streets", street],
-      ];
-      for (const [key, layer] of candidates) {
-        if (key !== mode && map.hasLayer(layer)) {
-          map.removeLayer(layer);
-        }
+      const other = mode === "satellite-google" ? street : satGoogle;
+      if (map.hasLayer(other)) {
+        map.removeLayer(other);
       }
     }, 180);
 
-    if (mode === "satellite" || mode === "satellite-google") {
+    if (mode === "satellite-google") {
       if (map.getZoom() < 17) {
         if (polygonLayerRef.current) {
           const isMobile = typeof window !== "undefined" && window.innerWidth <= 640;
           map.fitBounds(polygonLayerRef.current.getBounds(), {
             paddingTopLeft: [isMobile ? 70 : 60, 20],
             paddingBottomRight: [20, isMobile ? 80 : 60],
-            maxZoom: mode === "satellite-google" ? 19 : 18,
+            maxZoom: 19,
           });
         } else {
           map.setZoom(18);
@@ -753,22 +720,6 @@ export default function PlotMapModal({
     }
     layerModeRef.current = mode;
     setLayerMode(mode);
-  };
-
-  const recenterToPlot = () => {
-    const map = mapRef.current;
-    if (!map) return;
-    if (polygonLayerRef.current) {
-      const isNarrow = typeof window !== "undefined" && window.innerWidth <= 900;
-      map.fitBounds(polygonLayerRef.current.getBounds(), {
-        paddingTopLeft: [isNarrow ? 24 : 48, isNarrow ? 64 : 72],
-        paddingBottomRight: [isNarrow ? 24 : 48, isNarrow ? 76 : 64],
-        maxZoom: layerMode === "satellite-google" ? 19 : 18,
-        animate: true,
-      });
-    } else {
-      map.setView([lat, lng], 18, { animate: true });
-    }
   };
 
   if (!mounted) return null;
@@ -791,7 +742,7 @@ export default function PlotMapModal({
       {/* Hiệu ứng loading nhẹ khi khởi tạo */}
       {!ready && <div className="pt-mapmodal-loading-curtain" />}
 
-      {/* 2. THANH ĐIỀU HƯỚNG NỔI TRÊN ĐỈNH (TOP BAR) */}
+      {/* 2. THANH ĐIỀU HƯỚNG NỔI TRÊN ĐỈNH (CHỈ CHỨA CÁC NÚT CHỨC NĂNG) */}
       <div
         ref={topbarRef}
         className="pt-mapmodal-topbar"
@@ -804,77 +755,40 @@ export default function PlotMapModal({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Huy hiệu mã thửa nổi bật góc trái */}
-        <div className="pt-mapmodal-top-tag">
-          <strong className="pt-mapmodal-top-code">{plot.code}</strong>
-          <span className="pt-mapmodal-top-sub">{householdName}</span>
-        </div>
-
-        {/* Cụm công cụ điều khiển nổi góc phải */}
-        <div className="pt-mapmodal-top-actions">
+        {!chinaSafe && (
           <div className="pt-mapmodal-layer-pill">
             <div className="pt-mapmodal-layer-viewport">
               <div ref={layerDockRef} className="pt-mapmodal-layer-track">
-                {!chinaSafe && (
-                  <>
-                    <button
-                      type="button"
-                      className={`pt-mapmodal-pill-btn ${layerMode === "satellite" ? "is-active" : ""}`}
-                      onClick={() => switchLayer("satellite")}
-                      title="Ảnh vệ tinh Maxar Vivid cập nhật mới nhất"
-                    >
-                      Vệ tinh mới
-                    </button>
-                    <button
-                      type="button"
-                      className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
-                      onClick={() => switchLayer("satellite-google")}
-                      title="Ảnh vệ tinh Google hỗ trợ phóng sâu tới Z22"
-                    >
-                      Google HD
-                    </button>
-                    <button
-                      type="button"
-                      className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
-                      onClick={() => switchLayer("streets")}
-                      title="Chuyển chế độ xem bản đồ giao thông chi tiết"
-                    >
-                      Bản đồ
-                    </button>
-                  </>
-                )}
                 <button
                   type="button"
-                  className="pt-mapmodal-pill-btn"
-                  onClick={recenterToPlot}
-                  title="Căn giữa thửa đất vào khung nhìn"
+                  className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
+                  onClick={() => switchLayer("satellite-google")}
+                  title="Ảnh vệ tinh Google độ nét cao"
                 >
-                  Về thửa
+                  Google HD
                 </button>
-                {supportsNativeFs && (
-                  <button
-                    type="button"
-                    className={`pt-mapmodal-pill-btn ${isNativeFs ? "is-active" : ""}`}
-                    onClick={toggleNativeFs}
-                    title={isNativeFs ? "Thoát chế độ toàn màn hình" : "Mở toàn màn hình trình duyệt"}
-                  >
-                    {isNativeFs ? "Thu gọn" : "Toàn màn"}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
+                  onClick={() => switchLayer("streets")}
+                  title="Chuyển chế độ xem bản đồ giao thông chi tiết"
+                >
+                  Bản đồ
+                </button>
               </div>
             </div>
           </div>
+        )}
 
-          <button
-            type="button"
-            className="pt-mapmodal-close-round-btn"
-            onClick={handleRequestClose}
-            title="Đóng bản đồ (Esc)"
-            aria-label="Đóng bản đồ toàn cảnh"
-          >
-            <CloseCircleIcon size={30} strokeWidth={2.2} />
-          </button>
-        </div>
+        <button
+          type="button"
+          className="pt-mapmodal-close-round-btn"
+          onClick={handleRequestClose}
+          title="Đóng bản đồ (Esc)"
+          aria-label="Đóng bản đồ toàn cảnh"
+        >
+          <CloseCircleIcon size={30} strokeWidth={2.2} />
+        </button>
       </div>
 
       {/* 3. POPUP NỔI HIỂN THỊ THÔNG TIN THỬA ĐẤT CỦA HỘ ĐÓ */}
@@ -914,7 +828,9 @@ export default function PlotMapModal({
               </div>
               <div className="pt-mapmodal-popup-owner">
                 <span>
-                  {resolvePlotLocationText(plot, householdVillageName, householdCommuneLocation)}
+                  {!infoExpanded
+                    ? `${plot.code} - ${resolvePlotLocationText(plot, householdVillageName, householdCommuneLocation)}`
+                    : resolvePlotLocationText(plot, householdVillageName, householdCommuneLocation)}
                 </span>
               </div>
             </div>
@@ -941,6 +857,13 @@ export default function PlotMapModal({
           <div className="pt-mapmodal-popup-body-inner">
             <div className="pt-mapmodal-popup-body">
               <div className="pt-mapmodal-popup-grid">
+                <div className="pt-mapmodal-popup-stat">
+                  <span className="pt-mapmodal-stat-label">Mã thửa</span>
+                  <div className="pt-mapmodal-stat-right">
+                    <strong className="pt-mapmodal-stat-val">{plot.code}</strong>
+                  </div>
+                </div>
+
                 <div className="pt-mapmodal-popup-stat">
                   <span className="pt-mapmodal-stat-label">Trạng thái</span>
                   <div className="pt-mapmodal-stat-right">
@@ -1002,7 +925,7 @@ export default function PlotMapModal({
                       {`${lat.toFixed(7).replace(/0+$/, "").replace(/\.(\d{0,4})$/, (_, d: string) => `.${d.padEnd(5, "0")}`)}, ${lng.toFixed(7).replace(/0+$/, "").replace(/\.(\d{0,4})$/, (_, d: string) => `.${d.padEnd(5, "0")}`)}`}
                     </strong>
                     <span className="pt-mapmodal-stat-sub">
-                      {imageryDateLabel && layerMode === "satellite"
+                      {chinaSafe && imageryDateLabel
                         ? `Ảnh vệ tinh chụp ${imageryDateLabel}`
                         : "Định vị vệ tinh GPS"}
                     </span>

@@ -1778,7 +1778,6 @@
   pointer-events: none;
 }
 
-.pt-mapmodal-top-tag::before,
 .pt-mapmodal-layer-pill::before,
 .pt-mapmodal-round-btn::before {
   content: "";
@@ -1796,75 +1795,18 @@
   transition: background-color 0.16s ease;
 }
 
-.pt-mapmodal-top-tag {
-  --pt-dock-r: 6px;
-  --pt-dock-bg: rgba(245, 247, 246, 0.76);
-  position: relative;
-  isolation: isolate;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  background: transparent !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  border: 0 !important;
-  outline: none !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-  flex-shrink: 0;
-  white-space: nowrap;
-  box-sizing: border-box;
-}
-
-.pt-mapmodal-top-icon {
-  width: 18px;
-  height: 18px;
-  object-fit: contain;
-}
-
-.pt-mapmodal-top-code {
-  font-size: 14px;
-  font-weight: 800;
-  color: #065f46;
-  white-space: nowrap;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-
-.pt-mapmodal-top-sub {
-  font-size: 12.5px;
-  color: #475569;
-  font-weight: 550;
-  border-left: 1px solid #cbd5e1;
-  padding-left: 8px;
-  max-width: 160px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pt-mapmodal-top-actions {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  max-width: 100%;
-}
-
 .pt-mapmodal-layer-pill {
   --pt-dock-r: 8px;
   --pt-dock-pad: 3px;
   --pt-dock-bg: rgba(242, 245, 243, 0.74);
   position: relative;
   isolation: isolate;
+  pointer-events: auto;
   display: inline-flex;
   align-items: stretch;
+  height: 36px;
   min-height: 36px;
-  max-width: 100%;
+  max-width: calc(100% - 46px);
   min-width: 0;
   overflow: hidden;
   background: transparent !important;
@@ -1883,6 +1825,7 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: 100%;
+  height: 100%;
   overflow: hidden;
   border-radius: 6.5px;
   -webkit-clip-path: inset(0 round 6.5px);
@@ -1891,8 +1834,9 @@
 
 .pt-mapmodal-layer-track {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   flex: 1 1 auto;
+  height: 100%;
   min-width: 0;
   max-width: 100%;
   gap: 2px;
@@ -1910,14 +1854,20 @@
 }
 
 .pt-mapmodal-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: none;
   outline: none;
   background: transparent;
-  min-height: 30px;
-  padding: 5px 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 0 12px;
   border-radius: 5.5px;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 600;
+  line-height: 1;
   color: #2f3e38;
   cursor: pointer;
   box-shadow: none;
@@ -1971,6 +1921,8 @@
 }
 
 .pt-mapmodal-close-round-btn {
+  pointer-events: auto;
+  margin-left: auto;
   width: 36px;
   height: 36px;
   padding: 0;
@@ -2508,40 +2460,22 @@
 
   /* Map modal trên di động: Toàn cảnh tràn 100% viền màn hình, popup bám đáy Bottom Sheet */
   .pt-mapmodal-topbar {
-    top: max(10px, env(safe-area-inset-top, 10px));
-    left: max(10px, env(safe-area-inset-left, 10px));
-    right: max(10px, env(safe-area-inset-right, 10px));
-    gap: 6px;
-  }
-
-  .pt-mapmodal-top-tag {
-    padding: 6px 10px;
-    flex-shrink: 0;
-  }
-
-  .pt-mapmodal-top-code {
-    font-size: 13.5px;
-    font-weight: 750;
-    white-space: nowrap;
-  }
-
-  .pt-mapmodal-top-sub {
-    display: none;
-  }
-
-  .pt-mapmodal-top-actions {
-    gap: 6px;
-    flex-shrink: 0;
+    top: max(12px, env(safe-area-inset-top, 12px));
+    left: max(12px, env(safe-area-inset-left, 12px));
+    right: max(12px, env(safe-area-inset-right, 12px));
+    gap: 8px;
   }
 
   .pt-mapmodal-layer-pill {
-    --pt-dock-pad: 2.5px;
+    --pt-dock-pad: 3px;
+    height: 36px;
+    min-height: 36px;
     padding: 0 var(--pt-dock-pad);
   }
 
   .pt-mapmodal-pill-btn {
-    padding: 4.5px 9px;
-    font-size: 11.5px;
+    padding: 0 12px;
+    font-size: 12px;
     font-weight: 600;
   }
 
@@ -2692,17 +2626,14 @@
     gap: 6px;
   }
 
-  .pt-mapmodal-top-tag {
-    padding: 5px 9px;
-  }
-
-  .pt-mapmodal-top-code {
-    font-size: 12px;
+  .pt-mapmodal-layer-pill {
+    height: 34px;
+    min-height: 34px;
   }
 
   .pt-mapmodal-pill-btn {
-    padding: 4px 7px;
-    font-size: 10.5px;
+    padding: 0 10px;
+    font-size: 11.5px;
   }
 
   .pt-mapmodal-round-btn,
@@ -3921,13 +3852,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   }
 }
 
-/* Điện thoại nhỏ (<= 420px & <= 380px): không cắt tiêu đề tab hay thanh đầu bản đồ */
-@media (max-width: 420px) {
-  .pt-mapmodal-top-sub {
-    display: none;
-  }
-}
-
+/* Điện thoại nhỏ (<= 380px): không cắt tiêu đề tab */
 @media (max-width: 380px) {
   .pt-mobile-tab-title {
     max-width: calc(100% - 196px);
@@ -3937,7 +3862,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 @media (max-width: 999px) {
 
   .pt-app *:not(.pt-mapmodal-floating-popup),
-  .pt-app *:not(.pt-mapmodal-top-tag):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+  .pt-app *:not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
   .pt-app *::after,
   .pt-sheet-backdrop,
   .pt-radial-backdrop {
@@ -3952,7 +3877,7 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-top-tag):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-perf="lite"] .pt-sheet-backdrop,
 html[data-perf="lite"] .pt-topbar,
