@@ -766,6 +766,7 @@ export interface TraceUiCopy {
   actions: {
     home: string;
     print: string;
+    exportingPdf: string;
     copied: string;
     share: string;
   };
@@ -1038,7 +1039,8 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
     },
     actions: {
       home: "Trang chủ",
-      print: "In hồ sơ / Lưu PDF",
+      print: "Xuất PDF",
+      exportingPdf: "Đang xuất PDF…",
       copied: "Đã sao chép liên kết",
       share: "Sao chép đường dẫn QR",
     },
@@ -1310,7 +1312,8 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
     },
     actions: {
       home: "Home",
-      print: "Print / Save PDF",
+      print: "Export PDF",
+      exportingPdf: "Exporting PDF…",
       copied: "QR Link Copied",
       share: "Copy QR Link",
     },
@@ -1579,7 +1582,8 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
     },
     actions: {
       home: "返回首页",
-      print: "打印 / 保存 PDF",
+      print: "导出 PDF",
+      exportingPdf: "正在导出 PDF…",
       copied: "溯源链接已复制",
       share: "复制溯源链接",
     },

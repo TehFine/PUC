@@ -254,6 +254,9 @@ export function buildContributorsTableSection(params: {
   const extCopy = DOSSIER_EXTENDED_COPY[lang];
   const contribCopy = DOSSIER_CONTRIBUTORS_COPY[lang];
 
+  const hasUnlockedRow =
+    contribTier !== "public" || contribRows.some((r) => r.visibilityLevel !== "public");
+
   return [
     {
       key: "contributors",
@@ -272,10 +275,10 @@ export function buildContributorsTableSection(params: {
             <th className="col-no">{contribCopy.colNo}</th>
             <th className="col-hh">{contribCopy.colHousehold}</th>
             <th className="col-plot">
-              {contribTier === "public" ? contribCopy.colZonePublic : contribCopy.colPlot}
+              {hasUnlockedRow ? contribCopy.colPlot : contribCopy.colZonePublic}
             </th>
             <th className="col-share">
-              {contribTier === "public" ? contribCopy.colSharePublic : contribCopy.colWeightShare}
+              {hasUnlockedRow ? contribCopy.colWeightShare : contribCopy.colSharePublic}
             </th>
             <th className="col-status">{contribCopy.colCompliance}</th>
           </tr>
@@ -346,6 +349,13 @@ export function buildContributorsTableSection(params: {
           ]
             .filter(Boolean)
             .join(", ");
+          const rowIsUnlocked = row.visibilityLevel !== "public";
+          const fallbackPlotHref =
+            !plotLink && rowIsUnlocked && row.plotCode && isSafeTraceCode(row.plotCode)
+              ? `/trace/${encodeURIComponent(row.plotCode)}`
+              : null;
+          const effectivePlotHref = plotLink?.href ?? fallbackPlotHref;
+
           const hhTraceHref =
             row.householdCode && isSafeTraceCode(row.householdCode)
               ? `/trace/${encodeURIComponent(row.householdCode)}`
@@ -370,7 +380,7 @@ export function buildContributorsTableSection(params: {
                   )}
                   {hhCodeSubLine && (
                     <span className="tr-doc-item-sub is-tabular">
-                      {hhTraceHref && contribTier === "public" ? (
+                      {hhTraceHref && !rowIsUnlocked ? (
                         <Link
                           href={hhTraceHref}
                           className="tr-doc-code-link"
@@ -386,17 +396,17 @@ export function buildContributorsTableSection(params: {
                   {secondaryHhLine && <span className="tr-doc-item-sub">{secondaryHhLine}</span>}
                 </td>
                 <td className="col-plot">
-                  {contribTier === "public" || !row.plotCode ? (
+                  {!rowIsUnlocked || !row.plotCode ? (
                     <span className="tr-doc-contrib-mono">{row.pucCode || displayPucCode}</span>
                   ) : (
                     <>
-                      {plotLink ? (
+                      {effectivePlotHref ? (
                         <Link
-                          href={plotLink.href}
+                          href={effectivePlotHref}
                           className="tr-doc-item-title tr-doc-inline-link"
                           onClick={() => {
                             rememberTraceKindHint(row.plotCode, "plot");
-                            rememberTraceKindHint(plotLink.qrToken, "plot");
+                            rememberTraceKindHint(plotLink?.qrToken, "plot");
                           }}
                         >
                           {plotTitleLabel}
@@ -420,7 +430,7 @@ export function buildContributorsTableSection(params: {
                   )}
                 </td>
                 <td className="col-share">
-                  {row.weightKg !== null && contribTier !== "public" ? (
+                  {row.weightKg !== null && rowIsUnlocked ? (
                     <>
                       <strong className="tr-doc-contrib-wt">
                         {formatTraceNumber(row.weightKg, lang)} kg

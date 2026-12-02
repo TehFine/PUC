@@ -7,7 +7,6 @@ import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import {
   AlertTriangle,
-  ArrowLeft,
   Lock,
   Search,
   ShieldAlert,
@@ -175,18 +174,13 @@ export function TraceBlockedErrorCard({
           0982576648
         </a>
       </div>
-      <div className="tr-error-actions">
-        {blockedRemainingSec <= 0 && code ? (
+      {blockedRemainingSec <= 0 && code && (
+        <div className="tr-error-actions">
           <button type="button" className="tr-home-btn" onClick={onRetry}>
             <span>{t.errorState.blockedRetryBtn}</span>
           </button>
-        ) : (
-          <Link href={INTRO_PATH} className="tr-home-btn">
-            <ArrowLeft size={17} strokeWidth={2.3} aria-hidden="true" />
-            <span>{t.actions.home}</span>
-          </Link>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -232,12 +226,6 @@ export function TraceLookupErrorCard({
           <span>{t.errorState.searchBtn}</span>
         </button>
       </form>
-      <div className="tr-error-actions">
-        <Link href={INTRO_PATH} className="tr-home-btn">
-          <ArrowLeft size={17} strokeWidth={2.3} aria-hidden="true" />
-          <span>{t.actions.home}</span>
-        </Link>
-      </div>
     </div>
   );
 }
@@ -245,6 +233,7 @@ export function TraceLookupErrorCard({
 export function TraceStatusAndTierBanners({
   lang,
   activeKind,
+  data,
   ac,
   pub,
   switchingTier,
@@ -255,6 +244,7 @@ export function TraceStatusAndTierBanners({
 }: {
   lang: TraceLang;
   activeKind: TraceTargetKind;
+  data: TraceData;
   ac: TraceAccessControl;
   pub: TracePublicData;
   switchingTier: boolean;
@@ -264,6 +254,30 @@ export function TraceStatusAndTierBanners({
   onOpenAccessRequestModal: () => void;
 }) {
   const t = TRACE_UI_COPY[lang];
+  const isFarmerViewer = ac.isAuthenticated && ac.viewerRole === "farmer";
+  const farmerOwnDossierUnlocked =
+    isFarmerViewer && Boolean(data.enterpriseData || data.fieldAuditData);
+  const farmerOwnLotContribUnlocked =
+    isFarmerViewer &&
+    !farmerOwnDossierUnlocked &&
+    Boolean(pub.producer.dossierContributors?.some((r) => r.visibilityLevel !== "public"));
+  const farmerStatusNote = farmerOwnDossierUnlocked
+    ? lang === "en"
+      ? "Unlocked household cultivation diary, orchard boundary, and lab records"
+      : lang === "zh"
+        ? "已开启本户农事日志、地块边界与检测档案"
+        : "Đã mở dữ liệu canh tác, ranh giới thửa và kiểm nghiệm của hộ"
+    : farmerOwnLotContribUnlocked
+      ? lang === "en"
+        ? "Unlocked your household's plot and contributed weight in this lot"
+        : lang === "zh"
+          ? "已开启本户在此批次中的地块与交售产量明细"
+          : "Đã mở thông tin thửa vườn và sản lượng đóng góp của hộ trên lô này"
+      : lang === "en"
+        ? "Viewing with member farmer account permissions"
+        : lang === "zh"
+          ? "已按合作社成员农户权限开启浏览"
+          : "Đang mở quyền xem theo vai trò nông hộ thành viên";
 
   return (
     <>
@@ -356,6 +370,9 @@ export function TraceStatusAndTierBanners({
                 </span>
               </div>
             )}
+            {isFarmerViewer && !ac.temporaryGrant?.active && (
+              <span className="tr-tier-audit-note">{farmerStatusNote}</span>
+            )}
             {ac.temporaryGrant?.active && (
               <div className="tr-tier-role-line is-tabular">
                 <span>
@@ -421,6 +438,24 @@ export function TraceStatusAndTierBanners({
                     Thoát quyền tạm thời
                   </button>
                 )}
+                {ac.isAuthenticated && (
+                  <button type="button" className="tr-tier-sub-action-btn" onClick={onSwitchAccount}>
+                    {t.scopeAccess.switchAccountBtn}
+                  </button>
+                )}
+              </>
+            ) : isFarmerViewer ? (
+              <>
+                <Link
+                  href="/portal"
+                  className="tr-tier-sub-action-btn is-primary"
+                  onClick={() => resetOverlayHistoryOnRouteLeave()}
+                >
+                  {lang === "en" ? "Farmer Portal" : lang === "zh" ? "农户门户" : "Cổng hộ dân"}
+                </Link>
+                <button type="button" className="tr-tier-sub-action-btn" onClick={onSwitchAccount}>
+                  {t.scopeAccess.switchAccountBtn}
+                </button>
               </>
             ) : (
               <>
@@ -527,14 +562,11 @@ export function TraceExternalToolsSection({
   showZoneMap,
   onToggleZoneMap,
   onPrint,
+  exportingPdf = false,
   onShare,
   copied,
   auditPass,
   loginWithNextHref,
-  auditPassInput,
-  onAuditPassInputChange,
-  onApplyAuditPass,
-  switchingTier,
   openAccessReqCount,
   onGrantActivated,
   onDeviceBlocked,
@@ -549,14 +581,11 @@ export function TraceExternalToolsSection({
   showZoneMap: boolean;
   onToggleZoneMap: () => void;
   onPrint: () => void;
+  exportingPdf?: boolean;
   onShare: () => void;
   copied: boolean;
   auditPass: string | null;
   loginWithNextHref: string;
-  auditPassInput: string;
-  onAuditPassInputChange: (val: string) => void;
-  onApplyAuditPass: (e: FormEvent) => void;
-  switchingTier: boolean;
   openAccessReqCount: number;
   onGrantActivated: (passToken: string, grantedTier: "enterprise" | "authority") => void;
   onDeviceBlocked: (retryAfterSeconds: number, blockedUntil?: string | null) => void;
@@ -584,6 +613,55 @@ export function TraceExternalToolsSection({
 
   return (
     <>
+      {data.fieldAuditData && (
+        <div className="tr-doc-external-audit">
+          <FieldAuditGpsCheckCard
+            scannedCode={pub.lotIdentity.scannedCode || code}
+            data={data.fieldAuditData}
+            coopName={pub.producer.cooperativeName}
+            auditPass={auditPass}
+            isAuthenticated={ac.isAuthenticated}
+            hideLinkedLots={Boolean(communeContrib && communeContrib.lots.length > 0)}
+            lang={lang}
+            formatDate={formatTraceDate}
+            formatDateTime={formatTraceDateTime}
+          />
+        </div>
+      )}
+
+      <TraceAccessRequestBanner
+        scannedCode={pub.lotIdentity.scannedCode || code}
+        lang={lang}
+        actualTier={ac.actualTier}
+        isAuthenticated={ac.isAuthenticated}
+        viewerRole={ac.viewerRole}
+        fieldAuditPassActive={Boolean(ac.fieldAuditPass?.active)}
+        loginHref={loginWithNextHref}
+        defaultRequesterName={
+          ac.isAuthenticated && ac.actualTier !== "authority" ? ac.viewerName : null
+        }
+        externalOpenTrigger={openAccessReqCount}
+        onGrantActivated={onGrantActivated}
+        onDeviceBlocked={onDeviceBlocked}
+      />
+
+      {showZoneMap && (
+        <div className="tr-doc-external-map no-print">
+          <CoarseZoneOverviewMap
+            centerLat={pub.growingZone.coarseMap.centerLat}
+            centerLng={pub.growingZone.coarseMap.centerLng}
+            radiusMeters={pub.growingZone.coarseMap.radiusMeters}
+            zoom={pub.growingZone.coarseMap.zoom}
+            label={pub.growingZone.coarseMap.label}
+            privacyNote={pub.growingZone.coarseMap.privacyNote}
+            pucCode={pub.growingZone.pucCode}
+            adminLocation={localizeAdminLocation(pub.growingZone.adminLocation, lang)}
+            lang={lang}
+            authorizedParcels={authorizedMapParcels}
+          />
+        </div>
+      )}
+
       <div className="tr-doc-external-bar no-print">
         <div className="tr-doc-ext-group">
           <button type="button" className="tr-doc-act-btn" onClick={onToggleZoneMap}>
@@ -615,66 +693,19 @@ export function TraceExternalToolsSection({
         </div>
 
         <div className="tr-doc-actions">
-          <button type="button" className="tr-doc-act-btn" onClick={onPrint}>
-            {t.actions.print}
+          <button
+            type="button"
+            className="tr-doc-act-btn"
+            disabled={exportingPdf}
+            onClick={onPrint}
+          >
+            {exportingPdf ? t.actions.exportingPdf : t.actions.print}
           </button>
           <button type="button" className="tr-doc-act-btn" onClick={onShare}>
             {copied ? t.actions.copied : t.actions.share}
           </button>
         </div>
       </div>
-
-      {showZoneMap && (
-        <div className="tr-doc-external-map no-print">
-          <CoarseZoneOverviewMap
-            centerLat={pub.growingZone.coarseMap.centerLat}
-            centerLng={pub.growingZone.coarseMap.centerLng}
-            radiusMeters={pub.growingZone.coarseMap.radiusMeters}
-            zoom={pub.growingZone.coarseMap.zoom}
-            label={pub.growingZone.coarseMap.label}
-            privacyNote={pub.growingZone.coarseMap.privacyNote}
-            pucCode={pub.growingZone.pucCode}
-            adminLocation={localizeAdminLocation(pub.growingZone.adminLocation, lang)}
-            lang={lang}
-            authorizedParcels={authorizedMapParcels}
-          />
-        </div>
-      )}
-
-      {data.fieldAuditData && (
-        <div className="tr-doc-external-audit">
-          <FieldAuditGpsCheckCard
-            scannedCode={pub.lotIdentity.scannedCode || code}
-            data={data.fieldAuditData}
-            coopName={pub.producer.cooperativeName}
-            auditPass={auditPass}
-            isAuthenticated={ac.isAuthenticated}
-            hideLinkedLots={Boolean(communeContrib && communeContrib.lots.length > 0)}
-            lang={lang}
-            formatDate={formatTraceDate}
-            formatDateTime={formatTraceDateTime}
-          />
-        </div>
-      )}
-
-      <TraceAccessRequestBanner
-        scannedCode={pub.lotIdentity.scannedCode || code}
-        lang={lang}
-        actualTier={ac.actualTier}
-        isAuthenticated={ac.isAuthenticated}
-        fieldAuditPassActive={Boolean(ac.fieldAuditPass?.active)}
-        loginHref={loginWithNextHref}
-        auditPassInput={auditPassInput}
-        onAuditPassInputChange={onAuditPassInputChange}
-        onApplyAuditPass={onApplyAuditPass}
-        switchingTier={switchingTier}
-        defaultRequesterName={
-          ac.isAuthenticated && ac.actualTier !== "authority" ? ac.viewerName : null
-        }
-        externalOpenTrigger={openAccessReqCount}
-        onGrantActivated={onGrantActivated}
-        onDeviceBlocked={onDeviceBlocked}
-      />
     </>
   );
 }

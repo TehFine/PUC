@@ -4,9 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { preconnectMapTileOrigins } from "@/components/map/map-layers";
 import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
-import { toast } from "@/components/ui/Toast";
-import { getServerCalibratedDate } from "@/lib/api-client";
-import { buildSignedSecurityHeaders } from "@/lib/request-security";
 import { isSafeMediaUrl, isSafeTraceCode } from "@/utils/url-safety";
 import {
   PaginatedA4Dossier,
@@ -123,25 +120,12 @@ export interface FieldAuditDataPayload {
   recentGpsCheckins: FieldAuditCheckinItem[];
 }
 
-interface GpsVerifyApiResponse {
-  verified: boolean;
-  insidePolygon: boolean | null;
-  distanceMeters: number | null;
-  accuracyMeters: number | null;
-  plotCode: string;
-  zoneCode: string;
-  centerLat: number | null;
-  centerLng: number | null;
-  actorLabel: string;
-  checkedAt: string;
-}
-
 interface Props {
-  scannedCode: string;
+  scannedCode?: string;
   data: FieldAuditDataPayload;
   coopName?: string;
-  auditPass: string | null;
-  isAuthenticated: boolean;
+  auditPass?: string | null;
+  isAuthenticated?: boolean;
   hideLinkedLots?: boolean;
   lang: TraceLang;
   formatDate: (dateStr: string | null | undefined, lang: TraceLang) => string;
@@ -320,7 +304,6 @@ const AUDIT_A4_COPY: Record<
     footerLeft: string;
     continuedLabel: string;
     pageIndicatorFmt: (cur: number, total: number) => string;
-    demoSimulateBtn: string;
   }
 > = {
   vi: {
@@ -353,7 +336,6 @@ const AUDIT_A4_COPY: Record<
     footerLeft: "Hồ sơ kiểm tra thực địa tại vườn - Bảo mật thông tin cá nhân nông hộ",
     continuedLabel: "Xem tiếp trang sau",
     pageIndicatorFmt: (c, t) => `Trang ${String(c).padStart(2, "0")} / ${String(t).padStart(2, "0")}`,
-    demoSimulateBtn: "Thử tọa độ mẫu tại vườn",
   },
   en: {
     docTitle: "FIELD AUDIT",
@@ -385,7 +367,6 @@ const AUDIT_A4_COPY: Record<
     footerLeft: "On-site orchard field audit sheet - Grower personal data protected",
     continuedLabel: "Continued on next page",
     pageIndicatorFmt: (c, t) => `Page ${String(c).padStart(2, "0")} / ${String(t).padStart(2, "0")}`,
-    demoSimulateBtn: "Simulate On-Site Fix",
   },
   zh: {
     docTitle: "实地核验单",
@@ -417,16 +398,12 @@ const AUDIT_A4_COPY: Record<
     footerLeft: "果园实地核验专页 - 农户个人隐私受保护",
     continuedLabel: "续见下页",
     pageIndicatorFmt: (c, t) => `第 ${String(c).padStart(2, "0")} / ${String(t).padStart(2, "0")} 页`,
-    demoSimulateBtn: "模拟果园现场定位",
   },
 };
 
 export default function FieldAuditGpsCheckCard({
-  scannedCode,
   data,
   coopName = "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né",
-  auditPass,
-  isAuthenticated,
   hideLinkedLots = false,
   lang,
   formatDate,
@@ -437,25 +414,13 @@ export default function FieldAuditGpsCheckCard({
   const acopy = AUDIT_A4_COPY[lang];
   const { plotProfile, quota, phiSafety } = data;
 
-  const [verifying, setVerifying] = useState(false);
-  const [gpsError, setGpsError] = useState<string | null>(null);
   const [auditPreviewMedia, setAuditPreviewMedia] = useState<{
     urls: string[];
     title: string;
     subtitle?: string;
   } | null>(null);
-  const [liveResult, setLiveResult] = useState<
-    (GpsVerifyApiResponse & { userLat: number; userLng: number }) | null
-  >(null);
-  const [localCheckins, setLocalCheckins] = useState<FieldAuditCheckinItem[]>([]);
 
-  const checkins = useMemo(() => {
-    const serverList = data.recentGpsCheckins ?? [];
-    if (localCheckins.length === 0) return serverList;
-    const seen = new Set(serverList.map((c) => c.checkedAt));
-    const freshLocal = localCheckins.filter((c) => !seen.has(c.checkedAt));
-    return [...freshLocal, ...serverList].slice(0, 30);
-  }, [data.recentGpsCheckins, localCheckins]);
+  const checkins = useMemo(() => (data.recentGpsCheckins ?? []).slice(0, 30), [data.recentGpsCheckins]);
 
   useEffect(() => {
     preconnectMapTileOrigins({ chinaSafe: true });
@@ -517,9 +482,9 @@ export default function FieldAuditGpsCheckCard({
 
     const vertices = rings[0]
       ? rings[0].slice(0, -1).map(([lng, lat]) => {
-        const [x, y] = project(lng, lat);
-        return { x, y, lng, lat };
-      })
+          const [x, y] = project(lng, lat);
+          return { x, y, lng, lat };
+        })
       : [];
 
     const cLng = plotProfile.centerLng ?? midLng;
@@ -536,25 +501,6 @@ export default function FieldAuditGpsCheckCard({
     }
     const scalePx = Math.min(160, Math.max(40, scaleMeters / Math.max(metersPerSvgPx, 0.05)));
 
-    let livePoint: { x: number; y: number; clamped: boolean } | null = null;
-    if (liveResult) {
-      const [rawX, rawY] = project(liveResult.userLng, liveResult.userLat);
-      const clampedX = Math.min(W - 24, Math.max(24, rawX));
-      let clampedY = Math.min(H - 26, Math.max(22, rawY));
-      // Tránh đè lên thước tỷ lệ góc dưới trái và kim chỉ Bắc góc trên phải
-      if (clampedX < scalePx + 42 && clampedY > H - 56) {
-        clampedY = H - 58;
-      }
-      if (clampedX > W - 64 && clampedY < 58) {
-        clampedY = 60;
-      }
-      livePoint = {
-        x: Number(clampedX.toFixed(1)),
-        y: Number(clampedY.toFixed(1)),
-        clamped: Math.abs(clampedX - rawX) > 2 || Math.abs(clampedY - rawY) > 2,
-      };
-    }
-
     return {
       W,
       H,
@@ -568,127 +514,11 @@ export default function FieldAuditGpsCheckCard({
       cLng,
       scaleMeters,
       scalePx: Number(scalePx.toFixed(1)),
-      livePoint,
     };
-  }, [plotProfile.geometryJson, plotProfile.centerLat, plotProfile.centerLng, liveResult]);
-
-  const submitCoordinatesToServer = async (
-    latitude: number,
-    longitude: number,
-    accuracyMeters?: number,
-  ) => {
-    if (!isSafeTraceCode(scannedCode)) {
-      setGpsError(f.gpsPermissionErr);
-      return;
-    }
-    setVerifying(true);
-    setGpsError(null);
-    try {
-      const endpoint =
-        isAuthenticated && !auditPass
-          ? `/api/trace/${encodeURIComponent(scannedCode)}/verify-gps`
-          : `/api/public/trace/${encodeURIComponent(scannedCode)}/verify-gps`;
-
-      const bodyStr = JSON.stringify({
-        latitude: Number(latitude.toFixed(6)),
-        longitude: Number(longitude.toFixed(6)),
-        ...(accuracyMeters !== undefined ? { accuracyMeters: Math.round(accuracyMeters) } : {}),
-        ...(auditPass ? { auditPass } : {}),
-      });
-      const headers: Record<string, string> = {
-        "Content-Type": "application/json",
-        ...buildSignedSecurityHeaders(
-          "POST",
-          endpoint,
-          bodyStr,
-          getServerCalibratedDate().getTime(),
-        ),
-      };
-      if (auditPass) {
-        headers["x-audit-pass"] = auditPass;
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        cache: "no-store",
-        credentials: "same-origin",
-        headers,
-        body: bodyStr,
-      });
-
-      const body = (await res.json().catch(() => null)) as
-        | (GpsVerifyApiResponse & { error?: string })
-        | null;
-      if (!res.ok || !body) {
-        setGpsError(body?.error || f.gpsPermissionErr);
-        return;
-      }
-
-      setLiveResult({
-        ...body,
-        userLat: latitude,
-        userLng: longitude,
-      });
-
-      setLocalCheckins((prev) => [
-        {
-          checkedAt: body.checkedAt,
-          actorLabel: body.actorLabel,
-          insidePolygon: body.insidePolygon,
-          distanceMeters: body.distanceMeters,
-          verified: body.verified,
-        },
-        ...prev.slice(0, 29),
-      ]);
-      toast.success(
-        lang === "en"
-          ? "GPS location verified"
-          : lang === "zh"
-            ? "已完成GPS实地核验"
-            : "Đã đối chiếu vị trí GPS",
-      );
-    } catch {
-      setGpsError(f.gpsPermissionErr);
-    } finally {
-      setVerifying(false);
-    }
-  };
-
-  const handleLiveGpsVerify = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGpsError(f.gpsUnsupportedErr);
-      return;
-    }
-    setVerifying(true);
-    setGpsError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        void submitCoordinatesToServer(
-          pos.coords.latitude,
-          pos.coords.longitude,
-          pos.coords.accuracy,
-        );
-      },
-      () => {
-        setVerifying(false);
-        setGpsError(f.gpsPermissionErr);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 0,
-      },
-    );
-  };
-
-  const handleSimulateDemoAtOrchard = () => {
-    void submitCoordinatesToServer(svgProjection.cLat, svgProjection.cLng, 6);
-  };
+  }, [plotProfile.geometryJson, plotProfile.centerLat, plotProfile.centerLng]);
 
   const coopDisplay = localizeCoopName(coopName, lang);
   const coopLines = splitCoopHeaderLines(coopDisplay, lang);
-  const isDemoPass =
-    process.env.NODE_ENV !== "production" && auditPass?.toUpperCase() === "AUDIT-2026-CN01";
 
   const geomSignature = plotProfile.geometryJson
     ? `${plotProfile.geometryJson.length}:${plotProfile.geometryJson.slice(0, 64)}:${plotProfile.geometryJson.slice(-64)}`
@@ -714,7 +544,6 @@ export default function FieldAuditGpsCheckCard({
     quota
       ? `${quota.seasonYear}:${quota.usedKg}:${quota.maxQuotaKg}:${quota.withinQuota}`
       : "no-quota",
-    liveResult ? `${liveResult.checkedAt}:${liveResult.verified}` : "no-live",
     checkins.length,
     checkins[0]?.checkedAt || "",
     hideLinkedLots ? "hide-lots" : `lots:${data.linkedLots.length}`,
@@ -736,7 +565,7 @@ export default function FieldAuditGpsCheckCard({
             width={26}
             height={26}
             className="tr-doc-logo-img"
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
         </div>
@@ -910,41 +739,6 @@ export default function FieldAuditGpsCheckCard({
                 {plotProfile.plotCode}
               </text>
             </g>
-
-            {svgProjection.livePoint && (
-              <g
-                transform={`translate(${svgProjection.livePoint.x}, ${svgProjection.livePoint.y})`}
-              >
-                <circle
-                  r="14"
-                  fill={
-                    liveResult?.verified
-                      ? "rgba(34, 197, 94, 0.34)"
-                      : "rgba(245, 158, 11, 0.36)"
-                  }
-                />
-                <circle
-                  r="5.5"
-                  fill={liveResult?.verified ? "#22c55e" : "#f59e0b"}
-                  stroke="#ffffff"
-                  strokeWidth="2"
-                />
-                <text
-                  x="0"
-                  y="17"
-                  textAnchor="middle"
-                  fill="#ffffff"
-                  stroke="rgba(10, 18, 12, 0.9)"
-                  strokeWidth="3.2"
-                  strokeLinejoin="round"
-                  style={{ paintOrder: "stroke" }}
-                  fontSize="10.5"
-                  fontWeight="700"
-                >
-                  GPS
-                </text>
-              </g>
-            )}
 
             <g transform={`translate(${svgProjection.W - 32}, 28)`}>
               <rect
@@ -1337,57 +1131,6 @@ export default function FieldAuditGpsCheckCard({
         sections={sections}
         renderFooter={renderFooter}
       />
-
-      {/* Thanh công cụ đối chiếu vị trí GPS thực tế đặt ngoài khung tờ giấy A4 */}
-      <div className="tr-doc-external-bar tr-audit-gps-bar no-print">
-        <div className="tr-doc-ext-group">
-          <button
-            type="button"
-            className="tr-doc-act-btn is-audit-primary"
-            onClick={handleLiveGpsVerify}
-            disabled={verifying}
-          >
-            {verifying ? f.gpsVerifyingBtn : f.gpsVerifyBtn}
-          </button>
-
-          {isDemoPass && (
-            <button
-              type="button"
-              className="tr-doc-act-btn"
-              onClick={handleSimulateDemoAtOrchard}
-              disabled={verifying}
-            >
-              {acopy.demoSimulateBtn}
-            </button>
-          )}
-        </div>
-
-        {(gpsError || liveResult) && (
-          <div
-            className={`tr-audit-gps-feedback ${gpsError || !liveResult?.verified ? "is-warn" : "is-ok"}`}
-            role={gpsError ? "alert" : "status"}
-          >
-            {gpsError ? (
-              <strong>{gpsError}</strong>
-            ) : liveResult ? (
-              <div className="tr-audit-gps-lines">
-                <strong>
-                  {liveResult.insidePolygon
-                    ? f.gpsInsideTitle
-                    : liveResult.verified
-                      ? f.gpsNearTitle(Math.round(liveResult.distanceMeters ?? 0))
-                      : f.gpsOutsideTitle(Math.round(liveResult.distanceMeters ?? 0))}
-                </strong>
-                <span className="tr-doc-audit-v-sub">
-                  {lang === "vi"
-                    ? `${liveResult.userLat.toFixed(5)}°B, ${liveResult.userLng.toFixed(5)}°Đ, ${f.gpsAccuracyFmt(liveResult.accuracyMeters)}`
-                    : `${liveResult.userLat.toFixed(5)}°N, ${liveResult.userLng.toFixed(5)}°E, ${f.gpsAccuracyFmt(liveResult.accuracyMeters)}`}
-                </span>
-              </div>
-            ) : null}
-          </div>
-        )}
-      </div>
 
       {auditPreviewMedia && (
         <MediaBottomSheet

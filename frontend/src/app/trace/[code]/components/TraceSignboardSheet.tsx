@@ -134,7 +134,7 @@ export function buildPreparedDossierSheetModel(params: {
 
   const localizedVariety = localizeVariety(
     (isHouseholdDossier ? hhDossier?.varieties : isPlotDossier ? plotSb?.variety : null) ||
-      pub.lotIdentity.variety,
+    pub.lotIdentity.variety,
     lang,
   );
 
@@ -168,11 +168,11 @@ export function buildPreparedDossierSheetModel(params: {
 
   const sealDiaryTotal =
     pub.integritySeal &&
-    pub.integritySeal.journalCount !== undefined &&
-    pub.integritySeal.sprayCount !== undefined
+      pub.integritySeal.journalCount !== undefined &&
+      pub.integritySeal.sprayCount !== undefined
       ? pub.integritySeal.journalCount + pub.integritySeal.sprayCount
       : (pub.integritySeal?.verifiedDiaryRecords ?? 0) +
-        (pub.integritySeal?.selfDeclaredDiaryRecords ?? 0);
+      (pub.integritySeal?.selfDeclaredDiaryRecords ?? 0);
   const sealMinuteCount = pub.integritySeal?.minuteCount ?? 0;
 
   const rawVillageSource = isHouseholdDossier
@@ -184,7 +184,7 @@ export function buildPreparedDossierSheetModel(params: {
     (isHouseholdDossier ? hhDossier?.linkedLotCode : plotSb?.linkedLotCode) ??
     communeContrib?.lots[0]?.lotCode ??
     (pub.lotIdentity.lotCode &&
-    pub.lotIdentity.lotCode.toUpperCase() !== pub.growingZone.pucCode.toUpperCase()
+      pub.lotIdentity.lotCode.toUpperCase() !== pub.growingZone.pucCode.toUpperCase()
       ? pub.lotIdentity.lotCode
       : null);
 
@@ -243,43 +243,43 @@ export function buildPreparedDossierSheetModel(params: {
 
   const orchardSteps = isOrchardOrHousehold
     ? plotCopy.buildSteps({
-        plotCode,
-        pucCode: pub.growingZone.pucCode,
-        coopName: coopDisplay,
-        areaText: plotAreaHa > 0 ? `${formatTraceNumber(plotAreaHa, lang)} ha` : plotCode,
-        treesText:
-          plotTreeCount > 0
-            ? `${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}`
-            : null,
-        assessedOn: mb?.assessedOn ?? null,
-        lastCareOn: (isHouseholdDossier ? hhDossier?.lastCareOn : plotSb?.lastCareOn) ?? null,
-        lastInspOn:
-          (isHouseholdDossier ? hhDossier?.lastInspectionOn : plotSb?.lastInspectionOn) ?? null,
-        minuteCode:
-          (isHouseholdDossier ? hhDossier?.latestMinuteCode : plotSb?.latestMinuteCode) ?? null,
-        minuteOfficer:
-          (isHouseholdDossier ? hhDossier?.latestMinuteOfficer : plotSb?.latestMinuteOfficer) ??
-          null,
-        firstLabCode: firstLab?.code ?? null,
-        firstLabName: firstLab ? localizeLabName(firstLab.lab, lang) : null,
-        firstLabOn: firstLab?.sampledOn ?? null,
-        anyLabFail,
-        isSuspended: isPlotSuspended,
-        isPending: isPlotPending,
-        journalOk,
-        journalCount: pub.integritySeal?.journalCount ?? 0,
-        sprayCount: pub.integritySeal?.sprayCount ?? 0,
-        isHousehold: isHouseholdDossier,
-      })
+      plotCode,
+      pucCode: pub.growingZone.pucCode,
+      coopName: coopDisplay,
+      areaText: plotAreaHa > 0 ? `${formatTraceNumber(plotAreaHa, lang)} ha` : plotCode,
+      treesText:
+        plotTreeCount > 0
+          ? `${formatTraceNumber(plotTreeCount, lang)} ${plotCopy.treesUnit}`
+          : null,
+      assessedOn: mb?.assessedOn ?? null,
+      lastCareOn: (isHouseholdDossier ? hhDossier?.lastCareOn : plotSb?.lastCareOn) ?? null,
+      lastInspOn:
+        (isHouseholdDossier ? hhDossier?.lastInspectionOn : plotSb?.lastInspectionOn) ?? null,
+      minuteCode:
+        (isHouseholdDossier ? hhDossier?.latestMinuteCode : plotSb?.latestMinuteCode) ?? null,
+      minuteOfficer:
+        (isHouseholdDossier ? hhDossier?.latestMinuteOfficer : plotSb?.latestMinuteOfficer) ??
+        null,
+      firstLabCode: firstLab?.code ?? null,
+      firstLabName: firstLab ? localizeLabName(firstLab.lab, lang) : null,
+      firstLabOn: firstLab?.sampledOn ?? null,
+      anyLabFail,
+      isSuspended: isPlotSuspended,
+      isPending: isPlotPending,
+      journalOk,
+      journalCount: pub.integritySeal?.journalCount ?? 0,
+      sprayCount: pub.integritySeal?.sprayCount ?? 0,
+      isHousehold: isHouseholdDossier,
+    })
     : [];
 
   const visibleLotTimelineSteps = !isOrchardOrHousehold
     ? (() => {
-        const recorded = pub.timeline.filter(
-          (st) => Boolean(st.date) || st.status === "completed" || st.status === "warning",
-        );
-        return recorded.length > 0 ? recorded : pub.timeline.slice(0, 1);
-      })()
+      const recorded = pub.timeline.filter(
+        (st) => Boolean(st.date) || st.status === "completed" || st.status === "warning",
+      );
+      return recorded.length > 0 ? recorded : pub.timeline.slice(0, 1);
+    })()
     : [];
 
   const unitPrimaryCode =
@@ -289,8 +289,8 @@ export function buildPreparedDossierSheetModel(params: {
       : pub.lotIdentity.lotCode);
   const hasDistinctParentLot = Boolean(
     pub.lotIdentity.lotCode &&
-      pub.lotIdentity.lotCode.toUpperCase() !== unitPrimaryCode.toUpperCase() &&
-      pub.lotIdentity.lotCode.toUpperCase() !== pub.growingZone.pucCode.toUpperCase(),
+    pub.lotIdentity.lotCode.toUpperCase() !== unitPrimaryCode.toUpperCase() &&
+    pub.lotIdentity.lotCode.toUpperCase() !== pub.growingZone.pucCode.toUpperCase(),
   );
 
   const activeDocTitle = isHouseholdDossier
@@ -338,8 +338,8 @@ export function buildPreparedDossierSheetModel(params: {
   const showEntZones = Boolean(entData && entData.sourceZones.length > 1);
   const showEntQuota = Boolean(
     !hasSeparateFieldAuditSheet &&
-      entData?.massBalance &&
-      (entData.massBalance.plots.length > 0 || entData.massBalance.zoneMaxQuotaKg > 0),
+    entData?.massBalance &&
+    (entData.massBalance.plots.length > 0 || entData.massBalance.zoneMaxQuotaKg > 0),
   );
   const packingSpecRows = buildPackingSpecRows(entData, pub, lang);
 
@@ -362,8 +362,8 @@ export function buildPreparedDossierSheetModel(params: {
   const plotCenterLng = authPrimaryPlotEntry?.plot.lng ?? null;
   const hasAuthPrimaryPlotGis = Boolean(
     authPrimaryPlotEntry &&
-      (authPrimaryPlotEntry.plot.geometryJson ||
-        (authPrimaryPlotEntry.plot.lat !== null && authPrimaryPlotEntry.plot.lng !== null)),
+    (authPrimaryPlotEntry.plot.geometryJson ||
+      (authPrimaryPlotEntry.plot.lat !== null && authPrimaryPlotEntry.plot.lng !== null)),
   );
 
   const authHouseholdPlots: AuthPlotLookupEntry[] = [];
@@ -389,11 +389,11 @@ export function buildPreparedDossierSheetModel(params: {
         : pub.lotIdentity.status === "pending" || pub.lotIdentity.status === "unverified"
           ? null
           : pub.phytosanitary.issuedOn ||
-            pub.milestones.exportedOn ||
-            pub.milestones.packedOn ||
-            pub.milestones.harvestedOn ||
-            mb?.assessedOn ||
-            null;
+          pub.milestones.exportedOn ||
+          pub.milestones.packedOn ||
+          pub.milestones.harvestedOn ||
+          mb?.assessedOn ||
+          null;
 
   const dossierMeasureKey = [
     activeKind,
@@ -404,10 +404,10 @@ export function buildPreparedDossierSheetModel(params: {
     isOrchardOrHousehold
       ? orchardSteps.map((s) => `${s.stepNo}:${s.detail.length}:${s.statusLabel}`).join(",")
       : visibleLotTimelineSteps
-          .map(
-            (s) => `${s.status}:${s.detail.length}:${s.eventCode || ""}:${s.recordedByName || ""}`,
-          )
-          .join(","),
+        .map(
+          (s) => `${s.status}:${s.detail.length}:${s.eventCode || ""}:${s.recordedByName || ""}`,
+        )
+        .join(","),
     labs.map((l) => `${l.code}:${l.result}:${l.cdMgKg}:${l.yellowOPositive}`).join(","),
     contribTier,
     contribRows.length,
@@ -447,30 +447,30 @@ export function buildPreparedDossierSheetModel(params: {
     Boolean(qrSrc),
     entData
       ? [
-          showEntZones ? `${entData.sourceZones.length}:${entData.totalSourceWeightKg}` : 0,
-          entData.massBalance
-            ? `${entData.massBalance.withinQuota}:${entData.massBalance.cumulativeUsedKg}:${entData.massBalance.plots.length}`
-            : "no-mb",
-          entData.detailedLabTests.map((l) => `${l.code}:${l.result}:${l.cdMgKg}`).join(","),
-          (entData.evidenceLogs ?? [])
-            .map((d) => `${d.entryOn}:${d.verificationStatus || ""}:${d.detail?.length ?? 0}`)
-            .join(","),
-          packingSpecRows.map((r) => `${r.label}:${r.value}`).join("|"),
-        ].join(";")
+        showEntZones ? `${entData.sourceZones.length}:${entData.totalSourceWeightKg}` : 0,
+        entData.massBalance
+          ? `${entData.massBalance.withinQuota}:${entData.massBalance.cumulativeUsedKg}:${entData.massBalance.plots.length}`
+          : "no-mb",
+        entData.detailedLabTests.map((l) => `${l.code}:${l.result}:${l.cdMgKg}`).join(","),
+        (entData.evidenceLogs ?? [])
+          .map((d) => `${d.entryOn}:${d.verificationStatus || ""}:${d.detail?.length ?? 0}`)
+          .join(","),
+        packingSpecRows.map((r) => `${r.label}:${r.value}`).join("|"),
+      ].join(";")
       : "no-ent",
     authData
       ? [
-          authHhSlices.length,
-          authHouseholdPlots.length,
-          `${plotCadastralSheet || ""}:${plotCadastralParcel || ""}:${plotCenterLat ?? ""}:${plotCenterLng ?? ""}`,
-          authData.cultivationDiaries
-            .map((d) => `${d.entryOn}:${d.verificationStatus || ""}:${d.detail?.length ?? 0}`)
-            .join(","),
-          authData.inspectionMinutes.map((m) => `${m.code}:${m.result}`).join(","),
-          authData.internalViolations.length,
-          authData.immutableChangeLogs?.length ?? 0,
-          authData.immutableChangeLogs?.[0]?.id ?? 0,
-        ].join(";")
+        authHhSlices.length,
+        authHouseholdPlots.length,
+        `${plotCadastralSheet || ""}:${plotCadastralParcel || ""}:${plotCenterLat ?? ""}:${plotCenterLng ?? ""}`,
+        authData.cultivationDiaries
+          .map((d) => `${d.entryOn}:${d.verificationStatus || ""}:${d.detail?.length ?? 0}`)
+          .join(","),
+        authData.inspectionMinutes.map((m) => `${m.code}:${m.result}`).join(","),
+        authData.internalViolations.length,
+        authData.immutableChangeLogs?.length ?? 0,
+        authData.immutableChangeLogs?.[0]?.id ?? 0,
+      ].join(";")
       : "no-auth",
   ].join("|");
 
@@ -485,7 +485,7 @@ export function buildPreparedDossierSheetModel(params: {
             width={26}
             height={26}
             className="tr-doc-logo-img"
-            loading="lazy"
+            loading="eager"
             decoding="async"
           />
         </div>
@@ -622,9 +622,9 @@ export function buildPreparedDossierSheetModel(params: {
                 )}
                 {plotVillageText &&
                   plotVillageText.trim().toLowerCase() !==
-                    localizeAdminLocation(pub.growingZone.adminLocation, lang)
-                      .trim()
-                      .toLowerCase() && <span>{plotVillageText}</span>}
+                  localizeAdminLocation(pub.growingZone.adminLocation, lang)
+                    .trim()
+                    .toLowerCase() && <span>{plotVillageText}</span>}
                 <span>{plotCopy.cropVarietyYearFmt(localizedVariety, plotPlantedYear)}</span>
                 {authPrimaryHh?.phone && (
                   <span>
@@ -701,26 +701,23 @@ export function buildPreparedDossierSheetModel(params: {
   const ledgerLeftMeta = isOrchardOrHousehold
     ? plotCopy.processSectionTitle
     : `${docCopy.productMetaPrefix}: ${localizeProductName(
-        pub.lotIdentity.productName,
-        pub.lotIdentity.traceUnit,
-        lang,
-      )}, ${docCopy.varietyMetaPrefix}: ${localizedVariety}`;
+      pub.lotIdentity.productName,
+      pub.lotIdentity.traceUnit,
+      lang,
+    )}, ${docCopy.varietyMetaPrefix}: ${localizedVariety}`;
   const ledgerRightMeta = isOrchardOrHousehold
     ? undefined
     : isBoxDossier || isFruitDossier
-      ? `${activePrimaryPrefix}: ${unitPrimaryCode}${
-          hasDistinctParentLot ? ` / ${unitCopy.parentLotPrefix}: ${pub.lotIdentity.lotCode}` : ""
-        }`
-      : `${
-          pub.lotIdentity.matchedEventCode
-            ? `${docCopy.matchedEventPrefix}: ${pub.lotIdentity.matchedEventCode} / `
-            : ""
-        }${docCopy.lotNoPrefix}: ${pub.lotIdentity.lotCode}${
-          fallbackUnitSerial &&
-          fallbackUnitSerial.toUpperCase() !== pub.lotIdentity.lotCode.toUpperCase()
-            ? ` / ${docCopy.unitSerialPrefix}: ${fallbackUnitSerial}`
-            : ""
-        }`;
+      ? `${activePrimaryPrefix}: ${unitPrimaryCode}${hasDistinctParentLot ? ` / ${unitCopy.parentLotPrefix}: ${pub.lotIdentity.lotCode}` : ""
+      }`
+      : `${pub.lotIdentity.matchedEventCode
+        ? `${docCopy.matchedEventPrefix}: ${pub.lotIdentity.matchedEventCode} / `
+        : ""
+      }${docCopy.lotNoPrefix}: ${pub.lotIdentity.lotCode}${fallbackUnitSerial &&
+        fallbackUnitSerial.toUpperCase() !== pub.lotIdentity.lotCode.toUpperCase()
+        ? ` / ${docCopy.unitSerialPrefix}: ${fallbackUnitSerial}`
+        : ""
+      }`;
 
   const ledgerSection: A4DossierSectionItem = {
     key: "ledger",
@@ -745,27 +742,27 @@ export function buildPreparedDossierSheetModel(params: {
       ),
       rows: isOrchardOrHousehold
         ? orchardSteps.map((st) => ({
-            key: `orchard-step-${st.stepNo}`,
-            node: (
-              <tr>
-                <td className="col-no">{st.stepNo}</td>
-                <td className="col-desc">
-                  <strong className="tr-doc-item-title">{st.title}</strong>
-                  <span className="tr-doc-item-sub">{st.detail}</span>
-                </td>
-                <td className="col-unit">{st.unit}</td>
-                <td className="col-date">{formatTraceDate(st.date, lang)}</td>
-                <td className={`col-status ${st.statusTone}`}>{st.statusLabel}</td>
-              </tr>
-            ),
-          }))
+          key: `orchard-step-${st.stepNo}`,
+          node: (
+            <tr>
+              <td className="col-no">{st.stepNo}</td>
+              <td className="col-desc">
+                <strong className="tr-doc-item-title">{st.title}</strong>
+                <span className="tr-doc-item-sub">{st.detail}</span>
+              </td>
+              <td className="col-unit">{st.unit}</td>
+              <td className="col-date">{formatTraceDate(st.date, lang)}</td>
+              <td className={`col-status ${st.statusTone}`}>{st.statusLabel}</td>
+            </tr>
+          ),
+        }))
         : buildLotTimelineTableRows({
-            visibleLotTimelineSteps,
-            pub,
-            lang,
-            hasEntDetailedLabs,
-            labs,
-          }),
+          visibleLotTimelineSteps,
+          pub,
+          lang,
+          hasEntDetailedLabs,
+          labs,
+        }),
     },
   };
 
@@ -835,17 +832,17 @@ export function buildPreparedDossierSheetModel(params: {
                   ? { main: docCopy.journalReviewText, sub: null }
                   : pub.integritySeal!.verifiedDiaryRecords !== undefined
                     ? docCopy.journalBreakdownFmt(
-                        sealDiaryTotal,
-                        pub.integritySeal!.verifiedDiaryRecords,
-                        pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
-                        sealMinuteCount,
-                      )
+                      sealDiaryTotal,
+                      pub.integritySeal!.verifiedDiaryRecords,
+                      pub.integritySeal!.selfDeclaredDiaryRecords ?? 0,
+                      sealMinuteCount,
+                    )
                     : {
-                        main: hhCommuneCopy.sealedRecordsCountFmt(
-                          pub.integritySeal!.totalSealedRecords,
-                        ),
-                        sub: null,
-                      };
+                      main: hhCommuneCopy.sealedRecordsCountFmt(
+                        pub.integritySeal!.totalSealedRecords,
+                      ),
+                      sub: null,
+                    };
                 return (
                   <div className="tr-doc-kv-row">
                     <dt>{plotCopy.rowCareJournal}</dt>
@@ -913,129 +910,128 @@ export function buildPreparedDossierSheetModel(params: {
   const communeLotsSections: A4DossierSectionItem[] =
     isOrchardOrHousehold && communeContrib && communeContrib.lots.length > 0
       ? [
-          (() => {
-            const hasHhHigherTotal =
-              isPlotDossier &&
-              communeContrib.householdTotalContributedKg !== undefined &&
-              communeContrib.householdTotalContributedKg > communeContrib.totalContributedKg;
-            const communeMetaRight = `${hhCommuneCopy.communeContribTotalFmt(
-              communeContrib.totalLots,
-              formatTraceNumber(communeContrib.totalContributedKg, lang),
-            )}${
-              hasHhHigherTotal && communeContrib.householdTotalLots
-                ? ` / ${hhCommuneCopy.communeHouseholdWideFmt(
-                    communeContrib.householdTotalLots,
-                    formatTraceNumber(communeContrib.householdTotalContributedKg!, lang),
-                  )}`
-                : ""
+        (() => {
+          const hasHhHigherTotal =
+            isPlotDossier &&
+            communeContrib.householdTotalContributedKg !== undefined &&
+            communeContrib.householdTotalContributedKg > communeContrib.totalContributedKg;
+          const communeMetaRight = `${hhCommuneCopy.communeContribTotalFmt(
+            communeContrib.totalLots,
+            formatTraceNumber(communeContrib.totalContributedKg, lang),
+          )}${hasHhHigherTotal && communeContrib.householdTotalLots
+            ? ` / ${hhCommuneCopy.communeHouseholdWideFmt(
+              communeContrib.householdTotalLots,
+              formatTraceNumber(communeContrib.householdTotalContributedKg!, lang),
+            )}`
+            : ""
             }`;
 
-            return {
-              key: "commune-lots",
-              kind: "table",
-              table: {
-                sectionClassName: "tr-doc-ledger tr-doc-ext-block",
-                title: hhCommuneCopy.communeContribSectionTitle,
-                partTitleFmt: (part, total) =>
-                  `${hhCommuneCopy.communeContribSectionTitle}${extCopy.partSuffixFmt(part, total)}`,
-                metaRight: communeMetaRight,
-                tableClassName: "tr-doc-table is-commune-lots",
-                thead: (
-                  <tr>
-                    <th className="col-no">{extCopy.colNo}</th>
-                    <th className="col-lot-ref">{hhCommuneCopy.colLotAndPackhouse}</th>
-                    <th className="col-plot-src">{hhCommuneCopy.colPlotOrZone}</th>
-                    <th className="col-date">{hhCommuneCopy.colHarvestDate}</th>
-                    <th className="col-contrib-share">{hhCommuneCopy.colContributed}</th>
-                    <th className="col-status">{hhCommuneCopy.colLotStatus}</th>
-                  </tr>
-                ),
-                rows: communeContrib.lots.map((cl, idx) => {
-                  const rowNum = idx + 1;
-                  const lotHref =
-                    cl.qrToken && isSafeTraceCode(cl.qrToken)
-                      ? `/t/${encodeURIComponent(cl.qrToken)}`
-                      : isSafeTraceCode(cl.lotCode)
-                        ? `/trace/${encodeURIComponent(cl.lotCode)}`
-                        : null;
-                  const plotHref =
-                    isHouseholdDossier && cl.plotCode && isSafeTraceCode(cl.plotCode)
-                      ? `/trace/${encodeURIComponent(cl.plotCode)}`
+          return {
+            key: "commune-lots",
+            kind: "table",
+            table: {
+              sectionClassName: "tr-doc-ledger tr-doc-ext-block",
+              title: hhCommuneCopy.communeContribSectionTitle,
+              partTitleFmt: (part, total) =>
+                `${hhCommuneCopy.communeContribSectionTitle}${extCopy.partSuffixFmt(part, total)}`,
+              metaRight: communeMetaRight,
+              tableClassName: "tr-doc-table is-commune-lots",
+              thead: (
+                <tr>
+                  <th className="col-no">{extCopy.colNo}</th>
+                  <th className="col-lot-ref">{hhCommuneCopy.colLotAndPackhouse}</th>
+                  <th className="col-plot-src">{hhCommuneCopy.colPlotOrZone}</th>
+                  <th className="col-date">{hhCommuneCopy.colHarvestDate}</th>
+                  <th className="col-contrib-share">{hhCommuneCopy.colContributed}</th>
+                  <th className="col-status">{hhCommuneCopy.colLotStatus}</th>
+                </tr>
+              ),
+              rows: communeContrib.lots.map((cl, idx) => {
+                const rowNum = idx + 1;
+                const lotHref =
+                  cl.qrToken && isSafeTraceCode(cl.qrToken)
+                    ? `/t/${encodeURIComponent(cl.qrToken)}`
+                    : isSafeTraceCode(cl.lotCode)
+                      ? `/trace/${encodeURIComponent(cl.lotCode)}`
                       : null;
-                  const lotStateLabel =
-                    cl.status === "exported"
-                      ? hhCommuneCopy.lotExported
-                      : cl.status === "in_transit"
-                        ? hhCommuneCopy.lotInTransit
-                        : cl.status === "delivered"
-                          ? hhCommuneCopy.lotDelivered
-                          : hhCommuneCopy.lotSampling;
-                  const lotStateTone = cl.status === "sampling" ? "is-muted" : "is-ok";
+                const plotHref =
+                  isHouseholdDossier && cl.plotCode && isSafeTraceCode(cl.plotCode)
+                    ? `/trace/${encodeURIComponent(cl.plotCode)}`
+                    : null;
+                const lotStateLabel =
+                  cl.status === "exported"
+                    ? hhCommuneCopy.lotExported
+                    : cl.status === "in_transit"
+                      ? hhCommuneCopy.lotInTransit
+                      : cl.status === "delivered"
+                        ? hhCommuneCopy.lotDelivered
+                        : hhCommuneCopy.lotSampling;
+                const lotStateTone = cl.status === "sampling" ? "is-muted" : "is-ok";
 
-                  return {
-                    key: `${cl.lotCode}-${rowNum}`,
-                    node: (
-                      <tr>
-                        <td className="col-no">{String(rowNum).padStart(2, "0")}.</td>
-                        <td className="col-lot-ref">
-                          {lotHref ? (
+                return {
+                  key: `${cl.lotCode}-${rowNum}`,
+                  node: (
+                    <tr>
+                      <td className="col-no">{String(rowNum).padStart(2, "0")}.</td>
+                      <td className="col-lot-ref">
+                        {lotHref ? (
+                          <Link
+                            href={lotHref}
+                            className="tr-doc-item-title tr-doc-inline-link"
+                            onClick={() => {
+                              rememberTraceKindHint(cl.lotCode, "lot");
+                              rememberTraceKindHint(cl.qrToken, "lot");
+                            }}
+                          >
+                            {cl.lotCode}
+                          </Link>
+                        ) : (
+                          <strong className="tr-doc-item-title">{cl.lotCode}</strong>
+                        )}
+                        <span className="tr-doc-item-sub">
+                          {localizePackhouseName(cl.packhouseName, lang)}
+                        </span>
+                        <span className="tr-doc-item-sub">
+                          {docCopy.marketPrefix}: {localizeMarket(cl.market, lang)}
+                        </span>
+                      </td>
+                      <td className="col-plot-src">
+                        {cl.plotCode ? (
+                          plotHref ? (
                             <Link
-                              href={lotHref}
-                              className="tr-doc-item-title tr-doc-inline-link"
-                              onClick={() => {
-                                rememberTraceKindHint(cl.lotCode, "lot");
-                                rememberTraceKindHint(cl.qrToken, "lot");
-                              }}
+                              href={plotHref}
+                              className="tr-doc-code-link"
+                              onClick={() => rememberTraceKindHint(cl.plotCode, "plot")}
                             >
-                              {cl.lotCode}
+                              {cl.plotCode}
                             </Link>
                           ) : (
-                            <strong className="tr-doc-item-title">{cl.lotCode}</strong>
-                          )}
-                          <span className="tr-doc-item-sub">
-                            {localizePackhouseName(cl.packhouseName, lang)}
-                          </span>
-                          <span className="tr-doc-item-sub">
-                            {docCopy.marketPrefix}: {localizeMarket(cl.market, lang)}
-                          </span>
-                        </td>
-                        <td className="col-plot-src">
-                          {cl.plotCode ? (
-                            plotHref ? (
-                              <Link
-                                href={plotHref}
-                                className="tr-doc-code-link"
-                                onClick={() => rememberTraceKindHint(cl.plotCode, "plot")}
-                              >
-                                {cl.plotCode}
-                              </Link>
-                            ) : (
-                              <strong>{cl.plotCode}</strong>
-                            )
-                          ) : (
-                            <span>{displayPucCode}</span>
-                          )}
-                        </td>
-                        <td className="col-date is-tabular">
-                          {formatTraceDate(cl.harvestedOn, lang)}
-                        </td>
-                        <td className="col-contrib-share">
-                          <strong className="tr-doc-contrib-wt">
-                            {formatTraceNumber(cl.contributedKg, lang)} kg
-                          </strong>
-                          <span className="tr-doc-item-sub">
-                            {hhCommuneCopy.shareOfLotFmt(cl.sharePct)}
-                          </span>
-                        </td>
-                        <td className={`col-status ${lotStateTone}`}>{lotStateLabel}</td>
-                      </tr>
-                    ),
-                  };
-                }),
-              },
-            } satisfies A4DossierSectionItem;
-          })(),
-        ]
+                            <strong>{cl.plotCode}</strong>
+                          )
+                        ) : (
+                          <span>{displayPucCode}</span>
+                        )}
+                      </td>
+                      <td className="col-date is-tabular">
+                        {formatTraceDate(cl.harvestedOn, lang)}
+                      </td>
+                      <td className="col-contrib-share">
+                        <strong className="tr-doc-contrib-wt">
+                          {formatTraceNumber(cl.contributedKg, lang)} kg
+                        </strong>
+                        <span className="tr-doc-item-sub">
+                          {hhCommuneCopy.shareOfLotFmt(cl.sharePct)}
+                        </span>
+                      </td>
+                      <td className={`col-status ${lotStateTone}`}>{lotStateLabel}</td>
+                    </tr>
+                  ),
+                };
+              }),
+            },
+          } satisfies A4DossierSectionItem;
+        })(),
+      ]
       : [];
 
   const enterpriseSections = buildEnterpriseTierSections({
@@ -1112,7 +1108,7 @@ export function buildPreparedDossierSheetModel(params: {
                 width={80}
                 height={80}
                 className="tr-doc-qr-img"
-                loading="lazy"
+                loading="eager"
                 decoding="async"
               />
             ) : (

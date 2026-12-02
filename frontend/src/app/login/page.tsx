@@ -9,7 +9,7 @@ import { AuthError, AuthField, PasswordInput, ShowPasswordCheck } from "@/compon
 import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
-import { useBackLayer } from "@/lib/back-navigation";
+import { PUC_URL_SYNC_EVENT, useBackLayer } from "@/lib/back-navigation";
 import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { homePathFor } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -92,7 +92,15 @@ function GoogleLogoIcon({ size = 19 }: { size?: number }) {
   );
 }
 
-const subscribeNoop = () => () => { };
+const subscribeNextLocation = (onStoreChange: () => void) => {
+  if (typeof window === "undefined") return () => { };
+  window.addEventListener("popstate", onStoreChange);
+  window.addEventListener(PUC_URL_SYNC_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("popstate", onStoreChange);
+    window.removeEventListener(PUC_URL_SYNC_EVENT, onStoreChange);
+  };
+};
 const readSafeNextFromWindow = () => resolveSafeNextPath(new URLSearchParams(window.location.search).get("next"));
 const getServerNull = () => null;
 
@@ -108,7 +116,7 @@ export default function LoginPage() {
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [otpSubmitting, setOtpSubmitting] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
-  const nextPath = useSyncExternalStore(subscribeNoop, readSafeNextFromWindow, getServerNull);
+  const nextPath = useSyncExternalStore(subscribeNextLocation, readSafeNextFromWindow, getServerNull);
   const [mfaChallenge, setMfaChallenge] = useState<MfaChallengeResponse | null>(null);
   const [otpCode, setOtpCode] = useState("");
 
@@ -410,15 +418,15 @@ export default function LoginPage() {
           style={{
             marginBottom: 16,
             padding: "12px 16px",
-            borderRadius: 0,
+            borderRadius: 6,
             background: "#f7f7f5",
             border: "1px solid #d4d4d2",
             fontSize: 13,
             lineHeight: 1.5,
-            color: "#14532d",
+            color: "#14372f",
           }}
         >
-          <strong>Dành cho đối tác và cơ quan quản lý:</strong> Sau khi xác thực thành công, hệ thống sẽ quay lại đúng lô vừa quét để hiển thị dữ liệu theo phạm vi được cấp quyền.
+          <strong>Đăng nhập từ trang truy xuất hồ sơ:</strong> Sau khi xác thực, hệ thống tự động quay lại màn hình truy xuất và mở quyền xem dữ liệu tương ứng với vai trò tài khoản.
         </div>
       )}
 

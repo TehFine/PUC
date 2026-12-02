@@ -32,12 +32,9 @@ interface TraceAccessRequestBannerProps {
   lang: TraceLang;
   actualTier: "public" | "enterprise" | "authority";
   isAuthenticated: boolean;
+  viewerRole?: string | null;
   fieldAuditPassActive: boolean;
   loginHref: string;
-  auditPassInput: string;
-  onAuditPassInputChange: (val: string) => void;
-  onApplyAuditPass: (e: FormEvent) => void;
-  switchingTier: boolean;
   defaultRequesterName?: string | null;
   externalOpenTrigger?: number;
   onGrantActivated: (passToken: string, grantedTier: "enterprise" | "authority") => void;
@@ -49,10 +46,6 @@ const COPY: Record<
   {
     cardTitle: string;
     cardDesc: string;
-    havePassLabel: string;
-    passPlaceholder: string;
-    passSubmitBtn: string;
-    noPassLabel: string;
     requestBtn: string;
     loginBtn: string;
     upgradeTitle: string;
@@ -89,13 +82,9 @@ const COPY: Record<
   }
 > = {
   vi: {
-    cardTitle: "Mở hồ sơ chi tiết cho Đoàn kiểm tra và Đối tác",
+    cardTitle: "Mở hồ sơ theo vai trò hoặc yêu cầu cấp quyền kiểm tra",
     cardDesc:
-      "Nhập mã thẻ được cấp để xem ngay, hoặc gửi yêu cầu nếu đoàn làm việc đột xuất chưa có mã.",
-    havePassLabel: "Đã có mã thẻ thẩm định",
-    passPlaceholder: "Nhập mã thẻ được cấp...",
-    passSubmitBtn: "Mở hồ sơ",
-    noPassLabel: "Chưa có mã thẻ",
+      "Thành viên hệ thống bấm Đăng nhập để mở hồ sơ theo vai trò, đoàn làm việc ngoài hệ thống bấm Yêu cầu cấp quyền để được duyệt ngay trên trang này.",
     requestBtn: "Yêu cầu cấp quyền",
     loginBtn: "Đăng nhập",
     upgradeTitle: "Cần xem hồ sơ cấp cơ quan thanh tra?",
@@ -138,13 +127,9 @@ const COPY: Record<
     defaultErr: "Chưa thể gửi yêu cầu lúc này. Vui lòng kiểm tra thông tin và thử lại.",
   },
   en: {
-    cardTitle: "Extended Dossier for Inspectors and Partners",
+    cardTitle: "Sign In for Role Access or Request Inspection Access",
     cardDesc:
-      "Enter your issued pass code to view immediately, or send a request for unscheduled visits.",
-    havePassLabel: "Have an audit pass code",
-    passPlaceholder: "Enter issued pass code...",
-    passSubmitBtn: "Unlock",
-    noPassLabel: "No pass code yet",
+      "System members sign in to view role-scoped data, or visiting delegations request real-time approval on this page.",
     requestBtn: "Request Access",
     loginBtn: "Sign In",
     upgradeTitle: "Need full regulatory inspection access?",
@@ -187,12 +172,8 @@ const COPY: Record<
     defaultErr: "Unable to submit request. Please check all fields and retry.",
   },
   zh: {
-    cardTitle: "考察团与合作方详细档案",
-    cardDesc: "输入已发放的通行码即可查看，临时到访无通行码可在线申请授权。",
-    havePassLabel: "已有核验通行码",
-    passPlaceholder: "输入已发放的通行码...",
-    passSubmitBtn: "立即开启",
-    noPassLabel: "暂无通行码",
+    cardTitle: "系统成员登录或申请现场核查授权",
+    cardDesc: "系统内部成员请登录以按角色开启对应档案，外部到访考察团可在线提交实时授权申请。",
     requestBtn: "申请临时授权",
     loginBtn: "账号登录",
     upgradeTitle: "需要查看监管稽核完整档案？",
@@ -280,12 +261,9 @@ export default function TraceAccessRequestBanner({
   lang,
   actualTier,
   isAuthenticated,
+  viewerRole,
   fieldAuditPassActive,
   loginHref,
-  auditPassInput,
-  onAuditPassInputChange,
-  onApplyAuditPass,
-  switchingTier,
   defaultRequesterName,
   externalOpenTrigger = 0,
   onGrantActivated,
@@ -677,12 +655,15 @@ export default function TraceAccessRequestBanner({
     }
   };
 
-  const showPassInput = !fieldAuditPassActive && actualTier === "public" && !isAuthenticated;
   const isApprovedOnCurrentCode =
     savedReq?.status === "approved" &&
     savedReq.scannedCode?.toUpperCase() === scannedCode.toUpperCase();
+  const hideBannerCard =
+    fieldAuditPassActive ||
+    isApprovedOnCurrentCode ||
+    (isAuthenticated && viewerRole === "farmer" && !savedReq);
 
-  const renderRequestSection = () => {
+  const renderRequestStatusSection = () => {
     if (savedReq?.status === "pending") {
       return (
         <div className="tr-uac-status" role="status">
@@ -696,6 +677,11 @@ export default function TraceAccessRequestBanner({
             </p>
           )}
           <div className="tr-uac-actions">
+            {!isAuthenticated && (
+              <Link href={loginHref} className="tr-uac-btn-solid">
+                {c.loginBtn}
+              </Link>
+            )}
             <button
               type="button"
               className="tr-uac-btn-outline"
@@ -717,6 +703,11 @@ export default function TraceAccessRequestBanner({
             {c.rejectedDescFmt(savedReq.reviewNote ?? null)}
           </p>
           <div className="tr-uac-actions">
+            {!isAuthenticated && (
+              <Link href={loginHref} className="tr-uac-btn-solid">
+                {c.loginBtn}
+              </Link>
+            )}
             <button
               type="button"
               className="tr-uac-btn-outline is-strong"
@@ -728,114 +719,58 @@ export default function TraceAccessRequestBanner({
         </div>
       );
     }
-    return (
-      <>
-        <span className="tr-uac-label">{c.noPassLabel}</span>
-        {warningNotice && (
-          <p className="tr-uac-warn-inline" role="alert">
-            {warningNotice}
-          </p>
-        )}
-        <div className="tr-uac-actions">
-          <button
-            type="button"
-            className="tr-uac-btn-outline is-strong"
-            onClick={openRequestModal}
-          >
-            {c.requestBtn}
-          </button>
-          {!isAuthenticated && (
-            <Link href={loginHref} className="tr-uac-btn-outline">
-              {c.loginBtn}
-            </Link>
-          )}
-        </div>
-      </>
-    );
+    return null;
   };
 
   return (
     <>
-      {!isApprovedOnCurrentCode &&
-        (showPassInput ? (
-          <section className="tr-unified-access-card no-print" aria-label={c.cardTitle}>
-            <div className="tr-uac-head">
-              <strong className="tr-uac-title">{c.cardTitle}</strong>
-              <p className="tr-uac-desc">{c.cardDesc}</p>
-            </div>
-
-            <div className="tr-uac-body">
-              <div className="tr-uac-col">
-                <span className="tr-uac-label">{c.havePassLabel}</span>
-                <form
-                  className="tr-uac-pass-form"
-                  autoComplete="off"
-                  onSubmit={onApplyAuditPass}
-                >
-                  <input
-                    type="text"
-                    className="tr-uac-input"
-                    maxLength={80}
-                    value={auditPassInput}
-                    onChange={(e) => onAuditPassInputChange(e.target.value.replace(/\s+/g, "").slice(0, 80))}
-                    placeholder={c.passPlaceholder}
-                    autoComplete="off"
-                    data-lpignore="true"
-                    data-1p-ignore="true"
-                    spellCheck={false}
-                  />
-                  <button
-                    type="submit"
-                    className="tr-uac-btn-solid"
-                    disabled={switchingTier || !auditPassInput.trim()}
-                  >
-                    {c.passSubmitBtn}
-                  </button>
-                </form>
-              </div>
-
-              <div className="tr-uac-col">{renderRequestSection()}</div>
-            </div>
-
-            <div className="tr-uac-contact">
-              <span className="tr-uac-contact-text">{c.headContactLabel}</span>
-              <a href="tel:0982576648" className="tr-uac-contact-tel">
-                0982576648
-              </a>
-            </div>
-          </section>
-        ) : (
-          <section className="tr-unified-access-card is-compact no-print" aria-label={c.upgradeTitle}>
-            {savedReq?.status === "pending" || savedReq?.status === "rejected" ? (
-              <div className="tr-uac-single">{renderRequestSection()}</div>
-            ) : (
-              <div className="tr-uac-single is-inline">
-                <div className="tr-uac-single-copy">
-                  <strong className="tr-uac-title">
-                    {actualTier === "enterprise" ? c.upgradeTitle : c.cardTitle}
-                  </strong>
-                  <p className="tr-uac-desc">
-                    {actualTier === "enterprise" ? c.upgradeDesc : c.cardDesc}
+      {!hideBannerCard && (
+        <section
+          className="tr-unified-access-card is-compact no-print"
+          aria-label={actualTier === "enterprise" ? c.upgradeTitle : c.cardTitle}
+        >
+          {savedReq?.status === "pending" || savedReq?.status === "rejected" ? (
+            <div className="tr-uac-single">{renderRequestStatusSection()}</div>
+          ) : (
+            <div className="tr-uac-single is-inline">
+              <div className="tr-uac-single-copy">
+                <strong className="tr-uac-title">
+                  {actualTier === "enterprise" ? c.upgradeTitle : c.cardTitle}
+                </strong>
+                <p className="tr-uac-desc">
+                  {actualTier === "enterprise" ? c.upgradeDesc : c.cardDesc}
+                </p>
+                {warningNotice && (
+                  <p className="tr-uac-warn-inline" role="alert">
+                    {warningNotice}
                   </p>
-                </div>
+                )}
+              </div>
+              <div className="tr-uac-actions">
+                {!isAuthenticated && (
+                  <Link href={loginHref} className="tr-uac-btn-solid">
+                    {c.loginBtn}
+                  </Link>
+                )}
                 <button
                   type="button"
-                  className="tr-uac-btn-solid"
+                  className={isAuthenticated ? "tr-uac-btn-solid" : "tr-uac-btn-outline is-strong"}
                   onClick={openRequestModal}
                 >
                   {c.requestBtn}
                 </button>
               </div>
-            )}
-
-            <div className="tr-uac-contact">
-              <span className="tr-uac-contact-text">{c.headContactLabel}</span>
-              <a href="tel:0982576648" className="tr-uac-contact-tel">
-                0982576648
-              </a>
             </div>
-          </section>
-        ))}
+          )}
+
+          <div className="tr-uac-contact">
+            <span className="tr-uac-contact-text">{c.headContactLabel}</span>
+            <a href="tel:0982576648" className="tr-uac-contact-tel">
+              0982576648
+            </a>
+          </div>
+        </section>
+      )}
 
       {modalOpen && (
         <div

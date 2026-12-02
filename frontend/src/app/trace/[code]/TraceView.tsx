@@ -62,6 +62,17 @@ import "./trace.css";
 
 export type * from "./trace-types";
 
+function hasLikelyActiveAuthOnBrowser(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    if (/(?:^|;\s*)htx_csrf=/.test(document.cookie || "")) return true;
+    if (window.localStorage.getItem("puc:has-auth-session-hint:v1") === "1") return true;
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn cookie hoặc localStorage
+  }
+  return false;
+}
+
 export default function TraceView() {
   const params = useParams();
   const rawRouteParam =
@@ -78,14 +89,13 @@ export default function TraceView() {
 
   const router = useRouter();
   const pathname = usePathname();
-  const { status: authStatus, logout } = useAuth();
+  const { status: authStatus, session, logout } = useAuth();
   const [lang, setLang] = useState<TraceLang>("vi");
   const [hintedKind, setHintedKind] = useState<TraceTargetKind | null>(null);
   const [data, setData] = useState<TraceData | null>(null);
   const [selectedView, setSelectedView] = useState<ViewerTier | null>(() => readInitialViewParam());
   const [auditPass, setAuditPass] = useState<string | null>(() => readInitialAuditPass());
   const [suppressTempGrant, setSuppressTempGrant] = useState(false);
-  const [auditPassInput, setAuditPassInput] = useState("");
   const [openAccessReqCount, setOpenAccessReqCount] = useState(0);
   const [loading, setLoading] = useState(() => Boolean(code));
   const [switchingTier, setSwitchingTier] = useState(false);
@@ -95,6 +105,7 @@ export default function TraceView() {
   const [reloadNonce, setReloadNonce] = useState(0);
   const [searchCode, setSearchCode] = useState(code);
   const [copied, setCopied] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const [qrSrc, setQrSrc] = useState<string>("");
   const [gisModalPlot, setGisModalPlot] = useState<GisModalPlotTarget | null>(null);
 
@@ -122,52 +133,26 @@ export default function TraceView() {
         // Bỏ qua nếu trình duyệt chặn sessionStorage
       }
       setAuditPass(null);
-      setAuditPassInput("");
       setSelectedView(null);
       setGisModalPlot(null);
-    };
-
-    const onPageHide = () => {
-      setAuditPassInput("");
     };
 
     window.addEventListener(PUC_URL_SYNC_EVENT, syncFromUrl);
     window.addEventListener("hashchange", syncFromUrl);
     window.addEventListener(AUTH_LOGOUT_EVENT, onAuthEnded);
     window.addEventListener(AUTH_EXPIRED_EVENT, onAuthEnded);
-    window.addEventListener("pagehide", onPageHide);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener(PUC_URL_SYNC_EVENT, syncFromUrl);
       window.removeEventListener("hashchange", syncFromUrl);
       window.removeEventListener(AUTH_LOGOUT_EVENT, onAuthEnded);
       window.removeEventListener(AUTH_EXPIRED_EVENT, onAuthEnded);
-      window.removeEventListener("pagehide", onPageHide);
     };
   }, [pathname, code]);
 
   const handleChangeLang = (nextLang: TraceLang) => {
     setLang(nextLang);
     persistTraceLang(nextLang);
-  };
-
-  const handleApplyAuditPass = (e: React.FormEvent) => {
-    e.preventDefault();
-    let cleaned = auditPassInput.trim();
-    const urlMatch = /[?&#]auditPass=([A-Za-z0-9_-]{4,80})(?:[&#]|$)/.exec(cleaned);
-    if (urlMatch?.[1]) {
-      cleaned = urlMatch[1];
-    }
-    if (!cleaned || !/^[A-Za-z0-9_-]{4,80}$/.test(cleaned)) return;
-    try {
-      window.sessionStorage.setItem(AUDIT_PASS_SESSION_KEY, cleaned);
-    } catch {
-      // Bỏ qua lỗi lưu sessionStorage
-    }
-    setSwitchingTier(true);
-    setSuppressTempGrant(false);
-    setAuditPass(cleaned);
-    setAuditPassInput("");
   };
 
   const handleDeviceBlocked = (retryAfterSeconds: number, blockedUntil?: string | null) => {
@@ -303,11 +288,31 @@ export default function TraceView() {
   }, [code, resolvedQrToken]);
 
   const isAuthenticated = authStatus === "authenticated";
-  const isAuthenticatedRef = useRef<boolean>(false);
+  const authUserId = session?.user?.id ?? null;
+  const lastFetchedAuthUserIdRef = useRef<number | null>(null);
+  const preferAuthenticatedEndpoint =
+    isAuthenticated || (authStatus === "loading" && hasLikelyActiveAuthOnBrowser());
+  const isAuthenticatedRef = useRef<boolean>(preferAuthenticatedEndpoint);
   const lastStableSigRef = useRef<string | null>(null);
+
   useEffect(() => {
-    isAuthenticatedRef.current = isAuthenticated || Boolean(data?.accessControl?.isAuthenticated);
-  }, [isAuthenticated, data]);
+    isAuthenticatedRef.current = preferAuthenticatedEndpoint;
+  }, [preferAuthenticatedEndpoint]);
+
+  useEffect(() => {
+    if (
+      authUserId !== null &&
+      lastFetchedAuthUserIdRef.current !== null &&
+      lastFetchedAuthUserIdRef.current !== authUserId
+    ) {
+      setReloadNonce((n) => n + 1);
+    }
+    if (authUserId !== null) {
+      lastFetchedAuthUserIdRef.current = authUserId;
+    } else if (authStatus === "anonymous") {
+      lastFetchedAuthUserIdRef.current = null;
+    }
+  }, [authUserId, authStatus]);
 
   useEffect(() => {
     if (!code) return;
@@ -321,7 +326,6 @@ export default function TraceView() {
     if (suppressTempGrant) qs.set("noGrant", "1");
     const querySuffix = qs.toString() ? `?${qs.toString()}` : "";
     const encodedCode = encodeURIComponent(code);
-    const preferAuthenticatedEndpoint = isAuthenticated || isAuthenticatedRef.current;
     const primaryUrl = preferAuthenticatedEndpoint
       ? `/api/trace/${encodedCode}${querySuffix}`
       : `/api/public/trace/${encodedCode}${querySuffix}`;
@@ -431,7 +435,7 @@ export default function TraceView() {
       window.clearTimeout(timeoutId);
       controller.abort();
     };
-  }, [code, selectedView, auditPass, suppressTempGrant, isAuthenticated, reloadNonce]);
+  }, [code, selectedView, auditPass, suppressTempGrant, preferAuthenticatedEndpoint, reloadNonce]);
 
   // Đồng bộ ngầm thời gian thực (SSE + BroadcastChannel liên tab + khi quay lại tab / có mạng + kiểm tra định kỳ an toàn)
   useEffect(() => {
@@ -736,22 +740,46 @@ export default function TraceView() {
     });
   }, [activeKind, code, data, fallbackUnitSerial, lang, pub]);
 
-  const handlePrint = () => {
-    if (typeof window === "undefined") return;
-    const prevTitle = document.title;
-    document.title = buildTracePrintFilename({
+  const handlePrint = async () => {
+    if (typeof window === "undefined" || exportingPdf) return;
+    const fileName = buildTracePrintFilename({
       activeKind,
       code,
       data,
       pub,
       fallbackUnitSerial,
     });
+    setExportingPdf(true);
+    try {
+      const { exportTraceDossierToA4Pdf } = await import("./trace-pdf-export");
+      const exported = await exportTraceDossierToA4Pdf(
+        fileName,
+        lang === "zh" ? "zh-CN" : lang,
+      );
+      if (exported) {
+        toast.success(
+          lang === "en"
+            ? "Exported A4 PDF dossier"
+            : lang === "zh"
+              ? "已导出 A4 格式 PDF 档案"
+              : "Đã xuất tệp PDF khổ A4",
+        );
+        return;
+      }
+    } catch {
+      // Dự phòng hộp thoại in chuẩn khổ A4 của trình duyệt nếu môi trường chặn kết xuất Canvas
+    } finally {
+      setExportingPdf(false);
+    }
+
+    const prevTitle = document.title;
+    document.title = fileName;
     const restore = () => {
       document.title = prevTitle;
       window.removeEventListener("afterprint", restore);
     };
     window.addEventListener("afterprint", restore);
-    window.print();
+    window.print?.();
     setTimeout(restore, 1500);
   };
 
@@ -781,11 +809,13 @@ export default function TraceView() {
               : t.errorState.serverError
     : null;
 
-  const returnNextPath =
+  const baseReturnPath =
     pathname ||
     (resolvedQrToken
       ? `/t/${encodeURIComponent(resolvedQrToken)}`
       : `/trace/${encodeURIComponent(code)}`);
+  const returnNextPath =
+    lang !== "vi" ? `${baseReturnPath}?lang=${encodeURIComponent(lang)}` : baseReturnPath;
   const loginWithNextHref = `/login?next=${encodeURIComponent(returnNextPath)}`;
 
   const handleSwitchAccount = async () => {
@@ -858,6 +888,7 @@ export default function TraceView() {
             <TraceStatusAndTierBanners
               lang={lang}
               activeKind={activeKind}
+              data={data}
               ac={ac}
               pub={pub}
               switchingTier={switchingTier}
@@ -886,15 +917,12 @@ export default function TraceView() {
               authorizedMapParcels={dossierSheetModel.authorizedMapParcels}
               showZoneMap={showZoneMap}
               onToggleZoneMap={() => setShowZoneMap((v) => !v)}
-              onPrint={handlePrint}
+              onPrint={() => void handlePrint()}
+              exportingPdf={exportingPdf}
               onShare={() => void handleShare()}
               copied={copied}
               auditPass={auditPass}
               loginWithNextHref={loginWithNextHref}
-              auditPassInput={auditPassInput}
-              onAuditPassInputChange={setAuditPassInput}
-              onApplyAuditPass={handleApplyAuditPass}
-              switchingTier={switchingTier}
               openAccessReqCount={openAccessReqCount}
               onGrantActivated={handleGrantActivated}
               onDeviceBlocked={handleDeviceBlocked}
