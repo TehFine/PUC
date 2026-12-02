@@ -2067,6 +2067,10 @@
     pointer-events: auto;
   }
 
+  .zones-map-area .map-toolgroup.plotmap-dock {
+    padding: 0 var(--map-dock-padding, 3px);
+  }
+
   .zones-map-area .map-tool {
     height: 100%;
     min-height: 0;
