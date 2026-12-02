@@ -409,25 +409,7 @@ export default function Reports() {
 
       <div className="report-grid">
         {REPORTS.map((r) => (
-          <div
-            key={r.id}
-            role="button"
-            tabIndex={0}
-            className="report-card"
-            onClick={() => {
-              setError(null);
-              setFormat(r.type === "household-logbook" && effectiveHouseholdId ? "PDF" : "EXCEL");
-              setSelectedReport(r);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setError(null);
-                setFormat(r.type === "household-logbook" && effectiveHouseholdId ? "PDF" : "EXCEL");
-                setSelectedReport(r);
-              }
-            }}
-          >
+          <article key={r.id} className="report-card">
             <div className="report-card-body">
               <div className="report-title">{r.title}</div>
               <div className="report-desc">{r.desc}</div>
@@ -440,8 +422,7 @@ export default function Reports() {
                     key={f}
                     type="button"
                     className={`report-format-btn${isPdf ? " is-pdf" : ""}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
+                    onClick={() => {
                       setError(null);
                       setFormat(isPdf ? "PDF" : "EXCEL");
                       setSelectedReport(r);
@@ -452,13 +433,13 @@ export default function Reports() {
                 );
               })}
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
       {selectedReport && (
         <Modal
-          title={selectedReport.title}
+          title={`${format === "PDF" ? "Xuất PDF" : "Xuất Excel"}: ${selectedReport.title}`}
           onClose={() => !downloading && setSelectedReport(null)}
           width={680}
           footer={
@@ -539,21 +520,6 @@ export default function Reports() {
               options={householdOptions}
             />
           </FormGrid>
-          <div className="form-group">
-            <label>Định dạng xuất</label>
-            <div className="format-btns">
-              {(["EXCEL", "PDF"] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={`fmt-btn ${format === f ? "active" : ""}`}
-                  onClick={() => setFormat(f)}
-                >
-                  {f === "EXCEL" ? "Tệp Excel" : "Bản in PDF"}
-                </button>
-              ))}
-            </div>
-          </div>
 
           {format === "PDF" && selectedReport.supportsPhotoAppendix && (
             <div className="report-photo-options">

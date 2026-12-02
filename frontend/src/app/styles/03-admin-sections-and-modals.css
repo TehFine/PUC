@@ -739,7 +739,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   border-radius: 8px;
   padding: 0;
   overflow: hidden;
-  cursor: pointer;
+  cursor: default;
   box-shadow: var(--shadow-card);
   transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
