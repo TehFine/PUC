@@ -66,15 +66,11 @@ export default function DrawHint({
       ? "Vẽ thửa mới"
       : mode === "gps"
         ? "Đo GPS"
-        : mode === "edit"
-          ? plotCode
-            ? ownerName
-              ? `Sửa ${plotCode} (${ownerName})`
-              : `Sửa ${plotCode}`
-            : "Sửa ranh giới"
-          : plotCode
-            ? `Đối chiếu ${plotCode}`
-            : "Đối chiếu thửa";
+        : plotCode
+          ? ownerName
+            ? `Sửa ${plotCode} (${ownerName})`
+            : `Sửa ${plotCode}`
+          : "Sửa ranh giới";
 
   const guideText =
     mode === "gps"
@@ -96,7 +92,7 @@ export default function DrawHint({
     Boolean(onDeleteSelectedVertex) &&
     (mode === "edit" ? preview.points > 3 : preview.points >= 1);
 
-  const supportsStyleSwitch = mode === "draw" || mode === "edit" || mode === "compare";
+  const supportsStyleSwitch = mode === "draw" || mode === "edit";
 
   const handleJumpCoord = (addPoint: boolean) => {
     const parts = coordInput
@@ -384,11 +380,9 @@ export default function DrawHint({
         >
           {saving
             ? "Đang lưu…"
-            : mode === "compare"
-              ? "Đối chiếu"
-              : mode === "edit"
-                ? "Lưu hình dạng"
-                : "Hoàn tất"}
+            : mode === "edit"
+              ? "Lưu hình dạng"
+              : "Hoàn tất"}
         </button>
       </footer>
 

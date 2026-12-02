@@ -9,7 +9,7 @@ import {
   polygonAreaSqm,
   wgs84DistanceMeters,
 } from "@/utils/plot-utils";
-import type { BaseLayer, ComparisonState, DraftState, Mode, PlotForm, PreviewState } from "./map-types";
+import type { BaseLayer, DraftState, Mode, PlotForm, PreviewState } from "./map-types";
 
 export const EMPTY_PREVIEW: PreviewState = {
   points: 0,
@@ -287,41 +287,34 @@ export function defaultForm(source: PlotSource): PlotForm {
 interface HeadingInput {
   mode: Mode;
   draft: DraftState | null;
-  comparison: ComparisonState | null;
   selectedFeature: PlotFeature | null;
   formCode: string;
 }
 
-export function panelHeading({ mode, draft, comparison, selectedFeature, formCode }: HeadingInput) {
+export function panelHeading({ mode, draft, selectedFeature, formCode }: HeadingInput) {
   const kicker = draft
     ? "Thửa vừa vẽ"
-    : comparison
-      ? "Kết quả đối chiếu"
-      : mode === "edit"
-        ? "Chỉnh sửa hình dạng"
-        : mode !== "idle"
-          ? "Thao tác ranh giới"
-          : selectedFeature
-            ? "Thửa đang chọn"
-            : "Bản đồ";
+    : mode === "edit"
+      ? "Chỉnh sửa hình dạng"
+      : mode !== "idle"
+        ? "Thao tác ranh giới"
+        : selectedFeature
+          ? "Thửa đang chọn"
+          : "Bản đồ";
 
   const title = draft
     ? formCode || "Chưa đặt mã"
-    : comparison
-      ? comparison.target.properties.code
-      : mode === "edit" && selectedFeature
+    : mode === "edit" && selectedFeature
+      ? selectedFeature.properties.code
+      : selectedFeature
         ? selectedFeature.properties.code
-        : selectedFeature
-          ? selectedFeature.properties.code
-          : mode === "draw"
-            ? "Vẽ thửa mới"
-            : mode === "gps"
-              ? "Đo GPS"
-              : mode === "compare"
-                ? "Đối chiếu thửa"
-                : mode === "edit"
-                  ? "Chỉnh sửa hình dạng"
-                  : "Thông báo";
+        : mode === "draw"
+          ? "Vẽ thửa mới"
+          : mode === "gps"
+            ? "Đo GPS"
+            : mode === "edit"
+              ? "Chỉnh sửa hình dạng"
+              : "Thông báo";
 
   return { kicker, title };
 }

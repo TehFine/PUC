@@ -305,11 +305,7 @@ export function plotCenterCoords(feature: PlotFeature): { lat: number; lng: numb
   return { lat: sum.lat / pts.length, lng: sum.lng / pts.length };
 }
 
-export function formatPercent(value: number): string {
-  return `${value.toLocaleString("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
-}
-
-export function intersectionGeometry(a: Polygon, b: Polygon): Feature<Polygon | MultiPolygon> | null {
+function intersectionGeometry(a: Polygon, b: Polygon): Feature<Polygon | MultiPolygon> | null {
   try {
     return intersect({
       type: "FeatureCollection",
@@ -378,52 +374,6 @@ export function findOverlaps(target: PlotFeature, collection: PlotCollection | n
     }
   }
   return overlaps.sort((a, b) => b.areaHa - a.areaHa);
-}
-
-export interface PlotComparison {
-  declaredAreaHa: number;
-  measuredAreaHa: number;
-  overlapAreaHa: number;
-  overlapRatio: number;
-  differenceHa: number;
-  differenceRatio: number;
-  needsReview: boolean;
-  warnings: string[];
-}
-
-export function comparePolygons(declared: Polygon, measured: Polygon): PlotComparison {
-  const declaredAreaHa = polygonAreaHa(declared);
-  const measuredAreaHa = polygonAreaHa(measured);
-  const overlap = overlapAreaHa(declared, measured);
-  const overlapRatio = declaredAreaHa > 0 ? overlap / declaredAreaHa : 0;
-  const differenceHa = measuredAreaHa - declaredAreaHa;
-  const differenceRatio = declaredAreaHa > 0 ? differenceHa / declaredAreaHa : 0;
-
-  const warnings: string[] = [];
-  if (overlapRatio < 0.8) {
-    warnings.push("Phần đo lại chỉ trùng dưới 80% diện tích khai báo.");
-  }
-  if (overlapRatio < 0.98) {
-    warnings.push(`Có ${formatHa(Math.max(0, declaredAreaHa - overlap))} khai báo nằm ngoài vùng đo lại.`);
-  }
-  if (Math.abs(differenceRatio) > 0.1) {
-    warnings.push(
-      `Chênh lệch diện tích ${formatPercent(Math.abs(differenceRatio) * 100)} (${formatHa(
-        Math.abs(differenceHa),
-      )}).`,
-    );
-  }
-
-  return {
-    declaredAreaHa,
-    measuredAreaHa,
-    overlapAreaHa: overlap,
-    overlapRatio,
-    differenceHa,
-    differenceRatio,
-    needsReview: warnings.length > 0,
-    warnings,
-  };
 }
 
 export function featureLabel(feature: Feature<Polygon>): string {

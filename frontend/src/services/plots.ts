@@ -1,4 +1,4 @@
-import type { FeatureCollection, Polygon } from "geojson";
+import type { Polygon } from "geojson";
 import { api } from "@/lib/api-client";
 import type { CreatedPlot } from "@/types/geo";
 
@@ -33,20 +33,5 @@ export async function createPlot(payload: Record<string, unknown>) {
 export async function updatePlotGeometry(code: string, payload: { geometry: Polygon; updateArea?: boolean }) {
   const res = await api.patch<CreatedPlot>(`/plots/${encodeURIComponent(code)}/geometry`, payload);
   emitTraceRealtimeMutation(`plot-geometry:${code}`);
-  return res;
-}
-
-export async function saveMeasurement(payload: Record<string, unknown>) {
-  const res = await api.post<{ persisted?: boolean }>("/plots/measurements", payload);
-  emitTraceRealtimeMutation("plot-measurement");
-  return res;
-}
-
-export async function importCadastral(collection: FeatureCollection, sourceRef: string) {
-  const res = await api.post<{ imported?: number; persisted?: boolean }>("/plots/import", {
-    collection,
-    sourceRef,
-  });
-  emitTraceRealtimeMutation("plot-import");
   return res;
 }

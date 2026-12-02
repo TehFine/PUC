@@ -1,8 +1,7 @@
 import type { Polygon } from "geojson";
-import type { PlotFeature, PlotSource } from "@/types/geo";
-import type { PlotComparison } from "@/utils/plot-utils";
+import type { PlotSource } from "@/types/geo";
 
-export type Mode = "idle" | "draw" | "gps" | "compare" | "edit";
+export type Mode = "idle" | "draw" | "gps" | "edit";
 export type DrawStyle = "point" | "freehand";
 export type BaseLayer = "satellite" | "satellite-google" | "streets" | "map";
 export type MessageTone = "ok" | "error" | "info";
@@ -11,12 +10,6 @@ export interface DraftState {
   geometry: Polygon;
   areaHa: number;
   vertexCount: number;
-}
-
-export interface ComparisonState {
-  target: PlotFeature;
-  geometry: Polygon;
-  result: PlotComparison;
 }
 
 export interface PreviewState {

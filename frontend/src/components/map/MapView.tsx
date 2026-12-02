@@ -22,20 +22,16 @@ import { isLowEndDevice } from "@/lib/network";
 import { animatePopupExit } from "@/lib/popup-motion";
 import {
   createPlot,
-  importCadastral,
-  saveMeasurement as saveMeasurementRequest,
   updatePlotGeometry,
 } from "@/services/plots";
 import type { PlotFeature, PlotSource } from "@/types/geo";
 import {
-  comparePolygons,
   findOverlaps,
   findSelfIntersections,
   polygonAreaHa,
   wgs84DistanceMeters,
   type PlotOverlap,
 } from "@/utils/plot-utils";
-import ComparisonResult from "./ComparisonResult";
 import DraftForm from "./DraftForm";
 import DrawHint from "./DrawHint";
 import {
@@ -61,7 +57,6 @@ import {
 } from "./map-layers";
 import type {
   BaseLayer,
-  ComparisonState,
   DraftState,
   DrawStyle,
   MapMessage,
@@ -79,8 +74,6 @@ import {
   findNearestEdgeInsertIndex,
   loadLeaflet,
   MAX_HISTORY_STEPS,
-  parseGeoJsonFeatureCollectionText,
-  renderComparisonOverlayAndFit,
   renderDraftOverlayLayers,
   resolveNoteToneClass,
   type MapViewProps,
@@ -112,7 +105,6 @@ export default function MapView({
   const plotGroupRef = useRef<Leaflet.FeatureGroup | null>(null);
   const dimensionGroupRef = useRef<Leaflet.LayerGroup | null>(null);
   const draftGroupRef = useRef<Leaflet.LayerGroup | null>(null);
-  const compareGroupRef = useRef<Leaflet.LayerGroup | null>(null);
   const plotLayersRef = useRef<Map<string, Leaflet.Path>>(new Map());
 
   const verticesRef = useRef<Leaflet.LatLng[]>([]);
@@ -125,10 +117,8 @@ export default function MapView({
   const drawStyleRef = useRef<DrawStyle>("point");
   const selectedVertexRef = useRef<number | null>(null);
   const draftSourceRef = useRef<PlotSource>("declared");
-  const compareTargetRef = useRef<PlotFeature | null>(null);
   const editTargetRef = useRef<PlotFeature | null>(null);
   const watchIdRef = useRef<number | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const hoverLatLngRef = useRef<Leaflet.LatLng | null>(null);
   const keyZoomHoldingRef = useRef(false);
   const defaultZoomSnapRef = useRef(0);
@@ -159,14 +149,10 @@ export default function MapView({
     (v): v is string | null => v === null || typeof v === "string",
   );
   const [draft, setDraft] = useState<DraftState | null>(null);
-  const [comparison, setComparison] = useState<ComparisonState | null>(null);
   const [preview, setPreview] = useState<PreviewState>(EMPTY_PREVIEW);
   const [form, setForm] = useState<PlotForm>(() => defaultForm("declared"));
   const [message, setMessage] = useState<MapMessage | null>(null);
   const [saving, setSaving] = useState(false);
-  const [importing, setImporting] = useState(false);
-  const [measureSaved, setMeasureSaved] = useState(false);
-  const [measuredBy, setMeasuredBy] = useState("Cán bộ đo");
   const [gpsAccuracy, setGpsAccuracy] = useState<number | null>(null);
   const [updateAreaOnEdit, setUpdateAreaOnEdit] = useState(true);
 
@@ -197,7 +183,6 @@ export default function MapView({
 
   const selectedCodeRef = useRef<string | null>(selectedCode);
   const draftRef = useRef<DraftState | null>(draft);
-  const comparisonRef = useRef<ComparisonState | null>(comparison);
   const selectRef = useRef<(feature: PlotFeature) => void>(() => undefined);
   const addVertexRef = useRef<(latlng: Leaflet.LatLng) => void>(() => undefined);
   const redrawDraftRef = useRef<(points: Leaflet.LatLng[], frozen?: boolean) => void>(() => undefined);
@@ -210,10 +195,6 @@ export default function MapView({
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
-
-  useEffect(() => {
-    comparisonRef.current = comparison;
-  }, [comparison]);
 
   const syncSelectedVertex = useCallback((idx: number | null) => {
     selectedVertexRef.current = idx;
@@ -307,7 +288,6 @@ export default function MapView({
       if (
         modeRef.current !== "draw" &&
         modeRef.current !== "gps" &&
-        modeRef.current !== "compare" &&
         modeRef.current !== "edit"
       ) {
         return;
@@ -376,13 +356,9 @@ export default function MapView({
     clearHistory();
     syncSelectedVertex(null);
     draftGroupRef.current?.clearLayers();
-    compareGroupRef.current?.clearLayers();
-    compareTargetRef.current = null;
     editTargetRef.current = null;
     setDraft(null);
-    setComparison(null);
     setPreview(EMPTY_PREVIEW);
-    setMeasureSaved(false);
   }, [clearHistory, restoreTargetLayerStyle, stopGps, syncSelectedVertex]);
 
   const finishDraft = useCallback(() => {
@@ -404,27 +380,6 @@ export default function MapView({
 
     const geometry = polygonFromLatLngs(cleaned);
     const currentMode = modeRef.current;
-    const map = mapRef.current;
-
-    if (currentMode === "compare") {
-      const target = compareTargetRef.current;
-      if (!target) return;
-      stopGps();
-      const result = comparePolygons(target.geometry, geometry);
-      setComparison({ target, geometry, result });
-      setMeasureSaved(false);
-      changeMode("idle");
-      syncSelectedVertex(null);
-      setPreview(previewFromLatLngs(cleaned));
-      redrawDraftRef.current(cleaned, true);
-      verticesRef.current = [];
-      setMessage(null);
-
-      if (L) {
-        renderComparisonOverlayAndFit(L, compareGroupRef.current, map, target, geometry, cleaned);
-      }
-      return;
-    }
 
     if (currentMode === "draw" || currentMode === "gps") {
       stopGps();
@@ -605,7 +560,7 @@ export default function MapView({
   const handleSelect = useCallback(
     (feature: PlotFeature) => {
       if (modeRef.current !== "idle") return;
-      if (draft || comparison) {
+      if (draft) {
         setMessage({
           tone: "info",
           text: "Lưu hoặc đóng kết quả đang làm trước khi chọn thửa khác.",
@@ -619,7 +574,7 @@ export default function MapView({
       setSelectedCode(feature.properties.code);
       setMessage(null);
     },
-    [comparison, draft, setSelectedCode],
+    [draft, setSelectedCode],
   );
 
   useEffect(() => {
@@ -684,7 +639,6 @@ export default function MapView({
       plotGroupRef.current = L.featureGroup().addTo(map);
       dimensionGroupRef.current = L.layerGroup().addTo(map);
       draftGroupRef.current = L.layerGroup().addTo(map);
-      compareGroupRef.current = L.layerGroup().addTo(map);
 
       const refreshActiveOverlay = () => {
         if (keyZoomHoldingRef.current) return;
@@ -718,13 +672,12 @@ export default function MapView({
         if (
           modeRef.current === "draw" ||
           modeRef.current === "gps" ||
-          modeRef.current === "compare" ||
           modeRef.current === "edit"
         ) {
           addVertexRef.current(latlng);
           return;
         }
-        if (modeRef.current === "idle" && !draftRef.current && !comparisonRef.current) {
+        if (modeRef.current === "idle" && !draftRef.current) {
           setSelectedCode(null);
           setMessage(null);
         }
@@ -767,7 +720,6 @@ export default function MapView({
       plotGroupRef.current = null;
       dimensionGroupRef.current = null;
       draftGroupRef.current = null;
-      compareGroupRef.current = null;
       setReady(false);
     };
   }, [setSelectedCode]);
@@ -820,7 +772,7 @@ export default function MapView({
     const dimGroup = dimensionGroupRef.current;
     if (!ready || !L || !dimGroup) return;
 
-    if (mode !== "idle" || draft || comparison || !selectedFeature || zoomLevel < 17) {
+    if (mode !== "idle" || draft || !selectedFeature || zoomLevel < 17) {
       dimGroup.clearLayers();
       return;
     }
@@ -832,7 +784,7 @@ export default function MapView({
     }, 110);
 
     return () => window.clearTimeout(timer);
-  }, [ready, selectedFeature, mode, draft, comparison, zoomLevel]);
+  }, [ready, selectedFeature, mode, draft, zoomLevel]);
 
   useEffect(() => {
     return () => {
@@ -866,7 +818,7 @@ export default function MapView({
       cancelDraft();
       return;
     }
-    if (draft || comparison) {
+    if (draft) {
       setMessage({ tone: "info", text: "Lưu hoặc đóng kết quả đang làm trước khi vẽ thửa mới." });
       return;
     }
@@ -887,7 +839,7 @@ export default function MapView({
       setMessage({ tone: "error", text: "Trình duyệt không hỗ trợ định vị GPS." });
       return;
     }
-    if (draft || comparison) {
+    if (draft) {
       setMessage({ tone: "info", text: "Lưu hoặc đóng kết quả đang làm trước khi đo GPS." });
       return;
     }
@@ -929,27 +881,6 @@ export default function MapView({
       },
       { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 },
     );
-  };
-
-  const startCompare = () => {
-    if (mode === "compare") {
-      cancelDraft();
-      return;
-    }
-    if (!selectedFeature) {
-      setMessage({ tone: "info", text: "Chọn một thửa trên bản đồ trước khi đối chiếu." });
-      return;
-    }
-    if (draft) {
-      setMessage({ tone: "info", text: "Lưu hoặc hủy thửa vừa vẽ trước khi đối chiếu." });
-      return;
-    }
-
-    resetDraftState();
-    compareTargetRef.current = selectedFeature;
-    changeDrawStyle("point");
-    changeMode("compare");
-    setMessage(null);
   };
 
   const startEditShape = useCallback(
@@ -1160,8 +1091,6 @@ export default function MapView({
       draftVerticesRef.current = [];
       hasDraftFormInitRef.current = false;
       draftGroupRef.current?.clearLayers();
-      setComparison(null);
-      compareGroupRef.current?.clearLayers();
       setPreview(EMPTY_PREVIEW);
       changeMode("idle");
       setSelectedCode(data.feature.properties.code);
@@ -1183,105 +1112,8 @@ export default function MapView({
     }
   };
 
-  const saveMeasurement = async () => {
-    if (!comparison) return;
-    setSaving(true);
-    try {
-      const data = await saveMeasurementRequest({
-        plotId: comparison.target.properties.id,
-        plotCode: comparison.target.properties.code,
-        measuredBy,
-        geometry: comparison.geometry,
-      });
-
-      setMeasureSaved(true);
-      setMessage({
-        tone: "ok",
-        text: data.persisted
-          ? "Đã lưu kết quả đo đạc thực địa."
-          : "Đã lưu tạm kết quả đo đạc trong phiên hiện tại.",
-      });
-      toast.success("Đã lưu kết quả đo đạc thực địa");
-      onChanged?.();
-    } catch (error) {
-      setMessage({
-        tone: "error",
-        text: error instanceof Error ? error.message : "Không lưu được kết quả đo.",
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const applyComparisonToPlot = async () => {
-    if (!comparison || saving) return;
-    const plotCode = comparison.target.properties.code;
-    setSaving(true);
-    try {
-      const res = await updatePlotGeometry(plotCode, {
-        geometry: comparison.geometry,
-        updateArea: true,
-      });
-      compareGroupRef.current?.clearLayers();
-      compareTargetRef.current = null;
-      setComparison(null);
-      setMeasureSaved(false);
-      setSelectedCode(res.feature.properties.code);
-      setMessage({
-        tone: "ok",
-        text: `Đã áp dụng ranh giới mới cho thửa ${res.feature.properties.code}.`,
-      });
-      toast.plotChanges(`Đã cập nhật bản đồ thửa đất ${res.feature.properties.code} thành công`);
-      notifyCountsChanged();
-      onChanged?.();
-    } catch (error) {
-      setMessage({
-        tone: "error",
-        text: error instanceof Error ? error.message : "Không áp dụng được ranh giới mới.",
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleImportFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    if (file.size > 10 * 1024 * 1024) {
-      setMessage({
-        tone: "error",
-        text: "Tệp GeoJSON không được vượt quá 10 MB.",
-      });
-      return;
-    }
-
-    setImporting(true);
-    try {
-      const text = await file.text();
-      const collection = parseGeoJsonFeatureCollectionText(text);
-      const data = await importCadastral(collection, file.name);
-
-      setMessage({
-        tone: "ok",
-        text: `Đã nhập ${data.imported ?? 0} thửa từ ${file.name}${data.persisted ? " thành công." : " (lưu tạm trong phiên hiện tại)."
-          }`,
-      });
-      toast.success(`Đã nhập ${data.imported ?? 0} thửa đất`);
-      onChanged?.();
-    } catch (error) {
-      setMessage({
-        tone: "error",
-        text: error instanceof Error ? error.message : "Không nhập được tệp GeoJSON.",
-      });
-    } finally {
-      setImporting(false);
-    }
-  };
-
-  const showPopup = Boolean(selectedFeature) && !draft && !comparison && mode === "idle";
-  const showPanel = mode === "idle" && Boolean(draft || comparison || (message && !selectedFeature));
+  const showPopup = Boolean(selectedFeature) && !draft && mode === "idle";
+  const showPanel = mode === "idle" && Boolean(draft || (message && !selectedFeature));
 
   const panelRef = useRef<HTMLElement>(null);
   const panelHeadRef = useRef<HTMLDivElement>(null);
@@ -1382,14 +1214,13 @@ export default function MapView({
   }, [setSelectedCode]);
 
   useBackLayer(Boolean(showPopup && selectedFeature), closeSelectedPopup);
-  useBackLayer(Boolean(draft || comparison), handleDismissPanel);
+  useBackLayer(Boolean(draft), handleDismissPanel);
   useBackLayer(mode !== "idle", cancelDraft);
   useBackLayer(isFullscreen, exitFullscreenMode);
 
   const { kicker: panelKicker, title: panelTitle } = panelHeading({
     mode,
     draft,
-    comparison,
     selectedFeature,
     formCode: form.code,
   });
@@ -1407,17 +1238,13 @@ export default function MapView({
         baseLayer={baseLayer}
         mode={mode}
         ready={ready}
-        canCompare={Boolean(selectedFeature || comparison)}
         canEditShape={canEditShape && Boolean(selectedFeature)}
-        importing={importing}
         sidebarCollapsed={sidebarCollapsed}
         onToggleSidebar={!isFullscreen ? onToggleSidebar : undefined}
         onBaseLayerChange={setBaseLayer}
         onDraw={startDraw}
         onGps={startGps}
-        onCompare={startCompare}
         onEditShape={canEditShape ? () => startEditShape() : undefined}
-        onImport={() => fileInputRef.current?.click()}
       />
 
       <MapZoomControls
@@ -1490,20 +1317,6 @@ export default function MapView({
                 onCancel={cancelDraft}
               />
             )}
-
-            {comparison && !draft && (
-              <ComparisonResult
-                comparison={comparison}
-                measuredBy={measuredBy}
-                saving={saving}
-                saved={measureSaved}
-                onMeasuredByChange={setMeasuredBy}
-                onSave={saveMeasurement}
-                onApplyToPlot={canEditShape ? applyComparisonToPlot : undefined}
-                onRedraw={startCompare}
-                onClose={closePanel}
-              />
-            )}
           </div>
         </aside>
       )}
@@ -1517,14 +1330,6 @@ export default function MapView({
           onClose={() => setSelectedCode(null)}
         />
       )}
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".geojson,application/geo+json,application/json"
-        className="plotmap-file"
-        onChange={handleImportFile}
-      />
     </div>
   );
 }

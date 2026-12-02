@@ -1,9 +1,7 @@
 import type * as Leaflet from "leaflet";
-import type { FeatureCollection, Polygon } from "geojson";
 import type { PlotCollection, PlotFeature } from "@/types/geo";
 import {
   findSelfIntersections,
-  intersectionGeometry,
   simplifyTrackPoints,
   wgs84DistanceMeters,
 } from "@/utils/plot-utils";
@@ -80,14 +78,6 @@ export const OFFSCREEN_VERTEX_MARKER_STYLE: Leaflet.CircleMarkerOptions = {
   interactive: false,
 };
 
-export const COMPARE_INTERSECTION_STYLE: Leaflet.PathOptions = {
-  color: "#9c3125",
-  weight: 1.5,
-  fillColor: "#c0392b",
-  fillOpacity: 0.42,
-  interactive: false,
-};
-
 export const EDIT_GHOST_TARGET_STYLE: Leaflet.PathOptions = {
   fillOpacity: 0,
   opacity: 0.42,
@@ -105,9 +95,6 @@ export const FREEHAND_STROKE_STYLE: Leaflet.PolylineOptions = {
 export function resolveDraftColors(mode: Mode): { strokeColor: string; fillColor: string } {
   if (mode === "edit") {
     return { strokeColor: "#f59e0b", fillColor: "#f59e0b" };
-  }
-  if (mode === "compare") {
-    return { strokeColor: "#ea580c", fillColor: "#c05621" };
   }
   return { strokeColor: "#22c55e", fillColor: "#16a34a" };
 }
@@ -241,38 +228,6 @@ export function computePlotCollectionBounds(
     }
   }
   return bounds.isValid() ? bounds : null;
-}
-
-export function renderComparisonOverlayAndFit(
-  L: typeof import("leaflet"),
-  compareGroup: Leaflet.LayerGroup | null,
-  map: Leaflet.Map | null,
-  target: PlotFeature,
-  geometry: Polygon,
-  cleanedPoints: ReadonlyArray<Leaflet.LatLng>,
-): void {
-  const intersection = intersectionGeometry(target.geometry, geometry);
-  if (intersection && compareGroup) {
-    compareGroup.clearLayers();
-    L.geoJSON(intersection, {
-      style: COMPARE_INTERSECTION_STYLE,
-    }).addTo(compareGroup);
-  }
-
-  if (map) {
-    const bounds = L.latLngBounds([]);
-    target.geometry.coordinates[0].forEach(([lng, lat]) => bounds.extend([lat, lng]));
-    cleanedPoints.forEach((point) => bounds.extend(point));
-    if (bounds.isValid()) map.fitBounds(bounds.pad(0.35), { maxZoom: 18 });
-  }
-}
-
-export function parseGeoJsonFeatureCollectionText(rawText: string): FeatureCollection {
-  const parsed = JSON.parse(rawText) as unknown;
-  if (!parsed || typeof parsed !== "object" || (parsed as { type?: string }).type !== "FeatureCollection") {
-    throw new Error("Tệp phải là GeoJSON FeatureCollection.");
-  }
-  return parsed as FeatureCollection;
 }
 
 /**
