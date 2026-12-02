@@ -1857,28 +1857,55 @@
 
 .pt-mapmodal-layer-pill {
   --pt-dock-r: 8px;
+  --pt-dock-pad: 3px;
   --pt-dock-bg: rgba(242, 245, 243, 0.74);
   position: relative;
   isolation: isolate;
   display: inline-flex;
-  align-items: center;
+  align-items: stretch;
   min-height: 36px;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+  min-width: 0;
+  overflow: hidden;
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  padding: 3px;
+  padding: 0 var(--pt-dock-pad);
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
   border: 0 !important;
   outline: none !important;
-  gap: 2px;
   box-sizing: border-box;
 }
 
-.pt-mapmodal-layer-pill::-webkit-scrollbar {
+.pt-mapmodal-layer-viewport {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 6.5px;
+  -webkit-clip-path: inset(0 round 6.5px);
+  clip-path: inset(0 round 6.5px);
+}
+
+.pt-mapmodal-layer-track {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: 2px;
+  padding: var(--pt-dock-pad) 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.pt-mapmodal-layer-track::-webkit-scrollbar {
   display: none;
 }
 
@@ -2483,8 +2510,8 @@
   }
 
   .pt-mapmodal-layer-pill {
-    padding: 2.5px;
-    gap: 2px;
+    --pt-dock-pad: 2.5px;
+    padding: 0 var(--pt-dock-pad);
   }
 
   .pt-mapmodal-pill-btn {
@@ -4860,4 +4887,3 @@ html[data-perf="lite"] .pt-protocol-guarantee-card {
   font-size: 12.5px;
   font-variant-numeric: tabular-nums;
 }
-

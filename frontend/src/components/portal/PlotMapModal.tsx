@@ -29,6 +29,7 @@ import { attachSmoothSheetSettle } from "@/lib/popup-motion";
 import type { PortalPlot } from "@/types/portal";
 import { PLOT_STATUS } from "@/lib/portal-labels";
 import { useBackLayer } from "@/lib/back-navigation";
+import { useAutoCenterDock } from "@/lib/dock-scroll";
 import {
   canUseNativeFullscreen,
   exitNativeFullscreen,
@@ -131,6 +132,7 @@ export default function PlotMapModal({
   const [mounted] = useState(() => typeof document !== "undefined");
   const modalRootRef = useRef<HTMLDivElement>(null);
   const [isNativeFs, setIsNativeFs] = useState(false);
+  const layerDockRef = useAutoCenterDock<HTMLDivElement>(`${layerMode}:${isNativeFs ? "1" : "0"}`);
   const [supportsNativeFs] = useState(() =>
     typeof document !== "undefined" ? canUseNativeFullscreen() : false,
   );
@@ -811,52 +813,56 @@ export default function PlotMapModal({
         {/* Cụm công cụ điều khiển nổi góc phải */}
         <div className="pt-mapmodal-top-actions">
           <div className="pt-mapmodal-layer-pill">
-            {!chinaSafe && (
-              <>
+            <div className="pt-mapmodal-layer-viewport">
+              <div ref={layerDockRef} className="pt-mapmodal-layer-track">
+                {!chinaSafe && (
+                  <>
+                    <button
+                      type="button"
+                      className={`pt-mapmodal-pill-btn ${layerMode === "satellite" ? "is-active" : ""}`}
+                      onClick={() => switchLayer("satellite")}
+                      title="Ảnh vệ tinh Maxar Vivid cập nhật mới nhất"
+                    >
+                      Vệ tinh mới
+                    </button>
+                    <button
+                      type="button"
+                      className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
+                      onClick={() => switchLayer("satellite-google")}
+                      title="Ảnh vệ tinh Google hỗ trợ phóng sâu tới Z22"
+                    >
+                      Google HD
+                    </button>
+                    <button
+                      type="button"
+                      className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
+                      onClick={() => switchLayer("streets")}
+                      title="Chuyển chế độ xem bản đồ giao thông chi tiết"
+                    >
+                      Bản đồ
+                    </button>
+                  </>
+                )}
                 <button
                   type="button"
-                  className={`pt-mapmodal-pill-btn ${layerMode === "satellite" ? "is-active" : ""}`}
-                  onClick={() => switchLayer("satellite")}
-                  title="Ảnh vệ tinh Maxar Vivid cập nhật mới nhất"
+                  className="pt-mapmodal-pill-btn"
+                  onClick={recenterToPlot}
+                  title="Căn giữa thửa đất vào khung nhìn"
                 >
-                  Vệ tinh mới
+                  Về thửa
                 </button>
-                <button
-                  type="button"
-                  className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
-                  onClick={() => switchLayer("satellite-google")}
-                  title="Ảnh vệ tinh Google hỗ trợ phóng sâu tới Z22"
-                >
-                  Google HD
-                </button>
-                <button
-                  type="button"
-                  className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
-                  onClick={() => switchLayer("streets")}
-                  title="Chuyển chế độ xem bản đồ giao thông chi tiết"
-                >
-                  Bản đồ
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="pt-mapmodal-pill-btn"
-              onClick={recenterToPlot}
-              title="Căn giữa thửa đất vào khung nhìn"
-            >
-              Về thửa
-            </button>
-            {supportsNativeFs && (
-              <button
-                type="button"
-                className={`pt-mapmodal-pill-btn ${isNativeFs ? "is-active" : ""}`}
-                onClick={toggleNativeFs}
-                title={isNativeFs ? "Thoát chế độ toàn màn hình" : "Mở toàn màn hình trình duyệt"}
-              >
-                {isNativeFs ? "Thu gọn" : "Toàn màn"}
-              </button>
-            )}
+                {supportsNativeFs && (
+                  <button
+                    type="button"
+                    className={`pt-mapmodal-pill-btn ${isNativeFs ? "is-active" : ""}`}
+                    onClick={toggleNativeFs}
+                    title={isNativeFs ? "Thoát chế độ toàn màn hình" : "Mở toàn màn hình trình duyệt"}
+                  >
+                    {isNativeFs ? "Thu gọn" : "Toàn màn"}
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
 
           <button

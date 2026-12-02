@@ -14,6 +14,7 @@ const DOCK_SELECTOR = [
   ".batch-qr-type-switch",
   ".auth-mode-tabs",
   ".plotmap-dock-track",
+  ".pt-mapmodal-layer-track",
   "[role='tablist']",
 ].join(", ");
 
