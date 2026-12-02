@@ -499,7 +499,7 @@ const NEWS_SEED = [
     excerpt:
       "Sáng ngày 26/10, đoàn kiểm tra liên ngành đã trực tiếp về khảo sát thực địa tại Thôn 1 và Thôn 2. Đoàn đánh giá cao nỗ lực ghi nhật ký điện tử và việc bà con tuân thủ nghiêm ngặt danh mục hoạt chất an toàn.",
     publishedOn: "2026-10-26",
-    readTime: "4 phút đọc",
+    readTime: null,
     author: "Ban Kỹ thuật & Truyền thông HTX",
     imageUrl: "/landing/news-field-visit.jpg",
     imageAlt: "Đoàn cán bộ và ban giám đốc HTX cùng bà con kiểm tra cây sầu riêng tại vườn Krông Búk",
@@ -538,7 +538,7 @@ const NEWS_SEED = [
     excerpt:
       "Chương trình tập huấn cầm tay chỉ việc tại vườn mẫu Thôn 3, do thạc sĩ nông nghiệp hướng dẫn trực tiếp về kỹ thuật tỉa chồi vượt, xiết nước tạo mầm và thụ phấn ban đêm giúp trái tròn đều.",
     publishedOn: "2026-10-24",
-    readTime: "3 phút đọc",
+    readTime: null,
     author: "Tổ Khuyến nông HTX",
     imageUrl: "/landing/news-training.jpg",
     imageAlt: "Kỹ sư nông nghiệp hướng dẫn bà con nông dân thao tác tỉa cành sầu riêng tại vườn",
@@ -577,7 +577,7 @@ const NEWS_SEED = [
     excerpt:
       "Hướng dẫn mới nhất của Viện Bảo vệ Thực vật (2026) về nhận diện 10 bệnh hại, 21 loài sâu hại tại Đắk Lắk và phác đồ kết hợp chế phẩm sinh học với thuốc hóa học theo nguyên tắc 4 đúng.",
     publishedOn: "2026-10-21",
-    readTime: "6 phút đọc",
+    readTime: null,
     author: "Tổ Bảo vệ Thực vật HTX Cư Né",
     imageUrl: "/landing/news-protection.jpg",
     imageAlt: "Bà con kiểm tra kỹ lưỡng mặt dưới của lá sầu riêng để phát hiện sớm mầm nấm bệnh",
@@ -615,7 +615,7 @@ const NEWS_SEED = [
     excerpt:
       "Hướng dẫn chi tiết kỹ thuật ủ phân chuồng hoai mục ở độ ẩm 50–60% với nấm đối kháng Trichoderma – Bacillus – Streptomyces, kết hợp nấm rễ Mycorrhizae và lịch cắt tỉa tạo tán theo tháng.",
     publishedOn: "2026-10-18",
-    readTime: "5 phút đọc",
+    readTime: null,
     author: "KS. Nguyễn Thành Long – HTX Cư Né",
     imageUrl: "/landing/durian-tree.jpg",
     imageAlt: "Cây sầu riêng trĩu quả xanh mướt trên nền đất đỏ giàu dinh dưỡng hữu cơ",
