@@ -312,9 +312,9 @@ export default function Zones() {
               type="button"
               className="map-sheet-btn"
               onClick={() => setSheet("overview")}
-              aria-label="Mở bảng tổng quan vùng trồng"
+              aria-label="Mở tổng quan vùng trồng"
             >
-              Bảng vùng trồng
+              Tổng quan
             </button>
           )}
 
