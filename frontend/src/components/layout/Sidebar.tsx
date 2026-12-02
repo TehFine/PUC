@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SectionId } from "@/app/admin/page";
+import type { SectionId } from "@/lib/route-validation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { onAdminNavigate } from "@/components/admin/shared/counts-events";
+import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { useBackLayer } from "@/lib/back-navigation";
 import { animatePopupExit, attachSmoothSheetSettle } from "@/lib/popup-motion";
@@ -15,6 +16,7 @@ interface NavItem {
   id: SectionId;
   label: string;
   desc: string;
+  iconSrc: string;
   badge?: number;
   badgeType?: "red" | "warn";
   /** Tài nguyên cần quyền đọc để thấy mục này; bỏ trống = ai cũng thấy. */
@@ -26,6 +28,7 @@ const bottomItems: NavItem[] = [
     id: "system",
     label: "Hệ thống",
     desc: "Phân quyền tài khoản và nhật ký hoạt động.",
+    iconSrc: "/gear.png",
     resource: "accounts",
   },
 ];
@@ -125,26 +128,76 @@ export default function Sidebar({ active, onNavigate }: Props) {
 
   const topItems = useMemo<NavItem[]>(
     () => [
-      { id: "dashboard", label: "Tổng quan", desc: "Số liệu thống kê và tình hình vùng trồng.", resource: "dashboard" },
-      { id: "households", label: "Nông hộ", desc: "Danh sách hộ thành viên và chuẩn xuất khẩu.", resource: "households" },
-      { id: "zones", label: "Vùng trồng", desc: "Bản đồ ranh giới thửa đất và chỉ số canh tác.", resource: "plots" },
+      {
+        id: "dashboard",
+        label: "Tổng quan",
+        desc: "Số liệu thống kê và tình hình vùng trồng.",
+        iconSrc: "/growth.png",
+        resource: "dashboard",
+      },
+      {
+        id: "households",
+        label: "Nông hộ",
+        desc: "Danh sách hộ thành viên và chuẩn xuất khẩu.",
+        iconSrc: "/group.png",
+        resource: "households",
+      },
+      {
+        id: "zones",
+        label: "Vùng trồng",
+        desc: "Bản đồ ranh giới thửa đất và chỉ số canh tác.",
+        iconSrc: "/map.png",
+        resource: "plots",
+      },
       {
         id: "journal",
         label: "Nhật ký",
         desc: "Theo dõi nhật ký canh tác, phun thuốc và vi phạm.",
+        iconSrc: "/diary.png",
         resource: "journal",
       },
-      { id: "reports", label: "Báo cáo", desc: "Tổng hợp số liệu định kỳ và xuất báo cáo.", resource: "reports" },
-      { id: "testing", label: "Kiểm nghiệm", desc: "Kết quả phân tích mẫu và tồn dư thuốc BVTV.", resource: "testing" },
-      { id: "harvest", label: "Lô hàng", desc: "Quản lý lô thu hoạch, tem truy xuất và hợp đồng.", resource: "harvest" },
-      { id: "news", label: "Bản tin", desc: "Đăng tải thông báo và tin tức nông nghiệp.", resource: "news" },
+      {
+        id: "reports",
+        label: "Báo cáo",
+        desc: "Tổng hợp số liệu định kỳ và xuất báo cáo.",
+        iconSrc: "/report.png",
+        resource: "reports",
+      },
+      {
+        id: "testing",
+        label: "Kiểm nghiệm",
+        desc: "Kết quả phân tích mẫu và tồn dư thuốc BVTV.",
+        iconSrc: "/approval.png",
+        resource: "testing",
+      },
+      {
+        id: "harvest",
+        label: "Lô hàng",
+        desc: "Quản lý lô thu hoạch, tem truy xuất và hợp đồng.",
+        iconSrc: "/package.png",
+        resource: "harvest",
+      },
+      {
+        id: "news",
+        label: "Bản tin",
+        desc: "Đăng tải thông báo và tin tức nông nghiệp.",
+        iconSrc: "/newspaper.png",
+        resource: "news",
+      },
       {
         id: "approval",
         label: "Hồ sơ",
         desc: "Tiếp nhận, xét duyệt hồ sơ, tài khoản đăng ký và lịch kiểm tra.",
+        iconSrc: "/folder.png",
         resource: "approvals",
       },
-      { id: "catalog", label: "Danh mục", desc: "Quản lý thuốc BVTV, phân bón, giống và thôn tổ.", resource: "pesticides" },
+      {
+        id: "catalog",
+        label: "Danh mục",
+        desc: "Quản lý thuốc BVTV, phân bón, giống và thôn tổ.",
+        iconSrc: "/sort.png",
+        resource: "pesticides",
+      },
     ],
     [],
   );
@@ -297,6 +350,9 @@ export default function Sidebar({ active, onNavigate }: Props) {
                       className={`pt-radial-option-card ${isActive ? "is-active" : ""}`}
                       onClick={() => handleSelectItem(item.id)}
                     >
+                      <div className="pt-radial-option-icon" aria-hidden="true">
+                        <RadialPngIcon src={item.iconSrc} size={25} />
+                      </div>
                       <div className="pt-radial-option-text">
                         <span className="pt-radial-option-title">
                           {item.label}

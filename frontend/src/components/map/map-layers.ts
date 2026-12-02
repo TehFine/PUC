@@ -489,11 +489,6 @@ export function isDataSaverNetwork(): boolean {
   return conn.effectiveType === "2g" || conn.effectiveType === "slow-2g";
 }
 
-export function getHiDpiScaleParam(forceLowRes = false): string {
-  if (forceLowRes || isDataSaverNetwork()) return "";
-  return "&scale=2";
-}
-
 export function preconnectMapTileOrigins(options?: { chinaSafe?: boolean }): void {
   if (typeof document === "undefined") return;
   const chinaSafe = Boolean(options?.chinaSafe);

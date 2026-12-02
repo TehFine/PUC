@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import type { GeoJsonObject } from "geojson";
@@ -9,7 +9,15 @@ import {
   preconnectMapTileOrigins,
   warmSatelliteTilesAt,
 } from "@/components/map/map-layers";
+import { useBackLayer } from "@/lib/back-navigation";
+import {
+  exitNativeFullscreen,
+  getNativeFullscreenElement,
+  requestNativeFullscreen,
+  scheduleLeafletResize,
+} from "@/lib/fullscreen";
 import { isLowEndDevice } from "@/lib/network";
+import { lockRootScroll } from "@/lib/scroll-lock";
 import { TRACE_UI_COPY, type TraceLang } from "./trace-i18n";
 
 export interface AuthorizedTraceParcel {
@@ -83,9 +91,75 @@ export default function CoarseZoneOverviewMap({
   lang = "vi",
   authorizedParcels,
 }: CoarseZoneOverviewMapProps) {
+  const blockRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
   const parcelBoundsRef = useRef<Leaflet.LatLngBounds | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const exitFullscreen = useCallback(() => {
+    setIsFullscreen(false);
+    if (getNativeFullscreenElement()) {
+      void exitNativeFullscreen();
+    }
+    scheduleLeafletResize(mapRef.current);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    setIsFullscreen((prev) => {
+      const next = !prev;
+      if (next) {
+        if (blockRef.current) {
+          void requestNativeFullscreen(blockRef.current);
+        }
+      } else if (getNativeFullscreenElement()) {
+        void exitNativeFullscreen();
+      }
+      scheduleLeafletResize(mapRef.current);
+      return next;
+    });
+  }, []);
+
+  useBackLayer(isFullscreen, exitFullscreen);
+
+  useEffect(() => {
+    if (!isFullscreen || typeof document === "undefined") return;
+    const unlock = lockRootScroll();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !getNativeFullscreenElement()) {
+        e.stopPropagation();
+        exitFullscreen();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      unlock();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isFullscreen, exitFullscreen]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onFsChange = () => {
+      if (!getNativeFullscreenElement()) {
+        setIsFullscreen((prev) => (prev ? false : prev));
+      }
+      scheduleLeafletResize(mapRef.current);
+    };
+    const onViewportSync = () => {
+      scheduleLeafletResize(mapRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    window.addEventListener("orientationchange", onViewportSync);
+    window.visualViewport?.addEventListener("resize", onViewportSync);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+      window.removeEventListener("orientationchange", onViewportSync);
+      window.visualViewport?.removeEventListener("resize", onViewportSync);
+    };
+  }, []);
 
   const t = TRACE_UI_COPY[lang].zone;
 
@@ -417,8 +491,23 @@ export default function CoarseZoneOverviewMap({
     map.setView([safeLat, safeLng], initialZoom, { animate: true });
   };
 
+  const fullscreenLabel = isFullscreen
+    ? lang === "zh"
+      ? "退出全屏"
+      : lang === "en"
+        ? "Exit full screen"
+        : "Thu gọn"
+    : lang === "zh"
+      ? "全屏查看"
+      : lang === "en"
+        ? "Full screen"
+        : "Toàn màn hình";
+
   return (
-    <div className="tr-coarse-map-block">
+    <div
+      ref={blockRef}
+      className={`tr-coarse-map-block${isFullscreen ? " is-fullscreen" : ""}`}
+    >
       <div className="tr-coarse-map-head">
         <span className="tr-coarse-map-title">{headerTitle}</span>
         <div className="tr-coarse-map-controls">
@@ -428,6 +517,13 @@ export default function CoarseZoneOverviewMap({
             onClick={handleRecenter}
           >
             {recenterLabel}
+          </button>
+          <button
+            type="button"
+            className={`tr-coarse-map-reset${isFullscreen ? " is-active" : ""}`}
+            onClick={toggleFullscreen}
+          >
+            {fullscreenLabel}
           </button>
         </div>
       </div>

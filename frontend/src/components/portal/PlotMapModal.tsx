@@ -29,6 +29,13 @@ import { attachSmoothSheetSettle } from "@/lib/popup-motion";
 import type { PortalPlot } from "@/types/portal";
 import { PLOT_STATUS } from "@/lib/portal-labels";
 import { useBackLayer } from "@/lib/back-navigation";
+import {
+  canUseNativeFullscreen,
+  exitNativeFullscreen,
+  getNativeFullscreenElement,
+  requestNativeFullscreen,
+  scheduleLeafletResize,
+} from "@/lib/fullscreen";
 import { lockRootScroll } from "@/lib/scroll-lock";
 
 interface Props {
@@ -116,12 +123,17 @@ export default function PlotMapModal({
   const [imageryDateLabel, setImageryDateLabel] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [infoExpanded, setInfoExpanded] = useState(() => {
-    if (typeof window !== "undefined" && window.innerWidth <= 640) {
-      return false; // Trên di động: mặc định thu gọn để toàn bộ bản đồ tràn ngập màn hình
+    if (typeof window !== "undefined" && window.innerWidth <= 900) {
+      return false; // Trên di động & máy tính bảng dọc: mặc định thu gọn để bản đồ phủ tối đa màn hình
     }
     return true;
   });
   const [mounted] = useState(() => typeof document !== "undefined");
+  const modalRootRef = useRef<HTMLDivElement>(null);
+  const [isNativeFs, setIsNativeFs] = useState(false);
+  const [supportsNativeFs] = useState(() =>
+    typeof document !== "undefined" ? canUseNativeFullscreen() : false,
+  );
 
   // Vuốt lên để mở rộng popup, vuốt xuống để thu gọn / tắt popup (cập nhật trực tiếp trên DOM qua rAF, không setState mỗi frame)
   const [isClosing, setIsClosing] = useState(false);
@@ -190,6 +202,9 @@ export default function PlotMapModal({
   const handleRequestClose = useCallback(() => {
     if (isClosingRef.current) return;
     isClosingRef.current = true;
+    if (getNativeFullscreenElement()) {
+      void exitNativeFullscreen();
+    }
     if (dragRafRef.current !== null) {
       window.cancelAnimationFrame(dragRafRef.current);
       dragRafRef.current = null;
@@ -206,6 +221,41 @@ export default function PlotMapModal({
       onClose();
     }, 300);
   }, [onClose]);
+
+  const toggleNativeFs = useCallback(() => {
+    const el = modalRootRef.current;
+    if (!el) return;
+    if (getNativeFullscreenElement()) {
+      void exitNativeFullscreen();
+      setIsNativeFs(false);
+    } else {
+      void requestNativeFullscreen(el).then((ok) => {
+        if (ok) setIsNativeFs(true);
+      });
+    }
+    scheduleLeafletResize(mapRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onFsChange = () => {
+      setIsNativeFs(Boolean(getNativeFullscreenElement()));
+      scheduleLeafletResize(mapRef.current);
+    };
+    const onViewportSync = () => {
+      scheduleLeafletResize(mapRef.current);
+    };
+    document.addEventListener("fullscreenchange", onFsChange);
+    document.addEventListener("webkitfullscreenchange", onFsChange);
+    window.addEventListener("orientationchange", onViewportSync);
+    window.visualViewport?.addEventListener("resize", onViewportSync);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFsChange);
+      document.removeEventListener("webkitfullscreenchange", onFsChange);
+      window.removeEventListener("orientationchange", onViewportSync);
+      window.visualViewport?.removeEventListener("resize", onViewportSync);
+    };
+  }, []);
 
   const startTouch = (source: "topbar" | "popup", e: React.TouchEvent) => {
     if (isClosing) return;
@@ -703,10 +753,27 @@ export default function PlotMapModal({
     setLayerMode(mode);
   };
 
+  const recenterToPlot = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (polygonLayerRef.current) {
+      const isNarrow = typeof window !== "undefined" && window.innerWidth <= 900;
+      map.fitBounds(polygonLayerRef.current.getBounds(), {
+        paddingTopLeft: [isNarrow ? 24 : 48, isNarrow ? 64 : 72],
+        paddingBottomRight: [isNarrow ? 24 : 48, isNarrow ? 76 : 64],
+        maxZoom: layerMode === "satellite-google" ? 19 : 18,
+        animate: true,
+      });
+    } else {
+      map.setView([lat, lng], 18, { animate: true });
+    }
+  };
+
   if (!mounted) return null;
 
   return createPortal(
     <div
+      ref={modalRootRef}
       className={`pt-mapmodal-fullscreen ${isClosing ? "is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
@@ -743,34 +810,54 @@ export default function PlotMapModal({
 
         {/* Cụm công cụ điều khiển nổi góc phải */}
         <div className="pt-mapmodal-top-actions">
-          {!chinaSafe && (
-            <div className="pt-mapmodal-layer-pill">
+          <div className="pt-mapmodal-layer-pill">
+            {!chinaSafe && (
+              <>
+                <button
+                  type="button"
+                  className={`pt-mapmodal-pill-btn ${layerMode === "satellite" ? "is-active" : ""}`}
+                  onClick={() => switchLayer("satellite")}
+                  title="Ảnh vệ tinh Maxar Vivid cập nhật mới nhất"
+                >
+                  Vệ tinh mới
+                </button>
+                <button
+                  type="button"
+                  className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
+                  onClick={() => switchLayer("satellite-google")}
+                  title="Ảnh vệ tinh Google hỗ trợ phóng sâu tới Z22"
+                >
+                  Google HD
+                </button>
+                <button
+                  type="button"
+                  className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
+                  onClick={() => switchLayer("streets")}
+                  title="Chuyển chế độ xem bản đồ giao thông chi tiết"
+                >
+                  Bản đồ
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="pt-mapmodal-pill-btn"
+              onClick={recenterToPlot}
+              title="Căn giữa thửa đất vào khung nhìn"
+            >
+              Về thửa
+            </button>
+            {supportsNativeFs && (
               <button
                 type="button"
-                className={`pt-mapmodal-pill-btn ${layerMode === "satellite" ? "is-active" : ""}`}
-                onClick={() => switchLayer("satellite")}
-                title="Ảnh vệ tinh Maxar Vivid cập nhật mới nhất"
+                className={`pt-mapmodal-pill-btn ${isNativeFs ? "is-active" : ""}`}
+                onClick={toggleNativeFs}
+                title={isNativeFs ? "Thoát chế độ toàn màn hình" : "Mở toàn màn hình trình duyệt"}
               >
-                Vệ tinh mới
+                {isNativeFs ? "Thu gọn" : "Toàn màn"}
               </button>
-              <button
-                type="button"
-                className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
-                onClick={() => switchLayer("satellite-google")}
-                title="Ảnh vệ tinh Google hỗ trợ phóng sâu tới Z22"
-              >
-                Google HD
-              </button>
-              <button
-                type="button"
-                className={`pt-mapmodal-pill-btn ${layerMode === "streets" ? "is-active" : ""}`}
-                onClick={() => switchLayer("streets")}
-                title="Chuyển chế độ xem bản đồ giao thông chi tiết"
-              >
-                Bản đồ
-              </button>
-            </div>
-          )}
+            )}
+          </div>
 
           <button
             type="button"

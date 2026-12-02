@@ -1,5 +1,5 @@
 export type NotificationIconMeta = {
-  src: "/warn.png" | "/edit.png" | "/changes.png" | "/confirm.png";
+  src: "/warning.png" | "/edit.png" | "/changes.png" | "/confirm.png";
   color: string;
   size?: number;
 };
@@ -97,16 +97,16 @@ export function isFarmerDiaryNotification(item: NotificationCandidate): boolean 
 
 export function resolveNotificationIcon(item: NotificationCandidate): NotificationIconMeta | null {
   if (isSecurityWarningNotification(item)) {
-    return { src: "/warn.png", color: "#b91c1c", size: 18 };
+    return { src: "/warning.png", color: "#b91c1c", size: 26 };
   }
   if (isPlotMapUpdateNotification(item)) {
-    return { src: "/changes.png", color: "#15803d", size: 18 };
+    return { src: "/changes.png", color: "#15803d", size: 22 };
   }
   if (isDiaryVerifiedNotification(item)) {
-    return { src: "/confirm.png", color: "#15803d", size: 22 };
+    return { src: "/confirm.png", color: "#15803d", size: 24 };
   }
   if (isFarmerDiaryNotification(item)) {
-    return { src: "/edit.png", color: "#15803d", size: 18 };
+    return { src: "/edit.png", color: "#15803d", size: 21 };
   }
   return null;
 }

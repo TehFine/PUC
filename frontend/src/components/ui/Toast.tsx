@@ -293,7 +293,7 @@ export const toast = {
   info: (message: string) => push("info", message, 3200),
   exit: (message: string) => push("exit", message, 3000),
   securityWarn: (message: string) =>
-    push("error", message, 5200, { iconSrc: "/warn.png", iconColor: "#b91c1c" }),
+    push("error", message, 5200, { iconSrc: "/warning.png", iconColor: "#b91c1c" }),
   diaryNote: (message: string) =>
     push("info", message, 3600, { iconSrc: "/edit.png", iconColor: "#15803d" }),
   diaryConfirm: (message: string) =>

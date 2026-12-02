@@ -53,6 +53,11 @@ export default function Zones() {
     null,
     (v): v is string | null => v === null || typeof v === "string",
   );
+  const [sidebarCollapsed, setSidebarCollapsed] = usePersistedState<boolean>(
+    "admin:zones:sidebar-collapsed",
+    false,
+    (v): v is boolean => typeof v === "boolean",
+  );
   const [pendingPlotAction, setPendingPlotAction] = useState<PendingPlotAction | null>(null);
   const [isMobile, setIsMobile] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -170,7 +175,7 @@ export default function Zones() {
   );
 
   return (
-    <div className="zones-page">
+    <div className={`zones-page${!isMobile && view === "map" && sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
       {error && <div className="plotmap-note plotmap-note-error">{error}</div>}
 
       <div className="zones-topbar">
@@ -302,6 +307,17 @@ export default function Zones() {
             )}
           </div>
 
+          {isMobile && !sheet && (
+            <button
+              type="button"
+              className="map-sheet-btn"
+              onClick={() => setSheet("overview")}
+              aria-label="Mở bảng tổng quan vùng trồng"
+            >
+              Bảng vùng trồng
+            </button>
+          )}
+
           <div className="zones-map-area">
             <MapView
               plots={plots}
@@ -310,6 +326,8 @@ export default function Zones() {
               onChanged={refresh}
               pendingPlotAction={pendingPlotAction}
               onPendingPlotActionHandled={() => setPendingPlotAction(null)}
+              sidebarCollapsed={!isMobile ? sidebarCollapsed : false}
+              onToggleSidebar={!isMobile ? () => setSidebarCollapsed(!sidebarCollapsed) : undefined}
             />
           </div>
         </div>

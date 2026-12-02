@@ -5,6 +5,8 @@ interface MapZoomControlsProps {
   onFocusSelected?: () => void;
   zoomLevel?: number;
   drawingActive?: boolean;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export default function MapZoomControls({
@@ -14,6 +16,8 @@ export default function MapZoomControls({
   onFocusSelected,
   zoomLevel,
   drawingActive = false,
+  isFullscreen = false,
+  onToggleFullscreen,
 }: MapZoomControlsProps) {
   return (
     <div className="plotmap-zoom">
@@ -51,6 +55,20 @@ export default function MapZoomControls({
       <button type="button" className="map-tool" onClick={onFit}>
         Toàn bộ
       </button>
+      {onToggleFullscreen && (
+        <button
+          type="button"
+          className={`map-tool ${isFullscreen ? "active" : ""}`}
+          onClick={onToggleFullscreen}
+          title={
+            isFullscreen
+              ? "Thoát chế độ bản đồ toàn màn hình (Phím Esc)"
+              : "Mở rộng bản đồ phủ kín toàn màn hình"
+          }
+        >
+          {isFullscreen ? "Thu gọn" : "Toàn màn"}
+        </button>
+      )}
     </div>
   );
 }

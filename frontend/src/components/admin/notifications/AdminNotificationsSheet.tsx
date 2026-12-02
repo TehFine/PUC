@@ -366,6 +366,13 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                         const timeLabel = formatTime(item.createdAt);
                         const bodyText = formatDiaryNotificationBody(item);
                         const notifIcon = resolveNotificationIcon(item);
+                        const rawTitle = item.title.trim();
+                        const redundantPrefix = `${meta.label}:`;
+                        const displayTitle =
+                          rawTitle.toLowerCase().startsWith(redundantPrefix.toLowerCase()) &&
+                          rawTitle.length > redundantPrefix.length
+                            ? rawTitle.slice(redundantPrefix.length).trim()
+                            : rawTitle;
                         return (
                           <button
                             key={item.id}
@@ -376,12 +383,14 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                             onClick={() => void handleSelect(item)}
                           >
                             {notifIcon && (
-                              <PublicIcon
-                                src={notifIcon.src}
-                                size={notifIcon.size ?? 18}
-                                color={notifIcon.color}
-                                className="admin-notif-lead-icon"
-                              />
+                              <span className="admin-notif-lead-slot" aria-hidden="true">
+                                <PublicIcon
+                                  src={notifIcon.src}
+                                  size={notifIcon.size ?? 22}
+                                  color={notifIcon.color}
+                                  className="admin-notif-lead-icon"
+                                />
+                              </span>
                             )}
                             <span className="admin-notif-card-content">
                               <span className="admin-notif-card-top">
@@ -407,7 +416,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                                 )}
                               </span>
                               <strong className="admin-notif-card-title">
-                                {item.title}
+                                {displayTitle}
                               </strong>
                               {bodyText && (
                                 <p className="admin-notif-card-body">

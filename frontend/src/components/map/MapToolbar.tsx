@@ -7,6 +7,8 @@ interface MapToolbarProps {
   canCompare: boolean;
   canEditShape?: boolean;
   importing: boolean;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
   onBaseLayerChange: (layer: BaseLayer) => void;
   onDraw: () => void;
   onGps: () => void;
@@ -22,6 +24,8 @@ export default function MapToolbar({
   canCompare,
   canEditShape = false,
   importing,
+  sidebarCollapsed = false,
+  onToggleSidebar,
   onBaseLayerChange,
   onDraw,
   onGps,
@@ -31,6 +35,22 @@ export default function MapToolbar({
 }: MapToolbarProps) {
   return (
     <div className="plotmap-toolbar">
+      {onToggleSidebar && (
+        <div className="map-toolgroup map-toolgroup-sidebar-toggle">
+          <button
+            type="button"
+            className={`map-tool ${sidebarCollapsed ? "active" : ""}`}
+            onClick={onToggleSidebar}
+            title={
+              sidebarCollapsed
+                ? "Hiện lại bảng thống kê vùng trồng bên trái"
+                : "Ẩn bảng thống kê bên trái để xem bản đồ rộng toàn màn hình"
+            }
+          >
+            {sidebarCollapsed ? "Mở bảng vùng" : "Ẩn bảng vùng"}
+          </button>
+        </div>
+      )}
       <div className="map-toolgroup">
         <button
           type="button"
