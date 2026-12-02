@@ -1,0 +1,2231 @@
+/* ── Biểu mẫu khai báo và xem minh chứng trong Sheet di động ── */
+.pt-sheet-body:has(.cp-declare-form) {
+  background: #f7f7f5;
+}
+
+.cp-declare-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cp-task-card {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #f3f7ee;
+  border: 1px solid #d4dfd7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cp-task-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cp-task-due {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4a5d56;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-task-action {
+  font-size: 15px;
+  font-weight: 700;
+  color: #14372f;
+  line-height: 1.48;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-task-note {
+  margin-top: 2px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(20, 55, 47, 0.1);
+  font-size: 13px;
+  color: #3f554c;
+  line-height: 1.48;
+}
+
+.cp-task-note strong {
+  color: #14372f;
+}
+
+.cp-zone-card {
+  padding: 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #d4d4d2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cp-zone-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.cp-zone-idx {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 4px;
+  border: 1px solid #d4d4d2;
+  background: #f7f7f5;
+  color: #14372f;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.cp-zone-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #14372f;
+  line-height: 1.3;
+}
+
+.cp-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cp-field-heading {
+  font-size: 14px;
+  font-weight: 600;
+  color: #14372f;
+  line-height: 1.35;
+}
+
+.cp-zone-card .pt-field-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #14372f;
+}
+
+.cp-large-input {
+  min-height: 44px !important;
+  font-size: 14.5px !important;
+}
+
+.cp-radio-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.cp-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d2;
+  background: #ffffff;
+  color: #121212;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.38;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.cp-radio-option:hover {
+  border-color: #9ca3af;
+}
+
+.cp-radio-option input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #15803d;
+  flex-shrink: 0;
+}
+
+.cp-radio-option.is-selected {
+  background: #f3f7ee;
+  border: 1.5px solid #15803d;
+  color: #14372f;
+  font-weight: 600;
+}
+
+.cp-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cp-mode-btn {
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  color: #5f6d66;
+  box-shadow: var(--shadow-card-sm);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.cp-mode-btn.is-active-ok {
+  background: #e7f3de;
+  color: #14372f;
+  box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+}
+
+.cp-mode-btn.is-active-adjust {
+  background: #f9eed7;
+  color: #9a6712;
+  box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+}
+
+.cp-check-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cp-check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  color: #5f6d66;
+  box-shadow: var(--shadow-card-sm);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.cp-check-chip input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: #15803d;
+  flex-shrink: 0;
+}
+
+.cp-check-chip.is-checked {
+  background: #e7f3de;
+  color: #14372f;
+  font-weight: 600;
+  box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+}
+
+.cp-dosage-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 6px;
+  border: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-dosage-summary-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cp-dosage-lbl {
+  font-size: 12px;
+  color: #5f6d66;
+  font-weight: 500;
+}
+
+.cp-dosage-summary-text strong {
+  font-size: 14px;
+  color: #14372f;
+  line-height: 1.4;
+}
+
+.cp-inline-edit-btn {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  color: #14372f;
+  box-shadow: var(--shadow-card-sm);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cp-inline-edit-btn:hover {
+  background: #f3f7ee;
+  border-color: #14372f;
+}
+
+.cp-bvtv-box {
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.cp-bvtv-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #14372f;
+  cursor: pointer;
+}
+
+.cp-bvtv-toggle input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #15803d;
+  flex-shrink: 0;
+}
+
+.cp-gps-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  color: #5f6d66;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-gps-copy strong {
+  color: #14372f;
+  font-size: 13.5px;
+}
+
+.cp-optional-wrap {
+  border-radius: 8px;
+  border: 1px solid #d4d4d2;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.cp-optional-toggle {
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: none;
+  background: #ffffff;
+  color: #14372f;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cp-optional-toggle:hover {
+  background: #f7f7f5;
+}
+
+.cp-optional-toggle strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #15803d;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cp-optional-body {
+  padding: 14px 16px 16px;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cp-declare-actions .pt-btn {
+  min-height: 44px;
+  font-size: 14.5px;
+}
+
+.cp-form-summary {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: #f6f9f7;
+  border: 1px solid rgba(20, 55, 47, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cp-senpro-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cp-senpro-pick-btn {
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card-sm);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    box-shadow 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.cp-senpro-pick-btn.is-selected {
+  background: #e7f3de;
+  box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+}
+
+.cp-choice-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.cp-choice-btn {
+  padding: 6px 11px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card-sm);
+  color: #1c352d;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease,
+    color 0.16s ease;
+}
+
+.cp-choice-btn.is-active {
+  background: #e7f3de;
+  color: #14372f;
+  box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+}
+
+.cp-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cp-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cp-gps-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
+}
+
+.cp-alert-box {
+  padding: 11px 13px;
+  border-radius: 6px;
+  background: #fff6f4;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
+  color: #992b15;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.cp-alert-box.is-warn {
+  background: #fdf9ef;
+  color: #855209;
+}
+
+@media (max-width: 680px) {
+  .cp-section {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 8px;
+  }
+
+  .cp-section-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .cp-section-title {
+    font-size: 16.5px;
+  }
+
+  .cp-section-head .cp-btn {
+    width: 100%;
+  }
+
+  .cp-plot-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -2px;
+    padding: 0 2px 4px;
+  }
+
+  .cp-plot-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cp-plot-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  .cp-progress-box {
+    padding: 11px 12px;
+  }
+
+  .cp-progress-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cp-current-card {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .cp-current-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cp-current-title {
+    font-size: 15.5px;
+  }
+
+  .cp-spec-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .cp-spec-cell {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+  }
+
+  .cp-spec-label {
+    flex: 0 0 auto;
+  }
+
+  .cp-spec-val {
+    text-align: right;
+  }
+
+  .cp-hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cp-hero-actions .cp-btn {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .cp-stage-btn {
+    padding: 11px 12px;
+    align-items: flex-start;
+  }
+
+  .cp-stage-name {
+    font-size: 14px;
+  }
+
+  .cp-stage-right {
+    padding-top: 2px;
+  }
+
+  .cp-stage-body {
+    padding: 8px 10px;
+  }
+
+  .cp-milestone-card {
+    padding: 12px;
+  }
+
+  .cp-ms-rows {
+    padding: 2px 10px;
+  }
+
+  .cp-ms-row {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: 10px;
+    padding: 7px 0;
+  }
+
+  .cp-milestone-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cp-milestone-foot .cp-btn {
+    width: 100%;
+    min-height: 38px;
+  }
+
+  .cp-senpro-list {
+    grid-template-columns: 1fr;
+  }
+
+  .cp-senpro-history-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cp-senpro-history-row .cp-btn {
+    width: 100%;
+  }
+
+  .cp-senpro-picker,
+  .cp-photo-grid,
+  .cp-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cp-zone-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .cp-dosage-summary {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cp-inline-edit-btn {
+    width: 100%;
+    height: 38px;
+  }
+
+  .cp-gps-box {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cp-gps-box .cp-btn {
+    width: 100%;
+    min-height: 40px;
+  }
+
+  .pt-pest-header .pt-btn {
+    width: 100%;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHỐI MÀU GROUPED SURFACE CỔNG HỘ DÂN (NỀN XÁM DỊU #EFEFF4, THẺ/Ô/NÚT TRẮNG SÁNG #FFFFFF)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* 1. Nền các bảng biểu mẫu & chi tiết (Sheet / Drawer) trong Cổng hộ dân & Khu quản trị */
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet),
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet),
+body.pt-body .pt-sheet:not(.modal-confirm-sheet),
+html:has(.pt-app) .pt-sheet.is-drawer:not(.modal-confirm-sheet),
+html:has(.app-shell) .pt-sheet.is-drawer:not(.modal-confirm-sheet),
+body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet) {
+  background: #eeeef2 !important;
+  border: none !important;
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head {
+  background: transparent;
+  border-bottom: none;
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn {
+  background: #ffffff;
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card-sm);
+  color: #1c1c1e;
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body {
+  background: #eeeef2;
+  padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 760px) {
+
+  html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
+  html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body,
+  body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-body {
+    padding: 24px 24px 28px;
+  }
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer {
+  background: #eeeef2;
+  border-top: 1px solid rgba(60, 60, 67, 0.1);
+}
+
+/* 2. Thẻ nội dung chính trên các tab Cổng hộ dân: trắng sáng #ffffff kèm đổ bóng nhẹ kiểu iOS */
+.pt-app .pt-hero-shell {
+  --spec-line: rgba(60, 60, 67, 0.1);
+  background: #ffffff;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  padding: 4px 20px 18px;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.035), 0 2px 6px rgba(15, 23, 42, 0.022));
+}
+
+.pt-app .pt-hero-shell .pt-spec-row:first-child {
+  border-top: none;
+}
+
+@media (max-width: 640px) {
+  .pt-app .pt-hero-shell {
+    padding: 4px 16px 16px;
+    border-radius: 8px;
+  }
+}
+
+@media (max-width: 380px) {
+  .pt-app .pt-hero-shell {
+    padding: 4px 14px 14px;
+    border-radius: 8px;
+  }
+}
+
+.pt-app .pt-section-divider {
+  display: none;
+}
+
+.pt-app .pt-card,
+.pt-app .pt-reminders-widget,
+.pt-app .pt-quick-btn,
+.pt-app .pt-plot-reminder-card,
+.pt-app .pt-asset-card,
+.pt-app .pt-stamp-stat-card,
+.pt-app .pt-protocol-guarantee-card,
+.pt-app .pt-training-clean-card,
+.pt-app .pt-transit-content,
+.pt-app .pt-harvest-notice-card,
+.pt-app .pt-vietgap-card,
+.pt-app .pt-lab-test-list,
+.pt-app .pt-diary-day-card,
+.pt-app .pt-variety-card,
+.pt-app .pt-ticket-card,
+.pt-app .pt-notif-detail-card,
+.pt-app .pt-senpro-box,
+.pt-app .cp-progress-box,
+.pt-app .cp-current-card,
+.pt-app .cp-next-box,
+.pt-app .cp-milestone-card,
+.pt-app .cp-task-card,
+.pt-app .cp-zone-card {
+  background: #ffffff;
+  border: none !important;
+  outline: none !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+.pt-app .pt-segmented {
+  background: #ededec;
+  border: none;
+  box-shadow: none;
+}
+
+.pt-app .pt-lab-test-list {
+  border-radius: 8px;
+  padding: 2px 14px;
+}
+
+.pt-app .pt-pest-card,
+.pt-app .pt-pest-card.pt-pest-card-allowed,
+.pt-app .pt-pest-card.pt-pest-card-restricted,
+.pt-app .pt-pest-card.pt-pest-card-banned,
+.pt-app .pt-pest-card.pt-pest-card-encouraged,
+.pt-app .pt-pest-card.pt-pest-card-warning {
+  background: #ffffff;
+  border: none !important;
+  outline: none !important;
+  box-shadow: var(--shadow-card) !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .pt-app .pt-pest-card:hover,
+  .pt-app .pt-quick-btn:hover,
+  .pt-app .pt-plot-reminder-card:hover {
+    background: #fafafa;
+  }
+}
+
+.pt-app .pt-card-head,
+.pt-app .pt-widget-topbar {
+  background: #ffffff;
+  border-bottom: 1px solid rgba(60, 60, 67, 0.1);
+}
+
+.pt-app .pt-widget-sheet {
+  background: #ffffff;
+}
+
+/* Nhãn bộ lọc (Filter chips) trắng sáng trên nền xám */
+.pt-app .pt-pest-filter-chip:not(.is-active) {
+  background: #ffffff;
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card-sm);
+  color: #1c1c1e;
+}
+
+.pt-app .pt-pest-filter-chip:not(.is-active):hover {
+  background: #fafafa;
+}
+
+/* 3. Ô nhập liệu, ô chọn, khung văn bản & thanh tìm kiếm: trắng sáng #ffffff, đổ bóng nhẹ */
+html:has(.app-shell) .pt-sheet .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html:has(.app-shell) .pt-sheet .pt-field select,
+html:has(.app-shell) .pt-sheet .pt-field textarea,
+html:has(.pt-app) .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html:has(.pt-app) .pt-field select,
+html:has(.pt-app) .pt-field textarea,
+html:has(.pt-app) .pt-field input[type="date"],
+html:has(.pt-app) .pt-input-date,
+body.pt-body .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pt-body .pt-field select,
+body.pt-body .pt-field textarea,
+body.pt-body .pt-field input[type="date"],
+body.pt-body .pt-input-date {
+  background-color: #ffffff;
+  border: 1px solid var(--card-border-soft, rgba(15, 23, 42, 0.055));
+  color: #1c1c1e;
+  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+}
+
+html:has(.app-shell) .pt-sheet .pt-field input:focus,
+html:has(.app-shell) .pt-sheet .pt-field select:focus,
+html:has(.app-shell) .pt-sheet .pt-field textarea:focus,
+html:has(.pt-app) .pt-field input:focus,
+html:has(.pt-app) .pt-field select:focus,
+html:has(.pt-app) .pt-field textarea:focus,
+html:has(.pt-app) .pt-field input:focus-visible,
+html:has(.pt-app) .pt-field select:focus-visible,
+html:has(.pt-app) .pt-field textarea:focus-visible,
+body.pt-body .pt-field input:focus,
+body.pt-body .pt-field select:focus,
+body.pt-body .pt-field textarea:focus {
+  outline: none;
+  background-color: #ffffff;
+  border-color: #14372f;
+  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+}
+
+.pt-app .pt-search,
+.pt-app .pt-pest-search-input,
+html:has(.pt-app) .pt-search-field,
+html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-field,
+body.pt-body .pt-search-field {
+  background-color: #ffffff !important;
+  border: 1px solid var(--card-border-soft, rgba(15, 23, 42, 0.055)) !important;
+  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+}
+
+.pt-app .pt-search:focus,
+.pt-app .pt-pest-search-input:focus,
+html:has(.pt-app) .pt-search-field:focus-within,
+html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-field:focus-within {
+  background-color: #ffffff !important;
+  border-color: #14372f !important;
+  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+}
+
+/* Chữ chú thích và nhãn phụ nằm trên nền xám #efeff4 giống phong cách Settings mẫu */
+html:has(.pt-app) .pt-hint,
+html:has(.pt-app) .pt-multi-media-desc,
+body.pt-body .pt-hint,
+body.pt-body .pt-multi-media-desc {
+  color: #6e6e73;
+}
+
+/* 4. Thẻ con, mục thông tin & nút phụ bên trong các Sheet của Cổng hộ dân: trắng sáng #ffffff */
+html:has(.pt-app) .pt-detail-hero,
+html:has(.pt-app) .pt-detail-cell,
+html:has(.pt-app) .pt-detail-gps-box,
+html:has(.pt-app) .pt-detail-no-photo,
+html:has(.pt-app) .pt-journal-gps-card,
+html:has(.pt-app) .pt-attach-item,
+html:has(.pt-app) .pt-guide-item,
+html:has(.pt-app) .pt-pesticide-modal-hero,
+html:has(.pt-app) .pt-pesticide-efficacy-card,
+html:has(.pt-app) .pt-pesticide-spec-card,
+html:has(.pt-app) .pt-pesticide-safety-tips,
+html:has(.pt-app) .pt-training-progress-box,
+html:has(.pt-app) .pt-training-cell,
+html:has(.pt-app) .pt-search-result,
+html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-result,
+html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-popup-head,
+html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-intro-btn,
+html:has(.app-shell) .pt-sheet .pt-detail-cell,
+html:has(.app-shell) .pt-sheet .pt-support-box,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-popup-head,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-intro-btn,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-lang-row,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-popup-head,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-intro-btn,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-lang-row,
+html:has(.pt-app) .pt-support-box {
+  background: #ffffff !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card) !important;
+}
+
+html:has(.app-shell) .pt-sheet .pt-notif-item,
+html:has(.pt-app) .pt-notif-item,
+html:has(.pt-app) .pt-list>li.pt-notif-item:first-child {
+  background: #ffffff !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card-sm) !important;
+}
+
+html:has(.app-shell) .pt-sheet .pt-notif-item.is-read,
+html:has(.pt-app) .pt-notif-item.is-read {
+  background: #ffffff !important;
+}
+
+html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-footer,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-footer,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-footer {
+  background: transparent !important;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
+  padding-top: 14px;
+  gap: 10px;
+}
+
+html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-intro-btn:hover,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-intro-btn:hover,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-intro-btn:hover {
+  background: #f5f7fa !important;
+}
+
+html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-logout-btn,
+html:has(.pt-app) .pt-sheet.pt-profile-sheet .pt-profile-logout-btn,
+body.pt-body .pt-sheet.pt-profile-sheet .pt-profile-logout-btn {
+  border-radius: 6px;
+  margin-top: 4px;
+}
+
+html:has(.pt-app) .pt-ticket-notch,
+body.pt-body .pt-ticket-notch {
+  background: #eeeef2;
+}
+
+/* Các khối con nằm BÊN TRONG một thẻ cha đã trắng sẵn (#ffffff) dùng nền xám dịu nhẹ để phân lớp */
+.pt-app .pt-protocol-pillar,
+html:has(.pt-app) .pt-pesticide-efficacy-card .pt-instruction-dosage-box,
+html:has(.pt-app) .pt-pesticide-efficacy-card .pt-efficacy-tag {
+  background: #f4f5f7;
+  border: none;
+}
+
+/* Danh sách bài học nằm trực tiếp trên nền xám của Sheet chi tiết lớp tập huấn */
+html:has(.pt-app) .pt-training-detail-section>.pt-training-modules {
+  background: #ffffff;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  padding: 2px 16px;
+  box-shadow: var(--shadow-card);
+}
+
+/* Khung kéo thả tệp & nút đính kèm trên nền xám #efeff4 */
+html:has(.pt-app) .pt-photo-dropzone,
+html:has(.pt-app) .pt-attach-add {
+  background: #ffffff;
+  border: 1px dashed rgba(60, 60, 67, 0.22);
+}
+
+/* Nút đơn (.pt-btn-primary, .pt-btn-ghost, ...) đồng bộ kiểu khay xám #ededec bo khít viền nút trắng */
+html:has(.app-shell) .pt-sheet .pt-btn-primary,
+html:has(.pt-app) .pt-btn-primary,
+html:has(.pt-app) .pt-ticket-open-btn,
+body.pt-body .pt-btn-primary,
+body.pt-body .pt-ticket-open-btn {
+  background: #ffffff !important;
+  color: #14372f !important;
+  border: none !important;
+  border-radius: 5.5px !important;
+  outline: none !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 3px #ededec !important;
+}
+
+html:has(.app-shell) .pt-sheet .pt-btn-primary:hover:not(:disabled),
+html:has(.pt-app) .pt-btn-primary:hover:not(:disabled),
+html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
+body.pt-body .pt-btn-primary:hover:not(:disabled),
+body.pt-body .pt-ticket-open-btn:hover:not(:disabled) {
+  background: #fafafa !important;
+  color: #0f2c25 !important;
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 0 0 3px #e6e6e4 !important;
+}
+
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger),
+html:has(.pt-app) .pt-drawer-cta-ghost,
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger),
+body.pt-body .pt-drawer-cta-ghost {
+  background: #ffffff !important;
+  color: #14372f !important;
+  border: none !important;
+  border-radius: 5.5px !important;
+  outline: none !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 3px #ededec !important;
+}
+
+html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active,
+body.pt-body .pt-notif-filter-group .pt-btn.is-active,
+.pt-notif-filter-group .pt-btn.is-active {
+  background: #ffffff !important;
+  color: #14372f !important;
+  border: none !important;
+  outline: none !important;
+  font-weight: 600 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06) !important;
+}
+
+html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled),
+body.pt-body .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled),
+.pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled) {
+  background: #ffffff !important;
+  color: #14372f !important;
+}
+
+html:has(.pt-app) .pt-notif-filter-group .pt-btn:not(.is-active),
+body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active) {
+  background: transparent !important;
+  color: #6e7471 !important;
+  border: none !important;
+  outline: none !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+html:has(.pt-app) .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled),
+body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.5) !important;
+  color: #14372f !important;
+}
+
+html:has(.pt-app) .pt-notif-markall-btn,
+body.pt-body .pt-notif-markall-btn {
+  background: #ffffff !important;
+  color: #14372f !important;
+  border: none !important;
+  border-radius: 5.5px !important;
+  outline: none !important;
+  font-weight: 600 !important;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 3px #ededec !important;
+}
+
+html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
+body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
+  background: #fafafa !important;
+  color: #0f2c25 !important;
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 0 0 3px #e6e6e4 !important;
+}
+
+html[data-perf="lite"] .pt-notif-filter-group .pt-btn,
+html[data-perf="lite"] .pt-notif-markall-btn {
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 3px #ededec !important;
+}
+
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled) {
+  background: #fafafa !important;
+  color: #0f2c25 !important;
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 0 0 3px #e6e6e4 !important;
+}
+
+/* 5. Nhịp khoảng cách thoáng đãng trong biểu mẫu Ghi nhật ký canh tác & các form Sheet */
+html:has(.pt-app) .pt-form,
+body.pt-body .pt-form {
+  gap: 22px;
+}
+
+html:has(.pt-app) .pt-field,
+body.pt-body .pt-field {
+  gap: 8px;
+}
+
+html:has(.pt-app) .pt-field label,
+body.pt-body .pt-field label {
+  padding-inline: 2px;
+  line-height: 1.4;
+}
+
+html:has(.pt-app) .pt-field-row,
+body.pt-body .pt-field-row {
+  gap: 16px;
+}
+
+@media (max-width: 540px) {
+
+  html:has(.pt-app) .pt-field-row,
+  body.pt-body .pt-field-row {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+html:has(.pt-app) .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html:has(.pt-app) .pt-field select,
+html:has(.pt-app) .pt-field input[type="date"],
+html:has(.pt-app) .pt-input-date,
+body.pt-body .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+body.pt-body .pt-field select,
+body.pt-body .pt-field input[type="date"],
+body.pt-body .pt-input-date {
+  height: 48px;
+  min-height: 48px;
+  padding-inline: 15px;
+  border-radius: 6px;
+}
+
+html:has(.pt-app) .pt-field select,
+body.pt-body .pt-field select {
+  padding-right: 40px;
+}
+
+html:has(.pt-app) .pt-field textarea,
+body.pt-body .pt-field textarea {
+  min-height: 98px;
+  padding: 12px 15px;
+  border-radius: 6px;
+}
+
+html:has(.pt-app) .pt-journal-gps-card,
+body.pt-body .pt-journal-gps-card {
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+html:has(.pt-app) .pt-journal-gps-text,
+body.pt-body .pt-journal-gps-text {
+  padding: 14px 16px 12px;
+  gap: 4px;
+}
+
+html:has(.pt-app) .pt-diary-detail-body,
+body.pt-body .pt-diary-detail-body {
+  gap: 22px;
+  padding: 4px 0 16px;
+}
+
+html:has(.pt-app) .pt-form-actions,
+body.pt-body .pt-form-actions {
+  justify-content: center;
+  align-items: center;
+  margin-top: 6px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
+  gap: 12px;
+}
+
+html:has(.pt-app) .pt-form-actions .pt-btn,
+body.pt-body .pt-form-actions .pt-btn {
+  min-width: 136px;
+}
+
+@media (max-width: 759px) {
+
+  html:has(.pt-app) .pt-form-actions .pt-btn,
+  body.pt-body .pt-form-actions .pt-btn {
+    flex: 1 1 0;
+    max-width: 180px;
+    min-width: 120px;
+    min-height: 46px;
+  }
+}
+
+/* Mở rộng chiều ngang và căn chỉnh khoảng cách cho các bảng Ghi nhật ký & Kiến thức trên laptop / máy tính */
+@media screen and (min-width: 760px) {
+
+  .pt-sheet.pt-diary-sheet,
+  .pt-sheet.pt-learn-sheet {
+    --drawer-w: clamp(680px, 50vw, 840px);
+    max-width: min(840px, 92vw);
+  }
+
+  html:has(.pt-app) .pt-sheet.pt-diary-sheet .pt-sheet-body,
+  body.pt-body .pt-sheet.pt-diary-sheet .pt-sheet-body,
+  html:has(.pt-app) .pt-sheet.pt-learn-sheet .pt-sheet-body,
+  body.pt-body .pt-sheet.pt-learn-sheet .pt-sheet-body {
+    padding: 26px 30px 32px;
+  }
+}
+
+/* 6. Nhịp khoảng cách & bố cục thoáng cho Popup Quy trình chăm sóc / Kiến thức (.pt-pesticide-modal) */
+.pt-pesticide-modal,
+.pt-pesticide-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 2px 0 18px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.pt-pesticide-modal-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 2px 8px;
+}
+
+.pt-modal-meta-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-modal-meta-line {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #14372f;
+}
+
+.pt-modal-meta-line.is-ok {
+  color: #15803d;
+}
+
+.pt-modal-meta-line.is-warn {
+  color: #9a6712;
+}
+
+.pt-modal-meta-line.is-danger {
+  color: #b91c1c;
+}
+
+.pt-modal-meta-sub {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #5f6d66;
+}
+
+.pt-pesticide-modal .pt-pesticide-efficacy-card,
+.pt-pesticide-modal-body .pt-pesticide-efficacy-card,
+.pt-pesticide-modal .pt-pesticide-safety-tips,
+.pt-pesticide-modal-body .pt-pesticide-safety-tips {
+  padding: 20px 22px;
+  gap: 18px;
+  border-radius: 8px;
+}
+
+.pt-pesticide-efficacy-card>.pt-efficacy-row {
+  gap: 8px;
+}
+
+.pt-pesticide-efficacy-card>.pt-efficacy-row+.pt-efficacy-row {
+  padding-top: 18px;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
+}
+
+.pt-pesticide-efficacy-card .pt-efficacy-desc {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.pt-pesticide-efficacy-card .pt-protocol-milestone-list {
+  gap: 0;
+  margin-top: 2px;
+}
+
+.pt-pesticide-efficacy-card .pt-protocol-milestone-item {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 14px 0;
+  gap: 8px;
+}
+
+.pt-pesticide-efficacy-card .pt-protocol-milestone-item:first-child {
+  padding-top: 6px;
+}
+
+.pt-pesticide-efficacy-card .pt-protocol-milestone-item:last-child {
+  padding-bottom: 0;
+}
+
+.pt-pesticide-efficacy-card .pt-protocol-milestone-item+.pt-protocol-milestone-item {
+  border-top: 1px solid rgba(60, 60, 67, 0.1);
+}
+
+.pt-pesticide-efficacy-card .pt-efficacy-bullet-list {
+  margin-top: 6px;
+  gap: 10px;
+}
+
+.pt-pesticide-efficacy-card .pt-efficacy-bullet-item {
+  padding-left: 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.pt-pesticide-efficacy-card .pt-efficacy-bullet-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: #15803d;
+}
+
+/* 7. Thanh nút Hủy | Lưu nhật ký ghim cố định ở cạnh đáy màn hình Ghi nhật ký canh tác */
+.pt-sheet.pt-diary-form-sheet>.pt-sheet-body {
+  scroll-padding-bottom: 148px;
+  padding-bottom: clamp(140px, 32vh, 240px) !important;
+}
+
+.pt-sheet.pt-diary-form-sheet>.pt-sheet-footer {
+  display: flex !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  margin: 0 !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-bottom: none !important;
+  background: #ffffff !important;
+  flex-shrink: 0;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 50px;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 16px;
+  border: none !important;
+  border-radius: 0 !important;
+  outline: none;
+  box-shadow: none !important;
+  background: #ffffff !important;
+  color: #007aff !important;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn+.pt-diary-footer-btn {
+  border-left: 1px solid rgba(15, 23, 42, 0.07) !important;
+}
+
+@media (min-resolution: 2dppx) {
+  .pt-sheet.pt-diary-form-sheet>.pt-sheet-footer {
+    border-top-width: 0.5px !important;
+    border-top-color: rgba(15, 23, 42, 0.1) !important;
+  }
+
+  .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn+.pt-diary-footer-btn {
+    border-left-width: 0.5px !important;
+    border-left-color: rgba(15, 23, 42, 0.1) !important;
+  }
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-submit {
+  font-weight: 600;
+  color: #007aff !important;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:hover:not(:disabled) {
+  background: #f5f7fa !important;
+  color: #0066d6 !important;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:active:not(:disabled) {
+  background: #e8eef7 !important;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:disabled {
+  opacity: 1 !important;
+  background: #ffffff !important;
+  color: rgba(60, 60, 67, 0.38) !important;
+  cursor: not-allowed;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-sheet.pt-diary-form-sheet>.pt-sheet-footer {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
+    height: 50px;
+    min-height: 50px;
+    padding: 0 18px;
+  }
+}
+
+/* 8. Nút chọn vật tư kèm ảnh & Popup cuộn ngang chọn thuốc BVTV / phân bón cho nông hộ */
+.pt-vpicker-trigger {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 55, 47, 0.14);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.pt-vpicker-trigger:hover {
+  border-color: #14372f;
+  background: #fafcfb;
+}
+
+.pt-vpicker-trigger:focus,
+.pt-vpicker-trigger:focus-visible {
+  outline: none;
+  border-color: #14372f;
+}
+
+.pt-vpicker-trigger.has-value {
+  padding: 8px 14px 8px 10px;
+  border-color: rgba(20, 55, 47, 0.22);
+}
+
+.pt-vpicker-trigger-placeholder {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.pt-vpicker-trigger-arrow {
+  flex-shrink: 0;
+  color: #64748b;
+}
+
+.pt-vpicker-trigger-thumb {
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  overflow: hidden;
+}
+
+.pt-vpicker-trigger-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.pt-vpicker-trigger-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pt-vpicker-trigger-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #121212;
+  line-height: 1.32;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pt-vpicker-trigger-sub {
+  font-size: 12.5px;
+  color: #5f6d66;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pt-vpicker-trigger-sub.is-warn {
+  color: #9a6712;
+  font-weight: 600;
+}
+
+.pt-vpicker-trigger-sub.is-danger {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.pt-vpicker-trigger-action {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #14372f;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 55, 47, 0.16);
+  background: #f7f7f5;
+}
+
+.pt-sheet-backdrop:has(.pt-visual-picker-sheet) {
+  z-index: 1280 !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.pt-sheet-backdrop:has(.pt-visual-picker-sheet)>.pt-sheet.pt-visual-picker-sheet {
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: min(540px, calc(100dvh - 28px)) !important;
+  border-radius: 8px 8px 0 0 !important;
+  border-top: 1px solid #d4d4d2 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-bottom: none !important;
+  box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.16) !important;
+  animation: pt-sheet-slide-up 0.34s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+}
+
+.pt-sheet-backdrop:has(.pt-visual-picker-sheet)>.pt-sheet.pt-visual-picker-sheet.is-closing {
+  animation: pt-sheet-slide-down 0.24s cubic-bezier(0.32, 0.72, 0, 1) forwards !important;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-sheet-backdrop:has(.pt-visual-picker-sheet) {
+    align-items: flex-end !important;
+    padding: 0 20px !important;
+  }
+
+  .pt-sheet-backdrop:has(.pt-visual-picker-sheet)>.pt-sheet.pt-visual-picker-sheet {
+    max-width: 680px !important;
+    max-height: min(540px, calc(100dvh - 40px)) !important;
+    border-radius: 8px 8px 0 0 !important;
+    border-top: 1px solid rgba(20, 55, 47, 0.16) !important;
+    border-left: 1px solid rgba(20, 55, 47, 0.16) !important;
+    border-right: 1px solid rgba(20, 55, 47, 0.16) !important;
+    border-bottom: none !important;
+    box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.18) !important;
+  }
+}
+
+.pt-sheet.pt-visual-picker-sheet>.pt-sheet-body {
+  padding: 20px 16px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  overflow-y: auto;
+}
+
+.pt-vpicker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pt-vpicker-hint {
+  margin: 0;
+  font-size: 13.5px;
+  color: #475569;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.pt-vpicker-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.pt-vpicker-search-icon {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  pointer-events: none;
+}
+
+.pt-vpicker-search-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 36px 0 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 55, 47, 0.14);
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  color: #121212;
+}
+
+.pt-vpicker-search-input:focus {
+  outline: none;
+  border-color: #14372f;
+}
+
+.pt-vpicker-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #64748b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pt-vpicker-empty {
+  padding: 28px 16px;
+  text-align: center;
+  font-size: 14px;
+  color: #5f6d66;
+}
+
+.pt-vpicker-carousel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pt-vpicker-nav {
+  display: none;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-nav {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 6px;
+    border: none;
+    outline: none;
+    background: #ffffff;
+    box-shadow: var(--shadow-card-sm);
+    color: #14372f;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 150ms ease, box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  .pt-vpicker-nav:hover:not(:disabled) {
+    background: #f3f7ee;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+  }
+
+  .pt-vpicker-nav:disabled {
+    opacity: 0.32;
+    cursor: default;
+  }
+}
+
+.pt-vpicker-track {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 276px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 6px 4px 12px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 55, 47, 0.24) transparent;
+}
+
+.pt-vpicker-card {
+  flex: 0 0 162px;
+  width: 162px;
+  scroll-snap-align: center;
+  background: #ffffff;
+  border: none;
+  outline: none;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card-sm);
+  padding: 10px 10px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 9px;
+  text-align: center;
+  font-family: inherit;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    flex-basis 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    padding 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    background-color 160ms ease,
+    box-shadow 220ms ease;
+}
+
+.pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) {
+  flex: 0 0 152px;
+  width: 152px;
+  opacity: 0.8;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-track {
+    min-height: 292px;
+  }
+
+  .pt-vpicker-card {
+    flex: 0 0 174px;
+    width: 174px;
+  }
+
+  .pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) {
+    flex: 0 0 162px;
+    width: 162px;
+  }
+}
+
+.pt-vpicker-card:hover {
+  background: #fafcfb;
+  opacity: 1 !important;
+}
+
+.pt-vpicker-card:focus,
+.pt-vpicker-card:focus-visible {
+  outline: none;
+}
+
+.pt-vpicker-card.is-selected {
+  flex: 0 0 192px;
+  width: 192px;
+  padding: 12px 12px 14px;
+  border: none;
+  background: #f3f7ee;
+  box-shadow: 0 6px 18px rgba(20, 55, 47, 0.13);
+  opacity: 1;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-card.is-selected {
+    flex: 0 0 208px;
+    width: 208px;
+  }
+}
+
+.pt-vpicker-img-frame {
+  width: 100%;
+  height: 126px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: none;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) .pt-vpicker-img-frame {
+  height: 116px;
+}
+
+.pt-vpicker-card.is-selected .pt-vpicker-img-frame {
+  height: 152px;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-vpicker-img-frame {
+    height: 134px;
+  }
+
+  .pt-vpicker-track:has(.pt-vpicker-card.is-selected) .pt-vpicker-card:not(.is-selected) .pt-vpicker-img-frame {
+    height: 124px;
+  }
+
+  .pt-vpicker-card.is-selected .pt-vpicker-img-frame {
+    height: 164px;
+  }
+}
+
+.pt-vpicker-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.pt-vpicker-caption {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pt-vpicker-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #121212;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.pt-vpicker-meta {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #5f6d66;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-vpicker-meta.tone-ok {
+  color: #15803d;
+}
+
+.pt-vpicker-meta.tone-warn {
+  color: #9a6712;
+  font-weight: 600;
+}
+
+.pt-vpicker-meta.tone-danger {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.pt-vpicker-selected-label {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #14372f;
+}
+
+/* ── Đồng bộ chiều cao bàn phím ảo (visualViewport) và hành trình cuộn cho Cổng hộ dân ── */
+.pt-sheet-backdrop[data-kb-open="true"] {
+  top: var(--vv-top, 0px) !important;
+  bottom: auto !important;
+  height: var(--vv-height, 100dvh) !important;
+  max-height: var(--vv-height, 100dvh) !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 759px) {
+  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: -100vh;
+    bottom: -100vh;
+    background: var(--surface-sheet, #eeeef2);
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .pt-sheet-backdrop[data-kb-open="true"] .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+  height: var(--vv-height, 100dvh) !important;
+  min-height: 0 !important;
+  max-height: var(--vv-height, 100dvh) !important;
+}
+
+.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: min(540px, calc(var(--vv-height, 100dvh) - 12px)) !important;
+}
+
+@media screen and (min-width: 760px) {
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: calc(var(--vv-height, 100dvh) - 24px) !important;
+  }
+}
+
+.pt-sheet-backdrop[data-kb-open="true"] .pt-sheet-footer {
+  padding-bottom: 0 !important;
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  scroll-padding-top: 16px;
+  scroll-padding-bottom: 148px;
+  padding-bottom: clamp(132px, 30vh, 230px) !important;
+}
+
+@media screen and (min-width: 760px) and (pointer: fine) {
+
+  html:has(.pt-app) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
+  html:has(.app-shell) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select),
+  body.pt-body .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+    padding-bottom: 22px !important;
+  }
+}
+
+@media (max-width: 900px),
+(pointer: coarse) {
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:focus-within {
+    padding-bottom: max(46vh, 320px) !important;
+  }
+}
+
+/* ── Lưới chọn nhanh công việc thực hiện cho biểu mẫu Nhật ký nông hộ ── */
+.pt-diary-task-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pt-diary-task-header .pt-field-label {
+  margin-bottom: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #14372f;
+}
+
+.pt-diary-task-count {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f6d66;
+  white-space: nowrap;
+}
+
+.pt-diary-task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 359px) {
+  .pt-diary-task-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pt-diary-task-chip {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 0 !important;
+  outline: none !important;
+  background: #ffffff;
+  color: #14372f;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pt-diary-task-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.pt-diary-task-label {
+  min-width: 0;
+  flex: 1;
+}
+
+.pt-diary-task-chip:focus,
+.pt-diary-task-chip:focus-visible {
+  outline: none !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-task-chip:not(.is-selected):hover {
+    background: #f3f7ee;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.13),
+      0 1px 3px rgba(15, 23, 42, 0.07);
+  }
+}
+
+.pt-diary-task-chip.is-selected {
+  background: #14372f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(20, 55, 47, 0.24),
+    0 1px 3px rgba(15, 23, 42, 0.1);
+}
+
+.pt-diary-clear-choice {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 5.5px;
+  border: 0 !important;
+  outline: none !important;
+  background: #ffffff;
+  color: #14372f;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow:
+    0 1px 3px rgba(15, 23, 42, 0.11),
+    0 1px 2px rgba(15, 23, 42, 0.06),
+    0 0 0 3px #ededec;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pt-diary-clear-choice:focus,
+.pt-diary-clear-choice:focus-visible {
+  outline: none !important;
+}
+
+.pt-diary-clear-choice:hover {
+  background: #fafafa;
+  color: #0f2c25;
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.14),
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 0 0 3px #e6e6e4;
+}
+
+/* Thẻ hướng dẫn ghim ứng dụng ra Màn hình chính trên trình duyệt di động (Android & iPhone) */
+.pt-pwa-guide-card {
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pt-pwa-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pt-pwa-guide-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #14372f;
+  line-height: 1.35;
+}
+
+.pt-pwa-guide-dismiss {
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: none;
+  outline: none;
+  background: #f1f3f5;
+  color: #14372f;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: none;
+  transition: background-color 0.15s ease;
+}
+
+.pt-pwa-guide-dismiss:hover {
+  background: #e5e9ec;
+}
+
+.pt-pwa-guide-dismiss:active {
+  background: #dce1e5;
+}
+
+.pt-pwa-guide-dismiss:focus,
+.pt-pwa-guide-dismiss:focus-visible {
+  outline: none;
+}
+
+.pt-pwa-guide-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5f6d66;
+}
