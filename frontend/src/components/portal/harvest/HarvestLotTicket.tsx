@@ -5,6 +5,7 @@ import { ArrowUpRight, Download, QrCode } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { WatermarkStamp } from "@/components/ui/WatermarkStamp";
 import { AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT, AUTH_SCOPE_CHANGED_EVENT } from "@/lib/api-client";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { formatKg, HARVEST_STATUS } from "@/lib/portal-labels";
 import { triggerDataUrlDownload } from "@/utils/download";
 import { formatDate } from "@/utils/format";
@@ -287,8 +288,9 @@ export function HarvestLotQrModal({
               ) : (
                 <>
                   <div className="pt-ticket-popper-wrap" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src="/check-mark.png"
+                      src={resolveInlineIconSrc("/check-mark.png")}
                       alt="Tem hợp lệ"
                       width={28}
                       height={28}

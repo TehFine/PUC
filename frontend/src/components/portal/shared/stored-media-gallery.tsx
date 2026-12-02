@@ -8,6 +8,7 @@ import {
   AUTH_SCOPE_CHANGED_EVENT,
 } from "@/lib/api-client";
 import { usePersistedState } from "@/lib/back-navigation";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { isDeviceOfflineNow } from "@/lib/offline-sync";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
@@ -233,7 +234,7 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- biểu tượng video tĩnh nội bộ */}
             <img
-              src="/video.png"
+              src={resolveInlineIconSrc("/video.png")}
               alt=""
               width={34}
               height={34}
@@ -328,7 +329,7 @@ function VideoThumbTile({ url, label }: { url: string; label: string }) {
   return (
     <span className="pt-stored-video-thumb-fallback" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element -- biểu tượng video tĩnh nội bộ */}
-      <img src="/video.png" alt="" width={22} height={22} />
+      <img src={resolveInlineIconSrc("/video.png")} alt="" width={22} height={22} />
     </span>
   );
 }

@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortal } from "@/hooks/use-portal";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import {
   daysSince,
   formatPortalDayHeading,
@@ -438,8 +439,9 @@ export default function HomeTab({
                           }
                         }}
                       >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src="/note.png?v=2"
+                          src={resolveInlineIconSrc("/note.png")}
                           alt=""
                           width={20}
                           height={20}
@@ -521,8 +523,9 @@ export default function HomeTab({
                           }}
                           title="Bấm để xem chi tiết đợt kiểm tra"
                         >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src="/note.png?v=2"
+                            src={resolveInlineIconSrc("/note.png")}
                             alt=""
                             width={20}
                             height={20}

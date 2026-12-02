@@ -369,8 +369,8 @@
     width: 21px;
     height: 21px;
     background-color: currentColor;
-    -webkit-mask-image: url("/menu.png");
-    mask-image: url("/menu.png");
+    -webkit-mask-image: var(--puc-icon-menu);
+    mask-image: var(--puc-icon-menu);
     -webkit-mask-size: contain;
     mask-size: contain;
     -webkit-mask-repeat: no-repeat;

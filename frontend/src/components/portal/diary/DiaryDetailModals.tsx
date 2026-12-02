@@ -4,6 +4,7 @@ import { useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal } from "@/hooks/use-portal";
 import { api, errorMessage } from "@/lib/api-client";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
@@ -153,7 +154,7 @@ export function JournalDetailModal({
         <div className="pt-detail-gps-box">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/location-pin.png"
+            src={resolveInlineIconSrc("/location-pin.png")}
             alt=""
             width={18}
             height={18}
@@ -394,7 +395,7 @@ export function SprayDetailModal({
         <div className="pt-detail-gps-box">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/location-pin.png"
+            src={resolveInlineIconSrc("/location-pin.png")}
             alt=""
             width={18}
             height={18}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { resolveInlineIconSrc } from '@/lib/inline-icons.generated';
 
 export interface CloseCircleIconProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height'> {
   size?: number | string;
@@ -14,8 +15,9 @@ export function CloseCircleIcon({
 }: CloseCircleIconProps) {
   void strokeWidth;
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/close.png"
+      src={resolveInlineIconSrc("/close.png")}
       alt=""
       width={size}
       height={size}

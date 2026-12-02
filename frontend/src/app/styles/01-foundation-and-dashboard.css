@@ -2366,7 +2366,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
 
 .filter-input:not([type="number"]):not([type="date"]) {
   padding-left: 38px;
-  background-image: url("/icons/search-dark.svg");
+  background-image: var(--puc-icon-icons-search-dark);
   background-repeat: no-repeat;
   background-position: left 12px center;
   background-size: 16px 16px;
@@ -2378,7 +2378,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   padding-right: 36px;
   color: var(--ink-soft);
   cursor: pointer;
-  background-image: url("/icons/chevron-down-forest.svg");
+  background-image: var(--puc-icon-icons-chevron-down-forest);
   background-repeat: no-repeat;
   background-position: right 12px center;
   background-size: 15px;

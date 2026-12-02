@@ -494,7 +494,7 @@
 select.auth-input {
   appearance: none;
   padding-right: 40px;
-  background-image: url("/icons/chevron-down-ink.svg");
+  background-image: var(--puc-icon-icons-chevron-down-ink);
   background-repeat: no-repeat;
   background-position: right 16px center;
   background-size: 16px;
@@ -543,7 +543,11 @@ select.auth-input {
 
 .auth-check input:checked {
   border-color: var(--au-ink);
-  background: var(--au-ink) url("/icons/check-white.svg") center / 13px no-repeat;
+  background-color: var(--au-ink);
+  background-image: var(--puc-icon-icons-check-white);
+  background-position: center;
+  background-size: 13px;
+  background-repeat: no-repeat;
 }
 
 .auth-check input:focus-visible {

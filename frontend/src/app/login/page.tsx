@@ -10,6 +10,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
 import { useBackLayer } from "@/lib/back-navigation";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { homePathFor } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
 import type { MfaChallengeResponse } from "@/types/api";
@@ -81,7 +82,7 @@ function GoogleLogoIcon({ size = 19 }: { size?: number }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src="/icons/google.svg"
+      src={resolveInlineIconSrc("/icons/google.svg")}
       className="auth-google-icon"
       width={size}
       height={size}

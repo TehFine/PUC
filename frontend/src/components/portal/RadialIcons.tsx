@@ -1,4 +1,5 @@
 import React from "react";
+import { resolveInlineIconCssVar } from "@/lib/inline-icons.generated";
 
 export interface RadialIconProps {
   size?: number;
@@ -10,6 +11,7 @@ export function RadialPngIcon({
   size = 24,
   className,
 }: RadialIconProps & { src: string }) {
+  const maskVar = resolveInlineIconCssVar(src);
   return (
     <span
       className={className}
@@ -19,8 +21,8 @@ export function RadialPngIcon({
         height: size,
         flexShrink: 0,
         backgroundColor: "currentColor",
-        WebkitMaskImage: `url(${src})`,
-        maskImage: `url(${src})`,
+        WebkitMaskImage: maskVar,
+        maskImage: maskVar,
         WebkitMaskSize: "contain",
         maskSize: "contain",
         WebkitMaskRepeat: "no-repeat",

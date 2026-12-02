@@ -1953,7 +1953,7 @@
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background-color: #ffffff;
-  background-image: url("/icons/search-dark.svg");
+  background-image: var(--puc-icon-icons-search-dark);
   background-repeat: no-repeat;
   background-position: left 13px center;
   background-size: 17px 17px;
@@ -2407,4 +2407,3 @@
     padding: 12px 20px;
   }
 }
-

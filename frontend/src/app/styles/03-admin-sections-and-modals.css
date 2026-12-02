@@ -1988,7 +1988,7 @@ select.form-input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-image: url("/icons/chevron-down-forest.svg");
+  background-image: var(--puc-icon-icons-chevron-down-forest);
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px;
@@ -2557,4 +2557,3 @@ code {
   font-weight: 600;
   text-align: right;
 }
-

@@ -1035,7 +1035,7 @@
   border-radius: 6px;
   border: 1px solid var(--tr-line-strong);
   background-color: var(--tr-surface-alt);
-  background-image: url("/icons/search-muted.svg");
+  background-image: var(--puc-icon-icons-search-muted);
   background-repeat: no-repeat;
   background-position: left 16px center;
   background-size: 16px 16px;

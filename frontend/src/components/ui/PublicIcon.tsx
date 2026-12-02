@@ -1,4 +1,5 @@
 import React, { type CSSProperties } from "react";
+import { resolveInlineIconCssVar } from "@/lib/inline-icons.generated";
 
 export interface PublicIconProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
   size?: number | string;
@@ -27,9 +28,10 @@ export function PublicIcon({
   ...rest
 }: PublicIconProps & { src: string }) {
   void strokeWidth;
+  const maskVar = resolveInlineIconCssVar(src);
   const mergedStyle: CSSProperties & Record<string, string | number | undefined> = {
-    WebkitMaskImage: `url("${src}")`,
-    maskImage: `url("${src}")`,
+    WebkitMaskImage: maskVar,
+    maskImage: maskVar,
     ...(size !== undefined ? { "--pub-icon-size": toCssSize(size) } : {}),
     ...(color ? { backgroundColor: color } : {}),
     ...style,

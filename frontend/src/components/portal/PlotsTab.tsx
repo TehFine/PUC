@@ -6,6 +6,7 @@ import { preconnectMapTileOrigins, warmSatelliteTilesAt } from "@/components/map
 import { QrCode } from "@/components/ui/PublicIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection } from "@/lib/back-navigation";
+import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import type { PortalOverview, PortalPlots } from "@/types/portal";
 import { EmptyState, StateBlock } from "./ui";
@@ -109,8 +110,9 @@ export default function PlotsTab() {
                   aria-label={`Thửa đất ${plot.code}, bấm để mở bản đồ toàn cảnh`}
                 >
                   {/* Icon map từ public/placeholder.png */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src="/placeholder.png"
+                    src={resolveInlineIconSrc("/placeholder.png")}
                     alt=""
                     width={26}
                     height={26}

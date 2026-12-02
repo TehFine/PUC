@@ -932,7 +932,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           padding-right: 36px;
           cursor: pointer;
           text-overflow: ellipsis;
-          background-image: url("/icons/chevron-down-forest.svg");
+          background-image: var(--puc-icon-icons-chevron-down-forest);
           background-repeat: no-repeat;
           background-position: right 11px center;
           background-size: 14px;

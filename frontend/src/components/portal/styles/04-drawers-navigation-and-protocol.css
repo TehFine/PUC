@@ -514,7 +514,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-image: url("/icons/chevron-down-forest.svg");
+  background-image: var(--puc-icon-icons-chevron-down-forest);
   background-repeat: no-repeat;
   background-position: right 14px center;
   background-size: 16px;
@@ -1162,8 +1162,8 @@
   height: 17px;
   flex-shrink: 0;
   background-color: #ffffff;
-  -webkit-mask-image: url("/headset.png");
-  mask-image: url("/headset.png");
+  -webkit-mask-image: var(--puc-icon-headset);
+  mask-image: var(--puc-icon-headset);
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
@@ -2298,8 +2298,8 @@
   width: 20px;
   height: 20px;
   background-color: #059669;
-  -webkit-mask-image: url("/map-pin.png");
-  mask-image: url("/map-pin.png");
+  -webkit-mask-image: var(--puc-icon-map-pin);
+  mask-image: var(--puc-icon-map-pin);
   -webkit-mask-size: contain;
   mask-size: contain;
   -webkit-mask-repeat: no-repeat;
