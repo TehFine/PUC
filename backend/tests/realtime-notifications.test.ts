@@ -11,6 +11,7 @@ import {
   NotificationsService,
   type RealtimeStreamEvent,
 } from "../src/notifications/notifications.service";
+import { TraceabilityService } from "../src/public/traceability.service";
 import { TEST_PASSWORD } from "./constants";
 
 const USERS = {
@@ -32,6 +33,7 @@ let nest: INestApplication;
 let app: Server;
 let db: DatabaseService;
 let notifications: NotificationsService;
+let traceability: TraceabilityService;
 
 beforeAll(async () => {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
@@ -50,6 +52,7 @@ beforeAll(async () => {
   app = instance.getHttpServer() as Server;
   db = instance.get(DatabaseService);
   notifications = instance.get(NotificationsService);
+  traceability = instance.get(TraceabilityService);
 });
 
 afterAll(async () => {
@@ -766,6 +769,159 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
         await db.query("DELETE FROM notifications WHERE id = ANY($1::bigint[])", [createdNotifIds]);
       }
       await db.query("DELETE FROM notifications WHERE title = 'Thông báo riêng của cán bộ khác'");
+    }
+  });
+
+  it("số liệu công khai /api/public/overview và luồng SSE /api/public/trace-stream cập nhật tức thì khi thêm hộ, đổi diện tích hoặc sửa bản đồ thửa đất", async () => {
+    const { agent: admin } = await loggedIn(USERS.admin);
+    const streamEvents: Array<{ type: string; epoch: number }> = [];
+    const unsubPublic = traceability.subscribeTraceStream("127.0.0.1", (ev) => {
+      streamEvents.push(ev);
+    });
+
+    let tempHhId = 0;
+    let tempPlotCode = "";
+    const origVillage1 = (
+      await db.query<{ household_count: number; plot_count: number; area_ha: string }>(
+        "SELECT household_count, plot_count, area_ha::text FROM villages WHERE id = 1",
+      )
+    ).rows[0];
+
+    try {
+      const baseRes = await request(app).get("/api/public/overview");
+      expect(baseRes.status).toBe(200);
+      const h0 = Number(baseRes.body.households);
+      const q0 = Number(baseRes.body.qualifiedHouseholds);
+      const p0 = Number(baseRes.body.plots);
+      const a0 = Number(baseRes.body.areaHa);
+
+      // 1. Thêm hộ mới (2 thửa, 2.4 ha, trạng thái pending) -> /api/public/overview và SSE cập nhật ngay lập tức
+      const uniq7 = Date.now().toString().slice(-7);
+      streamEvents.length = 0;
+      const createHhRes = await admin.post("/api/households").send({
+        code: `KB-VT-001-LP${uniq7.slice(-4)}`,
+        name: "Hộ Kiểm Thử LandingPage",
+        cccd: `26099${uniq7}`,
+        phone: `097${uniq7}`,
+        villageId: 1,
+        plotCount: 2,
+        areaHa: 2.4,
+        status: "pending",
+      });
+      expect(createHhRes.status).toBe(201);
+      tempHhId = Number(createHhRes.body.id);
+
+      await new Promise((r) => setTimeout(r, 130));
+      expect(streamEvents.some((e) => e.type === "trace-updated")).toBe(true);
+
+      const afterCreateHh = await request(app).get("/api/public/overview");
+      expect(afterCreateHh.status).toBe(200);
+      expect(afterCreateHh.body.households).toBe(h0 + 1);
+      expect(afterCreateHh.body.qualifiedHouseholds).toBe(q0);
+      expect(afterCreateHh.body.plots).toBe(p0 + 2);
+      expect(afterCreateHh.body.areaHa).toBeCloseTo(a0 + 2.4, 2);
+
+      // 2. Sửa diện tích hộ (2.4 -> 3.75 ha) và chuyển đạt chuẩn -> phản ánh chính xác ngay, không bị bộ đệm giữ số cũ
+      streamEvents.length = 0;
+      const updateHhRes = await admin.patch(`/api/households/${tempHhId}`).send({
+        areaHa: 3.75,
+        plotCount: 3,
+        status: "qualified",
+      });
+      expect(updateHhRes.status).toBe(200);
+
+      await new Promise((r) => setTimeout(r, 130));
+      expect(streamEvents.some((e) => e.type === "trace-updated")).toBe(true);
+
+      const afterUpdateHh = await request(app).get("/api/public/overview");
+      expect(afterUpdateHh.body.households).toBe(h0 + 1);
+      expect(afterUpdateHh.body.qualifiedHouseholds).toBe(q0 + 1);
+      expect(afterUpdateHh.body.plots).toBe(p0 + 3);
+      expect(afterUpdateHh.body.areaHa).toBeCloseTo(a0 + 3.75, 2);
+
+      // 3. Vẽ thêm thửa bản đồ và cập nhật ranh giới mở rộng diện tích (updateArea: true) -> diện tích toàn vùng tăng khớp từng ha
+      tempPlotCode = `LP-PLOT-${Date.now().toString().slice(-6)}`;
+      streamEvents.length = 0;
+      const createPlotRes = await admin.post("/api/plots").send({
+        code: tempPlotCode,
+        householdId: tempHhId,
+        village: "Thôn 1",
+        zone: "KB-VT-001",
+        variety: "Ri6",
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [108.221, 12.891],
+              [108.222, 12.891],
+              [108.222, 12.892],
+              [108.221, 12.892],
+              [108.221, 12.891],
+            ],
+          ],
+        },
+      });
+      expect(createPlotRes.status).toBe(201);
+      const createdPlotArea = Number(createPlotRes.body.feature.properties.areaHa);
+
+      await new Promise((r) => setTimeout(r, 130));
+      expect(streamEvents.some((e) => e.type === "trace-updated")).toBe(true);
+
+      const afterPlotCreate = await request(app).get("/api/public/overview");
+      const areaAfterPlotCreate = Number(afterPlotCreate.body.areaHa);
+      expect(areaAfterPlotCreate).toBeGreaterThan(a0);
+
+      streamEvents.length = 0;
+      const expandPlotRes = await admin
+        .patch(`/api/plots/${encodeURIComponent(tempPlotCode)}/geometry`)
+        .send({
+          updateArea: true,
+          geometry: {
+            type: "Polygon",
+            coordinates: [
+              [
+                [108.221, 12.891],
+                [108.223, 12.891],
+                [108.223, 12.893],
+                [108.221, 12.893],
+                [108.221, 12.891],
+              ],
+            ],
+          },
+        });
+      expect(expandPlotRes.status).toBe(200);
+      const expandedPlotArea = Number(expandPlotRes.body.feature.properties.areaHa);
+      expect(expandedPlotArea).toBeGreaterThan(createdPlotArea);
+
+      await new Promise((r) => setTimeout(r, 130));
+      expect(streamEvents.some((e) => e.type === "trace-updated")).toBe(true);
+
+      const afterPlotExpand = await request(app).get("/api/public/overview");
+      expect(Number(afterPlotExpand.body.areaHa)).toBeCloseTo(
+        areaAfterPlotCreate + (expandedPlotArea - createdPlotArea),
+        1,
+      );
+    } finally {
+      unsubPublic();
+      if (tempPlotCode) {
+        await db.query("DELETE FROM plot_signboard_tokens WHERE plot_code = $1", [tempPlotCode]);
+        const hasPlotsTbl = await db.query<{ t: string | null }>("SELECT to_regclass('public.plots')::text AS t");
+        if (hasPlotsTbl.rows[0]?.t) {
+          await db.query("DELETE FROM plots WHERE code = $1", [tempPlotCode]);
+        }
+      }
+      if (tempHhId) {
+        await db.query("DELETE FROM notifications WHERE user_id IN (SELECT id FROM users WHERE household_id = $1)", [
+          tempHhId,
+        ]);
+        await db.query("DELETE FROM households WHERE id = $1", [tempHhId]);
+      }
+      if (origVillage1) {
+        await db.query(
+          "UPDATE villages SET household_count = $1, plot_count = $2, area_ha = $3::numeric WHERE id = 1",
+          [origVillage1.household_count, origVillage1.plot_count, origVillage1.area_ha],
+        );
+      }
     }
   });
 });
