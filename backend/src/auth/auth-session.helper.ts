@@ -441,6 +441,7 @@ export async function issueUserSession(
     db: DatabaseService;
     tokens: TokensService;
     refreshTtlDays: number;
+    notifications?: NotificationsService;
   },
   userId: number,
   meta: ClientMeta,
@@ -490,7 +491,7 @@ export async function issueUserSession(
   const sessionId = Number(ins.rows[0].id);
 
   // Giới hạn tối đa 10 phiên đang hoạt động trên mỗi tài khoản; thu hồi các phiên cũ nhất vượt ngưỡng.
-  await deps.db.query(
+  const overflowRevoked = await deps.db.query<{ id: number }>(
     `UPDATE refresh_tokens
      SET revoked_at = now(), revoked_reason = 'logout'
      WHERE user_id = $1
@@ -502,9 +503,21 @@ export async function issueUserSession(
          WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > now()
          ORDER BY last_used_at DESC, id DESC
          LIMIT $2
-       )`,
+       )
+     RETURNING id`,
     [userId, MAX_ACTIVE_SESSIONS_PER_USER],
   );
+  if (deps.notifications) {
+    for (const r of overflowRevoked.rows) {
+      deps.notifications.disconnectUserStreams(userId, {
+        onlySessionId: Number(r.id),
+        reason: "remote_logout",
+      });
+    }
+    if (!familyStartedAt) {
+      deps.notifications.emitSessionsSync(userId, { excludeSessionId: sessionId });
+    }
+  }
 
   return {
     accessToken: await deps.tokens.signAccessToken(userId, tokenVersion, sessionId),
@@ -637,7 +650,11 @@ export async function refreshUserSessionFlow(
   if (revoked.rowCount === 0) {
     throw new RefreshRejected();
   }
-  return issueUserSession(deps, row.user_id, meta, row.token_version, familyStartedAt);
+  const issued = await issueUserSession(deps, row.user_id, meta, row.token_version, familyStartedAt);
+  if (issued.sessionId) {
+    deps.notifications.rotateUserStreamSession(Number(row.user_id), Number(row.id), issued.sessionId);
+  }
+  return issued;
 }
 
 export async function logoutUserSessionFlow(
@@ -657,6 +674,7 @@ export async function logoutUserSessionFlow(
     if (revoked.rows[0]) {
       deps.notifications.disconnectUserStreams(Number(revoked.rows[0].user_id), {
         onlySessionId: Number(revoked.rows[0].id),
+        reason: "self_logout",
       });
     }
   }
@@ -668,7 +686,10 @@ export async function logoutUserSessionFlow(
         "UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = 'logout' WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL",
         [verified.sessionId, verified.userId],
       );
-      deps.notifications.disconnectUserStreams(verified.userId, { onlySessionId: verified.sessionId });
+      deps.notifications.disconnectUserStreams(verified.userId, {
+        onlySessionId: verified.sessionId,
+        reason: "self_logout",
+      });
     }
   }
 }
@@ -722,7 +743,12 @@ export async function revokeSingleUserSession(
   if ((res.rowCount ?? 0) === 0) {
     throw notFound("Phiên đăng nhập không tồn tại hoặc đã kết thúc.");
   }
-  deps.notifications.disconnectUserStreams(user.id, { onlySessionId: sessionId });
+  const revokedCurrent =
+    user.sessionId !== undefined && user.sessionId !== null && Number(sessionId) === Number(user.sessionId);
+  deps.notifications.disconnectUserStreams(user.id, {
+    onlySessionId: sessionId,
+    reason: revokedCurrent ? "self_logout" : "remote_logout",
+  });
   await deps.audit.write(
     { ip, user },
     {
@@ -733,8 +759,7 @@ export async function revokeSingleUserSession(
   );
   return {
     ok: true as const,
-    revokedCurrent:
-      user.sessionId !== undefined && user.sessionId !== null && Number(sessionId) === Number(user.sessionId),
+    revokedCurrent,
   };
 }
 
@@ -752,7 +777,7 @@ export async function revokeOtherUserSessions(
       `UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = 'security' WHERE user_id = $1 AND revoked_at IS NULL`,
       [user.id],
     );
-    deps.notifications.disconnectUserStreams(user.id);
+    deps.notifications.disconnectUserStreams(user.id, { reason: "remote_logout" });
     return { ok: true as const, revokedCount: res.rowCount ?? 0 };
   }
   const res = await deps.db.query(
@@ -761,7 +786,10 @@ export async function revokeOtherUserSessions(
      WHERE user_id = $1 AND id <> $2 AND revoked_at IS NULL`,
     [user.id, user.sessionId],
   );
-  deps.notifications.disconnectUserStreams(user.id, { exceptSessionId: user.sessionId });
+  deps.notifications.disconnectUserStreams(user.id, {
+    exceptSessionId: user.sessionId,
+    reason: "remote_logout",
+  });
   await deps.audit.write(
     { ip, user },
     { action: "Đăng xuất từ xa các thiết bị khác", object: user.username, detail: `${res.rowCount ?? 0} phiên` },

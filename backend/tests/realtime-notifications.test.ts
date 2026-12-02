@@ -924,4 +924,170 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       }
     }
   });
+
+  it("xóa phiên đăng nhập từ xa đẩy ngay sự kiện session-revoked qua SSE tới máy lạ (kể cả sau khi xoay vòng refresh token) và vô hiệu hóa tức thì", async () => {
+    const mainUa = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+    const strangeUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+    const addr = app.address() as AddressInfo;
+
+    const extractCookieHeader = (raw: string | string[] | undefined): string =>
+      (Array.isArray(raw) ? raw : [String(raw || "")])
+        .map((c) => c.split(";")[0])
+        .filter(Boolean)
+        .join("; ");
+
+    const openSse = (cookieHeader: string, ua: string) => {
+      const chunks: string[] = [];
+      let ended = false;
+      let reqRef: http.ClientRequest | null = null;
+      let onChange: (() => void) | null = null;
+
+      const waitFor = (predicate: (text: string, isEnded: boolean) => boolean, timeoutMs = 4000) =>
+        new Promise<void>((resolve, reject) => {
+          if (predicate(chunks.join(""), ended)) {
+            resolve();
+            return;
+          }
+          const timer = setTimeout(() => {
+            onChange = null;
+            reject(new Error(`Quá thời gian chờ SSE: chunks=${JSON.stringify(chunks.join(""))} ended=${ended}`));
+          }, timeoutMs);
+          onChange = () => {
+            if (predicate(chunks.join(""), ended)) {
+              clearTimeout(timer);
+              onChange = null;
+              resolve();
+            }
+          };
+        });
+
+      reqRef = http.request(
+        {
+          hostname: "127.0.0.1",
+          port: addr.port,
+          path: "/api/notifications/stream",
+          method: "GET",
+          headers: {
+            Cookie: cookieHeader,
+            "User-Agent": ua,
+            Accept: "text/event-stream",
+          },
+        },
+        (res) => {
+          res.setEncoding("utf8");
+          res.on("data", (c: string) => {
+            chunks.push(c);
+            onChange?.();
+          });
+          res.on("end", () => {
+            ended = true;
+            onChange?.();
+          });
+          res.on("error", () => {
+            ended = true;
+            onChange?.();
+          });
+        },
+      );
+      reqRef.on("error", () => {
+        ended = true;
+        onChange?.();
+      });
+      reqRef.end();
+
+      return {
+        chunks,
+        isEnded: () => ended,
+        waitFor,
+        close: () => reqRef?.destroy(),
+      };
+    };
+
+    const mainLogin = await request(app)
+      .post("/api/auth/login")
+      .set("User-Agent", mainUa)
+      .send({ username: USERS.htx, password: TEST_PASSWORD });
+    expect(mainLogin.status).toBe(200);
+    const mainCookie = extractCookieHeader(mainLogin.headers["set-cookie"]);
+
+    const mainStream = openSse(mainCookie, mainUa);
+    let strangeStream: ReturnType<typeof openSse> | null = null;
+
+    try {
+      await mainStream.waitFor((text) => text.includes(": connected"));
+      mainStream.chunks.length = 0;
+
+      // Máy lạ đăng nhập -> máy chính nhận ngay tín hiệu sessions-sync
+      const strangeLogin = await request(app)
+        .post("/api/auth/login")
+        .set("User-Agent", strangeUa)
+        .send({ username: USERS.htx, password: TEST_PASSWORD });
+      expect(strangeLogin.status).toBe(200);
+      const strangeInitialCookie = extractCookieHeader(strangeLogin.headers["set-cookie"]);
+
+      await mainStream.waitFor((text) => text.includes('"type":"sessions-sync"'));
+
+      // Máy lạ mở kênh SSE, sau đó xoay vòng refresh token sang sessionId mới khi luồng SSE cũ vẫn đang mở
+      strangeStream = openSse(strangeInitialCookie, strangeUa);
+      await strangeStream.waitFor((text) => text.includes(": connected"));
+
+      const refreshRes = await request(app)
+        .post("/api/auth/refresh")
+        .set("Cookie", strangeInitialCookie)
+        .set("User-Agent", strangeUa);
+      expect(refreshRes.status).toBe(200);
+      const strangeRotatedCookie = extractCookieHeader(refreshRes.headers["set-cookie"]);
+
+      const sessionsRes = await request(app)
+        .get("/api/auth/sessions")
+        .set("Cookie", mainCookie)
+        .set("User-Agent", mainUa);
+      expect(sessionsRes.status).toBe(200);
+      const sessionItems = sessionsRes.body.data as Array<{
+        id: number;
+        isCurrent: boolean;
+        userAgent: string | null;
+      }>;
+      const targetStrange = sessionItems.find(
+        (s) => !s.isCurrent && s.userAgent?.includes("Windows NT 10.0"),
+      );
+      expect(targetStrange).toBeDefined();
+
+      mainStream.chunks.length = 0;
+      strangeStream.chunks.length = 0;
+
+      // Máy chính bấm xóa phiên máy lạ -> máy lạ nhận ngay session-revoked và đóng kết nối SSE tức thì
+      const revokeRes = await request(app)
+        .delete(`/api/auth/sessions/${targetStrange!.id}`)
+        .set("Cookie", mainCookie)
+        .set("User-Agent", mainUa);
+      expect(revokeRes.status).toBe(200);
+      expect(revokeRes.body.revokedCurrent).toBe(false);
+
+      await strangeStream.waitFor(
+        (text, isEnded) =>
+          text.includes('"type":"session-revoked"') &&
+          text.includes('"reason":"remote_logout"') &&
+          isEnded,
+      );
+
+      // Máy chính vẫn giữ nguyên kết nối SSE và nhận tín hiệu đồng bộ danh sách phiên
+      expect(mainStream.isEnded()).toBe(false);
+      await mainStream.waitFor((text) => text.includes('"type":"sessions-sync"'));
+
+      // Cookie sau xoay vòng của máy lạ bị từ chối 401 ngay lập tức (không bị trễ bởi bộ nhớ đệm L1)
+      const meAfterRevoke = await request(app)
+        .get("/api/auth/me")
+        .set("Cookie", strangeRotatedCookie)
+        .set("User-Agent", strangeUa);
+      expect(meAfterRevoke.status).toBe(401);
+    } finally {
+      strangeStream?.close();
+      mainStream.close();
+      await request(app)
+        .post("/api/auth/logout")
+        .set("Cookie", mainCookie)
+        .set("User-Agent", mainUa);
+    }
+  });
 });

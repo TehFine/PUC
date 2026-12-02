@@ -41,11 +41,15 @@ export interface RealtimeNotificationItem {
   createdAt: string;
 }
 
+export type SessionRevokedReason = "remote_logout" | "security";
+
 export type RealtimeStreamEvent =
   | { type: "notification"; item: RealtimeNotificationItem }
   | { type: "notifications-sync"; readIds?: number[]; readAll?: boolean }
   | { type: "system-alert"; audience: "all" | "farmer" | "staff"; active: boolean }
-  | { type: "data-sync"; tags: CacheTag[] };
+  | { type: "data-sync"; tags: CacheTag[] }
+  | { type: "session-revoked"; reason: SessionRevokedReason; sessionId?: number | null }
+  | { type: "sessions-sync" };
 
 interface ActiveStreamSub {
   role: Role;
@@ -206,8 +210,47 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  /** Cập nhật mã phiên trên các luồng SSE đang mở khi refresh token xoay vòng sang phiên kế tiếp. */
+  rotateUserStreamSession(userId: number, oldSessionId: number, newSessionId: number): void {
+    const bucket = this.streamsByUser.get(Number(userId));
+    if (!bucket || bucket.size === 0) return;
+    for (const sub of bucket) {
+      if (sub.sessionId === oldSessionId) {
+        sub.sessionId = newSessionId;
+      }
+    }
+  }
+
+  /** Báo cho các thiết bị đang mở của người dùng tự làm mới danh sách phiên hoạt động ngầm. */
+  emitSessionsSync(userId: number, options?: { excludeSessionId?: number | null }): void {
+    const bucket = this.streamsByUser.get(Number(userId));
+    if (!bucket || bucket.size === 0) return;
+    const event: RealtimeStreamEvent = { type: "sessions-sync" };
+    for (const sub of bucket) {
+      if (
+        options?.excludeSessionId !== undefined &&
+        options.excludeSessionId !== null &&
+        sub.sessionId === options.excludeSessionId
+      ) {
+        continue;
+      }
+      try {
+        sub.send(event);
+      } catch {
+        // Bỏ qua nếu kết nối vừa đóng
+      }
+    }
+  }
+
   /** Ngắt ngay lập tức mọi luồng SSE đang mở của người dùng (khi thu hồi phiên, đổi mật khẩu, khóa tài khoản). */
-  disconnectUserStreams(userId: number, options?: { onlySessionId?: number | null; exceptSessionId?: number | null }): void {
+  disconnectUserStreams(
+    userId: number,
+    options?: {
+      onlySessionId?: number | null;
+      exceptSessionId?: number | null;
+      reason?: SessionRevokedReason | "self_logout";
+    },
+  ): void {
     const bucket = this.streamsByUser.get(Number(userId));
     if (!bucket || bucket.size === 0) return;
     const toClose: ActiveStreamSub[] = [];
@@ -220,9 +263,21 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       }
       toClose.push(sub);
     }
+    const revokeReason = options?.reason ?? "security";
     for (const sub of toClose) {
       if (bucket.delete(sub)) {
         this.totalActiveStreams = Math.max(0, this.totalActiveStreams - 1);
+      }
+      if (revokeReason !== "self_logout") {
+        try {
+          sub.send({
+            type: "session-revoked",
+            reason: revokeReason,
+            sessionId: sub.sessionId ?? null,
+          });
+        } catch {
+          // Bỏ qua nếu kết nối vừa đóng
+        }
       }
       try {
         sub.onEvict?.();
@@ -232,6 +287,15 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     }
     if (bucket.size === 0) {
       this.streamsByUser.delete(Number(userId));
+    } else if (toClose.length > 0 || options?.onlySessionId !== undefined || options?.exceptSessionId !== undefined) {
+      const syncEvent: RealtimeStreamEvent = { type: "sessions-sync" };
+      for (const remaining of bucket) {
+        try {
+          remaining.send(syncEvent);
+        } catch {
+          // Bỏ qua nếu kết nối vừa đóng
+        }
+      }
     }
   }
 

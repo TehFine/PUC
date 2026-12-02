@@ -1001,7 +1001,12 @@ export class AuthService {
     familyStartedAt?: Date,
   ): Promise<IssuedTokens> {
     return issueUserSession(
-      { db: this.db, tokens: this.tokens, refreshTtlDays: this.refreshTtlDays },
+      {
+        db: this.db,
+        tokens: this.tokens,
+        refreshTtlDays: this.refreshTtlDays,
+        notifications: this.notifications,
+      },
       userId,
       meta,
       knownTokenVersion,
