@@ -1,5 +1,5 @@
 import React, { type CSSProperties } from "react";
-import { resolveInlineIconCssVar } from "@/lib/inline-icons.generated";
+import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface PublicIconProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
   size?: number | string;
@@ -14,8 +14,8 @@ function toCssSize(value: number | string): string {
 }
 
 /**
- * Hiển thị icon tĩnh lấy trực tiếp từ thư mục `public/` thông qua CSS mask-image
- * để giữ nguyên khả năng đổi màu theo `currentColor` hoặc `color`.
+ * Hiển thị icon tĩnh lấy từ thư mục `public/` dưới dạng thẻ `<svg>` nội tuyến thuần túy
+ * để giữ nguyên khả năng đổi màu theo `currentColor` hoặc `color` mà không phát sinh mục nào trong tab Network.
  */
 export function PublicIcon({
   src,
@@ -27,15 +27,17 @@ export function PublicIcon({
   "aria-hidden": ariaHidden = true,
   ...rest
 }: PublicIconProps & { src: string }) {
-  void strokeWidth;
-  const maskVar = resolveInlineIconCssVar(src);
+  const def = getInlineIconSvg(src);
   const mergedStyle: CSSProperties & Record<string, string | number | undefined> = {
-    WebkitMaskImage: maskVar,
-    maskImage: maskVar,
     ...(size !== undefined ? { "--pub-icon-size": toCssSize(size) } : {}),
-    ...(color ? { backgroundColor: color } : {}),
+    ...(color ? { color } : {}),
     ...style,
   };
+
+  const rootSvgAttrs =
+    def?.a && strokeWidth !== undefined && def.a.stroke
+      ? { ...def.a, strokeWidth: String(strokeWidth) }
+      : def?.a;
 
   return (
     <span
@@ -43,7 +45,21 @@ export function PublicIcon({
       style={mergedStyle}
       aria-hidden={ariaHidden}
       {...rest}
-    />
+    >
+      {def ? (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={def.v}
+          width="100%"
+          height="100%"
+          focusable="false"
+          aria-hidden="true"
+          {...rootSvgAttrs}
+        >
+          {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
+        </svg>
+      ) : null}
+    </span>
   );
 }
 

@@ -1,3 +1,4 @@
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { RadialPngIcon } from "./RadialIcons";
 import { Sheet } from "./ui";
 
@@ -45,7 +46,7 @@ export function SupportFooter({ onOpen }: { onOpen: () => void }) {
         className="pt-support-btn"
         onClick={onOpen}
       >
-        <span className="pt-support-icon" aria-hidden="true" />
+        <PublicIcon src="/headset.png" size={17} color="#ffffff" className="pt-support-icon" />
         <span>Bạn cần hỗ trợ ?</span>
       </button>
     </div>

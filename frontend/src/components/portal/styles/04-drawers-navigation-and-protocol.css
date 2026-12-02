@@ -568,10 +568,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-image: var(--puc-icon-icons-chevron-down-forest);
+  background-image:
+    linear-gradient(45deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%),
+    linear-gradient(135deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%);
   background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 16px;
+  background-position:
+    right 20px center,
+    right 15px center;
+  background-size:
+    5px 5px,
+    5px 5px;
 }
 
 .pt-field input:hover,
@@ -1211,19 +1217,10 @@
 }
 
 .pt-support-icon {
-  display: inline-block;
   width: 17px;
   height: 17px;
   flex-shrink: 0;
-  background-color: #ffffff;
-  -webkit-mask-image: var(--puc-icon-headset);
-  mask-image: var(--puc-icon-headset);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+  color: #ffffff;
 }
 
 .pt-support-content {
@@ -2352,18 +2349,10 @@
 }
 
 .pt-mapmodal-pin-icon {
-  display: inline-block;
+  display: block;
   width: 20px;
   height: 20px;
-  background-color: #059669;
-  -webkit-mask-image: var(--puc-icon-map-pin);
-  mask-image: var(--puc-icon-map-pin);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
+  color: #059669;
   pointer-events: none;
 }
 
@@ -3646,10 +3635,10 @@
     height: 21px !important;
   }
 
-  .pt-topbar-nav .pt-nav-menu-mask {
+  .pt-topbar-nav .pt-nav-menu-icon {
     width: 21px;
     height: 21px;
-    background-color: #121212;
+    color: #121212;
   }
 
   .pt-topbar .pt-notif-badge {

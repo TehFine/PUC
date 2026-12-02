@@ -10,7 +10,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
 import { PUC_URL_SYNC_EVENT, useBackLayer } from "@/lib/back-navigation";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { homePathFor } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
 import type { MfaChallengeResponse } from "@/types/api";
@@ -79,17 +79,7 @@ function loadGoogleIdentityScript(): Promise<void> {
 }
 
 function GoogleLogoIcon({ size = 19 }: { size?: number }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={resolveInlineIconSrc("/icons/google.svg")}
-      className="auth-google-icon"
-      width={size}
-      height={size}
-      alt=""
-      aria-hidden="true"
-    />
-  );
+  return <PublicIcon src="/icons/google.svg" size={size} className="auth-google-icon" />;
 }
 
 const subscribeNextLocation = (onStoreChange: () => void) => {

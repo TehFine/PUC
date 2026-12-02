@@ -1910,10 +1910,16 @@ select.form-input {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  background-image: var(--puc-icon-icons-chevron-down-forest);
+  background-image:
+    linear-gradient(45deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%),
+    linear-gradient(135deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%);
   background-repeat: no-repeat;
-  background-position: right 14px center;
-  background-size: 16px;
+  background-position:
+    right 20px center,
+    right 15px center;
+  background-size:
+    5px 5px,
+    5px 5px;
   cursor: pointer;
 }
 

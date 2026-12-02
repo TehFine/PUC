@@ -12,6 +12,7 @@ import {
   ChevronUp,
 } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { renderInlineIconSvgHtml } from "@/lib/inline-icons.generated";
 import { renderCadastralDimensions } from "@/components/map/map-helpers";
 import {
   attachSmoothMapZoom,
@@ -598,12 +599,13 @@ export default function PlotMapModal({
         }
 
         // 4. Marker định vị tâm thửa đất với radar xung điện
+        const pinSvgHtml = renderInlineIconSvgHtml("/map-pin.png", 20, "#059669", "pt-mapmodal-pin-icon");
         const pinIcon = L.divIcon({
           className: "pt-mapmodal-pin-wrap",
           html: `
             <div class="pt-mapmodal-radar"></div>
             <div class="pt-mapmodal-pin-core">
-              <span class="pt-mapmodal-pin-icon" aria-hidden="true"></span>
+              ${pinSvgHtml}
             </div>
           `,
           iconSize: [38, 38],

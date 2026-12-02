@@ -303,7 +303,8 @@ html[data-perf="lite"] .pt-multi-media-btn {
   background: #f7f7f5;
 }
 
-.pt-stored-video-thumb-fallback img {
+.pt-stored-video-thumb-fallback img,
+.pt-stored-video-thumb-fallback .pub-icon {
   width: 22px;
   height: 22px;
   object-fit: contain;

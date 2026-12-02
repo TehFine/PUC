@@ -1,5 +1,5 @@
 import React from "react";
-import { resolveInlineIconCssVar } from "@/lib/inline-icons.generated";
+import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface RadialIconProps {
   size?: number;
@@ -11,29 +11,37 @@ export function RadialPngIcon({
   size = 24,
   className,
 }: RadialIconProps & { src: string }) {
-  const maskVar = resolveInlineIconCssVar(src);
+  const def = getInlineIconSvg(src);
   return (
     <span
       className={className}
       style={{
-        display: "inline-block",
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
         width: size,
         height: size,
         flexShrink: 0,
-        backgroundColor: "currentColor",
-        WebkitMaskImage: maskVar,
-        maskImage: maskVar,
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
         pointerEvents: "none",
         userSelect: "none",
       }}
       aria-hidden="true"
-    />
+    >
+      {def ? (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={def.v}
+          width="100%"
+          height="100%"
+          focusable="false"
+          aria-hidden="true"
+          style={{ display: "block", flexShrink: 0 }}
+          {...def.a}
+        >
+          {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
+        </svg>
+      ) : null}
+    </span>
   );
 }
 

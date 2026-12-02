@@ -8,6 +8,7 @@ import { startTransition, useCallback, useEffect, useMemo, useRef, useState } fr
 import { hasPendingServerLogout, useAuth } from "@/components/auth/AuthProvider";
 import { WORKSPACE_ACTIVE_SESSION_KEY } from "@/components/landing/AutoEnter";
 import OfflineSyncBar from "@/components/ui/OfflineSyncBar";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -766,7 +767,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               title="Mở menu điều hướng"
               aria-label="Mở menu điều hướng"
             >
-              <span className="pt-nav-icon pt-nav-menu-mask" aria-hidden="true" />
+              <PublicIcon src="/menu.png" size={20} className="pt-nav-icon pt-nav-menu-icon" />
             </button>
           </div>
         </div>

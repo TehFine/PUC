@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection } from "@/lib/back-navigation";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import {
   formatPortalDayHeading,
@@ -126,16 +126,11 @@ export default function InspectionTab() {
                     return (
                       <li key={item.id}>
                         <div className="pt-diary-day-row is-static">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveInlineIconSrc("/note.png")}
-                            alt=""
-                            width={20}
-                            height={20}
-                            loading="lazy"
-                            decoding="async"
+                          <PublicIcon
+                            src="/note.png"
+                            size={20}
+                            color="#000000"
                             className="pt-widget-note-icon"
-                            aria-hidden="true"
                           />
                           <span className="pt-diary-item-body">
                             <span className="pt-diary-item-title">{item.title}</span>

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortal } from "@/hooks/use-portal";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import {
   daysSince,
   formatPortalDayHeading,
@@ -439,16 +439,11 @@ export default function HomeTab({
                           }
                         }}
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={resolveInlineIconSrc("/note.png")}
-                          alt=""
-                          width={20}
-                          height={20}
-                          loading="lazy"
-                          decoding="async"
+                        <PublicIcon
+                          src="/note.png"
+                          size={20}
+                          color="#000000"
                           className="pt-widget-note-icon"
-                          aria-hidden="true"
                         />
                         <span className="pt-diary-item-body">
                           <span className="pt-diary-item-title">{item.title}</span>
@@ -523,16 +518,11 @@ export default function HomeTab({
                           }}
                           title="Bấm để xem chi tiết đợt kiểm tra"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={resolveInlineIconSrc("/note.png")}
-                            alt=""
-                            width={20}
-                            height={20}
-                            loading="lazy"
-                            decoding="async"
+                          <PublicIcon
+                            src="/note.png"
+                            size={20}
+                            color="#000000"
                             className="pt-widget-note-icon"
-                            aria-hidden="true"
                           />
                           <span className="pt-diary-item-body">
                             <span className="pt-diary-item-title">{item.title}</span>

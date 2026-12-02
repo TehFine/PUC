@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal } from "@/hooks/use-portal";
 import { api, errorMessage } from "@/lib/api-client";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
@@ -152,16 +152,11 @@ export function JournalDetailModal({
 
       {hasRealCoords && (
         <div className="pt-detail-gps-box">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolveInlineIconSrc("/location-pin.png")}
-            alt=""
-            width={18}
-            height={18}
-            loading="lazy"
-            decoding="async"
+          <PublicIcon
+            src="/location-pin.png"
+            size={18}
+            color="#000000"
             className="pt-detail-gps-icon"
-            aria-hidden="true"
           />
           <div>
             <div className="pt-detail-gps-title">
@@ -393,16 +388,11 @@ export function SprayDetailModal({
 
       {hasSprayCoords && (
         <div className="pt-detail-gps-box">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolveInlineIconSrc("/location-pin.png")}
-            alt=""
-            width={18}
-            height={18}
-            loading="lazy"
-            decoding="async"
+          <PublicIcon
+            src="/location-pin.png"
+            size={18}
+            color="#000000"
             className="pt-detail-gps-icon"
-            aria-hidden="true"
           />
           <div>
             <div className="pt-detail-gps-title">

@@ -932,10 +932,16 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           padding-right: 36px;
           cursor: pointer;
           text-overflow: ellipsis;
-          background-image: var(--puc-icon-icons-chevron-down-forest);
+          background-image:
+            linear-gradient(45deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%),
+            linear-gradient(135deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%);
           background-repeat: no-repeat;
-          background-position: right 11px center;
-          background-size: 14px;
+          background-position:
+            right 17px center,
+            right 12px center;
+          background-size:
+            5px 5px,
+            5px 5px;
         }
 
         .bqr-select:hover,

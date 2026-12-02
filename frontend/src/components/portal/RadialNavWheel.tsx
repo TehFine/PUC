@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { isLowEndDevice } from "@/lib/network";
 import { animatePopupExit, attachSmoothSheetSettle } from "@/lib/popup-motion";
@@ -290,7 +291,7 @@ export default function RadialNavWheel({
             aria-controls="portal-radial-drawer"
             title="Mở menu điều hướng"
           >
-            <span className="pt-radial-launcher-icon pt-nav-menu-mask" aria-hidden="true" />
+            <PublicIcon src="/menu.png" size={20} className="pt-radial-launcher-icon" />
             <span className="pt-radial-launcher-label">Điều hướng</span>
           </button>
         </aside>

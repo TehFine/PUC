@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, QrCode } from "@/components/ui/PublicIcon";
+import { ArrowUpRight, Download, PublicIcon, QrCode } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { WatermarkStamp } from "@/components/ui/WatermarkStamp";
 import { AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT, AUTH_SCOPE_CHANGED_EVENT } from "@/lib/api-client";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
 import { formatKg, HARVEST_STATUS } from "@/lib/portal-labels";
 import { triggerDataUrlDownload } from "@/utils/download";
 import { formatDate } from "@/utils/format";
@@ -243,7 +242,7 @@ function TicketQrImage({
         setQrCacheEntry(codeKey, url);
         if (active) setSrc(url);
       })
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       active = false;
@@ -288,14 +287,10 @@ export function HarvestLotQrModal({
               ) : (
                 <>
                   <div className="pt-ticket-popper-wrap" aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={resolveInlineIconSrc("/check-mark.png")}
-                      alt="Tem hợp lệ"
-                      width={28}
-                      height={28}
-                      loading="lazy"
-                      decoding="async"
+                    <PublicIcon
+                      src="/check-mark.png"
+                      size={28}
+                      color="#000000"
                       className="pt-ticket-check-icon"
                     />
                   </div>

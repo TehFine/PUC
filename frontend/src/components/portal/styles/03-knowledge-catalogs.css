@@ -1953,10 +1953,16 @@
   border: 1px solid #cbd5e1;
   border-radius: 6px;
   background-color: #ffffff;
-  background-image: var(--puc-icon-icons-search-dark);
+  background-image:
+    radial-gradient(circle closest-side, transparent 66%, #2c2c2e 72%, #2c2c2e 94%, transparent 100%),
+    linear-gradient(45deg, transparent 39%, #2c2c2e 43%, #2c2c2e 61%, transparent 65%);
   background-repeat: no-repeat;
-  background-position: left 13px center;
-  background-size: 17px 17px;
+  background-position:
+    left 13px top calc(50% - 2px),
+    left 22px top calc(50% + 4px);
+  background-size:
+    11px 11px,
+    5px 5px;
   color: #111827;
   font: inherit;
   font-size: 15px;

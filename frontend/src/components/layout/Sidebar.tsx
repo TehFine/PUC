@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import type { SectionId } from "@/lib/route-validation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { onAdminNavigate } from "@/components/admin/shared/counts-events";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { useBackLayer } from "@/lib/back-navigation";
@@ -263,7 +264,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
         aria-controls="admin-radial-drawer"
         onClick={() => (isOpen ? handleClose() : handleOpen())}
       >
-        <span className="nav-toggle-icon nav-menu-mask" aria-hidden="true" />
+        <PublicIcon src="/menu.png" size={21} className="nav-toggle-icon" />
       </button>
 
       <nav

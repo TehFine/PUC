@@ -8,7 +8,7 @@ import {
   AUTH_SCOPE_CHANGED_EVENT,
 } from "@/lib/api-client";
 import { usePersistedState } from "@/lib/back-navigation";
-import { resolveInlineIconSrc } from "@/lib/inline-icons.generated";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { isDeviceOfflineNow } from "@/lib/offline-sync";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
@@ -232,15 +232,11 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
             onClick={() => setPlaying(true)}
             aria-label={caption ? `Phát ${caption}` : "Phát video minh chứng hiện trường"}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- biểu tượng video tĩnh nội bộ */}
-            <img
-              src={resolveInlineIconSrc("/video.png")}
-              alt=""
-              width={34}
-              height={34}
+            <PublicIcon
+              src="/video.png"
+              size={34}
+              color="#000000"
               className="pt-lazy-video-fallback-icon"
-              draggable={false}
-              aria-hidden="true"
             />
             <strong>Video minh chứng hiện trường</strong>
             {caption && <span className="pt-lazy-video-caption">{caption}</span>}
@@ -328,8 +324,7 @@ function VideoThumbTile({ url, label }: { url: string; label: string }) {
   }
   return (
     <span className="pt-stored-video-thumb-fallback" aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element -- biểu tượng video tĩnh nội bộ */}
-      <img src={resolveInlineIconSrc("/video.png")} alt="" width={22} height={22} />
+      <PublicIcon src="/video.png" size={22} color="#000000" />
     </span>
   );
 }

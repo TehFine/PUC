@@ -364,21 +364,6 @@
     color: #121212 !important;
   }
 
-  .nav-menu-mask {
-    display: inline-block;
-    width: 21px;
-    height: 21px;
-    background-color: currentColor;
-    -webkit-mask-image: var(--puc-icon-menu);
-    mask-image: var(--puc-icon-menu);
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center;
-    mask-position: center;
-  }
-
   /* Thích nghi màu trắng / đen theo nền bản đồ tối (vệ tinh) hoặc sáng (giao thông, danh sách) để giữ độ tương phản cao */
   .header-avatar.header-zones-back,
   .nav-toggle,
