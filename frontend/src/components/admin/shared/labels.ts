@@ -1,9 +1,8 @@
-// Nhãn tiếng Việt + class badge cho các trạng thái dùng trong khu quản trị.
+// Nhãn tiếng Việt và class badge cho các trạng thái dùng trong khu quản trị.
 import type { ApprovalPriority, ApprovalStatus, MinuteResult, ScheduleKind } from "@/types/approvals";
 import type { HouseholdStatus } from "@/types/households";
 import type { MrlStatus, ViolationSeverity, ViolationStatus } from "@/types/journal";
 import type { LabResult } from "@/types/testing";
-import type { RegistrationStatus } from "@/types/training";
 import type { Option } from "@/components/ui/form/fields";
 
 export interface BadgeLabel {
@@ -61,13 +60,6 @@ export const MRL_STATUS: Record<MrlStatus, BadgeLabel> = {
 export const LAB_RESULT: Record<LabResult, BadgeLabel> = {
   pass: { label: "Đạt", badge: "badge-green" },
   fail: { label: "Không đạt", badge: "badge-red" },
-};
-
-export const REGISTRATION_STATUS: Record<RegistrationStatus, BadgeLabel> = {
-  registered: { label: "Đã đăng ký", badge: "badge-blue" },
-  attended: { label: "Có mặt", badge: "badge-green" },
-  absent: { label: "Vắng mặt", badge: "badge-red" },
-  cancelled: { label: "Đã hủy", badge: "badge-gray" },
 };
 
 /** Tra nhãn an toàn (giá trị lạ từ backend vẫn hiển thị được). */

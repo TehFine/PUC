@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  ApiError,
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
   AUTH_SCOPE_CHANGED_EVENT,
@@ -332,6 +333,9 @@ export function useSharedQuery<T>(key: string | null) {
             : result,
         );
       } catch (err) {
+        if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) {
+          return;
+        }
         // Giữ dữ liệu cũ nếu đã có; chỉ báo lỗi khi chưa có gì để hiển thị.
         if (!cache.has(expectedCacheKey)) setError(errorMessage(err, "Không tải được dữ liệu."));
       } finally {
@@ -373,6 +377,7 @@ export function useSharedQuery<T>(key: string | null) {
         })
         .catch((err) => {
           if (!active) return;
+          if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) return;
           if (!cache.has(cacheKey)) setError(errorMessage(err, "Không tải được dữ liệu."));
         })
         .finally(() => {

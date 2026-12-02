@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "@/components/ui/Toast";
 import {
   api,
   ApiError,
@@ -428,7 +429,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
     };
 
-    const onExpired = () => {
+    let lastSecurityRevokeToastAt = 0;
+    const onExpired = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ code?: string; message?: string }>).detail;
+      if (detail?.code === "SESSION_BINDING_MISMATCH" && detail.message) {
+        const now = Date.now();
+        if (now - lastSecurityRevokeToastAt >= 4_000) {
+          lastSecurityRevokeToastAt = now;
+          toast.securityWarn(detail.message);
+        }
+      }
       clearClientAuthState({ redirectProtected: true, broadcastLogout: true });
     };
 

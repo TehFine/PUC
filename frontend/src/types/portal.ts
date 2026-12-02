@@ -288,37 +288,6 @@ export interface PortalHarvestNotice {
   createdAt: string;
 }
 
-export type HarvestDeclarationStatus = "submitted" | "confirmed" | "rejected";
-
-export interface PortalHarvestDeclaration {
-  id: number;
-  plotCode: string;
-  harvestedOn: string;
-  weightKg: number | string;
-  gradeAKg: number | string | null;
-  gradeBKg: number | string | null;
-  qualityRating: string | null;
-  note: string | null;
-  createdAt: string;
-  declaredOn?: string | null;
-  lateDeclarationDays?: number;
-  status: HarvestDeclarationStatus;
-  reviewNote?: string | null;
-  reviewedAt?: string | null;
-  photoUrl?: string | null;
-}
-
-export interface CreateHarvestDeclarationBody {
-  plotCode: string;
-  harvestedOn?: string;
-  weightKg: number;
-  gradeAKg?: number;
-  gradeBKg?: number;
-  qualityRating?: string;
-  note?: string;
-  photoId?: number;
-}
-
 export interface PortalStampAllocation {
   id: number;
   allocationCode: string;
@@ -352,61 +321,7 @@ export interface PortalStamps {
   stamps: PortalStamp[];
 }
 
-export interface ActivateStampBody {
-  serialCode: string;
-  plotCode: string;
-  fruitWeightKg: number;
-  grade: "A" | "B" | "C";
-  photoId?: number;
-}
-
 export type ApprovalStatus = "pending" | "approved" | "rejected" | "cancelled";
-
-export interface PortalAttachment {
-  id: number;
-  url: string;
-  mimeType: string;
-  originalName: string | null;
-}
-
-export interface PortalApproval {
-  id: number;
-  code: string;
-  requestType: string;
-  submittedOn: string;
-  docsCount: number;
-  status: ApprovalStatus;
-  note?: string | null;
-  plotCode?: string | null;
-  reviewNote?: string | null;
-  reviewedAt?: string | null;
-  attachments?: PortalAttachment[];
-}
-
-export interface CreateApprovalBody {
-  requestType: string;
-  note?: string;
-  plotCode?: string;
-  attachmentIds?: number[];
-}
-
-export type TrainingRegistrationStatus = "registered" | "attended" | "absent" | "cancelled";
-
-export interface PortalTraining {
-  id: number;
-  title: string;
-  heldOn: string | null;
-  /** Giờ bắt đầu/kết thúc dạng `HH:MM[:SS]`. */
-  startsAt: string | null;
-  endsAt: string | null;
-  location: string | null;
-  trainer: string | null;
-  description: string | null;
-  enrolled: number;
-  capacity: number;
-  completed: boolean;
-  myStatus: TrainingRegistrationStatus | null;
-}
 
 export type NotificationKind =
   | "approval"
@@ -436,9 +351,6 @@ export interface NotificationList {
 export interface PortalList<T> {
   data: T[];
 }
-
-export type PortalStampsResponse = PortalStamps;
-export type PortalTrainingCourse = PortalTraining;
 
 /** Một số danh sách portal có thể trả mảng trần hoặc `{ data }`; dùng `listOf()` để đọc an toàn. */
 export type PortalListLike<T> = PortalList<T> | T[];

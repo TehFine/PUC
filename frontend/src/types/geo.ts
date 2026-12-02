@@ -34,19 +34,6 @@ export interface CreatedPlot {
   persisted: boolean;
 }
 
-export interface MeasurementInput {
-  plotCode: string;
-  plotId?: string;
-  measuredBy: string;
-  geometry: Polygon;
-  note?: string;
-}
-
-export interface ImportResult {
-  imported: number;
-  persisted: boolean;
-}
-
 export const SOURCE_LABELS: Record<PlotSource, string> = {
   declared: "Hộ khai báo",
   measured: "Cán bộ đo",

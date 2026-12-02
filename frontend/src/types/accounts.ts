@@ -25,22 +25,6 @@ export interface AccountRecord {
   createdAt: string;
 }
 
-/** Thân yêu cầu POST/PATCH /accounts. `password` bắt buộc khi tạo, tùy chọn khi sửa (đặt lại mật khẩu). */
-export interface AccountInput {
-  fullName: string;
-  username: string;
-  email?: string | null;
-  password?: string;
-  role: Role;
-  status: AccountStatus;
-  villageId: number | null;
-  householdId: number | null;
-  enterpriseId?: number | null;
-  assignedCommune?: string | null;
-  assignedRegion?: string | null;
-  coopCode?: string | null;
-}
-
 export interface AuditLogRecord {
   id: number;
   occurredAt: string;

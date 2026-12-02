@@ -32,21 +32,3 @@ export interface LabTestSummary {
   passCount: number;
   failCount: number;
 }
-
-export interface LabTestInput {
-  code: string;
-  householdId: number;
-  plotCode: string;
-  sampledOn: string;
-  cdMgKg: number;
-  residueMgKg: number;
-  chlorpyrifosMgKg: number | null;
-  yellowOPositive: boolean;
-  result: LabResult;
-  lab: string;
-  labAccreditationCode?: string | null;
-  externalVerifyCode?: string | null;
-  externalVerifyUrl?: string | null;
-  recordStatus?: LabRecordStatus;
-  scanAttachmentId?: number | null;
-}

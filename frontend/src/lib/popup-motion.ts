@@ -1,7 +1,5 @@
 export type PopupExitKind = "modal" | "drawer" | "sheet" | "floating-card";
 
-/** Đường cong giảm tốc mượt dần khi gần tới điểm dừng (Quintic Ease-Out) */
-export const POPUP_OPEN_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 export const POPUP_OPEN_MS = 380;
 export const POPUP_CLOSE_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 

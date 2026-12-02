@@ -433,15 +433,3 @@ export function featureLabel(feature: Feature<Polygon>): string {
   }
   return props?.code ?? "Thửa đất";
 }
-
-export function isPolygon(value: unknown): value is Polygon {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as { type?: string; coordinates?: unknown };
-  return candidate.type === "Polygon" && Array.isArray(candidate.coordinates);
-}
-
-export function isMultiPolygon(value: unknown): value is MultiPolygon {
-  if (!value || typeof value !== "object") return false;
-  const candidate = value as { type?: string; coordinates?: unknown };
-  return candidate.type === "MultiPolygon" && Array.isArray(candidate.coordinates);
-}

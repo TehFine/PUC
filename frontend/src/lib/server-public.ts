@@ -25,7 +25,8 @@ function isValidPublicOverview(val: unknown): val is PublicOverview {
 
 /**
  * Nạp trước số liệu tổng quan vùng trồng thực tế ngay trên máy chủ (SSR) với timeout ngắn (1,2 giây)
- * và bộ đệm ngắn (30 giây) để hiển thị tức thì ở First Contentful Paint mà không chặn trang nếu API bận.
+ * và không giữ đệm tĩnh phía Next.js (`no-store`) để luôn phản ánh tức thì số hộ và diện tích mới nhất
+ * từ bộ đệm RAM L1 của Backend ngay từ khung hình đầu tiên.
  */
 export async function fetchServerPublicOverview(): Promise<PublicOverview | null> {
   try {
@@ -34,7 +35,7 @@ export async function fetchServerPublicOverview(): Promise<PublicOverview | null
         Accept: "application/json",
         "Accept-Encoding": "gzip, deflate",
       },
-      next: { revalidate: 30 },
+      cache: "no-store",
       signal: AbortSignal.timeout(1200),
     });
     if (!res.ok) return null;

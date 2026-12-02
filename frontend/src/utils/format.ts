@@ -33,7 +33,7 @@ function toLocalDayKey(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function getNotificationDayKey(value: string | null | undefined): string {
+function getNotificationDayKey(value: string | null | undefined): string {
   if (!value) return "unknown";
   const trimmed = value.trim();
   const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
@@ -43,7 +43,7 @@ export function getNotificationDayKey(value: string | null | undefined): string 
   return toLocalDayKey(date);
 }
 
-export function formatNotificationDayHeading(
+function formatNotificationDayHeading(
   dayKey: string,
   lang: "vi" | "en" | "zh" = "vi",
 ): string {
@@ -96,9 +96,6 @@ export function groupNotificationsByDay<T extends { createdAt: string | null | u
     items: groupItems,
   }));
 }
-
-export const formatNumber = (value: number | null | undefined, fractionDigits: number) =>
-  value === null || value === undefined ? "—" : value.toFixed(fractionDigits);
 
 const DIARY_ROLE_LABELS: Record<string, string> = {
   admin: "Quản trị viên",

@@ -304,12 +304,33 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
       response = await send();
     }
   }
+  type ApiErrorPayload = {
+    error?: string;
+    code?: string;
+    details?: { path: string; message: string }[];
+    retryAfterSeconds?: number;
+  };
+  let parsedErrorBody: ApiErrorPayload | null | undefined;
+  const readErrorBody = async (): Promise<ApiErrorPayload | null> => {
+    if (parsedErrorBody !== undefined) return parsedErrorBody;
+    parsedErrorBody = (await response.json().catch(() => null)) as ApiErrorPayload | null;
+    return parsedErrorBody;
+  };
+
   if (response.status === 401 && !isAuthPath(path)) {
-    if (await refreshSession()) {
+    const initial401Body = await readErrorBody();
+    const isSessionRevokedBySecurity = initial401Body?.code === "SESSION_BINDING_MISMATCH";
+    if (!isSessionRevokedBySecurity && (await refreshSession())) {
+      parsedErrorBody = undefined;
       response = await send();
     }
     if (response.status === 401 && typeof window !== "undefined") {
-      window.dispatchEvent(new Event(AUTH_EXPIRED_EVENT));
+      const final401Body = await readErrorBody();
+      window.dispatchEvent(
+        new CustomEvent(AUTH_EXPIRED_EVENT, {
+          detail: { code: final401Body?.code, message: final401Body?.error },
+        }),
+      );
     }
   }
 
@@ -319,12 +340,7 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   }
 
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as {
-      error?: string;
-      code?: string;
-      details?: { path: string; message: string }[];
-      retryAfterSeconds?: number;
-    } | null;
+    const body = await readErrorBody();
     if (response.status >= 500) {
       reportServerFailure("server_error", response.status, body?.error);
     } else {
@@ -346,7 +362,7 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
     throw new ApiError(body?.error ?? fallbackError, response.status, body?.code, body?.details, retryAfterSeconds);
   }
   reportServerHealthy();
-  if (isMutating && !isAuthPath(path)) {
+  if (isMutating && !isAuthPath(path) && path !== "/auth/security-event") {
     notifyDataMutated();
   }
   if (response.status === 204) return undefined as T;

@@ -29,22 +29,14 @@ export function parseNumber(value: string): number | undefined {
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 
-/** Giá trị số/null từ backend → chuỗi cho ô nhập. */
+/** Giá trị số/null từ backend sang chuỗi cho ô nhập. */
 export const numberText = (value: number | null | undefined): string =>
   value === null || value === undefined || Number.isNaN(value) ? "" : String(value);
-
-/** "08:30:00" → "08:30" (ô `type="time"` chỉ nhận HH:MM). */
-export const timeText = (value: string | null | undefined): string => (value ? value.slice(0, 5) : "");
 
 /** Lấy phần ngày của chuỗi ISO (giá trị ô `type="date"`). */
 export const dateText = (value: string | null | undefined): string => (value ? value.slice(0, 10) : "");
 
-export const isTime = (value: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-
-/** Chuỗi YYYY-MM-DD có nằm sau hôm nay không. */
-export const isFutureDate = (value: string) => value > todayIso();
-
-/** Số có dạng dễ đọc tiếng Việt: 1234.5 → "1.234,5". */
+/** Số có dạng dễ đọc tiếng Việt: 1234.5 -> "1.234,5". */
 export const formatVn = (value: number | null | undefined, digits = 0): string =>
   value === null || value === undefined || Number.isNaN(Number(value))
     ? "—"

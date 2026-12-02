@@ -121,16 +121,3 @@ export const ROLES: {
     ],
   },
 ];
-
-export const ACTION_COLORS: Record<string, string> = {
-  "Duyệt hồ sơ": "badge-green",
-  "Cập nhật": "badge-blue",
-  "Tạo mới": "badge-blue",
-  "Xóa": "badge-red",
-  "Ghi nhật ký": "badge-gold",
-  "Xuất báo cáo": "badge-gray",
-  "Tra cứu QR mở rộng": "badge-blue",
-  "Cảnh báo": "badge-red",
-};
-
-export const STATUS_CLASS: Record<string, string> = { green: "badge-green", red: "badge-red" };

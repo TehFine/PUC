@@ -111,7 +111,13 @@ export function ensureFieldVisible(
 
   if (scroller) {
     const scrollerRect = scroller.getBoundingClientRect();
-    const safeTop = Math.max(scrollerRect.top, screenTop) + 12;
+    const siblingTopbar = scroller.parentElement?.querySelector(
+      ":scope > .modal-topbar, :scope > .pt-sheet-topbar, :scope > .batch-qr-topbar",
+    ) as HTMLElement | null;
+    const effectiveScrollerTop = siblingTopbar
+      ? Math.max(scrollerRect.top, siblingTopbar.getBoundingClientRect().bottom)
+      : scrollerRect.top;
+    const safeTop = Math.max(effectiveScrollerTop, screenTop) + 12;
     const safeBottom = Math.min(scrollerRect.bottom, screenBottom) - 14;
     const visibleHeight = safeBottom - safeTop;
     if (visibleHeight <= 44) return;
@@ -490,10 +496,27 @@ export function KeyboardScrollGuard() {
       });
     };
 
+    const syncRootViewportVars = () => {
+      const root = document.documentElement;
+      const clientW = root.clientWidth || window.innerWidth;
+      if (clientW > 0) {
+        root.style.setProperty("--app-vw", `${Math.round(clientW)}px`);
+      }
+      if (!isKbOpenNow()) {
+        const visibleH = vv && vv.scale <= 1.02 ? vv.height : window.innerHeight;
+        if (visibleH > 0) {
+          root.style.setProperty("--app-vh", `${Math.round(visibleH)}px`);
+        }
+      }
+    };
+
+    syncRootViewportVars();
+
     const onViewportResize = () => {
       if (vv && vv.scale <= 1.02) {
         maxViewportHeight = Math.max(maxViewportHeight, window.innerHeight, vv.height);
       }
+      syncRootViewportVars();
       const active = document.activeElement;
       if (!isTextEntryElement(active) || isInsideDialog(active)) return;
       ensureFieldVisible(active, { mode: "focus", keyboardOpen: isKbOpenNow() });
@@ -501,9 +524,12 @@ export function KeyboardScrollGuard() {
 
     const onOrientationChange = () => {
       maxViewportHeight = 0;
+      syncRootViewportVars();
       window.setTimeout(() => {
         maxViewportHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
+        syncRootViewportVars();
       }, 180);
+      window.setTimeout(syncRootViewportVars, 380);
     };
 
     const onPickerInputClick = (event: MouseEvent) => {
@@ -534,7 +560,10 @@ export function KeyboardScrollGuard() {
     document.addEventListener("focusin", onFocusIn);
     document.addEventListener("focusout", onFocusOut);
     document.addEventListener("input", onInput);
+    document.addEventListener("fullscreenchange", syncRootViewportVars);
+    document.addEventListener("webkitfullscreenchange", syncRootViewportVars);
     vv?.addEventListener("resize", onViewportResize);
+    window.addEventListener("resize", syncRootViewportVars);
     window.addEventListener("orientationchange", onOrientationChange);
 
     return () => {
@@ -543,7 +572,10 @@ export function KeyboardScrollGuard() {
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
       document.removeEventListener("input", onInput);
+      document.removeEventListener("fullscreenchange", syncRootViewportVars);
+      document.removeEventListener("webkitfullscreenchange", syncRootViewportVars);
       vv?.removeEventListener("resize", onViewportResize);
+      window.removeEventListener("resize", syncRootViewportVars);
       window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, []);

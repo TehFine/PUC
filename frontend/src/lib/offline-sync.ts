@@ -1079,18 +1079,6 @@ export async function clearWorkingFieldDraft(): Promise<void> {
   await refreshOfflineQueueState(uid);
 }
 
-export async function removeOfflineFieldDraft(id: string): Promise<void> {
-  const uid = activeSyncUserId ?? getAuthScopeUserId();
-  if (!uid) return;
-  const db = await openOfflineDb();
-  if (!db || !db.objectStoreNames.contains(STORE_DRAFTS)) return;
-  const tx = db.transaction(STORE_DRAFTS, "readonly");
-  const existing = (await idbReq(tx.objectStore(STORE_DRAFTS).get(id))) as OfflineFieldDraft | undefined;
-  if (!existing || existing.userId !== uid) return;
-  await deleteFieldDraftRecordById(id);
-  await refreshOfflineQueueState(uid);
-}
-
 /* ──────────────────────────── Đóng gói ảnh/video nén WebP sẵn sàng lưu ngoại tuyến ──────────────────────────── */
 
 export interface OfflineMediaInputGroup {

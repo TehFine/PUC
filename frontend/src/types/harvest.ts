@@ -44,42 +44,6 @@ export interface HarvestLotRecord {
   productImageUrl?: string | null;
 }
 
-/** Thân yêu cầu POST/PATCH /harvest (CreateHarvestLotDto). */
-export interface HarvestLotInput {
-  code: string;
-  variety?: string;
-  harvestedOn: string;
-  packedOn?: string;
-  exportedOn?: string;
-  weightTons: number;
-  buyer: string;
-  market: string;
-  status: HarvestLotStatus;
-  revokedReason?: string;
-  qrCode?: string | null;
-  enterpriseId?: number;
-  contractId?: number;
-  packhouseCode?: string;
-  packhouseName?: string;
-  packhouseAddress?: string;
-  phytosanitaryCertNo?: string;
-  phytosanitaryIssuedOn?: string;
-  gradeAPct?: number;
-  gradeBPct?: number;
-  gradeCPct?: number;
-  avgBrix?: number;
-  treatmentMethod?: string;
-  transporter?: string;
-  vehiclePlate?: string;
-  temperatureC?: number;
-  departedAt?: string;
-  estimatedArrival?: string;
-  brandName?: string | null;
-  expiryOn?: string | null;
-  storageCondition?: string | null;
-  productImageId?: number | null;
-}
-
 export interface HarvestContributionRecord {
   id: number;
   lotId: number;
@@ -103,7 +67,19 @@ export interface HouseholdPlotOption {
   status?: string | null;
 }
 
-export type HarvestDeclarationStatus = "submitted" | "confirmed" | "rejected";
+export interface HarvestItem {
+  id: number;
+  lotId: number;
+  itemType: "fruit" | "box";
+  serialCode: string;
+  qrToken?: string | null;
+  pucCode?: string | null;
+  weightKg?: number;
+  grade?: "A" | "B" | "C";
+  printedAt?: string;
+  status: string;
+  createdAt: string;
+}
 
 export type HarvestPlanStatus = "ready" | "notified" | "missing_journal";
 
@@ -134,26 +110,6 @@ export interface HarvestPlanRecord {
   notifiedBody: string | null;
 }
 
-export interface HarvestDeclarationRecord {
-  id: number;
-  householdId: number;
-  householdName: string | null;
-  householdCode: string | null;
-  villageName: string | null;
-  plotCode: string;
-  harvestedOn: string;
-  weightKg: number;
-  gradeAKg: number | null;
-  gradeBKg: number | null;
-  qualityRating: string | null;
-  note: string | null;
-  photoUrl: string | null;
-  status: HarvestDeclarationStatus;
-  reviewNote: string | null;
-  reviewedAt: string | null;
-  createdAt?: string;
-}
-
 export type StampAllocationStatus = "active" | "revoked" | "completed";
 
 export interface StampAllocationRecord {
@@ -172,14 +128,6 @@ export interface StampAllocationRecord {
   toSerial: string;
   status: StampAllocationStatus;
   notes: string | null;
-}
-
-export interface StampAllocationInput {
-  householdId: number;
-  plotCode?: string;
-  season: string;
-  quantity: number;
-  notes?: string;
 }
 
 export interface FarmerStampRecord {

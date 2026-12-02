@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ApiError,
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
   AUTH_SCOPE_CHANGED_EVENT,
@@ -262,6 +263,9 @@ export function useApi<T>(path: string | null) {
         setData(result);
       }
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) {
+        return;
+      }
       if (latest.current === current && !cached) {
         setData(null);
         setError(errorMessage(err, "Không tải được dữ liệu."));
@@ -300,17 +304,19 @@ export function useApi<T>(path: string | null) {
       const cacheKey = scopedApiKey(current);
       const existingInflight = inflightRequests.get(cacheKey);
       if (existingInflight) {
-        void existingInflight.finally(() => {
-          if (latest.current !== current || getAuthScopeUserId() === null) return;
-          void fetchDeduped<T>(current, true)
-            .then((result) => {
-              if (latest.current === current) {
-                setData(result);
-                setError(null);
-              }
-            })
-            .catch(() => undefined);
-        });
+        void existingInflight
+          .catch(() => undefined)
+          .then(() => {
+            if (latest.current !== current || getAuthScopeUserId() === null) return;
+            void fetchDeduped<T>(current, true)
+              .then((result) => {
+                if (latest.current === current) {
+                  setData(result);
+                  setError(null);
+                }
+              })
+              .catch(() => undefined);
+          });
         return;
       }
       const cached = apiCache.get(cacheKey);

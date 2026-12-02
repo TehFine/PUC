@@ -31,18 +31,6 @@ export interface ApprovalDetail extends ApprovalRow {
   attachments?: ApprovalAttachment[];
 }
 
-export interface ApprovalInput {
-  code: string;
-  applicantName: string;
-  requestType: string;
-  submittedOn: string;
-  priority: ApprovalPriority;
-  docsCount?: number;
-  householdId?: number | null;
-  plotCode?: string | null;
-  note?: string | null;
-}
-
 export type ScheduleKind = "periodic" | "sudden" | "recheck";
 
 export interface ScheduleRow {
