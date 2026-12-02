@@ -1997,8 +1997,9 @@
   bottom: max(18px, env(safe-area-inset-bottom, 18px));
   left: max(18px, env(safe-area-inset-left, 18px));
   z-index: 1000;
-  width: 344px;
+  width: 392px;
   max-width: calc(100vw - 36px);
+  box-sizing: border-box;
   max-height: calc(100vh - 88px);
   max-height: calc(var(--app-vh, 100dvh) - 88px);
   background: rgba(245, 247, 246, 0.78);
@@ -2036,7 +2037,8 @@
 }
 
 .pt-mapmodal-popup-header {
-  padding: 14px 16px;
+  padding: 13px 16px;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   cursor: pointer;
@@ -2086,6 +2088,7 @@
 .pt-mapmodal-popup-code {
   font-size: 16px;
   font-weight: 800;
+  line-height: 1.35;
   color: #065f46;
   font-variant-numeric: tabular-nums;
 }
@@ -2102,11 +2105,16 @@
 
 .pt-mapmodal-popup-owner {
   font-size: 12px;
+  line-height: 1.4;
   color: #64748b;
-  display: flex;
-  align-items: center;
-  gap: 5px;
+  display: block;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pt-mapmodal-popup-owner > span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2168,10 +2176,11 @@
 .pt-mapmodal-popup-stat {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   padding: 10px 16px;
+  box-sizing: border-box;
 }
 
 .pt-mapmodal-popup-stat+.pt-mapmodal-popup-stat {
@@ -2183,7 +2192,8 @@
   flex-direction: column;
   align-items: flex-end;
   text-align: right;
-  gap: 1.5px;
+  gap: 2px;
+  flex: 1 1 auto;
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -2191,7 +2201,8 @@
 .pt-mapmodal-stat-label {
   font-size: 12.5px;
   font-weight: 600;
-  color: #64748b;
+  line-height: 1.35;
+  color: #5f6d66;
   letter-spacing: 0;
   flex-shrink: 0;
 }
@@ -2202,6 +2213,8 @@
   color: #0f172a;
   line-height: 1.35;
   font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .pt-mapmodal-stat-val.is-tone-green {
@@ -2227,40 +2240,52 @@
 }
 
 .pt-mapmodal-coords-text {
-  font-family: var(--font-num-stack, var(--font-inter), -apple-system, "Segoe UI", sans-serif);
+  font-family: inherit;
   font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: 0.015em;
-  color: #059669;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #0f172a;
 }
 
 .pt-mapmodal-popup-actions {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
   margin-top: 0;
   padding: 12px 16px 0;
   border-top: 1px solid rgba(60, 60, 67, 0.12);
 }
 
 .pt-mapmodal-popup-action-btn {
-  flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 8px 12px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 8px 10px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   border: none;
   outline: none;
   transition: background-color 0.16s ease, opacity 0.16s ease;
   white-space: nowrap;
+}
+
+.pt-mapmodal-popup-action-btn > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pt-mapmodal-action-gmaps {
@@ -2536,6 +2561,7 @@
     right: 0;
     width: 100%;
     max-width: 100%;
+    box-sizing: border-box;
     max-height: min(72vh, calc(100vh - 64px - env(safe-area-inset-top, 0px)));
     max-height: min(72dvh, calc(100dvh - 64px - env(safe-area-inset-top, 0px)));
     border-radius: 8px 8px 0 0;
@@ -2574,8 +2600,8 @@
   }
 
   .pt-mapmodal-popup-actions {
-    flex-direction: column;
-    gap: 6px;
+    grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+    gap: 8px;
     padding: 12px 16px 0;
   }
 
