@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
 
-export type LedgerRecordKind = "journal" | "spray" | "minute";
-
 export interface JournalHashInput {
   kind: "journal";
   prevHash: string | null;

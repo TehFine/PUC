@@ -254,6 +254,53 @@ export async function querySystemScaleOverview(
     return rows[0];
   }
 
+  const hasSignboards = await hasPublicTable(db, "plot_signboard_tokens");
+  if (hasSignboards) {
+    const { rows } = await db.query<SystemScaleOverviewRow>(
+      `SELECT
+         (
+           (SELECT count(*)::int FROM households) +
+           (
+             SELECT coalesce(sum(v.household_count), 0)::int
+             FROM villages v
+             WHERE NOT EXISTS (SELECT 1 FROM households h WHERE h.village_id = v.id)
+           )
+         ) AS households,
+         (SELECT count(*)::int FROM households WHERE status = 'qualified') AS qualified_households,
+         (SELECT count(*)::int FROM villages) AS villages,
+         (
+           (SELECT coalesce(sum(plot_count), 0)::int FROM households) +
+           (SELECT count(*)::int FROM plot_signboard_tokens WHERE household_id IS NULL) +
+           (
+             SELECT coalesce(sum(v.plot_count), 0)::int
+             FROM villages v
+             WHERE NOT EXISTS (SELECT 1 FROM households h WHERE h.village_id = v.id)
+               AND NOT EXISTS (
+                 SELECT 1 FROM plot_signboard_tokens pst
+                 WHERE pst.household_id IS NULL AND lower(btrim(pst.village_name)) = lower(btrim(v.name))
+               )
+           )
+         ) AS plots,
+         ROUND(
+           (
+             (SELECT coalesce(sum(area_ha), 0)::numeric FROM households) +
+             (SELECT coalesce(sum(area_ha), 0)::numeric FROM plot_signboard_tokens WHERE household_id IS NULL) +
+             (
+               SELECT coalesce(sum(v.area_ha), 0)::numeric
+               FROM villages v
+               WHERE NOT EXISTS (SELECT 1 FROM households h WHERE h.village_id = v.id)
+                 AND NOT EXISTS (
+                   SELECT 1 FROM plot_signboard_tokens pst
+                   WHERE pst.household_id IS NULL AND lower(btrim(pst.village_name)) = lower(btrim(v.name))
+                 )
+             )
+           )::numeric,
+           2
+         )::float8 AS area_ha`,
+    );
+    return rows[0];
+  }
+
   const { rows } = await db.query<SystemScaleOverviewRow>(
     `SELECT
        (

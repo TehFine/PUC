@@ -39,7 +39,7 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
 
   plots: ["plots", "dashboard", "portal", "public-overview", "trace"],
   plot_measurements: ["plots", "dashboard", "trace"],
-  plot_signboard_tokens: ["plots", "portal", "trace"],
+  plot_signboard_tokens: ["plots", "dashboard", "portal", "public-overview", "trace"],
   plot_season_quotas: ["plots", "dashboard", "portal", "trace"],
   growing_zones: ["plots", "dashboard", "public-overview", "trace"],
 

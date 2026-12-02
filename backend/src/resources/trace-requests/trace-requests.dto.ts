@@ -14,7 +14,6 @@ import {
 
 export type TraceAccessTier = "enterprise" | "authority";
 export type TraceAccessScopeMode = "record" | "zone" | "coop";
-export type TraceAccessRequestStatus = "pending" | "approved" | "rejected" | "revoked";
 
 function collapseInlineSpaces(val: unknown): unknown {
   return typeof val === "string" ? val.trim().replace(/\s+/g, " ") : val;

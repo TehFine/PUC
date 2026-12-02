@@ -426,14 +426,20 @@ export class HouseholdsService extends BaseCrudService {
       phone: string | null;
       name: string | null;
       status: string | null;
+      plot_count: number | string | null;
+      area_ha: number | string | null;
     }>(
-      "SELECT village_id, phone, name, status FROM households WHERE id = $1 LIMIT 1",
+      "SELECT village_id, phone, name, status, plot_count, area_ha FROM households WHERE id = $1 LIMIT 1",
       [id],
     );
     const oldRow = prev.rows[0];
     const oldVillageId = oldRow?.village_id ? Number(oldRow.village_id) : undefined;
     const oldPhone = oldRow?.phone?.trim() ?? "";
     const oldStatus = oldRow?.status ?? null;
+    const rawDto = dto as { plotCount?: number; areaHa?: number };
+    const manualScaleChanged =
+      (rawDto.areaHa !== undefined && Math.abs(Number(rawDto.areaHa) - Number(oldRow?.area_ha ?? 0)) > 1e-6) ||
+      (rawDto.plotCount !== undefined && Number(rawDto.plotCount) !== Number(oldRow?.plot_count ?? 0));
     const updated = await super.update(id, dto, user, ip);
     const hasPlots = await hasPlotsTable(this.db);
     const nextVillageId =
@@ -476,7 +482,7 @@ export class HouseholdsService extends BaseCrudService {
     }
 
     await syncHouseholdAndVillageStats(this.db, {
-      householdIds: [id],
+      householdIds: manualScaleChanged ? [] : [id],
       forceZeroVillageIds: oldVillageId ? [oldVillageId] : [],
       hasPlots,
       resetEmptyHouseholds: false,
@@ -605,7 +611,9 @@ export class HouseholdsService extends BaseCrudService {
           result.errors.push({ row: rowNo, message: "Mã hộ đang thuộc thôn khác, không được phép ghi đè." });
           continue;
         }
-        touchedHouseholdIds.push(Number(saved[0].id));
+        if (dto.plotCount === undefined && dto.areaHa === undefined) {
+          touchedHouseholdIds.push(Number(saved[0].id));
+        }
         if (saved[0].inserted) {
           result.created += 1;
         } else {
