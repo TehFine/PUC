@@ -40,9 +40,11 @@
   .pt-sheet.is-drawer {
     width: min(var(--drawer-w, clamp(540px, 40vw, 620px)), 92vw) !important;
     max-width: min(var(--drawer-w, clamp(540px, 40vw, 620px)), 92vw) !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     margin: 0 !important;
     border: none !important;
     border-radius: 8px 0 0 8px !important;
@@ -586,6 +588,7 @@
   .pt-sheet.pt-password-sheet:not(.is-drawer) {
     height: auto !important;
     min-height: 0 !important;
+    max-height: min(92vh, calc(100vh - 40px)) !important;
     max-height: min(92dvh, calc(100dvh - 40px)) !important;
   }
 }
@@ -594,10 +597,9 @@
   .pt-sheet.pt-password-sheet {
     width: 100% !important;
     max-width: 100% !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
     border-radius: 0 !important;
   }
 }
@@ -806,6 +808,8 @@
   }
 
   .pt-app {
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
     min-height: 100dvh;
     padding-bottom: 0;
   }
@@ -821,8 +825,8 @@
 /* ── Nút nổi "Điều hướng" ở góc dưới bên phải (Phong cách Asymmetrical Organic Pill theo thiết kế mẫu) ── */
 .pt-radial-launcher-wrap {
   position: fixed;
-  right: 16px;
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right, 16px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   pointer-events: auto;
   animation: none;
@@ -885,8 +889,8 @@
   position: fixed;
   inset: 0;
   z-index: 9999;
-  width: 100%;
-  height: 100dvh;
+  width: auto;
+  height: auto;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -908,6 +912,7 @@
 .pt-radial-sheet {
   width: 100%;
   max-width: 480px;
+  max-height: min(95vh, calc(100vh - 12px));
   max-height: min(95dvh, calc(100dvh - 12px));
   display: flex;
   flex-direction: column;
@@ -1721,11 +1726,8 @@
 .pt-mapmodal-fullscreen {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  width: var(--app-vw, 100dvw);
-  height: 100vh;
-  height: -webkit-fill-available;
-  height: var(--app-vh, 100dvh);
+  width: auto;
+  height: auto;
   z-index: 99999;
   background: #0f172a;
   margin: 0;
@@ -1970,6 +1972,7 @@
   z-index: 1000;
   width: 344px;
   max-width: calc(100vw - 36px);
+  max-height: calc(100vh - 88px);
   max-height: calc(var(--app-vh, 100dvh) - 88px);
   background: rgba(245, 247, 246, 0.78);
   background-clip: padding-box;
@@ -2506,13 +2509,16 @@
     right: 0;
     width: 100%;
     max-width: 100%;
-    max-height: min(72dvh, 560px);
+    max-height: min(72vh, calc(100vh - 64px - env(safe-area-inset-top, 0px)));
+    max-height: min(72dvh, calc(100dvh - 64px - env(safe-area-inset-top, 0px)));
     border-radius: 8px 8px 0 0;
     border: 0 !important;
     outline: none !important;
     box-shadow: 0 56px 0 0 #fcfdfc, 0 -6px 24px rgba(15, 23, 42, 0.2);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
     padding-bottom: max(12px, env(safe-area-inset-bottom, 12px));
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
@@ -3569,17 +3575,18 @@
 .pt-sheet.pt-search-sheet {
   width: 100%;
   max-width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
 }
 
 @media (min-width: 760px) {
   .pt-sheet.pt-search-sheet:not(.is-drawer) {
     max-width: 580px;
     min-height: 0;
+    height: min(92vh, calc(100vh - 40px));
     height: min(92dvh, calc(100dvh - 40px));
+    max-height: min(92vh, calc(100vh - 40px));
     max-height: min(92dvh, calc(100dvh - 40px));
   }
 }
@@ -3830,7 +3837,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   }
 
   .pt-topbar {
-    padding: 10px 0;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 0 10px;
   }
 
   .pt-tabs {

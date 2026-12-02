@@ -1624,6 +1624,7 @@ body.pt-body .pt-form-actions .pt-btn {
   max-width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
+  max-height: min(540px, calc(100vh - 28px)) !important;
   max-height: min(540px, calc(100dvh - 28px)) !important;
   border-radius: 8px 8px 0 0 !important;
   border-top: 1px solid #d4d4d2 !important;
@@ -1646,6 +1647,7 @@ body.pt-body .pt-form-actions .pt-btn {
 
   .pt-sheet-backdrop:has(.pt-visual-picker-sheet)>.pt-sheet.pt-visual-picker-sheet {
     max-width: 680px !important;
+    max-height: min(540px, calc(100vh - 40px)) !important;
     max-height: min(540px, calc(100dvh - 40px)) !important;
     border-radius: 8px 8px 0 0 !important;
     border-top: 1px solid rgba(20, 55, 47, 0.16) !important;
@@ -1965,7 +1967,9 @@ body.pt-body .pt-form-actions .pt-btn {
 .pt-sheet-backdrop[data-kb-open="true"] {
   top: var(--vv-top, 0px) !important;
   bottom: auto !important;
+  height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
+  max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
   overflow: visible !important;
 }
@@ -1990,14 +1994,17 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+  height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
   min-height: 0 !important;
+  max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
 }
 
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
   height: auto !important;
   min-height: 0 !important;
+  max-height: min(540px, calc(var(--vv-height, 100vh) - 12px)) !important;
   max-height: min(540px, calc(var(--vv-height, 100dvh) - 12px)) !important;
 }
 
@@ -2005,6 +2012,7 @@ body.pt-body .pt-form-actions .pt-btn {
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
     height: auto !important;
     min-height: 0 !important;
+    max-height: calc(var(--vv-height, 100vh) - 24px) !important;
     max-height: calc(var(--vv-height, 100dvh) - 24px) !important;
   }
 }
