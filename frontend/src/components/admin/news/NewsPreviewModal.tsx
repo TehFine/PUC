@@ -46,8 +46,8 @@ export default function NewsPreviewModal({
         <span className={`badge ${article.status === "published" ? "badge-green" : "badge-gold"}`}>
           {article.status === "published" ? "Đã xuất bản" : "Bản nháp"}
         </span>
-        <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
-          {formatVnDate(article.publishedOn)} - {article.readTime || "4 phút đọc"}
+        <span style={{ fontSize: 12, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+          {formatVnDate(article.publishedOn)}
         </span>
       </div>
 
@@ -55,7 +55,7 @@ export default function NewsPreviewModal({
         {article.title}
       </h2>
       <div style={{ fontSize: 12.5, color: "var(--text-muted)", paddingBottom: 10, borderBottom: "1px solid var(--border)", marginBottom: 14 }}>
-        Tác giả: <strong>{article.author}</strong> - Slug: <code>{article.slug}</code>
+        Thực hiện: <strong>{article.author}</strong>
       </div>
 
       <div style={{ width: "100%", height: 220, borderRadius: 6, overflow: "hidden", marginBottom: 16 }}>

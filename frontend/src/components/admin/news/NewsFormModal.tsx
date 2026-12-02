@@ -21,17 +21,6 @@ const DEFAULT_SAMPLE_IMAGES = [
   { label: "Đồi sầu riêng Krông Búk", src: "/landing/durian-landscape-real.jpg" },
 ];
 
-export function slugifyVietnamese(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[đĐ]/g, "d")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80);
-}
-
 interface SectionDraft {
   heading: string;
   contentText: string;
@@ -48,15 +37,11 @@ export default function NewsFormModal({
   onSaved: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [slug, setSlug] = useState(initial?.slug ?? "");
-  const [slugTouched, setSlugTouched] = useState(Boolean(initial?.slug));
   const [category, setCategory] = useState<NewsCategory>(initial?.category ?? "visit");
   const [author, setAuthor] = useState(initial?.author ?? "Ban Kỹ thuật và Truyền thông HTX");
-  const [readTime, setReadTime] = useState(initial?.readTime ?? "4 phút đọc");
   const [excerpt, setExcerpt] = useState(initial?.excerpt ?? "");
   const [lead, setLead] = useState(initial?.content?.lead ?? "");
   const [imageUrl, setImageUrl] = useState<string | null>(initial?.imageUrl ?? "/landing/news-field-visit.jpg");
-  const [imageAlt, setImageAlt] = useState(initial?.imageAlt ?? "Hoạt động vườn sầu riêng Krông Búk");
   const [takeaway, setTakeaway] = useState(initial?.content?.takeaway ?? "");
   const [featured, setFeatured] = useState(Boolean(initial?.featured));
   const [publishNow, setPublishNow] = useState(initial ? initial.status === "published" : true);
@@ -72,14 +57,6 @@ export default function NewsFormModal({
     return [{ heading: "Nội dung chi tiết", contentText: "", bulletsText: "" }];
   });
   const [localError, setLocalError] = useState<string | null>(null);
-
-  const handleTitleChange = (val: string) => {
-    setTitle(val);
-    if (!slugTouched) {
-      setSlug(slugifyVietnamese(val));
-    }
-  };
-
   const [removingSectionIdx, setRemovingSectionIdx] = useState<number | null>(null);
   const sectionsContainerRef = useRef<HTMLDivElement>(null);
   const pendingFocusSectionRef = useRef<number | null>(null);
@@ -108,16 +85,15 @@ export default function NewsFormModal({
   };
 
   const { run, pending, error } = useMutation(async () => {
-    const finalSlug = slug.trim() || slugifyVietnamese(title) || `ban-tin-${Date.now()}`;
+    const cleanTitle = title.trim();
     const payload: NewsInput = {
-      slug: finalSlug,
       category,
-      title: title.trim(),
+      title: cleanTitle,
       excerpt: excerpt.trim(),
       author: author.trim() || "Ban Kỹ thuật và Truyền thông HTX",
-      readTime: readTime.trim() || "4 phút đọc",
+      readTime: null,
       imageUrl: imageUrl || "/landing/news-field-visit.jpg",
-      imageAlt: imageAlt.trim() || title.trim(),
+      imageAlt: initial?.imageAlt?.trim() || cleanTitle,
       featured,
       content: {
         lead: lead.trim() || excerpt.trim(),
@@ -155,10 +131,6 @@ export default function NewsFormModal({
   const submit = async () => {
     if (!title.trim()) return setLocalError("Vui lòng nhập tiêu đề bài viết.");
     if (!excerpt.trim()) return setLocalError("Vui lòng nhập tóm tắt ngắn cho bài viết.");
-    const finalSlug = slug.trim() || slugifyVietnamese(title);
-    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(finalSlug)) {
-      return setLocalError("Đường dẫn (slug) chỉ gồm chữ thường a-z, số 0-9 và dấu gạch ngang.");
-    }
     setLocalError(null);
     if ((await run()) !== undefined) {
       toast.success(initial ? "Đã cập nhật bài viết." : "Đã tạo bài viết mới.");
@@ -181,20 +153,9 @@ export default function NewsFormModal({
           label="Tiêu đề bài viết"
           required
           value={title}
-          onChange={handleTitleChange}
+          onChange={setTitle}
           maxLength={250}
           placeholder="VD: Cảnh báo nấm bệnh mùa mưa và danh mục thuốc sinh học..."
-        />
-        <TextField
-          label="Đường dẫn tĩnh (slug)"
-          required
-          value={slug}
-          onChange={(v) => {
-            setSlugTouched(true);
-            setSlug(v);
-          }}
-          maxLength={120}
-          placeholder="VD: canh-bao-nam-benh-mua-mua"
         />
         <SelectField
           label="Chuyên mục"
@@ -206,24 +167,19 @@ export default function NewsFormModal({
             label: info.label,
           }))}
         />
-        <TextField label="Tác giả hoặc nguồn phát hành" value={author} onChange={setAuthor} maxLength={120} />
-        <TextField label="Thời gian đọc dự kiến" value={readTime} onChange={setReadTime} maxLength={40} placeholder="VD: 4 phút đọc" />
-        <TextField label="Chú thích ảnh minh họa" value={imageAlt} onChange={setImageAlt} maxLength={200} />
+        <TextField label="Đơn vị hoặc người thực hiện" value={author} onChange={setAuthor} maxLength={120} />
       </FormGrid>
 
       <FormGrid>
-        <CheckboxField label="Đánh dấu là bài tiêu điểm (Featured)" checked={featured} onChange={setFeatured} />
+        <CheckboxField label="Đánh dấu là bài viết tiêu điểm" checked={featured} onChange={setFeatured} />
         <CheckboxField label="Xuất bản hiển thị ngay trên trang chủ" checked={publishNow} onChange={setPublishNow} />
       </FormGrid>
 
       <ImageUploadField
         label="Hình ảnh đại diện bài viết"
         value={imageUrl}
-        onChange={(url, file) => {
+        onChange={(url) => {
           setImageUrl(url);
-          if (file && !imageAlt.trim()) {
-            setImageAlt(file.name.replace(/\.[^/.]+$/, ""));
-          }
         }}
         purpose="news"
         presets={DEFAULT_SAMPLE_IMAGES}

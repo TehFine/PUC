@@ -1178,11 +1178,6 @@ export default function Catalog() {
             <header className="sw-side-head">
               <div className="sw-modal-meta">
                 <span>{activeDrawerItem.categoryLabel}</span>
-                <span>-</span>
-                <span>
-                  {String((drawerIndex ?? 0) + 1).padStart(2, "0")} /{" "}
-                  {String(currentItems.length).padStart(2, "0")}
-                </span>
               </div>
               <button
                 type="button"

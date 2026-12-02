@@ -377,11 +377,6 @@ export default function TrainingGallery() {
             <header className="sw-side-head">
               <div className="sw-modal-meta">
                 <span>{activeItem.categoryLabel}</span>
-                <span>-</span>
-                <span>
-                  {String((drawerIndex ?? 0) + 1).padStart(2, "0")} /{" "}
-                  {String(TRAINING_ITEMS.length).padStart(2, "0")}
-                </span>
               </div>
               <button
                 type="button"

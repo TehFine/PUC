@@ -181,7 +181,7 @@ export function VarietyDetailModal({
         </div>
         <h3 className="pt-pesticide-modal-title">{item.name}</h3>
         <p className="pt-pesticide-modal-mfg">
-          Xuất xứ: <strong>{item.origin || "Việt Nam"}</strong> - Mã giống: <strong>VAR-0{item.id}</strong>
+          Xuất xứ: <strong>{item.origin || "Việt Nam"}</strong>
         </p>
       </div>
 

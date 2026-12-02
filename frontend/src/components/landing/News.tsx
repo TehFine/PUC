@@ -245,8 +245,6 @@ export default function News() {
                 <span>{readingArticle.categoryLabel}</span>
                 <span>-</span>
                 <span>{readingArticle.date}</span>
-                <span>-</span>
-                <span>{readingArticle.readTime}</span>
               </div>
               <button
                 type="button"

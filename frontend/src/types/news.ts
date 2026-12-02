@@ -40,14 +40,14 @@ export interface NewsRecord extends PublicNewsRecord {
 
 /** Thân yêu cầu POST/PATCH /news. */
 export interface NewsInput {
-  slug: string;
+  slug?: string;
   category: NewsCategory;
   title: string;
   excerpt: string;
   content: NewsContent;
   author: string;
   imageUrl: string | null;
-  imageAlt: string | null;
-  readTime: string | null;
+  imageAlt?: string | null;
+  readTime?: string | null;
   featured: boolean;
 }

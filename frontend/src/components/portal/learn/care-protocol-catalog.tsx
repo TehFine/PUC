@@ -47,7 +47,7 @@ export function ProtocolStageModal({
       <div className="pt-pesticide-modal-header">
         <div className="pt-modal-meta-stack">
           <span className="pt-modal-meta-line is-ok">
-            {isSenPro ? "Phụ lục kỹ thuật 2026-2027" : `Giai đoạn ${stage.order} / 08 - ${stage.duration}`}
+            {isSenPro ? "Hướng dẫn điều tiết đọt non" : stage.duration}
           </span>
           <span className="pt-modal-meta-sub">Bảo chứng thu mua giá cao</span>
         </div>
@@ -278,7 +278,7 @@ export function Protocol2026View() {
                     {stage.order}. {stage.name}
                   </h3>
                   <p className="pt-pest-card-sub">
-                    <strong>{stage.duration}</strong> - {stage.milestones.length} mốc định lượng chi tiết
+                    <strong>{stage.duration}</strong>
                   </p>
                   {matchedMilestone ? (
                     <div className="pt-protocol-match-hint">

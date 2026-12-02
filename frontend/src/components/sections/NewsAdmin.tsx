@@ -229,9 +229,8 @@ export default function NewsAdmin() {
                     <td>
                       <span className={`badge ${catMeta.badge}`}>{catMeta.label}</span>
                     </td>
-                    <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                    <td style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
                       {formatVnDate(article.publishedOn)}
-                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{article.readTime || "4 phút đọc"}</div>
                     </td>
                     <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{article.author}</td>
                     <td>

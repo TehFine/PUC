@@ -51,7 +51,7 @@ export function DiseaseDetailModal({
       <div className="pt-pesticide-header-info" style={{ paddingTop: 4 }}>
         <div className="pt-modal-meta-stack">
           <span className={`pt-modal-meta-line ${isVeryCommon ? "is-danger" : "is-warn"}`}>
-            Mức độ: {item.prevalenceCode} ({item.prevalenceLabel})
+            Mức độ phổ biến: {item.prevalenceLabel}
           </span>
           <span className="pt-modal-meta-sub">
             {isDisease ? "Bệnh hại sầu riêng" : "Sâu hại sầu riêng"}
@@ -321,7 +321,7 @@ export function DiseasesAndCareView() {
                     <div className="pt-pest-card-content">
                       <h3 className="pt-pest-card-name">{item.name}</h3>
                       <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-                        {item.affectedParts} - Mức độ {item.prevalenceCode}
+                        {item.affectedParts} - {item.prevalenceLabel}
                       </div>
                     </div>
                     <DetailArrowIcon className="pt-widget-item-arrow" size={22} />

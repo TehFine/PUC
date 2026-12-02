@@ -1106,6 +1106,8 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Nhóm Sâu đục thân, Mọt đục cành, Bọ trĩ & Sâu ăn bông":
     "Stem Borers, Shot-Hole Borers, Thrips & Flower Caterpillars",
   "Phụ lục kỹ thuật 2026-2027": "Technical Appendix 2026-2027",
+  "Hướng dẫn điều tiết đọt non": "Young Shoot Regulation Guide",
+  "Mức độ phổ biến:": "Prevalence:",
   "Mục tiêu kỹ thuật giai đoạn": "Stage Technical Objectives",
   "Tỷ lệ pha SenPro theo từng trạng thái đọt non": "SenPro Dilution Rates by Young Shoot Stage",
   "Lịch trình thực hành trên vườn (Ngày dự kiến - Trạng thái - Sản phẩm)":

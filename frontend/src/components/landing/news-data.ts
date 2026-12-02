@@ -6,7 +6,7 @@ export interface NewsArticle {
   title: string;
   excerpt: string;
   date: string;
-  readTime: string;
+  readTime?: string | null;
   author: string;
   image: string;
   imageAlt: string;
@@ -41,7 +41,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     excerpt:
       "Sáng ngày 26/10, đoàn kiểm tra liên ngành đã trực tiếp về khảo sát thực địa tại Thôn 1 và Thôn 2. Đoàn đánh giá cao nỗ lực ghi nhật ký điện tử và việc bà con tuân thủ nghiêm ngặt danh mục hoạt chất an toàn.",
     date: "26/10/2026",
-    readTime: "4 phút đọc",
     author: "Ban Kỹ thuật & Truyền thông HTX",
     image: "/landing/news-field-visit.jpg",
     imageAlt: "Đoàn cán bộ và ban giám đốc HTX cùng bà con kiểm tra cây sầu riêng tại vườn Krông Búk",
@@ -81,7 +80,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     excerpt:
       "Chương trình tập huấn cầm tay chỉ việc tại vườn mẫu Thôn 3, do thạc sĩ nông nghiệp hướng dẫn trực tiếp về kỹ thuật tỉa chồi vượt, xiết nước tạo mầm và thụ phấn ban đêm giúp trái tròn đều.",
     date: "24/10/2026",
-    readTime: "3 phút đọc",
     author: "Tổ Khuyến nông HTX",
     image: "/landing/news-training.jpg",
     imageAlt: "Kỹ sư nông nghiệp hướng dẫn bà con nông dân thao tác tỉa cành sầu riêng tại vườn",
@@ -121,7 +119,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     excerpt:
       "Hướng dẫn mới nhất của Viện Bảo vệ Thực vật (2026) về nhận diện 10 bệnh hại, 21 loài sâu hại tại Đắk Lắk và phác đồ kết hợp chế phẩm sinh học với thuốc hóa học theo nguyên tắc 4 đúng.",
     date: "21/10/2026",
-    readTime: "6 phút đọc",
     author: "Tổ Bảo vệ Thực vật HTX Cư Né",
     image: "/landing/news-protection.jpg",
     imageAlt: "Bà con kiểm tra kỹ lưỡng mặt dưới của lá sầu riêng để phát hiện sớm mầm nấm bệnh",
@@ -160,7 +157,6 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     excerpt:
       "Hướng dẫn chi tiết kỹ thuật ủ phân chuồng hoai mục ở độ ẩm 50–60% với nấm đối kháng Trichoderma – Bacillus – Streptomyces, kết hợp nấm rễ Mycorrhizae và lịch cắt tỉa tạo tán theo tháng.",
     date: "18/10/2026",
-    readTime: "5 phút đọc",
     author: "KS. Nguyễn Thành Long – HTX Cư Né",
     image: "/landing/news-organic-care.jpg",
     imageAlt:

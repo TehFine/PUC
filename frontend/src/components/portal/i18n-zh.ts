@@ -1793,6 +1793,8 @@ const EXACT_MAP: Record<string, string> = {
   "Nhện đỏ hại sầu riêng": "榴莲红蜘蛛（叶螨）",
   "Nhóm Sâu đục thân, Mọt đục cành, Bọ trĩ & Sâu ăn bông": "天牛、枝小蠹、蓟马与食花虫类",
   "Phụ lục kỹ thuật 2026-2027": "2026-2027 技术附录",
+  "Hướng dẫn điều tiết đọt non": "新梢调控技术指南",
+  "Mức độ phổ biến:": "发生普遍度：",
   "Mục tiêu kỹ thuật giai đoạn": "本阶段核心技术目标",
   "Tỷ lệ pha SenPro theo từng trạng thái đọt non": "按新梢形态的 SenPro 稀释比例",
   "Lịch trình thực hành trên vườn (Ngày dự kiến - Trạng thái - Sản phẩm)":
