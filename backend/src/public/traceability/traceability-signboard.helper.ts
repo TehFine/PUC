@@ -343,6 +343,7 @@ export async function buildPlotTraceResponse(
     Boolean(fieldAuditPass?.active) ||
     Boolean(temporaryGrant?.active) ||
     (viewerTier === "authority" && access.staffInScope) ||
+    (!isExplicitPublicView && isHtxOfficerInScope && plotInStaffScope) ||
     isOwnerFarmer;
 
   const plotDefaultCommune = /ea\s*kh[aă]l/i.test(adminLocation) ? "Xã Ea Khăl" : "Xã Krông Búk";

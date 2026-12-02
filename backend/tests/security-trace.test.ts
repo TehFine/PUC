@@ -558,7 +558,7 @@ describe("TRACE-ACCESS-REQ: cấp quyền xem hồ sơ đánh giá đột xuất
     let createdReqId = 0;
     let createdReqCode = "";
     try {
-      // 1. Nông hộ đăng nhập quét QR vẫn hiện rõ họ tên và vai trò nhưng ở mức công khai (Cấp 1)
+      // 1. Nông hộ, Kỹ thuật viên và Quản trị viên đăng nhập mở quyền đúng theo vai trò trên màn hình truy xuất
       const farmer = await loggedIn(FX.farmerUsername);
       const farmerTrace = await farmer.get(`/api/trace/${FX.lot}`);
       expect(farmerTrace.status).toBe(200);
@@ -566,6 +566,42 @@ describe("TRACE-ACCESS-REQ: cấp quyền xem hồ sơ đánh giá đột xuất
       expect(farmerTrace.body.accessControl.viewerRole).toBe("farmer");
       expect(farmerTrace.body.accessControl.viewerName).toBe(FX.hhA.name);
       expect(farmerTrace.body.accessControl.actualTier).toBe("public");
+      const farmerLotContribs = farmerTrace.body.publicData.producer
+        .dossierContributors as Array<Record<string, unknown>>;
+      const farmerOwnContrib = farmerLotContribs.find((r) => r.householdCode === FX.hhA.code)!;
+      const farmerOtherContrib = farmerLotContribs.find((r) => r.householdCode === FX.hhB.code)!;
+      expect(farmerOwnContrib.visibilityLevel).toBe("enterprise");
+      expect(farmerOwnContrib.displayName).toBe(FX.hhA.name);
+      expect(farmerOwnContrib.plotCode).toBe(FX.hhA.plot);
+      expect(farmerOwnContrib.weightKg).toBe(100);
+      expect(farmerOtherContrib.visibilityLevel).toBe("public");
+      expect(farmerOtherContrib.displayName).toBeNull();
+      expect(farmerOtherContrib.plotCode).toBeNull();
+      expect(farmerOtherContrib.weightKg).toBeNull();
+
+      const farmerOwnPlot = await farmer.get(`/api/trace/${qrTokens.plotA}`);
+      expect(farmerOwnPlot.status).toBe(200);
+      expect(farmerOwnPlot.body.farmerProfile.displayName).toBe(FX.hhA.name);
+      expect(farmerOwnPlot.body.enterpriseData).toBeDefined();
+      expect(farmerOwnPlot.body.fieldAuditData).toBeDefined();
+
+      const farmerOtherPlot = await farmer.get(`/api/trace/${qrTokens.plotB}`);
+      expect(farmerOtherPlot.status).toBe(200);
+      expect(farmerOtherPlot.body.enterpriseData).toBeUndefined();
+      expect(farmerOtherPlot.body.fieldAuditData).toBeUndefined();
+      expect(JSON.stringify(farmerOtherPlot.body)).not.toContain(FX.hhB.name);
+
+      const htxPlot = await htxOfficer.get(`/api/trace/${qrTokens.plotA}`);
+      expect(htxPlot.status).toBe(200);
+      expect(htxPlot.body.accessControl.viewerTier).toBe("enterprise");
+      expect(htxPlot.body.enterpriseData).toBeDefined();
+      expect(htxPlot.body.fieldAuditData).toBeDefined();
+
+      const adminPlot = await admin.get(`/api/trace/${qrTokens.plotA}`);
+      expect(adminPlot.status).toBe(200);
+      expect(adminPlot.body.accessControl.viewerTier).toBe("authority");
+      expect(adminPlot.body.authorityData).toBeDefined();
+      expect(adminPlot.body.fieldAuditData).toBeDefined();
 
       // 2. Đoàn thanh tra đột xuất gửi yêu cầu cấp quyền trên trang QR vừa quét (chặn dò mã lô tuần tự khi chưa đăng nhập)
       await db.query("DELETE FROM trace_access_requests WHERE contact_phone = '0988776655'");

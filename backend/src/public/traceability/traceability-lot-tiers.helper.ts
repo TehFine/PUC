@@ -172,9 +172,17 @@ export function buildLotDossierContributors(params: {
       };
     }
 
-    if (hasEnterpriseView && inOfficerScope) {
+    const isExplicitPublicView = ctx.requestedView?.trim().toLowerCase() === "public";
+    const isOwnerFarmerRow =
+      !isExplicitPublicView &&
+      ctx.user?.role === "farmer" &&
+      ctx.user.householdId !== null &&
+      ctx.user.householdId !== undefined &&
+      Number(ctx.user.householdId) === hid;
+
+    if ((hasEnterpriseView && inOfficerScope) || isOwnerFarmerRow) {
       const isHtxOfficerInScope = ctx.user?.role === "htx_officer" && access.staffInScope;
-      const canShowEntIdentity = isConsentedQualified || isHtxOfficerInScope;
+      const canShowEntIdentity = isConsentedQualified || isHtxOfficerInScope || isOwnerFarmerRow;
       return {
         index: idx + 1,
         visibilityLevel: "enterprise",

@@ -278,11 +278,13 @@ export async function buildFarmerStampTraceResponse(
   });
 
   // Dữ liệu Cấp 2 (Doanh nghiệp, Cán bộ HTX, Đoàn Thẩm định hoặc chính Chủ hộ đang xem tem của mình)
+  const isExplicitPublicStampView = ctx.requestedView?.trim().toLowerCase() === "public";
   const isStampOwnerFarmer =
     ctx.user?.role === "farmer" &&
     ctx.user.householdId !== null &&
     ctx.user.householdId !== undefined &&
     Number(ctx.user.householdId) === householdId;
+  const canShowOwnerStampFields = !isExplicitPublicStampView && isStampOwnerFarmer;
   const canSeeStampLinkedLotSpecs =
     Boolean(linkedLot) &&
     (ctx.user?.role !== "enterprise" ||
@@ -623,15 +625,17 @@ export async function buildFarmerStampTraceResponse(
 
   const resolvedQrToken = raw.qrToken ? String(raw.qrToken) : null;
   // (4f) Không lộ dữ liệu nháp hộ dân chưa duyệt trên trang công khai
+  const hideUnverifiedStampFields =
+    isDraftOrUnverified && viewerTier === "public" && !canShowOwnerStampFields;
   const sanitizedFarmerStamp = {
     serialCode: String(raw.serialCode),
     qrToken: resolvedQrToken,
     status: String(raw.status),
     activatedAt: raw.activatedAt ?? null,
-    fruitWeightKg: isDraftOrUnverified && viewerTier === "public" ? null : stampWeightKg,
-    grade: isDraftOrUnverified && viewerTier === "public" ? null : raw.grade ? String(raw.grade) : null,
-    harvestDate: isDraftOrUnverified && viewerTier === "public" ? null : harvestedOn,
-    ...(hasConsent ? { householdName: String(raw.householdName) } : {}),
+    fruitWeightKg: hideUnverifiedStampFields ? null : stampWeightKg,
+    grade: hideUnverifiedStampFields ? null : raw.grade ? String(raw.grade) : null,
+    harvestDate: hideUnverifiedStampFields ? null : harvestedOn,
+    ...(hasConsent || canShowOwnerStampFields ? { householdName: String(raw.householdName) } : {}),
   };
 
   const publicStampStatus = isRevoked ? "revoked" : isDraftOrUnverified ? "unverified" : "valid";
@@ -679,9 +683,8 @@ export async function buildFarmerStampTraceResponse(
         traceUnit: "fruit",
         traceUnitLabel: "Tem định danh từng quả (Dòng cao cấp / Thương hiệu riêng)",
         weightTons: stampWeightKg !== null ? Number((stampWeightKg / 1000).toFixed(4)) : 0,
-        itemWeightKg: isDraftOrUnverified && viewerTier === "public" ? null : stampWeightKg,
-        itemGrade:
-          isDraftOrUnverified && viewerTier === "public" ? null : raw.grade ? String(raw.grade) : null,
+        itemWeightKg: hideUnverifiedStampFields ? null : stampWeightKg,
+        itemGrade: hideUnverifiedStampFields ? null : raw.grade ? String(raw.grade) : null,
         market: String(linkedLot?.market || "Dòng cao cấp & Xuất khẩu chính ngạch"),
         status: publicStampStatus,
         dossierVerifiedOn,
