@@ -38,7 +38,7 @@ const REPORTS: ReportSpec[] = [
     title: "Sổ nhật ký hộ dân",
     docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
     desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn A4.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
   {
@@ -47,7 +47,7 @@ const REPORTS: ReportSpec[] = [
     title: "Hộ vùng trồng",
     docTitle: "Báo cáo danh sách hộ vùng trồng (VietGAP / GACC)",
     desc: "Danh sách chủ hộ, số thửa, diện tích và đường dẫn hồ sơ số.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
     id: "journal",
@@ -55,7 +55,7 @@ const REPORTS: ReportSpec[] = [
     title: "Nhật ký canh tác",
     docTitle: "Báo cáo nhật ký canh tác điện tử",
     desc: "Lịch sử chăm sóc, bón phân, tưới nước và trạng thái xác minh.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
   {
@@ -64,7 +64,7 @@ const REPORTS: ReportSpec[] = [
     title: "Nhật ký phun thuốc",
     docTitle: "Báo cáo nhật ký phun thuốc BVTV",
     desc: "Thuốc sử dụng, liều pha, ngày cách ly và minh chứng tại vườn.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
   {
@@ -73,7 +73,7 @@ const REPORTS: ReportSpec[] = [
     title: "Kiểm nghiệm mẫu",
     docTitle: "Báo cáo kết quả kiểm nghiệm an toàn thực phẩm",
     desc: "Kết quả tồn dư BVTV, Cadimi và Vàng O.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
     id: "violations",
@@ -81,7 +81,7 @@ const REPORTS: ReportSpec[] = [
     title: "Vi phạm quy trình",
     docTitle: "Báo cáo vi phạm và kết quả khắc phục",
     desc: "Cảnh báo sai phạm, phản hồi hộ dân và ảnh khắc phục.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
   {
@@ -90,7 +90,7 @@ const REPORTS: ReportSpec[] = [
     title: "Lô hàng xuất khẩu",
     docTitle: "Báo cáo thống kê lô thu hoạch và xuất khẩu",
     desc: "Sản lượng thu mua, đóng gói và xuất khẩu.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
     id: "training-registrations",
@@ -98,7 +98,7 @@ const REPORTS: ReportSpec[] = [
     title: "Điểm danh tập huấn",
     docTitle: "Báo cáo đăng ký và điểm danh lớp tập huấn",
     desc: "Danh sách đăng ký và điểm danh tập huấn.",
-    formats: ["Xuất Excel", "In / PDF"],
+    formats: ["Xuất Excel", "Xuất PDF"],
   },
 ];
 
