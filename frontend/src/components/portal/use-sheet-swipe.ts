@@ -38,7 +38,14 @@ const START_SLOP = 6; // px: ngưỡng phân biệt chạm nhẹ với vuốt
 const SNAP_BACK_MS = 360;
 const SNAP_BACK_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
-const KNOWN_SCROLL_CLASSES = ["pt-sheet-body", "pt-radial-card-list", "pt-search-scroll", "zones-left-col"];
+const KNOWN_SCROLL_CLASSES = [
+  "pt-sheet-body",
+  "pt-radial-card-list",
+  "pt-search-scroll",
+  "zones-left-col",
+  "pp-body",
+  "plotmap-panel-body",
+];
 
 /** Tìm vùng cuộn dọc gần nhất của phần tử được chạm, tính cả bản thân khung popup (boundary). */
 function findVerticalScroller(target: EventTarget | null, boundary: HTMLElement): HTMLElement | null {

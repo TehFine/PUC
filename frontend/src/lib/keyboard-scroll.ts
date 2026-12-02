@@ -465,8 +465,15 @@ export function KeyboardScrollGuard() {
 
     const isKbOpenNow = () => {
       if (!vv || vv.scale > 1.02) return false;
-      maxViewportHeight = Math.max(maxViewportHeight, window.innerHeight, vv.height);
-      return Math.max(maxViewportHeight - vv.height, window.innerHeight - vv.height) > 85;
+      const active = document.activeElement;
+      const textFocused = isTextEntryElement(active);
+      const currentMax = Math.max(window.innerHeight, vv.height);
+      if (!textFocused && vv.offsetTop <= 1 && Math.abs(window.innerHeight - vv.height) <= 12) {
+        maxViewportHeight = currentMax;
+        return false;
+      }
+      maxViewportHeight = Math.max(maxViewportHeight, currentMax);
+      return textFocused && Math.max(maxViewportHeight - vv.height, window.innerHeight - vv.height) > 85;
     };
 
     const onFocusIn = (event: FocusEvent) => {
@@ -486,6 +493,11 @@ export function KeyboardScrollGuard() {
 
     const onFocusOut = () => {
       clearTimers();
+      timers.push(
+        window.setTimeout(() => {
+          syncRootViewportVars();
+        }, 320),
+      );
     };
 
     const onInput = (event: Event) => {
@@ -511,6 +523,9 @@ export function KeyboardScrollGuard() {
     };
 
     syncRootViewportVars();
+    const initRaf = window.requestAnimationFrame(syncRootViewportVars);
+    const settleTimerA = window.setTimeout(syncRootViewportVars, 150);
+    const settleTimerB = window.setTimeout(syncRootViewportVars, 380);
 
     const onViewportResize = () => {
       if (vv && vv.scale <= 1.02) {
@@ -564,10 +579,14 @@ export function KeyboardScrollGuard() {
     document.addEventListener("webkitfullscreenchange", syncRootViewportVars);
     vv?.addEventListener("resize", onViewportResize);
     window.addEventListener("resize", syncRootViewportVars);
+    window.addEventListener("pageshow", syncRootViewportVars);
     window.addEventListener("orientationchange", onOrientationChange);
 
     return () => {
       clearTimers();
+      window.cancelAnimationFrame(initRaf);
+      window.clearTimeout(settleTimerA);
+      window.clearTimeout(settleTimerB);
       document.removeEventListener("click", onPickerInputClick);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);
@@ -576,6 +595,7 @@ export function KeyboardScrollGuard() {
       document.removeEventListener("webkitfullscreenchange", syncRootViewportVars);
       vv?.removeEventListener("resize", onViewportResize);
       window.removeEventListener("resize", syncRootViewportVars);
+      window.removeEventListener("pageshow", syncRootViewportVars);
       window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, []);

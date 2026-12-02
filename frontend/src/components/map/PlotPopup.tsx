@@ -48,6 +48,7 @@ export default function PlotPopup({
   const props = feature.properties;
   const popupRef = useRef<HTMLElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const isClosingRef = useRef(false);
 
   const handleClose = useCallback(() => {
@@ -70,6 +71,9 @@ export default function PlotPopup({
 
   useEffect(() => {
     isClosingRef.current = false;
+    if (bodyRef.current) {
+      bodyRef.current.scrollTop = 0;
+    }
     const el = popupRef.current;
     if (!el) return;
     delete el.dataset.closing;
@@ -128,7 +132,7 @@ export default function PlotPopup({
       </div>
 
       {/* Thân cuộn chia thành các khu vực riêng biệt */}
-      <div className="pp-body">
+      <div ref={bodyRef} className="pp-body">
         {/* Khu vực 1: Diện tích */}
         <div className="pp-section">
           <div className="pp-sec-head">Diện tích đo đạc</div>
