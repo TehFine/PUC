@@ -1111,9 +1111,8 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   position: fixed;
   inset: 0;
   z-index: 1050;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  width: auto;
+  height: auto;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -1154,10 +1153,9 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   --bg-card: #ffffff;
   width: 100%;
   max-width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100dvh;
-  max-height: 100dvh;
+  height: 100%;
+  min-height: 100%;
+  max-height: 100%;
   display: flex;
   flex-direction: column;
   background: var(--surface-sheet, #eeeef2);
@@ -1186,7 +1184,8 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   max-width: 100% !important;
   height: auto !important;
   min-height: 0 !important;
-  max-height: calc(100dvh - 24px) !important;
+  max-height: calc(100vh - 24px - env(safe-area-inset-top, 0px)) !important;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)) !important;
   border-radius: 8px 8px 0 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-left: none !important;
@@ -1209,6 +1208,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
   .modal.pt-sheet.modal-confirm-sheet {
     max-width: var(--modal-max-w, 420px) !important;
+    max-height: calc(100vh - 32px) !important;
     max-height: calc(100dvh - 32px) !important;
     border-radius: 8px !important;
     border: none !important;
@@ -1571,6 +1571,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
     height: auto !important;
     min-height: 0;
     max-width: var(--modal-max-w, 580px);
+    max-height: calc(100vh - 40px);
     max-height: calc(100dvh - 40px);
     border-radius: 8px;
     border: none;
@@ -1625,9 +1626,11 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   .modal.pt-sheet.is-drawer {
     width: min(var(--drawer-w, clamp(540px, 40vw, 620px)), 92vw) !important;
     max-width: min(var(--drawer-w, clamp(540px, 40vw, 620px)), 92vw) !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     margin: 0 !important;
     border: none !important;
     border-radius: 8px 0 0 8px !important;

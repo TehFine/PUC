@@ -1333,6 +1333,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 .media-bottom-sheet {
   width: 100%;
   max-width: 100%;
+  max-height: min(92vh, calc(100vh - 16px));
   max-height: min(92dvh, calc(100dvh - 16px));
   background: #ffffff;
   border-radius: 8px 8px 0 0;
@@ -1351,6 +1352,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
   .media-bottom-sheet {
     width: min(960px, calc(100vw - 36px));
     max-width: min(960px, calc(100vw - 36px));
+    max-height: calc(100vh - 18px);
     max-height: calc(100dvh - 18px);
     border: none;
   }
@@ -1477,6 +1479,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 .media-bs-stage {
   position: relative;
   width: 100%;
+  height: min(60vh, 480px);
   height: min(60dvh, 480px);
   min-height: 220px;
   border-radius: 6px;
@@ -1538,10 +1541,12 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 
 @media screen and (min-width: 760px) {
   .media-bs-stage {
+    height: clamp(380px, calc(100vh - 168px), 840px);
     height: clamp(380px, calc(100dvh - 168px), 840px);
   }
 
   .media-bottom-sheet:not(:has(.media-bs-nav-row)) .media-bs-stage {
+    height: clamp(420px, calc(100vh - 116px), 880px);
     height: clamp(420px, calc(100dvh - 116px), 880px);
   }
 
@@ -2390,7 +2395,9 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 .modal-overlay[data-kb-open="true"] {
   top: var(--vv-top, 0px) !important;
   bottom: auto !important;
+  height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
+  max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
   overflow: visible !important;
 }
@@ -2426,8 +2433,10 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
 .modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+  height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
   min-height: 0 !important;
+  max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
 }
 
@@ -2437,6 +2446,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
   .modal-overlay[data-kb-open="true"]>.modal:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
     height: auto !important;
     min-height: 0 !important;
+    max-height: calc(var(--vv-height, 100vh) - 24px) !important;
     max-height: calc(var(--vv-height, 100dvh) - 24px) !important;
   }
 }
@@ -2444,6 +2454,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.modal-confirm-sheet,
 .modal-overlay[data-kb-open="true"]>.modal.modal-confirm-sheet,
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
+  max-height: calc(var(--vv-height, 100vh) - 12px) !important;
   max-height: calc(var(--vv-height, 100dvh) - 12px) !important;
 }
 
@@ -3158,10 +3169,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay:not([data-kb-open="true"])>.modal.pt-sheet.broadcast-notice-modal {
     width: 100% !important;
     max-width: 100% !important;
-    height: 100vh !important;
-    height: 100dvh !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
     border-radius: 0 !important;
     border: none !important;
     box-shadow: none !important;
@@ -3182,8 +3192,10 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay[data-kb-open="true"]>.modal.pt-sheet.broadcast-notice-modal {
     width: 100% !important;
     max-width: 100% !important;
+    height: var(--vv-height, 100vh) !important;
     height: var(--vv-height, 100dvh) !important;
     min-height: 0 !important;
+    max-height: var(--vv-height, 100vh) !important;
     max-height: var(--vv-height, 100dvh) !important;
     border-radius: 0 !important;
     border: none !important;
@@ -3208,6 +3220,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay>.modal.pt-sheet.broadcast-notice-modal {
     width: min(920px, calc(100vw - 48px)) !important;
     max-width: min(920px, calc(100vw - 48px)) !important;
+    max-height: calc(100vh - 48px) !important;
     max-height: calc(100dvh - 48px) !important;
     border-radius: 8px !important;
     border: none !important;

@@ -11,6 +11,7 @@
 
 .plotmap-canvas {
   width: 100%;
+  height: calc(100vh - 118px);
   height: calc(var(--app-vh, 100dvh) - 118px);
   min-height: 480px;
   z-index: 0;
@@ -21,11 +22,8 @@
 .plotmap-shell:-webkit-full-screen {
   position: fixed !important;
   inset: 0 !important;
-  width: 100vw !important;
-  width: var(--app-vw, 100dvw) !important;
-  height: 100vh !important;
-  height: -webkit-fill-available !important;
-  height: var(--app-vh, 100dvh) !important;
+  width: auto !important;
+  height: auto !important;
   z-index: 100000 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -60,6 +58,7 @@
 @media (min-width: 901px) {
   .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
     top: max(64px, calc(env(safe-area-inset-top, 0px) + 60px)) !important;
+    max-height: calc(100vh - 130px) !important;
     max-height: calc(var(--app-vh, 100dvh) - 130px) !important;
   }
 }
@@ -2269,10 +2268,8 @@
     position: fixed;
     inset: 0;
     z-index: 0;
-    width: 100%;
-    height: 100vh;
-    height: -webkit-fill-available;
-    height: var(--app-vh, 100dvh);
+    width: auto;
+    height: auto;
   }
 
   .zones-map-area .plotmap-shell {
