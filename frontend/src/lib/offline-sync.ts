@@ -142,6 +142,8 @@ export interface OfflineOutboxItem {
   endpoint: string;
   method: "POST" | "PATCH";
   payload: Record<string, unknown>;
+  /** Payload bất biến đã gửi lần đầu, dùng nguyên vẹn cho mọi lần thử lại cùng idempotency key. */
+  submittedPayload?: Record<string, unknown>;
   mediaBindings: Record<string, OfflineMediaBinding>;
   mediaSlots: OfflineMediaSlot[];
   capturedAtIso: string;
@@ -1389,13 +1391,18 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
     const finalPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), false);
     if (!owner.isOwner()) throw new OfflineAuthChangedError();
 
+    // Ghi lại đúng nội dung trước khi gửi. Nếu máy chủ lưu thành công nhưng phản hồi bị mất,
+    // lần đồng bộ nền phải phát lại cùng payload với cùng khóa, không tính lại metadata theo thời gian.
+    item.submittedPayload = finalPayload;
+    await putOutboxItem(item);
+
     const data = await apiRequest<TResponse>(options.endpoint, {
       method,
       headers: {
         "Content-Type": "application/json",
         "X-Idempotency-Key": idempotencyKey,
       },
-      body: JSON.stringify(finalPayload),
+      body: JSON.stringify(item.submittedPayload),
       signal: fastInlineSignal,
     });
 
@@ -1586,8 +1593,12 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
         }
 
         // 2. Ghép ID tệp đã tải & gửi bản ghi kèm X-Idempotency-Key chống ghi trùng
-        const withMedia = applyMediaIdsToPayload(item.payload, item.mediaSlots, item.mediaBindings);
-        const finalPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), true);
+        if (!item.submittedPayload) {
+          const withMedia = applyMediaIdsToPayload(item.payload, item.mediaSlots, item.mediaBindings);
+          item.submittedPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), true);
+          // Lưu payload ngay lần thử đầu của hàng đợi để các lần thử sau có dấu vân tay ổn định.
+          await putOutboxItem(item);
+        }
 
         // Kiểm tra lần cuối ngay trước khi gửi: không bao giờ gửi bản ghi của hộ A bằng cookie phiên của hộ B.
         if (!owner.isOwner()) throw new OfflineAuthChangedError();
@@ -1597,7 +1608,7 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
             "Content-Type": "application/json",
             "X-Idempotency-Key": item.id,
           },
-          body: JSON.stringify(finalPayload),
+          body: JSON.stringify(item.submittedPayload),
           signal: authScopedSignal(owner.signal, RECORD_SUBMIT_TIMEOUT_MS),
         });
 
