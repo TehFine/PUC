@@ -2079,71 +2079,120 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
 .pt-diary-task-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  column-gap: 12px;
+  row-gap: 22px;
+  padding: 4px 0 8px;
 }
 
 @media (max-width: 359px) {
   .pt-diary-task-grid {
-    grid-template-columns: 1fr;
+    column-gap: 8px;
+    row-gap: 16px;
   }
+
+  .pt-diary-task-grid .pt-diary-task-chip {
+    min-height: 96px;
+  }
+
+  .pt-diary-task-grid .pt-diary-task-label {
+    font-size: 12.5px;
+  }
+}
+
+@media (min-width: 560px) {
+  .pt-diary-task-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 26px;
+  }
+}
+
+.pt-diary-task-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  outline: none !important;
+  background: transparent;
+  box-shadow: none;
+  color: #14372f;
+  font-family: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 170px;
+}
+
+.pt-diary-task-item:focus,
+.pt-diary-task-item:focus-visible {
+  outline: none !important;
 }
 
 .pt-diary-task-chip {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
+  justify-content: center;
   width: 100%;
-  min-height: 46px;
-  padding: 7px 10px;
-  border-radius: 6px;
-  border: 0 !important;
-  outline: none !important;
-  background: #ffffff;
-  color: #14372f;
-  font-family: inherit;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
-  -webkit-tap-highlight-color: transparent;
+  aspect-ratio: 1 / 1;
+  max-width: 190px;
+  min-height: 112px;
+  background: transparent;
+  pointer-events: none;
 }
 
 .pt-diary-task-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 80px;
+  height: 80px;
+  max-width: 100%;
   flex-shrink: 0;
 }
 
-.pt-diary-task-label {
-  min-width: 0;
-  flex: 1;
+.pt-diary-task-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
 }
 
-.pt-diary-task-chip:focus,
-.pt-diary-task-chip:focus-visible {
-  outline: none !important;
+.pt-diary-task-label {
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #14372f;
+  text-align: center;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pt-diary-task-item.is-selected .pt-diary-task-label {
+  background: #14372f;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+html[data-perf="lite"] .pt-diary-task-label {
+  transition: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pt-diary-task-chip:not(.is-selected):hover {
-    background: #f3f7ee;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.13),
-      0 1px 3px rgba(15, 23, 42, 0.07);
+  .pt-diary-task-item:not(.is-selected):hover .pt-diary-task-label {
+    background: #e3ebdf;
   }
-}
-
-.pt-diary-task-chip.is-selected {
-  background: #14372f;
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(20, 55, 47, 0.24),
-    0 1px 3px rgba(15, 23, 42, 0.1);
 }
 
 .pt-diary-clear-choice {

@@ -7,7 +7,7 @@ export const SPRAY_ACTIVITY_NAME = "Phun thuốc BVTV";
 export const FERTILIZE_ACTIVITY_NAME = "Bón phân";
 
 export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
-  "Tưới nước": "/watering-can.png",
+  "Tưới nước": "/new_watering.png",
   "Bón phân": "/npk.png",
   "Phun thuốc BVTV": "/pest-control.png",
   "Làm đất & Cải tạo đất": "/gardening-tools.png",
@@ -19,6 +19,28 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
   "Thu hoạch": "/harvesting.png",
   "Khác": "/note.png",
 };
+
+/**
+ * Ảnh minh họa hoạt động dùng ở lưới chọn công việc (đã nén WebP, nằm trong `public/activities/`).
+ * Công việc chưa có ảnh minh họa sẽ dùng icon nét đơn sắc ở `JOURNAL_ACTIVITY_ICONS`.
+ */
+export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
+  "Tưới nước": "/activities/tuoinuoc.webp",
+  "Bón phân": "/activities/bonphan.webp",
+  "Phun thuốc BVTV": "/activities/xitthuoc.webp",
+  "Thụ phấn bổ sung": "/activities/thuphan.webp",
+  "Làm đất & Cải tạo đất": "/activities/lamdat.webp",
+  "Xử lý ra hoa & Nuôi đọt": "/activities/xulyhoa.webp",
+  "Bao trái sầu riêng": "/activities/cotqua.webp",
+  "Tỉa cành & Tỉa quả non": "/activities/tiahoa.webp",
+  "Cắt cỏ & Dọn vườn": "/activities/catco.webp",
+  "Thu hoạch": "/activities/thuhoach.webp",
+};
+
+/** Bản thu nhỏ 224px của ảnh minh họa (nhẹ khoảng 1/3), dành cho máy cấu hình yếu hoặc màn hình mật độ thấp. */
+export function activityPictureSmallSrc(src: string): string {
+  return src.replace("/activities/", "/activities/s/");
+}
 
 export function resolveJournalActivityIcon(rawActivity: string | null | undefined): string {
   const trimmed = (rawActivity || "").trim();
@@ -32,7 +54,7 @@ export function resolveJournalActivityIcon(rawActivity: string | null | undefine
   if (lower.includes("phun thuốc") || lower.includes("bvtv") || lower.includes("sâu bệnh")) {
     return "/pest-control.png";
   }
-  if (lower.includes("tưới")) return "/watering-can.png";
+  if (lower.includes("tưới")) return "/new_watering.png";
   if (lower.includes("bón phân")) return "/npk.png";
   if (lower.includes("làm đất") || lower.includes("cải tạo đất")) return "/gardening-tools.png";
   if (lower.includes("ra hoa") || lower.includes("nuôi đọt")) return "/flowerTakeCare.png";

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { isLowEndDevice } from "@/lib/network";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal, useCatalog } from "@/hooks/use-portal";
@@ -38,6 +39,8 @@ import {
   diffDaysFromToday,
   FERTILIZE_ACTIVITY_NAME,
   JOURNAL_ACTIVITY_ICONS,
+  JOURNAL_ACTIVITY_PICTURES,
+  activityPictureSmallSrc,
   resolveInitialActivities,
   SPRAY_ACTIVITY_NAME,
   summarizeSelectedActivities,
@@ -202,6 +205,7 @@ export function UnifiedDiaryForm({
     initialDraftSlots: initialDraft?.mediaSlots,
   });
   const [saving, setSaving] = useState(false);
+  const lowEndDevice = useMemo(() => isLowEndDevice(), []);
   const [error, setError] = useState<string | null>(null);
 
   const effectivePlot = plotCode || defaultPlotCode;
@@ -765,19 +769,40 @@ export function UnifiedDiaryForm({
             {JOURNAL_ACTIVITIES.map((item) => {
               const active = selectedActivities.includes(item);
               const iconSrc = JOURNAL_ACTIVITY_ICONS[item];
+              const pictureSrc = JOURNAL_ACTIVITY_PICTURES[item];
               return (
                 <button
                   key={item}
                   type="button"
                   aria-pressed={active}
-                  className={`pt-diary-task-chip ${active ? "is-selected" : ""}`.trim()}
+                  className={`pt-diary-task-item ${active ? "is-selected" : ""}`.trim()}
                   onClick={() => toggleActivity(item)}
                 >
-                  {iconSrc && (
-                    <span className="pt-diary-task-icon" aria-hidden="true">
-                      <RadialPngIcon src={iconSrc} size={22} />
-                    </span>
-                  )}
+                  <span className="pt-diary-task-chip" aria-hidden="true">
+                    {pictureSrc ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        className="pt-diary-task-picture"
+                        src={lowEndDevice ? activityPictureSmallSrc(pictureSrc) : pictureSrc}
+                        srcSet={
+                          lowEndDevice
+                            ? undefined
+                            : `${activityPictureSmallSrc(pictureSrc)} 224w, ${pictureSrc} 480w`
+                        }
+                        sizes="(min-width: 560px) 190px, 46vw"
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    ) : (
+                      iconSrc && (
+                        <span className="pt-diary-task-icon">
+                          <RadialPngIcon src={iconSrc} size={80} />
+                        </span>
+                      )
+                    )}
+                  </span>
                   <span className="pt-diary-task-label">{item}</span>
                 </button>
               );
