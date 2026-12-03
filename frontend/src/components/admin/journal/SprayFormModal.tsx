@@ -6,7 +6,7 @@ import { toast } from "@/components/ui/Toast";
 import { FormGrid, NumberField, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
-import { submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
+import { describeQueuedRecord, submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, textOrNull, todayIso } from "@/components/admin/shared/form-utils";
 import { badgeOf, MRL_STATUS, optionsOf } from "@/components/admin/shared/labels";
@@ -386,7 +386,7 @@ export default function SprayFormModal({
     const res = await save.run(payload);
     if (!res) return;
     if (res.mode === "queued") {
-      toast.success("Đã lưu phun thuốc vào máy, tự gửi khi có sóng");
+      toast.info(describeQueuedRecord("Nhật ký phun thuốc", res.reason));
       onClose();
       return;
     }

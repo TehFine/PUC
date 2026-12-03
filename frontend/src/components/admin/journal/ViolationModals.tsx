@@ -6,7 +6,7 @@ import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
-import { submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
+import { describeQueuedRecord, submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { dateText, hasErrors, requireFields, textOrNull, todayIso } from "@/components/admin/shared/form-utils";
 import { badgeOf, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
@@ -324,7 +324,7 @@ export function ViolationFormModal({
     const res = await save.run(payload);
     if (!res) return;
     if (res.mode === "queued") {
-      toast.success("Đã lưu cảnh báo vào máy, tự gửi khi có sóng");
+      toast.info(describeQueuedRecord("Cảnh báo", res.reason));
       onClose();
       return;
     }

@@ -6,7 +6,7 @@ import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
-import { submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
+import { describeQueuedRecord, submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { dateText, hasErrors, requireFields, todayIso } from "@/components/admin/shared/form-utils";
 import { badgeOf, MINUTE_RESULT, optionsOf } from "@/components/admin/shared/labels";
@@ -266,7 +266,7 @@ export default function MinuteFormModal({
         });
         setUploadingMedia(false);
         if (outcome.mode === "queued") {
-          toast.success("Đã lưu biên bản vào máy, tự gửi khi có sóng");
+          toast.info(describeQueuedRecord("Biên bản", outcome.reason));
           onClose();
           return;
         }

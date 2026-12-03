@@ -599,6 +599,7 @@ let currentSnapshot: OfflineSyncSnapshot = EMPTY_SYNC_SNAPSHOT;
 const syncListeners = new Set<() => void>();
 let activeSyncUserId: number | null = null;
 let syncRunning = false;
+const inflightInlineItemIds = new Set<string>();
 let clearRecentTimer: ReturnType<typeof setTimeout> | undefined;
 let portalInvalidateHandler: ((keys: string[]) => void) | null = null;
 
@@ -905,6 +906,25 @@ async function putOutboxItem(item: OfflineOutboxItem): Promise<void> {
   const tx = db.transaction(STORE_OUTBOX, "readwrite");
   tx.objectStore(STORE_OUTBOX).put(item);
   await idbTxDone(tx);
+}
+
+/**
+ * Chỉ cập nhật bản ghi nếu bản ghi đó vẫn còn tồn tại trong IndexedDB (chưa bị luồng gửi nhanh
+ * hoặc thao tác người dùng xóa đi sau khi đã lưu thành công lên máy chủ), ngăn hồi sinh bản ghi ma.
+ */
+async function updateOutboxItemIfPresent(item: OfflineOutboxItem): Promise<boolean> {
+  const db = await openOfflineDb();
+  if (!db) return false;
+  const tx = db.transaction(STORE_OUTBOX, "readwrite");
+  const store = tx.objectStore(STORE_OUTBOX);
+  const current = (await idbReq(store.get(item.id))) as OfflineOutboxItem | undefined;
+  if (!current || current.userId !== item.userId) {
+    await idbTxDone(tx).catch(() => undefined);
+    return false;
+  }
+  store.put(item);
+  await idbTxDone(tx);
+  return true;
 }
 
 async function deleteOutboxItemById(id: string): Promise<void> {
@@ -1275,9 +1295,29 @@ export interface SubmitFieldRecordOptions<TResponse> {
   _phantom?: TResponse;
 }
 
+/** Lý do bản ghi được giữ lại trong máy để gửi sau, dùng để báo rõ cho người dùng. */
+export type QueueReason = "offline" | "weak-network" | "large-media" | "send-failed";
+
 export type SubmitFieldRecordResult<TResponse> =
   | { mode: "synced"; data: TResponse }
-  | { mode: "queued"; item: OfflineOutboxItem };
+  | { mode: "queued"; item: OfflineOutboxItem; reason: QueueReason };
+
+/**
+ * Câu thông báo rõ ràng khi bản ghi vào hàng đợi: nói đúng nguyên nhân, xác nhận đã lưu an toàn trên máy
+ * và cho biết hệ thống sẽ tự gửi lại, người dùng không cần ghi lại lần nữa.
+ */
+export function describeQueuedRecord(subject: string, reason: QueueReason): string {
+  switch (reason) {
+    case "offline":
+      return `Đang mất mạng. ${subject} đã lưu an toàn trên máy, sẽ tự gửi khi có mạng lại, không cần ghi lại`;
+    case "weak-network":
+      return `Mạng đang yếu. ${subject} đã lưu an toàn trên máy, sẽ tự gửi khi mạng ổn định, không cần ghi lại`;
+    case "large-media":
+      return `${subject} có nhiều ảnh hoặc video nên đã lưu trên máy và đang tự gửi ở nền, không cần ghi lại`;
+    default:
+      return `Chưa gửi được lên máy chủ. ${subject} đã lưu an toàn trên máy, sẽ tự gửi lại, không cần ghi lại`;
+  }
+}
 
 const INLINE_FAST_SYNC_BUDGET_MS = 5_500;
 
@@ -1324,6 +1364,17 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
 
   const { slots, bindings } = await prepareCompressedMediaSlots(options.mediaGroups ?? []);
 
+  const pendingSlots = slots.filter((s) => !s.uploadedId);
+  const netQuality = getNetworkQualitySnapshot();
+  const immediateReason: QueueReason | null = isDeviceOfflineNow()
+    ? "offline"
+    : netQuality !== "good"
+      ? "weak-network"
+      : pendingSlots.some((s) => s.isVideo) || pendingSlots.length > 2
+        ? "large-media"
+        : null;
+  const shouldQueueImmediately = immediateReason !== null;
+
   const item: OfflineOutboxItem = {
     id: idempotencyKey,
     userId,
@@ -1338,98 +1389,114 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
     capturedAtIso,
     capturedDateVn,
     createdAt: Date.now(),
-    status: "queued",
+    status: shouldQueueImmediately ? "queued" : "syncing",
     attempts: 0,
-    nextRetryAt: 0,
+    nextRetryAt: shouldQueueImmediately ? 0 : Date.now() + INLINE_FAST_SYNC_BUDGET_MS + 10_000,
     lastError: null,
     portalKeysToInvalidate: options.portalKeysToInvalidate,
   };
 
-  // Bước 1: Ghi cứng xuống IndexedDB ngay lập tức trước mọi thao tác mạng.
-  await putOutboxItem(item);
-  requestSwBackgroundSync();
-
-  const pendingSlots = slots.filter((s) => !s.uploadedId);
-  const netQuality = getNetworkQualitySnapshot();
-  const shouldQueueImmediately =
-    isDeviceOfflineNow() ||
-    netQuality !== "good" ||
-    pendingSlots.some((s) => s.isVideo) ||
-    pendingSlots.length > 2;
-
-  if (shouldQueueImmediately) {
-    if (owner.isOwner()) {
-      await refreshOfflineQueueState(userId);
-      if (!isDeviceOfflineNow()) {
-        void triggerOfflineSyncNow(true);
-      }
-    }
-    options.onProgress?.(null);
-    return { mode: "queued", item };
+  if (!shouldQueueImmediately) {
+    inflightInlineItemIds.add(item.id);
   }
 
-  // Bước 2: Mạng đang khỏe và còn ít (hoặc 0) ảnh nhỏ chưa tải -> thử hoàn tất trực tuyến trong ngân sách 5,5 giây.
-  const fastInlineSignal = authScopedSignal(owner.signal, INLINE_FAST_SYNC_BUDGET_MS);
-
   try {
-    if (pendingSlots.length > 0) {
-      options.onProgress?.({ done: 0, total: pendingSlots.length });
-      let done = 0;
-      for (const slot of pendingSlots) {
-        if (!owner.isOwner()) throw new OfflineAuthChangedError();
-        const uploaded = await uploadSingleSlot(slot, fastInlineSignal, false);
-        slot.uploadedId = uploaded.id;
-        slot.uploadedUrl = uploaded.url;
-        slot.blob = undefined;
-        await putOutboxItem(item);
-        done += 1;
-        options.onProgress?.({ done, total: pendingSlots.length });
-      }
-    }
-
-    const withMedia = applyMediaIdsToPayload(options.payload, slots, bindings);
-    const finalPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), false);
-    if (!owner.isOwner()) throw new OfflineAuthChangedError();
-
-    // Ghi lại đúng nội dung trước khi gửi. Nếu máy chủ lưu thành công nhưng phản hồi bị mất,
-    // lần đồng bộ nền phải phát lại cùng payload với cùng khóa, không tính lại metadata theo thời gian.
-    item.submittedPayload = finalPayload;
+    // Bước 1: Ghi cứng xuống IndexedDB ngay lập tức trước mọi thao tác mạng.
     await putOutboxItem(item);
 
-    const data = await apiRequest<TResponse>(options.endpoint, {
-      method,
-      headers: {
-        "Content-Type": "application/json",
-        "X-Idempotency-Key": idempotencyKey,
-      },
-      body: JSON.stringify(item.submittedPayload),
-      signal: fastInlineSignal,
-    });
-
-    await deleteOutboxItemById(item.id);
-    if (owner.isOwner()) {
-      await refreshOfflineQueueState(userId);
-    }
-    options.onProgress?.(null);
-    return { mode: "synced", data };
-  } catch (err) {
-    options.onProgress?.(null);
-    if (err instanceof OfflineAuthChangedError || !owner.isOwner() || isTransientNetworkError(err)) {
-      item.nextRetryAt = Date.now() + 3_000;
-      await putOutboxItem(item);
+    if (shouldQueueImmediately) {
+      requestSwBackgroundSync();
       if (owner.isOwner()) {
         await refreshOfflineQueueState(userId);
-        void triggerOfflineSyncNow(false);
+        if (!isDeviceOfflineNow()) {
+          void triggerOfflineSyncNow(true);
+        }
       }
-      return { mode: "queued", item };
+      options.onProgress?.(null);
+      return { mode: "queued", item, reason: immediateReason ?? "send-failed" };
     }
-    // Lỗi dữ liệu nghiệp vụ do máy chủ trả về ngay lúc biểu mẫu còn mở (400/403/404/409):
-    // xóa bản tạm trong hàng đợi để người dùng sửa trực tiếp trên biểu mẫu mà không bị đọng bản lỗi.
-    await deleteOutboxItemById(item.id);
-    if (owner.isOwner()) {
-      await refreshOfflineQueueState(userId);
+
+    // Bước 2: Mạng đang khỏe và còn ít (hoặc 0) ảnh nhỏ chưa tải -> thử hoàn tất trực tuyến trong ngân sách 5,5 giây.
+    const fastInlineSignal = authScopedSignal(owner.signal, INLINE_FAST_SYNC_BUDGET_MS);
+
+    try {
+      if (pendingSlots.length > 0) {
+        options.onProgress?.({ done: 0, total: pendingSlots.length });
+        let done = 0;
+        for (const slot of pendingSlots) {
+          if (!owner.isOwner()) throw new OfflineAuthChangedError();
+          const uploaded = await uploadSingleSlot(slot, fastInlineSignal, false);
+          slot.uploadedId = uploaded.id;
+          slot.uploadedUrl = uploaded.url;
+          slot.blob = undefined;
+          await updateOutboxItemIfPresent(item);
+          done += 1;
+          options.onProgress?.({ done, total: pendingSlots.length });
+        }
+      }
+
+      const withMedia = applyMediaIdsToPayload(options.payload, slots, bindings);
+      const finalPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), false);
+      if (!owner.isOwner()) throw new OfflineAuthChangedError();
+
+      // Ghi lại đúng nội dung trước khi gửi. Nếu máy chủ lưu thành công nhưng phản hồi bị mất,
+      // lần đồng bộ nền phải phát lại cùng payload với cùng khóa, không tính lại metadata theo thời gian.
+      item.submittedPayload = finalPayload;
+      await updateOutboxItemIfPresent(item);
+
+      const data = await apiRequest<TResponse>(options.endpoint, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+          "X-Idempotency-Key": idempotencyKey,
+        },
+        body: JSON.stringify(item.submittedPayload),
+        signal: fastInlineSignal,
+      });
+
+      await deleteOutboxItemById(item.id);
+      if (owner.isOwner()) {
+        await refreshOfflineQueueState(userId);
+      }
+      options.onProgress?.(null);
+      return { mode: "synced", data };
+    } catch (err) {
+      options.onProgress?.(null);
+      const serverBusy =
+        err instanceof ApiError && (err.status === 429 || err.code === "IDEMPOTENCY_IN_PROGRESS");
+      if (
+        err instanceof OfflineAuthChangedError ||
+        !owner.isOwner() ||
+        isTransientNetworkError(err) ||
+        serverBusy
+      ) {
+        item.status = "queued";
+        item.nextRetryAt = Date.now() + 3_000;
+        await updateOutboxItemIfPresent(item);
+        requestSwBackgroundSync();
+        if (owner.isOwner()) {
+          await refreshOfflineQueueState(userId);
+          // Hẹn tự gửi lại ngay sau thời gian chờ, không phải đợi nhịp kiểm tra định kỳ.
+          setTimeout(() => {
+            void triggerOfflineSyncNow(false);
+          }, 3_200);
+        }
+        return {
+          mode: "queued",
+          item,
+          reason: isDeviceOfflineNow() ? "offline" : "send-failed",
+        };
+      }
+      // Lỗi dữ liệu nghiệp vụ do máy chủ trả về ngay lúc biểu mẫu còn mở (400/403/404/409):
+      // xóa bản tạm trong hàng đợi để người dùng sửa trực tiếp trên biểu mẫu mà không bị đọng bản lỗi.
+      await deleteOutboxItemById(item.id);
+      if (owner.isOwner()) {
+        await refreshOfflineQueueState(userId);
+      }
+      throw err;
     }
-    throw err;
+  } finally {
+    inflightInlineItemIds.delete(item.id);
   }
 }
 
@@ -1516,11 +1583,27 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
   ]);
   if (!owner.isOwner()) return;
   const now = Date.now();
-  const candidates = initialItems.filter(
-    (it) =>
-      (it.status === "queued" || it.status === "syncing") &&
-      (forceIgnoreBackoff || it.nextRetryAt <= now),
-  );
+  const candidates = initialItems.filter((it) => {
+    if (inflightInlineItemIds.has(it.id)) return false;
+    if (it.status === "syncing") {
+      // Bản ghi đang ở trạng thái syncing phải tôn trọng thời hạn thuê (lease) kể cả khi có sự kiện focus/online.
+      return it.nextRetryAt <= now;
+    }
+    if (it.status === "queued") {
+      return forceIgnoreBackoff || it.nextRetryAt <= now;
+    }
+    // Tự động khôi phục các bản ghi bị kẹt trên thiết bị do lỗi đua luồng X-Idempotency-Key trước bản vá.
+    if (
+      it.status === "failed" &&
+      typeof it.lastError === "string" &&
+      it.lastError.includes("X-Idempotency-Key") &&
+      it.attempts <= 4 &&
+      it.nextRetryAt <= now
+    ) {
+      return true;
+    }
+    return false;
+  });
   const draftsNeedingPreUpload = initialAllDrafts.filter((d) =>
     d.mediaSlots.some((s) => !s.uploadedId && Boolean(s.blob)),
   );
@@ -1560,8 +1643,15 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
       if (isDeviceOfflineNow()) break;
       if (!owner.isOwner()) break;
 
+      if (inflightInlineItemIds.has(item.id)) continue;
+      const freshBeforeStart = await readOwnOutboxItem(item.id);
+      if (!freshBeforeStart) continue;
+      Object.assign(item, freshBeforeStart);
+
       item.status = "syncing";
-      await putOutboxItem(item);
+      item.nextRetryAt = Date.now() + RECORD_SUBMIT_TIMEOUT_MS + 10_000;
+      const stillPresent = await updateOutboxItemIfPresent(item);
+      if (!stillPresent) continue;
 
       const totalFiles = item.mediaSlots.length;
       let uploadedFiles = item.mediaSlots.filter((s) => Boolean(s.uploadedId)).length;
@@ -1584,7 +1674,8 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           slot.blob = undefined;
           uploadedFiles += 1;
           madeSlotProgress = true;
-          await putOutboxItem(item);
+          const savedSlot = await updateOutboxItemIfPresent(item);
+          if (!savedSlot) break;
           publishIfOwner(await listUserOutboxItems(uid), {
             isSyncing: true,
             activeItemLabel: item.label,
@@ -1592,12 +1683,20 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           });
         }
 
+        // Đọc lại bản mới nhất từ IndexedDB phòng trường hợp luồng khác vừa cập nhật hoặc xóa xong.
+        const latestBeforeSubmit = await readOwnOutboxItem(item.id);
+        if (!latestBeforeSubmit) continue;
+        if (latestBeforeSubmit.submittedPayload && !item.submittedPayload) {
+          item.submittedPayload = latestBeforeSubmit.submittedPayload;
+        }
+
         // 2. Ghép ID tệp đã tải & gửi bản ghi kèm X-Idempotency-Key chống ghi trùng
         if (!item.submittedPayload) {
           const withMedia = applyMediaIdsToPayload(item.payload, item.mediaSlots, item.mediaBindings);
           item.submittedPayload = enrichPortalFieldEvidence(item, enrichOfflineLateReason(item, withMedia), true);
           // Lưu payload ngay lần thử đầu của hàng đợi để các lần thử sau có dấu vân tay ổn định.
-          await putOutboxItem(item);
+          const savedPayload = await updateOutboxItemIfPresent(item);
+          if (!savedPayload) continue;
         }
 
         // Kiểm tra lần cuối ngay trước khi gửi: không bao giờ gửi bản ghi của hộ A bằng cookie phiên của hộ B.
@@ -1621,21 +1720,36 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
         // Đăng xuất hoặc đổi tài khoản giữa chừng: trả bản ghi về hàng đợi của đúng chủ sở hữu và dừng ngay.
         if (err instanceof OfflineAuthChangedError || !owner.isOwner()) {
           item.status = "queued";
-          await putOutboxItem(item);
+          item.nextRetryAt = 0;
+          await updateOutboxItemIfPresent(item);
           break;
         }
         if (err instanceof ApiError && err.status === 401) {
           item.status = "queued";
-          await putOutboxItem(item);
+          item.nextRetryAt = 0;
+          await updateOutboxItemIfPresent(item);
           break;
         }
-        if (err instanceof ApiError && err.status === 429) {
-          const waitMs = Math.max(10_000, (err.retryAfterSeconds ?? 15) * 1000);
+        // Máy chủ đã giữ bản ghi dưới đúng khóa của bản này (chỉ khác thông tin phụ về đường truyền do gửi hai lần):
+        // coi như đã đồng bộ, gỡ khỏi hàng đợi để không kẹt vĩnh viễn và không tạo bản ghi thứ hai.
+        if (err instanceof ApiError && err.status === 422 && err.code === "IDEMPOTENCY_KEY_REUSED") {
+          await deleteOutboxItemById(item.id);
+          syncedInBatch += 1;
+          for (const k of item.portalKeysToInvalidate ?? []) {
+            portalKeysToRefresh.add(k);
+          }
+          continue;
+        }
+        if (err instanceof ApiError && (err.status === 429 || err.code === "IDEMPOTENCY_IN_PROGRESS")) {
+          const waitMs =
+            err.code === "IDEMPOTENCY_IN_PROGRESS"
+              ? 4_000
+              : Math.max(10_000, (err.retryAfterSeconds ?? 15) * 1000);
           item.status = "queued";
           item.attempts += 1;
           item.nextRetryAt = Date.now() + waitMs;
           item.lastError = null;
-          await putOutboxItem(item);
+          await updateOutboxItemIfPresent(item);
           break;
         }
         if (isTransientNetworkError(err)) {
@@ -1648,15 +1762,19 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           item.attempts = nextAttempts;
           item.nextRetryAt = Date.now() + backoffMs;
           item.lastError = null;
-          await putOutboxItem(item);
+          await updateOutboxItemIfPresent(item);
           break;
         }
 
-        // Lỗi nghiệp vụ cần người dùng kiểm tra (400 / 403 / 404 / 409) -> không lặp vô hạn
+        // Lỗi nghiệp vụ cần người dùng kiểm tra (400 / 403 / 404 / 409 / 422) -> không lặp vô hạn
         item.status = "failed";
         item.attempts += 1;
-        item.lastError = errorMessage(err, "Máy chủ từ chối bản ghi ngoại tuyến.");
-        await putOutboxItem(item);
+        item.nextRetryAt = Date.now() + 30_000;
+        const rawErrMsg = errorMessage(err, "Máy chủ từ chối bản ghi ngoại tuyến.");
+        item.lastError = rawErrMsg.includes("X-Idempotency-Key")
+          ? "Bản ghi chờ đồng bộ không khớp với dữ liệu đã lưu trước đó. Hãy bấm Thử gửi lại hoặc Hủy bản chờ."
+          : rawErrMsg;
+        await updateOutboxItemIfPresent(item);
       }
     }
 

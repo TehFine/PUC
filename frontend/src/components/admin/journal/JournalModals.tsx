@@ -8,7 +8,7 @@ import { CheckboxField, FormGrid, SelectField, TextAreaField, TextField, type Op
 import { isCoopStaffRole } from "@/constants/roles";
 import { useMutation } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
-import { submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
+import { describeQueuedRecord, submitFieldRecordWithOfflineQueue } from "@/lib/offline-sync";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { dateText, hasErrors, requireFields, textOrNull, todayIso } from "@/components/admin/shared/form-utils";
 import { MultiPhotoField, StoredMediaGallery, useMultiPhotoPicker } from "@/components/portal/shared/controls";
@@ -348,7 +348,7 @@ export function JournalFormModal({
     const res = await save.run(payload);
     if (!res) return;
     if (res.mode === "queued") {
-      toast.success("Đã lưu nhật ký vào máy, tự gửi khi có sóng");
+      toast.info(describeQueuedRecord("Nhật ký", res.reason));
       onClose();
       return;
     }

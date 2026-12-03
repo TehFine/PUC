@@ -9,6 +9,7 @@ import {
   buildClientEvidenceClockMeta,
   clearWorkingFieldDraft,
   saveOfflineFieldDraft,
+  describeQueuedRecord,
   submitFieldRecordWithOfflineQueue,
   type OfflineFieldDraft,
 } from "@/lib/offline-sync";
@@ -593,7 +594,7 @@ export function UnifiedDiaryForm({
           invalidatePortal("journal", "spray", "violations", "overview");
           toast.success("Đã lưu nhật ký phun thuốc");
         } else {
-          toast.success("Đã lưu vào máy, tự gửi khi có sóng");
+          toast.info(describeQueuedRecord("Nhật ký phun thuốc", outcome.reason));
         }
         onDone();
         return;
@@ -651,7 +652,7 @@ export function UnifiedDiaryForm({
         invalidatePortal("journal", "spray", "violations", "overview");
         toast.success("Đã lưu nhật ký canh tác");
       } else {
-        toast.success("Đã lưu vào máy, tự gửi khi có sóng");
+        toast.info(describeQueuedRecord("Nhật ký", outcome.reason));
       }
       onDone();
     } catch (err) {

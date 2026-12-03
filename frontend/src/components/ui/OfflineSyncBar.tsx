@@ -14,6 +14,14 @@ import {
 } from "@/lib/offline-sync";
 import { isSafeMediaUrl, isSafeRasterDataUrl } from "@/utils/url-safety";
 
+function sanitizeOutboxError(message: string | null): string | null {
+  if (!message) return null;
+  if (message.includes("X-Idempotency-Key")) {
+    return "Bản ghi đang chờ xác nhận đối soát với máy chủ. Bấm Thử gửi lại để hoàn tất hoặc Hủy bản chờ.";
+  }
+  return message;
+}
+
 function formatSyncTimestamp(iso: string): string {
   try {
     return new Intl.DateTimeFormat("vi-VN", {
@@ -236,7 +244,7 @@ export default function OfflineSyncBar() {
                     )}
 
                     {item.lastError && (
-                      <p className="offline-queue-error">{item.lastError}</p>
+                      <p className="offline-queue-error">{sanitizeOutboxError(item.lastError)}</p>
                     )}
 
                     <div className="offline-queue-foot">
@@ -304,13 +312,17 @@ export function OfflinePendingDiaryCards({
   kinds: Array<OfflineOutboxItem["kind"]>;
 }) {
   const sync = useOfflineSyncState();
+  const [deletingItem, setDeletingItem] = useState<OfflineOutboxItem | null>(null);
   const matching = sync.items.filter((it) => kinds.includes(it.kind));
   if (matching.length === 0) return null;
 
   return (
     <div className="offline-inline-section">
       <div className="offline-inline-header">
-        <span className="offline-sync-eyebrow">BẢN GHI TRÊN THIẾT BỊ CHỜ ĐỒNG BỘ ({matching.length})</span>
+        <span className="offline-sync-eyebrow">BẢN GHI TRÊN THIẾT BỊ CHỜ ĐỒNG BỘ</span>
+        <p className="offline-inline-note">
+          Hệ thống tự gửi lên khi có mạng ổn định, bà con không cần ghi lại. Bản ghi đã gửi sẽ tự biến mất khỏi danh sách này.
+        </p>
       </div>
       <div className="offline-queue-list">
         {matching.map((item) => {
@@ -349,11 +361,53 @@ export function OfflinePendingDiaryCards({
                   ))}
                 </div>
               )}
-              {item.lastError && <p className="offline-queue-error">{item.lastError}</p>}
+              {item.lastError && <p className="offline-queue-error">{sanitizeOutboxError(item.lastError)}</p>}
+              {item.status === "failed" && (
+                <div className="offline-queue-foot">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => {
+                      toast.info("Đang đối soát và gửi lại bản ghi");
+                      void retryOfflineOutboxItem(item.id);
+                    }}
+                  >
+                    Thử gửi lại
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-sm"
+                    onClick={() => setDeletingItem(item)}
+                  >
+                    Hủy bản chờ
+                  </button>
+                </div>
+              )}
             </article>
           );
         })}
       </div>
+
+      {deletingItem && (
+        <ConfirmDialog
+          title="Hủy bản ghi chờ đồng bộ"
+          message={
+            <>
+              Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên thiết bị?
+            </>
+          }
+          confirmLabel="Xóa bản ghi"
+          danger
+          onConfirm={() => {
+            const id = deletingItem.id;
+            setDeletingItem(null);
+            void removeOfflineOutboxItem(id).then(() => {
+              toast.success("Đã xóa bản ghi chờ gửi");
+            });
+          }}
+          onClose={() => setDeletingItem(null)}
+        />
+      )}
     </div>
   );
 }
