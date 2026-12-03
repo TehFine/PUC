@@ -58,7 +58,7 @@ async function trimCache(cacheName, maxItems) {
 function isStaticAssetPath(pathname) {
   if (pathname.startsWith("/_next/static/")) return true;
   if (
-    /^\/(diseases|pesticides|fertilizers|varieties|training|stages|fonts|icons)\//.test(pathname)
+    /^\/(diseases|pesticides|fertilizers|varieties|training|stages|fonts|icons|activities)\//.test(pathname)
   ) {
     return true;
   }
