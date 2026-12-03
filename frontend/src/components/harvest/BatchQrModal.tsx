@@ -933,15 +933,15 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           cursor: pointer;
           text-overflow: ellipsis;
           background-image:
-            linear-gradient(45deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%),
-            linear-gradient(135deg, transparent 42%, #14372f 45%, #14372f 59%, transparent 62%);
+            linear-gradient(45deg, transparent calc(50% - 0.9px), #14372f calc(50% - 0.9px), #14372f calc(50% + 0.9px), transparent calc(50% + 0.9px)),
+            linear-gradient(135deg, transparent calc(50% - 0.9px), #14372f calc(50% - 0.9px), #14372f calc(50% + 0.9px), transparent calc(50% + 0.9px));
           background-repeat: no-repeat;
           background-position:
-            right 17px center,
-            right 12px center;
+            right 18px top 50%,
+            right 12px top 50%;
           background-size:
-            5px 5px,
-            5px 5px;
+            6px 9px,
+            6px 9px;
         }
 
         .bqr-select:hover,

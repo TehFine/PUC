@@ -1,4 +1,5 @@
 import React from "react";
+import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface CloseCircleIconProps
@@ -25,14 +26,12 @@ export function CloseCircleIcon({
       focusable="false"
       className={className}
       style={{
+        ...buildInlineSvgStyle(def?.a),
         width: size,
         height: size,
-        display: "block",
-        flexShrink: 0,
         ...style,
       }}
       aria-hidden="true"
-      {...def?.a}
       {...props}
     >
       {def?.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}

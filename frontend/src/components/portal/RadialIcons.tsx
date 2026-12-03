@@ -1,4 +1,5 @@
 import React from "react";
+import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface RadialIconProps {
@@ -31,16 +32,29 @@ export function RadialPngIcon({
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox={def.v}
-          width="100%"
-          height="100%"
           focusable="false"
           aria-hidden="true"
-          style={{ display: "block", flexShrink: 0 }}
-          {...def.a}
+          style={buildInlineSvgStyle(def.a)}
         >
           {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
         </svg>
-      ) : null}
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+          }}
+        />
+      )}
     </span>
   );
 }

@@ -1,4 +1,5 @@
 import React, { type CSSProperties } from "react";
+import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface PublicIconProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
@@ -34,10 +35,10 @@ export function PublicIcon({
     ...style,
   };
 
-  const rootSvgAttrs =
-    def?.a && strokeWidth !== undefined && def.a.stroke
-      ? { ...def.a, strokeWidth: String(strokeWidth) }
-      : def?.a;
+  const svgStyle = buildInlineSvgStyle(
+    def?.a,
+    strokeWidth !== undefined && def?.a?.stroke ? { strokeWidth: String(strokeWidth) } : undefined,
+  );
 
   return (
     <span
@@ -50,15 +51,24 @@ export function PublicIcon({
         <svg
           xmlns="http://www.w3.org/2000/svg"
           viewBox={def.v}
-          width="100%"
-          height="100%"
           focusable="false"
           aria-hidden="true"
-          {...rootSvgAttrs}
+          style={svgStyle}
         >
           {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
         </svg>
-      ) : null}
+      ) : (
+        // Icon da mau giu lam anh tinh rieng (nam trong danh sach loai tru cua bo sinh icon): hien nguyen anh goc.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          style={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
+        />
+      )}
     </span>
   );
 }

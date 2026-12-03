@@ -1036,11 +1036,11 @@
   border: 1px solid var(--tr-line-strong);
   background-color: var(--tr-surface-alt);
   background-image:
-    radial-gradient(circle closest-side, transparent 66%, #666662 72%, #666662 94%, transparent 100%),
-    linear-gradient(45deg, transparent 39%, #666662 43%, #666662 61%, transparent 65%);
+    radial-gradient(circle closest-side, transparent calc(100% - 2px), #666662 calc(100% - 2px), #666662 calc(100% - 0.4px), transparent 100%),
+    linear-gradient(to bottom left, transparent calc(50% - 0.9px), #666662 calc(50% - 0.9px), #666662 calc(50% + 0.9px), transparent calc(50% + 0.9px));
   background-repeat: no-repeat;
   background-position:
-    left 16px top calc(50% - 2px),
+    left 16px top calc(50% - 1.5px),
     left 25px top calc(50% + 4px);
   background-size:
     11px 11px,

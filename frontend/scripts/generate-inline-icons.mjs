@@ -29,6 +29,7 @@ const EXCLUDED_PUBLIC_ROOT_PNGS = new Set([
   "/icon-192.png",
   "/apple-touch-icon.png",
   "/newlogo.png",
+  "/new_watering.png",
 ]);
 
 const MAX_TRACE_DIM = 128;
@@ -103,13 +104,17 @@ function scanReferencedIcons(validPublicPaths) {
   return [...referenced].sort();
 }
 
-function parseXmlAttributes(attrText) {
+function parseXmlAttributes(attrText, isRoot = false) {
   const attrs = {};
   const attrRegex = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
   for (const m of attrText.matchAll(attrRegex)) {
     const rawKey = m[1];
     const val = m[2] ?? m[3] ?? "";
-    if (rawKey === "xmlns" || rawKey === "width" || rawKey === "height" || rawKey === "class") {
+    if (rawKey === "xmlns" || rawKey === "class") {
+      continue;
+    }
+    // Chi bo width/height cua the goc `<svg>`; hinh con (`<rect width height>`) phai giu nguyen kich thuoc.
+    if (isRoot && (rawKey === "width" || rawKey === "height")) {
       continue;
     }
     const reactKey = SVG_ATTR_TO_REACT[rawKey] ?? rawKey;
@@ -146,7 +151,7 @@ function convertSvgFileToDef(rawSvg) {
     throw new Error("Invalid SVG root element");
   }
 
-  const rootRawAttrs = parseXmlAttributes(svgOpenMatch[1]);
+  const rootRawAttrs = parseXmlAttributes(svgOpenMatch[1], true);
   const viewBox = rootRawAttrs.viewBox || "0 0 24 24";
   delete rootRawAttrs.viewBox;
 
