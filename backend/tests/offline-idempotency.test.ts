@@ -80,6 +80,16 @@ describe("Đồng bộ vùng sóng yếu & Chống ghi trùng bằng X-Idempoten
       expect(retry.headers["x-idempotency-replayed"]).toBe("true");
       expect(retry.body.id).toBe(createdId);
 
+      // 3b. Nếu lượt đầu gửi trực tuyến (offlineQueued: false) đã lưu thành công trên máy chủ nhưng rớt mạng chiều về,
+      // lượt đồng bộ nền tiếp theo gửi lại cùng bản ghi với offlineQueued: true vẫn phải phát lại 201 mượt mà (không báo lỗi 422)
+      const deferredRetry = await farmerAn
+        .post("/api/portal/journal")
+        .set("X-Idempotency-Key", idemKey)
+        .send({ ...payload, offlineQueued: true });
+      expect(deferredRetry.status).toBe(201);
+      expect(deferredRetry.headers["x-idempotency-replayed"]).toBe("true");
+      expect(deferredRetry.body.id).toBe(createdId);
+
       // Kiểm tra danh sách nhật ký: chỉ có duy nhất 1 bản ghi với nội dung này, không bị nhân đôi
       const list = await farmerAn.get("/api/portal/journal");
       expect(list.status).toBe(200);

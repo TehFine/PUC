@@ -27,9 +27,47 @@ function canonicalJson(value: unknown, depth = 0): string {
   return `{${entries.join(",")}}`;
 }
 
-/** SHA-256 của phương thức, đường dẫn và nội dung yêu cầu: cùng khóa mà khác nội dung thì không được phát lại kết quả cũ. */
-export function requestFingerprint(method: string, path: string, body: unknown): string {
+/**
+ * Loại bỏ các trường cờ kỹ thuật chỉ phản ánh trạng thái đường truyền lúc gửi
+ * (như `offlineQueued` đổi từ `false` ở luồng gửi nhanh trực tuyến sang `true` khi chuyển sang hàng đợi nền)
+ * để cùng một bản ghi nhật ký hiện trường luôn có dấu vân tay nhất quán giữa các lần phát lại.
+ */
+function stripTransportMetadata(body: unknown): unknown {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return body;
+  }
+  if (!Object.prototype.hasOwnProperty.call(body, "offlineQueued")) {
+    return body;
+  }
+  const rest: Record<string, unknown> = { ...(body as Record<string, unknown>) };
+  delete rest.offlineQueued;
+  return rest;
+}
+
+function rawFingerprint(method: string, path: string, body: unknown): string {
   return createHash("sha256").update(`${method}\n${path}\n${canonicalJson(body)}`).digest("hex");
+}
+
+/** SHA-256 của phương thức, đường dẫn và nội dung nghiệp vụ: cùng khóa mà khác nội dung thì không được phát lại kết quả cũ. */
+export function requestFingerprint(method: string, path: string, body: unknown): string {
+  return rawFingerprint(method, path, stripTransportMetadata(body));
+}
+
+function isCompatibleStoredFingerprint(
+  storedHash: string,
+  currentHash: string,
+  method: string,
+  path: string,
+  body: unknown,
+): boolean {
+  if (storedHash === currentHash) return true;
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
+  // Tương thích ngược với các khóa đã lưu trong vòng 48 giờ trước bản vá (khi `offlineQueued` còn nằm trong chuỗi băm).
+  const base = stripTransportMetadata(body) as Record<string, unknown>;
+  return (
+    storedHash === rawFingerprint(method, path, { ...base, offlineQueued: false }) ||
+    storedHash === rawFingerprint(method, path, { ...base, offlineQueued: true })
+  );
 }
 
 /**
@@ -58,7 +96,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     }
 
     if (!IDEMPOTENCY_KEY_RE.test(idemKey)) {
-      throw badRequest("Khóa X-Idempotency-Key không hợp lệ.");
+      throw badRequest("Mã định danh đồng bộ bản ghi không hợp lệ.");
     }
 
     const userId = req.user?.id;
@@ -71,17 +109,21 @@ export class IdempotencyInterceptor implements NestInterceptor {
     }
 
     const normalizedPath = (req.originalUrl || req.path).slice(0, 200);
-    const requestHash = requestFingerprint(method, normalizedPath, (req as { body?: unknown }).body);
+    const reqBody = (req as { body?: unknown }).body;
+    const requestHash = requestFingerprint(method, normalizedPath, reqBody);
     const existing = await this.idempotency.findCompleted(userId, idemKey);
     if (existing) {
       if (existing.method !== method || existing.path !== normalizedPath) {
-        throw badRequest("Khóa X-Idempotency-Key đã được dùng cho một thao tác khác.");
+        throw badRequest("Mã đồng bộ của bản ghi này đã được dùng cho một thao tác khác.");
       }
       // Bản ghi cũ chưa có dấu vân tay (trước bản vá) vẫn được phát lại để tương thích ngược.
-      if (existing.requestHash && existing.requestHash !== requestHash) {
+      if (
+        existing.requestHash &&
+        !isCompatibleStoredFingerprint(existing.requestHash, requestHash, method, normalizedPath, reqBody)
+      ) {
         throw new AppException(
           422,
-          "Khóa X-Idempotency-Key đã được dùng với nội dung khác. Vui lòng tạo khóa mới cho bản ghi này.",
+          "Bản ghi chờ đồng bộ có dữ liệu không khớp với bản đã lưu trước đó. Vui lòng hủy bản chờ và kiểm tra lại danh sách nhật ký.",
           "IDEMPOTENCY_KEY_REUSED",
         );
       }
