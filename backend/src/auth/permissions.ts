@@ -150,9 +150,10 @@ export const POLICY: Record<ResourceKey, Partial<Record<Action, Role[]>>> = {
   approvals: { read: OVERSIGHT, create: HTX, update: HTX, delete: ADMIN },
   schedule: { read: STAFF, create: HTX_OR_INSPECTOR, update: HTX_OR_INSPECTOR, delete: ADMIN },
   minutes: { read: STAFF, create: INSPECTOR, update: INSPECTOR, delete: ADMIN },
-  journal: { read: STAFF, create: FIELD_WRITERS, update: FIELD_WRITERS, delete: ADMIN },
+  // Nhật ký canh tác & phun thuốc của nông hộ: quản trị viên và cán bộ không được phép sửa hoặc xóa (chống sửa ngầm/làm mất dấu vết cách ly PHI).
+  journal: { read: STAFF, create: FIELD_WRITERS },
   violations: { read: OVERSIGHT, create: INSPECTOR, update: INSPECTOR, delete: ADMIN },
-  spray: { read: STAFF, create: FIELD_WRITERS, update: FIELD_WRITERS, delete: ADMIN },
+  spray: { read: STAFF, create: FIELD_WRITERS },
   testing: { read: SUPPLY_CHAIN_READERS, create: INSPECTOR, update: INSPECTOR, delete: ADMIN },
   harvest: { read: SUPPLY_CHAIN_READERS, create: HTX, update: HTX, delete: ADMIN },
   training: { read: ALL, create: HTX, update: HTX, delete: ADMIN },
@@ -179,8 +180,8 @@ export const POLICY: Record<ResourceKey, Partial<Record<Action, Role[]>>> = {
   "audit-log": { read: AUDIT_READERS },
   plots: { read: STAFF, create: HTX, update: PLOT_SHAPE_EDITORS },
   "plot-measurements": { read: STAFF, create: HTX_OR_INSPECTOR },
-  // Cổng hộ dân: chỉ tài khoản nông dân được xem/ghi dữ liệu của chính hộ mình (phạm vi áp dụng ở PortalService).
-  portal: { read: FARMER, create: FARMER },
+  // Cổng hộ dân: chỉ tài khoản nông dân được xem/ghi/tự chỉnh sửa trong 24h dữ liệu của chính hộ mình (phạm vi áp dụng ở PortalService).
+  portal: { read: FARMER, create: FARMER, update: FARMER },
   // Duyệt tài khoản hộ dân tự đăng ký (xem, duyệt = update, từ chối = delete).
   registrations: { read: HTX, update: HTX, delete: HTX },
   contracts: { read: SUPPLY_CHAIN_READERS, create: HTX, update: HTX, delete: ADMIN },

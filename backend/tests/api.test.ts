@@ -5,6 +5,7 @@ import type { Server } from "node:http";
 import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { configureApp } from "../src/app.setup";
+import { DatabaseService } from "../src/database/database.service";
 import { TEST_PASSWORD } from "./constants";
 
 const USERS = {
@@ -284,15 +285,28 @@ describe("kiểm tra dữ liệu đầu vào", () => {
 });
 
 describe("tài khoản và audit log", () => {
-  it("không trả băm mật khẩu và không tự khóa/xóa chính mình", async () => {
+  it("ẩn tài khoản admin khỏi danh sách, chặn tạo role admin trên giao diện và không tự khóa/xóa chính mình", async () => {
     const agent = await loggedIn(USERS.admin);
     const list = await agent.get("/api/accounts");
     expect(list.status).toBe(200);
     expect(JSON.stringify(list.body)).not.toMatch(/password|hash|\$2[aby]\$/i);
+    expect(
+      list.body.data.some((a: { username: string; role: string }) => a.role === "admin" || a.username === USERS.admin),
+    ).toBe(false);
 
-    const me = list.body.data.find((a: { username: string }) => a.username === USERS.admin);
+    const meRes = await agent.get("/api/auth/me");
+    expect(meRes.status).toBe(200);
+    const me = meRes.body.user as { id: number; username: string };
+    expect((await agent.get(`/api/accounts/${me.id}`)).status).toBe(404);
     expect((await agent.patch(`/api/accounts/${me.id}`).send({ status: "locked" })).status).toBe(403);
     expect((await agent.delete(`/api/accounts/${me.id}`)).status).toBe(403);
+    expect(
+      (
+        await agent
+          .post("/api/accounts")
+          .send({ fullName: "Giả mạo Admin", username: "fake_admin_ui", password: "AdminPassword123", role: "admin" })
+      ).status,
+    ).toBe(400);
   });
 
   it("khóa tài khoản có hiệu lực ngay với phiên đang đăng nhập", async () => {
@@ -377,7 +391,9 @@ describe("cổng hộ dân (/api/portal)", () => {
     expect(res.status).toBe(200);
     expect(res.body.user).toMatchObject({ role: "farmer" });
     expect(res.body.user.householdId).toEqual(expect.any(Number));
-    expect(res.body.permissions.portal).toEqual(["read", "create"]);
+    expect(res.body.permissions.portal).toEqual(["read", "create", "update"]);
+    expect(res.body.permissions.journal).toBeUndefined();
+    expect(res.body.permissions.spray).toBeUndefined();
     expect(res.body.permissions.households).toBeUndefined();
     expect(res.body.permissions.accounts).toBeUndefined();
   });
@@ -425,8 +441,8 @@ describe("cổng hộ dân (/api/portal)", () => {
         "file",
         Buffer.from(
           "ffd8ffdb004300" +
-            "08".repeat(64) +
-            "ffc0000b080001000101011100ffc40014000100000000000000000000000000000000ffc40014100100000000000000000000000000000000ffda0008010100003f003fffd9",
+          "08".repeat(64) +
+          "ffc0000b080001000101011100ffc40014000100000000000000000000000000000000ffc40014100100000000000000000000000000000000ffda0008010100003f003fffd9",
           "hex",
         ),
         "field.jpg",
@@ -470,10 +486,13 @@ describe("cổng hộ dân (/api/portal)", () => {
     expect((await an.post("/api/portal/spray").send({ pesticideId: 999999, dose: "1", areaHa: 1 })).status).toBe(400);
     expect((await an.post("/api/portal/spray").send({ pesticideId: allowed.id, dose: "1", areaHa: -2 })).status).toBe(400);
 
-    // Dọn 2 đợt phun không gắn thửa của test này để không khóa cách ly toàn bộ thửa của Hộ 1 ở các suite sau
+    // Quản trị viên bị chặn xóa nhật ký phun thuốc của nông hộ (403); dọn dữ liệu kiểm thử trực tiếp trong CSDL
     const admin = await loggedIn(USERS.admin);
-    expect((await admin.delete(`/api/spray/${ok.body.id}`)).status).toBe(200);
-    expect((await admin.delete(`/api/spray/${bad.body.id}`)).status).toBe(200);
+    expect((await admin.delete(`/api/spray/${ok.body.id}`)).status).toBe(403);
+    expect((await admin.delete(`/api/spray/${bad.body.id}`)).status).toBe(403);
+    await nest
+      .get(DatabaseService)
+      .query("DELETE FROM spray_records WHERE id = ANY($1::bigint[])", [[ok.body.id, bad.body.id]]);
   });
 
   it("gửi hồ sơ xin duyệt hiện ở danh sách duyệt của cán bộ HTX", async () => {

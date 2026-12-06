@@ -11,9 +11,6 @@ import { assertPlotOwned } from "../../portal/common/portal-context";
 import { UploadsService } from "../../uploads/uploads.service";
 import type { VerifyJournalDto } from "./journal.dto";
 
-const SEALED_LEDGER_ERR =
-  "Bản ghi sổ cái đã quá thời hạn 24 giờ niêm phong hoặc đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.";
-
 const DIARY_VERIFIER_ROLES: ReadonlySet<string> = new Set([
   "admin",
   "htx_head",
@@ -34,16 +31,6 @@ const STAFF_ROLE_LABELS: Record<string, string> = {
   enterprise: "Doanh nghiệp",
   farmer: "Chủ hộ",
 };
-
-interface ExistingJournalRow {
-  household_id: number;
-  plot_code: string | null;
-  activity: string;
-  server_recorded_at: Date | string | null;
-  photo_id: number | null;
-  photo_ids: number[] | null;
-  edit_count: number | null;
-}
 
 @Injectable()
 export class JournalService extends BaseCrudService {
@@ -85,41 +72,12 @@ export class JournalService extends BaseCrudService {
     return method === "PATCH" ? "Chỉnh sửa nhật ký" : undefined;
   }
 
-  private async assertNotExportLocked(
-    householdId: number,
-    plotCode: string | null | undefined,
-    recordedAt?: Date | string | null,
-  ) {
-    if (!householdId || householdId <= 0) return;
-    const cleanPlot = typeof plotCode === "string" ? plotCode.trim() : "";
-    const recIso = recordedAt ? new Date(recordedAt).toISOString() : null;
-    const locked = await this.db.query(
-      `SELECT 1
-       FROM harvest_contributions hc
-       JOIN harvest_lots hl ON hl.id = hc.lot_id
-       WHERE hc.household_id = $1
-         AND hl.status IN ('in_transit', 'delivered', 'exported')
-         AND ($2 = '' OR hc.plot_code IS NULL OR btrim(hc.plot_code) = '' OR upper(hc.plot_code) = upper($2))
-         AND ($3::timestamptz IS NULL OR hl.created_at >= $3::timestamptz)
-       LIMIT 1`,
-      [householdId, cleanPlot, recIso],
-    );
-    if ((locked.rowCount ?? 0) > 0) {
-      throw badRequest(SEALED_LEDGER_ERR);
-    }
-  }
-
-  private async assertJournalEditable(existing: ExistingJournalRow) {
-    if (existing.server_recorded_at) {
-      const recordedMs = new Date(existing.server_recorded_at).getTime();
-      if (Number.isFinite(recordedMs) && Date.now() - recordedMs > 24 * 3600_000) {
-        throw badRequest(SEALED_LEDGER_ERR);
-      }
-    }
-    await this.assertNotExportLocked(Number(existing.household_id), existing.plot_code, existing.server_recorded_at);
-  }
-
   protected override async prepare(input: Record<string, unknown>, context: WriteContext) {
+    if (context.method === "PATCH") {
+      throw forbidden(
+        "Quản trị viên và cán bộ không được phép chỉnh sửa nội dung nhật ký của nông hộ để đảm bảo tính toàn vẹn truy xuất nguồn gốc.",
+      );
+    }
     if (!isStaffInCuneCoopScope(context.user, true)) {
       throw forbidden("Bạn không có quyền thao tác nhật ký canh tác ngoài phạm vi quản lý.");
     }
@@ -139,33 +97,10 @@ export class JournalService extends BaseCrudService {
       throw badRequest("Ngày thực hiện không được ở tương lai. Chỉ ghi nhận nhật ký cho công việc đã thực hiện.");
     }
 
-    let existing: ExistingJournalRow | undefined;
-    if (context.method === "PATCH" && context.id !== undefined) {
-      const exRes = await this.db.query<ExistingJournalRow>(
-        "SELECT household_id, plot_code, activity, server_recorded_at, photo_id, photo_ids, edit_count FROM journal_entries WHERE id = $1",
-        [context.id],
-      );
-      existing = exRes.rows[0];
-      if (!existing) {
-        delete out.recorder;
-        delete out.hasPhoto;
-        return out;
-      }
-      await assertHouseholdInScope(this.db, { householdId: existing.household_id }, context.user);
-      await this.assertJournalEditable(existing);
-      delete out.recorder;
-      out.updatedByUserId = context.user.id;
-      out.updatedByName = context.user.fullName;
-      out.updatedByRole = context.user.role;
-      out.updatedAt = new Date().toISOString();
-      out.editCount = Number(existing.edit_count ?? 0) + 1;
-    } else {
-      out.recorder = context.user.fullName;
-    }
+    out.recorder = context.user.fullName;
 
-    const effectiveHouseholdId = Number(out.householdId ?? existing?.household_id ?? 0);
-    const effectivePlotCode =
-      out.plotCode !== undefined ? (typeof out.plotCode === "string" ? out.plotCode : null) : (existing?.plot_code ?? null);
+    const effectiveHouseholdId = Number(out.householdId ?? 0);
+    const effectivePlotCode = typeof out.plotCode === "string" ? out.plotCode : null;
     if (effectiveHouseholdId > 0 && effectivePlotCode) {
       out.plotCode = await assertPlotOwned(this.db, effectiveHouseholdId, effectivePlotCode);
     }
@@ -192,39 +127,14 @@ export class JournalService extends BaseCrudService {
         out.photoIds = [];
         out.hasPhoto = false;
       }
-    } else if (context.method === "POST") {
-      out.hasPhoto = false;
     } else {
-      out.hasPhoto = Boolean(
-        existing?.photo_id || (Array.isArray(existing?.photo_ids) && existing.photo_ids.length > 0),
-      );
-    }
-
-    if (
-      context.method === "PATCH" &&
-      existing &&
-      (effectiveHouseholdId !== Number(existing.household_id) ||
-        (out.plotCode ?? existing.plot_code ?? null) !== (existing.plot_code ?? null))
-    ) {
-      await this.assertNotExportLocked(effectiveHouseholdId, (out.plotCode as string | null | undefined) ?? existing.plot_code);
+      out.hasPhoto = false;
     }
 
     if (effectiveHouseholdId > 0) {
       const activityName =
-        typeof out.activity === "string" && out.activity.trim()
-          ? out.activity.trim()
-          : (existing?.activity ?? "Chăm sóc vườn");
-      const resolvedPlotCode = (typeof out.plotCode === "string" ? out.plotCode : existing?.plot_code) ?? null;
-
-      if (context.method === "PATCH" && existing && context.user.role !== "farmer") {
-        out._notifyHouseholdEdit = {
-          householdId: effectiveHouseholdId,
-          activity: activityName,
-          plotCode: resolvedPlotCode,
-          actorName: context.user.fullName,
-          actorRole: context.user.role,
-        };
-      }
+        typeof out.activity === "string" && out.activity.trim() ? out.activity.trim() : "Chăm sóc vườn";
+      const resolvedPlotCode = typeof out.plotCode === "string" ? out.plotCode : null;
 
       out._notifyJournalChange = {
         method: context.method,
@@ -309,18 +219,10 @@ export class JournalService extends BaseCrudService {
     );
   }
 
-  protected override async guardDelete(id: number, user: AuthUser) {
-    if (!isStaffInCuneCoopScope(user, true)) {
-      throw forbidden("Bạn không có quyền xóa nhật ký canh tác ngoài phạm vi quản lý.");
-    }
-    const { rows } = await this.db.query<ExistingJournalRow>(
-      "SELECT household_id, plot_code, activity, server_recorded_at, photo_id, photo_ids, edit_count FROM journal_entries WHERE id = $1",
-      [id],
+  protected override async guardDelete(_id: number, _user: AuthUser) {
+    throw forbidden(
+      "Quản trị viên và cán bộ không được phép xóa nhật ký của nông hộ để đảm bảo tính toàn vẹn truy xuất nguồn gốc.",
     );
-    if (rows[0]) {
-      await assertHouseholdInScope(this.db, { householdId: rows[0].household_id }, user);
-      await this.assertJournalEditable(rows[0]);
-    }
   }
 
   /**

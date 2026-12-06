@@ -9,7 +9,7 @@ import {
   villageScope,
 } from "../../common/crud/village-scope";
 import { camelRow, camelRows } from "../../common/sql/rows";
-import { hasPublicTable } from "../../common/sql/schema-cache";
+import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { DatabaseService } from "../../database/database.service";
 import { INSPECTION_ROLES } from "../../portal/common/admin-links";
 import { buildHarvestContributionScope, buildHarvestLotScope } from "../harvest/harvest.service";
@@ -124,6 +124,7 @@ export class DashboardService {
         ? hasPublicTable(this.db, "care_milestone_declarations")
         : Promise.resolve(false),
     ]);
+    const hasPlotZoneCode = hasPlots ? await hasPublicColumn(this.db, "plots", "zone_code") : false;
     const dedupCareSpraySql =
       canReadJournal && canReadSpray && hasCareDeclarations
         ? "AND NOT EXISTS (SELECT 1 FROM care_milestone_declarations cmd WHERE cmd.spray_record_id = sr.id AND cmd.journal_entry_id IS NOT NULL)"
@@ -506,6 +507,7 @@ export class DashboardService {
                SELECT household_id,
                       COUNT(id)::int AS p_cnt,
                       COALESCE(SUM(area_ha), 0)::numeric AS p_area
+                      ${hasPlotZoneCode ? ", MAX(NULLIF(btrim(zone_code), '')) AS p_zone" : ""}
                FROM plots
                WHERE household_id IS NOT NULL
                GROUP BY household_id
@@ -514,11 +516,17 @@ export class DashboardService {
                SELECT v0.id AS village_id,
                       COUNT(p.id)::int AS p_cnt,
                       COALESCE(SUM(p.area_ha), 0)::numeric AS p_area
+                      ${hasPlotZoneCode ? ", MAX(NULLIF(btrim(p.zone_code), '')) AS p_zone" : ""}
                FROM villages v0
                JOIN plots p ON p.household_id IS NULL AND lower(btrim(p.village)) = lower(btrim(v0.name))
                GROUP BY v0.id
              )
              SELECT v.id, v.name,
+                    ${
+                      hasPlotZoneCode
+                        ? "COALESCE(MAX(hp.p_zone), MAX(up.p_zone), MAX(regexp_replace(h.code, '-(?:H|T)\\d+$', '', 'i')) FILTER (WHERE h.code ~* '^(?:66-PUC-|VN-)'))"
+                        : "MAX(regexp_replace(h.code, '-(?:H|T)\\d+$', '', 'i')) FILTER (WHERE h.code ~* '^(?:66-PUC-|VN-)')"
+                    } AS zone_code,
                     CASE WHEN count(h.id) > 0 THEN count(h.id)::int ELSE v.household_count END AS households,
                     count(h.id) FILTER (WHERE h.status = 'qualified')::int AS qualified,
                     CASE
@@ -548,6 +556,7 @@ export class DashboardService {
              GROUP BY v.id, v.name, v.household_count, v.plot_count, v.area_ha
              ORDER BY v.id`
           : `SELECT v.id, v.name,
+                    MAX(regexp_replace(h.code, '-(?:H|T)\\d+$', '', 'i')) FILTER (WHERE h.code ~* '^(?:66-PUC-|VN-)') AS zone_code,
                     CASE WHEN count(h.id) > 0 THEN count(h.id)::int ELSE v.household_count END AS households,
                     count(h.id) FILTER (WHERE h.status = 'qualified')::int AS qualified,
                     CASE WHEN count(h.id) > 0 THEN COALESCE(sum(h.plot_count), 0)::int ELSE v.plot_count END AS plots,

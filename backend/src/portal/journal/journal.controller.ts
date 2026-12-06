@@ -1,8 +1,8 @@
-import { Body, Controller, Delete, Get, Ip, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Ip, Param, Patch, Post } from "@nestjs/common";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
 import { ParseRecordIdPipe } from "../../common/pipes/validation.pipes";
-import { CreatePortalJournalDto, ViolationResponseDto } from "./journal.dto";
+import { CreatePortalJournalDto, UpdatePortalJournalDto, ViolationResponseDto } from "./journal.dto";
 import { JournalService } from "./journal.service";
 
 /** `/api/portal/{journal,violations}`: nhật ký canh tác và cảnh báo/vi phạm của hộ. */
@@ -20,6 +20,17 @@ export class JournalController {
   @Authorize("portal", "create")
   create(@Body() dto: CreatePortalJournalDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.service.create(dto, user, { ip });
+  }
+
+  @Patch("journal/:id")
+  @Authorize("portal", "update")
+  update(
+    @Param("id", ParseRecordIdPipe) id: number,
+    @Body() dto: UpdatePortalJournalDto,
+    @CurrentUser() user: AuthUser,
+    @Ip() ip: string,
+  ) {
+    return this.service.update(id, dto, user, { ip });
   }
 
   @Delete("journal/:id")

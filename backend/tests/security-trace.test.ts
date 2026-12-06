@@ -1962,14 +1962,15 @@ describe("ND37-GACC-EVENTS-IMMUTABLE-RBAC: chuẩn Nghị định 37/2026, GACC,
       expect(createJournalBRes.status).toBe(201);
       journalBId = Number(createJournalBRes.body.id);
 
-      // Sửa nhật ký hộ B để tạo bản ghi immutable_change_logs thuộc Thôn 2
+      // Chặn quản trị viên sửa nhật ký của hộ B (403); xác minh nhật ký hộ B để tạo bản ghi immutable_change_logs thuộc Thôn 2
       expect(
         (
           await admin.patch(`/api/journal/${journalBId}`).send({
             detail: "Tưới ẩm đầu ngày 45 phút",
           })
         ).status,
-      ).toBe(200);
+      ).toBe(403);
+      expect((await htxOfficer.post(`/api/journal/${journalBId}/verify`).send({ verified: true })).status).toBe(200);
 
       const pestRes = await db.query<{ id: number }>("SELECT id FROM pesticides WHERE status = 'allowed' LIMIT 1");
       const pesticideId = Number(pestRes.rows[0].id);
@@ -2007,18 +2008,50 @@ describe("ND37-GACC-EVENTS-IMMUTABLE-RBAC: chuẩn Nghị định 37/2026, GACC,
       expect(verifySprayRes.status).toBe(200);
       expect(verifySprayRes.body.verificationStatus).toBe("verified");
 
-      // Nếu nội dung nhật ký bị sửa sau khi đã xác minh -> trigger tự động đưa về 'self_declared'
-      const editAfterVerifyRes = await htxOfficer.patch(`/api/journal/${journalAId}`).send({
-        detail: "Bón 3.5kg/gốc quanh tán sau mưa",
+      // Cán bộ HTX và Quản trị viên đều bị chặn sửa nội dung nhật ký (403)
+      expect(
+        (
+          await htxOfficer.patch(`/api/journal/${journalAId}`).send({
+            detail: "Bón 3.5kg/gốc quanh tán sau mưa",
+          })
+        ).status,
+      ).toBe(403);
+
+      // Nông hộ tự sửa nhật ký của mình trong 24h sau khi đã được HTX xác minh -> trigger tự động đưa về 'self_declared'
+      const farmerPhotoUp = await farmer
+        .post("/api/uploads")
+        .field("purpose", "journal")
+        .attach("file", tinyPng, "farmer-self-edit-nd37.png");
+      expect(farmerPhotoUp.status).toBe(201);
+      const farmerPhotoId = Number(farmerPhotoUp.body.id);
+      attachmentIds.push(farmerPhotoId);
+
+      const farmerSelfJournalRes = await farmer.post("/api/portal/journal").send({
+        plotCode: FX.hhA.plot,
+        activity: "Tỉa cành thông thoáng tán",
+        detail: "Cắt tỉa cành tăm đợt 1",
+        photoIds: [farmerPhotoId],
+      });
+      expect(farmerSelfJournalRes.status).toBe(201);
+      const farmerSelfJournalId = Number(farmerSelfJournalRes.body.id);
+
+      expect((await htxOfficer.post(`/api/journal/${farmerSelfJournalId}/verify`).send({ verified: true })).status).toBe(
+        200,
+      );
+      const editAfterVerifyRes = await farmer.patch(`/api/portal/journal/${farmerSelfJournalId}`).send({
+        detail: "Cắt tỉa cành tăm đợt 1 và vệ sinh gốc",
       });
       expect(editAfterVerifyRes.status).toBe(200);
       expect(editAfterVerifyRes.body.verificationStatus).toBe("self_declared");
       expect(editAfterVerifyRes.body.verifiedAt).toBeNull();
 
-      // Xác minh lại sau khi đã kiểm tra nội dung mới
-      const reVerifyRes = await htxOfficer.post(`/api/journal/${journalAId}/verify`).send({ verified: true });
+      // Xác minh lại sau khi đã kiểm tra nội dung mới, rồi dọn bản ghi phụ
+      const reVerifyRes = await htxOfficer.post(`/api/journal/${farmerSelfJournalId}/verify`).send({ verified: true });
       expect(reVerifyRes.status).toBe(200);
       expect(reVerifyRes.body.verificationStatus).toBe("verified");
+      // Quản trị viên không được xóa nhật ký của nông hộ (403); dọn bản ghi kiểm thử qua DB
+      expect((await admin.delete(`/api/journal/${farmerSelfJournalId}`)).status).toBe(403);
+      await db.query("DELETE FROM journal_entries WHERE id = $1", [farmerSelfJournalId]);
 
       // Nghiệm thu lô hàng sang trạng thái xuất khẩu qua API (kích hoạt trigger immutable_change_logs + bảo toàn productImageId)
       const patchLotRes = await admin.patch(`/api/harvest/${nd37LotId}`).send({
@@ -2735,17 +2768,12 @@ describe("ND37-GACC-EVENTS-IMMUTABLE-RBAC: chuẩn Nghị định 37/2026, GACC,
         .set("x-trace-req-secret", "random-invalid-secret-probe");
       expect(probeNonExistent.status).toBe(403);
 
-      expect(
-        (
-          await admin.post("/api/accounts").send({
-            fullName: "Chuyên viên Hỗ trợ Xã Ea Khăl",
-            username: eaKhalSpecUser,
-            password: TEST_PASSWORD,
-            role: "support_specialist",
-            assignedCommune: "Xã Ea Khăl",
-          })
-        ).status,
-      ).toBe(201);
+      const specHash = await bcrypt.hash(TEST_PASSWORD, 10);
+      await db.query(
+        `INSERT INTO users (full_name, username, password_hash, role, status, assigned_commune, coop_code)
+         VALUES ($1, $2, $3, 'support_specialist', 'active', 'Xã Ea Khăl', 'HTX-CUNE')`,
+        ["Chuyên viên Hỗ trợ Xã Ea Khăl", eaKhalSpecUser, specHash],
+      );
       const eaKhalSpec = await loggedIn(eaKhalSpecUser);
 
       // Yêu cầu reqCodeA thuộc Xã Krông Búk -> chuyên viên Xã Ea Khăl không thấy trong danh sách và bị chặn 403 khi duyệt/từ chối
@@ -2861,6 +2889,146 @@ describe("ND37-GACC-EVENTS-IMMUTABLE-RBAC: chuẩn Nghị định 37/2026, GACC,
         await db.query("DELETE FROM trace_access_requests WHERE request_code = ANY($1::text[])", [createdReqCodes]);
       }
       await db.query("DELETE FROM users WHERE username = $1", [eaKhalSpecUser]);
+    }
+  });
+});
+
+describe("TRACE-ROLE-SAMPLES & UNLOCK: mở quyền và gợi ý mã mẫu đúng vai trò đang đăng nhập", () => {
+  it("yêu cầu xác thực cho /api/public/trace-samples/scoped và mở đúng quyền trên mọi mã mẫu của từng vai trò", async () => {
+    expect((await request(app).get("/api/public/trace-samples/scoped")).status).toBe(401);
+
+    const admin = await loggedIn("0901234567");
+    const htxOfficer = await loggedIn("0912345678");
+    const inspector = await loggedIn(USERS.inspector);
+    const villageOfficer = await loggedIn(USERS.villageOfficer);
+    const farmer = await loggedIn(FX.farmerUsername);
+
+    const ts = Date.now();
+    const entCode = `ENT-SMP-${ts}`;
+    const entUser = `ent_smp_${ts}`;
+    const unlinkedT1Plot = `UNLINKED-T1-${String(ts).slice(-5)}`;
+    const unlinkedT2Plot = `UNLINKED-T2-${String(ts).slice(-5)}`;
+    let entId = 0;
+
+    try {
+      const insEnt = await db.query<{ id: number }>(
+        `INSERT INTO enterprises (code, name, packhouse_code, status)
+         VALUES ($1, 'CSĐG Mẫu Theo Vai Trò', 'PHC-SMP', 'active') RETURNING id`,
+        [entCode],
+      );
+      entId = Number(insEnt.rows[0].id);
+
+      expect(
+        (
+          await admin.post("/api/accounts").send({
+            fullName: "Đối tác Kiểm thử Mã mẫu",
+            username: entUser,
+            password: TEST_PASSWORD,
+            role: "enterprise",
+            enterpriseId: entId,
+          })
+        ).status,
+      ).toBe(201);
+
+      await db.query("UPDATE harvest_lots SET enterprise_id = $2 WHERE id = $1", [ids.lot, entId]);
+      await db.query(
+        `INSERT INTO plot_signboard_tokens (plot_code, household_id, zone_code, village_name, variety, planted_year, area_ha, tree_count)
+         VALUES ($1, NULL, 'VN-DLOR-0086', 'Thôn 1', 'Ri6', 2019, 1.0, 150),
+                ($2, NULL, 'VN-DLOR-0086', 'Thôn 2', 'Monthong', 2020, 1.1, 165)`,
+        [unlinkedT1Plot, unlinkedT2Plot],
+      );
+
+      // 1. Cán bộ Thôn 1 bấm vào thửa chưa gắn household_id nhưng có village = 'Thôn 1' vẫn mở Cấp 3 (không bị scopeDenied oan)
+      const voUnlinkedT1 = await villageOfficer.get(`/api/trace/${encodeURIComponent(unlinkedT1Plot)}`);
+      expect(voUnlinkedT1.status).toBe(200);
+      expect(voUnlinkedT1.body.accessControl.isAuthenticated).toBe(true);
+      expect(voUnlinkedT1.body.accessControl.scopeDenied).toBe(false);
+      expect(voUnlinkedT1.body.accessControl.viewerTier).toBe("authority");
+
+      const voUnlinkedT2 = await villageOfficer.get(`/api/trace/${encodeURIComponent(unlinkedT2Plot)}`);
+      expect(voUnlinkedT2.status).toBe(200);
+      expect(voUnlinkedT2.body.accessControl.scopeDenied).toBe(true);
+      expect(voUnlinkedT2.body.accessControl.viewerTier).toBe("public");
+
+      // 2. Quản trị viên, Thanh tra và Cán bộ HTX lấy mã mẫu và mở đúng tầng quyền tương ứng
+      const adminSamples = await admin.get("/api/public/trace-samples/scoped");
+      expect(adminSamples.status).toBe(200);
+      expect(adminSamples.body.lots.length).toBeGreaterThan(0);
+      const adminLotCheck = await admin.get(`/api/trace/${encodeURIComponent(adminSamples.body.lots[0].code)}`);
+      expect(adminLotCheck.status).toBe(200);
+      expect(adminLotCheck.body.accessControl.viewerTier).toBe("authority");
+
+      const inspSamples = await inspector.get("/api/public/trace-samples/scoped");
+      expect(inspSamples.status).toBe(200);
+      expect(inspSamples.body.lots.length).toBeGreaterThan(0);
+      const inspLotCheck = await inspector.get(`/api/trace/${encodeURIComponent(inspSamples.body.lots[0].code)}`);
+      expect(inspLotCheck.status).toBe(200);
+      expect(inspLotCheck.body.accessControl.viewerTier).toBe("authority");
+
+      const htxSamples = await htxOfficer.get("/api/public/trace-samples/scoped");
+      expect(htxSamples.status).toBe(200);
+      expect(htxSamples.body.lots.length).toBeGreaterThan(0);
+      const htxLotCheck = await htxOfficer.get(`/api/trace/${encodeURIComponent(htxSamples.body.lots[0].code)}`);
+      expect(htxLotCheck.status).toBe(200);
+      expect(htxLotCheck.body.accessControl.viewerTier).toBe("enterprise");
+
+      // 3. Cán bộ Thôn 1 chỉ nhận mã mẫu thuộc Thôn 1, bấm vào bất kỳ mã mẫu nào đều mở Cấp 3 không bị scopeDenied
+      const voSamples = await villageOfficer.get("/api/public/trace-samples/scoped");
+      expect(voSamples.status).toBe(200);
+      for (const pl of voSamples.body.plots as Array<{ plotCode: string }>) {
+        const res = await villageOfficer.get(`/api/trace/${encodeURIComponent(pl.plotCode)}`);
+        expect(res.status).toBe(200);
+        expect(res.body.accessControl.scopeDenied).toBe(false);
+        expect(res.body.accessControl.viewerTier).toBe("authority");
+      }
+      for (const hh of (voSamples.body.households ?? []) as Array<{ householdCode: string }>) {
+        const res = await villageOfficer.get(`/api/trace/${encodeURIComponent(hh.householdCode)}`);
+        expect(res.status).toBe(200);
+        expect(res.body.accessControl.scopeDenied).toBe(false);
+        expect(res.body.accessControl.viewerTier).toBe("authority");
+      }
+
+      // 4. Doanh nghiệp chỉ nhận mã mẫu thuộc enterprise_id của mình và bấm mở ngay Cấp 2
+      const entAgent = await loggedIn(entUser);
+      const entSamples = await entAgent.get("/api/public/trace-samples/scoped");
+      expect(entSamples.status).toBe(200);
+      expect(entSamples.body.lots.map((l: { code: string }) => l.code)).toContain(FX.lot);
+      for (const l of entSamples.body.lots as Array<{ code: string }>) {
+        const res = await entAgent.get(`/api/trace/${encodeURIComponent(l.code)}`);
+        expect(res.status).toBe(200);
+        expect(res.body.accessControl.scopeDenied).toBe(false);
+        expect(res.body.accessControl.viewerTier).toBe("enterprise");
+      }
+      for (const pl of entSamples.body.plots as Array<{ plotCode: string }>) {
+        const res = await entAgent.get(`/api/trace/${encodeURIComponent(pl.plotCode)}`);
+        expect(res.status).toBe(200);
+        expect(res.body.accessControl.scopeDenied).toBe(false);
+        expect(res.body.accessControl.viewerTier).toBe("enterprise");
+      }
+
+      // 5. Nông hộ chỉ nhận mã mẫu của chính hộ mình và bấm mở đầy đủ dữ liệu hộ thành viên
+      const farmerSamples = await farmer.get("/api/public/trace-samples/scoped");
+      expect(farmerSamples.status).toBe(200);
+      expect(farmerSamples.body.lots.map((l: { code: string }) => l.code)).toContain(FX.lot);
+      expect(farmerSamples.body.plots.map((p: { plotCode: string }) => p.plotCode)).toContain(FX.hhA.plot);
+      expect(farmerSamples.body.plots.map((p: { plotCode: string }) => p.plotCode)).not.toContain(FX.hhB.plot);
+      expect(farmerSamples.body.households?.[0]?.householdCode).toBe(FX.hhA.code);
+
+      const farmerHhTrace = await farmer.get(`/api/trace/${encodeURIComponent(FX.hhA.code)}`);
+      expect(farmerHhTrace.status).toBe(200);
+      expect(farmerHhTrace.body.accessControl.isAuthenticated).toBe(true);
+      expect(farmerHhTrace.body.accessControl.viewerRole).toBe("farmer");
+      expect(farmerHhTrace.body.farmerProfile.displayName).toBe(FX.hhA.name);
+      expect(farmerHhTrace.body.enterpriseData).toBeDefined();
+    } finally {
+      await db.query("UPDATE harvest_lots SET enterprise_id = NULL WHERE id = $1", [ids.lot]);
+      await db.query("DELETE FROM plot_signboard_tokens WHERE plot_code = ANY($1::text[])", [
+        [unlinkedT1Plot, unlinkedT2Plot],
+      ]);
+      await db.query("DELETE FROM users WHERE username = $1", [entUser]);
+      if (entId) {
+        await db.query("DELETE FROM enterprises WHERE id = $1", [entId]);
+      }
     }
   });
 });

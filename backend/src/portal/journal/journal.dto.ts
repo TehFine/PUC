@@ -65,6 +65,37 @@ export class CreatePortalJournalDto {
   lateReason?: string | null;
 }
 
+/** Hộ dân tự chỉnh sửa nhật ký canh tác do chính hộ tạo trong vòng 24 giờ trước khi niêm phong. */
+export class UpdatePortalJournalDto {
+  @OptionalField()
+  @IsoDate()
+  entryOn?: string;
+
+  @OptionalText(30)
+  plotCode?: string;
+
+  @OptionalText(100)
+  activity?: string;
+
+  @OptionalText(500)
+  detail?: string | null;
+
+  @OptionalField()
+  @RecordId()
+  photoId?: number;
+
+  @OptionalField()
+  @IsArray()
+  @ArrayMaxSize(8, { message: "Tối đa 8 ảnh hoặc video hiện trường cho mỗi bản ghi nhật ký." })
+  @Type(() => Number)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  photoIds?: number[];
+
+  @OptionalText(250)
+  lateReason?: string | null;
+}
+
 /** Hộ báo đã khắc phục cảnh báo / vi phạm nhật ký canh tác (kèm một hoặc nhiều ảnh/video, tải lên với `purpose = violation`). */
 export class ViolationResponseDto {
   @Text(1000)

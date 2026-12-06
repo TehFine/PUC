@@ -2,8 +2,16 @@ import { PartialType } from "@nestjs/mapped-types";
 import { Transform } from "class-transformer";
 import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from "class-validator";
 import { MaxPasswordUtf8Bytes, NormalizePassword } from "../../auth/dto/auth.dto";
-import { ROLES, type Role } from "../../auth/permissions";
+import { MANAGEMENT_ROLES, ROLES, type Role } from "../../auth/permissions";
 import { OptionalField, OptionalText, RecordId, Text } from "../../common/validation/fields";
+
+export type ManagedAccountRole = Exclude<
+  Role,
+  "admin" | "htx_head" | "htx_deputy" | "support_specialist"
+>;
+export const MANAGED_ACCOUNT_ROLES = ROLES.filter(
+  (r): r is ManagedAccountRole => !(MANAGEMENT_ROLES as readonly string[]).includes(r),
+);
 
 export class CreateAccountDto {
   @Text(100)
@@ -32,8 +40,10 @@ export class CreateAccountDto {
   @Matches(/[0-9]/, { message: "Mật khẩu cần có chữ số." })
   password!: string;
 
-  @IsIn([...ROLES])
-  role!: Role;
+  @IsIn(MANAGED_ACCOUNT_ROLES, {
+    message: "Các vai trò thuộc Ban quản trị hệ thống không được khởi tạo hoặc gán qua màn hình Tài khoản.",
+  })
+  role!: ManagedAccountRole;
 
   @OptionalField()
   @IsIn(["active", "locked"])

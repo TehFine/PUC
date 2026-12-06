@@ -71,3 +71,44 @@ export class CreatePortalSprayDto {
   @OptionalText(250)
   lateReason?: string | null;
 }
+
+/** Hộ dân tự chỉnh sửa nhật ký phun thuốc do chính hộ tạo trong vòng 24 giờ trước khi niêm phong. */
+export class UpdatePortalSprayDto {
+  @OptionalField()
+  @IsoDate()
+  sprayedOn?: string;
+
+  @OptionalField()
+  @RecordId()
+  pesticideId?: number;
+
+  @OptionalText(200)
+  source?: string | null;
+
+  @OptionalText(100)
+  dose?: string | null;
+
+  @OptionalNumberIn(0.01, 1000)
+  areaHa?: number | null;
+
+  @OptionalText(30)
+  plotCode?: string | null;
+
+  @OptionalText(500)
+  note?: string | null;
+
+  @IsOptional()
+  @RecordId()
+  photoId?: number | null;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8, { message: "Tối đa 8 ảnh hoặc video hiện trường cho mỗi lần phun thuốc." })
+  @Type(() => Number)
+  @IsInt({ each: true })
+  @Min(1, { each: true })
+  photoIds?: number[];
+
+  @OptionalText(250)
+  lateReason?: string | null;
+}

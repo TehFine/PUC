@@ -1,6 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
+import bcrypt from "bcryptjs";
 import http, { type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import request from "supertest";
@@ -74,23 +75,22 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
     let tempHhId = 0;
 
     try {
-      const headRes = await admin.post("/api/accounts").send({
-        fullName: "Trưởng HTX Realtime",
-        username: "0977001122",
-        password: "Password123",
-        role: "htx_head",
-      });
-      expect(headRes.status).toBe(201);
-      headId = Number(headRes.body.id);
+      const pwHash = await bcrypt.hash("Password123", 10);
+      const headRes = await db.query<{ id: number }>(
+        `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+         VALUES ($1, $2, $3, 'htx_head', 'active', 'HTX-CUNE')
+         RETURNING id`,
+        ["Trưởng HTX Realtime", "0977001122", pwHash],
+      );
+      headId = Number(headRes.rows[0].id);
 
-      const deputyRes = await admin.post("/api/accounts").send({
-        fullName: "Phó HTX Realtime",
-        username: "0977001133",
-        password: "Password123",
-        role: "htx_deputy",
-      });
-      expect(deputyRes.status).toBe(201);
-      deputyId = Number(deputyRes.body.id);
+      const deputyRes = await db.query<{ id: number }>(
+        `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+         VALUES ($1, $2, $3, 'htx_deputy', 'active', 'HTX-CUNE')
+         RETURNING id`,
+        ["Phó HTX Realtime", "0977001133", pwHash],
+      );
+      deputyId = Number(deputyRes.rows[0].id);
 
       const { agent: headAgent } = await loggedIn("0977001122", "Password123");
       const { agent: deputyAgent } = await loggedIn("0977001133", "Password123");

@@ -9,7 +9,7 @@ import { UploadsService } from "../../uploads/uploads.service";
 import { ADMIN_LINKS } from "../common/admin-links";
 import { evaluateFieldEvidence } from "../common/field-evidence";
 import { assertPlotOwned, type ClientContext, householdIdOf } from "../common/portal-context";
-import type { CreatePortalSprayDto } from "./spray.dto";
+import type { CreatePortalSprayDto, UpdatePortalSprayDto } from "./spray.dto";
 
 function diffCalendarDays(laterIso: string, earlierIso: string): number {
   const a = new Date(`${laterIso}T00:00:00Z`).getTime();
@@ -290,6 +290,168 @@ export class SprayService {
       [id],
     );
     return camelRow(created.rows[0]);
+  }
+
+  /** Chỉ chính nông hộ được tự sửa nhật ký phun thuốc do hộ tạo trong vòng 24 giờ và trước khi niêm phong. */
+  async update(id: number, dto: UpdatePortalSprayDto, user: AuthUser, context: ClientContext) {
+    const householdId = householdIdOf(user);
+    const existingRes = await this.db.query<{
+      sprayed_on: string;
+      plot_code: string | null;
+      pesticide_id: number;
+      pesticide_status: string;
+      source: string | null;
+      dose: string;
+      area_ha: number;
+      isolation_days: number;
+      note: string | null;
+      photo_id: number | null;
+      photo_ids: number[] | null;
+      recorded_by_role: string | null;
+      late_reason: string | null;
+      within_24h: boolean;
+      can_mutate: boolean;
+    }>(
+      `SELECT s.sprayed_on::text AS sprayed_on,
+              s.plot_code,
+              s.pesticide_id,
+              p.status AS pesticide_status,
+              s.source,
+              s.dose,
+              s.area_ha::float8 AS area_ha,
+              s.isolation_days,
+              s.note,
+              s.photo_id,
+              s.photo_ids,
+              s.recorded_by_role,
+              s.late_reason,
+              (COALESCE(s.server_recorded_at, s.created_at) > now() - interval '24 hours') AS within_24h,
+              (${SPRAY_DELETABLE_SQL}) AS can_mutate
+         FROM spray_records s
+         JOIN pesticides p ON p.id = s.pesticide_id
+        WHERE s.id = $1 AND s.household_id = $2`,
+      [id, householdId],
+    );
+    if (existingRes.rowCount === 0) {
+      throw notFound("Không tìm thấy bản ghi phun thuốc.");
+    }
+    const existing = existingRes.rows[0];
+    if (existing.pesticide_status === "banned" || existing.pesticide_status === "restricted") {
+      throw forbidden("Bản ghi thuốc cấm hoặc hạn chế cần lưu vết giám sát, không thể tự chỉnh sửa.");
+    }
+    if (existing.recorded_by_role !== "farmer") {
+      throw forbidden("Bản ghi do cán bộ ghi nhận, hộ không thể tự chỉnh sửa.");
+    }
+    if (!existing.within_24h) {
+      throw badRequest(
+        "Bản ghi sổ cái đã quá thời hạn 24 giờ niêm phong hoặc đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.",
+      );
+    }
+    if (!existing.can_mutate) {
+      throw badRequest("Bản ghi đã gắn với thu hái, kích hoạt tem hoặc lô hàng sau ngày phun, không thể chỉnh sửa.");
+    }
+
+    const today = todayVn();
+    const nextSprayedOn = dto.sprayedOn ?? existing.sprayed_on;
+    if (nextSprayedOn > today) {
+      throw badRequest("Ngày phun thuốc không được ở tương lai. Chỉ được ghi nhận sau khi đã phun thực tế tại vườn.");
+    }
+    const backdatedDays = diffCalendarDays(today, nextSprayedOn);
+    if (backdatedDays > 7) {
+      throw badRequest("Không được ghi lùi nhật ký phun thuốc quá 7 ngày để đảm bảo tính toàn vẹn thời gian cách ly (PHI).");
+    }
+    const nextLateReason = dto.lateReason !== undefined ? dto.lateReason : existing.late_reason;
+    if (backdatedDays > 2 && (!nextLateReason || nextLateReason.trim().length < 5)) {
+      throw badRequest("Bản ghi phun thuốc khai báo chậm trên 2 ngày bắt buộc phải nêu rõ lý do ghi bổ sung.");
+    }
+
+    const nextPlotCode =
+      dto.plotCode !== undefined
+        ? dto.plotCode
+          ? await assertPlotOwned(this.db, householdId, dto.plotCode)
+          : null
+        : existing.plot_code;
+    const nextPesticideId = dto.pesticideId ?? existing.pesticide_id;
+    const pesticide = (
+      await this.db.query<{ name: string; status: string; isolation_days: number | null }>(
+        "SELECT name, status, isolation_days FROM pesticides WHERE id = $1",
+        [nextPesticideId],
+      )
+    ).rows[0];
+    if (!pesticide) throw badRequest("Không tìm thấy loại thuốc đã chọn.");
+
+    const nextMrlStatus = mrlStatusForPesticide(pesticide.status);
+    const nextIsolationDays = pesticide.isolation_days ?? existing.isolation_days ?? 0;
+    const nextDose = dto.dose !== undefined && dto.dose?.trim() ? dto.dose.trim() : existing.dose;
+    const nextAreaHa = dto.areaHa !== undefined && dto.areaHa && Number(dto.areaHa) > 0 ? Number(dto.areaHa) : existing.area_ha;
+    const nextSource = dto.source !== undefined ? dto.source : existing.source;
+    const nextNote = dto.note !== undefined ? dto.note : existing.note;
+
+    let nextPhotoId = existing.photo_id;
+    let nextPhotoIds = existing.photo_ids ?? (existing.photo_id ? [existing.photo_id] : []);
+    const rawPhotoIds = [...(dto.photoIds ?? []), ...(dto.photoId ? [dto.photoId] : [])];
+    if (rawPhotoIds.length > 0) {
+      const media = await this.uploads.assertUsableDetailed(rawPhotoIds, user, "journal", householdId);
+      nextPhotoId = media.primaryId;
+      nextPhotoIds = media.ids;
+    }
+
+    await this.db.withActorTransaction(user, (client) =>
+      client.query(
+        `UPDATE spray_records
+            SET sprayed_on = $1,
+                plot_code = $2,
+                pesticide_id = $3,
+                source = $4,
+                dose = $5,
+                area_ha = $6,
+                isolation_days = $7,
+                mrl_status = $8,
+                note = $9,
+                photo_id = $10,
+                photo_ids = $11::bigint[],
+                late_reason = $12,
+                updated_by_user_id = $13,
+                updated_by_name = $14,
+                updated_by_role = 'farmer',
+                updated_at = now(),
+                edit_count = COALESCE(edit_count, 0) + 1
+          WHERE id = $15 AND household_id = $16`,
+        [
+          nextSprayedOn,
+          nextPlotCode,
+          nextPesticideId,
+          nextSource ?? null,
+          nextDose,
+          nextAreaHa,
+          nextIsolationDays,
+          nextMrlStatus,
+          nextNote ?? null,
+          nextPhotoId,
+          nextPhotoIds,
+          nextLateReason ?? null,
+          user.id,
+          user.fullName,
+          id,
+          householdId,
+        ],
+      ),
+    );
+
+    await this.audit.write(
+      { ip: context.ip, user },
+      {
+        action: "Hộ tự chỉnh sửa nhật ký phun thuốc",
+        object: `Nhật ký phun thuốc #${id}`,
+        detail: `${pesticide.name}${nextPlotCode ? ` - ${nextPlotCode}` : ""}`,
+      },
+    );
+
+    const { rows } = await this.db.query(
+      `SELECT ${SPRAY_COLUMNS} FROM spray_records s JOIN pesticides p ON p.id = s.pesticide_id WHERE s.id = $1`,
+      [id],
+    );
+    return camelRow(rows[0]);
   }
 
   /**

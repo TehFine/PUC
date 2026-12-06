@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import type { PoolClient } from "pg";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth-user";
-import { ADMIN_PRIVILEGED_ROLES, isAdminPrivilegedRole } from "../../auth/permissions";
+import { ADMIN_PRIVILEGED_ROLES, isAdminPrivilegedRole, isManagementRole } from "../../auth/permissions";
 import {
   assertHouseholdInScope,
   CUNE_ADMIN_LOCATION,
@@ -369,6 +369,9 @@ export class DeletionRequestsService {
       }>("SELECT id, full_name, username, role, status FROM users WHERE id = $1", [targetId]);
       const target = targetRes.rows[0];
       if (!target) throw notFound("Không tìm thấy tài khoản.");
+      if (isManagementRole(target.role)) {
+        throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không thuộc danh mục xóa trên giao diện.");
+      }
 
       await this.assertRequestTargetInCommuneScope(
         { target_type: "account", target_id: targetId, target_code: target.username },
@@ -603,6 +606,9 @@ export class DeletionRequestsService {
             role: string;
             status: string;
           }>("SELECT id, full_name, username, role, status FROM users WHERE id = $1 FOR UPDATE", [targetId]);
+          if (isManagementRole(targetAcc.rows[0]?.role)) {
+            throw forbidden("Không thể phê duyệt xóa tài khoản thuộc nhóm Ban quản trị hệ thống.");
+          }
 
           if (!targetAcc.rows[0]) {
             throw badRequest("Tài khoản cần xóa không còn tồn tại trên hệ thống.");

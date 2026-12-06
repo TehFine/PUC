@@ -10,7 +10,7 @@ import { hasJournalSince, isJournalViolationSql, lastJournalOnSql } from "../../
 import { ADMIN_LINKS } from "../common/admin-links";
 import { evaluateFieldEvidence } from "../common/field-evidence";
 import { assertPlotOwned, type ClientContext, conflict, householdIdOf } from "../common/portal-context";
-import type { CreatePortalJournalDto, ViolationResponseDto } from "./journal.dto";
+import type { CreatePortalJournalDto, UpdatePortalJournalDto, ViolationResponseDto } from "./journal.dto";
 
 /** Người ghi của bản ghi do hộ tự tạo trên cổng hộ dân. */
 export const FARMER_RECORDER = "Chủ hộ";
@@ -226,6 +226,160 @@ export class JournalService {
       body: `${dto.activity}, thửa ${plotCode} (${timeNote})`,
       link: ADMIN_LINKS.journal,
     });
+
+    const { rows } = await this.db.query(`SELECT ${JOURNAL_COLUMNS} FROM journal_entries j WHERE j.id = $1`, [id]);
+    return camelRow(rows[0]);
+  }
+
+  /** Chỉ chính nông hộ được tự sửa nhật ký do hộ tạo trong vòng 24 giờ và trước khi niêm phong lô xuất khẩu. */
+  async update(id: number, dto: UpdatePortalJournalDto, user: AuthUser, context: ClientContext) {
+    const householdId = householdIdOf(user);
+    const existingRes = await this.db.query<{
+      entry_on: string;
+      plot_code: string;
+      activity: string;
+      detail: string | null;
+      recorder: string | null;
+      photo_id: number | null;
+      photo_ids: number[] | null;
+      server_recorded_at: Date | string | null;
+      late_reason: string | null;
+      within_24h: boolean;
+    }>(
+      `SELECT j.entry_on::text AS entry_on,
+              j.plot_code,
+              j.activity,
+              j.detail,
+              j.recorder,
+              j.photo_id,
+              j.photo_ids,
+              j.server_recorded_at,
+              j.late_reason,
+              (COALESCE(j.server_recorded_at, j.created_at) > now() - interval '24 hours') AS within_24h
+         FROM journal_entries j
+        WHERE j.id = $1 AND j.household_id = $2`,
+      [id, householdId],
+    );
+    if (existingRes.rowCount === 0) {
+      throw notFound("Không tìm thấy bản ghi nhật ký.");
+    }
+    const existing = existingRes.rows[0];
+    if (existing.recorder !== FARMER_RECORDER) {
+      throw forbidden("Chỉ chỉnh sửa được nhật ký do chính nông hộ tự ghi nhận.");
+    }
+    if (!existing.within_24h) {
+      throw badRequest(
+        "Bản ghi sổ cái đã quá thời hạn 24 giờ niêm phong hoặc đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.",
+      );
+    }
+
+    const today = todayVn();
+    const nextEntryOn = dto.entryOn ?? existing.entry_on;
+    if (nextEntryOn > today) {
+      throw badRequest("Ngày thực hiện không được ở tương lai. Chỉ được ghi nhật ký sau khi đã thực hiện công việc tại vườn.");
+    }
+    const backdatedDays = diffCalendarDays(today, nextEntryOn);
+    if (backdatedDays > 7) {
+      throw badRequest("Không được ghi lùi nhật ký quá 7 ngày để đảm bảo tính minh bạch sổ cái vùng trồng.");
+    }
+    const nextLateReason = dto.lateReason !== undefined ? dto.lateReason : existing.late_reason;
+    if (backdatedDays > 2 && (!nextLateReason || nextLateReason.trim().length < 5)) {
+      throw badRequest("Bản ghi khai báo chậm trên 2 ngày bắt buộc phải nêu rõ lý do ghi bổ sung.");
+    }
+
+    const nextPlotCode =
+      dto.plotCode !== undefined && dto.plotCode.trim()
+        ? await assertPlotOwned(this.db, householdId, dto.plotCode)
+        : existing.plot_code;
+    const nextActivity =
+      dto.activity !== undefined && dto.activity.trim() ? dto.activity.trim() : existing.activity;
+    const nextDetail = dto.detail !== undefined ? dto.detail : existing.detail;
+
+    const recIso = existing.server_recorded_at ? new Date(existing.server_recorded_at).toISOString() : null;
+    const exportLocked = await this.db.query(
+      `SELECT 1
+         FROM harvest_contributions hc
+         JOIN harvest_lots hl ON hl.id = hc.lot_id
+        WHERE hc.household_id = $1
+          AND hl.status IN ('in_transit', 'delivered', 'exported')
+          AND (
+            hc.plot_code IS NULL
+            OR btrim(hc.plot_code) = ''
+            OR upper(hc.plot_code) = upper($2)
+            OR upper(hc.plot_code) = upper($3)
+          )
+          AND ($4::timestamptz IS NULL OR hl.created_at >= $4::timestamptz)
+        LIMIT 1`,
+      [householdId, existing.plot_code.trim(), nextPlotCode.trim(), recIso],
+    );
+    if ((exportLocked.rowCount ?? 0) > 0) {
+      throw badRequest("Bản ghi sổ cái đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.");
+    }
+
+    let nextPhotoId = existing.photo_id;
+    let nextPhotoIds = existing.photo_ids ?? (existing.photo_id ? [existing.photo_id] : []);
+    const rawPhotoIds = [...(dto.photoIds ?? []), ...(dto.photoId ? [dto.photoId] : [])];
+    if (rawPhotoIds.length > 0) {
+      const media = await this.uploads.assertUsableDetailed(rawPhotoIds, user, "journal", householdId);
+      if (!media.primaryId) throw badRequest("Vui lòng chụp hoặc chọn ảnh thực địa.");
+      const reusedPhotoRes = await this.db.query(
+        `SELECT 1
+           FROM journal_entries
+          WHERE household_id = $1
+            AND id <> $2
+            AND (photo_id = ANY($3::bigint[]) OR photo_ids && $3::bigint[])
+          LIMIT 1`,
+        [householdId, id, media.ids],
+      );
+      if ((reusedPhotoRes.rowCount ?? 0) > 0) {
+        throw badRequest(
+          "Ảnh hiện trường này đã được sử dụng cho một bản ghi nhật ký khác. Vui lòng chụp ảnh thực tế mới tại vườn.",
+        );
+      }
+      nextPhotoId = media.primaryId;
+      nextPhotoIds = media.ids;
+    }
+
+    await this.db.withActorTransaction(user, (client) =>
+      client.query(
+        `UPDATE journal_entries
+            SET entry_on = $1,
+                plot_code = $2,
+                activity = $3,
+                detail = $4,
+                photo_id = $5,
+                photo_ids = $6::bigint[],
+                late_reason = $7,
+                updated_by_user_id = $8,
+                updated_by_name = $9,
+                updated_by_role = 'farmer',
+                updated_at = now(),
+                edit_count = COALESCE(edit_count, 0) + 1
+          WHERE id = $10 AND household_id = $11`,
+        [
+          nextEntryOn,
+          nextPlotCode,
+          nextActivity,
+          nextDetail ?? null,
+          nextPhotoId,
+          nextPhotoIds,
+          nextLateReason ?? null,
+          user.id,
+          user.fullName,
+          id,
+          householdId,
+        ],
+      ),
+    );
+
+    await this.audit.write(
+      { ip: context.ip, user },
+      {
+        action: "Hộ tự chỉnh sửa nhật ký",
+        object: `Nhật ký canh tác #${id}`,
+        detail: `${nextActivity} - ${nextPlotCode}`,
+      },
+    );
 
     const { rows } = await this.db.query(`SELECT ${JOURNAL_COLUMNS} FROM journal_entries j WHERE j.id = $1`, [id]);
     return camelRow(rows[0]);

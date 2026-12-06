@@ -2,7 +2,7 @@ import { Injectable, Optional } from "@nestjs/common";
 import bcrypt from "bcryptjs";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth-user";
-import { ADMIN_PRIVILEGED_ROLES, isAdminPrivilegedRole } from "../../auth/permissions";
+import { ADMIN_PRIVILEGED_ROLES, isAdminPrivilegedRole, isManagementRole } from "../../auth/permissions";
 import { BaseCrudService, type WriteContext } from "../../common/crud/base-crud.service";
 import {
   CUNE_ADMIN_LOCATION,
@@ -19,6 +19,8 @@ import { NotificationsService } from "../../notifications/notifications.service"
 import { DeletionRequestsService } from "../deletion-requests/deletion-requests.service";
 
 const ADMIN_MUTATION_ADVISORY_LOCK = 73829104;
+const EXCLUDE_MANAGEMENT_ROLES_SQL =
+  "t.role NOT IN ('admin', 'htx_head', 'htx_deputy', 'support_specialist')";
 
 function roleRank(role?: string | null): number {
   if (role === "admin") return 4;
@@ -75,9 +77,9 @@ export class AccountsService extends BaseCrudService {
       search: ["t.full_name", "t.username", "t.email", "e.name"],
       filters: { role: "t.role", status: "t.status" },
       scope: (user, params) => {
-        if (user.role === "admin") return null;
+        const clauses: string[] = [EXCLUDE_MANAGEMENT_ROLES_SQL];
+        if (user.role === "admin") return clauses.join(" AND ");
         if (!isStaffInCuneCoopScope(user, true)) return "1 = 0";
-        const clauses: string[] = [];
         params.push((user.coopCode || "HTX-CUNE").trim().toUpperCase());
         clauses.push(`UPPER(COALESCE(t.coop_code, 'HTX-CUNE')) = $${params.length}`);
         const commune = user.assignedCommune?.trim() || "";
@@ -87,7 +89,7 @@ export class AccountsService extends BaseCrudService {
           if (!inCune && !inEaKhal) return "1 = 0";
           if (inEaKhal && !inCune) {
             clauses.push(`(v.name ~* '${EAKHAL_VILLAGE_SQL_REGEX}' OR COALESCE(t.assigned_commune, '') ~* 'ea\\s*kh[aă]l')`);
-          } else if (inCune && !inEaKhal) {
+          } else if (inEaKhal === false && inCune) {
             clauses.push(`((v.name IS NULL OR v.name !~* '${EAKHAL_VILLAGE_SQL_REGEX}') AND COALESCE(t.assigned_commune, '') !~* 'ea\\s*kh[aă]l')`);
           }
         }
@@ -203,6 +205,9 @@ export class AccountsService extends BaseCrudService {
     }
 
     const effRole = String(next.role ?? existing?.role ?? "");
+    if (isManagementRole(effRole) || isManagementRole(existing?.role)) {
+      throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không được khởi tạo hoặc chỉnh sửa tại mục Tài khoản.");
+    }
     const isSelfPatch = context.method === "PATCH" && context.id !== undefined && Number(context.id) === Number(context.user.id);
     if (!isSelfPatch) {
       assertRoleHierarchy(context.user.role, existing?.role ?? null, typeof next.role === "string" ? next.role : null);
@@ -356,6 +361,10 @@ export class AccountsService extends BaseCrudService {
     if (id === user.id && (patch.status === "locked" || (patch.role !== undefined && patch.role !== user.role))) {
       throw forbidden("Không thể tự khóa hoặc tự hạ quyền chính tài khoản đang đăng nhập.");
     }
+    const targetCheck = await this.db.query<{ role: string }>("SELECT role FROM users WHERE id = $1", [id]);
+    if (isManagementRole(targetCheck.rows[0]?.role)) {
+      throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không được chỉnh sửa tại mục Tài khoản.");
+    }
     const mayReduceLeadership =
       patch.role !== undefined || (patch.status !== undefined && patch.status !== "active");
     return this.withSerializedAdminGuard(id, mayReduceLeadership, () => super.update(id, dto, user, ip));
@@ -363,6 +372,10 @@ export class AccountsService extends BaseCrudService {
 
   override async remove(id: number, user: AuthUser, ip?: string) {
     if (id === user.id) throw forbidden("Không thể xóa chính tài khoản đang đăng nhập.");
+    const targetCheck = await this.db.query<{ role: string }>("SELECT role FROM users WHERE id = $1", [id]);
+    if (isManagementRole(targetCheck.rows[0]?.role)) {
+      throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không thuộc danh mục xóa trên giao diện.");
+    }
     return this.deletionRequests.requestDeletion({ targetType: "account", targetId: id }, user, ip);
   }
 
@@ -488,6 +501,9 @@ export class AccountsService extends BaseCrudService {
       [targetUserId],
     );
     if (!target.rows[0]) throw notFound("Không tìm thấy tài khoản.");
+    if (isManagementRole(target.rows[0].role)) {
+      throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không được thao tác tại mục Tài khoản.");
+    }
     if (Number(targetUserId) !== Number(actor.id)) {
       assertRoleHierarchy(actor.role, target.rows[0].role, null);
     }
@@ -518,6 +534,9 @@ export class AccountsService extends BaseCrudService {
       [targetUserId],
     );
     if (!target.rows[0]) throw notFound("Không tìm thấy tài khoản.");
+    if (isManagementRole(target.rows[0].role)) {
+      throw forbidden("Tài khoản thuộc nhóm Ban quản trị hệ thống không được thao tác tại mục Tài khoản.");
+    }
     if (Number(targetUserId) !== Number(actor.id)) {
       assertRoleHierarchy(actor.role, target.rows[0].role, null);
     }

@@ -2,6 +2,7 @@ import type { INestApplication } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
+import bcrypt from "bcryptjs";
 import type { Server } from "node:http";
 import request from "supertest";
 import { AppModule } from "../src/app.module";
@@ -1053,7 +1054,7 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
       (await request(app).get("/api/auth/me").set("Cookie", accessCookie)).status,
     ).toBe(401);
 
-    // MED-04: PATCH bản ghi phun thuốc cấm mà bỏ trống pesticideId không được lách mrlStatus thành 'pass'
+    // MED-04: Chặn hoàn toàn quản trị viên và cán bộ sửa bản ghi phun thuốc (403 Forbidden)
     const pesticides = await htx.get("/api/pesticides?pageSize=100");
     const banned = pesticides.body.data.find((p: { status: string }) => p.status === "banned");
     const sprayCreated = await htx.post("/api/spray").send({
@@ -1070,9 +1071,16 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
     const sprayPatched = await htx
       .patch(`/api/spray/${sprayCreated.body.id}`)
       .send({ mrlStatus: "pass", dose: "0.3 lít/ha" });
-    expect(sprayPatched.status).toBe(200);
-    expect(sprayPatched.body.mrlStatus).toBe("exceeded");
-    await admin.delete(`/api/spray/${sprayCreated.body.id}`);
+    expect(sprayPatched.status).toBe(403);
+    expect(
+      (
+        await admin
+          .patch(`/api/spray/${sprayCreated.body.id}`)
+          .send({ mrlStatus: "pass", dose: "0.3 lít/ha" })
+      ).status,
+    ).toBe(403);
+    expect((await admin.delete(`/api/spray/${sprayCreated.body.id}`)).status).toBe(403);
+    await db.query("DELETE FROM spray_records WHERE id = $1", [sprayCreated.body.id]);
   });
 
   it("Truy xuất QR 3 cấp độ: bảo mật dữ liệu cá nhân công khai, phân quyền Doanh nghiệp - Cơ quan quản lý và ghi nhật ký kiểm toán", async () => {
@@ -1802,8 +1810,9 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
     });
     expect(blockedByPhi.status).toBe(400);
 
-    // Dọn bản ghi phun vừa thử để tiếp tục kiểm thử hạn ngạch sản lượng
-    expect((await admin.delete(`/api/spray/${activeSpray.body.id}`)).status).toBe(200);
+    // Quản trị viên không được xóa nhật ký phun thuốc (403); dọn bản ghi phun thử qua DB
+    expect((await admin.delete(`/api/spray/${activeSpray.body.id}`)).status).toBe(403);
+    await db.query("DELETE FROM spray_records WHERE id = $1", [activeSpray.body.id]);
     expect((await admin.delete(`/api/harvest/${phiLot.body.id}`)).status).toBe(200);
 
     // ─── TRỤ CỘT 2: Khóa trần sản lượng đầu vụ Mass-Balance chống trà trộn hàng ngoài vùng ───
@@ -2176,46 +2185,82 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
   it("Phân quyền Trưởng HTX (htx_head), Phó HTX (htx_deputy) và Chuyên viên hỗ trợ hệ thống (support_specialist)", async () => {
     const admin = await loggedIn(USERS.admin);
 
-    const headAcc = await admin.post("/api/accounts").send({
-      fullName: "Trần Đăng Sáu Test",
-      username: "0982576648",
-      password: "HeadPassword123",
-      role: "htx_head",
-      coopCode: "HTX-CUNE",
-    });
-    expect(headAcc.status).toBe(201);
-    expect(headAcc.body.role).toBe("htx_head");
+    // Không cho phép tạo mới tài khoản thuộc nhóm Ban quản trị từ API màn hình Tài khoản
+    expect(
+      (
+        await admin.post("/api/accounts").send({
+          fullName: "Chặn Tạo Trưởng HTX Qua UI",
+          username: "0982576649",
+          password: "HeadPassword123",
+          role: "htx_head",
+          coopCode: "HTX-CUNE",
+        })
+      ).status,
+    ).toBe(400);
 
-    const deputyAcc = await admin.post("/api/accounts").send({
-      fullName: "Đặng Văn Thêm Test",
-      username: "0394564316",
-      password: "DeputyPassword123",
-      role: "htx_deputy",
-      coopCode: "HTX-CUNE",
-    });
-    expect(deputyAcc.status).toBe(201);
-    expect(deputyAcc.body.role).toBe("htx_deputy");
+    const [headHash, deputyHash, supportHash] = await Promise.all([
+      bcrypt.hash("HeadPassword123", 10),
+      bcrypt.hash("DeputyPassword123", 10),
+      bcrypt.hash("SupportPassword123", 10),
+    ]);
 
-    const supportAcc = await admin.post("/api/accounts").send({
-      fullName: "Đặng Xuân Thắng Test",
-      username: "0868060594",
-      password: "SupportPassword123",
-      role: "support_specialist",
+    const headRow = await db.query<{ id: number }>(
+      `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+       VALUES ($1, $2, $3, 'htx_head', 'active', 'HTX-CUNE')
+       RETURNING id`,
+      ["Trần Đăng Sáu Test", "0982576648", headHash],
+    );
+    const deputyRow = await db.query<{ id: number }>(
+      `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+       VALUES ($1, $2, $3, 'htx_deputy', 'active', 'HTX-CUNE')
+       RETURNING id`,
+      ["Đặng Văn Thêm Test", "0394564316", deputyHash],
+    );
+    const supportRow = await db.query<{ id: number }>(
+      `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+       VALUES ($1, $2, $3, 'support_specialist', 'active', 'HTX-CUNE')
+       RETURNING id`,
+      ["Đặng Xuân Thắng Test", "0868060594", supportHash],
+    );
+    const headAccId = Number(headRow.rows[0].id);
+    const deputyAccId = Number(deputyRow.rows[0].id);
+    const supportAccId = Number(supportRow.rows[0].id);
+
+    const uniqTs = Date.now();
+    const officerAccA = await admin.post("/api/accounts").send({
+      fullName: "Cán Bộ Nghiệp Vụ Kiểm Thử Xóa A",
+      username: `del_off_a_${uniqTs}`,
+      password: "OfficerPassword123",
+      role: "htx_officer",
       coopCode: "HTX-CUNE",
     });
-    expect(supportAcc.status).toBe(201);
-    expect(supportAcc.body.role).toBe("support_specialist");
+    expect(officerAccA.status).toBe(201);
+    const officerAccB = await admin.post("/api/accounts").send({
+      fullName: "Kiểm Tra Viên Kiểm Thử Xóa B",
+      username: `del_off_b_${uniqTs}`,
+      password: "OfficerPassword123",
+      role: "inspector",
+    });
+    expect(officerAccB.status).toBe(201);
 
     const headAgent = await loggedIn("0982576648", "HeadPassword123");
     const deputyAgent = await loggedIn("0394564316", "DeputyPassword123");
     const supportAgent = await loggedIn("0868060594", "SupportPassword123");
 
-    // Trưởng HTX và Chuyên viên hỗ trợ hệ thống có toàn quyền xem & quản trị tài khoản
-    expect((await headAgent.get("/api/accounts")).status).toBe(200);
-    expect((await supportAgent.get("/api/accounts")).status).toBe(200);
+    // Nhóm Ban quản trị (admin, htx_head, htx_deputy, support_specialist) luôn ẩn hoàn toàn khỏi /api/accounts
+    const hiddenRoles = new Set(["admin", "htx_head", "htx_deputy", "support_specialist"]);
+    const [adminListRes, headListRes, supportListRes, deputyListRes] = await Promise.all([
+      admin.get("/api/accounts"),
+      headAgent.get("/api/accounts"),
+      supportAgent.get("/api/accounts"),
+      deputyAgent.get("/api/accounts"),
+    ]);
+    for (const res of [adminListRes, headListRes, supportListRes, deputyListRes]) {
+      expect(res.status).toBe(200);
+      expect(res.body.data.some((a: { role: string }) => hiddenRoles.has(a.role))).toBe(false);
+    }
 
-    // Phó HTX được xem danh sách tài khoản, nhật ký thao tác và hộ dân đầy đủ CCCD, nhưng không tạo/xóa tài khoản
-    expect((await deputyAgent.get("/api/accounts")).status).toBe(200);
+    // Phó HTX được xem danh sách tài khoản nghiệp vụ, nhật ký thao tác và hộ dân đầy đủ CCCD, nhưng không tạo/xóa tài khoản
     expect((await deputyAgent.get("/api/audit-log")).status).toBe(200);
     const deputyHh = await deputyAgent.get("/api/households");
     expect(deputyHh.status).toBe(200);
@@ -2231,20 +2276,21 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
       ).status,
     ).toBe(403);
 
-    // Không cho phép khóa hoặc hạ quyền Phó HTX duy nhất đang hoạt động (chống vô hiệu hóa chốt duyệt chéo)
+    // Chặn khóa hoặc xóa các tài khoản thuộc nhóm Ban quản trị qua /api/accounts
     expect(
-      (await admin.patch(`/api/accounts/${deputyAcc.body.id}`).send({ status: "locked" })).status,
-    ).toBe(400);
+      (await admin.patch(`/api/accounts/${deputyAccId}`).send({ status: "locked" })).status,
+    ).toBe(403);
+    expect((await admin.delete(`/api/accounts/${supportAccId}`)).status).toBe(403);
 
-    // 1. Khi Quản trị viên hoặc Trưởng HTX bấm xóa tài khoản, hệ thống KHÔNG xóa ngay mà tạo yêu cầu chờ Phó HTX duyệt
-    const delSupportReq = await admin.delete(`/api/accounts/${supportAcc.body.id}`);
+    // 1. Khi Quản trị viên hoặc Trưởng HTX bấm xóa tài khoản nghiệp vụ, hệ thống KHÔNG xóa ngay mà tạo yêu cầu chờ Phó HTX duyệt
+    const delSupportReq = await admin.delete(`/api/accounts/${officerAccA.body.id}`);
     expect(delSupportReq.status).toBe(200);
     expect(delSupportReq.body.pendingApproval).toBe(true);
     const supportReqId = delSupportReq.body.request.id;
     expect(typeof supportReqId).toBe("number");
 
     // Tài khoản vẫn còn nguyên khi Phó HTX chưa phê duyệt
-    expect((await admin.get(`/api/accounts/${supportAcc.body.id}`)).status).toBe(200);
+    expect((await admin.get(`/api/accounts/${officerAccA.body.id}`)).status).toBe(200);
 
     // Phó HTX nhận được thông báo thời gian thực trong hộp thư thông báo
     const deputyNotifs = await deputyAgent.get("/api/notifications");
@@ -2357,22 +2403,23 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
 
     await deputyAgent.post(`/api/system-alerts/${headAlert.body.id}/resolve`).send({});
 
-    // 4. Phó HTX phê duyệt xóa supportAcc và headAcc -> chính thức xóa khỏi hệ thống
+    // 4. Phó HTX phê duyệt xóa officerAccA và officerAccB -> chính thức xóa khỏi hệ thống
     expect((await deputyAgent.post(`/api/deletion-requests/${supportReqId}/approve`).send({})).status).toBe(200);
-    expect((await admin.get(`/api/accounts/${supportAcc.body.id}`)).status).toBe(404);
+    expect((await admin.get(`/api/accounts/${officerAccA.body.id}`)).status).toBe(404);
 
-    const delHeadReq = await admin.delete(`/api/accounts/${headAcc.body.id}`);
-    expect(delHeadReq.status).toBe(200);
+    const delOfficerBReq = await headAgent.delete(`/api/accounts/${officerAccB.body.id}`);
+    expect(delOfficerBReq.status).toBe(200);
     expect(
-      (await deputyAgent.post(`/api/deletion-requests/${delHeadReq.body.request.id}/approve`).send({})).status,
+      (await deputyAgent.post(`/api/deletion-requests/${delOfficerBReq.body.request.id}/approve`).send({})).status,
     ).toBe(200);
-    expect((await admin.get(`/api/accounts/${headAcc.body.id}`)).status).toBe(404);
+    expect((await admin.get(`/api/accounts/${officerAccB.body.id}`)).status).toBe(404);
 
-    // Dọn bản ghi kiểm thử Phó HTX trực tiếp trong CSDL sau khi kết thúc ca kiểm thử
-    await db.query("DELETE FROM member_deletion_requests WHERE requested_by = $1 OR reviewed_by = $1", [
-      deputyAcc.body.id,
-    ]);
-    await db.query("DELETE FROM users WHERE id = $1", [deputyAcc.body.id]);
+    // Dọn các bản ghi kiểm thử Ban quản trị trực tiếp trong CSDL sau khi kết thúc ca kiểm thử
+    await db.query(
+      "DELETE FROM member_deletion_requests WHERE requested_by = ANY($1::bigint[]) OR reviewed_by = ANY($1::bigint[])",
+      [[headAccId, deputyAccId, supportAccId]],
+    );
+    await db.query("DELETE FROM users WHERE id = ANY($1::bigint[])", [[headAccId, deputyAccId, supportAccId]]);
   });
 });
 

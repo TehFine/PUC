@@ -1,8 +1,8 @@
-import { Body, Controller, Delete, Get, Ip, Param, Post } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Ip, Param, Patch, Post } from "@nestjs/common";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
 import { ParseRecordIdPipe } from "../../common/pipes/validation.pipes";
-import { CreatePortalSprayDto } from "./spray.dto";
+import { CreatePortalSprayDto, UpdatePortalSprayDto } from "./spray.dto";
 import { SprayService } from "./spray.service";
 
 /** `/api/portal/spray`: nhật ký phun thuốc của hộ. */
@@ -20,6 +20,17 @@ export class SprayController {
   @Authorize("portal", "create")
   create(@Body() dto: CreatePortalSprayDto, @CurrentUser() user: AuthUser, @Ip() ip: string) {
     return this.service.create(dto, user, { ip });
+  }
+
+  @Patch(":id")
+  @Authorize("portal", "update")
+  update(
+    @Param("id", ParseRecordIdPipe) id: number,
+    @Body() dto: UpdatePortalSprayDto,
+    @CurrentUser() user: AuthUser,
+    @Ip() ip: string,
+  ) {
+    return this.service.update(id, dto, user, { ip });
   }
 
   @Delete(":id")

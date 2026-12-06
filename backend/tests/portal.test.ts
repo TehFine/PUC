@@ -113,6 +113,12 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
       });
       expect(res.body.household.cccdMasked).toMatch(/^\*{10}\d{2}$/);
       expect(res.body.household).not.toHaveProperty("cccd");
+
+      const revealed = await an.post("/api/portal/profile/reveal-cccd");
+      expect(revealed.status).toBe(200);
+      expect(revealed.headers["cache-control"]).toContain("no-store");
+      expect(revealed.body.cccd).toMatch(/^\d{12}$/);
+      expect(revealed.body.cccd.slice(-2)).toBe(res.body.household.cccdMasked.slice(-2));
     });
 
     it("plots trả danh sách thửa và cờ available", async () => {
@@ -937,9 +943,11 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
       expect(lateJournal.body.lateDeclarationDays).toBe(2);
     });
 
-    it("ghi nhận rõ người sửa, vai trò, thời điểm và gửi thông báo khi quản trị viên sửa nhật ký của hộ", async () => {
+    it("chặn quản trị viên và cán bộ tự ý sửa nhật ký hộ dân (403), chỉ cho phép chính nông hộ tự đính chính trong 24h", async () => {
+      const an = await loggedIn(USERS.farmerAn);
       const binh = await loggedIn(USERS.farmerBinh);
       const admin = await loggedIn(USERS.admin);
+      const htx = await loggedIn(USERS.htx);
 
       const plotsRes = await binh.get("/api/portal/plots");
       const plotCode: string = plotsRes.body.data[0]?.code ?? "TH1-002";
@@ -956,28 +964,41 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
       expect(createdJournal.body.updatedByName).toBeNull();
       expect(createdJournal.body.editCount).toBe(0);
 
-      const patchedJournal = await admin.patch(`/api/journal/${createdJournal.body.id}`).send({
+      // Quản trị viên và Cán bộ HTX đều bị chặn sửa nội dung nhật ký của nông hộ (403)
+      expect(
+        (
+          await admin.patch(`/api/journal/${createdJournal.body.id}`).send({
+            detail: "Quản trị viên sửa hộ trái nguyên tắc",
+          })
+        ).status,
+      ).toBe(403);
+      expect(
+        (
+          await htx.patch(`/api/journal/${createdJournal.body.id}`).send({
+            detail: "Cán bộ sửa hộ trái nguyên tắc",
+          })
+        ).status,
+      ).toBe(403);
+
+      // Nông hộ khác (IDOR) không thể sửa nhật ký của hộ Bình (404)
+      expect(
+        (
+          await an.patch(`/api/portal/journal/${createdJournal.body.id}`).send({
+            detail: "Hộ khác sửa trộm",
+          })
+        ).status,
+      ).toBe(404);
+
+      // Chính nông hộ tự đính chính nhật ký của mình trong vòng 24 giờ thành công (200)
+      const selfPatchedJournal = await binh.patch(`/api/portal/journal/${createdJournal.body.id}`).send({
         detail: "Tưới nhỏ giọt 45 phút quanh tán cây",
       });
-      expect(patchedJournal.status).toBe(200);
-      expect(patchedJournal.body.recorder).toBe("Chủ hộ");
-      expect(patchedJournal.body.updatedByRole).toBe("admin");
-      expect(typeof patchedJournal.body.updatedByName).toBe("string");
-      expect(patchedJournal.body.updatedByName.length).toBeGreaterThan(0);
-      expect(typeof patchedJournal.body.updatedAt).toBe("string");
-      expect(patchedJournal.body.editCount).toBe(1);
-
-      const portalJournalList = await binh.get("/api/portal/journal");
-      const farmerViewJournal = portalJournalList.body.data.find(
-        (row: { id: number }) => row.id === createdJournal.body.id,
-      );
-      expect(farmerViewJournal).toMatchObject({
-        id: createdJournal.body.id,
-        recorder: "Chủ hộ",
-        updatedByName: patchedJournal.body.updatedByName,
-        updatedByRole: "admin",
-        editCount: 1,
-      });
+      expect(selfPatchedJournal.status).toBe(200);
+      expect(selfPatchedJournal.body.recorder).toBe("Chủ hộ");
+      expect(selfPatchedJournal.body.detail).toBe("Tưới nhỏ giọt 45 phút quanh tán cây");
+      expect(selfPatchedJournal.body.updatedByRole).toBe("farmer");
+      expect(typeof selfPatchedJournal.body.updatedByName).toBe("string");
+      expect(selfPatchedJournal.body.editCount).toBe(1);
 
       const pesticidesRes = await binh.get("/api/pesticides");
       const allowedPest = (pesticidesRes.body.data as Array<{ id: number; status: string }>).find(
@@ -996,40 +1017,46 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
       expect(createdSpray.body.updatedByName).toBeNull();
       expect(createdSpray.body.editCount).toBe(0);
 
-      const patchedSpray = await admin.patch(`/api/spray/${createdSpray.body.id}`).send({
+      // Quản trị viên và Cán bộ HTX đều bị chặn sửa nhật ký phun thuốc của nông hộ (403)
+      expect(
+        (
+          await admin.patch(`/api/spray/${createdSpray.body.id}`).send({
+            dose: "20 ml / bình 25L",
+          })
+        ).status,
+      ).toBe(403);
+      expect(
+        (
+          await htx.patch(`/api/spray/${createdSpray.body.id}`).send({
+            dose: "20 ml / bình 25L",
+          })
+        ).status,
+      ).toBe(403);
+      expect(
+        (
+          await an.patch(`/api/portal/spray/${createdSpray.body.id}`).send({
+            dose: "20 ml / bình 25L",
+          })
+        ).status,
+      ).toBe(404);
+
+      // Chính nông hộ tự đính chính liều lượng phun trong vòng 24 giờ thành công (200)
+      const selfPatchedSpray = await binh.patch(`/api/portal/spray/${createdSpray.body.id}`).send({
         dose: "20 ml / bình 25L",
       });
-      expect(patchedSpray.status).toBe(200);
-      expect(patchedSpray.body.recordedByRole).toBe("farmer");
-      expect(patchedSpray.body.updatedByRole).toBe("admin");
-      expect(patchedSpray.body.updatedByName).toBe(patchedJournal.body.updatedByName);
-      expect(patchedSpray.body.editCount).toBe(1);
+      expect(selfPatchedSpray.status).toBe(200);
+      expect(selfPatchedSpray.body.recordedByRole).toBe("farmer");
+      expect(selfPatchedSpray.body.dose).toBe("20 ml / bình 25L");
+      expect(selfPatchedSpray.body.updatedByRole).toBe("farmer");
+      expect(selfPatchedSpray.body.editCount).toBe(1);
 
-      const portalSprayList = await binh.get("/api/portal/spray");
-      const farmerViewSpray = portalSprayList.body.data.find(
-        (row: { id: number }) => row.id === createdSpray.body.id,
-      );
-      expect(farmerViewSpray).toMatchObject({
-        id: createdSpray.body.id,
-        recordedByRole: "farmer",
-        updatedByName: patchedSpray.body.updatedByName,
-        updatedByRole: "admin",
-        editCount: 1,
-      });
+      // Quản trị viên cũng bị chặn hoàn toàn không được phép xóa nhật ký của nông hộ (403)
+      expect((await admin.delete(`/api/journal/${createdJournal.body.id}`)).status).toBe(403);
+      expect((await admin.delete(`/api/spray/${createdSpray.body.id}`)).status).toBe(403);
 
-      const notifs = await binh.get("/api/notifications");
-      expect(notifs.status).toBe(200);
-      expect(
-        notifs.body.data.some(
-          (n: { title?: string; body?: string }) =>
-            n.title === "Nhật ký canh tác đã được chỉnh sửa" &&
-            typeof n.body === "string" &&
-            n.body.includes(patchedJournal.body.updatedByName),
-        ),
-      ).toBe(true);
-
-      await admin.delete(`/api/journal/${createdJournal.body.id}`);
-      await admin.delete(`/api/spray/${createdSpray.body.id}`);
+      // Chính nông hộ tự xóa trong vòng 24 giờ khi gõ nhầm
+      expect((await binh.delete(`/api/portal/journal/${createdJournal.body.id}`)).status).toBe(200);
+      expect((await binh.delete(`/api/portal/spray/${createdSpray.body.id}`)).status).toBe(200);
     });
 
     it("đồng bộ thông báo hai chiều thời gian thực giữa cập nhật nhật ký của hộ/cán bộ và thông báo/cập nhật từ Ban quản trị", async () => {
@@ -1143,7 +1170,7 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
 
         await admin.post(`/api/system-alerts/${createdAlert.body.id}/resolve`).send({});
         await htx.delete(`/api/news/${createdNews.body.id}`);
-        await admin.delete(`/api/journal/${createdJ.body.id}`);
+        await db.query("DELETE FROM journal_entries WHERE id = $1", [createdJ.body.id]);
       } finally {
         unsubHtx();
         unsubAn();
@@ -1235,7 +1262,7 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
       expect(fetchMigrated.status).toBe(200);
       expect(Buffer.from(fetchMigrated.body).equals(TINY_JPEG)).toBe(true);
 
-      await admin.delete(`/api/journal/${createdStaffJ.body.id}`);
+      await db.query("DELETE FROM journal_entries WHERE id = $1", [createdStaffJ.body.id]);
     });
   });
 
@@ -1295,7 +1322,56 @@ describe("cổng hộ dân mở rộng (/api/portal/*)", () => {
         ),
       ).toBe(true);
 
-      await admin.delete(`/api/journal/${createdJ.body.id}`);
+      await db.query("DELETE FROM journal_entries WHERE id = $1", [createdJ.body.id]);
+    });
+  });
+
+  describe("ảnh đại diện và tùy chọn hiển thị công khai cho mọi vai trò tài khoản (/api/auth/profile/avatar)", () => {
+    it("cho phép vai trò kiểm tra viên tải ảnh đại diện, chặn gắn chéo IDOR và kiểm soát chặt quyền truy cập công khai", async () => {
+      const inspector = await loggedIn(USERS.inspector);
+      const admin = await loggedIn(USERS.admin);
+
+      const avatarId = await uploadFile(inspector, "avatar", TINY_JPEG, "inspector-avatar.jpg");
+
+      // Chặn tài khoản khác gắn trộm avatarId không thuộc sở hữu (IDOR)
+      const crossAttempt = await admin.patch("/api/auth/profile/avatar").send({ avatarId });
+      expect(crossAttempt.status).toBe(400);
+
+      // Chủ tài khoản gắn ảnh đại diện thành công
+      const saved = await inspector.patch("/api/auth/profile/avatar").send({ avatarId });
+      expect(saved.status).toBe(200);
+      const avatarUrl = saved.body.avatarUrl as string;
+      expect(avatarUrl).toMatch(/^\/api\/public\/files\/[A-Za-z0-9_-]{16,64}$/);
+
+      const me = await inspector.get("/api/auth/me");
+      expect(me.status).toBe(200);
+      expect(me.body.user.avatarUrl).toBe(avatarUrl);
+      expect(me.body.user.publicAvatarConsent).toBe(false);
+
+      // Mặc định chưa bật công khai: chính chủ xem được (200), khách ẩn danh bị từ chối (404)
+      const ownerRead = await inspector.get(avatarUrl);
+      expect(ownerRead.status).toBe(200);
+      const anonBeforeConsent = await request(app).get(avatarUrl);
+      expect(anonBeforeConsent.status).toBe(404);
+
+      // Bật hiển thị công khai ảnh -> khách ẩn danh xem được ngay (200)
+      const consentOn = await inspector
+        .patch("/api/auth/profile/avatar-consent")
+        .send({ publicAvatarConsent: true });
+      expect(consentOn.status).toBe(200);
+      expect(consentOn.body.publicAvatarConsent).toBe(true);
+
+      const anonAfterConsent = await request(app).get(avatarUrl);
+      expect(anonAfterConsent.status).toBe(200);
+
+      // Gỡ ảnh đại diện và khôi phục trạng thái mặc định
+      const removed = await inspector.patch("/api/auth/profile/avatar").send({ avatarId: null });
+      expect(removed.status).toBe(200);
+      expect(removed.body.avatarUrl).toBeNull();
+      await inspector.patch("/api/auth/profile/avatar-consent").send({ publicAvatarConsent: false });
+
+      const anonAfterRemove = await request(app).get(avatarUrl);
+      expect(anonAfterRemove.status).toBe(404);
     });
   });
 });

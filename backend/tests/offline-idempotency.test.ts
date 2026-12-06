@@ -415,11 +415,12 @@ describe("Đồng bộ vùng sóng yếu & Chống ghi trùng bằng X-Idempoten
       expect(verifyRes.body.trustLevel).toBe(1);
       expect(verifyRes.body.trustFlags).toContain("staff_verified");
     } finally {
+      const db = nest.get(DatabaseService);
       if (createdSprayId) {
-        await admin.delete(`/api/spray/${createdSprayId}`);
+        await db.query("DELETE FROM spray_records WHERE id = $1", [createdSprayId]);
       }
-      for (const jId of createdJournalIds) {
-        await admin.delete(`/api/journal/${jId}`);
+      if (createdJournalIds.length > 0) {
+        await db.query("DELETE FROM journal_entries WHERE id = ANY($1::bigint[])", [createdJournalIds]);
       }
     }
   });

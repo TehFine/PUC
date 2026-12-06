@@ -1,6 +1,7 @@
 import type { INestApplication } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { Test } from "@nestjs/testing";
+import bcrypt from "bcryptjs";
 import { createHash, webcrypto } from "node:crypto";
 import fs from "node:fs";
 import type { Server } from "node:http";
@@ -152,22 +153,22 @@ describe("VULN-01: Bảo vệ kiểm soát chéo hai người (Dual-Control Sepa
     const targetFarmerUser = `0978${String(ts).slice(-6)}`;
     createdUsernames.push(headUser, deputyUser, puppetDeputyUser, targetFarmerUser);
 
-    const headCreated = await admin.post("/api/accounts").send({
-      fullName: "Trưởng HTX Kiểm Thử Bảo Mật",
-      username: headUser,
-      password: "HeadPassword123",
-      role: "htx_head",
-    });
-    expect(headCreated.status).toBe(201);
+    const headHash = await bcrypt.hash("HeadPassword123", 10);
+    const deputyHash = await bcrypt.hash("DeputyPassword123", 10);
 
-    const deputyCreated = await admin.post("/api/accounts").send({
-      fullName: "Phó HTX Độc Lập",
-      username: deputyUser,
-      password: "DeputyPassword123",
-      role: "htx_deputy",
-    });
-    expect(deputyCreated.status).toBe(201);
-    const deputyId = Number(deputyCreated.body.id);
+    await db.query(
+      `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+       VALUES ($1, $2, $3, 'htx_head', 'active', 'HTX-CUNE')`,
+      ["Trưởng HTX Kiểm Thử Bảo Mật", headUser, headHash],
+    );
+
+    const deputyCreated = await db.query<{ id: number }>(
+      `INSERT INTO users (full_name, username, password_hash, role, status, coop_code)
+       VALUES ($1, $2, $3, 'htx_deputy', 'active', 'HTX-CUNE')
+       RETURNING id`,
+      ["Phó HTX Độc Lập", deputyUser, deputyHash],
+    );
+    const deputyId = Number(deputyCreated.rows[0].id);
 
     const headAgent = await loggedIn(headUser, "HeadPassword123");
 
@@ -181,7 +182,7 @@ describe("VULN-01: Bảo vệ kiểm soát chéo hai người (Dual-Control Sepa
           role: "htx_deputy",
         })
       ).status,
-    ).toBe(403);
+    ).toBe(400);
 
     expect(
       (await headAgent.patch(`/api/accounts/${deputyId}`).send({ password: "HijackPassword123" })).status,
@@ -189,7 +190,7 @@ describe("VULN-01: Bảo vệ kiểm soát chéo hai người (Dual-Control Sepa
 
     expect((await headAgent.post(`/api/accounts/${deputyId}/reset-2fa`).send({})).status).toBe(403);
 
-    // 2. Khi Admin đang có yêu cầu xóa chờ duyệt, Admin không được tạo thêm Phó HTX mới hoặc đặt lại mật khẩu Phó HTX để tự duyệt
+    // 2. Kể cả Admin cũng bị chặn tạo thêm Phó HTX mới hoặc đặt lại mật khẩu Phó HTX qua mục Tài khoản
     const targetAcc = await admin.post("/api/accounts").send({
       fullName: "Tài Khoản Mục Tiêu Xóa",
       username: targetFarmerUser,
@@ -214,7 +215,7 @@ describe("VULN-01: Bảo vệ kiểm soát chéo hai người (Dual-Control Sepa
             role: "htx_deputy",
           })
         ).status,
-      ).toBe(403);
+      ).toBe(400);
 
       expect(
         (await admin.patch(`/api/accounts/${deputyId}`).send({ password: "ResetWhilePending123" })).status,
