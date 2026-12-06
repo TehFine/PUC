@@ -83,6 +83,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     this.unsubscribeCacheTags = this.db.cache.onTagsInvalidated((tags) => {
       let hasLiveTag = false;
       for (const tag of tags) {
+        if (tag === "dashboard" || tag === "auth" || tag === "portal") {
+          this.lastSyncedAt.clear();
+        }
         if (
           tag === "dashboard" ||
           tag === "auth" ||
@@ -663,8 +666,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    // Tải song song tối đa $2 thông báo chưa đọc mới nhất và 50 thông báo vừa đọc gần nhất để tab Đã đọc không bao giờ bị đẩy mất
-    const [listRes, unreadRes] = await Promise.all([
+    // Tải song song tối đa $2 thông báo chưa đọc mới nhất, 100 thông báo vừa đọc gần nhất cùng tổng đếm thực tế toàn bảng
+    const [listRes, countsRes] = await Promise.all([
       this.db.query(
         `WITH unread_part AS (
            SELECT id, kind, title, body, link, read_at, created_at
@@ -678,7 +681,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
            FROM notifications
            WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
            ORDER BY COALESCE(read_at, created_at) DESC, id DESC
-           LIMIT 50
+           LIMIT 100
          )
          SELECT id, kind, title, body, link, read_at, created_at
          FROM (
@@ -689,12 +692,20 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
          ORDER BY created_at DESC, id DESC`,
         [userId, limit],
       ),
-      this.db.query<{ n: number }>(
-        `SELECT count(*)::int AS n FROM notifications WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}`,
+      this.db.query<{ unread_cnt: number; read_cnt: number }>(
+        `SELECT
+           COUNT(*) FILTER (WHERE read_at IS NULL)::int AS unread_cnt,
+           COUNT(*) FILTER (WHERE read_at IS NOT NULL)::int AS read_cnt
+         FROM notifications
+         WHERE user_id = $1${rbacFilterSql}`,
         [userId],
       ),
     ]);
-    return { data: camelRows(listRes.rows), unread: unreadRes.rows[0].n };
+    return {
+      data: camelRows(listRes.rows),
+      unread: countsRes.rows[0]?.unread_cnt ?? 0,
+      read: countsRes.rows[0]?.read_cnt ?? 0,
+    };
   }
 
   /**

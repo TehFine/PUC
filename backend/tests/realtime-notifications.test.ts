@@ -1090,4 +1090,46 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
         .set("User-Agent", mainUa);
     }
   });
+
+  it("GET /api/notifications trả đúng tổng số Chưa đọc và Đã đọc thực tế trong CSDL (không bị kẹt trần 50)", async () => {
+    const htxSession = await loggedIn(USERS.htx);
+    const insertedIds: number[] = [];
+
+    try {
+      const beforeRes = await htxSession.agent.get("/api/notifications");
+      expect(beforeRes.status).toBe(200);
+      const baseUnread = Number(beforeRes.body.unread ?? 0);
+      const baseRead = Number(beforeRes.body.read ?? 0);
+
+      // Chèn 55 thông báo đã đọc và 2 thông báo chưa đọc để vượt ngưỡng hiển thị 50 dòng cũ
+      const bulkRes = await db.query<{ id: number }>(
+        `INSERT INTO notifications (user_id, kind, title, body, read_at)
+         SELECT $1, 'system', 'Kiểm thử đếm Đã đọc #' || g, 'Bản ghi kiểm thử',
+                CASE WHEN g <= 55 THEN now() ELSE NULL END
+           FROM generate_series(1, 57) AS g
+         RETURNING id`,
+        [htxSession.user.id],
+      );
+      insertedIds.push(...bulkRes.rows.map((r) => Number(r.id)));
+
+      const afterInsertRes = await htxSession.agent.get("/api/notifications");
+      expect(afterInsertRes.status).toBe(200);
+      expect(afterInsertRes.body.unread).toBe(baseUnread + 2);
+      expect(afterInsertRes.body.read).toBe(baseRead + 55);
+      expect(afterInsertRes.body.read).toBeGreaterThan(50);
+
+      const unreadNewId = insertedIds[insertedIds.length - 1]!;
+      const markOneRes = await htxSession.agent.post(`/api/notifications/${unreadNewId}/read`).send({});
+      expect(markOneRes.status).toBe(200);
+
+      const afterMarkRes = await htxSession.agent.get("/api/notifications");
+      expect(afterMarkRes.status).toBe(200);
+      expect(afterMarkRes.body.unread).toBe(baseUnread + 1);
+      expect(afterMarkRes.body.read).toBe(baseRead + 56);
+    } finally {
+      if (insertedIds.length > 0) {
+        await db.query("DELETE FROM notifications WHERE id = ANY($1::bigint[])", [insertedIds]);
+      }
+    }
+  });
 });

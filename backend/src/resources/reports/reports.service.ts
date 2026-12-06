@@ -39,6 +39,7 @@ import {
   PREVIEW_EXPORT_ROWS,
   REPORT_LABELS_VN,
   REPORT_TYPES,
+  type ReportCoopMeta,
   type ReportDataPayload,
   type ReportEvidencePhotoItem,
   type ReportFilter,
@@ -56,7 +57,7 @@ export class ReportsService {
   constructor(
     private readonly db: DatabaseService,
     private readonly audit: AuditService,
-  ) {}
+  ) { }
 
   async getReportData(
     type: string,
@@ -102,13 +103,16 @@ export class ReportsService {
       ),
     };
 
-    const built = await this.buildReportTable(
-      type as ReportType,
-      effectiveFilter,
-      user,
-      effectiveUnmaskedAudit,
-      rowLimit,
-    );
+    const [built, coopMeta] = await Promise.all([
+      this.buildReportTable(
+        type as ReportType,
+        effectiveFilter,
+        user,
+        effectiveUnmaskedAudit,
+        rowLimit,
+      ),
+      this.fetchCoopMeta(filter, user),
+    ]);
 
     const reportLabel = REPORT_LABELS_VN[type as ReportType] ?? "Báo cáo tổng hợp";
     const filterSummary = describeReportFilter(filter, householdMeta?.code);
@@ -152,9 +156,87 @@ export class ReportsService {
       total,
       mode: householdMeta ? "household_detail" : "summary",
       householdMeta,
+      coopMeta,
       evidencePhotos: built.evidencePhotos,
       truncatedPhotoCount: built.truncatedPhotoCount,
       summaryStats: built.summaryStats,
+    };
+  }
+
+  private async fetchCoopMeta(filter: ReportFilter, user: AuthUser): Promise<ReportCoopMeta> {
+    const inCoopScope = isStaffInCuneCoopScope(user, true);
+    const [hasPlots, hasEndorsement] = await Promise.all([
+      hasPublicTable(this.db, "plots"),
+      hasPublicTable(this.db, "commune_endorsement_config"),
+    ]);
+
+    const params: unknown[] = [];
+    const conds: string[] = [];
+    if (!inCoopScope) {
+      conds.push("1 = 0");
+    } else {
+      const scoped = villageScope("h.village_id")(user, params);
+      if (scoped) conds.push(scoped);
+    }
+    if (filter.villageId) {
+      params.push(filter.villageId);
+      conds.push(`h.village_id = $${params.length}`);
+    }
+    if (filter.householdId) {
+      params.push(filter.householdId);
+      conds.push(`h.id = $${params.length}`);
+    }
+    const hhWhere = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+    const pJoin = hasPlots
+      ? `LEFT JOIN (
+           SELECT household_id,
+                  COUNT(*)::int AS live_plot_cnt,
+                  COALESCE(SUM(area_ha), 0)::float8 AS live_area_ha
+             FROM plots
+            GROUP BY household_id
+         ) p_live ON p_live.household_id = h.id`
+      : "";
+    const plotExpr = hasPlots
+      ? "COALESCE(SUM(CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_plot_cnt ELSE COALESCE(h.plot_count, 0) END), 0)::int"
+      : "COALESCE(SUM(h.plot_count), 0)::int";
+    const areaExpr = hasPlots
+      ? "ROUND(COALESCE(SUM(CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_area_ha ELSE COALESCE(h.area_ha::float8, 0) END), 0)::numeric, 2)::float8"
+      : "ROUND(COALESCE(SUM(h.area_ha), 0)::numeric, 2)::float8";
+
+    const [coopRes, scaleRes] = await Promise.all([
+      hasEndorsement
+        ? this.db.query<{ coop_legal_name: string | null; coop_address: string | null }>(
+          `SELECT coop_legal_name, coop_address
+               FROM commune_endorsement_config
+              ORDER BY id ASC
+              LIMIT 1`,
+        )
+        : Promise.resolve({
+          rows: [] as Array<{ coop_legal_name: string | null; coop_address: string | null }>,
+        }),
+      this.db.query<{ hh_cnt: number; plot_cnt: number; area_ha: number }>(
+        `SELECT COUNT(*)::int AS hh_cnt,
+                ${plotExpr} AS plot_cnt,
+                ${areaExpr} AS area_ha
+           FROM households h
+           ${pJoin}
+           ${hhWhere}`,
+        params,
+      ),
+    ]);
+
+    const coopLegalName =
+      coopRes.rows[0]?.coop_legal_name?.trim() || "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né";
+    const coopAddress = coopRes.rows[0]?.coop_address?.trim() || "Xã Krông Búk, Tỉnh Đắk Lắk";
+    const scale = scaleRes.rows[0];
+
+    return {
+      coopLegalName,
+      coopAddress,
+      activeHouseholdCount: Number(scale?.hh_cnt ?? 0),
+      totalPlotCount: Number(scale?.plot_cnt ?? 0),
+      totalAreaHa: Number(scale?.area_ha ?? 0),
+      generatedAtIso: new Date().toISOString(),
     };
   }
 
@@ -254,56 +336,61 @@ export class ReportsService {
     const [plotsRes, tokenRes, coopRes] = await Promise.all([
       hasPlots
         ? this.db.query<PlotMetaRow>(
-            `SELECT p.code, p.area_ha::float8 AS area_ha, p.variety, p.planted_year, p.zone_code, p.status
+          `SELECT p.code, p.area_ha::float8 AS area_ha, p.variety, p.planted_year, p.zone_code, p.status
                FROM plots p
               WHERE p.household_id = $1
               ORDER BY p.code ASC`,
-            [householdId],
-          )
+          [householdId],
+        )
         : hasSignboards
           ? this.db.query<PlotMetaRow>(
-              `SELECT pst.plot_code AS code, pst.area_ha::float8 AS area_ha, pst.variety,
+            `SELECT pst.plot_code AS code, pst.area_ha::float8 AS area_ha, pst.variety,
                       pst.planted_year, pst.zone_code, 'approved'::text AS status
                  FROM plot_signboard_tokens pst
                 WHERE pst.household_id = $1
                 ORDER BY pst.plot_code ASC`,
-              [householdId],
-            )
+            [householdId],
+          )
           : Promise.resolve({ rows: [] as PlotMetaRow[] }),
       hasSignboards
         ? this.db.query<{ qr_token: string; zone_code: string | null }>(
-            `SELECT qr_token, zone_code
+          `SELECT qr_token, zone_code
                FROM plot_signboard_tokens
               WHERE household_id = $1
               ORDER BY plot_code ASC
               LIMIT 1`,
-            [householdId],
-          )
+          [householdId],
+        )
         : Promise.resolve({ rows: [] as Array<{ qr_token: string; zone_code: string | null }> }),
       hasEndorsement
         ? this.db.query<{ coop_legal_name: string | null; coop_address: string | null }>(
-            `SELECT coop_legal_name, coop_address
+          `SELECT coop_legal_name, coop_address
                FROM commune_endorsement_config
               ORDER BY id ASC
               LIMIT 1`,
-          )
+        )
         : Promise.resolve({ rows: [] as Array<{ coop_legal_name: string | null; coop_address: string | null }> }),
     ]);
 
     const plots: ReportHouseholdPlotItem[] = plotsRes.rows.map((p) => ({
       plotCode: p.code,
-      areaHa: Number(p.area_ha ?? 0),
+      areaHa: Math.round(Number(p.area_ha ?? 0) * 10_000) / 10_000,
       variety: p.variety ?? null,
       plantedYear: p.planted_year ?? null,
       zoneCode: p.zone_code ?? null,
       statusLabel: PLOT_STATUS_VN[String(p.status)] ?? String(p.status || "Đủ điều kiện"),
     }));
+    const livePlotAreaSum = plots.reduce((acc, p) => acc + p.areaHa, 0);
+    const effectiveAreaHa =
+      plots.length > 0
+        ? Math.round(livePlotAreaSum * 100) / 100
+        : Math.round(Number(hh.area_ha ?? 0) * 100) / 100;
 
     const codeDerivedZone = hh.code.replace(/-(?:H|T)\d+$/i, "");
     const validDerivedZone =
       codeDerivedZone &&
-      codeDerivedZone !== hh.code &&
-      /^(?:VN-|66-PUC-)/i.test(codeDerivedZone)
+        codeDerivedZone !== hh.code &&
+        /^(?:VN-|66-PUC-)/i.test(codeDerivedZone)
         ? codeDerivedZone
         : null;
 
@@ -353,7 +440,7 @@ export class ReportsService {
       villageId: hh.village_id !== null ? Number(hh.village_id) : null,
       villageName: hh.village_name ?? "Chưa phân thôn",
       plotCount: plots.length > 0 ? plots.length : Number(hh.plot_count ?? 0),
-      areaHa: Number(hh.area_ha ?? 0),
+      areaHa: effectiveAreaHa,
       status: hh.status,
       statusLabel: HOUSEHOLD_STATUS_VN[String(hh.status)] ?? hh.status,
       pucCode: inferredPucCode,
@@ -422,7 +509,10 @@ export class ReportsService {
         const cccdSelectExpr = fullCccd
           ? "h.cccd AS cccd"
           : "CASE WHEN h.cccd IS NULL OR btrim(h.cccd) = '' THEN '' ELSE '**********' || right(btrim(h.cccd), 2) END AS cccd";
-        const hasSignboards = await hasPublicTable(this.db, "plot_signboard_tokens");
+        const [hasSignboards, hasPlots] = await Promise.all([
+          hasPublicTable(this.db, "plot_signboard_tokens"),
+          hasPublicTable(this.db, "plots"),
+        ]);
         const tokenJoin = hasSignboards
           ? `LEFT JOIN LATERAL (
                SELECT pst.qr_token
@@ -432,13 +522,29 @@ export class ReportsService {
                 LIMIT 1
              ) sb ON true`
           : "";
+        const plotsJoin = hasPlots
+          ? `LEFT JOIN (
+               SELECT household_id,
+                      COUNT(*)::int AS live_plot_cnt,
+                      ROUND(COALESCE(SUM(area_ha), 0)::numeric, 2)::float8 AS live_area_ha
+                 FROM plots
+                GROUP BY household_id
+             ) p_live ON p_live.household_id = h.id`
+          : "";
+        const plotCountExpr = hasPlots
+          ? "CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_plot_cnt ELSE h.plot_count END AS plot_count"
+          : "h.plot_count";
+        const areaHaExpr = hasPlots
+          ? "CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_area_ha ELSE ROUND(COALESCE(h.area_ha, 0)::numeric, 2)::float8 END AS area_ha"
+          : "ROUND(COALESCE(h.area_ha, 0)::numeric, 2)::float8 AS area_ha";
         const tokenSelect = hasSignboards ? "sb.qr_token" : "NULL::text AS qr_token";
         const { rows } = await this.db.query(
           `SELECT h.code, h.name, ${cccdSelectExpr}, h.phone, COALESCE(v.name, 'Chưa phân thôn') AS village_name,
-                  h.plot_count, h.area_ha, h.status, ${tokenSelect},
+                  ${plotCountExpr}, ${areaHaExpr}, h.status, ${tokenSelect},
                   COUNT(*) OVER()::int AS __total_count
            FROM households h
            LEFT JOIN villages v ON v.id = h.village_id
+           ${plotsJoin}
            ${tokenJoin}
            ${where}
            ORDER BY h.id
@@ -488,7 +594,9 @@ export class ReportsService {
                   COALESCE(v.name, 'Chưa phân thôn') AS village_name, j.plot_code, j.activity, j.detail, j.recorder,
                   j.photo_id, j.photo_ids, j.gps_verified,
                   j.verification_status, j.verified_by_name,
-                  COUNT(*) OVER()::int AS __total_count
+                  COUNT(*) OVER()::int AS __total_count,
+                  COUNT(*) FILTER (WHERE j.verification_status = 'verified') OVER()::int AS __verified_total,
+                  COUNT(*) FILTER (WHERE j.gps_verified = true) OVER()::int AS __gps_total
            FROM journal_entries j
            JOIN households h ON h.id = j.household_id
            LEFT JOIN villages v ON v.id = h.village_id
@@ -498,6 +606,10 @@ export class ReportsService {
           params,
         );
         const trueTotal = rows.length > 0 ? Number(rows[0].__total_count ?? rows.length) : 0;
+        const trueVerifiedTotal =
+          rows.length > 0 ? Number(rows[0].__verified_total ?? 0) : 0;
+        const trueGpsTotal =
+          rows.length > 0 ? Number(rows[0].__gps_total ?? 0) : 0;
 
         const allIds: number[] = [];
         const perRowIds = rows.map((r) => {
@@ -590,10 +702,13 @@ export class ReportsService {
           evidencePhotos,
           truncatedPhotoCount,
           summaryStats: {
-            totalRecords: rows.length,
-            verifiedCount,
-            selfDeclaredCount: rows.length - verifiedCount,
-            gpsVerifiedCount,
+            totalRecords: trueTotal,
+            verifiedCount: rows.length === trueTotal ? verifiedCount : trueVerifiedTotal,
+            selfDeclaredCount: Math.max(
+              0,
+              trueTotal - (rows.length === trueTotal ? verifiedCount : trueVerifiedTotal),
+            ),
+            gpsVerifiedCount: rows.length === trueTotal ? gpsVerifiedCount : trueGpsTotal,
             fieldPhotoCount: totalFieldPhotos,
             videoCount: totalVideos,
             invoicePhotoCount: 0,
@@ -604,6 +719,9 @@ export class ReportsService {
       case "spray": {
         const hasSprayGps = await hasPublicColumn(this.db, "spray_records", "gps_verified");
         const sprayGpsSelect = hasSprayGps ? "s.gps_verified" : "false AS gps_verified";
+        const sprayGpsWindowExpr = hasSprayGps
+          ? "COUNT(*) FILTER (WHERE s.gps_verified = true) OVER()::int AS __gps_total"
+          : "0::int AS __gps_total";
         const { where, params } = buildDateVillageWhere(
           "s.sprayed_on",
           "h.village_id",
@@ -618,7 +736,9 @@ export class ReportsService {
                   p.active_ingredient, s.dose, s.area_ha, s.isolation_days, s.mrl_status,
                   s.photo_id, s.photo_ids, ${sprayGpsSelect},
                   s.verification_status, s.verified_by_name,
-                  COUNT(*) OVER()::int AS __total_count
+                  COUNT(*) OVER()::int AS __total_count,
+                  COUNT(*) FILTER (WHERE s.verification_status = 'verified') OVER()::int AS __verified_total,
+                  ${sprayGpsWindowExpr}
            FROM spray_records s
            JOIN households h ON h.id = s.household_id
            LEFT JOIN villages v ON v.id = h.village_id
@@ -629,6 +749,10 @@ export class ReportsService {
           params,
         );
         const trueTotal = rows.length > 0 ? Number(rows[0].__total_count ?? rows.length) : 0;
+        const trueVerifiedTotal =
+          rows.length > 0 ? Number(rows[0].__verified_total ?? 0) : 0;
+        const trueGpsTotal =
+          rows.length > 0 ? Number(rows[0].__gps_total ?? 0) : 0;
 
         const allIds: number[] = [];
         const perRowIds = rows.map((r) => {
@@ -728,10 +852,13 @@ export class ReportsService {
           evidencePhotos,
           truncatedPhotoCount,
           summaryStats: {
-            totalRecords: rows.length,
-            verifiedCount,
-            selfDeclaredCount: rows.length - verifiedCount,
-            gpsVerifiedCount,
+            totalRecords: trueTotal,
+            verifiedCount: rows.length === trueTotal ? verifiedCount : trueVerifiedTotal,
+            selfDeclaredCount: Math.max(
+              0,
+              trueTotal - (rows.length === trueTotal ? verifiedCount : trueVerifiedTotal),
+            ),
+            gpsVerifiedCount: rows.length === trueTotal ? gpsVerifiedCount : trueGpsTotal,
             fieldPhotoCount: totalFieldPhotos,
             videoCount: totalVideos,
             invoicePhotoCount: 0,
@@ -956,10 +1083,16 @@ export class ReportsService {
         }
         const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
         const { rows } = await this.db.query(
-          `SELECT hl.code, hl.harvested_on, hl.weight_tons, hl.household_count,
+          `SELECT hl.code, hl.harvested_on, hl.weight_tons,
+                  CASE WHEN hc_live.live_hh_cnt > 0 THEN hc_live.live_hh_cnt ELSE hl.household_count END AS household_count,
                   hl.buyer, hl.market, hl.packhouse_code, hl.status,
                   COUNT(*) OVER()::int AS __total_count
            FROM harvest_lots hl
+           LEFT JOIN (
+             SELECT lot_id, COUNT(DISTINCT household_id)::int AS live_hh_cnt
+               FROM harvest_contributions
+              GROUP BY lot_id
+           ) hc_live ON hc_live.lot_id = hl.id
            ${where}
            ORDER BY hl.harvested_on DESC, hl.id DESC
            LIMIT ${rowLimit}`,
@@ -1088,14 +1221,41 @@ export class ReportsService {
     const sWhere = sDateConds.length ? `WHERE ${sDateConds.join(" AND ")}` : "";
     const mWhere = `WHERE ${mDateConds.join(" AND ")}`;
     const hhWhere = hhConds.length ? `WHERE ${hhConds.join(" AND ")}` : "";
-    const [hasSignboards, hasSprayGps, hasMilestones] = await Promise.all([
+    const [hasSignboards, hasSprayGps, hasMilestones, hasPlots] = await Promise.all([
       hasPublicTable(this.db, "plot_signboard_tokens"),
       hasPublicColumn(this.db, "spray_records", "gps_verified"),
       hasPublicTable(this.db, "care_milestone_declarations"),
+      hasPublicTable(this.db, "plots"),
     ]);
-    const sprayGpsAggExpr = hasSprayGps
-      ? "COUNT(*) FILTER (WHERE s.gps_verified = true)::int AS spray_gps_cnt,"
+    const journalGpsCond = hasMilestones
+      ? `(j.gps_verified = true OR EXISTS (SELECT 1 FROM care_milestone_declarations m_j WHERE m_j.journal_entry_id = j.id AND m_j.gps_verified = true))`
+      : `j.gps_verified = true`;
+    const sprayGpsCond =
+      hasSprayGps && hasMilestones
+        ? `(s.gps_verified = true OR EXISTS (SELECT 1 FROM care_milestone_declarations m_sp WHERE m_sp.spray_record_id = s.id AND m_sp.gps_verified = true))`
+        : hasSprayGps
+          ? `s.gps_verified = true`
+          : hasMilestones
+            ? `EXISTS (SELECT 1 FROM care_milestone_declarations m_sp WHERE m_sp.spray_record_id = s.id AND m_sp.gps_verified = true)`
+            : null;
+    const sprayGpsAggExpr = sprayGpsCond
+      ? `COUNT(*) FILTER (WHERE ${sprayGpsCond})::int AS spray_gps_cnt,`
       : "0::int AS spray_gps_cnt,";
+    const pLiveCte = hasPlots
+      ? `, p_live AS (
+           SELECT household_id,
+                  COUNT(*)::int AS live_plot_cnt,
+                  ROUND(COALESCE(SUM(area_ha), 0)::numeric, 2)::float8 AS live_area_ha
+             FROM plots
+            GROUP BY household_id
+         )`
+      : "";
+    const plotCountSelect = hasPlots
+      ? "CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_plot_cnt ELSE h.plot_count END AS plot_count"
+      : "h.plot_count";
+    const areaHaSelect = hasPlots
+      ? "CASE WHEN p_live.live_plot_cnt > 0 THEN p_live.live_area_ha ELSE ROUND(COALESCE(h.area_ha, 0)::numeric, 2)::float8 END AS area_ha"
+      : "ROUND(COALESCE(h.area_ha, 0)::numeric, 2)::float8 AS area_ha";
     const mAggCte = hasMilestones
       ? `, m_agg AS (
            SELECT m.household_id,
@@ -1114,6 +1274,11 @@ export class ReportsService {
          )`
       : "";
 
+    const jCntExpr = `(COALESCE(j_agg.journal_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_cnt, 0)" : "0"})::int`;
+    const jVerExpr = `(COALESCE(j_agg.journal_verified_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_verified_cnt, 0)" : "0"})::int`;
+    const jGpsExpr = `(COALESCE(j_agg.journal_gps_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_gps_cnt, 0)" : "0"})::int`;
+    const jMediaExpr = `(COALESCE(j_agg.journal_media_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_media_cnt, 0)" : "0"})::int`;
+
     const { rows } = await this.db.query<{
       code: string;
       name: string;
@@ -1131,12 +1296,16 @@ export class ReportsService {
       spray_media_cnt: number;
       qr_token: string | null;
       __total_count?: number;
+      __sum_entries?: number;
+      __sum_verified?: number;
+      __sum_gps?: number;
+      __sum_media?: number;
     }>(
       `WITH j_agg AS (
          SELECT j.household_id,
                 COUNT(*)::int AS journal_cnt,
                 COUNT(*) FILTER (WHERE j.verification_status = 'verified')::int AS journal_verified_cnt,
-                COUNT(*) FILTER (WHERE j.gps_verified = true)::int AS journal_gps_cnt,
+                COUNT(*) FILTER (WHERE ${journalGpsCond})::int AS journal_gps_cnt,
                 SUM(
                   GREATEST(
                     COALESCE(cardinality(j.photo_ids), 0),
@@ -1162,24 +1331,30 @@ export class ReportsService {
            ${sWhere}
           GROUP BY s.household_id
        )
+       ${pLiveCte}
        ${mAggCte}
-       SELECT h.code, h.name, COALESCE(v.name, 'Chưa phân thôn') AS village_name, h.plot_count, h.area_ha::float8 AS area_ha, h.status,
-              (COALESCE(j_agg.journal_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_cnt, 0)" : "0"})::int AS journal_cnt,
-              (COALESCE(j_agg.journal_verified_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_verified_cnt, 0)" : "0"})::int AS journal_verified_cnt,
-              (COALESCE(j_agg.journal_gps_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_gps_cnt, 0)" : "0"})::int AS journal_gps_cnt,
-              (COALESCE(j_agg.journal_media_cnt, 0) + ${hasMilestones ? "COALESCE(m_agg.milestone_media_cnt, 0)" : "0"})::int AS journal_media_cnt,
+       SELECT h.code, h.name, COALESCE(v.name, 'Chưa phân thôn') AS village_name,
+              ${plotCountSelect}, ${areaHaSelect}, h.status,
+              ${jCntExpr} AS journal_cnt,
+              ${jVerExpr} AS journal_verified_cnt,
+              ${jGpsExpr} AS journal_gps_cnt,
+              ${jMediaExpr} AS journal_media_cnt,
               COALESCE(s_agg.spray_cnt, 0) AS spray_cnt,
               COALESCE(s_agg.spray_verified_cnt, 0) AS spray_verified_cnt,
               COALESCE(s_agg.spray_gps_cnt, 0) AS spray_gps_cnt,
               COALESCE(s_agg.spray_media_cnt, 0) AS spray_media_cnt,
-              ${
-                hasSignboards
-                  ? `(SELECT pst.qr_token FROM plot_signboard_tokens pst WHERE pst.household_id = h.id ORDER BY pst.plot_code ASC LIMIT 1) AS qr_token,`
-                  : `NULL::text AS qr_token,`
-              }
-              COUNT(*) OVER()::int AS __total_count
+              ${hasSignboards
+        ? `(SELECT pst.qr_token FROM plot_signboard_tokens pst WHERE pst.household_id = h.id ORDER BY pst.plot_code ASC LIMIT 1) AS qr_token,`
+        : `NULL::text AS qr_token,`
+      }
+              COUNT(*) OVER()::int AS __total_count,
+              SUM(${jCntExpr} + COALESCE(s_agg.spray_cnt, 0)) OVER()::int AS __sum_entries,
+              SUM(${jVerExpr} + COALESCE(s_agg.spray_verified_cnt, 0)) OVER()::int AS __sum_verified,
+              SUM(${jGpsExpr} + COALESCE(s_agg.spray_gps_cnt, 0)) OVER()::int AS __sum_gps,
+              SUM(${jMediaExpr} + COALESCE(s_agg.spray_media_cnt, 0)) OVER()::int AS __sum_media
          FROM households h
          LEFT JOIN villages v ON v.id = h.village_id
+         ${hasPlots ? "LEFT JOIN p_live ON p_live.household_id = h.id" : ""}
          LEFT JOIN j_agg ON j_agg.household_id = h.id
          LEFT JOIN s_agg ON s_agg.household_id = h.id
          ${hasMilestones ? "LEFT JOIN m_agg ON m_agg.household_id = h.id" : ""}
@@ -1248,11 +1423,17 @@ export class ReportsService {
       evidencePhotos: [],
       truncatedPhotoCount: 0,
       summaryStats: {
-        totalRecords: totalEntries,
-        verifiedCount: totalVerified,
-        selfDeclaredCount: Math.max(0, totalEntries - totalVerified),
-        gpsVerifiedCount: totalGps,
-        fieldPhotoCount: totalMedia,
+        totalRecords:
+          rows.length > 0 ? Number(rows[0].__sum_entries ?? totalEntries) : totalEntries,
+        verifiedCount:
+          rows.length > 0 ? Number(rows[0].__sum_verified ?? totalVerified) : totalVerified,
+        selfDeclaredCount: Math.max(
+          0,
+          (rows.length > 0 ? Number(rows[0].__sum_entries ?? totalEntries) : totalEntries) -
+          (rows.length > 0 ? Number(rows[0].__sum_verified ?? totalVerified) : totalVerified),
+        ),
+        gpsVerifiedCount: rows.length > 0 ? Number(rows[0].__sum_gps ?? totalGps) : totalGps,
+        fieldPhotoCount: rows.length > 0 ? Number(rows[0].__sum_media ?? totalMedia) : totalMedia,
         videoCount: 0,
         invoicePhotoCount: 0,
       },
@@ -1327,7 +1508,7 @@ export class ReportsService {
       ),
       hasMilestones
         ? this.db.query(
-            `SELECT m.id, m.performed_on, m.plot_code, m.stage_code, m.milestone_code,
+          `SELECT m.id, m.performed_on, m.plot_code, m.stage_code, m.milestone_code,
                     m.actual_tree_state, m.actual_dosage, m.supplier_name,
                     m.field_photo_id, m.field_photo_ids,
                     m.invoice_photo_id, m.invoice_photo_ids,
@@ -1338,25 +1519,42 @@ export class ReportsService {
               WHERE ${mConds.join(" AND ")}
               ORDER BY m.performed_on ASC, m.id ASC
               LIMIT ${MAX_EXPORT_ROWS}`,
-            mParams,
-          )
+          mParams,
+        )
         : Promise.resolve({ rows: [] as Array<Record<string, unknown>> }),
     ]);
 
+    const fieldByJournalId = new Map<number, number[]>();
+    const fieldBySprayId = new Map<number, number[]>();
     const invoiceByJournalId = new Map<number, number[]>();
     const invoiceBySprayId = new Map<number, number[]>();
+    const milestoneGpsByJournalId = new Map<number, boolean>();
     const milestoneGpsBySprayId = new Map<number, boolean>();
     const standaloneMilestones: Array<Record<string, unknown>> = [];
 
     for (const m of mRes.rows) {
+      const mFieldIds = extractUniqueAttachmentIds(m.field_photo_id, m.field_photo_ids);
       const invIds = extractUniqueAttachmentIds(m.invoice_photo_id, m.invoice_photo_ids);
       const jId = m.journal_entry_id !== null && m.journal_entry_id !== undefined ? Number(m.journal_entry_id) : null;
       const sId = m.spray_record_id !== null && m.spray_record_id !== undefined ? Number(m.spray_record_id) : null;
-      if (jId && invIds.length > 0) {
-        const prev = invoiceByJournalId.get(jId) ?? [];
-        invoiceByJournalId.set(jId, Array.from(new Set([...prev, ...invIds])));
+      if (jId) {
+        if (mFieldIds.length > 0) {
+          const prev = fieldByJournalId.get(jId) ?? [];
+          fieldByJournalId.set(jId, Array.from(new Set([...prev, ...mFieldIds])));
+        }
+        if (invIds.length > 0) {
+          const prev = invoiceByJournalId.get(jId) ?? [];
+          invoiceByJournalId.set(jId, Array.from(new Set([...prev, ...invIds])));
+        }
+        if (m.gps_verified === true) {
+          milestoneGpsByJournalId.set(jId, true);
+        }
       }
       if (sId) {
+        if (mFieldIds.length > 0) {
+          const prev = fieldBySprayId.get(sId) ?? [];
+          fieldBySprayId.set(sId, Array.from(new Set([...prev, ...mFieldIds])));
+        }
         if (invIds.length > 0) {
           const prev = invoiceBySprayId.get(sId) ?? [];
           invoiceBySprayId.set(sId, Array.from(new Set([...prev, ...invIds])));
@@ -1374,7 +1572,9 @@ export class ReportsService {
 
     for (const j of jRes.rows) {
       const idNum = Number(j.id);
-      const fieldIds = extractUniqueAttachmentIds(j.photo_id, j.photo_ids);
+      const baseFieldIds = extractUniqueAttachmentIds(j.photo_id, j.photo_ids);
+      const extraFieldIds = fieldByJournalId.get(idNum) ?? [];
+      const fieldIds = Array.from(new Set([...baseFieldIds, ...extraFieldIds]));
       const invIds = invoiceByJournalId.get(idNum) ?? [];
       const activity = String(j.activity || "Chăm sóc vườn").trim();
       const detail = String(j.detail || "").trim();
@@ -1387,7 +1587,7 @@ export class ReportsService {
         categoryText: /phân/i.test(activity) ? "Bón phân / Dinh dưỡng" : "Chăm sóc canh tác",
         workAndInputText: detail ? `${activity}: ${detail}` : activity,
         safetyText: "Theo quy trình VietGAP",
-        gpsVerified: j.gps_verified === true,
+        gpsVerified: j.gps_verified === true || milestoneGpsByJournalId.get(idNum) === true,
         isVerified,
         verificationFullLabel: formatVerificationLabel(j.verification_status, j.verified_by_name),
         verificationShortLabel: formatShortVerificationLabel(j.verification_status),
@@ -1402,7 +1602,9 @@ export class ReportsService {
 
     for (const s of sRes.rows) {
       const idNum = Number(s.id);
-      const fieldIds = extractUniqueAttachmentIds(s.photo_id, s.photo_ids);
+      const baseFieldIds = extractUniqueAttachmentIds(s.photo_id, s.photo_ids);
+      const extraFieldIds = fieldBySprayId.get(idNum) ?? [];
+      const fieldIds = Array.from(new Set([...baseFieldIds, ...extraFieldIds]));
       const invIds = invoiceBySprayId.get(idNum) ?? [];
       const pestName = String(s.pesticide_name || "").trim();
       const activeIng = String(s.active_ingredient || "").trim();
@@ -1497,7 +1699,7 @@ export class ReportsService {
     const trueTotal = Math.max(unified.length, jTotal + sTotal + mStandaloneTotal);
     const limitedItems = unified.slice(0, rowLimit);
     const allLookupIds: number[] = [];
-    for (const item of limitedItems) {
+    for (const item of unified) {
       allLookupIds.push(...item.fieldAttachmentIds);
       if (filter.includeInvoices) {
         allLookupIds.push(...item.invoiceAttachmentIds);
@@ -1505,28 +1707,33 @@ export class ReportsService {
     }
     const mimeMap = await this.fetchAttachmentMimeMap(allLookupIds);
 
+    let fullVerifiedCount = 0;
+    let fullGpsVerifiedCount = 0;
+    let fullFieldPhotos = 0;
+    let fullVideos = 0;
+    let fullInvoicePhotos = 0;
+    for (const item of unified) {
+      if (item.isVerified) fullVerifiedCount += 1;
+      if (item.gpsVerified) fullGpsVerifiedCount += 1;
+      const fMed = summarizeMediaCounts(item.fieldAttachmentIds, mimeMap, item.gpsVerified);
+      fullFieldPhotos += fMed.imageIds.length;
+      fullVideos += fMed.videoCount;
+      if (filter.includeInvoices) {
+        const iMed = summarizeMediaCounts(item.invoiceAttachmentIds, mimeMap, false);
+        fullInvoicePhotos += iMed.imageIds.length;
+      }
+    }
+
     const evidencePhotos: ReportEvidencePhotoItem[] = [];
     let truncatedPhotoCount = 0;
     let mcSeq = 0;
     let hdSeq = 0;
-    let verifiedCount = 0;
-    let gpsVerifiedCount = 0;
-    let totalFieldPhotos = 0;
-    let totalVideos = 0;
-    let totalInvoicePhotos = 0;
 
     const outRows = limitedItems.map((item) => {
-      if (item.isVerified) verifiedCount += 1;
-      if (item.gpsVerified) gpsVerifiedCount += 1;
-
       const fieldMedia = summarizeMediaCounts(item.fieldAttachmentIds, mimeMap, item.gpsVerified);
-      totalFieldPhotos += fieldMedia.imageIds.length;
-      totalVideos += fieldMedia.videoCount;
-
       const invMedia = filter.includeInvoices
         ? summarizeMediaCounts(item.invoiceAttachmentIds, mimeMap, false)
         : { imageIds: [] as number[], videoCount: 0, summaryText: "" };
-      totalInvoicePhotos += invMedia.imageIds.length;
 
       let evidenceCell = fieldMedia.summaryText;
       if (filter.includePhotos) {
@@ -1619,13 +1826,13 @@ export class ReportsService {
       evidencePhotos,
       truncatedPhotoCount,
       summaryStats: {
-        totalRecords: limitedItems.length,
-        verifiedCount,
-        selfDeclaredCount: Math.max(0, limitedItems.length - verifiedCount),
-        gpsVerifiedCount,
-        fieldPhotoCount: totalFieldPhotos,
-        videoCount: totalVideos,
-        invoicePhotoCount: totalInvoicePhotos,
+        totalRecords: unified.length,
+        verifiedCount: fullVerifiedCount,
+        selfDeclaredCount: Math.max(0, unified.length - fullVerifiedCount),
+        gpsVerifiedCount: fullGpsVerifiedCount,
+        fieldPhotoCount: fullFieldPhotos,
+        videoCount: fullVideos,
+        invoicePhotoCount: fullInvoicePhotos,
       },
     };
   }

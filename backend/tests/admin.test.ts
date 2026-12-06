@@ -2507,6 +2507,9 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
       expect(summaryRes.body.householdMeta).toBeNull();
       expect(summaryRes.body.evidencePhotos).toEqual([]);
       expect(summaryRes.body.rows.length).toBeGreaterThan(0);
+      expect(Number(summaryRes.body.coopMeta?.activeHouseholdCount)).toBeGreaterThan(0);
+      expect(Number(summaryRes.body.coopMeta?.totalPlotCount)).toBeGreaterThan(0);
+      expect(Number(summaryRes.body.coopMeta?.totalAreaHa)).toBeGreaterThan(0);
 
       // 2. Chế độ 2 (1 hộ cụ thể, chưa bật hóa đơn): nhúng ảnh thực địa MC-xx, loại video khỏi thẻ ảnh PDF, ẩn hóa đơn
       const detailNoInv = await htx.get(
@@ -2515,12 +2518,15 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
       expect(detailNoInv.status).toBe(200);
       expect(detailNoInv.body.mode).toBe("household_detail");
       expect(detailNoInv.body.householdMeta?.id).toBe(1);
+      expect(Number(detailNoInv.body.householdMeta?.plotCount)).toBeGreaterThan(0);
+      expect(Number(detailNoInv.body.householdMeta?.areaHa)).toBeGreaterThan(0);
       expect(String(detailNoInv.body.householdMeta?.cccd)).toMatch(/^\*{10}/);
 
       const photoIdsNoInv = (detailNoInv.body.evidencePhotos as Array<{ attachmentId: number; refCode: string }>).map(
         (p) => p.attachmentId,
       );
       expect(photoIdsNoInv).toContain(imgFieldId);
+      expect(photoIdsNoInv.filter((id) => id === imgFieldId)).toHaveLength(1);
       expect(photoIdsNoInv).not.toContain(videoFieldId);
       expect(photoIdsNoInv).not.toContain(imgInvoiceId);
       expect(detailNoInv.body.summaryStats.videoCount).toBeGreaterThanOrEqual(1);

@@ -79,8 +79,8 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
 
   notifications: ["portal"],
   system_alerts: [],
-  plot_care_plans: ["portal", "trace"],
-  care_milestone_declarations: ["portal", "uploads", "trace"],
+  plot_care_plans: ["dashboard", "portal", "trace"],
+  care_milestone_declarations: ["dashboard", "portal", "uploads", "trace"],
   care_protocol_alert_logs: ["portal"],
 
   // Các bảng ghi log truy vết độc lập không làm thay đổi kết quả đọc của các bộ đệm trên:

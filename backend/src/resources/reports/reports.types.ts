@@ -12,8 +12,8 @@ export type ReportType = (typeof REPORT_TYPES)[number];
 
 export const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 export const MAX_EXPORT_ROWS = 10_000;
-export const PREVIEW_EXPORT_ROWS = 50;
-export const MAX_EVIDENCE_PHOTOS = 120;
+export const PREVIEW_EXPORT_ROWS = 100;
+export const MAX_EVIDENCE_PHOTOS = 300;
 
 export const REPORT_LABELS_VN: Record<ReportType, string> = {
   "household-logbook": "Sổ nhật ký canh tác hộ dân",
@@ -148,6 +148,15 @@ export interface ReportSummaryStats {
   invoicePhotoCount: number;
 }
 
+export interface ReportCoopMeta {
+  coopLegalName: string;
+  coopAddress: string;
+  activeHouseholdCount: number;
+  totalPlotCount: number;
+  totalAreaHa: number;
+  generatedAtIso: string;
+}
+
 export interface ReportDataPayload {
   type: ReportType;
   filename: string;
@@ -156,6 +165,7 @@ export interface ReportDataPayload {
   total: number;
   mode: "summary" | "household_detail";
   householdMeta: ReportHouseholdMeta | null;
+  coopMeta?: ReportCoopMeta;
   evidencePhotos: ReportEvidencePhotoItem[];
   truncatedPhotoCount: number;
   summaryStats?: ReportSummaryStats;
