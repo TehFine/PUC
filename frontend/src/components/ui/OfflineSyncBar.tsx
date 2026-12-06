@@ -14,7 +14,7 @@ import {
 } from "@/lib/offline-sync";
 import { isSafeMediaUrl, isSafeRasterDataUrl } from "@/utils/url-safety";
 
-function sanitizeOutboxError(message: string | null): string | null {
+export function sanitizeOutboxError(message: string | null): string | null {
   if (!message) return null;
   if (message.includes("X-Idempotency-Key")) {
     return "Bản ghi đang chờ xác nhận đối soát với máy chủ. Bấm Thử gửi lại để hoàn tất hoặc Hủy bản chờ.";
@@ -22,7 +22,7 @@ function sanitizeOutboxError(message: string | null): string | null {
   return message;
 }
 
-function formatSyncTimestamp(iso: string): string {
+export function formatSyncTimestamp(iso: string): string {
   try {
     return new Intl.DateTimeFormat("vi-VN", {
       timeZone: "Asia/Ho_Chi_Minh",
@@ -38,7 +38,13 @@ function formatSyncTimestamp(iso: string): string {
   }
 }
 
-function LocalSlotPreview({ slot }: { slot: OfflineMediaSlot }) {
+export function LocalSlotPreview({
+  slot,
+  className = "offline-thumb-box",
+}: {
+  slot: OfflineMediaSlot;
+  className?: string;
+}) {
   const blobUrl = useMemo(() => {
     if (!slot.blob || slot.isVideo || typeof URL === "undefined") {
       return null;
@@ -59,14 +65,14 @@ function LocalSlotPreview({ slot }: { slot: OfflineMediaSlot }) {
   if (slot.isVideo) {
     if (isSafeRasterDataUrl(slot.posterDataUrl)) {
       return (
-        <div className="offline-thumb-box" title={slot.fileName}>
+        <div className={className} title={slot.fileName}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={slot.posterDataUrl} alt={slot.fileName} className="offline-thumb-img" loading="lazy" decoding="async" />
         </div>
       );
     }
     return (
-      <div className="offline-thumb-box is-video" title={slot.fileName}>
+      <div className={`${className} is-video`} title={slot.fileName}>
         <span>VIDEO</span>
         <small>{slot.uploadedId ? "Đã tải" : "Trong máy"}</small>
       </div>
@@ -75,7 +81,7 @@ function LocalSlotPreview({ slot }: { slot: OfflineMediaSlot }) {
 
   if (imgSrc) {
     return (
-      <div className="offline-thumb-box" title={slot.fileName}>
+      <div className={className} title={slot.fileName}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imgSrc} alt={slot.fileName} className="offline-thumb-img" />
       </div>
@@ -83,7 +89,7 @@ function LocalSlotPreview({ slot }: { slot: OfflineMediaSlot }) {
   }
 
   return (
-    <div className="offline-thumb-box is-video" title={slot.fileName}>
+    <div className={`${className} is-video`} title={slot.fileName}>
       <span>ẢNH</span>
       <small>{slot.uploadedId ? "Đã tải" : "Trong máy"}</small>
     </div>
@@ -99,13 +105,29 @@ export default function OfflineSyncBar() {
   const netQuality = useNetworkQuality();
   const [detailOpen, setDetailOpen] = useState(false);
   const [deletingItem, setDeletingItem] = useState<OfflineOutboxItem | null>(null);
+  const [manualBusy, setManualBusy] = useState(false);
 
   const totalPending = sync.queuedCount + sync.failedCount;
+  if (detailOpen && totalPending === 0 && !sync.isSyncing) {
+    setDetailOpen(false);
+  }
+  if (deletingItem && !sync.items.some((it) => it.id === deletingItem.id)) {
+    setDeletingItem(null);
+  }
+
   const showBanner = totalPending > 0 || sync.isSyncing || sync.recentSyncedCount > 0;
 
   if (!showBanner && !detailOpen) {
     return null;
   }
+
+  const handleManualSync = () => {
+    if (manualBusy || sync.isSyncing) return;
+    setManualBusy(true);
+    void triggerOfflineSyncNow(true, { manual: true }).finally(() => {
+      window.setTimeout(() => setManualBusy(false), 600);
+    });
+  };
 
   const isOffline = netQuality === "offline";
 
@@ -158,9 +180,10 @@ export default function OfflineSyncBar() {
                 <button
                   type="button"
                   className="offline-sync-btn is-primary"
-                  onClick={() => void triggerOfflineSyncNow(true)}
+                  disabled={manualBusy}
+                  onClick={handleManualSync}
                 >
-                  Đồng bộ ngay
+                  {manualBusy ? "Đang kiểm tra..." : "Đồng bộ ngay"}
                 </button>
               )}
               <button
@@ -189,10 +212,10 @@ export default function OfflineSyncBar() {
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={sync.isSyncing}
-                  onClick={() => void triggerOfflineSyncNow(true)}
+                  disabled={sync.isSyncing || manualBusy}
+                  onClick={handleManualSync}
                 >
-                  {sync.isSyncing ? "Đang đồng bộ..." : "Đồng bộ tất cả ngay"}
+                  {sync.isSyncing || manualBusy ? "Đang đồng bộ..." : "Đồng bộ tất cả ngay"}
                 </button>
               )}
             </>
@@ -252,9 +275,13 @@ export default function OfflineSyncBar() {
                         <button
                           type="button"
                           className="btn btn-outline btn-sm"
+                          disabled={sync.isSyncing || manualBusy}
                           onClick={() => {
-                            toast.info("Đang thử gửi lại bản ghi");
-                            void retryOfflineOutboxItem(item.id);
+                            void retryOfflineOutboxItem(item.id).then((res) => {
+                              if (res === "retrying") {
+                                toast.info("Đang thử gửi lại bản ghi");
+                              }
+                            });
                           }}
                         >
                           Thử gửi lại
@@ -263,7 +290,7 @@ export default function OfflineSyncBar() {
                       <button
                         type="button"
                         className="btn btn-danger btn-sm"
-                        disabled={item.status === "syncing"}
+                        disabled={item.status === "syncing" || sync.isSyncing}
                         onClick={() => setDeletingItem(item)}
                       >
                         Hủy bản chờ
@@ -291,123 +318,15 @@ export default function OfflineSyncBar() {
           onConfirm={() => {
             const id = deletingItem.id;
             setDeletingItem(null);
-            void removeOfflineOutboxItem(id).then(() => {
-              toast.success("Đã xóa bản ghi chờ gửi");
+            void removeOfflineOutboxItem(id).then((res) => {
+              if (res === "removed") {
+                toast.success("Đã xóa bản ghi chờ gửi");
+              }
             });
           }}
           onClose={() => setDeletingItem(null)}
         />
       )}
     </>
-  );
-}
-
-/**
- * Hiển thị trực tiếp các bản ghi nhật ký / phun thuốc / lộ trình vừa chụp ngoại tuyến ngay trong tab Nhật ký của nông hộ,
- * kèm ảnh xem trước đọc trực tiếp từ bộ nhớ máy trước khi đồng bộ xong.
- */
-export function OfflinePendingDiaryCards({
-  kinds,
-}: {
-  kinds: Array<OfflineOutboxItem["kind"]>;
-}) {
-  const sync = useOfflineSyncState();
-  const [deletingItem, setDeletingItem] = useState<OfflineOutboxItem | null>(null);
-  const matching = sync.items.filter((it) => kinds.includes(it.kind));
-  if (matching.length === 0) return null;
-
-  return (
-    <div className="offline-inline-section">
-      <div className="offline-inline-header">
-        <span className="offline-sync-eyebrow">BẢN GHI TRÊN THIẾT BỊ CHỜ ĐỒNG BỘ</span>
-        <p className="offline-inline-note">
-          Hệ thống tự gửi lên khi có mạng ổn định, bà con không cần ghi lại. Bản ghi đã gửi sẽ tự biến mất khỏi danh sách này.
-        </p>
-      </div>
-      <div className="offline-queue-list">
-        {matching.map((item) => {
-          const uploadedCount = item.mediaSlots.filter((m) => Boolean(m.uploadedId)).length;
-          const totalMedia = item.mediaSlots.length;
-          return (
-            <article key={item.id} className="offline-queue-card">
-              <div className="offline-queue-head">
-                <div className="offline-queue-meta">
-                  <strong>{item.label}</strong>
-                  <span>
-                    Chụp lúc {formatSyncTimestamp(item.capturedAtIso)}
-                    {totalMedia > 0 ? `, minh chứng: ${totalMedia} tệp (${uploadedCount}/${totalMedia} đã tải)` : ""}
-                  </span>
-                </div>
-                <span
-                  className={`offline-queue-badge ${
-                    item.status === "failed"
-                      ? "is-failed"
-                      : item.status === "syncing"
-                      ? "is-syncing"
-                      : "is-queued"
-                  }`}
-                >
-                  {item.status === "failed"
-                    ? "Cần kiểm tra"
-                    : item.status === "syncing"
-                    ? "Đang đồng bộ"
-                    : "Chờ sóng ổn định"}
-                </span>
-              </div>
-              {item.mediaSlots.length > 0 && (
-                <div className="offline-thumb-row">
-                  {item.mediaSlots.map((slot, sIdx) => (
-                    <LocalSlotPreview key={`${item.id}-${sIdx}`} slot={slot} />
-                  ))}
-                </div>
-              )}
-              {item.lastError && <p className="offline-queue-error">{sanitizeOutboxError(item.lastError)}</p>}
-              {item.status === "failed" && (
-                <div className="offline-queue-foot">
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    onClick={() => {
-                      toast.info("Đang đối soát và gửi lại bản ghi");
-                      void retryOfflineOutboxItem(item.id);
-                    }}
-                  >
-                    Thử gửi lại
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-sm"
-                    onClick={() => setDeletingItem(item)}
-                  >
-                    Hủy bản chờ
-                  </button>
-                </div>
-              )}
-            </article>
-          );
-        })}
-      </div>
-
-      {deletingItem && (
-        <ConfirmDialog
-          title="Hủy bản ghi chờ đồng bộ"
-          message={
-            <>
-              Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên thiết bị?
-            </>
-          }
-          confirmLabel="Xóa bản ghi"
-          danger
-          onConfirm={() => {
-            const id = deletingItem.id;
-            setDeletingItem(null);
-            void removeOfflineOutboxItem(id).then(() => {
-              toast.success("Đã xóa bản ghi chờ gửi");
-            });
-          }}
-          onClose={() => setDeletingItem(null)}
-        />
-      )}
-    </div>
   );
 }

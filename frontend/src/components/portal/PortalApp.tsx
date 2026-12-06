@@ -7,7 +7,6 @@ import { notFound, useRouter } from "next/navigation";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { hasPendingServerLogout, useAuth } from "@/components/auth/AuthProvider";
 import { WORKSPACE_ACTIVE_SESSION_KEY } from "@/components/landing/AutoEnter";
-import OfflineSyncBar from "@/components/ui/OfflineSyncBar";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { PageSkeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
@@ -839,7 +838,6 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       </header>
 
       <main className="pt-main">
-        <OfflineSyncBar />
         <div key={`${tab}-${intent.nonce}-${lang}`} className="pt-tab-pane is-active">
           {tab === "home" && <HomeTab onNavigate={navigate} />}
           {tab === "plots" && <PlotsTab />}

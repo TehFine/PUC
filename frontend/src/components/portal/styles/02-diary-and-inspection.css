@@ -52,13 +52,15 @@
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.pt-diary-create-btn:hover {
-  background: #fafafa;
-  color: #0f2c25;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4;
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-create-btn:hover {
+    background: #fafafa;
+    color: #0f2c25;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4;
+  }
 }
 
 .pt-diary-create-btn:active {
@@ -78,6 +80,257 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+
+/* ── Khu vực Hàng đợi ngoại tuyến hợp nhất dưới nút Ghi nhật ký ── */
+.pt-offline-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 2px 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-offline-section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 2px;
+}
+
+.pt-offline-section-sub {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #5f6d66;
+}
+
+.pt-offline-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.pt-offline-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  flex-wrap: wrap;
+  padding: 13px 16px;
+}
+
+.pt-offline-card-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.pt-offline-card-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #14372f;
+}
+
+.pt-offline-card-subcount {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.38;
+  color: #5f6d66;
+}
+
+.pt-offline-view-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 55, 47, 0.12);
+  outline: none;
+  background: var(--bg-page, #eeeef2);
+  color: #14372f;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-offline-view-btn:hover {
+    background: #e4e5eb;
+    border-color: rgba(20, 55, 47, 0.2);
+  }
+}
+
+.pt-offline-view-btn:active {
+  background: #dcdee6;
+}
+
+.pt-offline-view-btn:focus,
+.pt-offline-view-btn:focus-visible {
+  outline: none;
+}
+
+.pt-offline-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+
+.pt-offline-single-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 16px 15px;
+  border-top: 1px solid rgba(20, 55, 47, 0.08);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.16s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pt-offline-single-preview:hover {
+    background: rgba(20, 55, 47, 0.025);
+  }
+}
+
+.pt-offline-single-preview:active {
+  background: rgba(20, 55, 47, 0.045);
+}
+
+.pt-offline-single-preview:focus,
+.pt-offline-single-preview:focus-visible {
+  outline: none;
+}
+
+.pt-offline-single-work {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.pt-offline-single-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.pt-offline-single-title {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: #121212;
+  overflow-wrap: break-word;
+}
+
+.pt-offline-single-meta {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #5f6d66;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-offline-single-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pt-offline-sheet-list {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-offline-sheet-item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(20, 55, 47, 0.08);
+}
+
+.pt-offline-sheet-item:last-child {
+  border-bottom: none;
+}
+
+.pt-offline-sheet-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pt-offline-sheet-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(20, 55, 47, 0.08);
+}
+
+.pt-offline-sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .pt-offline-card-head {
+    padding: 12px 14px;
+  }
+
+  .pt-offline-single-preview {
+    padding: 12px 14px 14px;
+  }
+
+  .pt-offline-sheet-item {
+    padding: 13px 14px;
+  }
+
+  .pt-offline-sheet-footer .pt-btn {
+    flex: 1 1 0;
+  }
 }
 
 .pt-diary-day-group {
@@ -152,14 +405,19 @@
   border-radius: var(--r-sm);
 }
 
-.pt-diary-day-row:hover {
-  background: rgba(60, 60, 67, 0.04);
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-day-row:not(.is-static):hover {
+    background: rgba(60, 60, 67, 0.04);
+  }
+}
+
+.pt-diary-day-row:not(.is-static):active {
+  background: rgba(60, 60, 67, 0.055);
 }
 
 .pt-diary-day-row:focus,
 .pt-diary-day-row:focus-visible {
   outline: none;
-  background: rgba(60, 60, 67, 0.04);
 }
 
 .pt-diary-picture-wrap {
@@ -225,20 +483,14 @@
   transition: color 0.15s ease;
 }
 
-.pt-diary-day-row:hover .pt-diary-item-title {
-  color: var(--green-700);
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-day-row:not(.is-static):hover .pt-diary-item-title {
+    color: var(--green-700);
+  }
 }
 
 .pt-diary-day-row.is-static {
   cursor: default;
-}
-
-.pt-diary-day-row.is-static:hover {
-  background: transparent;
-}
-
-.pt-diary-day-row.is-static:hover .pt-diary-item-title {
-  color: var(--ink);
 }
 
 .pt-diary-item-sub {
@@ -271,10 +523,12 @@
   transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
 
-.pt-diary-day-row:hover .pt-widget-item-arrow {
-  --detail-arrow-fg: #8a968f;
-  opacity: 1;
-  transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-day-row:not(.is-static):hover .pt-widget-item-arrow {
+    --detail-arrow-fg: #8a968f;
+    opacity: 1;
+    transform: translateX(3px);
+  }
 }
 
 @media (max-width: 640px) {
@@ -353,16 +607,14 @@
 .pt-detail-hero-icon-box {
   width: 48px;
   height: 48px;
-  padding: 3px;
-  border-radius: 6px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.08);
+  padding: 0;
+  background: transparent;
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: none;
   flex-shrink: 0;
-  overflow: hidden;
 }
 
 .pt-detail-hero-picture {
@@ -960,8 +1212,10 @@
   flex: none;
 }
 
-.pt-reminder:hover {
-  border-color: #14372f;
+@media (hover: hover) and (pointer: fine) {
+  .pt-reminder:hover {
+    border-color: #14372f;
+  }
 }
 
 .pt-reminder:focus,
@@ -1081,9 +1335,11 @@
   user-select: none;
 }
 
-.pt-timeline-item:hover {
-  background-color: rgba(255, 255, 255, 0.75);
-  box-shadow: var(--shadow-card-sm);
+@media (hover: hover) and (pointer: fine) {
+  .pt-timeline-item:hover {
+    background-color: rgba(255, 255, 255, 0.75);
+    box-shadow: var(--shadow-card-sm);
+  }
 }
 
 .pt-timeline-item:focus,
@@ -1706,8 +1962,10 @@
   transition: background-color 0.18s ease, transform 0.15s ease;
 }
 
-.pt-lab-test-row:hover {
-  background: #f8fafc;
+@media (hover: hover) and (pointer: fine) {
+  .pt-lab-test-row:hover {
+    background: #f8fafc;
+  }
 }
 
 .pt-lab-test-row:active {

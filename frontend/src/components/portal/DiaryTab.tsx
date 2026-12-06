@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { OfflinePendingDiaryCards } from "@/components/ui/OfflineSyncBar";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { isConstrainedImageMemory } from "@/lib/network";
@@ -16,6 +15,7 @@ import type {
 import { formatDiaryEditor } from "@/utils/format";
 import { JournalDetailModal, SprayDetailModal } from "./diary/DiaryDetailModals";
 import { DiaryActivityVisual } from "./diary/DiaryActivityVisual";
+import { PortalOfflineQueueSection } from "./diary/PortalOfflineQueueSection";
 import {
   buildCombinedDiaryItems,
   getSprayPhiStatus,
@@ -131,7 +131,7 @@ export default function DiaryTab({
           </button>
         </div>
 
-        <OfflinePendingDiaryCards kinds={["portal-journal", "portal-spray"]} />
+        <PortalOfflineQueueSection kinds={["portal-journal", "portal-spray"]} />
         <StateBlock loading={isLoading} error={combinedError} />
 
         {hasLoadedOnce && combinedItems.length === 0 && !hasPendingOfflineItems && (
