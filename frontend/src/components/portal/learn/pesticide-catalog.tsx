@@ -9,6 +9,7 @@ import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navig
 import { PESTICIDE_STATUS } from "@/lib/portal-labels";
 import type { ListResponse, PesticideDto } from "@/types/api";
 import { isSafeMediaUrl } from "@/utils/url-safety";
+import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
 import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
 
@@ -537,12 +538,9 @@ export function PesticideDetailModal({
   return (
     <div className="pt-pesticide-modal-body">
       <div className="pt-pesticide-showcase-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <CatalogImage
           src={imgSrc}
           alt={item.name}
-          loading="lazy"
-          decoding="async"
           className="pt-pesticide-showcase-img"
         />
       </div>
@@ -1035,12 +1033,9 @@ export function PesticidesList() {
                 title="Bấm để xem chi tiết thuốc BVTV"
               >
                 <div className="pt-pest-card-img-wrap">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <CatalogImage
                     src={imgSrc}
                     alt={item.name}
-                    loading="lazy"
-                    decoding="async"
                     className="pt-pest-card-img"
                   />
                 </div>

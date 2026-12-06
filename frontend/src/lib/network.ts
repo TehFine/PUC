@@ -82,6 +82,59 @@ export function isLowEndDevice(): boolean {
   return readQuality() !== "good";
 }
 
+/**
+ * Chỉ giảm độ phân giải ảnh minh họa xuống bản thu gọn (288x288, ~330KB RAM giải mã/ảnh)
+ * khi thiết bị thiếu RAM (<= 3GB), điện thoại phổ thông 4 nhân màn <= 2x DPR (144px * 2 = 288px đã đạt chuẩn Retina 1:1),
+ * bật Tiết kiệm dữ liệu, hoặc đang ở sóng 2G/3G yếu / băng thông thấp.
+ * Giữ nguyên bản 480x480 sắc nét trên máy tính và màn hình Retina 3x mạng tốt.
+ */
+export function isConstrainedImageMemory(): boolean {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const forced = forcedPerfTier();
+  if (forced) return forced === "lite";
+  const nav = navigator as NavigatorWithHardware;
+  if (typeof nav.deviceMemory === "number" && nav.deviceMemory > 0 && nav.deviceMemory <= 3) {
+    return true;
+  }
+  const conn = nav.connection;
+  if (conn?.saveData === true) {
+    return true;
+  }
+  if (
+    conn?.effectiveType === "3g" ||
+    (typeof conn?.downlink === "number" && conn.downlink > 0 && conn.downlink <= 1.5) ||
+    (typeof conn?.rtt === "number" && conn.rtt >= 600)
+  ) {
+    return true;
+  }
+  if (
+    nav.maxTouchPoints > 0 &&
+    window.innerWidth <= 480 &&
+    (window.devicePixelRatio || 1) <= 2 &&
+    typeof nav.hardwareConcurrency === "number" &&
+    nav.hardwareConcurrency > 0 &&
+    nav.hardwareConcurrency <= 4
+  ) {
+    return true;
+  }
+  return readQuality() !== "good";
+}
+
+/**
+ * Trả về đường dẫn ảnh `.webp` nhẹ hơn 65-75% cho các thư mục ảnh tĩnh công khai
+ * (`/pesticides/`, `/fertilizers/`, `/varieties/`, `/diseases/`, `/stages/`), giữ nguyên fallback `.jpg`/`.png`.
+ */
+export function resolveCatalogWebpSrc(src: string | null | undefined): string | null {
+  if (!src) return null;
+  const qIndex = src.indexOf("?");
+  const pathname = qIndex >= 0 ? src.slice(0, qIndex) : src;
+  const search = qIndex >= 0 ? src.slice(qIndex) : "";
+  if (!/^\/(pesticides|fertilizers|varieties|diseases|stages)\/[A-Za-z0-9_-]+\.(?:jpe?g|png)$/i.test(pathname)) {
+    return null;
+  }
+  return `${pathname.replace(/\.(?:jpe?g|png)$/i, ".webp")}${search}`;
+}
+
 function readPerfTier(): PerfTier {
   return isLowEndDevice() ? "lite" : "full";
 }

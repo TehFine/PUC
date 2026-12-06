@@ -6,6 +6,10 @@ import { FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalSto
 import { useAuth } from "@/components/auth/AuthProvider";
 import AuthShell from "@/components/auth/AuthShell";
 import { AuthError, AuthField, PasswordInput, ShowPasswordCheck } from "@/components/auth/auth-fields";
+import {
+  getDiaryActivityPreloadUrls,
+  warmStaticAssetUrlsOnDisk,
+} from "@/components/portal/diary/diary-helpers";
 import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
@@ -189,6 +193,17 @@ export default function LoginPage() {
       active = false;
     };
   }, []);
+
+  // Trong lúc người dùng đang gõ tài khoản/mật khẩu ở màn hình đăng nhập:
+  // nạp sẵn khung route /portal và đệm trước 11 hình công việc thu gọn (~137 KB WebP, 0 MB RAM giải mã)
+  // xuống ổ đĩa để vừa bấm Đăng nhập xong là có sẵn ngay cả khi mạng chập chờn.
+  useEffect(() => {
+    router.prefetch("/portal");
+    const timer = window.setTimeout(() => {
+      warmStaticAssetUrlsOnDisk(getDiaryActivityPreloadUrls(false));
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [router]);
 
   // Đảm bảo dọn dẹp mật khẩu ngay khi trang login unmount hoặc rời trang (pagehide)
   useEffect(() => {

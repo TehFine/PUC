@@ -8,6 +8,7 @@ import { useSharedQuery } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import type { ListResponse, VarietyDto } from "@/types/api";
 import { isSafeMediaUrl } from "@/utils/url-safety";
+import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
 import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
 
@@ -154,12 +155,9 @@ export function VarietyDetailModal({
   return (
     <div className="pt-pesticide-modal-body">
       <div className="pt-pesticide-showcase-wrap">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <CatalogImage
           src={imgSrc}
           alt={item.name}
-          loading="lazy"
-          decoding="async"
           className="pt-pesticide-showcase-img"
         />
       </div>
@@ -470,12 +468,9 @@ export function VarietiesList() {
                 title="Bấm để xem chi tiết giống sầu riêng"
               >
                 <div className="pt-pest-card-img-wrap">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <CatalogImage
                     src={imgSrc}
                     alt={item.name}
-                    loading="lazy"
-                    decoding="async"
                     className="pt-pest-card-img"
                   />
                 </div>

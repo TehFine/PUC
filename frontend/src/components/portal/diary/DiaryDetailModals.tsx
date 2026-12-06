@@ -8,15 +8,15 @@ import { PublicIcon } from "@/components/ui/PublicIcon";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
-import { RadialPngIcon } from "../RadialIcons";
 import { ConfirmButton, InlineError, StoredMediaGallery } from "../shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "../shared/FieldEvidenceCapture";
 import { useSheetClose } from "../ui";
+import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import {
   canDeleteEntry,
   canDeleteSpray,
   getSprayPhiStatus,
-  resolveJournalActivityIcon,
+  SPRAY_ACTIVITY_NAME,
 } from "./diary-helpers";
 
 export function JournalDetailModal({
@@ -64,13 +64,7 @@ export function JournalDetailModal({
   return (
     <div className="pt-diary-detail-body">
       <div className="pt-detail-hero">
-        <div className="pt-detail-hero-icon-box">
-          <RadialPngIcon
-            src={resolveJournalActivityIcon(entry.activity)}
-            size={24}
-            className="pt-detail-hero-icon"
-          />
-        </div>
+        <DiaryActivityVisual activity={entry.activity} variant="detail" />
         <div className="pt-detail-hero-info">
           <h3 className="pt-detail-hero-title">{entry.activity}</h3>
         </div>
@@ -290,13 +284,7 @@ export function SprayDetailModal({
   return (
     <div className="pt-diary-detail-body">
       <div className="pt-detail-hero">
-        <div className="pt-detail-hero-icon-box">
-          <RadialPngIcon
-            src="/pest-control.png"
-            size={24}
-            className="pt-detail-hero-icon"
-          />
-        </div>
+        <DiaryActivityVisual activity={SPRAY_ACTIVITY_NAME} variant="detail" />
         <div className="pt-detail-hero-info">
           <h3 className="pt-detail-hero-title">{record.pesticide}</h3>
         </div>

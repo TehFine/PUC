@@ -12,8 +12,9 @@ import {
   IPM_2026_PRINCIPLES,
   type DiseaseOrPestItem,
 } from "../ipm-2026-data";
+import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { Card, EmptyState, FadeFilterBar, Pill, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Pill, Sheet, useSheetClose } from "../ui";
 
 export function DiseaseDetailModal({
   item,
@@ -31,12 +32,9 @@ export function DiseaseDetailModal({
     <div className="pt-pesticide-modal-body">
       {isSafeMediaUrl(item.image) && (
         <div className="pt-pesticide-showcase-wrap" style={{ padding: "4px 0 2px" }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <CatalogImage
             src={item.image}
             alt={`Hình ảnh thực tế ${item.name}`}
-            loading="lazy"
-            decoding="async"
             className="pt-pesticide-showcase-img"
             style={{
               width: "100%",
@@ -264,26 +262,27 @@ export function DiseasesAndCareView() {
         )}
 
         {kindFilter === "care" && (
-          <Card title="Quy trình chăm sóc và vệ sinh vườn">
-            <div className="pt-training-modules">
+          <section className="pt-ipm-inline-section" aria-labelledby="ipm-care-process-heading">
+            <h3 id="ipm-care-process-heading" className="pt-ipm-inline-title">
+              Quy trình chăm sóc và vệ sinh vườn
+            </h3>
+            <div className="pt-ipm-inline-list">
               {CARE_PROCESS_2026.map((step) => (
-                <div key={step.phase} className="pt-training-module-item">
-                  <div className="pt-training-module-text">
-                    <strong>
-                      {step.title} ({step.timing})
-                    </strong>
-                    <ul className="pt-efficacy-bullet-list" style={{ marginTop: 6 }}>
-                      {step.actions.map((act, i) => (
-                        <li key={i} className="pt-efficacy-bullet-item">
-                          {act}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                <div key={step.phase} className="pt-ipm-inline-item">
+                  <strong>
+                    {step.title} ({step.timing})
+                  </strong>
+                  <ul className="pt-efficacy-bullet-list" style={{ marginTop: 6 }}>
+                    {step.actions.map((act, i) => (
+                      <li key={i} className="pt-efficacy-bullet-item">
+                        {act}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
             </div>
-          </Card>
+          </section>
         )}
 
         {kindFilter !== "care" && (
@@ -308,12 +307,9 @@ export function DiseasesAndCareView() {
                     title="Bấm để xem triệu chứng và phác đồ xử lý IPM 2026"
                   >
                     <div className="pt-pest-card-img-wrap">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
+                      <CatalogImage
                         src={imgSrc}
                         alt={item.name}
-                        loading="lazy"
-                        decoding="async"
                         className="pt-pest-card-img"
                         style={{ objectFit: "cover", borderRadius: 6 }}
                       />

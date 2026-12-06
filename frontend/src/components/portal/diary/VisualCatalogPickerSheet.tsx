@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Search } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { resolveCatalogWebpSrc } from "@/lib/network";
 import { EmptyState, Sheet, useSheetClose } from "../ui";
 
 export interface VisualPickerOption {
@@ -169,8 +170,9 @@ function VisualCatalogPickerBody({
               dragStateRef.current.down = false;
             }}
           >
-            {filtered.map((opt) => {
+            {filtered.map((opt, idx) => {
               const isSelected = opt.id === selectedId;
+              const isPriorityCard = isSelected || idx < 3;
               return (
                 <button
                   key={opt.id}
@@ -190,15 +192,22 @@ function VisualCatalogPickerBody({
                   }}
                 >
                   <div className="pt-vpicker-img-frame">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={opt.imageSrc}
-                      alt={opt.name}
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="pt-vpicker-img"
-                    />
+                    <picture style={{ display: "contents" }}>
+                      {resolveCatalogWebpSrc(opt.imageSrc) ? (
+                        <source type="image/webp" srcSet={resolveCatalogWebpSrc(opt.imageSrc)!} />
+                      ) : null}
+                      <img
+                        src={opt.imageSrc}
+                        alt={opt.name}
+                        width={120}
+                        height={120}
+                        loading={isPriorityCard ? "eager" : "lazy"}
+                        fetchPriority={isPriorityCard ? undefined : "low"}
+                        decoding="async"
+                        draggable={false}
+                        className="pt-vpicker-img"
+                      />
+                    </picture>
                   </div>
                   <div className="pt-vpicker-caption">
                     <span className="pt-vpicker-name">{opt.name}</span>

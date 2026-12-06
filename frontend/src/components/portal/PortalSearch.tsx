@@ -344,6 +344,7 @@ function SearchPanel({
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && results[0]) {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
               e.preventDefault();
               pick(results[0].target);
             }

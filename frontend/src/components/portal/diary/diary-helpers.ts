@@ -7,7 +7,7 @@ export const SPRAY_ACTIVITY_NAME = "Phun thuốc BVTV";
 export const FERTILIZE_ACTIVITY_NAME = "Bón phân";
 
 export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
-  "Tưới nước": "/new_watering.png",
+  "Tưới nước": "/watering.png",
   "Bón phân": "/npk.png",
   "Phun thuốc BVTV": "/pest-control.png",
   "Làm đất & Cải tạo đất": "/gardening-tools.png",
@@ -21,49 +21,212 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
 };
 
 /**
- * Ảnh minh họa hoạt động dùng ở lưới chọn công việc (đã nén WebP, nằm trong `public/activities/`).
- * Công việc chưa có ảnh minh họa sẽ dùng icon nét đơn sắc ở `JOURNAL_ACTIVITY_ICONS`.
+ * Ảnh minh họa hoạt động dùng chung cho cả lưới chọn công việc bên trong biểu mẫu
+ * lẫn danh sách nhật ký và chi tiết bản ghi bên ngoài (nằm trong `public/activities/`).
+ * Nếu đổi đường dẫn ảnh hoặc xóa bớt mục để dùng icon tại `JOURNAL_ACTIVITY_ICONS`,
+ * toàn bộ giao diện trong và ngoài sẽ tự động cập nhật đồng bộ theo nguồn duy nhất này.
  */
 export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
-  "Tưới nước": "/activities/tuoinuoc.webp",
-  "Bón phân": "/activities/bonphan.webp",
-  "Phun thuốc BVTV": "/activities/xitthuoc.webp",
-  "Thụ phấn bổ sung": "/activities/thuphan.webp",
-  "Làm đất & Cải tạo đất": "/activities/lamdat.webp",
-  "Xử lý ra hoa & Nuôi đọt": "/activities/xulyhoa.webp",
-  "Bao trái sầu riêng": "/activities/cotqua.webp",
-  "Tỉa cành & Tỉa quả non": "/activities/tiahoa.webp",
-  "Cắt cỏ & Dọn vườn": "/activities/catco.webp",
-  "Thu hoạch": "/activities/thuhoach.webp",
+  "Tưới nước": "/activities/voinuoc.jpeg?v=3",
+  "Bón phân": "/activities/baophan.jpeg?v=2",
+  "Phun thuốc BVTV": "/activities/binhxit.jpeg?v=3",
+  "Làm đất & Cải tạo đất": "/activities/quocxoi.jpeg?v=2",
+  "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.jpeg?v=2",
+  "Thụ phấn bổ sung": "/activities/quetphan.jpeg?v=2",
+  "Tỉa cành & Tỉa quả non": "/activities/keoquanon.jpeg?v=2",
+  "Bao trái sầu riêng": "/activities/cotqua.jpeg?v=2",
+  "Cắt cỏ & Dọn vườn": "/activities/catco.jpeg?v=2",
+  "Thu hoạch": "/activities/xerua.jpeg?v=2",
+  "Khác": "/activities/tonghop.jpeg?v=1",
 };
 
-/** Bản thu nhỏ 224px của ảnh minh họa (nhẹ khoảng 1/3), dành cho máy cấu hình yếu hoặc màn hình mật độ thấp. */
+const PREBUILT_WEBP_ACTIVITY_BASENAMES = new Set([
+  "voinuoc",
+  "baophan",
+  "binhxit",
+  "quocxoi",
+  "bupdot",
+  "quetphan",
+  "keoquanon",
+  "cotqua",
+  "catco",
+  "xerua",
+  "tonghop",
+]);
+
+const ACTIVITY_KEYWORD_RULES: ReadonlyArray<{ canonical: string; keywords: readonly string[] }> = [
+  { canonical: SPRAY_ACTIVITY_NAME, keywords: ["phun thuốc", "bvtv", "sâu bệnh", "trừ sâu", "trừ nấm"] },
+  { canonical: "Tưới nước", keywords: ["tưới"] },
+  { canonical: FERTILIZE_ACTIVITY_NAME, keywords: ["bón phân"] },
+  { canonical: "Làm đất & Cải tạo đất", keywords: ["làm đất", "cải tạo đất"] },
+  { canonical: "Xử lý ra hoa & Nuôi đọt", keywords: ["ra hoa", "nuôi đọt"] },
+  { canonical: "Thụ phấn bổ sung", keywords: ["thụ phấn"] },
+  { canonical: "Tỉa cành & Tỉa quả non", keywords: ["tỉa"] },
+  { canonical: "Bao trái sầu riêng", keywords: ["bao trái", "cột quả", "cột trái"] },
+  { canonical: "Cắt cỏ & Dọn vườn", keywords: ["cắt cỏ", "dọn vườn", "làm cỏ"] },
+  { canonical: "Thu hoạch", keywords: ["thu hoạch", "cắt sầu", "hái"] },
+];
+
+/** Bản thu nhỏ 288px của ảnh minh họa (~8–20 KB WebP, ~330 KB RAM giải mã), dành cho danh sách và máy RAM <= 2GB. */
 export function activityPictureSmallSrc(src: string): string {
-  return src.replace("/activities/", "/activities/s/");
+  const qIndex = src.indexOf("?");
+  const pathname = qIndex >= 0 ? src.slice(0, qIndex) : src;
+  const search = qIndex >= 0 ? src.slice(qIndex) : "";
+  if (pathname.startsWith("/activities/") && !pathname.startsWith("/activities/s/")) {
+    return `${pathname.replace("/activities/", "/activities/s/")}${search}`;
+  }
+  return src;
+}
+
+function activityPictureWebpSrc(src: string): string | null {
+  const qIndex = src.indexOf("?");
+  const pathname = qIndex >= 0 ? src.slice(0, qIndex) : src;
+  const search = qIndex >= 0 ? src.slice(qIndex) : "";
+  const match = /^\/activities\/(?:s\/)?([^/]+)\.(?:jpe?g|png)$/i.exec(pathname);
+  if (!match || !PREBUILT_WEBP_ACTIVITY_BASENAMES.has(match[1].toLowerCase())) {
+    return null;
+  }
+  return `${pathname.replace(/\.(?:jpe?g|png)$/i, ".webp")}${search}`;
+}
+
+export function resolveCanonicalDiaryActivityName(rawActivity: string | null | undefined): string {
+  const trimmed = (rawActivity || "").trim();
+  if (!trimmed) return "Khác";
+  if (JOURNAL_ACTIVITY_PICTURES[trimmed] || JOURNAL_ACTIVITY_ICONS[trimmed]) {
+    return trimmed;
+  }
+
+  const primary =
+    trimmed
+      .replace(/\s*\(cùng\s+\d+\s+việc\)\s*$/i, "")
+      .split(/\s*(?:,|và\s+\d+\s+việc\s+khác)\s*/i)[0]
+      ?.trim() || trimmed;
+
+  if (JOURNAL_ACTIVITY_PICTURES[primary] || JOURNAL_ACTIVITY_ICONS[primary]) {
+    return primary;
+  }
+
+  const lowerPrimary = primary.toLowerCase();
+  for (const rule of ACTIVITY_KEYWORD_RULES) {
+    if (rule.keywords.some((kw) => lowerPrimary.includes(kw))) {
+      return rule.canonical;
+    }
+  }
+
+  const lowerFull = trimmed.toLowerCase();
+  for (const rule of ACTIVITY_KEYWORD_RULES) {
+    if (rule.keywords.some((kw) => lowerFull.includes(kw))) {
+      return rule.canonical;
+    }
+  }
+
+  return "Khác";
+}
+
+export interface DiaryActivityVisualResolved {
+  canonicalName: string;
+  pictureSrc: string | null;
+  smallPictureSrc: string | null;
+  webpSrc: string | null;
+  smallWebpSrc: string | null;
+  iconSrc: string;
+}
+
+export function resolveDiaryActivityVisual(
+  rawActivity: string | null | undefined,
+): DiaryActivityVisualResolved {
+  const canonicalName = resolveCanonicalDiaryActivityName(rawActivity);
+  const pictureSrc = JOURNAL_ACTIVITY_PICTURES[canonicalName] ?? null;
+  const smallPictureSrc = pictureSrc ? activityPictureSmallSrc(pictureSrc) : null;
+  const webpSrc = pictureSrc ? activityPictureWebpSrc(pictureSrc) : null;
+  const smallWebpSrc = smallPictureSrc ? activityPictureWebpSrc(smallPictureSrc) : null;
+  const iconSrc =
+    JOURNAL_ACTIVITY_ICONS[canonicalName] ?? JOURNAL_ACTIVITY_ICONS["Khác"] ?? "/note.png";
+
+  return {
+    canonicalName,
+    pictureSrc,
+    smallPictureSrc,
+    webpSrc,
+    smallWebpSrc,
+    iconSrc,
+  };
+}
+
+const warmedDiskAssetUrls = new Set<string>();
+let fallbackDiskFetchChain: Promise<void> = Promise.resolve();
+
+/**
+ * Lấy danh sách URL ảnh minh họa công việc cần đệm xuống ổ đĩa:
+ * - Luôn ưu tiên 11 bản thu gọn `288x288` (`/activities/s/*.webp`, tổng chỉ ~137 KB) lên đầu cho danh sách và máy RAM ít / sóng 2G-3G.
+ * - Với máy cấu hình khá và mạng tốt (`includeFullRes = true`), nối tiếp thêm 11 bản `480x480` (`~328 KB`).
+ */
+export function getDiaryActivityPreloadUrls(includeFullRes: boolean): string[] {
+  const pictures = Object.values(JOURNAL_ACTIVITY_PICTURES);
+  const smallUrls = pictures.map((src) => {
+    const small = activityPictureSmallSrc(src);
+    return activityPictureWebpSrc(small) ?? small;
+  });
+  if (!includeFullRes) return smallUrls;
+  const fullUrls = pictures.map((src) => activityPictureWebpSrc(src) ?? src);
+  return Array.from(new Set([...smallUrls, ...fullUrls]));
+}
+
+/**
+ * Đệm danh sách ảnh tĩnh xuống bộ nhớ đĩa (Service Worker `STATIC_CACHE` hoặc HTTP Disk Cache)
+ * mà KHÔNG tạo đối tượng `new Image()`, giữ mức tiêu thụ RAM giải mã = 0 MB trên máy cấu hình yếu.
+ */
+export function warmStaticAssetUrlsOnDisk(urls: readonly string[]): void {
+  if (typeof window === "undefined" || typeof navigator === "undefined") return;
+  if (navigator.onLine === false) return;
+  const pending = urls.filter((u) => Boolean(u) && !warmedDiskAssetUrls.has(u));
+  if (pending.length === 0) return;
+  for (const u of pending) {
+    warmedDiskAssetUrls.add(u);
+  }
+
+  if ("serviceWorker" in navigator) {
+    const controller = navigator.serviceWorker.controller;
+    if (controller) {
+      controller.postMessage({ type: "WARM_STATIC_ASSETS", urls: pending });
+      return;
+    }
+    void navigator.serviceWorker.ready
+      .then((reg) => {
+        reg.active?.postMessage({ type: "WARM_STATIC_ASSETS", urls: pending });
+      })
+      .catch(() => undefined);
+  }
+
+  // Lần truy cập đầu tiên khi Service Worker chưa kịp điều khiển trang (hoặc môi trường dev):
+  // tải tuần tự độ ưu tiên thấp vào HTTP Disk Cache, không giải mã bitmap lên RAM.
+  fallbackDiskFetchChain = fallbackDiskFetchChain
+    .catch(() => undefined)
+    .then(async () => {
+      for (const url of pending) {
+        if (navigator.onLine === false) break;
+        try {
+          await fetch(url, {
+            method: "GET",
+            credentials: "same-origin",
+            cache: "force-cache",
+            priority: "low",
+          } as RequestInit);
+        } catch {
+          // Mạng chập chờn: bỏ qua êm để tiếp tục các tệp nhỏ tiếp theo.
+        }
+        await new Promise((r) => window.setTimeout(r, 45));
+      }
+    });
+}
+
+/** Làm ấm bộ đệm ảnh công việc ngay sau đăng nhập hoặc lúc trình duyệt rảnh để mở popup Ghi nhật ký hiện tức thì (0ms, 0 MB RAM giải mã). */
+export function prefetchDiaryActivityVisuals(constrainedMemory: boolean): void {
+  warmStaticAssetUrlsOnDisk(getDiaryActivityPreloadUrls(!constrainedMemory));
 }
 
 export function resolveJournalActivityIcon(rawActivity: string | null | undefined): string {
-  const trimmed = (rawActivity || "").trim();
-  if (!trimmed) return "/note.png";
-  if (JOURNAL_ACTIVITY_ICONS[trimmed]) return JOURNAL_ACTIVITY_ICONS[trimmed];
-
-  const primary = trimmed.split(/\s*(?:,|và\s+\d+\s+việc\s+khác)\s*/i)[0]?.trim() || trimmed;
-  if (JOURNAL_ACTIVITY_ICONS[primary]) return JOURNAL_ACTIVITY_ICONS[primary];
-
-  const lower = primary.toLowerCase();
-  if (lower.includes("phun thuốc") || lower.includes("bvtv") || lower.includes("sâu bệnh")) {
-    return "/pest-control.png";
-  }
-  if (lower.includes("tưới")) return "/new_watering.png";
-  if (lower.includes("bón phân")) return "/npk.png";
-  if (lower.includes("làm đất") || lower.includes("cải tạo đất")) return "/gardening-tools.png";
-  if (lower.includes("ra hoa") || lower.includes("nuôi đọt")) return "/flowerTakeCare.png";
-  if (lower.includes("thụ phấn")) return "/nectar.png";
-  if (lower.includes("tỉa")) return "/pruning-shears.png";
-  if (lower.includes("bao trái")) return "/packaging.png";
-  if (lower.includes("cắt cỏ") || lower.includes("dọn vườn")) return "/lawnmower.png";
-  if (lower.includes("thu hoạch")) return "/harvesting.png";
-  return "/note.png";
+  return resolveDiaryActivityVisual(rawActivity).iconSrc;
 }
 
 export function canDeleteEntry(entry: PortalJournalEntry): boolean {

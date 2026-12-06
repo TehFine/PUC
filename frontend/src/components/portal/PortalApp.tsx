@@ -14,6 +14,7 @@ import { toast } from "@/components/ui/Toast";
 import {
   invalidateQueries,
   NOTIFICATIONS_PATH,
+  peekPortalCachedData,
   portalPath,
   useSharedQuery,
   warmPortalEssentialOfflineCache,
@@ -35,14 +36,19 @@ import {
   usePersistedState,
 } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
-import { isLowEndDevice } from "@/lib/network";
+import { isConstrainedImageMemory, isLowEndDevice, resolveCatalogWebpSrc } from "@/lib/network";
 import { classifyPortalNotification, markNotificationsReadBatch } from "@/lib/notification-badges";
 import { isRealtimeStreamConnected, useRealtimeNotifications } from "@/lib/realtime-notifications";
 import { resolveValidPortalRoute } from "@/lib/route-validation";
 import { INTRO_PATH } from "@/lib/routes";
+import type { FertilizerDto, ListResponse, PesticideDto } from "@/types/api";
 import type { AppNotification, NotificationList, PortalOverview, PortalProfile } from "@/types/portal";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import "./portal.css";
+import {
+  getDiaryActivityPreloadUrls,
+  warmStaticAssetUrlsOnDisk,
+} from "./diary/diary-helpers";
 import HomeTab from "./HomeTab";
 import { PortalLangProvider, usePortalLang } from "./i18n";
 import type { PortalAction, PortalSearchTarget } from "./PortalSearch";
@@ -386,19 +392,19 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
   useEffect(() => {
     if (status !== "authenticated" || session?.user.role !== "farmer") return;
     const lowEnd = isLowEndDevice();
-    // Trên máy yếu chỉ nạp sẵn 2 gói nhẹ thiết yếu khi đi rẫy (Nhật ký và Thửa đất) để mở được khi mất sóng;
-    // máy mạnh nạp đủ các tab lúc nhàn rỗi.
-    const loaders = lowEnd
-      ? [() => import("./DiaryTab"), () => import("./PlotsTab"), () => import("./PlotMapModal")]
-      : [
-        () => import("./PlotsTab"),
-        () => import("./PlotMapModal"),
-        () => import("./DiaryTab"),
-        () => import("./StampsTab"),
-        () => import("./InspectionTab"),
-        () => import("./LearnTab"),
-        () => import("./PortalSearch"),
-      ];
+    const constrainedImg = isConstrainedImageMemory();
+
+    // Ưu tiên nạp ngay gói Nhật ký (gồm biểu mẫu Ghi nhật ký + bộ chọn vật tư) và Thửa đất lên đầu,
+    // sau đó nạp tuần tự từng tab còn lại lúc nhàn rỗi để mọi thiết bị (kể cả RAM ít) đều mở được ngoại tuyến.
+    const loaders = [
+      () => import("./DiaryTab"),
+      () => import("./PlotsTab"),
+      () => import("./StampsTab"),
+      () => import("./InspectionTab"),
+      () => import("./LearnTab"),
+      () => import("./PlotMapModal"),
+      () => import("./PortalSearch"),
+    ];
     let cancelled = false;
     let timerId = 0;
     let idleId = 0;
@@ -412,6 +418,42 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         ? (window as Window & { cancelIdleCallback: (id: number) => void }).cancelIdleCallback
         : null;
 
+    const warmCatalogThumbnailsFromCache = async () => {
+      if (cancelled) return;
+      const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+      if (nav.connection?.saveData === true) return;
+      try {
+        const [{ getPesticideImage }, { DEFAULT_FERTILIZERS, getFertilizerImage }] = await Promise.all([
+          import("./learn/pesticide-catalog"),
+          import("./learn/fertilizer-catalog"),
+        ]);
+        if (cancelled) return;
+        const pestPayload = peekPortalCachedData<ListResponse<PesticideDto> | PesticideDto[]>(
+          "/pesticides?pageSize=500",
+        );
+        const fertPayload = peekPortalCachedData<ListResponse<FertilizerDto> | FertilizerDto[]>(
+          "/fertilizers?pageSize=500",
+        );
+        const pestRows = Array.isArray(pestPayload) ? pestPayload : (pestPayload?.data ?? []);
+        const fertRowsRaw = Array.isArray(fertPayload) ? fertPayload : (fertPayload?.data ?? []);
+        const fertRows = fertRowsRaw.length > 0 ? fertRowsRaw : DEFAULT_FERTILIZERS;
+        const catalogUrls = new Set<string>();
+        for (const p of pestRows) {
+          const raw = getPesticideImage(p);
+          catalogUrls.add(resolveCatalogWebpSrc(raw) ?? raw);
+        }
+        for (const f of fertRows) {
+          const raw = getFertilizerImage(f);
+          catalogUrls.add(resolveCatalogWebpSrc(raw) ?? raw);
+        }
+        if (catalogUrls.size > 0) {
+          warmStaticAssetUrlsOnDisk(Array.from(catalogUrls));
+        }
+      } catch {
+        // Bỏ qua êm khi mạng chập chờn.
+      }
+    };
+
     const runStep = (idx: number) => {
       if (cancelled || idx >= loaders.length) return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
@@ -421,21 +463,39 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
           .catch(() => { })
           .finally(() => {
             if (!cancelled) {
-              timerId = window.setTimeout(() => runStep(idx + 1), lowEnd ? 1100 : 650);
+              timerId = window.setTimeout(() => runStep(idx + 1), lowEnd ? 480 : 240);
             }
           });
       };
-      if (ric) {
-        idleId = ric(exec, { timeout: 2800 });
+      if (idx < 2) {
+        exec();
+      } else if (ric) {
+        idleId = ric(exec, { timeout: 2200 });
       } else {
-        timerId = window.setTimeout(exec, lowEnd ? 1100 : 650);
+        timerId = window.setTimeout(exec, lowEnd ? 480 : 240);
       }
     };
 
+    // Ngay sau khi khung Trang chủ vừa vẽ xong (~350ms):
+    // 1. Lưu khung HTML /portal vào Service Worker SHELL_CACHE (phòng trường hợp vừa chuyển SPA từ /login sang và rớt mạng).
+    // 2. Đệm trước 11 hình minh họa công việc xuống ổ đĩa (0 MB RAM giải mã; ưu tiên bản 288x288 tổng ~137 KB lên đầu).
+    // 3. Kéo dữ liệu thông tin thiết yếu xuống IndexedDB + đệm tiếp ảnh vật tư BVTV / phân bón + nạp sẵn các gói JS tab.
     timerId = window.setTimeout(() => {
-      void warmPortalEssentialOfflineCache();
+      if (cancelled) return;
+      if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {
+        void navigator.serviceWorker.ready
+          .then((reg) => {
+            reg.active?.postMessage({ type: "WARM_PORTAL_SHELL" });
+          })
+          .catch(() => undefined);
+      }
+      warmStaticAssetUrlsOnDisk(getDiaryActivityPreloadUrls(!constrainedImg));
       runStep(0);
-    }, lowEnd ? 3200 : 2200);
+      void warmPortalEssentialOfflineCache().finally(() => {
+        void warmCatalogThumbnailsFromCache();
+      });
+    }, lowEnd ? 450 : 300);
+
     return () => {
       cancelled = true;
       if (timerId) window.clearTimeout(timerId);
@@ -585,6 +645,11 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       : !notifications.data && typeof overview?.stats?.unreadNotifications === "number"
         ? overview.stats.unreadNotifications
         : unreadNotifItems.length;
+
+  const readCount =
+    apiNotifItems.length > 0 && typeof notifications.data?.read === "number"
+      ? Math.max(readNotifItems.length, notifications.data.read + locallyMarkedUnreadCount)
+      : readNotifItems.length;
 
   const handleOpenNotificationDetail = (item: AppNotification & { _readKey?: string }) => {
     if (!item.readAt) {
@@ -831,6 +896,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
           unreadNotifItems={unreadNotifItems}
           readNotifItems={readNotifItems}
           unreadCount={unreadCount}
+          readCount={readCount}
           apiNotifItems={apiNotifItems}
           fallbackNotifItems={fallbackNotifItems}
           loading={notifications.loading}

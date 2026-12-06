@@ -11,6 +11,7 @@ import {
   type DurianProtocolStage,
   type ProtocolGroup,
 } from "@/lib/durian-protocol-2026-2027";
+import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
 import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
 
@@ -28,12 +29,9 @@ export function ProtocolStageModal({
   return (
     <div className="pt-pesticide-modal">
       <div className="pt-pesticide-showcase-wrap" style={{ padding: 0 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <CatalogImage
           src={stage.imageSrc}
           alt={stage.imageAlt}
-          loading="lazy"
-          decoding="async"
           className="pt-pesticide-showcase-img"
           style={{
             objectFit: "cover",
@@ -263,12 +261,9 @@ export function Protocol2026View() {
                 title={`Bấm để xem định lượng chi tiết ${stage.name}`}
               >
                 <div className="pt-pest-card-img-wrap">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <CatalogImage
                     src={stage.imageSrc}
                     alt={stage.imageAlt}
-                    loading="lazy"
-                    decoding="async"
                     className="pt-pest-card-img"
                     style={{ objectFit: "cover", borderRadius: 6 }}
                   />

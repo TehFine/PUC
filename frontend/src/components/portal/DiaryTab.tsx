@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { OfflinePendingDiaryCards } from "@/components/ui/OfflineSyncBar";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
+import { isConstrainedImageMemory } from "@/lib/network";
 import { useOfflineSyncState } from "@/lib/offline-sync";
 import type {
   PortalJournalEntry,
@@ -14,16 +15,16 @@ import type {
 } from "@/types/portal";
 import { formatDiaryEditor } from "@/utils/format";
 import { JournalDetailModal, SprayDetailModal } from "./diary/DiaryDetailModals";
+import { DiaryActivityVisual } from "./diary/DiaryActivityVisual";
 import {
   buildCombinedDiaryItems,
   getSprayPhiStatus,
   groupDiaryItemsByDay,
-  resolveJournalActivityIcon,
+  prefetchDiaryActivityVisuals,
   SPRAY_ACTIVITY_NAME,
 } from "./diary/diary-helpers";
 import { UnifiedDiaryForm } from "./diary/UnifiedDiaryForm";
 import type { PortalAction } from "./PortalSearch";
-import { RadialPngIcon } from "./RadialIcons";
 import { ProgressiveListFooter, useProgressiveCount } from "./shared/controls";
 import { EmptyState, Sheet, StateBlock } from "./ui";
 
@@ -94,6 +95,22 @@ export default function DiaryTab({
 
   const dayGroups = useMemo(() => groupDiaryItemsByDay(visibleItems), [visibleItems]);
 
+  useEffect(() => {
+    const constrained = isConstrainedImageMemory();
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === "function") {
+      const idleId = win.requestIdleCallback(() => prefetchDiaryActivityVisuals(constrained), {
+        timeout: 1500,
+      });
+      return () => win.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(() => prefetchDiaryActivityVisuals(constrained), 400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className="pt-stack">
       <section className="pt-diary-section" aria-labelledby="diary-heading">
@@ -158,11 +175,7 @@ export default function DiaryTab({
                               }}
                               title="Bấm để xem chi tiết nhật ký"
                             >
-                              <RadialPngIcon
-                                src={resolveJournalActivityIcon(entry.activity)}
-                                size={20}
-                                className="pt-widget-note-icon"
-                              />
+                              <DiaryActivityVisual activity={entry.activity} variant="list" />
                               <span className="pt-diary-item-body">
                                 <span className="pt-diary-item-title">{entry.activity}</span>
                                 {subNotes.length > 0 && (
@@ -207,11 +220,7 @@ export default function DiaryTab({
                             }}
                             title="Bấm để xem chi tiết lần phun thuốc"
                           >
-                            <RadialPngIcon
-                              src="/pest-control.png"
-                              size={20}
-                              className="pt-widget-note-icon"
-                            />
+                            <DiaryActivityVisual activity={SPRAY_ACTIVITY_NAME} variant="list" />
                             <span className="pt-diary-item-body">
                               <span className="pt-diary-item-title">Phun thuốc: {record.pesticide}</span>
                               {subNotes.length > 0 && (

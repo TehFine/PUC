@@ -679,6 +679,10 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Bấm để xem chi tiết lần phun thuốc": "Click to view spray record details",
   "Mở mẫu Phun thuốc BVTV": "Open Pesticide Spray Form",
   "Diện tích phun (ha)": "Sprayed area (ha)",
+  "Diện tích phun (ha, không bắt buộc)": "Sprayed area (ha, optional)",
+  "Để trống nếu phun toàn thửa": "Leave blank if spraying entire plot",
+  "Diện tích phun chưa hợp lệ. Bạn có thể nhập số dương (ví dụ: 0,5) hoặc xóa trống để lấy theo diện tích thửa.":
+    "Invalid sprayed area. Enter a positive number (e.g. 0.5) or leave blank to use the plot area.",
   "Nơi mua / Đại lý VTNN (không bắt buộc)": "Dealer / Store (optional)",
   "Tên cửa hàng vật tư nông nghiệp": "Agricultural store name",
   "Được phép thu hái từ": "Safe to harvest from",

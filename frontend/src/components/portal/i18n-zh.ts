@@ -532,6 +532,10 @@ const EXACT_MAP: Record<string, string> = {
     "暂无农事日志。点击“记农事日志”保存第一条作业记录。",
   "Mở mẫu Phun thuốc BVTV": "打开施药专用表单",
   "Diện tích phun (ha)": "施药面积（公顷）",
+  "Diện tích phun (ha, không bắt buộc)": "施药面积（公顷，选填）",
+  "Để trống nếu phun toàn thửa": "全地块施药可留空",
+  "Diện tích phun chưa hợp lệ. Bạn có thể nhập số dương (ví dụ: 0,5) hoặc xóa trống để lấy theo diện tích thửa.":
+    "施药面积格式不正确，请输入正数（如 0.5）或留空以自动按地块面积计算。",
   "Nơi mua / Đại lý VTNN (không bắt buộc)": "购买渠道 / 农资经销商（选填）",
   "Tên cửa hàng vật tư nông nghiệp": "农资店名称",
   "Được phép thu hái từ": "允许采收起始日",

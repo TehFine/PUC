@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { isLowEndDevice } from "@/lib/network";
+import { isConstrainedImageMemory, resolveCatalogWebpSrc } from "@/lib/network";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal, useCatalog } from "@/hooks/use-portal";
@@ -38,14 +38,30 @@ import {
   addIsoDays,
   diffDaysFromToday,
   FERTILIZE_ACTIVITY_NAME,
-  JOURNAL_ACTIVITY_ICONS,
-  JOURNAL_ACTIVITY_PICTURES,
-  activityPictureSmallSrc,
   resolveInitialActivities,
   SPRAY_ACTIVITY_NAME,
   summarizeSelectedActivities,
 } from "./diary-helpers";
+import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import { VisualCatalogPickerSheet, type VisualPickerOption } from "./VisualCatalogPickerSheet";
+
+function parseOptionalSprayArea(raw: string | number | null | undefined): {
+  empty: boolean;
+  valid: boolean;
+  value: number | null;
+} {
+  if (raw === null || raw === undefined) return { empty: true, valid: true, value: null };
+  const cleaned = String(raw).trim().replace(/,/g, ".");
+  if (!cleaned) return { empty: true, valid: true, value: null };
+  const num = Number(cleaned);
+  if (!Number.isFinite(num) || num < 0) return { empty: false, valid: false, value: null };
+  if (num === 0) return { empty: true, valid: true, value: null };
+  return {
+    empty: false,
+    valid: true,
+    value: Math.min(1000, Math.max(0.01, Math.round(num * 100) / 100)),
+  };
+}
 
 function DiarySheetActionFooter({
   formId = "pt-unified-diary-form",
@@ -119,7 +135,16 @@ export function UnifiedDiaryForm({
   const plotCodes = plotsList.map((p) => p.code);
   const defaultPlotCode = initialDraft?.plotCode || plotCodes[0] || "";
   const matchedInitialPlot = plotsList.find((p) => p.code === defaultPlotCode) ?? plotsList[0];
-  const defaultPlotArea = initialDraft?.areaHa || (matchedInitialPlot?.areaHa ? String(matchedInitialPlot.areaHa) : "0.5");
+  const initialAreaInput = (() => {
+    if (!initialDraft?.areaHa) return "";
+    const parsedDraftArea = parseOptionalSprayArea(initialDraft.areaHa);
+    if (!parsedDraftArea.valid || parsedDraftArea.value === null) return "";
+    const parsedPlotArea = parseOptionalSprayArea(matchedInitialPlot?.areaHa);
+    if (parsedPlotArea.value !== null && Math.abs(parsedDraftArea.value - parsedPlotArea.value) < 0.001) {
+      return "";
+    }
+    return String(parsedDraftArea.value);
+  })();
 
   const today = todayIso();
   const minBackdateIso = addIsoDays(today, -7) ?? today;
@@ -172,8 +197,7 @@ export function UnifiedDiaryForm({
   const [fertDose, setFertDose] = useState(initialDraft?.fertDose ?? "");
   const [pickerMode, setPickerMode] = useState<"pesticide" | "fertilizer" | null>(null);
   const [dose, setDose] = useState(initialDraft?.dose ?? "");
-  const [areaHa, setAreaHa] = useState(defaultPlotArea);
-  const [areaTouched, setAreaTouched] = useState(Boolean(initialDraft?.areaHa));
+  const [areaHa, setAreaHa] = useState(initialAreaInput);
   const [source, setSource] = useState(initialDraft?.source ?? "");
 
   const [coords, setCoords] = useState<{ latitude: number; longitude: number } | null>(
@@ -205,10 +229,20 @@ export function UnifiedDiaryForm({
     initialDraftSlots: initialDraft?.mediaSlots,
   });
   const [saving, setSaving] = useState(false);
-  const lowEndDevice = useMemo(() => isLowEndDevice(), []);
+  const lowEndDevice = useMemo(() => isConstrainedImageMemory(), []);
   const [error, setError] = useState<string | null>(null);
 
   const effectivePlot = plotCode || defaultPlotCode;
+  const selectedPlotObj = useMemo(
+    () => plotsList.find((p) => p.code === effectivePlot) ?? plotsList[0],
+    [plotsList, effectivePlot],
+  );
+  const selectedPlotAreaText = useMemo(() => {
+    const parsed = parseOptionalSprayArea(selectedPlotObj?.areaHa);
+    return parsed.value !== null
+      ? parsed.value.toLocaleString("vi-VN", { maximumFractionDigits: 2 })
+      : null;
+  }, [selectedPlotObj]);
 
   const clearGpsWatchHandles = () => {
     if (gpsWatchTimerRef.current !== null) {
@@ -463,10 +497,6 @@ export function UnifiedDiaryForm({
 
   const handlePlotChange = (nextCode: string) => {
     setPlotCode(nextCode);
-    if (!areaTouched) {
-      const matched = plotsList.find((p) => p.code === nextCode);
-      if (matched?.areaHa) setAreaHa(String(matched.areaHa));
-    }
   };
 
   const getGps = () => {
@@ -526,6 +556,13 @@ export function UnifiedDiaryForm({
       setError("Vui lòng chụp ảnh trực tiếp hoặc chọn ít nhất 1 ảnh từ bộ sưu tập trước khi lưu.");
       return;
     }
+    const parsedSprayArea = isSprayActivity
+      ? parseOptionalSprayArea(areaHa)
+      : { empty: true, valid: true, value: null };
+    if (isSprayActivity && !parsedSprayArea.valid) {
+      setError("Diện tích phun chưa hợp lệ. Bạn có thể nhập số dương (ví dụ: 0,5) hoặc xóa trống để lấy theo diện tích thửa.");
+      return;
+    }
 
     setSaving(true);
     setError(null);
@@ -542,11 +579,7 @@ export function UnifiedDiaryForm({
       if (isSprayActivity && chosenPesticide) {
         const extraTasks = selectedActivities.filter((a) => a !== SPRAY_ACTIVITY_NAME);
         const resolvedArea =
-          Number(areaHa) > 0
-            ? Number(areaHa)
-            : Number(defaultPlotArea) > 0
-              ? Number(defaultPlotArea)
-              : 0.5;
+          parsedSprayArea.value ?? parseOptionalSprayArea(selectedPlotObj?.areaHa).value ?? 0.5;
         const sprayNotes = [
           extraTasks.length > 0 ? `Công việc cùng ngày: ${extraTasks.join(", ")}` : "",
           isFertilizeActivity && chosenFertilizer ? `Phân bón: ${chosenFertilizer.name}` : "",
@@ -610,6 +643,9 @@ export function UnifiedDiaryForm({
         isFertilizeActivity && chosenFertilizer ? `Loại phân: ${chosenFertilizer.name}` : "",
         isFertilizeActivity && fertDose.trim() ? `Liều lượng bón: ${fertDose.trim()}` : "",
         isSprayActivity && dose.trim() ? `Liều lượng phun: ${dose.trim()}` : "",
+        isSprayActivity && parsedSprayArea.value !== null
+          ? `Diện tích phun: ${parsedSprayArea.value.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha`
+          : "",
         isSprayActivity && source.trim() ? `Đại lý vật tư: ${source.trim()}` : "",
         detail.trim() ? (chosenFertilizer || fertDose.trim() || dose.trim() || source.trim() ? `Ghi chú: ${detail.trim()}` : detail.trim()) : "",
       ].filter(Boolean);
@@ -683,7 +719,7 @@ export function UnifiedDiaryForm({
         />
       }
     >
-      <form id="pt-unified-diary-form" className="pt-form" autoComplete="off" onSubmit={submit}>
+      <form id="pt-unified-diary-form" className="pt-form" autoComplete="off" onSubmit={submit} noValidate>
         <div className="pt-field-row">
           <Field label="Ngày thực hiện" htmlFor="pj-date">
             <input
@@ -766,10 +802,8 @@ export function UnifiedDiaryForm({
             </span>
           </div>
           <div className="pt-diary-task-grid" role="group" aria-label="Công việc thực hiện">
-            {JOURNAL_ACTIVITIES.map((item) => {
+            {JOURNAL_ACTIVITIES.map((item, idx) => {
               const active = selectedActivities.includes(item);
-              const iconSrc = JOURNAL_ACTIVITY_ICONS[item];
-              const pictureSrc = JOURNAL_ACTIVITY_PICTURES[item];
               return (
                 <button
                   key={item}
@@ -778,31 +812,13 @@ export function UnifiedDiaryForm({
                   className={`pt-diary-task-item ${active ? "is-selected" : ""}`.trim()}
                   onClick={() => toggleActivity(item)}
                 >
-                  <span className="pt-diary-task-chip" aria-hidden="true">
-                    {pictureSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        className="pt-diary-task-picture"
-                        src={lowEndDevice ? activityPictureSmallSrc(pictureSrc) : pictureSrc}
-                        srcSet={
-                          lowEndDevice
-                            ? undefined
-                            : `${activityPictureSmallSrc(pictureSrc)} 224w, ${pictureSrc} 480w`
-                        }
-                        sizes="(min-width: 560px) 190px, 46vw"
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                      />
-                    ) : (
-                      iconSrc && (
-                        <span className="pt-diary-task-icon">
-                          <RadialPngIcon src={iconSrc} size={80} />
-                        </span>
-                      )
-                    )}
-                  </span>
+                  <DiaryActivityVisual
+                    activity={item}
+                    variant="picker"
+                    lowEndDevice={lowEndDevice}
+                    priority={idx < 2}
+                    eager={idx < 6}
+                  />
                   <span className="pt-diary-task-label">{item}</span>
                 </button>
               );
@@ -823,13 +839,20 @@ export function UnifiedDiaryForm({
                   {chosenFertilizer ? (
                     <>
                       <span className="pt-vpicker-trigger-thumb">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={getFertilizerImage(chosenFertilizer)}
-                          alt={chosenFertilizer.name}
-                          loading="lazy"
-                          decoding="async"
-                        />
+                        <picture style={{ display: "contents" }}>
+                          {resolveCatalogWebpSrc(getFertilizerImage(chosenFertilizer)) ? (
+                            <source
+                              type="image/webp"
+                              srcSet={resolveCatalogWebpSrc(getFertilizerImage(chosenFertilizer))!}
+                            />
+                          ) : null}
+                          <img
+                            src={getFertilizerImage(chosenFertilizer)}
+                            alt={chosenFertilizer.name}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
                       </span>
                       <span className="pt-vpicker-trigger-info">
                         <strong className="pt-vpicker-trigger-name">{chosenFertilizer.name}</strong>
@@ -896,13 +919,20 @@ export function UnifiedDiaryForm({
                   {chosenPesticide ? (
                     <>
                       <span className="pt-vpicker-trigger-thumb">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={getPesticideImage(chosenPesticide)}
-                          alt={chosenPesticide.name}
-                          loading="lazy"
-                          decoding="async"
-                        />
+                        <picture style={{ display: "contents" }}>
+                          {resolveCatalogWebpSrc(getPesticideImage(chosenPesticide)) ? (
+                            <source
+                              type="image/webp"
+                              srcSet={resolveCatalogWebpSrc(getPesticideImage(chosenPesticide))!}
+                            />
+                          ) : null}
+                          <img
+                            src={getPesticideImage(chosenPesticide)}
+                            alt={chosenPesticide.name}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
                       </span>
                       <span className="pt-vpicker-trigger-info">
                         <strong className="pt-vpicker-trigger-name">{chosenPesticide.name}</strong>
@@ -988,13 +1018,16 @@ export function UnifiedDiaryForm({
               <Field label="Diện tích phun (ha, không bắt buộc)" htmlFor="ps-area">
                 <input
                   id="ps-area"
-                  type="number"
+                  type="text"
                   inputMode="decimal"
-                  step="0.01"
-                  min="0.01"
+                  placeholder={
+                    selectedPlotAreaText
+                      ? `Để trống lấy theo thửa (${selectedPlotAreaText} ha)`
+                      : "Để trống nếu phun toàn thửa"
+                  }
                   value={areaHa}
                   onChange={(e) => {
-                    setAreaTouched(true);
+                    if (error) setError(null);
                     setAreaHa(e.target.value);
                   }}
                 />

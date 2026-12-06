@@ -205,13 +205,25 @@ export function prependRealtimeNotification(item: NotificationItem): void {
   if (existingItems.some((n) => Number(n.id) === Number(item.id))) {
     return;
   }
-  const merged = [item, ...existingItems].slice(0, 100);
+  const merged = [item, ...existingItems].slice(0, 200);
   const unreadCount = current
     ? Math.max(merged.filter((n) => !n.readAt).length, (current.unread ?? 0) + (item.readAt ? 0 : 1))
     : item.readAt
       ? 0
       : 1;
-  setCacheEntry(cacheKey, { data: merged, unread: unreadCount } satisfies NotificationList, 0);
+  const prevRead =
+    typeof current?.read === "number"
+      ? current.read
+      : existingItems.filter((n) => Boolean(n.readAt)).length;
+  const readCount = Math.max(
+    merged.filter((n) => Boolean(n.readAt)).length,
+    prevRead + (item.readAt ? 1 : 0),
+  );
+  setCacheEntry(
+    cacheKey,
+    { data: merged, unread: unreadCount, read: readCount } satisfies NotificationList,
+    0,
+  );
   emitCacheSync(NOTIFICATIONS_PATH);
 }
 
@@ -255,11 +267,24 @@ export function optimisticMarkNotificationRead(ids?: number | number[]): void {
   if (idSet !== null && newlyMarkedCount === 0) return;
   const prevUnread =
     typeof current.unread === "number" ? current.unread : current.data.filter((n) => !n.readAt).length;
+  const prevRead =
+    typeof current.read === "number"
+      ? current.read
+      : current.data.filter((n) => Boolean(n.readAt)).length;
+  const movedToRead = idSet === null ? Math.max(prevUnread, newlyMarkedCount) : newlyMarkedCount;
   const nextUnread =
     idSet === null
       ? 0
       : Math.max(nextData.filter((n) => !n.readAt).length, Math.max(0, prevUnread - newlyMarkedCount));
-  setCacheEntry(cacheKey, { data: nextData, unread: nextUnread } satisfies NotificationList, 0);
+  const nextRead = Math.max(
+    nextData.filter((n) => Boolean(n.readAt)).length,
+    prevRead + movedToRead,
+  );
+  setCacheEntry(
+    cacheKey,
+    { data: nextData, unread: nextUnread, read: nextRead } satisfies NotificationList,
+    0,
+  );
   emitCacheSync(NOTIFICATIONS_PATH);
 }
 
@@ -465,49 +490,128 @@ export function useCatalog<T>(resource: "pesticides" | "varieties" | "fertilizer
   return { rows, loaded: state.data !== null, loading: state.loading, error: state.error, refresh: state.refresh };
 }
 
-const ESSENTIAL_ORCHARD_PATHS = [
+const PRIORITY_ORCHARD_PATHS = [
   "/portal/overview",
+  "/portal/profile",
+  "/notifications",
   "/portal/plots",
-  "/pesticides?pageSize=500",
-  "/fertilizers?pageSize=500",
   "/portal/journal",
   "/portal/spray",
+  "/pesticides?pageSize=500",
+  "/fertilizers?pageSize=500",
+] as const;
+
+const SECONDARY_PORTAL_PATHS = [
+  "/portal/care-protocol",
+  "/portal/schedule",
+  "/portal/violations",
+  "/portal/lab-tests",
+  "/portal/harvest",
+  "/portal/harvest-notices",
+  "/portal/harvest-declarations",
+  "/portal/stamps",
+  "/portal/approvals",
+  "/varieties?pageSize=500",
+  "/portal/training",
 ] as const;
 
 let lastWarmUserId: number | null = null;
 let lastWarmAt = 0;
+let warmInFlight: Promise<void> | null = null;
+let warmRetryTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearWarmRetryTimer(): void {
+  if (warmRetryTimer !== null) {
+    clearTimeout(warmRetryTimer);
+    warmRetryTimer = null;
+  }
+}
+
+// Reset bộ đánh dấu làm ấm khi đăng xuất hoặc đổi tài khoản để phiên đăng nhập mới luôn nạp ngay dữ liệu mới nhất.
+if (typeof window !== "undefined") {
+  const resetWarmState = () => {
+    lastWarmUserId = null;
+    lastWarmAt = 0;
+    clearWarmRetryTimer();
+  };
+  window.addEventListener(AUTH_LOGOUT_EVENT, resetWarmState);
+  window.addEventListener(AUTH_EXPIRED_EVENT, resetWarmState);
+  window.addEventListener(AUTH_SCOPE_CHANGED_EVENT, resetWarmState);
+  window.addEventListener("online", () => {
+    if (getAuthScopeUserId() !== null) {
+      void warmPortalEssentialOfflineCache(true);
+    }
+  });
+}
+
+/** Đọc dữ liệu đã nằm sẵn trong bộ nhớ đệm phiên hiện tại (phục vụ trích xuất ảnh danh mục không cần gọi lại API). */
+export function peekPortalCachedData<T>(path: string): T | null {
+  if (getAuthScopeUserId() === null) return null;
+  return (cache.get(scopedPortalKey(path))?.data as T | undefined) ?? null;
+}
 
 /**
- * Làm ấm êm ái dữ liệu thiết yếu cho nông hộ đi rẫy (vé neo thời gian máy chủ, danh sách thửa đất kèm mã QR biển vườn,
- * danh mục thuốc BVTV kèm ngày cách ly PHI, phân bón và nhật ký) xuống IndexedDB để khi vào vùng rẫy mất sóng dài ngày vẫn ghi chép đầy đủ.
+ * Làm ấm toàn bộ dữ liệu thông tin thiết yếu cho nông hộ ngay sau khi đăng nhập thành công:
+ * - Đợt 1 (tức thì): vé neo thời gian máy chủ, hồ sơ hộ, thửa đất kèm mã QR biển vườn, nhật ký, phun thuốc, danh mục thuốc BVTV & phân bón.
+ * - Đợt 2 (nền tuần tự): quy trình canh tác, lịch kiểm tra, kiểm nghiệm, thu hoạch, tem QR, giống và tài liệu tập huấn.
+ * - Tự động thử lại êm nếu mạng 3G/4G chập chờn giữa chừng hoặc vừa có sóng trở lại.
  */
-export async function warmPortalEssentialOfflineCache(): Promise<void> {
+export async function warmPortalEssentialOfflineCache(forceRetryMissing = false): Promise<void> {
   const uid = getAuthScopeUserId();
   if (!uid || isDeviceOfflineNow()) return;
-  if (lastWarmUserId === uid && Date.now() - lastWarmAt < 10 * 60_000) return;
-  lastWarmUserId = uid;
-  lastWarmAt = Date.now();
-
-  try {
-    const anchor = await api.get<{ token?: string; serverTimeMs?: number }>("/portal/time-anchor");
-    if (anchor?.token) {
-      saveServerTimeAnchor(anchor);
-    }
-  } catch {
-    // Bỏ qua nếu mạng chập chờn hoặc tài khoản không thuộc cổng nông hộ.
+  if (warmInFlight) return warmInFlight;
+  if (!forceRetryMissing && lastWarmUserId === uid && Date.now() - lastWarmAt < 10 * 60_000) {
+    return;
   }
 
-  for (const path of ESSENTIAL_ORCHARD_PATHS) {
-    if (getAuthScopeUserId() !== uid || isDeviceOfflineNow()) return;
-    const cacheKey = scopedPortalKey(path);
-    if (cache.has(cacheKey)) continue;
-    const existingSnap = await loadOfflineReadSnapshot(path);
-    if (existingSnap !== null) continue;
+  clearWarmRetryTimer();
+  const run = (async () => {
+    let hadTransientFailure = false;
+
     try {
-      await fetchShared(path);
+      const anchor = await api.get<{ token?: string; serverTimeMs?: number }>("/portal/time-anchor");
+      if (anchor?.token) {
+        saveServerTimeAnchor(anchor);
+      }
     } catch {
-      // Bỏ qua êm nếu đường truyền chập chờn.
+      hadTransientFailure = true;
     }
-    await new Promise((r) => setTimeout(r, 450));
-  }
+
+    const warmGroup = async (paths: readonly string[], gapMs: number) => {
+      for (const path of paths) {
+        if (getAuthScopeUserId() !== uid || isDeviceOfflineNow()) {
+          hadTransientFailure = true;
+          return;
+        }
+        const cacheKey = scopedPortalKey(path);
+        const existing = cache.get(cacheKey);
+        if (existing && existing.timestamp > 0) continue;
+        try {
+          await fetchShared(path);
+        } catch {
+          hadTransientFailure = true;
+        }
+        await new Promise((r) => setTimeout(r, gapMs));
+      }
+    };
+
+    await warmGroup(PRIORITY_ORCHARD_PATHS, 110);
+    await warmGroup(SECONDARY_PORTAL_PATHS, 220);
+
+    if (!hadTransientFailure && getAuthScopeUserId() === uid) {
+      lastWarmUserId = uid;
+      lastWarmAt = Date.now();
+    } else if (getAuthScopeUserId() === uid && typeof window !== "undefined") {
+      clearWarmRetryTimer();
+      warmRetryTimer = setTimeout(() => {
+        warmRetryTimer = null;
+        void warmPortalEssentialOfflineCache(true);
+      }, 6_000);
+    }
+  })().finally(() => {
+    warmInFlight = null;
+  });
+
+  warmInFlight = run;
+  return run;
 }
