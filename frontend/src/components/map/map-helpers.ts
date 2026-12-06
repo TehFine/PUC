@@ -60,9 +60,7 @@ export function populatePlotTooltip(
   feature: PlotFeature,
   tier: PlotLodTier,
 ): void {
-  while (container.firstChild) {
-    container.removeChild(container.firstChild);
-  }
+  container.replaceChildren();
   const shortLabel = featureLabel(feature);
   const props = feature.properties;
 

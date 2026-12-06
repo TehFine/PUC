@@ -324,6 +324,7 @@ export default function DrawHint({
             className="plotmap-coord-input"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
                 e.preventDefault();
                 handleJumpCoord(false);
               }

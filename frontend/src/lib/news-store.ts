@@ -106,15 +106,22 @@ async function fetchPublicArticles(force = false): Promise<NewsArticle[]> {
 
   const request = (async () => {
     const start = performance.now();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), NEWS_TIMEOUT_MS);
+    const supportsTimeoutSignal =
+      typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
+    const fallbackController = supportsTimeoutSignal ? null : new AbortController();
+    const timer = fallbackController
+      ? setTimeout(() => fallbackController.abort(), NEWS_TIMEOUT_MS)
+      : undefined;
+    const signal = supportsTimeoutSignal
+      ? AbortSignal.timeout(NEWS_TIMEOUT_MS)
+      : fallbackController!.signal;
     try {
       const headers: Record<string, string> | undefined =
         cachedNewsEtag && cachedNewsArticles ? { "If-None-Match": cachedNewsEtag } : undefined;
       const response = await fetch("/api/public/news", {
         cache: "no-store",
         headers,
-        signal: controller.signal,
+        signal,
       });
       reportRequestTime(performance.now() - start);
       if (response.status === 304 && cachedNewsArticles) {
@@ -133,7 +140,7 @@ async function fetchPublicArticles(force = false): Promise<NewsArticle[]> {
       cachedNewsFreshUntil = Date.now() + NEWS_FRESH_MS;
       return resolved;
     } finally {
-      clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
     }
   })().finally(() => {
     inflightNewsPromise = null;

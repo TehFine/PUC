@@ -263,6 +263,8 @@ export function useDialogKeyboardViewport(
       delete backdrop.dataset.kbOpen;
       backdrop.style.removeProperty("--vv-height");
       backdrop.style.removeProperty("--vv-top");
+      backdrop.style.removeProperty("--kb-full-height");
+      backdrop.style.removeProperty("--kb-inset");
     };
 
     const syncViewport = () => {
@@ -272,14 +274,21 @@ export function useDialogKeyboardViewport(
         return;
       }
 
-      maxViewportHeight = Math.max(maxViewportHeight, window.innerHeight, vv.height);
+      maxViewportHeight = Math.max(
+        maxViewportHeight,
+        window.innerHeight,
+        document.documentElement.clientHeight,
+        vv.height,
+      );
+      const kbInset = Math.max(0, Math.round(maxViewportHeight - vv.height));
 
       const active = document.activeElement;
       const focusedInside = isTextEntryElement(active) && panel.contains(active);
 
       // Nếu trình duyệt di động tự dịch visualViewport.offsetTop lên để tránh bàn phím,
       // hoặc chiều cao vùng nhìn thu hẹp > 80px khi đang đặt con trỏ trong biểu mẫu:
-      // khóa khung backdrop + modal khớp khít tọa độ [vv.offsetTop .. vv.offsetTop + vv.height].
+      // giữ nguyên chiều cao toàn màn hình (--kb-full-height) để nút chân popup nằm yên ở đáy dưới bàn phím,
+      // đồng thời cấp đệm cuộn (--kb-inset) để mọi ô nhập đều kéo được lên trên bàn phím.
       const heightDrop = Math.max(maxViewportHeight - vv.height, window.innerHeight - vv.height);
       const viewportShifted = vv.offsetTop > 1 || heightDrop > 80;
       const nextKbOpen = focusedInside && viewportShifted;
@@ -289,13 +298,16 @@ export function useDialogKeyboardViewport(
         backdrop.dataset.kbOpen = "true";
         backdrop.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
         backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
+        backdrop.style.setProperty("--kb-full-height", `${Math.round(maxViewportHeight)}px`);
+        backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
       } else if (!focusedInside && heightDrop <= 80 && vv.offsetTop <= 1) {
         clearViewportStyles();
       } else if (focusedInside) {
-        // Bàn phím đang chuẩn bị trượt lên: neo sẵn theo khung nhìn hiện tại để không bị giật
         backdrop.dataset.kbOpen = "true";
         backdrop.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
         backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
+        backdrop.style.setProperty("--kb-full-height", `${Math.round(maxViewportHeight)}px`);
+        backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
       }
 
       if (focusedInside && isTextEntryElement(active)) {

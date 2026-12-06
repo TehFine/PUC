@@ -522,7 +522,13 @@ export default function DwellSlideshow({
               fill
               quality={isPriorityHero ? 75 : perfTier === "lite" ? 62 : 75}
               priority={isPriorityHero}
-              fetchPriority={isPriorityHero ? "high" : "auto"}
+              fetchPriority={
+                isPriorityHero
+                  ? "high"
+                  : !isVisiblyShown && isEagerAboveFold
+                    ? "low"
+                    : undefined
+              }
               loading={isPriorityHero ? undefined : isEagerAboveFold ? "eager" : "lazy"}
               decoding="async"
               sizes={effectiveSizes}

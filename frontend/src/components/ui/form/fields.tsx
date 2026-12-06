@@ -157,6 +157,11 @@ export function SelectField({
   );
 }
 
+const SUPPORTS_NATIVE_FIELD_SIZING =
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("field-sizing", "content");
+
 export function TextAreaField({
   value,
   onChange,
@@ -175,17 +180,17 @@ export function TextAreaField({
 }) {
   const id = useId();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const minHeight = Math.max(76, rows * 24 + 22);
 
   const syncHeight = useCallback(() => {
     const el = textareaRef.current;
-    if (!el || !autoGrow) return;
-    const minHeight = Math.max(76, rows * 24 + 22);
+    if (!el || !autoGrow || SUPPORTS_NATIVE_FIELD_SIZING) return;
     const maxHeight = 340;
     el.style.height = "auto";
     const nextHeight = Math.min(maxHeight, Math.max(minHeight, el.scrollHeight));
     el.style.height = `${nextHeight}px`;
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
-  }, [autoGrow, rows]);
+  }, [autoGrow, minHeight]);
 
   useLayoutEffect(() => {
     syncHeight();
@@ -196,14 +201,17 @@ export function TextAreaField({
       <textarea
         ref={textareaRef}
         id={id}
-        className="form-input"
+        className={`form-input${autoGrow ? " is-autogrow" : ""}`}
         rows={rows}
         value={value}
         maxLength={maxLength}
         placeholder={placeholder}
         required={base.required}
         aria-invalid={base.error ? true : undefined}
-        style={{ resize: "vertical" }}
+        style={{
+          resize: "vertical",
+          minHeight: autoGrow ? `${minHeight}px` : undefined,
+        }}
         onChange={(event) => onChange(event.target.value)}
       />
     </Wrap>

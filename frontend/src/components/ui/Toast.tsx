@@ -13,27 +13,35 @@ import "./skeleton.css";
 
 export type ToastTone = "success" | "error" | "info" | "exit" | "loading" | "offline";
 
-interface ToastItem {
+interface QueuedToast {
   id: number;
   tone: ToastTone;
   message: string;
   ttl: number;
   createdAt: number;
-  leaving: boolean;
   iconSrc?: string;
   iconColor?: string;
 }
 
-const MAX_ACTIVE_TOASTS = 3;
-const EXIT_DURATION_MS = 250;
-const DEDUPE_WINDOW_MS = 650;
+interface ToastItem extends QueuedToast {
+  shownAt: number;
+  leaving: boolean;
+  quickExit?: boolean;
+}
+
+const MAX_PENDING_QUEUE = 8;
+const EXIT_DURATION_MS = 240;
+const QUICK_EXIT_DURATION_MS = 180;
+const NEXT_TOAST_GAP_MS = 55;
+const DEDUPE_WINDOW_MS = 800;
 const LOADING_TOAST_ID = -1;
 const NETWORK_TOAST_ID = -2;
-const LOADING_SHOW_DELAY_MS = 100;
+const LOADING_SHOW_DELAY_MS = 120;
 const LOADING_MAX_TTL_MS = 45_000;
 const EMPTY_TOASTS: ToastItem[] = [];
 
-let items: ToastItem[] = [];
+let currentItem: ToastItem | null = null;
+let pendingQueue: QueuedToast[] = [];
 let loadingItem: ToastItem | null = null;
 let networkItem: ToastItem | null = null;
 let snapshotList: ToastItem[] = EMPTY_TOASTS;
@@ -43,19 +51,148 @@ const activeLoaders = new Map<number, string>();
 let loadingShowTimer: number | undefined;
 let loadingExitTimer: number | undefined;
 let networkExitTimer: number | undefined;
+let networkAutoHideTimer: number | undefined;
+let autoDismissTimer: number | undefined;
+let currentExitTimer: number | undefined;
+let nextPopTimer: number | undefined;
+let isCurrentPaused = false;
+let pauseStartedAt = 0;
+let accumulatedPauseMs = 0;
 let loadingDismissedManually = false;
 
 const listeners = new Set<() => void>();
-const exitTimers = new Map<number, number>();
 
+/** Chỉ hiển thị tối đa 1 thông báo tại một thời điểm (không bao giờ xếp chồng làm đầy màn hình). */
 const rebuildSnapshotAndEmit = () => {
-  const combined: ToastItem[] = [];
-  if (networkItem) combined.push(networkItem);
-  if (loadingItem) combined.push(loadingItem);
-  combined.push(...items);
-  snapshotList = combined.length > 0 ? combined : EMPTY_TOASTS;
+  let activeSingle: ToastItem | null = null;
+  if (currentItem) {
+    activeSingle = currentItem;
+  } else if (pendingQueue.length === 0 && nextPopTimer === undefined) {
+    if (networkItem) {
+      activeSingle = networkItem;
+    } else if (loadingItem) {
+      activeSingle = loadingItem;
+    }
+  }
+  snapshotList = activeSingle ? [activeSingle] : EMPTY_TOASTS;
   listeners.forEach((listener) => listener());
 };
+
+/** Khi có thông báo mới xếp hàng chờ phía sau, thông báo đang hiện tự rút ngắn thời gian hiển thị để nhường chỗ lần lượt. */
+function resolveTargetVisibleMs(item: ToastItem, queuedBehindCount: number): number {
+  if (queuedBehindCount <= 0) return item.ttl;
+  if (queuedBehindCount === 1) {
+    return item.tone === "error" ? 1650 : 1150;
+  }
+  return item.tone === "error" ? 1300 : 900;
+}
+
+function clearCurrentAutoTimer() {
+  if (autoDismissTimer !== undefined && typeof window !== "undefined") {
+    window.clearTimeout(autoDismissTimer);
+    autoDismissTimer = undefined;
+  }
+}
+
+function popNextQueuedToast() {
+  if (typeof window === "undefined") return;
+  if (currentItem !== null || nextPopTimer !== undefined) return;
+  const next = pendingQueue.shift();
+  if (!next) {
+    rebuildSnapshotAndEmit();
+    return;
+  }
+  isCurrentPaused = false;
+  pauseStartedAt = 0;
+  accumulatedPauseMs = 0;
+  currentItem = {
+    ...next,
+    shownAt: Date.now(),
+    leaving: false,
+    quickExit: false,
+  };
+  rebuildSnapshotAndEmit();
+  scheduleCurrentAutoDismiss();
+}
+
+function dismissCurrentToastInternal(quick: boolean) {
+  if (typeof window === "undefined") return;
+  if (!currentItem || currentItem.leaving) return;
+  clearCurrentAutoTimer();
+
+  const useFastExit = quick || pendingQueue.length > 0;
+  currentItem = {
+    ...currentItem,
+    leaving: true,
+    quickExit: useFastExit,
+  };
+  rebuildSnapshotAndEmit();
+
+  if (currentExitTimer !== undefined) {
+    window.clearTimeout(currentExitTimer);
+  }
+  const exitMs = useFastExit ? QUICK_EXIT_DURATION_MS : EXIT_DURATION_MS;
+  currentExitTimer = window.setTimeout(() => {
+    currentExitTimer = undefined;
+    currentItem = null;
+    isCurrentPaused = false;
+    pauseStartedAt = 0;
+    accumulatedPauseMs = 0;
+
+    if (pendingQueue.length > 0) {
+      rebuildSnapshotAndEmit();
+      if (nextPopTimer !== undefined) {
+        window.clearTimeout(nextPopTimer);
+      }
+      nextPopTimer = window.setTimeout(() => {
+        nextPopTimer = undefined;
+        popNextQueuedToast();
+      }, NEXT_TOAST_GAP_MS);
+    } else {
+      rebuildSnapshotAndEmit();
+    }
+  }, exitMs);
+}
+
+function scheduleCurrentAutoDismiss() {
+  if (typeof window === "undefined") return;
+  clearCurrentAutoTimer();
+  if (!currentItem || currentItem.leaving || isCurrentPaused) return;
+
+  const targetVisibleMs = resolveTargetVisibleMs(currentItem, pendingQueue.length);
+  const elapsedVisible = Math.max(0, Date.now() - currentItem.shownAt - accumulatedPauseMs);
+  const remainingMs = Math.max(0, targetVisibleMs - elapsedVisible);
+
+  if (remainingMs <= 20) {
+    dismissCurrentToastInternal(pendingQueue.length > 0);
+    return;
+  }
+
+  autoDismissTimer = window.setTimeout(() => {
+    autoDismissTimer = undefined;
+    dismissCurrentToastInternal(pendingQueue.length > 0);
+  }, remainingMs);
+}
+
+function setToastPaused(id: number, paused: boolean) {
+  if (typeof window === "undefined") return;
+  if (!currentItem || currentItem.id !== id || currentItem.leaving) return;
+  if (paused === isCurrentPaused) return;
+
+  const now = Date.now();
+  if (paused) {
+    isCurrentPaused = true;
+    pauseStartedAt = now;
+    clearCurrentAutoTimer();
+  } else {
+    if (pauseStartedAt > 0) {
+      accumulatedPauseMs += Math.max(0, now - pauseStartedAt);
+    }
+    pauseStartedAt = 0;
+    isCurrentPaused = false;
+    scheduleCurrentAutoDismiss();
+  }
+}
 
 function currentLoaderMessage(): string {
   let latest = "Đang tải dữ liệu…";
@@ -116,12 +253,14 @@ function registerActiveLoader(loaderId: number, rawLabel: string) {
     loadingShowTimer = window.setTimeout(() => {
       loadingShowTimer = undefined;
       if (activeLoaders.size === 0 || loadingDismissedManually) return;
+      const now = Date.now();
       loadingItem = {
         id: LOADING_TOAST_ID,
         tone: "loading",
         message: currentLoaderMessage(),
         ttl: LOADING_MAX_TTL_MS,
-        createdAt: Date.now(),
+        createdAt: now,
+        shownAt: now,
         leaving: false,
       };
       rebuildSnapshotAndEmit();
@@ -160,8 +299,12 @@ export function LoadingToastBridge({ label = "Đang tải dữ liệu…" }: { l
 
 function hideNetworkToastInternal() {
   if (typeof window === "undefined") return;
+  if (networkAutoHideTimer !== undefined) {
+    window.clearTimeout(networkAutoHideTimer);
+    networkAutoHideTimer = undefined;
+  }
   if (!networkItem || networkItem.leaving) return;
-  networkItem = { ...networkItem, leaving: true };
+  networkItem = { ...networkItem, leaving: true, quickExit: true };
   rebuildSnapshotAndEmit();
 
   if (networkExitTimer !== undefined) {
@@ -171,7 +314,7 @@ function hideNetworkToastInternal() {
     networkExitTimer = undefined;
     networkItem = null;
     rebuildSnapshotAndEmit();
-  }, EXIT_DURATION_MS);
+  }, QUICK_EXIT_DURATION_MS);
 }
 
 /** Đồng bộ thông báo trạng thái mạng (chậm / mất mạng / kết nối lại) vào chung Toast dock. */
@@ -184,7 +327,15 @@ export function setNetworkStatusToast(
     return;
   }
   if (state.kind === "ok") {
-    hideNetworkToastInternal();
+    if (networkAutoHideTimer !== undefined) {
+      window.clearTimeout(networkAutoHideTimer);
+      networkAutoHideTimer = undefined;
+    }
+    if (networkExitTimer !== undefined) {
+      window.clearTimeout(networkExitTimer);
+      networkExitTimer = undefined;
+    }
+    networkItem = null;
     push("success", state.text, 2600);
     return;
   }
@@ -192,14 +343,27 @@ export function setNetworkStatusToast(
     window.clearTimeout(networkExitTimer);
     networkExitTimer = undefined;
   }
+  if (networkAutoHideTimer !== undefined) {
+    window.clearTimeout(networkAutoHideTimer);
+    networkAutoHideTimer = undefined;
+  }
+  const now = Date.now();
+  const ttl = state.kind === "offline" ? 86_400_000 : 7_000;
   networkItem = {
     id: NETWORK_TOAST_ID,
     tone: state.kind === "offline" ? "offline" : "loading",
     message: normalizeToastText(state.text),
-    ttl: state.kind === "offline" ? 86_400_000 : 7_000,
-    createdAt: Date.now(),
+    ttl,
+    createdAt: now,
+    shownAt: now,
     leaving: false,
   };
+  if (state.kind === "slow") {
+    networkAutoHideTimer = window.setTimeout(() => {
+      networkAutoHideTimer = undefined;
+      hideNetworkToastInternal();
+    }, ttl);
+  }
   rebuildSnapshotAndEmit();
 }
 
@@ -213,22 +377,11 @@ export function dismissToast(id: number) {
     hideNetworkToastInternal();
     return;
   }
-  const target = items.find((it) => it.id === id);
-  if (!target || target.leaving) return;
-
-  items = items.map((it) => (it.id === id ? { ...it, leaving: true } : it));
-  rebuildSnapshotAndEmit();
-
-  const existingTimer = exitTimers.get(id);
-  if (existingTimer !== undefined) {
-    window.clearTimeout(existingTimer);
+  if (currentItem && currentItem.id === id) {
+    dismissCurrentToastInternal(true);
+    return;
   }
-  const timer = window.setTimeout(() => {
-    exitTimers.delete(id);
-    items = items.filter((it) => it.id !== id);
-    rebuildSnapshotAndEmit();
-  }, EXIT_DURATION_MS);
-  exitTimers.set(id, timer);
+  pendingQueue = pendingQueue.filter((it) => it.id !== id);
 }
 
 function normalizeToastText(raw: string): string {
@@ -250,40 +403,65 @@ function push(
   if (!message) return;
 
   const now = Date.now();
-  const duplicate = items.find(
-    (it) =>
-      !it.leaving &&
-      it.tone === tone &&
-      it.message === message &&
-      now - it.createdAt < DEDUPE_WINDOW_MS,
-  );
-  if (duplicate) return;
-
-  const id = nextId++;
-  items = [
-    ...items,
-    {
-      id,
-      tone,
-      message,
-      ttl,
-      createdAt: now,
-      leaving: false,
-      iconSrc: options?.iconSrc,
-      iconColor: options?.iconColor,
-    },
-  ];
-
-  const activeItems = items.filter((it) => !it.leaving);
-  if (activeItems.length > MAX_ACTIVE_TOASTS) {
-    const overflowCount = activeItems.length - MAX_ACTIVE_TOASTS;
-    for (let i = 0; i < overflowCount; i += 1) {
-      const oldest = activeItems[i];
-      if (oldest) dismissToast(oldest.id);
-    }
+  if (
+    currentItem &&
+    !currentItem.leaving &&
+    currentItem.tone === tone &&
+    currentItem.message === message &&
+    now - currentItem.createdAt < DEDUPE_WINDOW_MS
+  ) {
+    return;
+  }
+  if (pendingQueue.some((q) => q.tone === tone && q.message === message)) {
+    return;
   }
 
-  rebuildSnapshotAndEmit();
+  const entry: QueuedToast = {
+    id: nextId++,
+    tone,
+    message,
+    ttl,
+    createdAt: now,
+    iconSrc: options?.iconSrc,
+    iconColor: options?.iconColor,
+  };
+
+  // Nếu đang trống hoàn toàn thì hiển thị ngay (dọn thẻ loading tạm nếu đang hiện để không chồng 2 thẻ)
+  if (currentItem === null && nextPopTimer === undefined) {
+    if (loadingShowTimer !== undefined) {
+      window.clearTimeout(loadingShowTimer);
+      loadingShowTimer = undefined;
+    }
+    if (loadingExitTimer !== undefined) {
+      window.clearTimeout(loadingExitTimer);
+      loadingExitTimer = undefined;
+    }
+    loadingItem = null;
+    isCurrentPaused = false;
+    pauseStartedAt = 0;
+    accumulatedPauseMs = 0;
+    currentItem = {
+      ...entry,
+      shownAt: now,
+      leaving: false,
+      quickExit: false,
+    };
+    rebuildSnapshotAndEmit();
+    scheduleCurrentAutoDismiss();
+    return;
+  }
+
+  // Đang có thông báo hiển thị trên màn hình: xếp vào hàng đợi tuần tự và rút ngắn thời gian chờ của thông báo trước đó
+  if (pendingQueue.length >= MAX_PENDING_QUEUE) {
+    const dropIdx = pendingQueue.findIndex((q) => q.tone !== "error");
+    if (dropIdx >= 0) {
+      pendingQueue.splice(dropIdx, 1);
+    } else {
+      pendingQueue.shift();
+    }
+  }
+  pendingQueue.push(entry);
+  scheduleCurrentAutoDismiss();
 }
 
 /** Thông báo nổi sau mỗi thao tác: trên Mobile thả xuống cỡ banner iPhone ở đỉnh màn hình, trên Laptop hiển thị gọn ở góc dưới bên phải. */
@@ -317,26 +495,26 @@ function ToastCard({ item }: { item: ToastItem }) {
   const pointerStartRef = useRef<{ x: number; y: number; time: number; mobile: boolean } | null>(
     null,
   );
-  const remainingRef = useRef(item.ttl);
-  const startedAtRef = useRef(0);
   const snapTimerRef = useRef<number | undefined>(undefined);
 
-  const paused = isDragging || isHovered || item.leaving;
+  const userInteracting = isDragging || isHovered;
 
   useEffect(() => {
-    if (paused) return;
-    startedAtRef.current = performance.now();
-    const waitMs = Math.max(120, remainingRef.current);
-    const timer = window.setTimeout(() => {
-      dismissToast(item.id);
-    }, waitMs);
-
+    if (item.id <= 0) return;
+    setToastPaused(item.id, userInteracting);
     return () => {
-      window.clearTimeout(timer);
-      const elapsed = performance.now() - startedAtRef.current;
-      remainingRef.current = Math.max(250, remainingRef.current - elapsed);
+      setToastPaused(item.id, false);
     };
-  }, [item.id, paused]);
+  }, [item.id, userInteracting]);
+
+  useEffect(() => {
+    if (item.id !== LOADING_TOAST_ID) return;
+    if (userInteracting || item.leaving) return;
+    const timer = window.setTimeout(() => {
+      dismissToast(LOADING_TOAST_ID);
+    }, item.ttl);
+    return () => window.clearTimeout(timer);
+  }, [item.id, item.ttl, item.leaving, userInteracting]);
 
   useEffect(() => {
     return () => {
@@ -492,8 +670,9 @@ function ToastCard({ item }: { item: ToastItem }) {
       tabIndex={0}
       aria-label={`${item.message}. Bấm hoặc kéo để đóng.`}
       title="Bấm hoặc kéo để đóng"
-      className={`puc-toast is-${item.tone}${item.leaving ? " is-leaving" : ""}${isDragging ? " is-dragging" : ""
-        }${isSnapping ? " is-snapping" : ""}`}
+      className={`puc-toast is-${item.tone}${item.leaving ? " is-leaving" : ""}${
+        item.quickExit ? " is-leaving-fast" : ""
+      }${isDragging ? " is-dragging" : ""}${isSnapping ? " is-snapping" : ""}`}
       style={inlineGestureStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

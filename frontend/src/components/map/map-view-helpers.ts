@@ -1024,6 +1024,7 @@ export function attachDrawingKeyboardShortcuts({
       return;
     }
     if (ev.key === "Enter" && verticesRef.current.length >= 3 && !saving) {
+      if (ev.isComposing || ev.keyCode === 229) return;
       ev.preventDefault();
       onFinish();
     }
