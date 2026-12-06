@@ -2204,8 +2204,6 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
   text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 170px;
 }
 
 .pt-diary-task-item:focus,
@@ -2244,8 +2242,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
   user-select: none;
 }
 
-.pt-diary-task-picture.is-blend-multiply,
-.pt-diary-task-picture:is([src$=".jpg"], [src$=".jpeg"], [src$=".JPG"], [src$=".JPEG"]) {
+.pt-diary-task-picture.is-blend-multiply {
   mix-blend-mode: multiply;
 }
 

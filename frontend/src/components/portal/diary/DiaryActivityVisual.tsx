@@ -80,7 +80,7 @@ export function DiaryActivityVisual({
   };
 
   const blendClass =
-    activePictureSrc && /\.(?:jpe?g)(?:[?#]|$)/i.test(activePictureSrc)
+    !activeWebpSrc && activePictureSrc && /\.(?:jpe?g)(?:[?#]|$)/i.test(activePictureSrc)
       ? " is-blend-multiply"
       : "";
 

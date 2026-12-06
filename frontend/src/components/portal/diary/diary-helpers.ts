@@ -27,17 +27,17 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
  * toàn bộ giao diện trong và ngoài sẽ tự động cập nhật đồng bộ theo nguồn duy nhất này.
  */
 export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
-  "Tưới nước": "/activities/voinuoc.jpeg?v=3",
-  "Bón phân": "/activities/baophan.jpeg?v=2",
-  "Phun thuốc BVTV": "/activities/binhxit.jpeg?v=3",
-  "Làm đất & Cải tạo đất": "/activities/quocxoi.jpeg?v=2",
-  "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.jpeg?v=2",
-  "Thụ phấn bổ sung": "/activities/quetphan.jpeg?v=2",
-  "Tỉa cành & Tỉa quả non": "/activities/keoquanon.jpeg?v=2",
-  "Bao trái sầu riêng": "/activities/cotqua.jpeg?v=2",
-  "Cắt cỏ & Dọn vườn": "/activities/catco.jpeg?v=2",
-  "Thu hoạch": "/activities/xerua.jpeg?v=2",
-  "Khác": "/activities/tonghop.jpeg?v=1",
+  "Tưới nước": "/activities/voinuoc.jpeg?v=4",
+  "Bón phân": "/activities/baophan.jpeg?v=4",
+  "Phun thuốc BVTV": "/activities/binhxit.jpeg?v=4",
+  "Làm đất & Cải tạo đất": "/activities/quocxoi.jpeg?v=4",
+  "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.jpeg?v=4",
+  "Thụ phấn bổ sung": "/activities/quetphan.jpeg?v=4",
+  "Tỉa cành & Tỉa quả non": "/activities/keoquanon.jpeg?v=4",
+  "Bao trái sầu riêng": "/activities/cotqua.jpeg?v=4",
+  "Cắt cỏ & Dọn vườn": "/activities/catco.jpeg?v=4",
+  "Thu hoạch": "/activities/xerua.jpeg?v=4",
+  "Khác": "/activities/tonghop.jpeg?v=4",
 };
 
 const PREBUILT_WEBP_ACTIVITY_BASENAMES = new Set([

@@ -163,7 +163,11 @@
 }
 
 .pt-diary-picture-wrap {
-  display: contents;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
 }
 
 .pt-diary-row-visual {
@@ -186,9 +190,7 @@
 }
 
 .pt-diary-row-picture.is-blend-multiply,
-.pt-detail-hero-picture.is-blend-multiply,
-.pt-diary-row-picture:is([src$=".jpg"], [src$=".jpeg"], [src$=".JPG"], [src$=".JPEG"]),
-.pt-detail-hero-picture:is([src$=".jpg"], [src$=".jpeg"], [src$=".JPG"], [src$=".JPEG"]) {
+.pt-detail-hero-picture.is-blend-multiply {
   mix-blend-mode: multiply;
 }
 
@@ -311,11 +313,7 @@
     left: 60px;
   }
 
-  .pt-diary-picture-wrap {
-  display: contents;
-}
-
-.pt-diary-row-visual {
+  .pt-diary-row-visual {
     width: 34px;
     height: 34px;
   }
