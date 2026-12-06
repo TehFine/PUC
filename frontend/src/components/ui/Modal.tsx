@@ -194,7 +194,7 @@ export function Modal({
     sheetRef: panelRef,
     handleRef: dragZoneRef,
     onDismiss: handleClose,
-    enabled: !isDesktop && !isDesktopDrawer,
+    enabled: !isDesktop && !isDesktopDrawer && !className.includes("modal-confirm-sheet"),
   });
 
   const modalNode = (
@@ -280,9 +280,11 @@ export function ConfirmDialog({
   title,
   message,
   confirmLabel = "Xác nhận",
+  cancelLabel = "Hủy",
   danger = false,
   pending = false,
   error,
+  width = 360,
   onConfirm,
   onClose,
   children,
@@ -290,9 +292,11 @@ export function ConfirmDialog({
   title: string;
   message: ReactNode;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
   pending?: boolean;
   error?: string | null;
+  width?: number | string;
   onConfirm: () => void;
   onClose: () => void;
   children?: ReactNode;
@@ -302,7 +306,7 @@ export function ConfirmDialog({
       title={title}
       onClose={pending ? () => undefined : onClose}
       closeOnBackdrop={!pending}
-      width={420}
+      width={width}
       variant="modal"
       hideCloseButton
       className="modal-confirm-sheet"
@@ -313,7 +317,7 @@ export function ConfirmDialog({
             onFallbackClose={onClose}
             disabled={pending}
           >
-            Hủy
+            {cancelLabel}
           </ModalDismissButton>
           <button
             type="button"
@@ -328,7 +332,7 @@ export function ConfirmDialog({
       }
     >
       <div className="modal-confirm-message">{message}</div>
-      {children}
+      {children ? <div className="modal-confirm-extra">{children}</div> : null}
       <FormError message={error} />
     </Modal>
   );

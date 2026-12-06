@@ -146,7 +146,7 @@ html[data-perf="lite"] .ios-spinner {
   display: grid;
   gap: 12px;
   padding: 16px;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: #fff;
   border: none;
   outline: none;
@@ -309,7 +309,7 @@ img[data-nimg="fill"] {
   width: max-content;
   min-height: 46px;
   padding: 11px 18px 11px 15px;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: #ffffff;
   border: none !important;
   outline: none !important;
@@ -418,7 +418,7 @@ img[data-nimg="fill"] {
     min-width: 0;
     min-height: 60px;
     padding: 15px 18px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     font-size: 15.5px;
     line-height: 1.4;
     gap: 13px;

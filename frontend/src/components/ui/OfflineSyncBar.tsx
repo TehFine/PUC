@@ -181,21 +181,21 @@ export default function OfflineSyncBar() {
           onClose={() => setDetailOpen(false)}
           width={620}
           footer={
-            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", width: "100%" }}>
+            <>
+              <button type="button" className="btn btn-outline" onClick={() => setDetailOpen(false)}>
+                Đóng
+              </button>
               {sync.queuedCount > 0 && !isOffline && (
                 <button
                   type="button"
-                  className="btn btn-confirm-primary"
+                  className="btn btn-primary"
                   disabled={sync.isSyncing}
                   onClick={() => void triggerOfflineSyncNow(true)}
                 >
                   {sync.isSyncing ? "Đang đồng bộ..." : "Đồng bộ tất cả ngay"}
                 </button>
               )}
-              <button type="button" className="btn btn-confirm-cancel" onClick={() => setDetailOpen(false)}>
-                Đóng
-              </button>
-            </div>
+            </>
           }
         >
           {sync.items.length === 0 ? (

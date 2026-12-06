@@ -110,6 +110,7 @@ let syncQueued = false;
 let listenerInstalled = false;
 let routeLeaveFromPath: string | null = null;
 let routeLeaveLockUntil = 0;
+let hasInAppRouteHistory = false;
 
 function clearPendingGoBackWatchdog(): void {
   if (pendingGoBackWatchdog !== null) {
@@ -180,6 +181,14 @@ function buildCleanPageState(markRootSeeded = false): Record<string, unknown> {
 export function replaceUrlPreservingState(nextUrl: string): void {
   if (typeof window === "undefined") return;
   syncWorkspaceUrlFromHref(nextUrl);
+  if (pendingGoBacks > 0) {
+    if (pendingPushUrl !== null) {
+      pendingPushUrl = nextUrl;
+    } else {
+      pendingReplaceUrl = nextUrl;
+    }
+    return;
+  }
   try {
     const raw =
       typeof window.history.state === "object" && window.history.state !== null
@@ -261,6 +270,9 @@ function handleDocumentLinkClickCapture(event: MouseEvent): void {
     const nextUrl = new URL(anchor.href, window.location.origin);
     if (nextUrl.origin !== window.location.origin) return;
     if (nextUrl.pathname !== window.location.pathname) {
+      if (nextUrl.pathname !== "/login") {
+        hasInAppRouteHistory = true;
+      }
       resetOverlayHistoryOnRouteLeave();
     }
   } catch {
@@ -273,6 +285,12 @@ function ensurePopStateListener(): void {
   listenerInstalled = true;
   window.addEventListener("popstate", handleWindowPopState, true);
   document.addEventListener("click", handleDocumentLinkClickCapture, true);
+  const resetRouteHistory = () => {
+    hasInAppRouteHistory = false;
+  };
+  window.addEventListener(AUTH_LOGOUT_EVENT, resetRouteHistory);
+  window.addEventListener(AUTH_EXPIRED_EVENT, resetRouteHistory);
+  window.addEventListener(AUTH_SCOPE_CHANGED_EVENT, resetRouteHistory);
 }
 
 function scheduleOverlaySync(): void {
@@ -395,6 +413,10 @@ export function resetOverlayHistoryOnRouteLeave(): void {
   pendingPushUrl = null;
   clearPendingGoBackWatchdog();
   if (typeof window === "undefined") return;
+  ensurePopStateListener();
+  if (window.location.pathname !== "/login") {
+    hasInAppRouteHistory = true;
+  }
   routeLeaveFromPath = window.location.pathname;
   routeLeaveLockUntil = Date.now() + 900;
   try {
@@ -488,6 +510,21 @@ export function pushUrlNavigation(nextUrl: string): void {
 
   if (pushedOverlayCount > 0) {
     overlayStack.length = 0;
+    if (nextUrl === currentUrl) {
+      const delta = pushedOverlayCount;
+      pushedOverlayCount = 0;
+      pendingGoBacks += delta;
+      armPendingGoBackWatchdog();
+      try {
+        window.history.go(-delta);
+      } catch {
+        pendingGoBacks = Math.max(0, pendingGoBacks - delta);
+        if (pendingGoBacks === 0) clearPendingGoBackWatchdog();
+      }
+      window.dispatchEvent(new CustomEvent(PUC_URL_SYNC_EVENT));
+      return;
+    }
+
     if (pushedOverlayCount === 1 && pendingGoBacks === 0) {
       pushedOverlayCount = 0;
       try {
@@ -543,6 +580,10 @@ export function ensureRootEntryBeforeSubPage(rootUrl: string, currentSubUrl: str
         ? (window.history.state as Record<string, unknown>)
         : {};
     if (raw.__pucRootSeeded) return;
+    if (hasInAppRouteHistory) {
+      window.history.replaceState({ ...buildCleanPageState(true), __pucRootSeeded: true }, "", currentSubUrl);
+      return;
+    }
     window.history.replaceState({ ...buildCleanPageState(true), __pucRootSeeded: true }, "", rootUrl);
     window.history.pushState({ ...buildCleanPageState(true), __pucRootSeeded: true }, "", currentSubUrl);
     if (overlayStack.length > 0) {
@@ -556,8 +597,21 @@ export function ensureRootEntryBeforeSubPage(rootUrl: string, currentSubUrl: str
 
 function buildEffectiveWorkspaceSearchParams(): URLSearchParams {
   if (typeof window === "undefined") return new URLSearchParams();
-  const sp = new URLSearchParams(window.location.search);
-  const key = resolveStorageKeyForPathname(window.location.pathname);
+  const deferredHref = pendingPushUrl ?? pendingReplaceUrl;
+  let sp: URLSearchParams;
+  let activePathname = window.location.pathname;
+  if (deferredHref) {
+    try {
+      const parsedDeferred = new URL(deferredHref, window.location.origin);
+      sp = new URLSearchParams(parsedDeferred.search);
+      activePathname = parsedDeferred.pathname;
+    } catch {
+      sp = new URLSearchParams(window.location.search);
+    }
+  } else {
+    sp = new URLSearchParams(window.location.search);
+  }
+  const key = resolveStorageKeyForPathname(activePathname);
   if (!key) return sp;
 
   if (key === ADMIN_LAST_URL_KEY && !sp.has("section")) {

@@ -25,6 +25,8 @@ export interface AuthUser {
   assignedRegion?: string | null;
   coopCode?: string;
   twoFactorEnabled?: boolean;
+  avatarUrl?: string | null;
+  publicAvatarConsent?: boolean;
   sessionId?: number | null;
 }
 

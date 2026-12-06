@@ -31,6 +31,7 @@ export interface DashboardHouseholdStatus {
 export interface DashboardVillage {
   id: number;
   name: string;
+  zoneCode?: string | null;
   households?: number;
   qualified?: number;
   plots?: number;

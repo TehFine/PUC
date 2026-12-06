@@ -125,6 +125,28 @@ export function animatePopupExit(
   panel.style.pointerEvents = "none";
   panel.style.setProperty("animation", "none", "important");
 
+  if (panel.classList.contains("modal-confirm-sheet")) {
+    const durationMs = 150;
+    panel.style.transition = "none";
+    panel.style.opacity = "1";
+    panel.style.transform = "translate3d(0, 0, 0)";
+    void panel.offsetWidth;
+    panel.style.setProperty(
+      "transition",
+      `opacity ${durationMs}ms ease, transform ${durationMs}ms ease`,
+      "important",
+    );
+    panel.style.opacity = "0";
+    panel.style.transform = "translate3d(0, 6px, 0)";
+    if (backdrop) {
+      backdrop.style.setProperty("animation", "none", "important");
+      backdrop.style.pointerEvents = "none";
+      backdrop.style.setProperty("transition", `opacity ${durationMs}ms linear`, "important");
+      backdrop.style.opacity = "0";
+    }
+    return durationMs;
+  }
+
   const currentY = readCurrentTranslateY(panel);
   const rect = panel.getBoundingClientRect();
   const viewportH = window.innerHeight || 900;

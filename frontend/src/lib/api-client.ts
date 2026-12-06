@@ -91,7 +91,7 @@ export function notifyDataMutated(): void {
 let refreshing: Promise<boolean> | null = null;
 
 // Dùng chung một lần làm mới cho nhiều request 401 đồng thời (refresh token xoay vòng, chỉ dùng được một lần).
-function refreshSession(): Promise<boolean> {
+export function refreshSession(): Promise<boolean> {
   refreshing ??= fetch("/api/auth/refresh", {
     method: "POST",
     cache: "no-store",

@@ -194,7 +194,7 @@
   align-items: baseline;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-lg);
   background: #fff;
   box-shadow: 0 6px 18px rgba(20, 55, 47, 0.14), 0 0 0 1px rgba(20, 55, 47, 0.08);
   font-size: 12px;
@@ -700,10 +700,10 @@
   min-height: 28px;
   padding: 4px 10px;
   border-radius: 6px;
-  background: #ffffff;
+  background: var(--bg-page, #eeeef2);
   border: none;
   outline: none;
-  box-shadow: var(--shadow-card-sm);
+  box-shadow: none;
   font-size: 11.5px;
   font-weight: 500;
   color: var(--text-secondary, #475569);
@@ -712,13 +712,11 @@
 }
 
 .vc-donut-pill:hover {
-  background: #fff;
-  border-color: rgba(20, 55, 47, 0.25);
+  background: #e3e4ea;
 }
 
 .vc-donut-pill.is-active {
-  background: #fff;
-  border-color: var(--ink, #14372f);
+  background: #dfe7e3;
   color: var(--ink, #14372f);
   font-weight: 600;
 }

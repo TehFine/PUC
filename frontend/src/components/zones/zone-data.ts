@@ -121,10 +121,10 @@ const FIXED_ZONE_INDEX: Record<string, number> = {
 };
 
 export const KNOWN_ZONES: { code: string; label: string }[] = [
-  { code: "66-PUC-SR0001-00728", label: "Thôn 2 – Ea Khăl 10" },
-  { code: "66-PUC-SR0001-00732", label: "Thôn Ea K'Sô – Ea Khăl 2" },
-  { code: "66-PUC-SR0001-00733", label: "Thôn 4 – Ea Khăl 11" },
-  { code: "66-PUC-SR0001-00762", label: "Thôn Ea K'Sô – Ea Ksô 3" },
+  { code: "66-PUC-SR0001-00728", label: "Thôn 2, Ea Khăl 10" },
+  { code: "66-PUC-SR0001-00732", label: "Thôn Ea K'Sô, Ea Khăl 12" },
+  { code: "66-PUC-SR0001-00733", label: "Thôn 4, Ea Khăl 11" },
+  { code: "66-PUC-SR0001-00762", label: "Thôn Ea K'Sô, Ea Ksô 01" },
   { code: "VN-ĐLOR-0273", label: "Tổ Sầu Riêng Sáu Bảy" },
 ];
 
