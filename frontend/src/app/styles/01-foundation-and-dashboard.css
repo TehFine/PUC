@@ -1024,9 +1024,17 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: none !important;
 }
 
+:is(.card, .table-wrap) .puc-sfb-input,
 :is(.card, .table-wrap) .puc-sfb-filter-btn:not(.is-active) {
   background: var(--bg-page, #eeeef2) !important;
-  border-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+:is(.card, .table-wrap) .puc-sfb-input:hover:not(:focus),
+:is(.card, .table-wrap) .puc-sfb-input:focus {
+  background: #e8e9ef !important;
+  border: none !important;
   box-shadow: none !important;
 }
 
@@ -2409,16 +2417,16 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   height: 38px;
   min-height: 38px;
   background-color: #ffffff;
-  border: 1px solid #cbd5e1;
+  border: none;
   border-radius: var(--r-sm);
   padding: 0 12px;
   color: #111827;
   font-size: 13.5px;
   font-family: inherit;
   outline: none;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
   box-sizing: border-box;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .filter-input {
@@ -2454,14 +2462,20 @@ input[type="date"].filter-select {
 .filter-input:hover,
 .filter-select:hover {
   background-color: #ffffff;
-  border-color: #94a3b8;
+  border: none;
 }
 
 .filter-input:focus,
 .filter-select:focus {
-  border-color: #14372f;
+  border: none;
   background-color: #ffffff;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
+}
+
+:is(.card, .table-wrap, .audit-log-filter-bar, .trace-req-filter-bar) :is(.filter-input, .filter-select):not(:disabled) {
+  background-color: var(--bg-page, #eeeef2) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .filter-input::placeholder {
@@ -2530,7 +2544,7 @@ input[type="date"].filter-select {
   height: 44px;
   min-height: 44px;
   padding: 0 14px 0 40px;
-  border: 1px solid rgba(20, 55, 47, 0.14);
+  border: none;
   border-radius: var(--r-sm);
   background: #ffffff;
   color: #121212;
@@ -2538,9 +2552,17 @@ input[type="date"].filter-select {
   font-size: 14px;
   line-height: 1.25;
   outline: none !important;
-  box-shadow: var(--shadow-card-sm);
+  box-shadow: var(--shadow-card);
   box-sizing: border-box;
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.puc-sfb-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .puc-sfb-input.has-value {
@@ -2560,12 +2582,15 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb-input:hover:not(:focus) {
-  border-color: rgba(20, 55, 47, 0.26);
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-card);
 }
 
 .puc-sfb-input:focus {
-  border-color: #14372f;
+  border: none;
   background: #ffffff;
+  box-shadow: var(--shadow-card);
 }
 
 .puc-sfb-clear {
@@ -2600,17 +2625,17 @@ input[type="date"].filter-select {
   height: 44px;
   min-height: 44px;
   padding: 0;
-  border: 1px solid rgba(20, 55, 47, 0.14) !important;
+  border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
   background: #ffffff !important;
   color: #14372f !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--shadow-card) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .puc-sfb.is-compact .puc-sfb-filter-btn {
@@ -2622,19 +2647,16 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb-filter-btn:hover:not(.is-active) {
-  background: #f8faf9 !important;
-  border-color: rgba(20, 55, 47, 0.28) !important;
+  background: #fafafa !important;
 }
 
 .puc-sfb-filter-btn.is-active {
   background: #14372f !important;
-  border-color: #14372f !important;
   color: #ffffff !important;
 }
 
 .puc-sfb-filter-btn.is-active:hover {
   background: #0f2c25 !important;
-  border-color: #0f2c25 !important;
 }
 
 .puc-sfb-filter-badge {

@@ -1615,6 +1615,8 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
 button.pt-profile-row.is-interactive {
   width: 100%;
   margin: 0;
+  border-radius: 0;
+  border-top: none;
   border-left: none;
   border-right: none;
   border-bottom: none;
@@ -1625,6 +1627,10 @@ button.pt-profile-row.is-interactive {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: opacity 0.16s ease;
+}
+
+.pt-profile-row + button.pt-profile-row.is-interactive {
+  border-top: 1px solid rgba(20, 55, 47, 0.12);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2430,6 +2436,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
+  border-radius: 0;
   border-right: none;
   border-bottom: none;
   border-left: none;

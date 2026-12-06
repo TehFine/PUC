@@ -70,15 +70,17 @@
   min-height: 44px;
   padding: 0 40px 0 40px;
   border-radius: var(--r-sm);
-  border: 1px solid #cbd5e1;
+  border: none;
   background: #ffffff;
   color: #111827;
   font-family: inherit;
   font-size: 14.5px;
   outline: none;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
   box-sizing: border-box;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pt-pest-search-input::placeholder {
@@ -87,8 +89,9 @@
 
 .pt-pest-search-input:focus {
   background: #ffffff;
-  border-color: #14372f;
-  box-shadow: none;
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card);
 }
 
 .pt-pest-search-input::-webkit-search-cancel-button {
@@ -652,16 +655,17 @@
   color: #64748b;
 }
 
-/* ── Khối Công dụng & Đối tượng phòng trừ (Cô đọng, súc tích) ── */
+/* ── Khối Công dụng & Đối tượng phòng trừ (Đặt trực tiếp dưới nền, không bọc thẻ ngoài) ── */
 .pt-pesticide-efficacy-card {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px 18px;
-  background: #f5f3fc;
+  gap: 14px;
+  padding: 16px 2px 0;
+  background: transparent;
   border: none;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
-  border-radius: var(--r-lg);
+  border-radius: 0;
   box-shadow: none;
   width: 100%;
   max-width: 100%;
@@ -709,34 +713,75 @@
 
 .pt-efficacy-bullet-item {
   position: relative;
-  padding-left: 18px;
+  padding-left: 16px;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   color: #1e293b;
-  line-height: 1.45;
+  line-height: 1.55;
 }
 
 .pt-efficacy-bullet-item::before {
-  content: "•";
+  content: "";
   position: absolute;
-  left: 2px;
-  top: -2px;
-  color: #059669;
-  font-size: 18px;
-  line-height: 1;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: #15803d;
 }
 
 .pt-instruction-dosage-box {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 14px;
-  background: #ffffff;
-  border-radius: 6px;
-  margin: 6px 0 8px;
+  gap: 4px;
+  padding: 4px 0;
+  background: transparent;
+  border-radius: 0;
+  margin: 2px 0 4px;
   border: none;
   outline: none;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: none;
+}
+
+.pt-pesticide-modal-body>.pt-instruction-dosage-box {
+  gap: 10px;
+  padding: 16px 2px 0;
+  margin: 0;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
+}
+
+.pt-instruction-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #14372f;
+  line-height: 1.35;
+}
+
+.pt-instruction-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(60, 60, 67, 0.1);
+}
+
+.pt-instruction-title+.pt-instruction-item {
+  border-top: none;
+  padding-top: 2px;
+}
+
+.pt-instruction-step-lbl {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #5f6d66;
+}
+
+.pt-instruction-step-val {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1e293b;
+  line-height: 1.5;
 }
 
 .pt-instruction-dosage-label {
@@ -758,14 +803,14 @@
   display: inline-flex;
   align-items: center;
   padding: 5px 12px;
-  background: #ffffff;
+  background: rgba(20, 55, 47, 0.08);
   border: none;
   outline: none;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 650;
-  color: #18181b;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  color: #14372f;
+  box-shadow: none;
 }
 
 .pt-efficacy-timing {
@@ -783,6 +828,11 @@
 .pt-efficacy-timing strong {
   color: #059669;
   font-weight: 700;
+}
+
+.pt-pesticide-modal-specs {
+  padding-top: 16px;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
 }
 
 .pt-pesticide-modal-section-title {
@@ -837,32 +887,46 @@
 
 .pt-pesticide-alert-box {
   display: block;
-  padding: 16px 18px;
-  border-radius: 8px;
+  padding: 16px 2px 0;
+  border-radius: 0;
+  background: transparent;
   border: none;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
   box-shadow: none;
 }
 
 .pt-pesticide-alert-allowed {
-  background: #ecfdf5;
-  border: none;
+  background: transparent;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
-  color: #166534;
+  color: #1e293b;
+}
+
+.pt-pesticide-alert-allowed .pt-pesticide-alert-content strong {
+  color: #15803d;
 }
 
 .pt-pesticide-alert-restricted {
-  background: #fffbeb;
-  border: none;
+  background: transparent;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
-  color: #92400e;
+  color: #1e293b;
+}
+
+.pt-pesticide-alert-restricted .pt-pesticide-alert-content strong {
+  color: #9a6712;
 }
 
 .pt-pesticide-alert-banned {
-  background: #fef2f2;
-  border: none;
+  background: transparent;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
-  color: #991b1b;
+  color: #1e293b;
+}
+
+.pt-pesticide-alert-banned .pt-pesticide-alert-content strong {
+  color: #b91c1c;
 }
 
 .pt-pesticide-alert-icon {
@@ -874,22 +938,23 @@
   display: block;
   font-size: 13.5px;
   font-weight: 750;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
 .pt-pesticide-alert-content p {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.45;
-  opacity: 0.94;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #334155;
 }
 
 .pt-pesticide-safety-tips {
-  background: #f5f3fc;
+  background: transparent;
   border: none;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
   outline: none;
-  border-radius: 8px;
-  padding: 16px 18px;
+  border-radius: 0;
+  padding: 16px 2px 0;
   box-shadow: none;
   width: 100%;
   max-width: 100%;
@@ -975,7 +1040,7 @@
   .pt-pesticide-efficacy-card,
   .pt-pesticide-safety-tips,
   .pt-pesticide-alert-box {
-    padding: 14px 15px;
+    padding: 14px 2px 0;
   }
 }
 
@@ -1794,7 +1859,8 @@
   min-height: 44px;
   margin-bottom: 8px;
   padding: 0 14px 0 40px;
-  border: 1px solid #cbd5e1;
+  border: none;
+  outline: none;
   border-radius: var(--r-sm);
   background-color: #ffffff;
   background-image: url("/icons/search-dark.svg");
@@ -1804,8 +1870,11 @@
   color: #111827;
   font: inherit;
   font-size: 15px;
+  box-shadow: var(--shadow-card);
   box-sizing: border-box;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .pt-search::placeholder {
@@ -1814,9 +1883,9 @@
 
 .pt-search:focus {
   outline: none;
+  border: none;
   background-color: #ffffff;
-  border-color: #14372f;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 
 /* Nút hành động chuẩn hóa kích thước & độ bo góc 6px */
@@ -2095,30 +2164,12 @@
   cursor: grab;
 }
 
-.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-  --sheet-head-overlap: calc(56px + env(safe-area-inset-top, 0px));
+.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.pt-sheet-topbar {
+  background: var(--surface-sheet, #eeeef2);
 }
 
-.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal)>.pt-sheet-topbar {
-  background: transparent;
-}
-
-.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal)>.pt-sheet-topbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: -22px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg,
-      rgba(238, 238, 242, 0.9) 0%,
-      rgba(238, 238, 242, 0.79) 36%,
-      rgba(238, 238, 242, 0.62) 58%,
-      rgba(238, 238, 242, 0.34) 78%,
-      rgba(238, 238, 242, 0.11) 91%,
-      rgba(238, 238, 242, 0) 100%);
+.pt-sheet:is(.modal-confirm-sheet, .broadcast-notice-modal, .hh-profile-sheet)>.pt-sheet-topbar {
+  background: #ffffff;
 }
 
 .pt-sheet-topbar:active,
@@ -2180,16 +2231,7 @@
 }
 
 .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.pt-sheet-body {
-  margin-top: calc(-1 * var(--sheet-head-overlap, 56px));
-  scroll-padding-top: calc(var(--sheet-head-overlap, 56px) + 12px);
-}
-
-.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.pt-sheet-body::before {
-  content: "";
-  display: block;
-  height: var(--sheet-head-overlap, 56px);
-  flex-shrink: 0;
-  pointer-events: none;
+  scroll-padding-top: 12px;
 }
 
 @keyframes pt-sheet-slide-up {
@@ -2262,10 +2304,6 @@
 
   .pt-sheet::before {
     display: none;
-  }
-
-  .pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-    --sheet-head-overlap: 60px;
   }
 
   .pt-sheet-head {

@@ -2664,12 +2664,18 @@
   min-height: 42px;
   padding: 0 40px;
   border-radius: var(--r-sm);
-  border: 1px solid #cbd5e1;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
   font-size: 14px;
 }
 
 #section-catalog .pt-pest-search-input:focus {
-  border-color: #14372f;
+  border: none;
+  outline: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
 }
 
 #section-catalog .admin-catalog-top>.btn {
@@ -3291,7 +3297,7 @@ html[data-perf="lite"] :is(.tab-btn, .btn) {
   transition-duration: 0.14s !important;
 }
 
-html[data-perf="lite"] :is(.card, .chart-card, .report-card, .catalog-card, .variety-card, .schedule-card, .training-card, .violation-item, .table-wrap .responsive-table tbody tr) {
+html[data-perf="lite"] :is(.card, .chart-card, .report-card, .catalog-card, .variety-card, .schedule-card, .training-card, .violation-item, .table-wrap .responsive-table tbody tr, .puc-sfb-input, .puc-sfb-filter-btn, #section-catalog .pt-pest-search-input) {
   box-shadow: var(--shadow-card-sm) !important;
 }
 

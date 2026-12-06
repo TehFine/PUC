@@ -693,10 +693,13 @@ body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet
   border: none !important;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head {
-  background: transparent;
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head {
+  background: #eeeef2;
   border-bottom: none;
 }
 
@@ -863,7 +866,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer {
   background: #fafafa;
 }
 
-/* 3. Ô nhập liệu, ô chọn, khung văn bản & thanh tìm kiếm: trắng sáng #ffffff, đổ bóng nhẹ */
+/* 3. Ô nhập liệu, ô chọn, khung văn bản & thanh tìm kiếm: một lớp trắng phẳng duy nhất #ffffff, không viền lót */
 html:has(.app-shell) .pt-sheet .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 html:has(.app-shell) .pt-sheet .pt-field select,
 html:has(.app-shell) .pt-sheet .pt-field textarea,
@@ -878,9 +881,10 @@ body.pt-body .pt-field textarea,
 body.pt-body .pt-field input[type="date"],
 body.pt-body .pt-input-date {
   background-color: #ffffff;
-  border: 1px solid var(--card-border-soft, rgba(15, 23, 42, 0.055));
+  border: none !important;
+  outline: none !important;
   color: #1c1c1e;
-  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+  box-shadow: var(--shadow-card) !important;
 }
 
 html:has(.app-shell) .pt-sheet .pt-field input:focus,
@@ -895,29 +899,40 @@ html:has(.pt-app) .pt-field textarea:focus-visible,
 body.pt-body .pt-field input:focus,
 body.pt-body .pt-field select:focus,
 body.pt-body .pt-field textarea:focus {
-  outline: none;
+  outline: none !important;
+  border: none !important;
   background-color: #ffffff;
-  border-color: #14372f;
-  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+  box-shadow: var(--shadow-card) !important;
+}
+
+:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card, .cp-zone-card, .cp-optional-wrap) :is(.pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), .pt-field select, .pt-field textarea, .pt-input-date) {
+  background-color: var(--bg-page, #eeeef2) !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 .pt-app .pt-search,
 .pt-app .pt-pest-search-input,
 html:has(.pt-app) .pt-search-field,
 html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-field,
+html:has(.app-shell) .pt-sheet .pt-search-field,
 body.pt-body .pt-search-field {
   background-color: #ffffff !important;
-  border: 1px solid var(--card-border-soft, rgba(15, 23, 42, 0.055)) !important;
-  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+  border: none !important;
+  outline: none !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 .pt-app .pt-search:focus,
 .pt-app .pt-pest-search-input:focus,
 html:has(.pt-app) .pt-search-field:focus-within,
-html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-field:focus-within {
+html:has(.pt-app) .pt-sheet.is-drawer.pt-search-sheet .pt-search-field:focus-within,
+html:has(.app-shell) .pt-sheet .pt-search-field:focus-within,
+body.pt-body .pt-search-field:focus-within {
   background-color: #ffffff !important;
-  border-color: #14372f !important;
-  box-shadow: var(--shadow-card-sm, 0 1px 3px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.045));
+  border: none !important;
+  outline: none !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 /* Chữ chú thích và nhãn phụ nằm trên nền xám #efeff4 giống phong cách Settings mẫu */
@@ -937,9 +952,8 @@ html:has(.pt-app) .pt-journal-gps-card,
 html:has(.pt-app) .pt-attach-item,
 html:has(.pt-app) .pt-guide-item,
 html:has(.pt-app) .pt-pesticide-modal-hero,
-html:has(.pt-app) .pt-pesticide-efficacy-card,
 html:has(.pt-app) .pt-pesticide-spec-card,
-html:has(.pt-app) .pt-pesticide-safety-tips,
+html:has(.app-shell) .pt-sheet .pt-pesticide-spec-card,
 html:has(.pt-app) .pt-training-progress-box,
 html:has(.pt-app) .pt-training-cell,
 html:has(.pt-app) .pt-search-result,
@@ -982,11 +996,15 @@ body.pt-body .pt-ticket-notch {
 }
 
 /* Các khối con nằm BÊN TRONG một thẻ cha đã trắng sẵn (#ffffff) dùng nền xám dịu nhẹ để phân lớp */
-.pt-app .pt-protocol-pillar,
-html:has(.pt-app) .pt-pesticide-efficacy-card .pt-instruction-dosage-box,
-html:has(.pt-app) .pt-pesticide-efficacy-card .pt-efficacy-tag {
+.pt-app .pt-protocol-pillar {
   background: #f4f5f7;
   border: none;
+}
+
+html:has(.pt-app) .pt-pesticide-efficacy-card .pt-instruction-dosage-box {
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 /* Danh sách bài học nằm trực tiếp trên nền xám của Sheet chi tiết lớp tập huấn */
@@ -1119,48 +1137,34 @@ body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
 }
 
 /* Nút trắng nằm bên trong thẻ panel trắng (.pt-card, .pt-notif-item, .pt-detail-card, ...) chuyển sang nền trang (--bg-page) */
-:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body)
-  :is(
-    .pt-card,
-    .pt-widget-sheet,
-    .pt-notif-item,
-    .pt-detail-card,
-    .pt-detail-cell,
-    .pt-diary-card,
-    .pt-lot-card,
-    .pt-stamp-card,
-    .pt-pesticide-efficacy-card,
-    .pt-training-modules
-  )
-  :is(
-    .pt-btn-primary,
-    .pt-btn-ghost:not(.pt-btn-danger),
-    .pt-drawer-cta:not(.is-danger),
-    .pt-drawer-cta-ghost
-  ) {
+:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
+  .pt-widget-sheet,
+  .pt-notif-item,
+  .pt-detail-card,
+  .pt-detail-cell,
+  .pt-diary-card,
+  .pt-lot-card,
+  .pt-stamp-card,
+  .pt-training-modules) :is(.pt-btn-primary,
+  .pt-btn-ghost:not(.pt-btn-danger),
+  .pt-drawer-cta:not(.is-danger),
+  .pt-drawer-cta-ghost) {
   background: var(--bg-page, #eeeef2) !important;
   box-shadow: none !important;
 }
 
-:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body)
-  :is(
-    .pt-card,
-    .pt-widget-sheet,
-    .pt-notif-item,
-    .pt-detail-card,
-    .pt-detail-cell,
-    .pt-diary-card,
-    .pt-lot-card,
-    .pt-stamp-card,
-    .pt-pesticide-efficacy-card,
-    .pt-training-modules
-  )
-  :is(
-    .pt-btn-primary,
-    .pt-btn-ghost:not(.pt-btn-danger),
-    .pt-drawer-cta:not(.is-danger),
-    .pt-drawer-cta-ghost
-  ):hover:not(:disabled) {
+:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
+  .pt-widget-sheet,
+  .pt-notif-item,
+  .pt-detail-card,
+  .pt-detail-cell,
+  .pt-diary-card,
+  .pt-lot-card,
+  .pt-stamp-card,
+  .pt-training-modules) :is(.pt-btn-primary,
+  .pt-btn-ghost:not(.pt-btn-danger),
+  .pt-drawer-cta:not(.is-danger),
+  .pt-drawer-cta-ghost):hover:not(:disabled) {
   background: #e3e4ea !important;
   box-shadow: none !important;
 }
@@ -1370,10 +1374,17 @@ body.pt-body .pt-form-actions .pt-btn {
 .pt-pesticide-modal .pt-pesticide-efficacy-card,
 .pt-pesticide-modal-body .pt-pesticide-efficacy-card,
 .pt-pesticide-modal .pt-pesticide-safety-tips,
-.pt-pesticide-modal-body .pt-pesticide-safety-tips {
-  padding: 20px 22px;
-  gap: 18px;
-  border-radius: 8px;
+.pt-pesticide-modal-body .pt-pesticide-safety-tips,
+.pt-pesticide-modal .pt-pesticide-alert-box,
+.pt-pesticide-modal-body .pt-pesticide-alert-box {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid rgba(60, 60, 67, 0.12) !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 18px 2px 0 !important;
+  gap: 16px;
 }
 
 .pt-pesticide-efficacy-card>.pt-efficacy-row {
@@ -1381,7 +1392,7 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-pesticide-efficacy-card>.pt-efficacy-row+.pt-efficacy-row {
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid rgba(60, 60, 67, 0.12);
 }
 
@@ -1398,9 +1409,10 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-pesticide-efficacy-card .pt-protocol-milestone-item {
-  background: transparent;
+  background: transparent !important;
   border: none;
   border-radius: 0;
+  box-shadow: none !important;
   padding: 14px 0;
   gap: 8px;
 }
@@ -1531,8 +1543,10 @@ body.pt-body .pt-form-actions .pt-btn {
   min-height: 52px;
   padding: 10px 14px;
   background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.14);
+  border: none;
+  outline: none;
   border-radius: var(--r-sm);
+  box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1540,23 +1554,23 @@ body.pt-body .pt-form-actions .pt-btn {
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
 .pt-vpicker-trigger:hover {
-  border-color: #14372f;
-  background: #fafcfb;
+  background: #fafafa;
 }
 
 .pt-vpicker-trigger:focus,
 .pt-vpicker-trigger:focus-visible {
   outline: none;
-  border-color: #14372f;
+  border: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
 }
 
 .pt-vpicker-trigger.has-value {
   padding: 8px 14px 8px 10px;
-  border-color: rgba(20, 55, 47, 0.22);
 }
 
 .pt-vpicker-trigger-placeholder {
@@ -1735,16 +1749,28 @@ body.pt-body .pt-form-actions .pt-btn {
   height: 42px;
   padding: 0 36px 0 36px;
   border-radius: var(--r-sm);
-  border: 1px solid rgba(20, 55, 47, 0.14);
+  border: none;
+  outline: none;
   background: #ffffff;
+  box-shadow: var(--shadow-card);
   font-family: inherit;
   font-size: 14px;
   color: #121212;
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 .pt-vpicker-search-input:focus {
   outline: none;
-  border-color: #14372f;
+  border: none;
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+.pt-vpicker-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
 }
 
 .pt-vpicker-search-clear {
@@ -2003,17 +2029,16 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 /* ── Đồng bộ chiều cao bàn phím ảo (visualViewport) và hành trình cuộn cho Cổng hộ dân ── */
-.pt-sheet-backdrop[data-kb-open="true"] {
-  top: var(--vv-top, 0px) !important;
-  bottom: auto !important;
-  height: var(--vv-height, 100vh) !important;
-  height: var(--vv-height, 100dvh) !important;
-  max-height: var(--vv-height, 100vh) !important;
-  max-height: var(--vv-height, 100dvh) !important;
-  overflow: visible !important;
-}
-
 @media (max-width: 759px) {
+  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet)) {
+    top: var(--vv-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+    background: var(--surface-sheet, #eeeef2) !important;
+    overflow: hidden !important;
+  }
+
   .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before {
     content: "";
     position: fixed;
@@ -2026,18 +2051,27 @@ body.pt-body .pt-form-actions .pt-btn {
     pointer-events: none;
   }
 
-  .pt-sheet-backdrop[data-kb-open="true"] .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
-    height: 44px;
-    min-height: 44px;
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+    height: var(--kb-full-height, 100vh) !important;
+    min-height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+  }
+
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body {
+    padding-bottom: calc(var(--kb-inset, 320px) + 96px) !important;
+    scroll-padding-bottom: calc(var(--kb-inset, 320px) + 80px) !important;
   }
 }
 
-.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+.pt-sheet-backdrop[data-kb-open="true"].is-confirm-overlay,
+.pt-sheet-backdrop[data-kb-open="true"]:has(>.pt-visual-picker-sheet) {
+  top: var(--vv-top, 0px) !important;
+  bottom: auto !important;
   height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
-  min-height: 0 !important;
   max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
+  overflow: visible !important;
 }
 
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
@@ -2048,16 +2082,30 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 @media screen and (min-width: 760px) {
+  .pt-sheet-backdrop[data-kb-open="true"] {
+    top: var(--vv-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--vv-height, 100vh) !important;
+    height: var(--vv-height, 100dvh) !important;
+    max-height: var(--vv-height, 100vh) !important;
+    max-height: var(--vv-height, 100dvh) !important;
+    overflow: visible !important;
+  }
+
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+    height: var(--vv-height, 100vh) !important;
+    height: var(--vv-height, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--vv-height, 100vh) !important;
+    max-height: var(--vv-height, 100dvh) !important;
+  }
+
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
     height: auto !important;
     min-height: 0 !important;
     max-height: calc(var(--vv-height, 100vh) - 24px) !important;
     max-height: calc(var(--vv-height, 100dvh) - 24px) !important;
   }
-}
-
-.pt-sheet-backdrop[data-kb-open="true"] .pt-sheet-footer {
-  padding-bottom: 0 !important;
 }
 
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
@@ -2194,6 +2242,11 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
   object-fit: contain;
   pointer-events: none;
   user-select: none;
+}
+
+.pt-diary-task-picture.is-blend-multiply,
+.pt-diary-task-picture:is([src$=".jpg"], [src$=".jpeg"], [src$=".JPG"], [src$=".JPEG"]) {
+  mix-blend-mode: multiply;
 }
 
 .pt-diary-task-label {

@@ -2401,20 +2401,22 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
 }
 
 /* ── Đồng bộ chiều cao bàn phím ảo (visualViewport) và hành trình cuộn cho ô nhập liệu cuối biểu mẫu ── */
-.pt-sheet-backdrop[data-kb-open="true"],
-.modal-overlay[data-kb-open="true"] {
-  top: var(--vv-top, 0px) !important;
-  bottom: auto !important;
-  height: var(--vv-height, 100vh) !important;
-  height: var(--vv-height, 100dvh) !important;
-  max-height: var(--vv-height, 100vh) !important;
-  max-height: var(--vv-height, 100dvh) !important;
-  overflow: visible !important;
-}
-
-/* Màn chắn giãn nền toàn phần trên di động khi đang mở bàn phím ảo:
-   che kín tuyệt đối cả vùng đệm phía trên và phía dưới bàn phím để không bao giờ lộ các bài báo/trang nền phía sau popup */
 @media (max-width: 759px) {
+
+  .modal-overlay[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet)),
+  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet)) {
+    top: var(--vv-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+    background: var(--surface-sheet, #eeeef2) !important;
+    overflow: hidden !important;
+  }
+
+  .modal-overlay[data-kb-open="true"]:has(>.hh-profile-sheet),
+  .pt-sheet-backdrop[data-kb-open="true"]:has(>.hh-profile-sheet) {
+    background: #ffffff !important;
+  }
 
   .modal-overlay[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before,
   .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before {
@@ -2429,28 +2431,59 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
     pointer-events: none;
   }
 
-  .modal-overlay[data-kb-open="true"] .modal:not(.modal-confirm-sheet) .modal-header,
-  .pt-sheet-backdrop[data-kb-open="true"] .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-head {
-    padding-top: calc(10px + env(safe-area-inset-top, 0px));
-    padding-bottom: 10px;
+  .modal-overlay[data-kb-open="true"]:has(>.hh-profile-sheet)::before,
+  .pt-sheet-backdrop[data-kb-open="true"]:has(>.hh-profile-sheet)::before {
+    background: #ffffff;
   }
 
-  .modal-overlay[data-kb-open="true"] .modal-footer:not(:has(> div))> :is(button, a, .btn) {
-    height: 44px !important;
-    min-height: 44px !important;
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
+  .modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+    height: var(--kb-full-height, 100vh) !important;
+    min-height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+  }
+
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body,
+  .modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body {
+    padding-bottom: calc(var(--kb-inset, 320px) + 96px) !important;
+    scroll-padding-bottom: calc(var(--kb-inset, 320px) + 80px) !important;
   }
 }
 
-.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
-.modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+.pt-sheet-backdrop[data-kb-open="true"].is-confirm-overlay:not(:has(>.broadcast-notice-modal)),
+.modal-overlay[data-kb-open="true"].is-confirm-overlay:not(:has(>.broadcast-notice-modal)),
+.pt-sheet-backdrop[data-kb-open="true"]:has(>.pt-visual-picker-sheet),
+.modal-overlay[data-kb-open="true"]:has(>.pt-visual-picker-sheet) {
+  top: var(--vv-top, 0px) !important;
+  bottom: auto !important;
   height: var(--vv-height, 100vh) !important;
   height: var(--vv-height, 100dvh) !important;
-  min-height: 0 !important;
   max-height: var(--vv-height, 100vh) !important;
   max-height: var(--vv-height, 100dvh) !important;
+  overflow: visible !important;
 }
 
 @media screen and (min-width: 760px) {
+
+  .pt-sheet-backdrop[data-kb-open="true"],
+  .modal-overlay[data-kb-open="true"] {
+    top: var(--vv-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--vv-height, 100vh) !important;
+    height: var(--vv-height, 100dvh) !important;
+    max-height: var(--vv-height, 100vh) !important;
+    max-height: var(--vv-height, 100dvh) !important;
+    overflow: visible !important;
+  }
+
+  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
+  .modal-overlay[data-kb-open="true"]>.modal.is-drawer:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
+    height: var(--vv-height, 100vh) !important;
+    height: var(--vv-height, 100dvh) !important;
+    min-height: 0 !important;
+    max-height: var(--vv-height, 100vh) !important;
+    max-height: var(--vv-height, 100dvh) !important;
+  }
 
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
   .modal-overlay[data-kb-open="true"]>.modal:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
@@ -2461,23 +2494,11 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.i
   }
 }
 
-.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.modal-confirm-sheet,
-.modal-overlay[data-kb-open="true"]>.modal.modal-confirm-sheet,
+.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.modal-confirm-sheet:not(.broadcast-notice-modal),
+.modal-overlay[data-kb-open="true"]>.modal.modal-confirm-sheet:not(.broadcast-notice-modal),
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
   max-height: calc(var(--vv-height, 100vh) - 12px) !important;
   max-height: calc(var(--vv-height, 100dvh) - 12px) !important;
-}
-
-.pt-sheet-backdrop[data-kb-open="true"] .modal-footer,
-.modal-overlay[data-kb-open="true"] .modal-footer,
-.pt-sheet-backdrop[data-kb-open="true"] .pt-sheet-footer,
-.modal-overlay[data-kb-open="true"] .pt-sheet-footer {
-  padding-bottom: 0 !important;
-}
-
-.pt-sheet-backdrop[data-kb-open="true"] .modal-footer:has(> div),
-.modal-overlay[data-kb-open="true"] .modal-footer:has(> div) {
-  padding-bottom: 10px !important;
 }
 
 /* Đệm cuộn dư bên dưới biểu mẫu trong Modal / Drawer / Sheet để ô cuối cùng luôn kéo được lên ngang tầm mắt */
@@ -3144,34 +3165,16 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /* ─── HỘP THOẠI SOẠN THÔNG BÁO TOÀN NÔNG HỘ (MOBILE TRÀN MÀN HÌNH, LAPTOP CĂN GIỮA RỘNG RÃI) ─── */
 .modal.pt-sheet.broadcast-notice-modal {
-  --sheet-head-overlap: calc(48px + env(safe-area-inset-top, 0px));
   background: #ffffff !important;
 }
 
 .modal.pt-sheet.broadcast-notice-modal .modal-topbar,
 .modal.pt-sheet.broadcast-notice-modal .modal-header,
 .modal.pt-sheet.broadcast-notice-modal .pt-sheet-head {
-  background: transparent !important;
+  background: #ffffff !important;
   border-bottom: none !important;
   box-shadow: none !important;
   min-height: 0 !important;
-}
-
-.modal.pt-sheet.broadcast-notice-modal>.modal-topbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: -18px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.9) 0%,
-      rgba(255, 255, 255, 0.79) 36%,
-      rgba(255, 255, 255, 0.6) 60%,
-      rgba(255, 255, 255, 0.28) 82%,
-      rgba(255, 255, 255, 0) 100%);
 }
 
 .modal.pt-sheet.broadcast-notice-modal .modal-body {
@@ -3187,25 +3190,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .modal.pt-sheet.hh-profile-sheet .modal-topbar,
 .modal.pt-sheet.hh-profile-sheet .modal-header,
 .modal.pt-sheet.hh-profile-sheet .pt-sheet-head {
-  background: transparent !important;
+  background: #ffffff !important;
   border-bottom: none !important;
   box-shadow: none !important;
-}
-
-.modal.pt-sheet.hh-profile-sheet>.modal-topbar::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: -18px;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(255, 255, 255, 0.88) 42%,
-      rgba(255, 255, 255, 0.62) 72%,
-      rgba(255, 255, 255, 0) 100%) !important;
 }
 
 .modal.pt-sheet.hh-profile-sheet .modal-body,
@@ -3230,6 +3217,15 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     box-shadow: none !important;
   }
 
+  .modal-overlay.pt-sheet-backdrop.is-confirm-overlay[data-kb-open="true"]:has(> .broadcast-notice-modal) {
+    top: var(--vv-top, 0px) !important;
+    bottom: auto !important;
+    height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+    background: #ffffff !important;
+    overflow: hidden !important;
+  }
+
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay[data-kb-open="true"]:has(> .broadcast-notice-modal)::before {
     content: "";
     position: fixed;
@@ -3245,11 +3241,9 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay[data-kb-open="true"]>.modal.pt-sheet.broadcast-notice-modal {
     width: 100% !important;
     max-width: 100% !important;
-    height: var(--vv-height, 100vh) !important;
-    height: var(--vv-height, 100dvh) !important;
-    min-height: 0 !important;
-    max-height: var(--vv-height, 100vh) !important;
-    max-height: var(--vv-height, 100dvh) !important;
+    height: var(--kb-full-height, 100vh) !important;
+    min-height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
     border-radius: 0 !important;
     border: none !important;
     box-shadow: none !important;
@@ -3404,18 +3398,19 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 .modal.pt-sheet.broadcast-notice-modal .form-input {
   border-radius: var(--r-sm) !important;
-  border: 1px solid #cbd5e1 !important;
+  border: none !important;
   background-color: #ffffff !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-card) !important;
   outline: none !important;
 }
 
 .modal.pt-sheet.broadcast-notice-modal .form-input:hover:not(:disabled):not(:focus) {
-  border-color: #94a3b8 !important;
+  border: none !important;
 }
 
 .modal.pt-sheet.broadcast-notice-modal .form-input:focus {
-  border-color: #14372f !important;
+  border: none !important;
+  box-shadow: var(--shadow-card) !important;
 }
 
 /* ─── MÀN HÌNH LỖI 404 & GIÁN ĐOẠN KẾT NỐI TOÀN KHUNG NHÌN (LAPTOP & MOBILE) ─── */
