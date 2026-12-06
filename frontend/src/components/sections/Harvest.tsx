@@ -19,6 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
@@ -531,40 +532,43 @@ export default function Harvest() {
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
             <div className="card-header-left">Danh sách lô thu hoạch &amp; Xuất khẩu</div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <input
-                type="text"
-                className="filter-input"
-                style={{ width: 220 }}
-                placeholder="Tìm mã lô, đơn vị mua…"
-                value={lotQ}
-                onChange={(e) => setLotQ(e.target.value)}
-              />
-              <select
-                className="filter-select"
-                value={lotMarket}
-                onChange={(e) => setLotMarket(e.target.value)}
-              >
-                <option value="">Mọi thị trường</option>
-                <option value="Trung Quốc">Trung Quốc</option>
-                <option value="Nội địa">Nội địa</option>
-                <option value="Nhật Bản">Nhật Bản</option>
-                <option value="Hàn Quốc">Hàn Quốc</option>
-                <option value="EU">EU</option>
-              </select>
-              <select
-                className="filter-select"
-                value={lotStatus}
-                onChange={(e) => setLotStatus(e.target.value)}
-              >
-                <option value="">Mọi trạng thái</option>
-                <option value="exported">Đã xuất khẩu</option>
-                <option value="delivered">Đã giao hàng</option>
-                <option value="in_transit">Đang vận chuyển</option>
-                <option value="sampling">Đang lấy mẫu</option>
-                <option value="revoked">Đã thu hồi</option>
-              </select>
-            </div>
+            <SearchFilterBar
+              compact
+              value={lotQ}
+              onChange={setLotQ}
+              placeholder="Tìm mã lô, đơn vị mua…"
+              filterModalTitle="Lọc lô thu hoạch"
+              filters={[
+                {
+                  id: "market",
+                  label: "Thị trường",
+                  value: lotMarket,
+                  allLabel: "Mọi thị trường",
+                  options: [
+                    { value: "Trung Quốc", label: "Trung Quốc" },
+                    { value: "Nội địa", label: "Nội địa" },
+                    { value: "Nhật Bản", label: "Nhật Bản" },
+                    { value: "Hàn Quốc", label: "Hàn Quốc" },
+                    { value: "EU", label: "EU" },
+                  ],
+                  onChange: setLotMarket,
+                },
+                {
+                  id: "status",
+                  label: "Trạng thái lô",
+                  value: lotStatus,
+                  allLabel: "Mọi trạng thái",
+                  options: [
+                    { value: "exported", label: "Đã xuất khẩu" },
+                    { value: "delivered", label: "Đã giao hàng" },
+                    { value: "in_transit", label: "Đang vận chuyển" },
+                    { value: "sampling", label: "Đang lấy mẫu" },
+                    { value: "revoked", label: "Đã thu hồi" },
+                  ],
+                  onChange: setLotStatus,
+                },
+              ]}
+            />
           </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
@@ -706,26 +710,27 @@ export default function Harvest() {
             <div className="card-header-left">
               Tính toán ngày thu hoạch từ nhật ký chăm sóc &amp; gửi thông báo hộ dân
             </div>
-            <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <input
-                type="text"
-                className="filter-input"
-                style={{ width: 220 }}
-                placeholder="Tìm theo hộ, mã thửa, thôn…"
-                value={planQ}
-                onChange={(e) => setPlanQ(e.target.value)}
-              />
-              <select
-                className="filter-select"
-                value={planStatus}
-                onChange={(e) => setPlanStatus(e.target.value)}
-              >
-                <option value="">Mọi trạng thái</option>
-                <option value="ready">Đủ căn cứ tính lịch</option>
-                <option value="notified">Đã thông báo hộ dân</option>
-                <option value="missing_journal">Chưa có nhật ký</option>
-              </select>
-            </div>
+            <SearchFilterBar
+              compact
+              value={planQ}
+              onChange={setPlanQ}
+              placeholder="Tìm theo hộ, mã thửa, thôn…"
+              filterModalTitle="Lọc lịch dự kiến thu hoạch"
+              filters={[
+                {
+                  id: "status",
+                  label: "Trạng thái lịch",
+                  value: planStatus,
+                  allLabel: "Mọi trạng thái",
+                  options: [
+                    { value: "ready", label: "Đủ căn cứ tính lịch" },
+                    { value: "notified", label: "Đã thông báo hộ dân" },
+                    { value: "missing_journal", label: "Chưa có nhật ký" },
+                  ],
+                  onChange: setPlanStatus,
+                },
+              ]}
+            />
           </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
@@ -826,16 +831,12 @@ export default function Harvest() {
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
             <div className="card-header-left">Quản lý cấp phát dải tem QR cho nông hộ</div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <input
-                type="text"
-                className="filter-input"
-                style={{ width: 220 }}
-                placeholder="Tìm mã đợt, hộ dân, vụ mùa…"
-                value={stampQ}
-                onChange={(e) => setStampQ(e.target.value)}
-              />
-            </div>
+            <SearchFilterBar
+              compact
+              value={stampQ}
+              onChange={setStampQ}
+              placeholder="Tìm mã đợt, hộ dân, vụ mùa…"
+            />
           </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
@@ -915,16 +916,12 @@ export default function Harvest() {
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
             <div className="card-header-left">Hợp đồng thu mua bao tiêu nông sản (HTX ↔ Doanh nghiệp)</div>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-              <input
-                type="text"
-                className="filter-input"
-                style={{ width: 220 }}
-                placeholder="Tìm số hợp đồng, tiêu đề…"
-                value={contractQ}
-                onChange={(e) => setContractQ(e.target.value)}
-              />
-            </div>
+            <SearchFilterBar
+              compact
+              value={contractQ}
+              onChange={setContractQ}
+              placeholder="Tìm số hợp đồng, tiêu đề…"
+            />
           </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
@@ -1111,16 +1108,12 @@ export default function Harvest() {
           <div className="card">
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
               <div className="card-header-left">Hồ sơ pháp lý Doanh nghiệp &amp; Cơ sở đóng gói (Packhouse)</div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <input
-                  type="text"
-                  className="filter-input"
-                  style={{ width: 220 }}
-                  placeholder="Tìm mã DN, tên doanh nghiệp…"
-                  value={entQ}
-                  onChange={(e) => setEntQ(e.target.value)}
-                />
-              </div>
+              <SearchFilterBar
+                compact
+                value={entQ}
+                onChange={setEntQ}
+                placeholder="Tìm mã DN, tên doanh nghiệp…"
+              />
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>

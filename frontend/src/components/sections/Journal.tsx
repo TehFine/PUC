@@ -19,6 +19,7 @@ import {
 } from "@/lib/notification-badges";
 import { daysSince } from "@/lib/portal-labels";
 import BlockState from "@/components/admin/shared/BlockState";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_JOURNAL_TAB_EVENT,
   consumePendingJournalTab,
@@ -29,15 +30,14 @@ import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
 import Pagination from "@/components/admin/shared/Pagination";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import { badgeOf, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
-import { useHouseholdOptions, usePesticideOptions } from "@/components/admin/shared/options";
+import { useHouseholdOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { getZoneColor } from "@/components/zones/zone-data";
 import {
   HouseholdLogbookExportModal,
   JournalDetailModal,
-  JournalFormModal,
 } from "@/components/admin/journal/JournalModals";
-import SprayFormModal, { SprayDetailModal } from "@/components/admin/journal/SprayFormModal";
+import { SprayDetailModal } from "@/components/admin/journal/SprayFormModal";
 import {
   ViolationDetailModal,
   ViolationFormModal,
@@ -132,15 +132,9 @@ export default function Journal() {
   const canVerifyDiary = can("approvals", "read");
   const canExportReports = can("reports", "read");
 
-  const canUpdateJournal = can("journal", "update");
-  const canDeleteJournal = can("journal", "delete");
-
   const canCreateViolation = can("violations", "create");
   const canUpdateViolation = can("violations", "update");
   const canDeleteViolation = can("violations", "delete");
-
-  const canUpdateSpray = can("spray", "update");
-  const canDeleteSpray = can("spray", "delete");
 
   const isJournalTab = (raw: string): raw is Tab =>
     raw === "journal" || raw === "violations";
@@ -202,20 +196,12 @@ export default function Journal() {
     pageSize: 500,
   });
 
-  // Modals for Spray (chỉ tải danh mục thuốc BVTV khi cần mở biểu mẫu)
   const [viewingSpray, setViewingSpray] = usePersistedRecordSelection(
     "admin:spray:view",
     sprayList.rows,
     (r) => r.id,
     sprayList.loading,
   );
-  const [editingSpray, setEditingSpray] = usePersistedRecordSelection(
-    "admin:spray:edit",
-    sprayList.rows,
-    (r) => r.id,
-    sprayList.loading,
-  );
-  const [deletingSpray, setDeletingSpray] = useState<SprayRow | null>(null);
 
   // Options for selectors
   const { households, options: householdOptions } = useHouseholdOptions();
@@ -223,7 +209,6 @@ export default function Journal() {
     () => new Map(households.map((h) => [Number(h.id), h])),
     [households],
   );
-  const { pesticides, options: pesticideOptions } = usePesticideOptions(Boolean(editingSpray));
 
   // Dashboard summary
   const { data: summary, refresh: refreshSummary } = useApi<DashboardSummary>("/dashboard/summary");
@@ -240,13 +225,6 @@ export default function Journal() {
     (r) => r.id,
     journalList.loading,
   );
-  const [editingJournal, setEditingJournal] = usePersistedRecordSelection(
-    "admin:journal:edit",
-    journalList.rows,
-    (r) => r.id,
-    journalList.loading,
-  );
-  const [deletingJournal, setDeletingJournal] = useState<JournalRow | null>(null);
   const [exportModalOpen, setExportModalOpen] = useState(false);
   const [exportTargetHouseholdId, setExportTargetHouseholdId] = useState<string>("");
 
@@ -424,36 +402,28 @@ export default function Journal() {
 
       {activeTab === "journal" && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo hộ, mã thửa, hoạt động, tên thuốc…"
-                value={jSearch}
-                onChange={(e) => {
-                  setJSearch(e.target.value);
+          <SearchFilterBar
+            value={jSearch}
+            onChange={(next) => {
+              setJSearch(next);
+              setJPage(1);
+            }}
+            placeholder="Tìm theo hộ, mã thửa, hoạt động, tên thuốc…"
+            filterModalTitle="Lọc nhật ký canh tác"
+            filters={[
+              {
+                id: "household",
+                label: "Hộ nông dân",
+                value: jHouseholdId,
+                allLabel: "Tất cả hộ nông dân",
+                options: householdOptions,
+                onChange: (next) => {
+                  setJHouseholdId(next);
                   setJPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={jHouseholdId}
-              aria-label="Lọc theo hộ nông dân"
-              onChange={(e) => {
-                setJHouseholdId(e.target.value);
-                setJPage(1);
-              }}
-            >
-              <option value="">Tất cả hộ nông dân</option>
-              {householdOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+            ]}
+          />
 
           <BlockState
             loading={journalList.loading || sprayList.loading}
@@ -609,52 +579,39 @@ export default function Journal() {
 
       {activeTab === "violations" && canReadViolations && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo tiêu đề vi phạm, hộ, mã thửa…"
-                value={vSearch}
-                onChange={(e) => {
-                  setVSearch(e.target.value);
+          <SearchFilterBar
+            value={vSearch}
+            onChange={(next) => {
+              setVSearch(next);
+              setVPage(1);
+            }}
+            placeholder="Tìm theo tiêu đề vi phạm, hộ, mã thửa…"
+            filterModalTitle="Lọc vi phạm quy trình"
+            filters={[
+              {
+                id: "severity",
+                label: "Mức độ vi phạm",
+                value: vSeverity,
+                allLabel: "Mọi mức độ",
+                options: SEVERITY_OPTIONS,
+                onChange: (next) => {
+                  setVSeverity(next);
                   setVPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={vSeverity}
-              aria-label="Lọc theo mức độ vi phạm"
-              onChange={(e) => {
-                setVSeverity(e.target.value);
-                setVPage(1);
-              }}
-            >
-              <option value="">Mọi mức độ</option>
-              {SEVERITY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <select
-              className="filter-select"
-              value={vStatus}
-              aria-label="Lọc theo trạng thái vi phạm"
-              onChange={(e) => {
-                setVStatus(e.target.value);
-                setVPage(1);
-              }}
-            >
-              <option value="">Mọi trạng thái</option>
-              {VIOLATION_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+              {
+                id: "status",
+                label: "Trạng thái xử lý",
+                value: vStatus,
+                allLabel: "Mọi trạng thái",
+                options: VIOLATION_STATUS_OPTIONS,
+                onChange: (next) => {
+                  setVStatus(next);
+                  setVPage(1);
+                },
+              },
+            ]}
+          />
 
           <BlockState
             loading={violationsList.loading}
@@ -775,28 +732,8 @@ export default function Journal() {
           onExportHousehold={
             canExportReports && viewingJournal.householdId
               ? () => {
-                const hhId = String(viewingJournal.householdId);
-                setViewingJournal(null);
-                setExportTargetHouseholdId(hhId);
+                setExportTargetHouseholdId(String(viewingJournal.householdId));
                 setExportModalOpen(true);
-              }
-              : undefined
-          }
-          onEdit={
-            canUpdateJournal
-              ? () => {
-                const row = viewingJournal;
-                setViewingJournal(null);
-                setEditingJournal(row);
-              }
-              : undefined
-          }
-          onDelete={
-            canDeleteJournal
-              ? () => {
-                const row = viewingJournal;
-                setViewingJournal(null);
-                setDeletingJournal(row);
               }
               : undefined
           }
@@ -812,62 +749,11 @@ export default function Journal() {
           onExportHousehold={
             canExportReports && viewingSpray.householdId
               ? () => {
-                const hhId = String(viewingSpray.householdId);
-                setViewingSpray(null);
-                setExportTargetHouseholdId(hhId);
+                setExportTargetHouseholdId(String(viewingSpray.householdId));
                 setExportModalOpen(true);
               }
               : undefined
           }
-          onEdit={
-            canUpdateSpray
-              ? () => {
-                const row = viewingSpray;
-                setViewingSpray(null);
-                setEditingSpray(row);
-              }
-              : undefined
-          }
-          onDelete={
-            canDeleteSpray
-              ? () => {
-                const row = viewingSpray;
-                setViewingSpray(null);
-                setDeletingSpray(row);
-              }
-              : undefined
-          }
-        />
-      )}
-
-      {editingJournal && (
-        <JournalFormModal
-          initial={editingJournal}
-          householdOptions={householdOptions}
-          onClose={() => setEditingJournal(null)}
-          onSaved={() => {
-            void journalList.refresh();
-            void refreshSummary();
-          }}
-        />
-      )}
-
-      {deletingJournal && (
-        <DeleteDialog
-          title="Xóa nhật ký canh tác"
-          message={
-            <>
-              Xóa nhật ký canh tác ngày <strong>{formatDate(deletingJournal.entryOn)}</strong> của hộ{" "}
-              <strong>{deletingJournal.householdName}</strong>?
-            </>
-          }
-          path={`/journal/${deletingJournal.id}`}
-          successMessage="Đã xóa nhật ký canh tác."
-          onClose={() => setDeletingJournal(null)}
-          onDeleted={() => {
-            void journalList.refresh();
-            void refreshSummary();
-          }}
         />
       )}
 
@@ -889,14 +775,10 @@ export default function Journal() {
           canUpdate={canUpdateViolation}
           onClose={() => setViewingViolation(null)}
           onResolve={() => {
-            const row = viewingViolation;
-            setViewingViolation(null);
-            setResolvingViolation(row);
+            setResolvingViolation(viewingViolation);
           }}
           onEdit={() => {
-            const row = viewingViolation;
-            setViewingViolation(null);
-            setEditingViolation(row);
+            setEditingViolation(viewingViolation);
           }}
         />
       )}
@@ -937,40 +819,8 @@ export default function Journal() {
           successMessage="Đã xóa cảnh báo vi phạm."
           onClose={() => setDeletingViolation(null)}
           onDeleted={() => {
+            setViewingViolation(null);
             void violationsList.refresh();
-            void refreshSummary();
-          }}
-        />
-      )}
-
-      {editingSpray && (
-        <SprayFormModal
-          initial={editingSpray}
-          householdOptions={householdOptions}
-          pesticides={pesticides}
-          pesticideOptions={pesticideOptions}
-          onClose={() => setEditingSpray(null)}
-          onSaved={() => {
-            void sprayList.refresh();
-            void refreshSummary();
-          }}
-        />
-      )}
-
-      {deletingSpray && (
-        <DeleteDialog
-          title="Xóa nhật ký phun thuốc"
-          message={
-            <>
-              Xóa bản ghi phun thuốc <strong>{deletingSpray.pesticideName}</strong> của hộ{" "}
-              <strong>{deletingSpray.householdName}</strong> ({formatDate(deletingSpray.sprayedOn)})?
-            </>
-          }
-          path={`/spray/${deletingSpray.id}`}
-          successMessage="Đã xóa nhật ký phun thuốc."
-          onClose={() => setDeletingSpray(null)}
-          onDeleted={() => {
-            void sprayList.refresh();
             void refreshSummary();
           }}
         />

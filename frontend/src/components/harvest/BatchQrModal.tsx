@@ -695,8 +695,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           }
 
           .batch-qr-modal {
-            width: min(640px, 92vw);
-            max-width: min(640px, 92vw);
+            width: clamp(520px, 50vw, 92vw);
+            max-width: clamp(520px, 50vw, 92vw);
             height: 100dvh;
             min-height: 100dvh;
             max-height: 100dvh;
@@ -861,7 +861,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           outline: none;
           background: transparent;
           color: #6e7471;
-          border-radius: 5.5px;
+          border-radius: var(--r-inset);
           cursor: pointer;
           display: inline-flex;
           align-items: center;
@@ -931,17 +931,13 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           -webkit-appearance: none;
           padding-right: 36px;
           cursor: pointer;
+          overflow: hidden;
           text-overflow: ellipsis;
-          background-image:
-            linear-gradient(45deg, transparent calc(50% - 0.9px), #14372f calc(50% - 0.9px), #14372f calc(50% + 0.9px), transparent calc(50% + 0.9px)),
-            linear-gradient(135deg, transparent calc(50% - 0.9px), #14372f calc(50% - 0.9px), #14372f calc(50% + 0.9px), transparent calc(50% + 0.9px));
+          white-space: nowrap;
+          background-image: url("/icons/select-chevron.svg");
           background-repeat: no-repeat;
-          background-position:
-            right 18px top 50%,
-            right 12px top 50%;
-          background-size:
-            6px 9px,
-            6px 9px;
+          background-position: right 11px center;
+          background-size: 16px 16px;
         }
 
         .bqr-select:hover,

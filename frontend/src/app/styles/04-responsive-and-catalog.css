@@ -186,7 +186,7 @@
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-    border-radius: 0;
+    border-radius: var(--r-sm);
     color: #121212 !important;
   }
 
@@ -205,7 +205,7 @@
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-    border-radius: 0;
+    border-radius: var(--r-btn);
     color: #121212 !important;
   }
 
@@ -229,7 +229,7 @@
     border: none !important;
     outline: none !important;
     box-shadow: none !important;
-    border-radius: 0;
+    border-radius: var(--r-btn);
     color: #121212 !important;
   }
 
@@ -336,7 +336,7 @@
     padding: 0;
     border: none !important;
     outline: none !important;
-    border-radius: 0;
+    border-radius: var(--r-sm);
     background: transparent !important;
     box-shadow: none !important;
     color: #121212 !important;
@@ -395,7 +395,7 @@
     display: none !important;
   }
 
-  /* ── Popup Điều hướng dạng Bottom Sheet thẻ chọn (đồng bộ với Cổng hộ dân) ── */
+  /* ── Màn hình Điều hướng phủ toàn màn hình trên thiết bị di động (đồng bộ với Cổng hộ dân) ── */
   .pt-radial-backdrop {
     position: fixed;
     inset: 0;
@@ -404,7 +404,8 @@
     height: auto;
     display: flex;
     justify-content: center;
-    align-items: flex-end;
+    align-items: stretch;
+    padding: 0;
     background: rgba(15, 23, 42, 0.52);
     animation: none;
     touch-action: pinch-zoom;
@@ -412,33 +413,49 @@
     overflow: hidden;
   }
 
+  .pt-radial-backdrop.is-closing {
+    opacity: 0;
+    transition: opacity 0.24s linear;
+    pointer-events: none;
+  }
+
   .pt-radial-sheet {
+    --radial-head-overlap: calc(58px + env(safe-area-inset-top, 0px));
     width: 100%;
-    max-width: 480px;
-    max-height: 95vh;
-    max-height: calc(100dvh - 16px);
+    max-width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-height: 100%;
     display: flex;
     flex-direction: column;
     background: #eeeef2;
-    border-radius: 8px 8px 0 0;
-    border-top: none;
-    padding: 18px 16px 0;
-    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
+    border-radius: 0;
+    border: none;
+    padding: 0;
+    box-shadow: none;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: pt-sheet-slide-up 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
     touch-action: pan-x pan-y pinch-zoom;
     box-sizing: border-box;
     overflow: hidden;
+  }
+
+  .pt-radial-sheet.is-closing {
+    animation: pt-sheet-slide-down 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+    pointer-events: none;
   }
 
   .pt-radial-sheet-head {
     position: relative;
     z-index: 5;
     isolation: isolate;
-    text-align: center;
-    margin: 0 -16px;
-    padding: 2px 28px 6px;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
     background: transparent;
     flex-shrink: 0;
     user-select: none;
@@ -451,19 +468,20 @@
     position: absolute;
     left: 0;
     right: 0;
-    top: -18px;
+    top: 0;
     bottom: -20px;
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(180deg,
-        rgba(238, 238, 242, 0.9) 0%,
-        rgba(238, 238, 242, 0.78) 38%,
-        rgba(238, 238, 242, 0.58) 62%,
-        rgba(238, 238, 242, 0.26) 84%,
+        rgba(238, 238, 242, 0.94) 0%,
+        rgba(238, 238, 242, 0.82) 40%,
+        rgba(238, 238, 242, 0.56) 66%,
+        rgba(238, 238, 242, 0.22) 86%,
         rgba(238, 238, 242, 0) 100%);
   }
 
   .pt-radial-sheet-title {
+    grid-column: 2;
     margin: 0;
     font-family: var(--font-display-stack);
     font-variation-settings: normal;
@@ -471,19 +489,61 @@
     font-weight: 700;
     line-height: 26px;
     letter-spacing: -0.02em;
+    text-align: center;
     color: #0b0f19;
   }
 
+  .pt-radial-close-btn {
+    grid-column: 3;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 0.16s ease;
+  }
+
+  .pt-radial-close-btn:hover {
+    opacity: 0.76;
+  }
+
+  .pt-radial-close-btn:active {
+    opacity: 0.56;
+  }
+
+  .pt-radial-close-btn:focus-visible {
+    outline: none;
+  }
+
   .pt-radial-card-list {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 560px;
+    margin-inline: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: none;
     -webkit-overflow-scrolling: touch;
-    margin-top: -34px;
-    padding: 52px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+    scrollbar-width: none;
+    margin-top: calc(-1 * var(--radial-head-overlap));
+    padding: calc(var(--radial-head-overlap) + 10px) 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+
+  .pt-radial-card-list::-webkit-scrollbar {
+    display: none;
   }
 
   .pt-radial-option-card {
@@ -492,7 +552,7 @@
     align-items: center;
     gap: 14px;
     padding: 13px 16px;
-    border-radius: 8px;
+    border-radius: var(--r-btn-lg);
     border: none;
     outline: none;
     background: #ffffff;
@@ -673,7 +733,7 @@
   }
 
   .zones-topbar .zone-view-tabs {
-    --zone-tabs-radius: 8px;
+    --zone-tabs-radius: var(--r-btn);
     --zone-tabs-padding: 3px;
     --dock-blur-r: var(--zone-tabs-radius);
     position: relative;
@@ -711,7 +771,7 @@
     text-overflow: ellipsis;
     justify-content: center;
     text-align: center;
-    border-radius: 5.5px;
+    border-radius: var(--r-btn-sm);
   }
 
   .zones-topbar .zone-view-count {
@@ -830,10 +890,8 @@
     width: auto;
     max-width: none;
     max-height: calc(100vh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(
-      calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-      calc(var(--app-vh, 100dvh) - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
-    );
+    max-height: min(calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     transform: none;
   }
 
@@ -953,7 +1011,7 @@
   }
 
   .map-sheet-btn {
-    --dock-blur-r: 8px;
+    --dock-blur-r: var(--r-btn);
     position: fixed;
     left: auto;
     right: max(10px, env(safe-area-inset-right, 10px));
@@ -967,7 +1025,7 @@
     padding: 0 15px;
     border: 0 !important;
     outline: none !important;
-    border-radius: 8px;
+    border-radius: var(--r-btn);
     background: transparent !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -1164,10 +1222,11 @@
     gap: 2px;
     padding: 3px;
     margin: 4px 0 6px;
-    background: #ededec;
-    border: none;
-    border-radius: 8px;
-    box-shadow: none;
+    background: #e2e4e3;
+    border: none !important;
+    outline: none !important;
+    border-radius: calc(var(--r-btn-sm) + 3px);
+    box-shadow: none !important;
   }
 
   .sheet-tab {
@@ -1177,9 +1236,9 @@
     flex: 1 0 auto;
     min-height: 36px;
     padding: 6px 10px;
-    border: 0;
-    outline: none;
-    border-radius: 5.5px;
+    border: 0 !important;
+    outline: none !important;
+    border-radius: var(--r-btn-sm);
     background: transparent;
     color: #6e7471;
     font-family: var(--font-body-stack);
@@ -1188,15 +1247,15 @@
     letter-spacing: -0.01em;
     text-align: center;
     cursor: pointer;
-    transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: none !important;
+    transition: background 0.16s ease, color 0.16s ease;
   }
 
   .sheet-tab.active {
     background: #ffffff;
     color: var(--ink);
     font-weight: 600;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-      0 1px 2px rgba(15, 23, 42, 0.06);
+    box-shadow: none !important;
   }
 
   .zones-left-col {
@@ -1219,10 +1278,8 @@
     width: 100%;
     max-height: calc(100vh - 102px - env(safe-area-inset-top, 0px));
     max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px));
-    max-height: min(
-      calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
-      calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px))
-    );
+    max-height: min(calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
+        calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px)));
     border: 0 !important;
     outline: none !important;
     border-radius: 8px 8px 0 0;
@@ -1343,7 +1400,7 @@
 
   .kpi-card {
     padding: 12px 13px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     filter: none;
     box-shadow: var(--shadow-card);
   }
@@ -1458,7 +1515,7 @@
 
   .chart-card {
     padding: 14px 12px 10px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .dash-chart-head {
@@ -1490,7 +1547,7 @@
     font-size: 11px;
     font-weight: 600;
     text-align: center;
-    border-radius: 5.5px;
+    border-radius: var(--r-btn-sm);
     border: none;
     outline: none;
     background: transparent;
@@ -1516,7 +1573,7 @@
   }
 
   .dash-bottom .card {
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .dash-bottom .card-header {
@@ -1611,7 +1668,7 @@
     min-height: 40px;
     height: 40px;
     padding: 0 12px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     border: 1px solid #cbd5e1;
     background-color: #ffffff;
     box-sizing: border-box;
@@ -1619,17 +1676,16 @@
 
   .filter-input:not([type="number"]):not([type="date"]) {
     padding-left: 36px;
-    background-position:
-      left 11px top calc(50% - 1.5px),
-      left 20px top calc(50% + 4px);
+    background-position: left 11px center;
+    background-size: 16px 16px;
   }
 
   .filter-select {
     font-size: 16px;
     min-height: 40px;
     height: 40px;
-    padding: 0 28px 0 12px;
-    border-radius: 6px;
+    padding: 0 36px 0 12px;
+    border-radius: var(--r-sm);
     border: 1px solid #cbd5e1;
     background-color: #ffffff;
     text-overflow: ellipsis;
@@ -1709,9 +1765,10 @@
     gap: 2px;
     padding: 3px;
     margin-bottom: 14px;
-    background: #ededec;
+    background: #e2e4e3;
     border: none;
-    border-radius: 8px;
+    outline: none;
+    border-radius: calc(var(--r-btn-sm) + 3px);
     box-sizing: border-box;
     overflow-x: auto;
     overflow-y: hidden;
@@ -1723,7 +1780,7 @@
     flex: 1 0 auto;
     height: 36px;
     min-height: 36px;
-    border-radius: 5.5px;
+    border-radius: var(--r-btn-sm);
     font-size: 13.5px;
   }
 
@@ -2042,7 +2099,7 @@
   }
 
   .zones-map-area .map-toolgroup {
-    --map-dock-radius: 8px;
+    --map-dock-radius: var(--r-btn);
     --map-dock-padding: 3px;
     flex: 0 1 auto;
     max-width: 100%;
@@ -2066,7 +2123,7 @@
     line-height: 1;
     justify-content: center;
     text-align: center;
-    border-radius: 5.5px;
+    border-radius: var(--r-btn-sm);
   }
 
   .zones-map-area .plotmap-zoom {
@@ -2083,10 +2140,8 @@
     width: auto;
     max-width: none;
     max-height: calc(100vh - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(
-      calc(100dvh - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-      calc(var(--app-vh, 100dvh) - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
-    );
+    max-height: min(calc(100dvh - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     transform: none;
   }
 
@@ -2100,10 +2155,8 @@
     width: 100%;
     max-height: calc(100vh - 102px - env(safe-area-inset-top, 0px));
     max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px));
-    max-height: min(
-      calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
-      calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px))
-    );
+    max-height: min(calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
+        calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px)));
   }
 
   .zones-left-col {
@@ -2129,7 +2182,7 @@
 
   .report-card {
     padding: 0;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .report-card-body {
@@ -2264,19 +2317,15 @@
   .zones-map-area .plotmap-hint {
     bottom: calc(56px + env(safe-area-inset-bottom, 0px));
     max-height: calc(100vh - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(
-      calc(100dvh - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-      calc(var(--app-vh, 100dvh) - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))
-    );
+    max-height: min(calc(100dvh - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 144px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
   }
 
   .zones-map-area .plotmap-panel,
   .zones-map-area .plotmap-popup {
     max-height: calc(100vh - 86px - env(safe-area-inset-top, 0px));
-    max-height: min(
-      calc(100dvh - 86px - env(safe-area-inset-top, 0px)),
-      calc(var(--app-vh, 100dvh) - 86px - env(safe-area-inset-top, 0px))
-    );
+    max-height: min(calc(100dvh - 86px - env(safe-area-inset-top, 0px)),
+        calc(var(--app-vh, 100dvh) - 86px - env(safe-area-inset-top, 0px)));
   }
 
   .plotmap-popup .pp-topbar {
@@ -2529,8 +2578,9 @@
   padding: 3px;
   border: none;
   outline: none;
-  border-radius: 8px;
-  background: #ededec;
+  box-shadow: none;
+  border-radius: calc(var(--r-btn-sm) + 3px);
+  background: #e2e4e3;
 }
 
 #section-catalog>.tab-bar .tab-btn {
@@ -2543,7 +2593,7 @@
   font-weight: 600;
   letter-spacing: normal;
   font-variant-numeric: tabular-nums;
-  border-radius: 5.5px;
+  border-radius: var(--r-btn-sm);
 }
 
 #section-catalog>.tab-bar .tab-btn.active {
@@ -2579,7 +2629,7 @@
 #section-catalog .pt-protocol-guarantee-card {
   padding: 20px 22px;
   gap: 12px;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
 }
 
 #section-catalog .pt-protocol-pillars {
@@ -2613,7 +2663,7 @@
   height: 42px;
   min-height: 42px;
   padding: 0 40px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   border: 1px solid #cbd5e1;
   font-size: 14px;
 }
@@ -2626,7 +2676,7 @@
   height: 42px;
   min-height: 42px;
   padding: 0 18px;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   font-size: 13.5px;
   flex-shrink: 0;
 }
@@ -2662,7 +2712,7 @@
   min-height: 36px;
   padding: 0 0 0 14px;
   gap: 11px;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
   overflow: hidden;
@@ -2700,7 +2750,7 @@
   align-items: center;
   padding: 18px 20px;
   gap: 18px;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   border: none;
   box-shadow: var(--shadow-card);
   box-sizing: border-box;
@@ -2881,7 +2931,7 @@
   height: 34px;
   min-height: 34px;
   padding: 0 14px;
-  border-radius: 6px;
+  border-radius: var(--r-btn-sm);
   font-size: 12.5px;
 }
 
@@ -2946,7 +2996,7 @@
     --tab-pad-x: 13px;
     height: 36px;
     font-size: 13.5px;
-    border-radius: 5.5px;
+    border-radius: var(--r-btn-sm);
   }
 
   #section-catalog .pt-pest-filter-bar {
@@ -2984,7 +3034,7 @@
     min-height: 40px;
     padding: 0 32px 0 34px;
     font-size: 16px;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
   }
 
   #section-catalog .admin-catalog-top>.btn {
@@ -2995,7 +3045,7 @@
     font-size: 13.5px;
     font-weight: 600;
     letter-spacing: -0.01em;
-    border-radius: 6px;
+    border-radius: var(--r-btn);
     white-space: nowrap;
   }
 
@@ -3003,7 +3053,7 @@
     align-items: center;
     padding: 14px;
     gap: 14px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   #section-catalog .pt-pest-card:has(.admin-catalog-actions) {
@@ -3685,7 +3735,7 @@ html[data-perf="lite"] .zone-legend-item.is-active {
 
 .cp-admin-milestone-card {
   padding: 11px 13px;
-  border-radius: 6px;
+  border-radius: var(--r-lg);
   border: none;
   outline: none;
   background: #ffffff;

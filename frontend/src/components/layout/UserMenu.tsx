@@ -1,24 +1,28 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { type ChangeEvent, FormEvent, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
 import { ArrowLeft, Mail, PublicIcon } from "@/components/ui/PublicIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AdminNotificationBell } from "@/components/admin/notifications/AdminNotificationsSheet";
 import ChangePasswordModal from "@/components/admin/notifications/ChangePasswordModal";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
+import { uploadPortalFile, validatePickedFile } from "@/components/portal/shared/media";
 import { Field, Sheet } from "@/components/portal/ui";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { ConfirmDialog } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { ROLE_LABELS } from "@/constants/roles";
-import { errorMessage } from "@/lib/api-client";
+import { api, errorMessage } from "@/lib/api-client";
 import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
 import { INTRO_PATH } from "@/lib/routes";
 
 const QrScannerModal = dynamic(() => import("@/components/admin/harvest/QrScannerModal"), { ssr: false });
+const AvatarCropSheet = dynamic(() => import("@/components/ui/AvatarCropSheet"), { ssr: false });
 const ActiveSessionsSheet = dynamic(
   () => import("@/components/layout/UserSecuritySheets").then((m) => m.ActiveSessionsSheet),
   { ssr: false },
@@ -53,14 +57,22 @@ export default function UserMenu({
   const [managingSessions, setManagingSessions] = usePersistedState("admin:usermenu:sessions", false);
   const [changingPassword, setChangingPassword] = usePersistedState("admin:usermenu:password", false);
   const [editingProfile, setEditingProfile] = usePersistedState("admin:usermenu:edit-profile", false);
-  const [fullNameInput, setFullNameInput] = useState("");
-  const [emailInput, setEmailInput] = useState("");
+  const [fullNameInput, setFullNameInput] = useState(() => session?.user.fullName ?? "");
+  const [emailInput, setEmailInput] = useState(() => session?.user.email ?? "");
   const [profilePasswordInput, setProfilePasswordInput] = useState("");
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [loadingAdjustFile, setLoadingAdjustFile] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
+  const [confirmRemoveAvatar, setConfirmRemoveAvatar] = useState(false);
+  const [avatarOverride, setAvatarOverride] = useState<{ userId: number; url: string | null } | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!session) return null;
   const {
+    id: userId,
     fullName,
     username,
     email,
@@ -70,7 +82,10 @@ export default function UserMenu({
     assignedRegion,
     coopCode,
     twoFactorEnabled,
+    avatarUrl: sessionAvatarUrl,
   } = session.user;
+  const effectiveAvatarUrl =
+    avatarOverride && avatarOverride.userId === userId ? avatarOverride.url : (sessionAvatarUrl ?? null);
   const scopeSummary =
     role === "enterprise"
       ? enterpriseId
@@ -81,17 +96,86 @@ export default function UserMenu({
         : role === "inspector"
           ? assignedRegion || "Tỉnh Đắk Lắk"
           : `${coopCode || "HTX-CUNE"} (HTX Cư Né, Đắk Lắk)`;
-  const title = `${fullName} – ${ROLE_LABELS[role]}`;
+  const title = `${fullName} - ${ROLE_LABELS[role]}`;
   const normalizedCurrentEmail = email ? email.trim().toLowerCase() : null;
   const normalizedNextEmail = emailInput.trim() ? emailInput.trim().toLowerCase() : null;
   const emailChanged = normalizedNextEmail !== normalizedCurrentEmail;
+
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || uploadingAvatar) return;
+
+    const validationError = validatePickedFile(file);
+    if (validationError) {
+      setAvatarError(validationError);
+      return;
+    }
+
+    setAvatarError(null);
+    setPendingAvatarFile(file);
+  };
+
+  const handleOpenAdjustCurrentAvatar = async () => {
+    if (!effectiveAvatarUrl || uploadingAvatar || loadingAdjustFile) return;
+    setLoadingAdjustFile(true);
+    setAvatarError(null);
+    try {
+      const res = await fetch(effectiveAvatarUrl, { credentials: "include" });
+      if (!res.ok) throw new Error("Không thể tải ảnh đại diện hiện tại để căn chỉnh.");
+      const blob = await res.blob();
+      const mime = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
+      const ext = mime === "image/webp" ? "webp" : mime === "image/png" ? "png" : "jpg";
+      setPendingAvatarFile(new File([blob], `avatar-hien-tai.${ext}`, { type: mime, lastModified: Date.now() }));
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể mở ảnh đại diện hiện tại để căn chỉnh."));
+    } finally {
+      setLoadingAdjustFile(false);
+    }
+  };
+
+  const handleConfirmCroppedAvatar = async (croppedFile: File) => {
+    if (uploadingAvatar) return;
+    setUploadingAvatar(true);
+    setAvatarError(null);
+    try {
+      const attachmentId = await uploadPortalFile(croppedFile, "avatar");
+      const saved = await api.patch<{ avatarUrl: string | null }>("/auth/profile/avatar", {
+        avatarId: attachmentId,
+      });
+      setAvatarOverride({ userId, url: saved.avatarUrl });
+      setPendingAvatarFile(null);
+      void refreshSession();
+      toast.success("Đã cập nhật ảnh đại diện");
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể tải ảnh đại diện lên. Vui lòng thử lại."));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleRemoveAvatar = async () => {
+    if (uploadingAvatar || !effectiveAvatarUrl) return;
+    setUploadingAvatar(true);
+    setAvatarError(null);
+    try {
+      await api.patch<{ avatarUrl: string | null }>("/auth/profile/avatar", { avatarId: null });
+      setAvatarOverride({ userId, url: null });
+      setConfirmRemoveAvatar(false);
+      void refreshSession();
+      toast.success("Đã gỡ ảnh đại diện");
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể gỡ ảnh đại diện."));
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const openEditProfile = () => {
     setFullNameInput(fullName);
     setEmailInput(email ?? "");
     setProfilePasswordInput("");
     setProfileError(null);
-    setOpen(false);
     setEditingProfile(true);
   };
 
@@ -163,7 +247,20 @@ export default function UserMenu({
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
-          <span className="user-avatar">{initials(fullName)}</span>
+          <span className="user-avatar">
+            {effectiveAvatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={effectiveAvatarUrl}
+                alt={fullName}
+                className="user-avatar-img"
+                loading="lazy"
+                decoding="async"
+              />
+            ) : (
+              initials(fullName)
+            )}
+          </span>
         </button>
       )}
 
@@ -175,142 +272,197 @@ export default function UserMenu({
           className="pt-profile-sheet"
         >
           <div className="pt-profile-sheet-content">
-            <div className="pt-profile-popup-head">
-              <div className="pt-profile-avatar-lg">
-                <span>{initials(fullName)}</span>
-              </div>
-              <div className="pt-profile-head-info">
-                <strong className="pt-profile-name">{fullName}</strong>
-                <div className="pt-profile-badges">
-                  <span className="pt-profile-kicker">{ROLE_LABELS[role]}</span>
-                  <span className="pt-profile-status is-ok" style={{ color: "#15803d" }}>
-                    Đang hoạt động
-                  </span>
-                </div>
-              </div>
-            </div>
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleAvatarChange}
+              style={{ display: "none" }}
+              aria-hidden="true"
+              tabIndex={-1}
+            />
 
-            <div className="pt-profile-details">
-              <div className="pt-profile-row">
-                <RadialPngIcon src="/id-card.png" size={24} className="pt-profile-icon" />
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">Tài khoản đăng nhập</span>
-                  <strong className="pt-profile-val">{username}</strong>
-                </div>
-              </div>
-
-              <div className="pt-profile-row">
-                <span className="pt-profile-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24 }}>
-                  <Mail size={20} />
-                </span>
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">Email liên kết Google</span>
-                  <strong className="pt-profile-val">{email || "Chưa liên kết"}</strong>
-                </div>
-              </div>
-
-              <div className="pt-profile-row">
-                <RadialPngIcon src="/leader.png" size={24} className="pt-profile-icon" />
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">Vai trò phân quyền</span>
-                  <strong className="pt-profile-val">{ROLE_LABELS[role]}</strong>
-                </div>
-              </div>
-
-              <div className="pt-profile-row">
-                <RadialPngIcon src="/placeholder.png" size={24} className="pt-profile-icon" />
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">Phạm vi quản lý</span>
-                  <strong className="pt-profile-val">{scopeSummary}</strong>
-                </div>
-              </div>
-
-              <div className="pt-profile-row">
-                <RadialPngIcon src="/face-id.png" size={24} className="pt-profile-icon" />
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">Bảo mật xác thực 2 lớp (OTP)</span>
-                  <strong className="pt-profile-val" style={{ color: twoFactorEnabled ? "#15803d" : undefined }}>
-                    {twoFactorEnabled ? "Đang bật" : "Chưa bật"}
-                  </strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-profile-footer">
-              <button
-                type="button"
-                className="pt-profile-intro-btn"
-                onClick={() => {
-                  setOpen(false);
-                  setManaging2fa(true);
+            {pendingAvatarFile && (
+              <AvatarCropSheet
+                key={`${pendingAvatarFile.name}-${pendingAvatarFile.size}-${pendingAvatarFile.lastModified}`}
+                file={pendingAvatarFile}
+                displayName={fullName}
+                pending={uploadingAvatar}
+                externalError={avatarError}
+                onReselect={() => avatarInputRef.current?.click()}
+                onRequestRemove={
+                  effectiveAvatarUrl
+                    ? () => {
+                        if (!uploadingAvatar) {
+                          setPendingAvatarFile(null);
+                          setConfirmRemoveAvatar(true);
+                        }
+                      }
+                    : undefined
+                }
+                onCancel={() => {
+                  if (!uploadingAvatar) {
+                    setPendingAvatarFile(null);
+                    setAvatarError(null);
+                  }
                 }}
-              >
-                <span className="pt-profile-action-icon" aria-hidden="true">
-                  <RadialPngIcon src="/face-id.png" size={22} />
-                </span>
-                <span className="pt-profile-action-title">
-                  Xác thực 2 lớp (OTP){twoFactorEnabled ? " - Đang bật" : ""}
-                </span>
-                <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-              </button>
+                onConfirm={handleConfirmCroppedAvatar}
+              />
+            )}
 
-              <button
-                type="button"
-                className="pt-profile-intro-btn"
-                onClick={() => {
-                  setOpen(false);
-                  setManagingSessions(true);
+            <AccountProfileHero
+              displayName={fullName}
+              initials={initials(fullName)}
+              avatarUrl={effectiveAvatarUrl}
+              uploadingAvatar={uploadingAvatar}
+              adjustingAvatar={loadingAdjustFile}
+              showPublicConsent={false}
+              addAvatarLabel="Thêm ảnh đại diện"
+              changeAvatarLabel="Đổi ảnh đại diện"
+              uploadingAvatarLabel="Đang tải ảnh…"
+              adjustAvatarLabel="Chỉnh ảnh"
+              adjustingAvatarLabel="Đang mở…"
+              stageAriaLabel="Tải lên hoặc đổi ảnh đại diện tài khoản"
+              onPickAvatar={() => avatarInputRef.current?.click()}
+              onAdjustAvatar={() => void handleOpenAdjustCurrentAvatar()}
+            />
+
+            {confirmRemoveAvatar && (
+              <ConfirmDialog
+                title="Xóa ảnh đại diện"
+                message="Xác nhận xóa ảnh đại diện hiện tại của tài khoản?"
+                confirmLabel="Xóa ảnh"
+                danger
+                pending={uploadingAvatar}
+                error={avatarError}
+                onConfirm={() => void handleRemoveAvatar()}
+                onClose={() => {
+                  if (!uploadingAvatar) setConfirmRemoveAvatar(false);
                 }}
-              >
-                <span className="pt-profile-action-icon" aria-hidden="true">
-                  <RadialPngIcon src="/signal.png" size={22} />
-                </span>
-                <span className="pt-profile-action-title">Phiên đăng nhập &amp; Đăng xuất từ xa</span>
-                <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-              </button>
+              />
+            )}
 
-              <button
-                type="button"
-                className="pt-profile-intro-btn"
-                onClick={openEditProfile}
-              >
-                <span className="pt-profile-action-icon" aria-hidden="true">
-                  <RadialPngIcon src="/update.png" size={21} />
-                </span>
-                <span className="pt-profile-action-title">Cập nhật hồ sơ & Email Google</span>
-                <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-              </button>
+            <div className="pt-profile-body">
+              {avatarError && <InlineError message={avatarError} />}
 
-              <button
-                type="button"
-                className="pt-profile-intro-btn"
-                onClick={() => {
-                  setOpen(false);
-                  setChangingPassword(true);
-                }}
-              >
-                <span className="pt-profile-action-icon" aria-hidden="true">
-                  <RadialPngIcon src="/key.png" size={22} />
-                </span>
-                <span className="pt-profile-action-title">Đổi mật khẩu</span>
-                <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-              </button>
+              <section className="pt-profile-section">
+                <h3 className="pt-profile-section-title">Thông tin cá nhân</h3>
+                <div className="pt-profile-details">
+                  <div className="pt-profile-row">
+                    <RadialPngIcon src="/id-card.png" size={23} className="pt-profile-icon" />
+                    <div className="pt-profile-row-content">
+                      <span className="pt-profile-label">Tài khoản đăng nhập</span>
+                      <strong className="pt-profile-val">{username}</strong>
+                    </div>
+                  </div>
 
-              <Link
-                href={INTRO_PATH}
-                className="pt-profile-intro-btn"
-                onClick={() => {
-                  resetOverlayHistoryOnRouteLeave();
-                  setOpen(false);
-                }}
-                title="Về trang giới thiệu HTX Cư Né"
-              >
-                <span className="pt-profile-action-icon" aria-hidden="true">
-                  <Image src="/newlogo.png" alt="" width={24} height={24} />
-                </span>
-                <span className="pt-profile-action-title">Trang giới thiệu HTX</span>
-                <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-              </Link>
+                  <div className="pt-profile-row">
+                    <RadialPngIcon src="/leader.png" size={23} className="pt-profile-icon" />
+                    <div className="pt-profile-row-content">
+                      <span className="pt-profile-label">Vai trò phân quyền</span>
+                      <strong className="pt-profile-val">{ROLE_LABELS[role]}</strong>
+                    </div>
+                  </div>
+
+                  <div className="pt-profile-row">
+                    <RadialPngIcon src="/placeholder.png" size={23} className="pt-profile-icon" />
+                    <div className="pt-profile-row-content">
+                      <span className="pt-profile-label">Phạm vi quản lý</span>
+                      <strong className="pt-profile-val">{scopeSummary}</strong>
+                    </div>
+                  </div>
+
+                  <div className="pt-profile-row">
+                    <span className="pt-profile-icon" aria-hidden="true">
+                      <Mail size={20} />
+                    </span>
+                    <div className="pt-profile-row-content">
+                      <span className="pt-profile-label">Email liên kết Google</span>
+                      <strong className="pt-profile-val">{email || "Chưa liên kết"}</strong>
+                    </div>
+                  </div>
+
+                  <div className="pt-profile-row">
+                    <RadialPngIcon src="/face-id.png" size={23} className="pt-profile-icon" />
+                    <div className="pt-profile-row-content">
+                      <span className="pt-profile-label">Bảo mật xác thực 2 lớp (OTP)</span>
+                      <strong className={`pt-profile-val ${twoFactorEnabled ? "is-tone-ok" : ""}`.trim()}>
+                        {twoFactorEnabled ? "Đang bật" : "Chưa bật"}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="pt-profile-section">
+                <h3 className="pt-profile-section-title">Tài khoản và bảo mật</h3>
+                <div className="pt-profile-action-card">
+                  <button
+                    type="button"
+                    className="pt-profile-intro-btn"
+                    onClick={() => setManaging2fa(true)}
+                  >
+                    <span className="pt-profile-action-icon" aria-hidden="true">
+                      <RadialPngIcon src="/face-id.png" size={22} />
+                    </span>
+                    <span className="pt-profile-action-title">
+                      Xác thực 2 lớp (OTP){twoFactorEnabled ? " - Đang bật" : ""}
+                    </span>
+                    <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pt-profile-intro-btn"
+                    onClick={() => setManagingSessions(true)}
+                  >
+                    <span className="pt-profile-action-icon" aria-hidden="true">
+                      <RadialPngIcon src="/signal.png" size={22} />
+                    </span>
+                    <span className="pt-profile-action-title">Phiên đăng nhập và đăng xuất từ xa</span>
+                    <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pt-profile-intro-btn"
+                    onClick={openEditProfile}
+                  >
+                    <span className="pt-profile-action-icon" aria-hidden="true">
+                      <RadialPngIcon src="/update.png" size={21} />
+                    </span>
+                    <span className="pt-profile-action-title">Cập nhật hồ sơ và Email Google</span>
+                    <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+                  </button>
+
+                  <button
+                    type="button"
+                    className="pt-profile-intro-btn"
+                    onClick={() => setChangingPassword(true)}
+                  >
+                    <span className="pt-profile-action-icon" aria-hidden="true">
+                      <RadialPngIcon src="/key.png" size={22} />
+                    </span>
+                    <span className="pt-profile-action-title">Đổi mật khẩu</span>
+                    <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+                  </button>
+
+                  <Link
+                    href={INTRO_PATH}
+                    className="pt-profile-intro-btn"
+                    onClick={() => {
+                      resetOverlayHistoryOnRouteLeave();
+                    }}
+                    title="Về trang giới thiệu HTX Cư Né"
+                  >
+                    <span className="pt-profile-action-icon" aria-hidden="true">
+                      <Image src="/newlogo.png" alt="" width={24} height={24} />
+                    </span>
+                    <span className="pt-profile-action-title">Trang giới thiệu HTX</span>
+                    <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+                  </Link>
+                </div>
+              </section>
 
               <button
                 id="logout-button"
@@ -411,7 +563,11 @@ export default function UserMenu({
       {changingPassword && (
         <ChangePasswordModal
           onClose={() => setChangingPassword(false)}
-          onSuccessLogout={logout}
+          onSuccessLogout={async () => {
+            setChangingPassword(false);
+            setOpen(false);
+            await logout();
+          }}
         />
       )}
 
@@ -426,7 +582,11 @@ export default function UserMenu({
       {managingSessions && (
         <ActiveSessionsSheet
           onClose={() => setManagingSessions(false)}
-          onRevokedCurrent={logout}
+          onRevokedCurrent={async () => {
+            setManagingSessions(false);
+            setOpen(false);
+            await logout();
+          }}
         />
       )}
 

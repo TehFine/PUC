@@ -32,6 +32,7 @@ const LabTestFormModal = dynamic(
 import { AXIS_TICK, GRID_STROKE, TOOLTIP_STYLE } from "@/components/ui/chart-theme";
 import { AreaTrend, CapsuleDonutChart, type DonutItem } from "@/components/ui/charts/KpiCharts";
 import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { useApiList } from "@/hooks/use-api";
 import DeleteDialog from "@/components/admin/shared/DeleteDialog";
 import Pagination from "@/components/admin/shared/Pagination";
@@ -301,36 +302,28 @@ export default function Testing() {
 
       {!isCompletelyEmpty && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo mã mẫu, tên hộ, mã thửa, phòng lab…"
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
+          <SearchFilterBar
+            value={search}
+            onChange={(next) => {
+              setSearch(next);
+              setPage(1);
+            }}
+            placeholder="Tìm theo mã mẫu, tên hộ, mã thửa, phòng lab…"
+            filterModalTitle="Lọc phiếu kiểm nghiệm"
+            filters={[
+              {
+                id: "result",
+                label: "Kết quả kiểm nghiệm",
+                value: resultFilter,
+                allLabel: "Mọi kết quả",
+                options: RESULT_OPTIONS,
+                onChange: (next) => {
+                  setResultFilter(next);
                   setPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={resultFilter}
-              aria-label="Lọc theo kết quả kiểm nghiệm"
-              onChange={(e) => {
-                setResultFilter(e.target.value);
-                setPage(1);
-              }}
-            >
-              <option value="">Mọi kết quả</option>
-              {RESULT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+            ]}
+          />
 
           <div className="card">
             <div className="card-header">

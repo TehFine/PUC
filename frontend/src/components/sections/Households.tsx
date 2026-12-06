@@ -13,6 +13,7 @@ import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
 import { useVillageOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
 import {
   usePersistedEditableSelection,
@@ -128,52 +129,42 @@ export default function Households() {
         </div>
       )}
 
-      <div className="filter-bar">
-        <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm theo tên, CCCD, số ĐT, mã vùng…"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
+      <SearchFilterBar
+        value={search}
+        onChange={(next) => {
+          setSearch(next);
+          setPage(1);
+        }}
+        placeholder="Tìm theo tên, CCCD, số ĐT, mã vùng…"
+        filterModalTitle="Lọc hộ nông dân"
+        filters={[
+          {
+            id: "village",
+            label: "Địa bàn",
+            value: villageId,
+            allLabel: "Tất cả địa bàn",
+            options: villageOptions.map((v) => ({
+              value: v.value,
+              label: v.label.replace(/\s*[—–]\s*/g, ", "),
+            })),
+            onChange: (next) => {
+              setVillageId(next);
               setPage(1);
-            }}
-          />
-        </div>
-        <select
-          className="filter-select"
-          value={villageId}
-          aria-label="Lọc theo thôn"
-          onChange={(e) => {
-            setVillageId(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Tất cả địa bàn</option>
-          {villageOptions.map((v) => (
-            <option key={v.value} value={v.value}>
-              {v.label.replace(/\s*[—–]\s*/g, ", ")}
-            </option>
-          ))}
-        </select>
-        <select
-          className="filter-select"
-          value={status}
-          aria-label="Lọc theo trạng thái"
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi trạng thái</option>
-          {STATUS_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>
-              {opt.label}
-            </option>
-          ))}
-        </select>
-      </div>
+            },
+          },
+          {
+            id: "status",
+            label: "Trạng thái",
+            value: status,
+            allLabel: "Mọi trạng thái",
+            options: STATUS_OPTIONS,
+            onChange: (next) => {
+              setStatus(next);
+              setPage(1);
+            },
+          },
+        ]}
+      />
 
       <div className="zone-legend-card">
         <div className="zone-legend-title">Phân màu theo Mã vùng trồng</div>
@@ -292,27 +283,21 @@ export default function Households() {
           onEdit={
             canUpdate
               ? () => {
-                  const target = viewing;
-                  setViewing(null);
-                  setEditing(target);
+                  setEditing(viewing);
                 }
               : undefined
           }
           onIssueAccount={
             canUpdate
               ? () => {
-                  const target = viewing;
-                  setViewing(null);
-                  setIssuingAccount(target);
+                  setIssuingAccount(viewing);
                 }
               : undefined
           }
           onDelete={
             canDelete
               ? () => {
-                  const target = viewing;
-                  setViewing(null);
-                  setDeleting(target);
+                  setDeleting(viewing);
                 }
               : undefined
           }

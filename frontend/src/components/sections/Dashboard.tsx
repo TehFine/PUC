@@ -11,8 +11,6 @@ import {
   onCountsChanged,
   requestAdminNavigate,
   requestApprovalTab,
-  requestJournalTab,
-  requestSystemTab,
 } from "@/components/admin/shared/counts-events";
 import { formatVn, percent } from "@/components/admin/shared/form-utils";
 import { badgeOf, SCHEDULE_KIND } from "@/components/admin/shared/labels";
@@ -45,13 +43,6 @@ function readStatusCounts(
     counts.qualified = fallbackQualified;
   }
   return counts;
-}
-
-interface ActionQueueItem {
-  key: string;
-  title: string;
-  subtitle: string;
-  tone?: "danger" | "warn" | "default";
 }
 
 function buildFallbackDays(days: ActivityRangeDays): InsightPoint[] {
@@ -141,18 +132,6 @@ export default function Dashboard() {
   const canReadTesting = can("testing", "read");
   const canReadViolations = can("violations", "read");
   const canReadSchedule = can("schedule", "read");
-  const canReadApprovals = can("approvals", "read");
-  const canReadRegistrations = can("registrations", "read");
-  const canReadDeclarations = can("harvest-declarations", "read");
-  const canReadDeletionRequests = can("deletion-requests", "read");
-  const canReadTraceRequests = can("trace-requests", "read");
-  const canViewActionCard =
-    canReadApprovals ||
-    canReadRegistrations ||
-    canReadViolations ||
-    canReadDeclarations ||
-    canReadDeletionRequests ||
-    canReadTraceRequests;
   const canViewHarvestCard = canReadHarvest || canReadTesting;
 
   const [rangeDays, setRangeDays] = useState<ActivityRangeDays>(7);
@@ -179,14 +158,6 @@ export default function Dashboard() {
   const totalAreaHa = counts.areaHa ?? 0;
   const qualifiedHouseholds = counts.qualifiedHouseholds ?? 0;
   const openViolations = counts.openViolations ?? 0;
-  const pendingRegistrations = counts.pendingRegistrations ?? 0;
-  const hasSplitRegCounts =
-    counts.pendingSignups !== undefined || counts.pendingPasswordResets !== undefined;
-  const pendingSignups = hasSplitRegCounts ? (counts.pendingSignups ?? 0) : pendingRegistrations;
-  const pendingPasswordResets = hasSplitRegCounts ? (counts.pendingPasswordResets ?? 0) : 0;
-  const pendingDeclarations = counts.pendingDeclarations ?? 0;
-  const pendingDeletions = counts.pendingDeletions ?? 0;
-  const pendingTraceRequests = counts.pendingTraceRequests ?? 0;
   const harvestTons = counts.harvestTons ?? summary?.harvest?.tons ?? 0;
   const harvestLots = summary?.harvest?.lots ?? 0;
   const labTotal = counts.labTests ?? summary?.labTests?.total ?? 0;
@@ -204,7 +175,7 @@ export default function Dashboard() {
     registeredHouseholds > 0 ? Math.round(percent(qualifiedHouseholds, registeredHouseholds)) : 0;
   const labPassPct = labTotal > 0 ? Math.round(percent(labPassed, labTotal)) : null;
 
-  const smoothAreaHa = useSmoothNumber(totalAreaHa, 1);
+  const smoothAreaHa = useSmoothNumber(totalAreaHa, 2);
   const smoothHouseholds = useSmoothNumber(totalHouseholds, 0);
   const smoothPlots = useSmoothNumber(totalPlots, 0);
   const smoothQualifiedPct = useSmoothNumber(qualifiedPct, 0);
@@ -234,102 +205,50 @@ export default function Dashboard() {
   const smoothPeriodTotal = useSmoothNumber(periodTotal, 0);
   const smoothTodayCount = useSmoothNumber(todayCount, 0);
 
-  const topVillages = useMemo(() => {
+  const zoneScaleRows = useMemo(() => {
     const list = [...(summary?.villages ?? [])];
-    list.sort((a, b) => (Number(b.plots ?? b.households) || 0) - (Number(a.plots ?? a.households) || 0));
-    const top = list.slice(0, 4);
-    return top.map((v) => {
+    list.sort((a, b) => {
+      const areaDiff = (Number(b.areaHa) || 0) - (Number(a.areaHa) || 0);
+      if (Math.abs(areaDiff) > 0.001) return areaDiff;
+      const plotDiff = (Number(b.plots) || 0) - (Number(a.plots) || 0);
+      if (plotDiff !== 0) return plotDiff;
+      return (Number(b.households) || 0) - (Number(a.households) || 0);
+    });
+    return list.map((v) => {
       const plots = Number(v.plots ?? 0);
       const households = Number(v.households ?? 0);
+      const areaHa = Number(v.areaHa ?? 0);
+      const cleanName = String(v.name ?? "").replace(/\s*[—–]\s*/g, ", ").trim();
+      const zoneCode = v.zoneCode?.trim() || "";
+      const primaryMetric =
+        areaHa > 0
+          ? `${formatVn(areaHa, 2)} ha`
+          : plots > 0
+            ? `${formatVn(plots)} thửa`
+            : `${formatVn(households)} hộ`;
+      const secondaryMetric =
+        areaHa > 0 && (households > 0 || plots > 0)
+          ? `${formatVn(households)} hộ, ${formatVn(plots)} thửa`
+          : areaHa <= 0 && households > 0 && plots > 0
+            ? `${formatVn(households)} hộ`
+            : "";
       return {
         id: v.id,
-        name: v.name,
-        metricLabel: plots > 0 ? `${formatVn(plots)} thửa` : `${formatVn(households)} hộ`,
+        cleanName,
+        zoneCode,
+        primaryMetric,
+        secondaryMetric,
       };
     });
   }, [summary?.villages]);
 
+  const distinctZoneCount = useMemo(() => {
+    const codes = new Set(zoneScaleRows.map((r) => r.zoneCode).filter(Boolean));
+    return codes.size;
+  }, [zoneScaleRows]);
+
   const upcomingSchedule = summary?.upcomingSchedule ?? [];
   const upcomingScheduleCount = counts.upcomingScheduleCount ?? upcomingSchedule.length;
-
-  const actionQueue = useMemo<ActionQueueItem[]>(() => {
-    const recentOpenViolations = canReadViolations
-      ? (summary?.recentViolations ?? []).filter((v) => v.status !== "resolved")
-      : [];
-    const pendingApprovals = canReadApprovals ? (summary?.pendingApprovals ?? []) : [];
-    const items: ActionQueueItem[] = [];
-    if (canReadDeletionRequests && pendingDeletions > 0) {
-      items.push({
-        key: "del",
-        title: "Yêu cầu duyệt xóa thành viên",
-        subtitle: `${formatVn(pendingDeletions)} yêu cầu chờ Phó HTX phê duyệt`,
-        tone: "danger",
-      });
-    }
-    if (canReadTraceRequests && pendingTraceRequests > 0) {
-      items.push({
-        key: "trace",
-        title: "Yêu cầu cấp quyền truy xuất QR",
-        subtitle: `${formatVn(pendingTraceRequests)} yêu cầu thực địa đang chờ duyệt`,
-        tone: "warn",
-      });
-    }
-    if (canReadRegistrations && pendingSignups > 0) {
-      items.push({
-        key: "reg-signup",
-        title: "Tài khoản nông dân chờ kích hoạt",
-        subtitle: `${formatVn(pendingSignups)} đăng ký mới cần xác nhận`,
-        tone: "warn",
-      });
-    }
-    if (canReadRegistrations && pendingPasswordResets > 0) {
-      items.push({
-        key: "reg-reset",
-        title: "Yêu cầu cấp lại mật khẩu",
-        subtitle: `${formatVn(pendingPasswordResets)} yêu cầu chờ cấp mật khẩu tạm`,
-        tone: "warn",
-      });
-    }
-    if (canReadDeclarations && pendingDeclarations > 0) {
-      items.push({
-        key: "decl",
-        title: "Khai báo thu hái chờ xác nhận",
-        subtitle: `${formatVn(pendingDeclarations)} đợt khai báo sản lượng từ nông hộ`,
-        tone: "warn",
-      });
-    }
-    for (const p of pendingApprovals.slice(0, 3)) {
-      items.push({
-        key: `app-${p.id}`,
-        title: p.applicantName,
-        subtitle: `${p.requestType}, nộp ngày ${formatDate(p.submittedOn)}`,
-        tone: "default",
-      });
-    }
-    for (const v of recentOpenViolations.slice(0, 2)) {
-      items.push({
-        key: `vio-${v.id}`,
-        title: v.title,
-        subtitle: `${v.householdLabel || "Hộ thành viên"}, ${formatDate(v.detectedOn)}`,
-        tone: v.severity === "critical" ? "danger" : "warn",
-      });
-    }
-    return items.slice(0, 4);
-  }, [
-    canReadApprovals,
-    canReadDeclarations,
-    canReadDeletionRequests,
-    canReadRegistrations,
-    canReadTraceRequests,
-    canReadViolations,
-    pendingDeletions,
-    pendingTraceRequests,
-    pendingSignups,
-    pendingPasswordResets,
-    pendingDeclarations,
-    summary?.pendingApprovals,
-    summary?.recentViolations,
-  ]);
 
   return (
     <>
@@ -385,112 +304,6 @@ export default function Dashboard() {
 
           {/* CÁC THẺ CHỈ SỐ THEO QUYỀN TRUY CẬP THỰC TẾ */}
           {(() => {
-            const actionCard = canViewActionCard ? (
-              <section key="action" className="dash-bento-card">
-                <div className="dash-bento-body">
-                  <header className="dash-bento-head">
-                    <h2 className="dash-bento-title">Cần xử lý</h2>
-                  </header>
-
-                  {actionQueue.length === 0 ? (
-                    <div className="dash-bento-clean-list">
-                      {canReadApprovals && (
-                        <div className="dash-bento-clean-row">
-                          <span>Hồ sơ chờ xét duyệt</span>
-                          <strong>0</strong>
-                        </div>
-                      )}
-                      {canReadRegistrations && (
-                        <div className="dash-bento-clean-row">
-                          <span>Tài khoản chờ kích hoạt</span>
-                          <strong>0</strong>
-                        </div>
-                      )}
-                      {canReadViolations && (
-                        <div className="dash-bento-clean-row">
-                          <span>Cảnh báo vi phạm mở</span>
-                          <strong>0</strong>
-                        </div>
-                      )}
-                      <p className="dash-bento-footnote">Toàn bộ hồ sơ và nhật ký đang ở trạng thái ổn định.</p>
-                    </div>
-                  ) : (
-                    <div className="dash-bento-alert-list">
-                      {actionQueue.map((item) => (
-                        <div key={item.key} className="dash-bento-alert-row">
-                          <div className="dash-bento-alert-copy">
-                            <strong className={item.tone === "danger" ? "is-danger" : item.tone === "warn" ? "is-warn" : ""}>
-                              {item.title}
-                            </strong>
-                            <span>{item.subtitle}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {(canReadApprovals ||
-                  canReadRegistrations ||
-                  (canReadDeletionRequests && pendingDeletions > 0) ||
-                  (canReadTraceRequests && pendingTraceRequests > 0) ||
-                  (canReadDeclarations && canReadHarvest && pendingDeclarations > 0) ||
-                  (canReadViolations && openViolations > 0)) && (
-                    <footer className="dash-bento-footer">
-                      {(canReadApprovals || canReadRegistrations) && (
-                        <button
-                          type="button"
-                          className="dash-bento-footer-btn"
-                          onClick={() =>
-                            !canReadApprovals || (pendingRegistrations > 0 && (counts.pendingApprovals ?? 0) === 0)
-                              ? requestApprovalTab("registrations")
-                              : requestAdminNavigate("approval")
-                          }
-                        >
-                          Hồ sơ
-                        </button>
-                      )}
-                      {canReadDeletionRequests && pendingDeletions > 0 && (
-                        <button
-                          type="button"
-                          className="dash-bento-footer-btn"
-                          onClick={() => requestSystemTab("deletions")}
-                        >
-                          Duyệt xóa
-                        </button>
-                      )}
-                      {canReadTraceRequests && pendingTraceRequests > 0 && (
-                        <button
-                          type="button"
-                          className="dash-bento-footer-btn"
-                          onClick={() => requestSystemTab("trace-requests")}
-                        >
-                          Cấp quyền QR
-                        </button>
-                      )}
-                      {canReadDeclarations && canReadHarvest && pendingDeclarations > 0 && (
-                        <button
-                          type="button"
-                          className="dash-bento-footer-btn"
-                          onClick={() => requestAdminNavigate("harvest")}
-                        >
-                          Thu hoạch
-                        </button>
-                      )}
-                      {canReadViolations && openViolations > 0 && (
-                        <button
-                          type="button"
-                          className="dash-bento-footer-btn"
-                          onClick={() => requestJournalTab("violations")}
-                        >
-                          Vi phạm
-                        </button>
-                      )}
-                    </footer>
-                  )}
-              </section>
-            ) : null;
-
             const scaleCard = canReadHouseholds ? (
               <section key="scale" className="dash-bento-card">
                 <div className="dash-bento-body">
@@ -500,7 +313,7 @@ export default function Dashboard() {
 
                   <div className="dash-bento-hero is-centered">
                     <div className="dash-bento-figure">
-                      <span className="dash-bento-num">{formatVn(smoothAreaHa, 1)}</span>
+                      <span className="dash-bento-num">{formatVn(smoothAreaHa, 2)}</span>
                       <span className="dash-bento-unit">ha</span>
                     </div>
                   </div>
@@ -508,17 +321,26 @@ export default function Dashboard() {
                   <div className="dash-bento-inline-specs is-centered">
                     <span>Hộ <strong>{formatVn(smoothHouseholds)}</strong></span>
                     <span>Thửa <strong>{formatVn(smoothPlots)}</strong></span>
-                    <span>Thôn <strong>{formatVn((summary?.villages ?? []).length)}</strong></span>
+                    <span>
+                      {distinctZoneCount > 0 && distinctZoneCount === zoneScaleRows.length ? "Mã vùng" : "Thôn"}{" "}
+                      <strong>{formatVn(zoneScaleRows.length)}</strong>
+                    </span>
                   </div>
 
                   <div className="dash-bento-clean-list">
-                    {topVillages.length === 0 ? (
-                      <p className="dash-bento-footnote">Chưa có dữ liệu phân bổ theo thôn.</p>
+                    {zoneScaleRows.length === 0 ? (
+                      <p className="dash-bento-footnote">Chưa có dữ liệu phân bổ vùng trồng.</p>
                     ) : (
-                      topVillages.map((v) => (
-                        <div key={v.id} className="dash-bento-clean-row">
-                          <span>{v.name}</span>
-                          <strong>{v.metricLabel}</strong>
+                      zoneScaleRows.map((v) => (
+                        <div key={v.id} className="dash-bento-clean-row dash-bento-zone-row">
+                          <div className="dash-bento-zone-main">
+                            <span className="dash-bento-zone-name">{v.cleanName}</span>
+                            {v.zoneCode && <span className="dash-bento-zone-code">{v.zoneCode}</span>}
+                          </div>
+                          <div className="dash-bento-zone-stats">
+                            <strong>{v.primaryMetric}</strong>
+                            {v.secondaryMetric && <span>{v.secondaryMetric}</span>}
+                          </div>
                         </div>
                       ))
                     )}
@@ -739,7 +561,7 @@ export default function Dashboard() {
                 </section>
               ) : null;
 
-            const topRowCards = [actionCard, scaleCard, exportStandardCard].filter(Boolean);
+            const topRowCards = [scaleCard, exportStandardCard].filter(Boolean);
             const bottomRowCount = (canViewHarvestCard ? 1 : 0) + (canReadSchedule ? 1 : 0);
             const totalVisible = topRowCards.length + bottomRowCount;
 

@@ -89,7 +89,7 @@
 }
 
 .map-toolgroup {
-  --map-dock-radius: 8px;
+  --map-dock-radius: var(--r-btn);
   --map-dock-padding: 3px;
   --dock-blur-r: var(--map-dock-radius);
   position: relative;
@@ -145,9 +145,9 @@
   max-width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 6.5px;
-  -webkit-clip-path: inset(0 round 6.5px);
-  clip-path: inset(0 round 6.5px);
+  border-radius: var(--r-btn-sm);
+  -webkit-clip-path: inset(0 round var(--r-btn-sm));
+  clip-path: inset(0 round var(--r-btn-sm));
 }
 
 .plotmap-dock-track {
@@ -193,7 +193,7 @@
   outline: none;
   background: transparent;
   padding: 0 14px;
-  border-radius: 5.5px;
+  border-radius: var(--r-btn-sm);
   color: #2f3e38;
   font-family: inherit;
   font-size: 12.5px;
@@ -218,11 +218,10 @@
 }
 
 .map-tool.active {
-  background: rgba(255, 255, 255, 0.94);
+  background: #ffffff;
   color: var(--ink);
   font-weight: 600;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 
 .map-tool:disabled {
@@ -231,7 +230,7 @@
 }
 
 .plotmap-zoom {
-  --dock-blur-r: 8px;
+  --dock-blur-r: var(--r-btn);
   position: absolute;
   right: 14px;
   bottom: 14px;
@@ -246,7 +245,7 @@
   background-clip: padding-box;
   border: 0 !important;
   outline: none !important;
-  border-radius: 8px;
+  border-radius: var(--r-btn);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12),
     0 1px 3px rgba(15, 23, 42, 0.06);
 }
@@ -429,7 +428,7 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-btn-sm);
   background: #f2f4f3;
   color: var(--ink);
   cursor: pointer;
@@ -462,47 +461,55 @@
 .plotmap-drawstyle-switch {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: center;
+  align-items: stretch;
   width: 100%;
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
-  background: #ededec;
-  border: none;
-  outline: none;
-  border-radius: 8px;
+  background: rgba(20, 55, 47, 0.09);
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: calc(var(--r-btn-sm) + 3px);
   box-sizing: border-box;
+  overflow: hidden;
 }
 
 .plotmap-drawstyle-btn {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
   min-height: 36px;
   height: 36px;
   padding: 0 12px;
-  border: none;
-  outline: none;
-  border-radius: 5.5px;
+  border: none !important;
+  outline: none !important;
+  border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #6e7471;
+  color: #526059;
   font-family: var(--font-display-stack);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1;
-  box-shadow: none;
+  line-height: 1.2;
+  box-shadow: none !important;
+  box-sizing: border-box;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .plotmap-drawstyle-btn:focus,
 .plotmap-drawstyle-btn:focus-visible {
-  outline: none;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .plotmap-drawstyle-btn:not(.is-active):hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.55);
   color: #14372f;
 }
 
@@ -513,8 +520,9 @@
   background: #ffffff;
   color: #14372f !important;
   font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .plotmap-hint-stats {
@@ -522,8 +530,9 @@
   grid-template-columns: 0.78fr 1.22fr 1fr;
   gap: 6px;
   padding: 9px 10px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.82);
+  background-clip: padding-box;
+  border: 1px solid rgba(20, 55, 47, 0.12);
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -593,7 +602,7 @@
 .plotmap-hint-collapsed-actions .btn {
   border: none !important;
   outline: none !important;
-  border-radius: 6px !important;
+  border-radius: var(--r-btn-sm) !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08),
     0 4px 12px -2px rgba(15, 23, 42, 0.06) !important;
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
@@ -666,8 +675,9 @@
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.82);
+  background-clip: padding-box;
+  border: 1px solid rgba(20, 55, 47, 0.12);
   border-radius: 6px;
 }
 
@@ -676,7 +686,7 @@
   height: 32px;
   padding: 0 9px;
   border: 1px solid #d4d4d2;
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: #ffffff;
   color: var(--ink);
   font-family: inherit;
@@ -896,8 +906,9 @@
 
 .plotmap-metrics>div {
   padding: 9px 11px;
-  background: rgba(255, 255, 255, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.62);
+  background: rgba(255, 255, 255, 0.82);
+  background-clip: padding-box;
+  border: 1px solid rgba(20, 55, 47, 0.12);
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -939,7 +950,7 @@
   padding: 0 11px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: var(--bg-input);
+  background-color: var(--bg-input);
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12px;
@@ -947,10 +958,24 @@
   box-sizing: border-box;
 }
 
+.map-field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-image: url("/icons/select-chevron.svg");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 15px 15px;
+  cursor: pointer;
+}
+
 .map-field input:focus,
 .map-field select:focus {
   border-color: var(--green-600);
-  background: #fff;
+  background-color: #fff;
   box-shadow: 0 0 0 3px rgba(184, 230, 124, 0.45);
 }
 
@@ -1150,17 +1175,18 @@
 
 .pp-section {
   flex-shrink: 0;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.84);
+  background-clip: padding-box;
+  border: 1px solid rgba(20, 55, 47, 0.12);
   border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  box-shadow: none;
   overflow: hidden;
 }
 
 .pp-sec-head {
   padding: 7px 12px;
-  background: rgba(244, 247, 245, 0.56);
-  border-bottom: 1px solid rgba(20, 55, 47, 0.07);
+  background: rgba(244, 247, 245, 0.72);
+  border-bottom: 1px solid rgba(20, 55, 47, 0.1);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1177,13 +1203,13 @@
 .pp-areas>div {
   padding: 11px 12px;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.72);
+  background: transparent;
   font-variant-numeric: tabular-nums;
 }
 
 .pp-areas>div:first-child {
-  background: rgba(236, 247, 230, 0.78);
-  border-right: 1px solid rgba(20, 55, 47, 0.07);
+  background: rgba(226, 243, 219, 0.62);
+  border-right: 1px solid rgba(20, 55, 47, 0.1);
 }
 
 .pp-areas span {
@@ -1217,15 +1243,27 @@
   margin: 0;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  background: rgba(20, 55, 47, 0.07);
+  gap: 0;
+  background: transparent;
   font-variant-numeric: tabular-nums;
 }
 
 .pp-cell {
   padding: 9px 12px;
   min-width: 0;
-  background: rgba(255, 255, 255, 0.72);
+  background: transparent;
+}
+
+.pp-cell:not(.is-wide):nth-child(odd) {
+  border-right: 1px solid rgba(20, 55, 47, 0.09);
+}
+
+.pp-cell:not(:last-child) {
+  border-bottom: 1px solid rgba(20, 55, 47, 0.09);
+}
+
+.pp-cell:not(.is-wide):nth-last-child(2):nth-child(odd) {
+  border-bottom: none;
 }
 
 .pp-cell.is-wide {
@@ -1334,7 +1372,7 @@
   width: 100%;
   min-height: 36px;
   padding: 6px 10px;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -1496,11 +1534,19 @@
 
   .pp-areas>div:first-child {
     border-right: none;
-    border-bottom: 1px solid #eceeed;
+    border-bottom: 1px solid rgba(20, 55, 47, 0.1);
   }
 
   .pp-grid {
     grid-template-columns: 1fr;
+  }
+
+  .pp-cell:not(.is-wide):nth-child(odd) {
+    border-right: none;
+  }
+
+  .pp-cell:not(.is-wide):nth-last-child(2):nth-child(odd) {
+    border-bottom: 1px solid rgba(20, 55, 47, 0.09);
   }
 
   .pp-actions {
@@ -1740,7 +1786,7 @@
 }
 
 .zone-view-tabs {
-  --zone-tabs-radius: 8px;
+  --zone-tabs-radius: var(--r-btn);
   --zone-tabs-padding: 3px;
   --dock-blur-r: var(--zone-tabs-radius);
   position: relative;
@@ -1772,7 +1818,7 @@
   padding: 7px 15px;
   border: 0;
   outline: none;
-  border-radius: 5.5px;
+  border-radius: var(--r-btn-sm);
   background: transparent;
   color: #2f3e38;
   font-family: inherit;
@@ -1790,10 +1836,9 @@
 }
 
 .zone-view-tab.active {
-  background: rgba(255, 255, 255, 0.94);
+  background: #ffffff;
   color: var(--ink);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 
 .zone-view-count {
@@ -2028,7 +2073,7 @@
   height: 38px;
   padding: 0 12px;
   border: 1px solid #d4d4d2;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: #ffffff;
   color: #121212;
   font-family: inherit;
@@ -2055,7 +2100,7 @@
   border: none;
   outline: none !important;
   border-bottom: 1px solid var(--border);
-  border-radius: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   font-family: inherit;
   text-align: left;
@@ -2207,7 +2252,7 @@
   }
 
   .zone-view-tabs {
-    --zone-tabs-radius: 8px;
+    --zone-tabs-radius: calc(var(--r-btn-sm) + 3px);
     --zone-tabs-padding: 3px;
     --dock-blur-r: var(--zone-tabs-radius);
     position: relative;

@@ -18,6 +18,7 @@ import {
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
 import BlockState from "@/components/admin/shared/BlockState";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
   consumePendingApprovalTab,
@@ -292,52 +293,39 @@ export default function Approval() {
 
       {activeTab === "pending" && canReadApprovals && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo mã hồ sơ, tên hộ, loại yêu cầu…"
-                value={appSearch}
-                onChange={(e) => {
-                  setAppSearch(e.target.value);
+          <SearchFilterBar
+            value={appSearch}
+            onChange={(next) => {
+              setAppSearch(next);
+              setAppPage(1);
+            }}
+            placeholder="Tìm theo mã hồ sơ, tên hộ, loại yêu cầu…"
+            filterModalTitle="Lọc hồ sơ phê duyệt"
+            filters={[
+              {
+                id: "status",
+                label: "Trạng thái hồ sơ",
+                value: appStatus,
+                allLabel: "Mọi trạng thái",
+                options: APPROVAL_STATUS_OPTIONS,
+                onChange: (next) => {
+                  setAppStatus(next);
                   setAppPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={appStatus}
-              aria-label="Lọc theo trạng thái hồ sơ"
-              onChange={(e) => {
-                setAppStatus(e.target.value);
-                setAppPage(1);
-              }}
-            >
-              <option value="">Mọi trạng thái</option>
-              {APPROVAL_STATUS_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <select
-              className="filter-select"
-              value={appPriority}
-              aria-label="Lọc theo mức ưu tiên"
-              onChange={(e) => {
-                setAppPriority(e.target.value);
-                setAppPage(1);
-              }}
-            >
-              <option value="">Mọi mức ưu tiên</option>
-              {PRIORITY_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+              {
+                id: "priority",
+                label: "Mức ưu tiên",
+                value: appPriority,
+                allLabel: "Mọi mức ưu tiên",
+                options: PRIORITY_OPTIONS,
+                onChange: (next) => {
+                  setAppPriority(next);
+                  setAppPage(1);
+                },
+              },
+            ]}
+          />
 
           <div className="table-wrap">
             <table>
@@ -432,36 +420,28 @@ export default function Approval() {
 
       {activeTab === "schedule" && canReadSchedule && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo tiêu đề lịch, cán bộ kiểm tra…"
-                value={schedSearch}
-                onChange={(e) => {
-                  setSchedSearch(e.target.value);
+          <SearchFilterBar
+            value={schedSearch}
+            onChange={(next) => {
+              setSchedSearch(next);
+              setSchedPage(1);
+            }}
+            placeholder="Tìm theo tiêu đề lịch, cán bộ kiểm tra…"
+            filterModalTitle="Lọc lịch kiểm tra"
+            filters={[
+              {
+                id: "kind",
+                label: "Hình thức kiểm tra",
+                value: schedKind,
+                allLabel: "Mọi hình thức",
+                options: SCHEDULE_KIND_OPTIONS,
+                onChange: (next) => {
+                  setSchedKind(next);
                   setSchedPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={schedKind}
-              aria-label="Lọc theo hình thức kiểm tra"
-              onChange={(e) => {
-                setSchedKind(e.target.value);
-                setSchedPage(1);
-              }}
-            >
-              <option value="">Mọi hình thức</option>
-              {SCHEDULE_KIND_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+            ]}
+          />
 
           <BlockState
             loading={schedules.loading}
@@ -535,36 +515,28 @@ export default function Approval() {
 
       {activeTab === "minutes" && canReadMinutes && (
         <>
-          <div className="filter-bar">
-            <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-              <input
-                type="text"
-                className="filter-input"
-                placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
-                value={minSearch}
-                onChange={(e) => {
-                  setMinSearch(e.target.value);
+          <SearchFilterBar
+            value={minSearch}
+            onChange={(next) => {
+              setMinSearch(next);
+              setMinPage(1);
+            }}
+            placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
+            filterModalTitle="Lọc biên bản kiểm tra"
+            filters={[
+              {
+                id: "result",
+                label: "Kết quả biên bản",
+                value: minResult,
+                allLabel: "Mọi kết quả",
+                options: MINUTE_RESULT_OPTIONS,
+                onChange: (next) => {
+                  setMinResult(next);
                   setMinPage(1);
-                }}
-              />
-            </div>
-            <select
-              className="filter-select"
-              value={minResult}
-              aria-label="Lọc theo kết quả biên bản"
-              onChange={(e) => {
-                setMinResult(e.target.value);
-                setMinPage(1);
-              }}
-            >
-              <option value="">Mọi kết quả</option>
-              {MINUTE_RESULT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+                },
+              },
+            ]}
+          />
 
           <div className="table-wrap">
             <table>
@@ -632,14 +604,10 @@ export default function Approval() {
           canUpdate={canUpdateApproval}
           onClose={() => setViewingApproval(null)}
           onApprove={() => {
-            const row = viewingApproval;
-            setViewingApproval(null);
-            setDecisionTarget({ row, mode: "approve" });
+            setDecisionTarget({ row: viewingApproval, mode: "approve" });
           }}
           onReject={() => {
-            const row = viewingApproval;
-            setViewingApproval(null);
-            setDecisionTarget({ row, mode: "reject" });
+            setDecisionTarget({ row: viewingApproval, mode: "reject" });
           }}
         />
       )}
@@ -649,7 +617,10 @@ export default function Approval() {
           approval={decisionTarget.row}
           mode={decisionTarget.mode}
           onClose={() => setDecisionTarget(null)}
-          onDone={() => void approvals.refresh()}
+          onDone={() => {
+            setViewingApproval(null);
+            void approvals.refresh();
+          }}
         />
       )}
 
@@ -707,9 +678,7 @@ export default function Approval() {
           onEdit={
             canUpdateMinute
               ? () => {
-                const row = viewingMinute;
-                setViewingMinute(null);
-                setEditingMinute(row);
+                setEditingMinute(viewingMinute);
               }
               : undefined
           }

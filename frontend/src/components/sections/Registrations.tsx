@@ -5,6 +5,7 @@ import { notifyCountsChanged, onCountsChanged } from "@/components/admin/shared/
 import TableState from "@/components/admin/shared/TableState";
 import { ROLE_LABELS } from "@/components/settings/settings-data";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
 import { invalidateQueries, NOTIFICATIONS_PATH } from "@/hooks/use-portal";
@@ -258,17 +259,11 @@ export default function Registrations({
 
   return (
     <>
-      <div className="filter-bar">
-        <div style={{ position: "relative", flex: 1, minWidth: 220 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm theo họ tên, số điện thoại/tên đăng nhập, thôn, mã hộ…"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-      </div>
+      <SearchFilterBar
+        value={search}
+        onChange={setSearch}
+        placeholder="Tìm theo họ tên, số điện thoại/tên đăng nhập, thôn, mã hộ…"
+      />
 
       <div style={{ marginBottom: 24 }}>
         <div

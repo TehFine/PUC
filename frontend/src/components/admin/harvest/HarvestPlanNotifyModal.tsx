@@ -78,7 +78,7 @@ export default function HarvestPlanNotifyModal({
         style={{
           marginBottom: 14,
           padding: "10px 12px",
-          borderRadius: 10,
+          borderRadius: "var(--r-lg)",
           background: "#f8fafc",
           fontSize: 13,
           lineHeight: 1.5,

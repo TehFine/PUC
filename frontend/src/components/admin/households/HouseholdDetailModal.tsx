@@ -1,9 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { getHouseholdInitials } from "@/components/admin/shared/HouseholdAvatar";
 import { extractSafeMediaUrls, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
@@ -11,16 +14,46 @@ import TableState from "@/components/admin/shared/TableState";
 import { requestEditPlotShape } from "@/components/admin/shared/counts-events";
 import { formatVn } from "@/components/admin/shared/form-utils";
 import { badgeOf, HOUSEHOLD_STATUS, LAB_RESULT, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
-import { getZoneColor } from "@/components/zones/zone-data";
-import { HouseholdLogbookExportModal } from "@/components/admin/journal/JournalModals";
-import { useHouseholdOptions } from "@/components/admin/shared/options";
+import { getZoneColor, plotArea } from "@/components/zones/zone-data";
+import { lazyChunk } from "@/lib/lazy-chunk";
 import { formatDate, formatDiaryEditor } from "@/utils/format";
 import { formatCoords, plotCenterCoords } from "@/utils/plot-utils";
+import { isSafeMediaUrl } from "@/utils/url-safety";
+import type { PlotFeature } from "@/types/geo";
 import type { HouseholdRow } from "@/types/households";
 import type { JournalRow, ViolationRow } from "@/types/journal";
+import type { PortalPlot } from "@/types/portal";
 import type { LabTestRow } from "@/types/testing";
 
+const GardenSignboardModal = dynamic(
+  () => lazyChunk(() => import("@/components/portal/GardenSignboardModal")),
+  { ssr: false },
+);
+
 type DetailTab = "plots" | "journal" | "violations" | "testing";
+
+function featureToPortalPlot(feature: PlotFeature, fallbackZone: string, fallbackVillage: string): PortalPlot {
+  const props = feature.properties;
+  const center = plotCenterCoords(feature);
+  const areaNum = plotArea(feature);
+  return {
+    code: props.code,
+    sheet: props.sheet || null,
+    parcel: props.parcel || null,
+    village: props.village || fallbackVillage || "Xã Krông Búk",
+    zoneCode: props.zone || fallbackZone || "VN-DLOR-0086",
+    variety: props.variety || "Ri6 / Dona",
+    plantedYear: props.year ?? null,
+    areaHa: Number((areaNum || props.areaHa || 0).toFixed(4)),
+    source: props.source,
+    status: props.status,
+    qrToken: props.qrToken ?? null,
+    treeCount: props.treeCount ?? null,
+    maxQuotaKg: props.seasonQuotaKg ?? null,
+    lat: center?.lat ?? props.lat ?? null,
+    lng: center?.lng ?? props.lng ?? null,
+  };
+}
 
 export default function HouseholdDetailModal({
   household,
@@ -41,10 +74,11 @@ export default function HouseholdDetailModal({
 }) {
   const { can } = useAuth();
   const canReadViolations = can("violations", "read");
-  const canExportReports = can("reports", "read");
+  const canReadPlots = can("plots", "read");
   const [tab, setTab] = useState<DetailTab>("plots");
-  const [exportLogbookOpen, setExportLogbookOpen] = useState(false);
-  const { households: exportHouseholds, options: exportHouseholdOptions } = useHouseholdOptions(exportLogbookOpen);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const [signboardPlot, setSignboardPlot] = useState<PortalPlot | null>(null);
+  const [signboardPickerOpen, setSignboardPickerOpen] = useState(false);
   const [previewMedia, setPreviewMedia] = useState<{
     urls: string[];
     title: string;
@@ -72,6 +106,26 @@ export default function HouseholdDetailModal({
   const statusBadge = badgeOf(HOUSEHOLD_STATUS, household.status);
   const zc = getZoneColor(household.code);
   const areaLabel = (household.villageName || `Thôn #${household.villageId}`).replace(/\s*[—–]\s*/g, ", ");
+  const safeAvatarUrl =
+    isSafeMediaUrl(household.avatarUrl) && failedAvatarUrl !== household.avatarUrl ? household.avatarUrl : null;
+  const plotCountDisplay = plotsLoading ? household.plotCount : Math.max(household.plotCount, householdPlots.length);
+  const journalCountDisplay = journal.loading ? (household.diaryCount ?? 0) : journal.total;
+  const hasProfileActions = Boolean(onEdit || onIssueAccount);
+
+  const zonePrefix = household.code.replace(/-H\d+$/i, "");
+
+  const handleOpenSignboard = () => {
+    if (plotsLoading) return;
+    if (householdPlots.length === 0) {
+      toast.info("Nông hộ này chưa có thửa đất nào được gán để tạo biển QR.");
+      return;
+    }
+    if (householdPlots.length === 1) {
+      setSignboardPlot(featureToPortalPlot(householdPlots[0], zonePrefix, areaLabel));
+      return;
+    }
+    setSignboardPickerOpen(true);
+  };
 
   const tabs: TabItem<DetailTab>[] = [
     { id: "plots", label: "Thửa đất", badge: householdPlots.length },
@@ -82,9 +136,10 @@ export default function HouseholdDetailModal({
 
   return (
     <Modal
-      title={household.name}
+      title="Hồ sơ nông hộ"
       onClose={onClose}
       width={780}
+      className="hh-profile-sheet"
       footer={
         <>
           {hasPendingDeletion && onViewPendingDeletion ? (
@@ -98,9 +153,14 @@ export default function HouseholdDetailModal({
               </button>
             )
           )}
-          {onEdit && (
-            <button type="button" className="btn btn-outline" onClick={onEdit}>
-              Sửa
+          {canReadPlots && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={handleOpenSignboard}
+              disabled={plotsLoading}
+            >
+              {plotsLoading ? "Đang tải…" : "Biển QR"}
             </button>
           )}
           <ModalDismissButton className="btn btn-primary" onFallbackClose={onClose}>
@@ -109,67 +169,110 @@ export default function HouseholdDetailModal({
         </>
       }
     >
-      <div className="admin-detail-list-card" style={{ marginBottom: 18 }}>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Mã vùng trồng, mã hộ</span>
+      <section className="hh-profile-header" aria-label="Thông tin tổng quan nông hộ">
+        <div className="hh-profile-top">
           <div
-            className="admin-detail-list-value"
-            style={{
-              fontWeight: 700,
-              fontFamily: "var(--font-num-stack)",
-              fontVariantNumeric: "tabular-nums",
-              letterSpacing: "0.015em",
-              color: zc.text,
-            }}
+            className="hh-profile-avatar"
+            style={safeAvatarUrl ? undefined : { background: zc.bg, color: zc.text }}
+            aria-hidden="true"
           >
+            {safeAvatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={safeAvatarUrl}
+                alt=""
+                className="hh-profile-avatar-img"
+                decoding="async"
+                onError={() => setFailedAvatarUrl(safeAvatarUrl)}
+              />
+            ) : (
+              <span className="hh-profile-avatar-initials" data-no-translate="true">
+                {getHouseholdInitials(household.name)}
+              </span>
+            )}
+          </div>
+
+          <div className="hh-profile-summary">
+            <div className="hh-profile-identity">
+              <h3 className="hh-profile-name" data-no-translate="true">
+                {household.name}
+              </h3>
+              <p className="hh-profile-area" data-no-translate="true">
+                {areaLabel}
+              </p>
+            </div>
+
+            <div className="hh-profile-stats" role="list" aria-label="Chỉ số canh tác">
+              <div className="hh-profile-stat" role="listitem">
+                <strong className="hh-profile-stat-val">{plotCountDisplay}</strong>
+                <span className="hh-profile-stat-lbl">thửa đất</span>
+              </div>
+              <div className="hh-profile-stat" role="listitem">
+                <strong className="hh-profile-stat-val">{formatVn(household.areaHa, 2)} ha</strong>
+                <span className="hh-profile-stat-lbl">diện tích</span>
+              </div>
+              <div className="hh-profile-stat" role="listitem">
+                <strong className="hh-profile-stat-val">{journalCountDisplay}</strong>
+                <span className="hh-profile-stat-lbl">nhật ký</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="hh-profile-bio">
+          <div className="hh-profile-code" style={{ color: zc.text }} data-no-translate="true">
             {household.code}
           </div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Số CCCD</span>
-          <div
-            className="admin-detail-list-value"
-            style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", letterSpacing: "0.015em" }}
-          >
-            {household.cccd}
-          </div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Số điện thoại</span>
-          <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
-            {household.phone}
-          </div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Địa bàn</span>
-          <div className="admin-detail-list-value">{areaLabel}</div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Quy mô canh tác</span>
-          <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
-            {household.plotCount} thửa, {formatVn(household.areaHa, 2)} ha
-          </div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Tài khoản hộ dân</span>
-          <div
-            className="admin-detail-list-value"
-            style={{
-              fontVariantNumeric: "tabular-nums",
-              color: household.accountId ? "#14372f" : "#9a6712",
-              fontWeight: 600,
-            }}
-          >
-            {household.accountId ? household.accountUsername || "Đã cấp tài khoản" : "Chưa cấp tài khoản"}
-          </div>
-        </div>
-        <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Trạng thái</span>
-          <div className="admin-detail-list-value">
+          <div className="hh-profile-status-line">
             <span className={`badge ${statusBadge.badge}`}>{statusBadge.label}</span>
           </div>
+          {hasPendingDeletion && (
+            <p className="hh-profile-pending">Hồ sơ đang chờ Phó HTX phê duyệt yêu cầu xóa</p>
+          )}
         </div>
-      </div>
+
+        <dl className="hh-profile-meta-grid">
+          <div className="hh-profile-meta-item">
+            <dt>Số điện thoại</dt>
+            <dd className="is-num">{household.phone || "Chưa cập nhật"}</dd>
+          </div>
+          <div className="hh-profile-meta-item">
+            <dt>Số CCCD</dt>
+            <dd className="is-num">{household.cccd || "Chưa cập nhật"}</dd>
+          </div>
+          <div className="hh-profile-meta-item">
+            <dt>Tài khoản hộ dân</dt>
+            <dd className={`is-num ${household.accountId ? "is-ok" : "is-warn"}`.trim()}>
+              {household.accountId ? household.accountUsername || "Đã cấp tài khoản" : "Chưa cấp tài khoản"}
+            </dd>
+          </div>
+          <div className="hh-profile-meta-item">
+            <dt>Hiển thị trên QR</dt>
+            <dd className={household.publicTraceConsent ? "is-consent" : "is-muted"}>
+              {household.publicTraceConsent ? "Đồng ý công khai" : "Ẩn danh mặc định"}
+            </dd>
+          </div>
+        </dl>
+
+        {hasProfileActions && (
+          <div className="hh-profile-actions">
+            {onEdit && (
+              <button type="button" className="hh-profile-action-btn" onClick={onEdit}>
+                Chỉnh sửa hồ sơ
+              </button>
+            )}
+            {onIssueAccount && (
+              <button
+                type="button"
+                className={`hh-profile-action-btn ${household.accountId ? "" : "is-primary"}`.trim()}
+                onClick={onIssueAccount}
+              >
+                {household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản mới"}
+              </button>
+            )}
+          </div>
+        )}
+      </section>
 
       <TabBar tabs={tabs} active={tab} onChange={setTab} />
 
@@ -203,9 +306,9 @@ export default function HouseholdDetailModal({
                 return (
                   <tr key={p.code}>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 700, color: zc.text, whiteSpace: "nowrap" }}>{p.code}</td>
-                    <td>{p.parcel || "-"}</td>
-                    <td>{p.sheet || "-"}</td>
-                    <td style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{formatVn(p.areaHa, 2)} ha</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums" }}>{p.parcel || "-"}</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums" }}>{p.sheet || "-"}</td>
+                    <td style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatVn(p.areaHa, 2)} ha</td>
                     <td>{p.variety || "-"}</td>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, whiteSpace: "nowrap" }}>
                       {formatCoords(center?.lat, center?.lng)}
@@ -214,7 +317,7 @@ export default function HouseholdDetailModal({
                       <div style={{ display: "inline-flex", gap: 6, flexWrap: "nowrap", alignItems: "center" }}>
                         <button
                           type="button"
-                          className="btn btn-primary btn-sm"
+                          className="hh-profile-inline-link is-action"
                           onClick={() => {
                             onClose();
                             requestEditPlotShape(p.code);
@@ -228,7 +331,7 @@ export default function HouseholdDetailModal({
                             href={`https://www.google.com/maps?q=${center.lat},${center.lng}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="badge badge-blue"
+                            className="hh-profile-inline-link"
                           >
                             Vị trí
                           </a>
@@ -244,19 +347,7 @@ export default function HouseholdDetailModal({
       )}
 
       {tab === "journal" && (
-        <>
-          {canExportReports && (
-            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => setExportLogbookOpen(true)}
-              >
-                Xuất PDF
-              </button>
-            </div>
-          )}
-          <div className="table-wrap">
+        <div className="table-wrap">
           <table>
             <thead>
               <tr>
@@ -280,7 +371,7 @@ export default function HouseholdDetailModal({
               />
               {journal.rows.map((j) => (
                 <tr key={j.id}>
-                  <td style={{ whiteSpace: "nowrap" }}>{formatDate(j.entryOn)}</td>
+                  <td style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatDate(j.entryOn)}</td>
                   <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#256b45", whiteSpace: "nowrap" }}>{j.plotCode}</td>
                   <td>{j.activity}</td>
                   <td className="cell-wrap" style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{j.detail || "-"}</td>
@@ -299,8 +390,7 @@ export default function HouseholdDetailModal({
                         return (
                           <button
                             type="button"
-                            className="badge badge-blue"
-                            style={{ cursor: "pointer", border: "none", fontFamily: "inherit" }}
+                            className="hh-profile-inline-link"
                             onClick={() =>
                               setPreviewMedia({
                                 urls: rowUrls,
@@ -323,8 +413,7 @@ export default function HouseholdDetailModal({
               ))}
             </tbody>
           </table>
-          </div>
-        </>
+        </div>
       )}
 
       {tab === "violations" && canReadViolations && (
@@ -354,7 +443,7 @@ export default function HouseholdDetailModal({
                 const st = badgeOf(VIOLATION_STATUS, v.status);
                 return (
                   <tr key={v.id}>
-                    <td style={{ whiteSpace: "nowrap" }}>{formatDate(v.detectedOn)}</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatDate(v.detectedOn)}</td>
                     <td>
                       <span className={`badge ${sev.badge}`}>{sev.label}</span>
                     </td>
@@ -370,8 +459,7 @@ export default function HouseholdDetailModal({
                           <div style={{ marginTop: 6 }}>
                             <button
                               type="button"
-                              className="badge badge-blue"
-                              style={{ cursor: "pointer", border: "none", fontFamily: "inherit" }}
+                              className="hh-profile-inline-link"
                               onClick={() =>
                                 setPreviewMedia({
                                   urls: respUrls,
@@ -428,9 +516,9 @@ export default function HouseholdDetailModal({
                   <tr key={t.id}>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#256b45", whiteSpace: "nowrap" }}>{t.code}</td>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{t.plotCode}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{formatDate(t.sampledOn)}</td>
-                    <td>{formatVn(t.cdMgKg, 3)}</td>
-                    <td>{formatVn(t.residueMgKg, 3)}</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatDate(t.sampledOn)}</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums" }}>{formatVn(t.cdMgKg, 3)}</td>
+                    <td style={{ fontVariantNumeric: "tabular-nums" }}>{formatVn(t.residueMgKg, 3)}</td>
                     <td>
                       <span className={`badge ${t.yellowOPositive ? "badge-red" : "badge-green"}`}>
                         {t.yellowOPositive ? "Dương tính" : "Âm tính"}
@@ -447,18 +535,6 @@ export default function HouseholdDetailModal({
         </div>
       )}
 
-      {onIssueAccount && (
-        <div className="hh-detail-account-action">
-          <button
-            type="button"
-            className={`btn ${household.accountId ? "btn-outline" : "btn-primary"} hh-detail-account-btn`}
-            onClick={onIssueAccount}
-          >
-            {household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản mới"}
-          </button>
-        </div>
-      )}
-
       {previewMedia && (
         <MediaBottomSheet
           urls={previewMedia.urls}
@@ -468,16 +544,50 @@ export default function HouseholdDetailModal({
         />
       )}
 
-      {exportLogbookOpen && (
-        <HouseholdLogbookExportModal
-          householdOptions={
-            exportHouseholdOptions.length > 0
-              ? exportHouseholdOptions
-              : [{ value: String(household.id), label: `${household.name} (${household.code})` }]
+      {signboardPickerOpen && (
+        <Modal
+          title="Chọn thửa đất xuất biển QR"
+          onClose={() => setSignboardPickerOpen(false)}
+          width={440}
+          variant="modal"
+          footer={
+            <button type="button" className="btn btn-primary" onClick={() => setSignboardPickerOpen(false)}>
+              Đóng
+            </button>
           }
-          households={exportHouseholds.length > 0 ? exportHouseholds : [household]}
-          initialHouseholdId={String(household.id)}
-          onClose={() => setExportLogbookOpen(false)}
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {householdPlots.map((f) => {
+              const p = f.properties;
+              return (
+                <button
+                  key={p.code}
+                  type="button"
+                  className="hh-profile-action-btn"
+                  style={{ justifyContent: "space-between", height: 42, padding: "0 14px" }}
+                  onClick={() => {
+                    setSignboardPickerOpen(false);
+                    setSignboardPlot(featureToPortalPlot(f, zonePrefix, areaLabel));
+                  }}
+                >
+                  <span style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 700, color: zc.text }}>
+                    {p.code}
+                  </span>
+                  <span style={{ fontVariantNumeric: "tabular-nums", color: "var(--text-secondary)", fontWeight: 500 }}>
+                    {formatVn(p.areaHa, 2)} ha{p.variety ? `, ${p.variety}` : ""}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Modal>
+      )}
+
+      {signboardPlot && (
+        <GardenSignboardModal
+          plot={signboardPlot}
+          householdName={household.name}
+          onClose={() => setSignboardPlot(null)}
         />
       )}
     </Modal>

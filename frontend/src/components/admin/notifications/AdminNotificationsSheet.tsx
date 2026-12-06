@@ -22,7 +22,7 @@ import {
   useSharedQuery,
 } from "@/hooks/use-portal";
 import { api } from "@/lib/api-client";
-import { resetOverlayHistoryOnRouteLeave, useBackLayer, usePersistedState } from "@/lib/back-navigation";
+import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import { markNotificationsReadBatch } from "@/lib/notification-badges";
 import {
@@ -258,7 +258,6 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
   const notifications = useSharedQuery<NotificationList>(enabled ? NOTIFICATIONS_PATH : null);
   const items = notifications.data?.data ?? [];
   const selectedNotif = selectedNotifId !== null ? (items.find((n) => n.id === selectedNotifId) ?? null) : null;
-  useBackLayer(Boolean(open && selectedNotif), () => setSelectedNotifId(null));
 
   const unreadItems = items.filter((n) => !n.readAt);
   const readItems = items.filter((n) => Boolean(n.readAt));
@@ -299,6 +298,11 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
   };
 
   const handleOpenDestination = (item: NotificationItem) => {
+    const rawLink = (item.link || "").trim();
+    if (rawLink.startsWith("/trace/")) {
+      navigateAdminNotification(item, (href) => router.push(href));
+      return;
+    }
     setSelectedNotifId(null);
     setOpen(false);
     navigateAdminNotification(item, (href) => router.push(href));
@@ -361,35 +365,18 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
             }}
             className={`pt-notif-sheet ${selectedNotif ? "is-detail-open" : ""}`.trim()}
             footer={
-              selectedNotif ? (
+              selectedNotif && selectedActionLabel ? (
                 <DrawerSummaryFooter
                   actions={
-                    selectedActionLabel ? (
-                      <div className="pt-notif-detail-actions">
-                        <button
-                          type="button"
-                          className="pt-btn pt-btn-ghost"
-                          onClick={() => setSelectedNotifId(null)}
-                        >
-                          Quay lại
-                        </button>
-                        <button
-                          type="button"
-                          className="pt-btn pt-btn-primary"
-                          onClick={() => handleOpenDestination(selectedNotif)}
-                        >
-                          {selectedActionLabel}
-                        </button>
-                      </div>
-                    ) : (
+                    <div className="pt-notif-detail-actions">
                       <button
                         type="button"
-                        className="pt-drawer-cta"
-                        onClick={() => setSelectedNotifId(null)}
+                        className="pt-btn pt-btn-primary"
+                        onClick={() => handleOpenDestination(selectedNotif)}
                       >
-                        <span>Quay lại thông báo</span>
+                        {selectedActionLabel}
                       </button>
-                    )
+                    </div>
                   }
                 />
               ) : undefined
@@ -413,9 +400,8 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                 </div>
 
                 <h3
-                  className={`notif-detail-title ${
-                    isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
-                  }`.trim()}
+                  className={`notif-detail-title ${isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
+                    }`.trim()}
                 >
                   {selectedNotif.title}
                 </h3>
@@ -434,7 +420,6 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                       className="btn btn-primary"
                       onClick={() => {
                         setSelectedNotifId(null);
-                        setOpen(false);
                         setComposingNotice(true);
                       }}
                       style={{ width: "100%", justifyContent: "center", minHeight: 38 }}
@@ -505,7 +490,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                             const redundantPrefix = `${meta.label}:`;
                             const displayTitle =
                               rawTitle.toLowerCase().startsWith(redundantPrefix.toLowerCase()) &&
-                              rawTitle.length > redundantPrefix.length
+                                rawTitle.length > redundantPrefix.length
                                 ? rawTitle.slice(redundantPrefix.length).trim()
                                 : rawTitle;
                             const singleLinePreview = bodyText
@@ -515,9 +500,8 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                               <button
                                 key={item.id}
                                 type="button"
-                                className={`admin-notif-card has-lead-icon ${
-                                  item.readAt ? "is-read" : "is-unread"
-                                }${isSecurityWarningNotification(item) ? " is-security" : ""}`}
+                                className={`admin-notif-card has-lead-icon ${item.readAt ? "is-read" : "is-unread"
+                                  }${isSecurityWarningNotification(item) ? " is-security" : ""}`}
                                 onClick={() => handleSelect(item)}
                               >
                                 <span className="admin-notif-lead-slot" aria-hidden="true">

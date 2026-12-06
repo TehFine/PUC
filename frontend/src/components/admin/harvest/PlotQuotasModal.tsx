@@ -8,6 +8,7 @@ import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
 import { useHouseholdOptions } from "@/components/admin/shared/options";
 import { Modal, FormError } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
 import { useApi, useMutation } from "@/hooks/use-api";
@@ -201,33 +202,32 @@ export default function PlotQuotasModal({
           </div>
         )}
 
-        <div className="filter-bar" style={{ marginBottom: 12 }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <input
-              type="text"
-              className="filter-input"
-              placeholder="Tìm theo mã thửa, tên hộ, mã hộ hoặc mã vùng PUC…"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-          </div>
-          <select
-            className="filter-select"
-            value={seasonYear}
-            onChange={(e) => setSeasonYear(e.target.value)}
-          >
-            {[currentYear + 1, currentYear, currentYear - 1].map((yr) => (
-              <option key={yr} value={String(yr)}>
-                Mùa vụ {yr}
-              </option>
-            ))}
-          </select>
-          {canEdit && (
-            <button type="button" className="btn btn-primary" onClick={() => openForm("new")}>
-              Thẩm định thửa mới
-            </button>
-          )}
-        </div>
+        <SearchFilterBar
+          value={q}
+          onChange={setQ}
+          placeholder="Tìm theo mã thửa, tên hộ, mã hộ hoặc mã vùng PUC…"
+          filterModalTitle="Lọc hạn ngạch thửa đất"
+          filters={[
+            {
+              id: "seasonYear",
+              label: "Mùa vụ",
+              value: seasonYear,
+              defaultValue: String(currentYear),
+              options: [currentYear + 1, currentYear, currentYear - 1].map((yr) => ({
+                value: String(yr),
+                label: `Mùa vụ ${yr}`,
+              })),
+              onChange: setSeasonYear,
+            },
+          ]}
+          trailing={
+            canEdit ? (
+              <button type="button" className="btn btn-primary" onClick={() => openForm("new")}>
+                Thẩm định thửa mới
+              </button>
+            ) : undefined
+          }
+        />
 
         {editingQuota && canEdit && (
           <form
@@ -235,7 +235,7 @@ export default function PlotQuotasModal({
             style={{
               padding: 14,
               marginBottom: 14,
-              borderRadius: 10,
+              borderRadius: "var(--r-lg)",
               border: "1px solid #cbd5e1",
               background: "#f8fafc",
             }}

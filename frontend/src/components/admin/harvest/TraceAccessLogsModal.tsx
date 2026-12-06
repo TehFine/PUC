@@ -4,6 +4,7 @@ import { useState } from "react";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { Modal } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { ROLE_LABELS } from "@/constants/roles";
 import { useApi } from "@/hooks/use-api";
 import type { TraceAccessLogDto } from "@/types/api";
@@ -55,26 +56,25 @@ export default function TraceAccessLogsModal({
         Mọi lượt quét hoặc tra cứu mã QR có đăng nhập đều được hệ thống ghi nhận tự động (người xem, vai trò, mã lô, thời điểm và kết quả kiểm tra phạm vi) để làm bằng chứng đối chiếu minh bạch.
       </div>
 
-      <div className="filter-bar" style={{ marginBottom: 12 }}>
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm theo mã lô, họ tên hoặc tài khoản người quét…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-          />
-        </div>
-        <select
-          className="filter-select"
-          value={scopeFilter}
-          onChange={(e) => setScopeFilter(e.target.value as "" | "true" | "false")}
-        >
-          <option value="">Tất cả kết quả phạm vi</option>
-          <option value="true">Đúng phạm vi (Cấp chi tiết)</option>
-          <option value="false">Ngoài phạm vi (Từ chối chi tiết)</option>
-        </select>
-      </div>
+      <SearchFilterBar
+        value={q}
+        onChange={setQ}
+        placeholder="Tìm theo mã lô, họ tên hoặc tài khoản người quét…"
+        filterModalTitle="Lọc nhật ký quét QR"
+        filters={[
+          {
+            id: "scopeGranted",
+            label: "Kết quả phạm vi",
+            value: scopeFilter,
+            allLabel: "Tất cả kết quả phạm vi",
+            options: [
+              { value: "true", label: "Đúng phạm vi (Cấp chi tiết)" },
+              { value: "false", label: "Ngoài phạm vi (Từ chối chi tiết)" },
+            ],
+            onChange: (next) => setScopeFilter(next as "" | "true" | "false"),
+          },
+        ]}
+      />
 
       <div className="table-wrap">
         <table>

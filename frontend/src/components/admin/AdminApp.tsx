@@ -289,7 +289,11 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
         clearPersistedUiValue("admin:zones:active-zone");
       }
       const nextUrl = id === "dashboard" ? "/admin" : `/admin?section=${encodeURIComponent(id)}`;
-      if (id !== activeRef.current) {
+      const currentUrl =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+          : "";
+      if (id !== activeRef.current || (currentUrl && nextUrl !== currentUrl)) {
         pushUrlNavigation(nextUrl);
       } else {
         replaceUrlPreservingState(nextUrl);

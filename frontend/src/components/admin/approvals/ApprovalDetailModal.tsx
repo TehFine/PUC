@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
-import { Modal, FormError } from "@/components/ui/Modal";
+import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
 import { useApi, useMutation } from "@/hooks/use-api";
@@ -36,8 +36,7 @@ export function ApprovalDecisionModal({
     return api.post(`/approvals/${approval.id}/reject`, { note: cleanNote ?? "" });
   });
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = async () => {
     if (mode === "reject" && !note.trim()) {
       setNoteError("Vui lòng nhập lý do từ chối hồ sơ.");
       return;
@@ -52,47 +51,39 @@ export function ApprovalDecisionModal({
   };
 
   return (
-    <Modal
+    <ConfirmDialog
+      width={400}
       title={mode === "approve" ? `Duyệt hồ sơ ${approval.code}` : `Từ chối hồ sơ ${approval.code}`}
-      onClose={act.pending ? () => undefined : onClose}
-      width={480}
-      footer={
+      message={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={act.pending}>
-            Hủy
-          </button>
-          <button
-            type="submit"
-            form="approval-decision-form"
-            className={`btn ${mode === "reject" ? "btn-danger" : "btn-primary"}`}
-            disabled={act.pending}
-          >
-            {act.pending ? "Đang xử lý…" : mode === "approve" ? "Xác nhận duyệt" : "Xác nhận từ chối"}
-          </button>
+          Hộ nộp: <strong>{approval.applicantName}</strong> ({approval.requestType})
         </>
       }
+      confirmLabel={mode === "approve" ? "Xác nhận duyệt" : "Xác nhận từ chối"}
+      danger={mode === "reject"}
+      pending={act.pending}
+      error={act.error}
+      onConfirm={() => void submit()}
+      onClose={onClose}
     >
-      <form id="approval-decision-form" onSubmit={(e) => void submit(e)} noValidate>
-        <p style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
-          Hộ nộp: <strong>{approval.applicantName}</strong> - Loại yêu cầu: <strong>{approval.requestType}</strong>
-        </p>
-        <TextAreaField
-          label={mode === "approve" ? "Ghi chú phản hồi (không bắt buộc)" : "Lý do từ chối"}
-          required={mode === "reject"}
-          value={note}
-          onChange={setNote}
-          rows={3}
-          maxLength={1000}
-          placeholder={
-            mode === "approve"
-              ? "VD: Hồ sơ hợp lệ, đã đối chiếu thực địa."
-              : "VD: Thiếu ảnh chụp biên bản cam kết sử dụng thuốc BVTV."
-          }
-          error={noteError}
-        />
-        <FormError message={act.error} />
-      </form>
-    </Modal>
+      <TextAreaField
+        label={mode === "approve" ? "Ghi chú phản hồi (không bắt buộc)" : "Lý do từ chối"}
+        required={mode === "reject"}
+        value={note}
+        onChange={(val) => {
+          setNote(val);
+          if (noteError) setNoteError(null);
+        }}
+        rows={3}
+        maxLength={1000}
+        placeholder={
+          mode === "approve"
+            ? "VD: Hồ sơ hợp lệ, đã đối chiếu thực địa."
+            : "VD: Thiếu ảnh chụp biên bản cam kết sử dụng thuốc BVTV."
+        }
+        error={noteError}
+      />
+    </ConfirmDialog>
   );
 }
 

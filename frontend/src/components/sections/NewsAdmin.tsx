@@ -8,6 +8,7 @@ import NewsFormModal from "@/components/admin/news/NewsFormModal";
 import NewsPreviewModal from "@/components/admin/news/NewsPreviewModal";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { NEWS_CATEGORIES } from "@/components/landing/news-data";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { useApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -88,32 +89,35 @@ export default function NewsAdmin() {
       )}
 
       {/* Bộ lọc & Danh sách bài viết */}
-      <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 220 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm kiếm bài viết theo tiêu đề, tác giả, tóm tắt..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <select className="filter-select" value={selectedCat} onChange={(e) => setSelectedCat(e.target.value)}>
-          {NEWS_CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id === "all" ? "" : c.id}>
-              {c.label}
-            </option>
-          ))}
-        </select>
-        <select className="filter-select" value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)}>
-          <option value="">Mọi trạng thái</option>
-          <option value="published">Đã xuất bản</option>
-          <option value="draft">Bản nháp</option>
-        </select>
-        <span className="filter-bar-count">
-          Hiển thị <strong>{newsList.rows.length}</strong> bài viết
-        </span>
-      </div>
+      <SearchFilterBar
+        value={search}
+        onChange={setSearch}
+        placeholder="Tìm kiếm bài viết theo tiêu đề, tác giả, tóm tắt..."
+        filterModalTitle="Lọc bài viết tin tức"
+        filters={[
+          {
+            id: "category",
+            label: "Chuyên mục",
+            value: selectedCat,
+            options: NEWS_CATEGORIES.map((c) => ({
+              value: c.id === "all" ? "" : c.id,
+              label: c.label,
+            })),
+            onChange: setSelectedCat,
+          },
+          {
+            id: "status",
+            label: "Trạng thái",
+            value: selectedStatus,
+            allLabel: "Mọi trạng thái",
+            options: [
+              { value: "published", label: "Đã xuất bản" },
+              { value: "draft", label: "Bản nháp" },
+            ],
+            onChange: setSelectedStatus,
+          },
+        ]}
+      />
 
       <div className="table-wrap">
         <table className="news-admin-table">
@@ -182,63 +186,63 @@ export default function NewsAdmin() {
                       </div>
                     </div>
                   </td>
-                    <td>
-                      <span className={`badge ${catMeta.badge}`}>{catMeta.label}</span>
-                    </td>
-                    <td style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
-                      {formatVnDate(article.publishedOn)}
-                    </td>
-                    <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{article.author}</td>
-                    <td>
-                      <span className={`badge ${isPublished ? "badge-green" : "badge-gold"}`}>
-                        {isPublished ? "Đã xuất bản" : "Bản nháp"}
-                      </span>
-                    </td>
-                    <td style={{ textAlign: "right" }}>
-                      <div style={{ display: "inline-flex", gap: 5, flexWrap: "wrap", justifyContent: "flex-end" }}>
-                        {canUpdateNews && (
-                          <button
-                            type="button"
-                            className={`btn btn-sm ${isPublished ? "btn-outline" : "btn-primary"}`}
-                            disabled={togglePublish.pending}
-                            onClick={() => void handleTogglePublish(article)}
-                          >
-                            {isPublished ? "Gỡ đăng" : "Xuất bản"}
-                          </button>
-                        )}
+                  <td>
+                    <span className={`badge ${catMeta.badge}`}>{catMeta.label}</span>
+                  </td>
+                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                    {formatVnDate(article.publishedOn)}
+                  </td>
+                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{article.author}</td>
+                  <td>
+                    <span className={`badge ${isPublished ? "badge-green" : "badge-gold"}`}>
+                      {isPublished ? "Đã xuất bản" : "Bản nháp"}
+                    </span>
+                  </td>
+                  <td style={{ textAlign: "right" }}>
+                    <div style={{ display: "inline-flex", gap: 5, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                      {canUpdateNews && (
+                        <button
+                          type="button"
+                          className={`btn btn-sm ${isPublished ? "btn-outline" : "btn-primary"}`}
+                          disabled={togglePublish.pending}
+                          onClick={() => void handleTogglePublish(article)}
+                        >
+                          {isPublished ? "Gỡ đăng" : "Xuất bản"}
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => setPreviewArticle(article)}
+                      >
+                        Xem
+                      </button>
+                      {canUpdateNews && (
                         <button
                           type="button"
                           className="btn btn-outline btn-sm"
-                          onClick={() => setPreviewArticle(article)}
+                          onClick={() => setEditingArticle(article)}
                         >
-                          Xem
+                          Sửa
                         </button>
-                        {canUpdateNews && (
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-sm"
-                            onClick={() => setEditingArticle(article)}
-                          >
-                            Sửa
-                          </button>
-                        )}
-                        {canDeleteNews && (
-                          <button
-                            type="button"
-                            className="btn btn-danger btn-sm"
-                            onClick={() => setDeletingArticle(article)}
-                          >
-                            Xóa
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      )}
+                      {canDeleteNews && (
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => setDeletingArticle(article)}
+                        >
+                          Xóa
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
 
       {editingArticle && (
         <NewsFormModal
