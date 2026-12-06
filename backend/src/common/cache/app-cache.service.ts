@@ -29,7 +29,7 @@ export const ALL_CACHE_TAGS: readonly CacheTag[] = [
  * được ánh xạ mảng rỗng `[]` để thao tác ghi log truy vết không làm trôi bộ nhớ đệm nghiệp vụ một cách vô ích.
  */
 const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
-  users: ["auth", "dashboard", "trace"],
+  users: ["auth", "dashboard", "trace", "uploads"],
   refresh_tokens: ["auth"],
   auth_otp_challenges: ["auth"],
   password_reset_requests: ["dashboard"],

@@ -1,5 +1,6 @@
 import type { AuditService } from "../audit/audit.service";
 import { AppException, notFound, unauthorized } from "../common/errors/app.exception";
+import { publicAttachmentUrlSql } from "../common/sql/rows";
 import type { DatabaseService } from "../database/database.service";
 import type { NotificationsService } from "../notifications/notifications.service";
 import type { AuthUser } from "./auth-user";
@@ -27,7 +28,15 @@ export const USER_AUTH_COLUMNS = `
   u.id, u.full_name, u.username, u.email, u.google_sub, u.password_hash, u.role, u.status,
   u.village_id, u.household_id, u.enterprise_id, u.assigned_commune, u.assigned_region,
   u.coop_code, u.two_factor_enabled, u.two_factor_secret, u.two_factor_backup_codes,
-  u.two_factor_last_used_step, u.two_factor_failed_count, u.failed_login_count, u.locked_until, u.token_version
+  u.two_factor_last_used_step, u.two_factor_failed_count, u.failed_login_count, u.locked_until, u.token_version,
+  ${publicAttachmentUrlSql("COALESCE(u.avatar_id, (SELECT h_av.avatar_id FROM households h_av WHERE h_av.id = u.household_id))")} AS avatar_url,
+  COALESCE(
+    CASE
+      WHEN u.household_id IS NOT NULL THEN (SELECT h_av.public_trace_consent FROM households h_av WHERE h_av.id = u.household_id)
+      ELSE u.public_avatar_consent
+    END,
+    false
+  ) AS public_avatar_consent
 `;
 
 export interface LoginAttemptBucket {
@@ -66,6 +75,8 @@ export interface UserRow {
   failed_login_count: number;
   locked_until: Date | null;
   token_version: number;
+  avatar_url?: string | null;
+  public_avatar_consent?: boolean;
 }
 
 export interface ClientMeta {
@@ -271,6 +282,8 @@ export function rowToAuthUser(user: UserRow, sessionId?: number | null): AuthUse
     assignedRegion: user.assigned_region ?? null,
     coopCode: user.coop_code || "HTX-CUNE",
     twoFactorEnabled: Boolean(user.two_factor_enabled),
+    avatarUrl: user.avatar_url ?? null,
+    publicAvatarConsent: Boolean(user.public_avatar_consent),
     sessionId: sessionId ?? null,
   };
 }
@@ -290,6 +303,8 @@ export function buildSessionResult(user: AuthUser): SessionResult {
       assignedRegion: user.assignedRegion ?? null,
       coopCode: user.coopCode || "HTX-CUNE",
       twoFactorEnabled: Boolean(user.twoFactorEnabled),
+      avatarUrl: user.avatarUrl ?? null,
+      publicAvatarConsent: Boolean(user.publicAvatarConsent),
       sessionId: user.sessionId ?? null,
     },
     permissions: permissionsFor(user.role),

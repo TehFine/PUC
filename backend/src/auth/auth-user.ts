@@ -19,6 +19,10 @@ export interface AuthUser {
   coopCode?: string;
   /** Đã bật xác thực 2 lớp (OTP) hay chưa. */
   twoFactorEnabled?: boolean;
+  /** Đường dẫn ảnh đại diện hiện tại của tài khoản (hoặc hộ gắn kèm). */
+  avatarUrl?: string | null;
+  /** Tùy chọn hiển thị công khai ảnh đại diện. */
+  publicAvatarConsent?: boolean;
   /** Mã phiên đăng nhập (refresh_tokens.id) phục vụ đăng xuất từ xa từng thiết bị. */
   sessionId?: number | null;
 }

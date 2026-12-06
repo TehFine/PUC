@@ -71,9 +71,32 @@ export class ProfileService {
     return { account: camelRow(account), household: camelRow(household) };
   }
 
+  async revealCccd(user: AuthUser, context: ClientContext): Promise<{ cccd: string | null }> {
+    const householdId = householdIdOf(user);
+    const { rows } = await this.db.query<{ code: string; cccd: string | null }>(
+      "SELECT code, NULLIF(btrim(cccd), '') AS cccd FROM households WHERE id = $1 LIMIT 1",
+      [householdId],
+    );
+    const hh = rows[0];
+    if (!hh) throw notFound("Không tìm thấy hộ của tài khoản này.");
+
+    await this.audit.write(
+      { ip: context.ip, user },
+      {
+        action: "Nông hộ xem số CCCD đầy đủ",
+        object: hh.code,
+        detail: "Hiển thị đầy đủ số CCCD của chính chủ hộ trên màn hình hồ sơ cá nhân",
+      },
+    );
+
+    return { cccd: hh.cccd ?? null };
+  }
+
   async updateAvatar(avatarId: number | null, user: AuthUser, context: ClientContext) {
     const householdId = householdIdOf(user);
-    const [validId] = await this.uploads.assertUsable(avatarId ? [avatarId] : [], user, "avatar", householdId);
+    const [validId] = await this.uploads.assertUsable(avatarId ? [avatarId] : [], user, "avatar", householdId, {
+      imagesOnly: true,
+    });
     const nextAvatarId = validId ?? null;
 
     const updated = await this.db.query<{ code: string; name: string; avatar_url: string | null }>(
@@ -85,6 +108,10 @@ export class ProfileService {
     );
     if (updated.rowCount === 0) throw notFound("Không tìm thấy hộ của tài khoản này.");
     const hhRow = updated.rows[0];
+
+    if (await hasPublicColumn(this.db, "users", "avatar_id")) {
+      await this.db.query("UPDATE users SET avatar_id = $1 WHERE id = $2", [nextAvatarId, user.id]);
+    }
 
     await this.audit.write(
       { ip: context.ip, user },
@@ -109,6 +136,13 @@ export class ProfileService {
     );
     if (updated.rowCount === 0) throw notFound("Không tìm thấy hộ của tài khoản này.");
     const hhRow = updated.rows[0];
+
+    if (await hasPublicColumn(this.db, "users", "public_avatar_consent")) {
+      await this.db.query("UPDATE users SET public_avatar_consent = $1 WHERE id = $2", [
+        publicTraceConsent,
+        user.id,
+      ]);
+    }
 
     await this.audit.write(
       { ip: context.ip, user },

@@ -3,6 +3,8 @@ import { Reflector } from "@nestjs/core";
 import type { Response } from "express";
 import { AppCacheService } from "../../common/cache/app-cache.service";
 import { AppException, unauthorized } from "../../common/errors/app.exception";
+import { publicAttachmentUrlSql } from "../../common/sql/rows";
+import { hasPublicColumn } from "../../common/sql/schema-cache";
 import {
   type RequestWithVerifiedToken,
   VERIFIED_TOKEN_CACHE_KEY,
@@ -29,6 +31,8 @@ interface UserSessionSnapshot {
   coop_code: string;
   two_factor_enabled: boolean;
   token_version: number;
+  avatar_url: string | null;
+  public_avatar_consent: boolean;
   session_active: boolean;
   session_expires_ms: number | null;
   session_user_agent: string | null;
@@ -52,20 +56,35 @@ export class JwtAuthGuard implements CanActivate {
     private readonly db: DatabaseService,
     private readonly defense: SecurityDefenseService,
     @Optional() private readonly cache?: AppCacheService,
-  ) {}
+  ) { }
 
-  private queryUserAndSession(userId: number, sessionId: number): Promise<UserSessionSnapshot | null> {
+  private async queryUserAndSession(userId: number, sessionId: number): Promise<UserSessionSnapshot | null> {
+    const [hasUserAvatarCol, hasUserAvatarConsentCol] = await Promise.all([
+      hasPublicColumn(this.db, "users", "avatar_id"),
+      hasPublicColumn(this.db, "users", "public_avatar_consent"),
+    ]);
+    const avatarExpr = hasUserAvatarCol
+      ? publicAttachmentUrlSql("COALESCE(u.avatar_id, hh.avatar_id)")
+      : publicAttachmentUrlSql("hh.avatar_id");
+    const consentExpr =
+      hasUserAvatarCol && hasUserAvatarConsentCol
+        ? "COALESCE(CASE WHEN u.household_id IS NOT NULL THEN hh.public_trace_consent ELSE u.public_avatar_consent END, false)"
+        : "COALESCE(hh.public_trace_consent, false)";
+
     return this.db
       .query<UserSessionSnapshot>(
         `SELECT u.id, u.full_name, u.username, u.email, u.role, u.status, u.village_id, u.household_id,
                 u.enterprise_id, ent.status AS enterprise_status,
                 u.assigned_commune, u.assigned_region, u.coop_code,
                 u.two_factor_enabled, u.token_version,
+                ${avatarExpr} AS avatar_url,
+                ${consentExpr} AS public_avatar_consent,
                 (rt.id IS NOT NULL) AS session_active,
                 (EXTRACT(EPOCH FROM rt.expires_at) * 1000)::float8 AS session_expires_ms,
                 rt.user_agent AS session_user_agent
          FROM users u
          LEFT JOIN enterprises ent ON ent.id = u.enterprise_id
+         LEFT JOIN households hh ON hh.id = u.household_id
          LEFT JOIN refresh_tokens rt
            ON rt.id = $2::bigint AND rt.user_id = u.id AND rt.revoked_at IS NULL AND rt.expires_at > now()
          WHERE u.id = $1`,
@@ -166,6 +185,8 @@ export class JwtAuthGuard implements CanActivate {
       assignedRegion: row.assigned_region ?? null,
       coopCode: row.coop_code || "HTX-CUNE",
       twoFactorEnabled: Boolean(row.two_factor_enabled),
+      avatarUrl: row.avatar_url ?? null,
+      publicAvatarConsent: Boolean(row.public_avatar_consent),
       sessionId: verified.sessionId,
     };
     return true;

@@ -738,6 +738,7 @@ export async function cleanupExpiredOrphanAttachmentsFlow(
     hasVarieties,
     hasDiseasesImg,
     hasLotProdImg,
+    hasUserAvatarCol,
   ] = await Promise.all([
     hasPublicTable(db, "care_milestone_declarations"),
     hasPublicTable(db, "approval_attachments"),
@@ -747,6 +748,7 @@ export async function cleanupExpiredOrphanAttachmentsFlow(
     hasPublicTable(db, "varieties"),
     hasPublicColumn(db, "diseases", "image_url"),
     hasPublicColumn(db, "harvest_lots", "product_image_id"),
+    hasPublicColumn(db, "users", "avatar_id"),
   ]);
 
   const extraChecks: string[] = [];
@@ -769,6 +771,11 @@ export async function cleanupExpiredOrphanAttachmentsFlow(
   if (hasLotProdImg) {
     extraChecks.push(
       `AND NOT EXISTS (SELECT 1 FROM harvest_lots hl WHERE hl.product_image_id = a.id)`,
+    );
+  }
+  if (hasUserAvatarCol) {
+    extraChecks.push(
+      `AND NOT EXISTS (SELECT 1 FROM users u WHERE u.avatar_id = a.id)`,
     );
   }
   if (hasNews) {

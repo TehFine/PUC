@@ -33,6 +33,9 @@ export function assertCanWritePurpose(purpose: UploadPurpose, user: AuthUser): v
     }
     return;
   }
+  if (purpose === "avatar") {
+    return;
+  }
   const resource = PURPOSE_WRITE_RESOURCE[purpose];
   if (!can(user.role, resource, "create") && !can(user.role, resource, "update")) {
     throw forbidden();
@@ -257,6 +260,9 @@ export async function assertAttachmentReadable(
 ): Promise<void> {
   if (attachment.purpose === "catalog") return;
   if (!user) throw notFound("Không tìm thấy tệp đính kèm.");
+  if (attachment.owner_user_id !== null && Number(attachment.owner_user_id) === Number(user.id)) {
+    return;
+  }
   if (attachment.purpose === "news") {
     if (isStaffInCuneCoopScope(user, false) && can(user.role, "news", "read")) return;
     throw notFound("Không tìm thấy tệp đính kèm.");
@@ -483,13 +489,36 @@ export async function findPublicAttachmentByToken(
     }
 
     if (attachment.purpose === "avatar") {
+      const [hasUserAvatarCol, hasUserAvatarConsentCol] = await Promise.all([
+        hasPublicColumn(db, "users", "avatar_id"),
+        hasPublicColumn(db, "users", "public_avatar_consent"),
+      ]);
+      const userCurrentClause = hasUserAvatarCol
+        ? "OR EXISTS (SELECT 1 FROM users u WHERE u.avatar_id = $1 AND u.status = 'active')"
+        : "";
+      const userConsentClause =
+        hasUserAvatarCol && hasUserAvatarConsentCol
+          ? `OR EXISTS (
+               SELECT 1 FROM users u
+               WHERE u.avatar_id = $1
+                 AND u.status = 'active'
+                 AND u.household_id IS NULL
+                 AND COALESCE(u.public_avatar_consent, false) = true
+             )`
+          : "";
       const avatarCheck = await db.query<{ is_current: boolean; is_consented: boolean }>(
-        `SELECT EXISTS (SELECT 1 FROM households h WHERE h.avatar_id = $1) AS is_current,
-                EXISTS (
-                  SELECT 1 FROM households h
-                  WHERE h.avatar_id = $1
-                    AND COALESCE(h.public_trace_consent, false) = true
-                    AND h.status = 'qualified'
+        `SELECT (
+                  EXISTS (SELECT 1 FROM households h WHERE h.avatar_id = $1)
+                  ${userCurrentClause}
+                ) AS is_current,
+                (
+                  EXISTS (
+                    SELECT 1 FROM households h
+                    WHERE h.avatar_id = $1
+                      AND COALESCE(h.public_trace_consent, false) = true
+                      AND h.status = 'qualified'
+                  )
+                  ${userConsentClause}
                 ) AS is_consented`,
         [attachment.id],
       );

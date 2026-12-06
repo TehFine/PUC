@@ -1,7 +1,10 @@
-import { Body, Controller, Get, Ip, Patch } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Ip, Patch, Post, Res } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import { IsBoolean, IsInt, IsOptional, Min } from "class-validator";
+import type { Response } from "express";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
+import { RateLimitTier } from "../../common/throttler/rate-limit.policy";
 import { ProfileService } from "./profile.service";
 
 export class UpdateHouseholdAvatarDto {
@@ -16,7 +19,7 @@ export class UpdateTraceConsentDto {
   publicTraceConsent!: boolean;
 }
 
-/** `GET /api/portal/profile`, `PATCH /api/portal/profile/avatar` & `PATCH /api/portal/profile/trace-consent`. */
+/** `GET /api/portal/profile`, `POST /api/portal/profile/reveal-cccd`, `PATCH /api/portal/profile/avatar` & `PATCH /api/portal/profile/trace-consent`. */
 @Controller("portal")
 export class ProfileController {
   constructor(private readonly service: ProfileService) {}
@@ -25,6 +28,19 @@ export class ProfileController {
   @Authorize("portal", "read")
   profile(@CurrentUser() user: AuthUser) {
     return this.service.profile(user);
+  }
+
+  @Post("profile/reveal-cccd")
+  @HttpCode(200)
+  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Authorize("portal", "read")
+  revealCccd(
+    @CurrentUser() user: AuthUser,
+    @Ip() ip: string,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    return this.service.revealCccd(user, { ip });
   }
 
   @Patch("profile/avatar")

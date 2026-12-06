@@ -1,12 +1,15 @@
 import {
   buildMessage,
+  IsBoolean,
   IsEmail,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
   MaxLength,
+  Min,
   MinLength,
   ValidateBy,
 } from "class-validator";
@@ -277,4 +280,18 @@ export class ReportClientSecurityEventDto {
   @IsString()
   @MaxLength(200)
   path?: string | null;
+}
+
+/** Cập nhật hoặc gỡ ảnh đại diện của tài khoản đang đăng nhập. */
+export class UpdateUserAvatarDto {
+  @IsOptional()
+  @IsInt({ message: "Mã ảnh đại diện không hợp lệ." })
+  @Min(1, { message: "Mã ảnh đại diện không hợp lệ." })
+  avatarId?: number | null;
+}
+
+/** Bật hoặc tắt tùy chọn hiển thị công khai ảnh đại diện của tài khoản đang đăng nhập. */
+export class UpdateUserAvatarConsentDto {
+  @IsBoolean({ message: "Giá trị tùy chọn hiển thị công khai không hợp lệ." })
+  publicAvatarConsent!: boolean;
 }

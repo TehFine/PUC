@@ -1,12 +1,14 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import bcrypt from "bcryptjs";
 import { AuditService } from "../audit/audit.service";
 import { buildTwoFactorKeyring, type TwoFactorKeyring } from "../common/crypto/secret-box";
-import { AppException, badRequest, unauthorized } from "../common/errors/app.exception";
+import { AppException, badRequest, notFound, unauthorized } from "../common/errors/app.exception";
+import { publicAttachmentUrlSql } from "../common/sql/rows";
 import type { AppConfig } from "../config/configuration";
 import { DatabaseService } from "../database/database.service";
 import { NotificationsService } from "../notifications/notifications.service";
+import { UploadsService } from "../uploads/uploads.service";
 import {
   constantTimeEqualStr,
   createOtpChallengeFlow,
@@ -88,6 +90,7 @@ export class AuthService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     config: ConfigService<AppConfig, true>,
+    @Optional() private readonly uploads?: UploadsService,
   ) {
     this.refreshTtlDays = config.get("jwt", { infer: true }).refreshTtlDays;
     this.isProduction = config.get("isProduction", { infer: true });
@@ -988,6 +991,92 @@ export class AuthService {
       user,
       ip,
     );
+  }
+
+  /** Cập nhật hoặc gỡ ảnh đại diện của tài khoản đang đăng nhập (đồng bộ sang hộ nếu là nông hộ). */
+  async updateAvatar(user: AuthUser, avatarId: number | null, ip?: string): Promise<{ avatarUrl: string | null }> {
+    let nextAvatarId: number | null = null;
+    if (avatarId !== null && avatarId !== undefined) {
+      if (this.uploads) {
+        const [validId] = await this.uploads.assertUsable([avatarId], user, "avatar", user.householdId, {
+          imagesOnly: true,
+        });
+        nextAvatarId = validId ?? null;
+      } else {
+        const { rows } = await this.db.query<{ id: number; mime_type: string }>(
+          `SELECT id, mime_type
+           FROM attachments
+           WHERE id = $1 AND owner_user_id = $2 AND purpose = 'avatar'
+           LIMIT 1`,
+          [avatarId, user.id],
+        );
+        const att = rows[0];
+        if (!att || !att.mime_type.startsWith("image/")) {
+          throw badRequest("Tệp ảnh đại diện không hợp lệ hoặc không thuộc về bạn.");
+        }
+        nextAvatarId = Number(att.id);
+      }
+    }
+
+    const updated = await this.db.query<{ avatar_url: string | null }>(
+      `UPDATE users u
+       SET avatar_id = $1
+       WHERE u.id = $2
+       RETURNING ${publicAttachmentUrlSql("u.avatar_id")} AS avatar_url`,
+      [nextAvatarId, user.id],
+    );
+    if (updated.rowCount === 0) throw notFound("Không tìm thấy tài khoản.");
+
+    if (user.role === "farmer" && user.householdId !== null) {
+      await this.db.query("UPDATE households SET avatar_id = $1 WHERE id = $2", [nextAvatarId, user.householdId]);
+    }
+
+    await this.audit.write(
+      { ip, user },
+      {
+        action: nextAvatarId ? "Cập nhật ảnh đại diện" : "Gỡ ảnh đại diện",
+        object: user.username,
+        detail: nextAvatarId ? `Ảnh đính kèm #${nextAvatarId}` : "Xóa ảnh đại diện tài khoản",
+      },
+    );
+
+    return { avatarUrl: updated.rows[0]?.avatar_url ?? null };
+  }
+
+  /** Bật/tắt tùy chọn hiển thị công khai ảnh đại diện của tài khoản (đồng bộ với quyền QR của hộ nếu là nông hộ). */
+  async updateAvatarConsent(
+    user: AuthUser,
+    publicAvatarConsent: boolean,
+    ip?: string,
+  ): Promise<{ publicAvatarConsent: boolean }> {
+    const updated = await this.db.query<{ public_avatar_consent: boolean }>(
+      `UPDATE users
+       SET public_avatar_consent = $1
+       WHERE id = $2
+       RETURNING public_avatar_consent`,
+      [publicAvatarConsent, user.id],
+    );
+    if (updated.rowCount === 0) throw notFound("Không tìm thấy tài khoản.");
+
+    if (user.role === "farmer" && user.householdId !== null) {
+      await this.db.query("UPDATE households SET public_trace_consent = $1 WHERE id = $2", [
+        publicAvatarConsent,
+        user.householdId,
+      ]);
+    }
+
+    await this.audit.write(
+      { ip, user },
+      {
+        action: "Cập nhật quyền hiển thị công khai ảnh đại diện",
+        object: user.username,
+        detail: publicAvatarConsent
+          ? "Cho phép hiển thị công khai ảnh đại diện"
+          : "Tắt hiển thị công khai ảnh đại diện",
+      },
+    );
+
+    return { publicAvatarConsent: Boolean(updated.rows[0]?.public_avatar_consent) };
   }
 
   private async revokeAllSessions(userId: number) {

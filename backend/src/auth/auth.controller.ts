@@ -17,6 +17,8 @@ import {
   RegisterDto,
   ReportClientSecurityEventDto,
   UpdateProfileDto,
+  UpdateUserAvatarConsentDto,
+  UpdateUserAvatarDto,
   VerifyOtpChallengeDto,
 } from "./dto/auth.dto";
 import { SecurityDefenseService } from "./security-defense.service";
@@ -132,6 +134,18 @@ export class AuthController {
   @Patch("profile")
   updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto, @Ip() ip: string) {
     return this.auth.updateProfile(user, dto, ip);
+  }
+
+  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Patch("profile/avatar")
+  updateAvatar(@CurrentUser() user: AuthUser, @Body() dto: UpdateUserAvatarDto, @Ip() ip: string) {
+    return this.auth.updateAvatar(user, dto.avatarId ?? null, ip);
+  }
+
+  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Patch("profile/avatar-consent")
+  updateAvatarConsent(@CurrentUser() user: AuthUser, @Body() dto: UpdateUserAvatarConsentDto, @Ip() ip: string) {
+    return this.auth.updateAvatarConsent(user, dto.publicAvatarConsent, ip);
   }
 
   @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
