@@ -109,6 +109,75 @@ describe("Đồng bộ vùng sóng yếu & Chống ghi trùng bằng X-Idempoten
     }
   });
 
+  it("chịu tải an toàn không lỗi 500 và không nhân đôi bản ghi khi tự đồng bộ đua luồng với thao tác bấm tay nhiều lần", async () => {
+    const farmerAn = await loggedIn("0905123456");
+    const up = await farmerAn
+      .post("/api/uploads")
+      .field("purpose", "journal")
+      .attach("file", TINY_PNG, "burst-sync.png");
+    expect(up.status).toBe(201);
+
+    const idemKey = `puc_burst_race_${Date.now()}`;
+    const uniqueDetail = `Kiểm thử bấm trùng đồng bộ ${Date.now()}`;
+    const payload = {
+      plotCode: "TH1-001",
+      activity: "Cắt cỏ & Dọn vườn",
+      detail: uniqueDetail,
+      photoId: up.body.id,
+      photoIds: [up.body.id],
+      offlineQueued: true,
+    };
+
+    let createdId = 0;
+    try {
+      // Giả lập 4 yêu cầu bắn song song cùng lúc (tự đồng bộ + người dùng bấm tay liên tiếp / mở 2 tab)
+      const burstResponses = await Promise.all(
+        Array.from({ length: 4 }, () =>
+          farmerAn.post("/api/portal/journal").set("X-Idempotency-Key", idemKey).send(payload),
+        ),
+      );
+
+      for (const r of burstResponses) {
+        expect([201, 409]).toContain(r.status);
+        if (r.status === 201) {
+          createdId = r.body.id as number;
+        } else {
+          expect(r.body.code).toBe("IDEMPOTENCY_IN_PROGRESS");
+        }
+      }
+      expect(createdId).toBeGreaterThan(0);
+
+      // Ngay sau khi hệ thống đã tự đồng bộ xong, người dùng lại lỡ bấm "Đồng bộ ngay" thêm 2 lần nữa
+      const lateTap1 = await farmerAn
+        .post("/api/portal/journal")
+        .set("X-Idempotency-Key", idemKey)
+        .send(payload);
+      const lateTap2 = await farmerAn
+        .post("/api/portal/journal")
+        .set("X-Idempotency-Key", idemKey)
+        .send({ ...payload, offlineQueued: false });
+
+      expect(lateTap1.status).toBe(201);
+      expect(lateTap1.headers["x-idempotency-replayed"]).toBe("true");
+      expect(lateTap1.body.id).toBe(createdId);
+      expect(lateTap2.status).toBe(201);
+      expect(lateTap2.headers["x-idempotency-replayed"]).toBe("true");
+      expect(lateTap2.body.id).toBe(createdId);
+
+      // Xác nhận trong cơ sở dữ liệu chỉ có đúng 1 bản ghi duy nhất
+      const list = await farmerAn.get("/api/portal/journal");
+      expect(list.status).toBe(200);
+      const matches = (list.body.data as Array<{ id: number; detail?: string }>).filter(
+        (j) => j.detail === uniqueDetail,
+      );
+      expect(matches).toHaveLength(1);
+    } finally {
+      if (createdId > 0) {
+        await farmerAn.delete(`/api/portal/journal/${createdId}`);
+      }
+    }
+  });
+
   it("tự động khôi phục ảnh hiện trường từ PostgreSQL TOAST khi ổ đĩa tạm bị xóa (Render khởi động lại hoặc đồng bộ nhiều máy)", async () => {
     const farmerAn = await loggedIn("0905123456");
     const admin = await loggedIn("0901234567");

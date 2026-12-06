@@ -141,16 +141,28 @@ export class IdempotencyInterceptor implements NestInterceptor {
       );
     }
 
+    let released = false;
+    const releaseOnce = () => {
+      if (!released) {
+        released = true;
+        this.idempotency.releaseInflight(userId, idemKey);
+      }
+    };
+
     return next.handle().pipe(
       mergeMap(async (result) => {
-        const statusCode = res.statusCode >= 200 && res.statusCode < 300 ? res.statusCode : 200;
-        await this.idempotency
-          .saveCompleted(userId, idemKey, method, normalizedPath, statusCode, result, requestHash)
-          .catch(() => undefined);
-        return result;
+        try {
+          const statusCode = res.statusCode >= 200 && res.statusCode < 300 ? res.statusCode : 200;
+          await this.idempotency
+            .saveCompleted(userId, idemKey, method, normalizedPath, statusCode, result, requestHash)
+            .catch(() => undefined);
+          return result;
+        } finally {
+          releaseOnce();
+        }
       }),
       finalize(() => {
-        this.idempotency.releaseInflight(userId, idemKey);
+        releaseOnce();
       }),
     );
   }
