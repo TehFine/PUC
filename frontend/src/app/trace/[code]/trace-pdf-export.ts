@@ -43,15 +43,22 @@ async function fetchAsDataUri(rawUrl: string, timeoutMs = 4500): Promise<string 
   }
 
   const isSameOrigin = resolvedUrl.origin === window.location.origin;
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  const supportsTimeoutSignal =
+    typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function";
+  const fallbackController = supportsTimeoutSignal ? null : new AbortController();
+  const timer = fallbackController
+    ? window.setTimeout(() => fallbackController.abort(), timeoutMs)
+    : undefined;
+  const signal = supportsTimeoutSignal
+    ? AbortSignal.timeout(timeoutMs)
+    : fallbackController!.signal;
 
   try {
     const res = await fetch(resolvedUrl.href, {
       mode: isSameOrigin ? "same-origin" : "cors",
       credentials: isSameOrigin ? "include" : "omit",
       cache: "force-cache",
-      signal: controller.signal,
+      signal,
     });
     if (!res.ok) return null;
     const blob = await res.blob();
@@ -66,7 +73,7 @@ async function fetchAsDataUri(rawUrl: string, timeoutMs = 4500): Promise<string 
   } catch {
     return null;
   } finally {
-    window.clearTimeout(timer);
+    if (timer !== undefined) window.clearTimeout(timer);
   }
 }
 

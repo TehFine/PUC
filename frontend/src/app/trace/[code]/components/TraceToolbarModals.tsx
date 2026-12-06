@@ -233,51 +233,24 @@ export function TraceLookupErrorCard({
 export function TraceStatusAndTierBanners({
   lang,
   activeKind,
-  data,
   ac,
   pub,
   switchingTier,
   onClearAuditPass,
   onSwitchAccount,
   onSelectTier,
-  onOpenAccessRequestModal,
 }: {
   lang: TraceLang;
   activeKind: TraceTargetKind;
-  data: TraceData;
   ac: TraceAccessControl;
   pub: TracePublicData;
   switchingTier: boolean;
   onClearAuditPass: () => void;
   onSwitchAccount: () => void;
   onSelectTier: (tier: ViewerTier) => void;
-  onOpenAccessRequestModal: () => void;
 }) {
   const t = TRACE_UI_COPY[lang];
   const isFarmerViewer = ac.isAuthenticated && ac.viewerRole === "farmer";
-  const farmerOwnDossierUnlocked =
-    isFarmerViewer && Boolean(data.enterpriseData || data.fieldAuditData);
-  const farmerOwnLotContribUnlocked =
-    isFarmerViewer &&
-    !farmerOwnDossierUnlocked &&
-    Boolean(pub.producer.dossierContributors?.some((r) => r.visibilityLevel !== "public"));
-  const farmerStatusNote = farmerOwnDossierUnlocked
-    ? lang === "en"
-      ? "Unlocked household cultivation diary, orchard boundary, and lab records"
-      : lang === "zh"
-        ? "已开启本户农事日志、地块边界与检测档案"
-        : "Đã mở dữ liệu canh tác, ranh giới thửa và kiểm nghiệm của hộ"
-    : farmerOwnLotContribUnlocked
-      ? lang === "en"
-        ? "Unlocked your household's plot and contributed weight in this lot"
-        : lang === "zh"
-          ? "已开启本户在此批次中的地块与交售产量明细"
-          : "Đã mở thông tin thửa vườn và sản lượng đóng góp của hộ trên lô này"
-      : lang === "en"
-        ? "Viewing with member farmer account permissions"
-        : lang === "zh"
-          ? "已按合作社成员农户权限开启浏览"
-          : "Đang mở quyền xem theo vai trò nông hộ thành viên";
 
   return (
     <>
@@ -359,19 +332,21 @@ export function TraceStatusAndTierBanners({
       {(ac.isAuthenticated || Boolean(ac.temporaryGrant?.active) || ac.actualTier !== "public") && (
         <section
           className="tr-tier-bar no-print"
-          aria-label="Thông tin tài khoản và cấp độ truy xuất"
+          aria-label="Thông tin người xem truy xuất"
         >
           <div className="tr-tier-bar-info">
             {ac.isAuthenticated && (
               <div className="tr-tier-role-line">
-                <span>
-                  Tài khoản: <strong>{ac.viewerName || "Người dùng"}</strong> (
-                  {ac.viewerRole ? ROLE_LABELS[ac.viewerRole] : ac.viewerTierLabel})
-                </span>
+                {isFarmerViewer ? (
+                  <strong data-no-translate="true">{ac.viewerName || "Nông hộ"}</strong>
+                ) : (
+                  <span>
+                    {lang === "en" ? "Account: " : lang === "zh" ? "当前账号：" : "Tài khoản: "}
+                    <strong data-no-translate="true">{ac.viewerName || "Người dùng"}</strong> (
+                    {ac.viewerRole ? ROLE_LABELS[ac.viewerRole] : ac.viewerTierLabel})
+                  </span>
+                )}
               </div>
-            )}
-            {isFarmerViewer && !ac.temporaryGrant?.active && (
-              <span className="tr-tier-audit-note">{farmerStatusNote}</span>
             )}
             {ac.temporaryGrant?.active && (
               <div className="tr-tier-role-line is-tabular">
@@ -392,86 +367,53 @@ export function TraceStatusAndTierBanners({
             )}
           </div>
 
-          <div className="tr-tier-actions-right">
-            {ac.actualTier !== "public" ? (
-              <>
-                <div className="tr-tier-switch" role="tablist" aria-label="Chọn chế độ hiển thị">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={ac.viewerTier === "public"}
-                    disabled={switchingTier}
-                    className={`tr-tier-btn ${ac.viewerTier === "public" ? "is-active" : ""}`}
-                    onClick={() => onSelectTier("public")}
-                  >
-                    Công khai
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={ac.viewerTier === "enterprise"}
-                    disabled={switchingTier}
-                    className={`tr-tier-btn ${ac.viewerTier === "enterprise" ? "is-active" : ""}`}
-                    onClick={() => onSelectTier("enterprise")}
-                  >
-                    Đối tác
-                  </button>
-                  {ac.actualTier === "authority" && (
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={ac.viewerTier === "authority"}
-                      disabled={switchingTier}
-                      className={`tr-tier-btn ${ac.viewerTier === "authority" ? "is-active" : ""}`}
-                      onClick={() => onSelectTier("authority")}
-                    >
-                      Quản lý
-                    </button>
-                  )}
-                </div>
-                {ac.temporaryGrant?.active && (
-                  <button
-                    type="button"
-                    className="tr-tier-sub-action-btn"
-                    onClick={onClearAuditPass}
-                  >
-                    Thoát quyền tạm thời
-                  </button>
-                )}
-                {ac.isAuthenticated && (
-                  <button type="button" className="tr-tier-sub-action-btn" onClick={onSwitchAccount}>
-                    {t.scopeAccess.switchAccountBtn}
-                  </button>
-                )}
-              </>
-            ) : isFarmerViewer ? (
-              <>
-                <Link
-                  href="/portal"
-                  className="tr-tier-sub-action-btn is-primary"
-                  onClick={() => resetOverlayHistoryOnRouteLeave()}
-                >
-                  {lang === "en" ? "Farmer Portal" : lang === "zh" ? "农户门户" : "Cổng hộ dân"}
-                </Link>
-                <button type="button" className="tr-tier-sub-action-btn" onClick={onSwitchAccount}>
-                  {t.scopeAccess.switchAccountBtn}
-                </button>
-              </>
-            ) : (
-              <>
+          {ac.actualTier !== "public" && (
+            <div className="tr-tier-actions-right">
+              <div className="tr-tier-switch" role="tablist" aria-label="Chọn chế độ hiển thị">
                 <button
                   type="button"
-                  className="tr-tier-sub-action-btn is-primary"
-                  onClick={onOpenAccessRequestModal}
+                  role="tab"
+                  aria-selected={ac.viewerTier === "public"}
+                  disabled={switchingTier}
+                  className={`tr-tier-btn ${ac.viewerTier === "public" ? "is-active" : ""}`}
+                  onClick={() => onSelectTier("public")}
                 >
-                  Yêu cầu cấp quyền
+                  Công khai
                 </button>
-                <button type="button" className="tr-tier-sub-action-btn" onClick={onSwitchAccount}>
-                  {t.scopeAccess.switchAccountBtn}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={ac.viewerTier === "enterprise"}
+                  disabled={switchingTier}
+                  className={`tr-tier-btn ${ac.viewerTier === "enterprise" ? "is-active" : ""}`}
+                  onClick={() => onSelectTier("enterprise")}
+                >
+                  Đối tác
                 </button>
-              </>
-            )}
-          </div>
+                {ac.actualTier === "authority" && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={ac.viewerTier === "authority"}
+                    disabled={switchingTier}
+                    className={`tr-tier-btn ${ac.viewerTier === "authority" ? "is-active" : ""}`}
+                    onClick={() => onSelectTier("authority")}
+                  >
+                    Quản lý
+                  </button>
+                )}
+              </div>
+              {ac.temporaryGrant?.active && (
+                <button
+                  type="button"
+                  className="tr-tier-sub-action-btn"
+                  onClick={onClearAuditPass}
+                >
+                  Thoát quyền tạm thời
+                </button>
+              )}
+            </div>
+          )}
         </section>
       )}
 
@@ -567,7 +509,6 @@ export function TraceExternalToolsSection({
   copied,
   auditPass,
   loginWithNextHref,
-  openAccessReqCount,
   onGrantActivated,
   onDeviceBlocked,
 }: {
@@ -586,7 +527,6 @@ export function TraceExternalToolsSection({
   copied: boolean;
   auditPass: string | null;
   loginWithNextHref: string;
-  openAccessReqCount: number;
   onGrantActivated: (passToken: string, grantedTier: "enterprise" | "authority") => void;
   onDeviceBlocked: (retryAfterSeconds: number, blockedUntil?: string | null) => void;
 }) {
@@ -634,13 +574,11 @@ export function TraceExternalToolsSection({
         lang={lang}
         actualTier={ac.actualTier}
         isAuthenticated={ac.isAuthenticated}
-        viewerRole={ac.viewerRole}
         fieldAuditPassActive={Boolean(ac.fieldAuditPass?.active)}
         loginHref={loginWithNextHref}
         defaultRequesterName={
           ac.isAuthenticated && ac.actualTier !== "authority" ? ac.viewerName : null
         }
-        externalOpenTrigger={openAccessReqCount}
         onGrantActivated={onGrantActivated}
         onDeviceBlocked={onDeviceBlocked}
       />

@@ -32,11 +32,9 @@ interface TraceAccessRequestBannerProps {
   lang: TraceLang;
   actualTier: "public" | "enterprise" | "authority";
   isAuthenticated: boolean;
-  viewerRole?: string | null;
   fieldAuditPassActive: boolean;
   loginHref: string;
   defaultRequesterName?: string | null;
-  externalOpenTrigger?: number;
   onGrantActivated: (passToken: string, grantedTier: "enterprise" | "authority") => void;
   onDeviceBlocked?: (retryAfterSeconds: number, blockedUntil?: string | null) => void;
 }
@@ -261,11 +259,9 @@ export default function TraceAccessRequestBanner({
   lang,
   actualTier,
   isAuthenticated,
-  viewerRole,
   fieldAuditPassActive,
   loginHref,
   defaultRequesterName,
-  externalOpenTrigger = 0,
   onGrantActivated,
   onDeviceBlocked,
 }: TraceAccessRequestBannerProps) {
@@ -309,19 +305,6 @@ export default function TraceAccessRequestBanner({
     setPrevScannedCode(scannedCode);
     setSavedReq(readSavedReq());
     setWarningNotice(null);
-  }
-
-  const [prevExternalTrigger, setPrevExternalTrigger] = useState(externalOpenTrigger);
-  if (prevExternalTrigger !== externalOpenTrigger) {
-    setPrevExternalTrigger(externalOpenTrigger);
-    if (externalOpenTrigger > 0) {
-      setFormError(null);
-      setFormErrorIsWarn(false);
-      if (!requesterName && safeDefaultName) {
-        setRequesterName(safeDefaultName);
-      }
-      setModalOpen(true);
-    }
   }
 
   const closeModal = useCallback(() => {
@@ -658,10 +641,8 @@ export default function TraceAccessRequestBanner({
   const isApprovedOnCurrentCode =
     savedReq?.status === "approved" &&
     savedReq.scannedCode?.toUpperCase() === scannedCode.toUpperCase();
-  const hideBannerCard =
-    fieldAuditPassActive ||
-    isApprovedOnCurrentCode ||
-    (isAuthenticated && viewerRole === "farmer" && !savedReq);
+  const hideBannerCard = fieldAuditPassActive || isApprovedOnCurrentCode;
+  const canShowLoginLink = !isAuthenticated || actualTier === "public";
 
   const renderRequestStatusSection = () => {
     if (savedReq?.status === "pending") {
@@ -677,7 +658,7 @@ export default function TraceAccessRequestBanner({
             </p>
           )}
           <div className="tr-uac-actions">
-            {!isAuthenticated && (
+            {canShowLoginLink && (
               <Link href={loginHref} className="tr-uac-btn-solid">
                 {c.loginBtn}
               </Link>
@@ -703,7 +684,7 @@ export default function TraceAccessRequestBanner({
             {c.rejectedDescFmt(savedReq.reviewNote ?? null)}
           </p>
           <div className="tr-uac-actions">
-            {!isAuthenticated && (
+            {canShowLoginLink && (
               <Link href={loginHref} className="tr-uac-btn-solid">
                 {c.loginBtn}
               </Link>
@@ -747,14 +728,14 @@ export default function TraceAccessRequestBanner({
                 )}
               </div>
               <div className="tr-uac-actions">
-                {!isAuthenticated && (
+                {canShowLoginLink && (
                   <Link href={loginHref} className="tr-uac-btn-solid">
                     {c.loginBtn}
                   </Link>
                 )}
                 <button
                   type="button"
-                  className={isAuthenticated ? "tr-uac-btn-solid" : "tr-uac-btn-outline is-strong"}
+                  className={!canShowLoginLink ? "tr-uac-btn-solid" : "tr-uac-btn-outline is-strong"}
                   onClick={openRequestModal}
                 >
                   {c.requestBtn}

@@ -156,7 +156,6 @@ export default function TraceView() {
   const [selectedView, setSelectedView] = useState<ViewerTier | null>(() => readInitialViewParam());
   const [auditPass, setAuditPass] = useState<string | null>(() => readInitialAuditPass());
   const [suppressTempGrant, setSuppressTempGrant] = useState(false);
-  const [openAccessReqCount, setOpenAccessReqCount] = useState(0);
   const [loading, setLoading] = useState(() => Boolean(code));
   const [switchingTier, setSwitchingTier] = useState(false);
   const [errorKind, setErrorKind] = useState<ErrorKind | null>(() => (code ? null : "invalid"));
@@ -973,14 +972,12 @@ export default function TraceView() {
             <TraceStatusAndTierBanners
               lang={lang}
               activeKind={activeKind}
-              data={data}
               ac={ac}
               pub={pub}
               switchingTier={switchingTier}
               onClearAuditPass={handleClearAuditPass}
               onSwitchAccount={() => void handleSwitchAccount()}
               onSelectTier={handleSelectTier}
-              onOpenAccessRequestModal={() => setOpenAccessReqCount((c) => c + 1)}
             />
 
             <PaginatedA4Dossier
@@ -1008,7 +1005,6 @@ export default function TraceView() {
               copied={copied}
               auditPass={auditPass}
               loginWithNextHref={loginWithNextHref}
-              openAccessReqCount={openAccessReqCount}
               onGrantActivated={handleGrantActivated}
               onDeviceBlocked={handleDeviceBlocked}
             />
