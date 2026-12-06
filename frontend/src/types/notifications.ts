@@ -23,6 +23,7 @@ export interface NotificationItem {
 export interface NotificationList {
   data: NotificationItem[];
   unread: number;
+  read?: number;
 }
 
 export type SystemAlertSeverity = "critical" | "warning" | "info";

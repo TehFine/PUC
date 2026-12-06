@@ -346,6 +346,7 @@ export interface AppNotification {
 export interface NotificationList {
   data: AppNotification[];
   unread: number;
+  read?: number;
 }
 
 export interface PortalList<T> {

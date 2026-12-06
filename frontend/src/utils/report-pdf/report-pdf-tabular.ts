@@ -4,6 +4,7 @@ import {
   collectSelfHostedFontCss,
   escapeHtml,
   formatIsoToVn,
+  normalizeReportAdminText,
   prepareEvidencePhotos,
   printHtmlViaHiddenIframe,
   renderCellHtml,
@@ -12,10 +13,19 @@ import {
   updatePrintWindowStatus,
   waitForDocumentAssetsReady,
 } from "./report-pdf-media";
+import {
+  buildA4ColgroupHtml,
+  buildA4PaginatorScript,
+  buildSharedA4SheetCss,
+  chunkPhotosIntoPairs,
+  getTableDensityClass,
+  selectPdfColumns,
+} from "./report-pdf-paginator";
 import type {
   PreparedPhoto,
   PrintableReportContextMeta,
   PrintableReportDocSpec,
+  PrintableReportRenderOptions,
   ReportDataPayload,
 } from "./report-pdf.types";
 
@@ -23,7 +33,7 @@ function buildPhotoAppendixCardHtml(photo: PreparedPhoto): string {
   const isVerified =
     photo.verificationLabel.startsWith("HTX") || photo.verificationLabel.startsWith("Đạt");
   const verifyClass = isVerified ? "status-verified" : "status-declared";
-  const detailLine = photo.detailSummary ? truncateText(photo.detailSummary, 145) : "";
+  const detailLine = photo.detailSummary ? truncateText(photo.detailSummary, 135) : "";
 
   const mediaHtml = photo.failed
     ? `<div class="photo-fallback">Không tải được tệp ảnh gốc trên thiết bị này (${escapeHtml(photo.refCode)})</div>`
@@ -32,7 +42,7 @@ function buildPhotoAppendixCardHtml(photo: PreparedPhoto): string {
   return `<article class="evidence-card">
     <div class="evidence-card-head">
       <span class="evidence-ref">${escapeHtml(photo.refCode)}</span>
-      <span class="evidence-date">Ngày: ${escapeHtml(photo.date || "-")} | Thửa: ${escapeHtml(photo.plotCode || "-")}</span>
+      <span class="evidence-date">Ngày ${escapeHtml(photo.date || "-")}, Thửa ${escapeHtml(photo.plotCode || "-")}</span>
     </div>
     <div class="evidence-frame">
       ${mediaHtml}
@@ -47,13 +57,24 @@ function buildPhotoAppendixCardHtml(photo: PreparedPhoto): string {
   </article>`;
 }
 
+function buildPhotoPairsHtml(photos: PreparedPhoto[]): string {
+  return chunkPhotosIntoPairs(photos)
+    .map(
+      (pair) =>
+        `<div class="a4-photo-pair" data-photo-pair="1">${pair.map(buildPhotoAppendixCardHtml).join("")}</div>`,
+    )
+    .join("");
+}
+
 export function buildTabularManagementReportHtml(
   report: PrintableReportDocSpec,
   data: ReportDataPayload,
   meta: PrintableReportContextMeta,
   preparedPhotos: PreparedPhoto[],
   qrDataUrl: string | null,
+  options?: PrintableReportRenderOptions,
 ): string {
+  const previewOnly = Boolean(options?.previewOnly);
   const origin = typeof window !== "undefined" ? window.location.origin : "https://htxcune.com";
   const fontFaceCss = collectSelfHostedFontCss();
   const now = new Date();
@@ -66,11 +87,7 @@ export function buildTabularManagementReportHtml(
 
   const isHouseholdDetail = data.mode === "household_detail" && Boolean(data.householdMeta);
   const hh = data.householdMeta ?? null;
-  const usePortraitA4 = isHouseholdDetail && data.headers.length <= 9;
-  const pageOrientationCss = usePortraitA4
-    ? "@page { size: A4 portrait; margin: 0; }"
-    : "@page { size: A4 landscape; margin: 0; }";
-  const sheetMaxWidth = usePortraitA4 ? "210mm" : "297mm";
+  const coop = data.coopMeta ?? null;
 
   const dateRangeLabel =
     meta.from && meta.to
@@ -81,29 +98,37 @@ export function buildTabularManagementReportHtml(
           ? `Tính đến ngày ${formatIsoToVn(meta.to)}`
           : "Toàn bộ thời gian canh tác";
 
-  const coopUpperName = (
-    hh?.coopLegalName || "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né"
-  ).toUpperCase();
-  const coopSubLine = hh?.coopAddress || "Xã Krông Búk, Tỉnh Đắk Lắk";
+  const coopLegalRaw =
+    hh?.coopLegalName ||
+    coop?.coopLegalName ||
+    "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né";
+  const coopUpperName = coopLegalRaw.toUpperCase();
+  const coopSubLine = normalizeReportAdminText(
+    hh?.coopAddress || coop?.coopAddress || "Xã Krông Búk, Tỉnh Đắk Lắk",
+  );
 
-  const theadHtml = data.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+  const pdfTable = selectPdfColumns(data.type, data.headers, data.rows, isHouseholdDetail);
+  const colgroupHtml = buildA4ColgroupHtml(pdfTable.headers);
+  const densityClass = getTableDensityClass(pdfTable.headers.length);
+
+  const theadHtml = pdfTable.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
   const tbodyHtml =
-    data.rows.length === 0
-      ? `<tr><td colspan="${data.headers.length + 1}" class="empty-cell">Chưa có dữ liệu phù hợp trong khoảng thời gian đã chọn.</td></tr>`
-      : data.rows
-        .map(
-          (row, idx) =>
-            `<tr><td class="col-stt">${idx + 1}</td>${row
-              .map((cell) => `<td>${renderCellHtml(cell, origin)}</td>`)
-              .join("")}</tr>`,
-        )
-        .join("");
+    pdfTable.rows.length === 0
+      ? `<tr><td colspan="${pdfTable.headers.length + 1}" class="empty-cell">Chưa có dữ liệu phù hợp trong khoảng thời gian đã chọn.</td></tr>`
+      : pdfTable.rows
+          .map(
+            (row, idx) =>
+              `<tr><td class="col-stt">${idx + 1}</td>${row
+                .map((cell) => `<td>${renderCellHtml(cell, origin)}</td>`)
+                .join("")}</tr>`,
+          )
+          .join("");
 
   const stats = data.summaryStats;
   const statsStripHtml = stats
-    ? `<div class="stats-strip">
+    ? `<section class="stats-strip" data-sec="block">
         <div class="stat-cell">
-          <span class="stat-label">Tổng mục ghi nhận</span>
+          <span class="stat-label">Tổng mục thực tế</span>
           <strong class="stat-val">${stats.totalRecords}</strong>
         </div>
         <div class="stat-cell">
@@ -122,15 +147,35 @@ export function buildTabularManagementReportHtml(
           <span class="stat-label">Ảnh hiện trường</span>
           <strong class="stat-val">${stats.fieldPhotoCount}${stats.videoCount > 0 ? ` (${stats.videoCount} video)` : ""}</strong>
         </div>
-        ${stats.invoicePhotoCount > 0
-      ? `<div class="stat-cell">
+        ${
+          stats.invoicePhotoCount > 0
+            ? `<div class="stat-cell">
                  <span class="stat-label">Chứng từ vật tư</span>
                  <strong class="stat-val">${stats.invoicePhotoCount}</strong>
                </div>`
-      : ""
-    }
-      </div>`
-    : "";
+            : ""
+        }
+      </section>`
+    : coop && !hh
+      ? `<section class="stats-strip" data-sec="block">
+          <div class="stat-cell">
+            <span class="stat-label">Nông hộ trong phạm vi</span>
+            <strong class="stat-val">${coop.activeHouseholdCount} hộ</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Tổng thửa thực tế</span>
+            <strong class="stat-val">${coop.totalPlotCount} thửa</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Tổng diện tích thực tế</span>
+            <strong class="stat-val">${coop.totalAreaHa} ha</strong>
+          </div>
+          <div class="stat-cell">
+            <span class="stat-label">Tổng bản ghi báo cáo</span>
+            <strong class="stat-val">${Number(data.total) || 0}</strong>
+          </div>
+        </section>`
+      : "";
 
   let householdProfileHtml = "";
   if (hh) {
@@ -139,36 +184,37 @@ export function buildTabularManagementReportHtml(
     const plotsLine =
       hh.plots.length > 0
         ? hh.plots
-          .map(
-            (p) =>
-              `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
-          )
-          .join("; ")
+            .map(
+              (p) =>
+                `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
+            )
+            .join("; ")
         : `Tổng ${hh.plotCount} thửa (${hh.areaHa} ha)`;
 
-    householdProfileHtml = `<section class="hh-dossier-box">
+    householdProfileHtml = `<section class="hh-dossier-box" data-sec="block">
       <div class="hh-dossier-main">
         <div class="hh-section-heading">Thông tin định danh nông hộ và vùng trồng</div>
         <div class="hh-info-grid">
           <div><strong>Chủ hộ canh tác:</strong> ${escapeHtml(hh.name)}</div>
           <div><strong>Mã hộ thành viên:</strong> <span class="num">${escapeHtml(hh.code)}</span></div>
-          <div><strong>Địa bàn thôn / tổ:</strong> ${escapeHtml(hh.villageName)}</div>
-          <div><strong>Điện thoại / CCCD:</strong> <span class="num">${escapeHtml(hh.phone || "-")} | ${escapeHtml(hh.cccd || "-")}</span></div>
+          <div><strong>Địa bàn thôn / tổ:</strong> ${escapeHtml(normalizeReportAdminText(hh.villageName))}</div>
+          <div><strong>Điện thoại, CCCD:</strong> <span class="num">${escapeHtml(hh.phone || "-")}, ${escapeHtml(hh.cccd || "-")}</span></div>
           <div><strong>Mã vùng trồng (PUC):</strong> <span class="num">${escapeHtml(hh.pucCode)}</span></div>
           <div><strong>Mã Hải quan TQ (GACC):</strong> <span class="num">${escapeHtml(hh.gaccCode || "Theo hồ sơ vùng trồng")}</span></div>
-          <div><strong>Quy mô canh tác:</strong> <span class="num">${hh.plotCount} thửa, ${hh.areaHa} ha</span></div>
+          <div><strong>Quy mô thực tế:</strong> <span class="num">${hh.plotCount} thửa, ${hh.areaHa} ha</span></div>
           <div><strong>Trạng thái thẩm định:</strong> ${escapeHtml(hh.statusLabel)}</div>
           <div class="hh-info-span-all"><strong>Đơn vị vùng trồng:</strong> ${escapeHtml(hh.zoneName)}</div>
           <div class="hh-info-span-all"><strong>Chi tiết thửa vườn:</strong> <span class="num">${escapeHtml(plotsLine)}</span></div>
         </div>
       </div>
       <div class="hh-dossier-qr">
-        ${qrDataUrl
-        ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="hh-qr-img" />`
-        : `<div class="hh-qr-placeholder">QR HỒ SƠ SỐ</div>`
-      }
+        ${
+          qrDataUrl
+            ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="hh-qr-img" />`
+            : `<div class="hh-qr-placeholder">QR HỒ SƠ SỐ</div>`
+        }
         <div class="hh-qr-caption">Hồ sơ truy xuất trực tuyến</div>
-        <a href="${escapeHtml(fullTraceUrl)}" target="_blank" rel="noopener noreferrer" class="hh-qr-path">${escapeHtml(safeTracePath)}</a>
+        <a href="${escapeHtml(fullTraceUrl)}" target="_blank" rel="noopener noreferrer" class="hh-qr-path">${escapeHtml(hh.code)}</a>
       </div>
     </section>`;
   }
@@ -176,172 +222,153 @@ export function buildTabularManagementReportHtml(
   const fieldPhotos = preparedPhotos.filter((p) => p.category !== "invoice");
   const invoicePhotos = preparedPhotos.filter((p) => p.category === "invoice");
   const hasPhotoAppendix = fieldPhotos.length > 0 || invoicePhotos.length > 0;
-  const gridColsClass = usePortraitA4 ? "evidence-grid-2" : "evidence-grid-3";
 
-  let appendixHtml = "";
+  const tableSectionTitle = hasPhotoAppendix
+    ? "Phần I. Bảng kê hồ sơ theo trình tự thời gian"
+    : "Bảng kê dữ liệu chi tiết";
+  const tableContTitle = `${tableSectionTitle} (tiếp theo)`;
+
+  const tableSectionHtml = `<section class="tab-ledger-sec" data-sec="table">
+    <div class="part-heading-bar" data-sec-strip="1" data-cont-title="${escapeHtml(tableContTitle)}">
+      <h2 class="part-heading" data-strip-title="1">${escapeHtml(tableSectionTitle)}</h2>
+      <span class="part-sub">Tổng số bản ghi thực tế: ${Number(data.total) || 0}</span>
+    </div>
+    <table class="data-table ${densityClass}">
+      ${colgroupHtml}
+      <thead>
+        <tr>
+          <th class="col-stt">STT</th>
+          ${theadHtml}
+        </tr>
+      </thead>
+      <tbody>
+        ${tbodyHtml}
+      </tbody>
+    </table>
+  </section>`;
+
+  const appendixSectionsHtml: string[] = [];
   if (hasPhotoAppendix) {
     const truncatedCount = Number(data.truncatedPhotoCount ?? 0);
-    appendixHtml = `<section class="appendix-section">
-      <div class="part-heading-bar">
-        <h2 class="part-heading">Phần II. Phụ lục hình ảnh minh chứng thực địa</h2>
-        <span class="part-sub">Mỗi hình ảnh được đánh mã đối chiếu trực tiếp với dòng nhật ký tương ứng tại Phần I</span>
-      </div>
-      ${fieldPhotos.length > 0
-        ? `<div class="appendix-group">
-               ${invoicePhotos.length > 0
-          ? `<h3 class="appendix-subhead">1. Hình ảnh hiện trường chăm sóc và bảo vệ thực vật (${fieldPhotos.length} ảnh)</h3>`
-          : ""
-        }
-               <div class="evidence-grid ${gridColsClass}">
-                 ${fieldPhotos.map(buildPhotoAppendixCardHtml).join("")}
-               </div>
-             </div>`
-        : ""
-      }
-      ${invoicePhotos.length > 0
-        ? `<div class="appendix-group">
-               <h3 class="appendix-subhead">${fieldPhotos.length > 0 ? "2." : "1."} Chứng từ và hóa đơn vật tư nông nghiệp lưu nội bộ (${invoicePhotos.length} ảnh)</h3>
-               <div class="evidence-grid ${gridColsClass}">
-                 ${invoicePhotos.map(buildPhotoAppendixCardHtml).join("")}
-               </div>
-             </div>`
-        : ""
-      }
-      ${truncatedCount > 0
-        ? `<p class="appendix-note">Ghi chú: Còn ${truncatedCount} hình ảnh bổ sung của hộ được lưu trữ nguyên bản trên hệ thống điện tử. Quét mã QR ở đầu hồ sơ để tra cứu toàn bộ ảnh độ phân giải gốc.</p>`
-        : ""
-      }
-    </section>`;
+    if (fieldPhotos.length > 0) {
+      const subheadHtml =
+        invoicePhotos.length > 0
+          ? `<h3 class="appendix-subhead" data-photo-subhead="1" data-cont-subhead="1. Hình ảnh hiện trường khắc phục và giám sát (tiếp theo)">1. Hình ảnh hiện trường khắc phục và giám sát (${fieldPhotos.length} ảnh)</h3>`
+          : "";
+      appendixSectionsHtml.push(`<section class="appendix-section" data-sec="photo-grid" data-break-before="1">
+        <div class="part-heading-bar" data-sec-strip="1" data-cont-title="Phần II. Phụ lục hình ảnh minh chứng thực địa (tiếp theo)">
+          <h2 class="part-heading" data-strip-title="1">Phần II. Phụ lục hình ảnh minh chứng thực địa</h2>
+          <span class="part-sub">Đối chiếu trực tiếp với Phần I (${preparedPhotos.length} ảnh)</span>
+        </div>
+        ${subheadHtml}
+        ${buildPhotoPairsHtml(fieldPhotos)}
+      </section>`);
+    }
+    if (invoicePhotos.length > 0) {
+      const invIdx = fieldPhotos.length > 0 ? "2." : "1.";
+      appendixSectionsHtml.push(`<section class="appendix-section" data-sec="photo-grid"${fieldPhotos.length === 0 ? ' data-break-before="1"' : ""}>
+        <h3 class="appendix-subhead" data-photo-subhead="1" data-cont-subhead="${invIdx} Chứng từ và hóa đơn vật tư lưu nội bộ (tiếp theo)">${invIdx} Chứng từ và hóa đơn vật tư lưu nội bộ (${invoicePhotos.length} ảnh)</h3>
+        ${buildPhotoPairsHtml(invoicePhotos)}
+      </section>`);
+    }
+    if (truncatedCount > 0) {
+      appendixSectionsHtml.push(
+        `<section data-sec="block"><p class="appendix-note">Ghi chú: Còn ${truncatedCount} hình ảnh bổ sung của hộ được lưu trữ nguyên bản trên hệ thống điện tử.</p></section>`,
+      );
+    }
   }
 
-  const summaryModeNoteHtml = !isHouseholdDetail
-    ? `<p class="summary-mode-note">Ghi chú: Để đảm bảo tốc độ tra cứu và dung lượng tệp in ổn định cho báo cáo nhiều hộ, hình ảnh hiện trường độ phân giải cao được liên kết qua đường dẫn hồ sơ số của từng hộ hoặc xuất chi tiết theo từng nông hộ riêng biệt.</p>`
-    : "";
+  const summaryBlockHtml = `<section class="doc-summary-block" data-sec="block">
+    <div class="doc-summary">Tổng số bản ghi thực tế: ${Number(data.total) || 0}${
+      hasPhotoAppendix ? `, tổng số hình ảnh phụ lục: ${preparedPhotos.length}` : ""
+    }</div>
+    ${
+      !isHouseholdDetail
+        ? `<p class="summary-mode-note">Ghi chú: Dữ liệu báo cáo được trích xuất trực tiếp từ cơ sở dữ liệu thời gian thực của Hợp tác xã trên chuẩn khổ giấy A4 dọc.</p>`
+        : ""
+    }
+  </section>`;
 
   const leftSigRole = isHouseholdDetail ? "Đại diện Nông hộ canh tác" : "Người lập biểu";
   const leftSigName = hh ? escapeHtml(hh.name) : "";
   const docFullLabel = `${report.docTitle}${hh ? ` - ${hh.code}` : ""} - HTX Cư Né`;
 
-  const closingBlockHtml = `
-    <section class="doc-signatures">
-      <div class="sig-box">
-        <div class="sig-date">&nbsp;</div>
-        <div class="sig-role">${escapeHtml(leftSigRole)}</div>
-        <div class="sig-note">(Ký, ghi rõ họ tên)</div>
-        ${leftSigName ? `<div class="sig-name">${leftSigName}</div>` : ""}
-      </div>
-      <div class="sig-box">
-        <div class="sig-date">Ngày ${day} tháng ${month} năm ${year}</div>
-        <div class="sig-role">TM. Ban Giám đốc HTX Cư Né</div>
-        <div class="sig-note">(Ký tên, đóng dấu xác nhận)</div>
-      </div>
-    </section>
-    <footer class="doc-export-foot">
-      <span>${escapeHtml(docFullLabel)}</span>
-      <span>Thời điểm xuất báo cáo: ${escapeHtml(exportedAtLabel)}</span>
-    </footer>`;
+  const closingBlockHtml = `<section class="doc-signatures" data-sec="block">
+    <div class="sig-box">
+      <div class="sig-date">&nbsp;</div>
+      <div class="sig-role">${escapeHtml(leftSigRole)}</div>
+      <div class="sig-note">(Ký, ghi rõ họ tên)</div>
+      ${leftSigName ? `<div class="sig-name">${leftSigName}</div>` : ""}
+    </div>
+    <div class="sig-box">
+      <div class="sig-date">Ngày ${day} tháng ${month} năm ${year}</div>
+      <div class="sig-role">TM. Ban Giám đốc HTX Cư Né</div>
+      <div class="sig-note">(Ký tên, đóng dấu xác nhận)</div>
+    </div>
+  </section>`;
+
+  const contRightMeta = hh
+    ? `${report.title.toUpperCase()} / MÃ HỘ: ${hh.code}`
+    : `${report.title.toUpperCase()} / ${normalizeReportAdminText(meta.villageName || "TOÀN VÙNG TRỒNG")}`;
+
+  const toolbarHtml = previewOnly
+    ? ""
+    : `<div class="print-toolbar no-print">
+    <div class="print-toolbar-info">
+      <span>${
+        isHouseholdDetail
+          ? `Hồ sơ chi tiết nông hộ ${escapeHtml(hh?.code || "")} (${Number(data.total) || 0} bản ghi${hasPhotoAppendix ? `, kèm ${preparedPhotos.length} ảnh` : ""})`
+          : `${escapeHtml(report.title)} (${Number(data.total) || 0} bản ghi)`
+      }</span>
+      <span id="report-page-count-badge" class="print-page-pill">Đang dàn trang A4...</span>
+      <span id="report-live-notice" class="print-live-notice">Có dữ liệu mới vừa cập nhật</span>
+    </div>
+    <div class="print-toolbar-actions">
+      <button type="button" id="report-btn-refresh" class="print-btn refresh">Cập nhật số liệu mới</button>
+      <button type="button" id="report-btn-print" class="print-btn">In báo cáo / Lưu PDF</button>
+      <button type="button" id="report-btn-close" class="print-btn secondary">Đóng cửa sổ</button>
+    </div>
+  </div>`;
 
   return `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${escapeHtml(docFullLabel)}</title>
   <style>
     ${fontFaceCss}
-    ${pageOrientationCss}
-    * {
-      box-sizing: border-box;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-    body {
-      font-family: "Bai Jamjuree", Arial, Helvetica, sans-serif;
-      font-variant-numeric: tabular-nums;
-      color: #121212;
-      margin: 0;
-      padding: 20px 16px 36px;
-      background: #f7f7f5;
-      font-size: 12.5px;
-      line-height: 1.45;
-    }
-    .num {
-      font-variant-numeric: tabular-nums;
-    }
-    .print-toolbar {
-      max-width: ${sheetMaxWidth};
-      margin: 0 auto 14px;
+    ${buildSharedA4SheetCss(previewOnly)}
+
+    .doc-full-head {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      background: #ffffff;
-      border: 1px solid #d4d4d2;
-      border-radius: 6px;
-      box-shadow: 0 2px 8px rgba(20, 55, 47, 0.05);
-    }
-    .print-toolbar-info {
-      font-size: 12.5px;
-      color: #5f6d66;
-      font-weight: 600;
-    }
-    .print-toolbar-actions {
-      display: flex;
-      gap: 8px;
-    }
-    .print-btn {
-      padding: 7px 14px;
-      border-radius: 6px;
-      border: 1px solid #14372f;
-      background: #14372f;
-      color: #ffffff;
-      font-family: "Bai Jamjuree", Arial, Helvetica, sans-serif;
-      font-weight: 600;
-      font-size: 12.5px;
-      cursor: pointer;
-      outline: none;
-    }
-    .print-btn:focus-visible {
-      box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.28);
-    }
-    .print-btn.secondary {
-      background: #ffffff;
-      color: #14372f;
-      border-color: #d4d4d2;
-    }
-    .a4-sheet-container {
-      max-width: ${sheetMaxWidth};
-      margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid #d4d4d2;
-      padding: 14mm;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      flex-direction: column;
+      gap: 10px;
     }
     .doc-header {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 16px;
-      padding-bottom: 10px;
+      padding-bottom: 9px;
       border-bottom: 1px solid #d4d4d2;
-      margin-bottom: 14px;
     }
     .doc-org {
-      max-width: 54%;
+      max-width: 55%;
     }
     .doc-nation {
       text-align: right;
     }
     .doc-org strong, .doc-nation strong {
       display: block;
-      font-size: 12px;
+      font-size: 11.2px;
       text-transform: uppercase;
       letter-spacing: 0.02em;
       color: #14372f;
     }
     .doc-org span, .doc-nation span {
       display: inline-block;
-      font-size: 11.5px;
+      font-size: 10.8px;
       color: #5f6d66;
       margin-top: 2px;
     }
@@ -351,20 +378,43 @@ export function buildTabularManagementReportHtml(
     }
     .doc-title-wrap {
       text-align: center;
-      margin: 10px 0 14px;
+      padding-top: 2px;
     }
     .doc-title {
-      font-size: 18px;
+      font-size: 16.5px;
       font-weight: 700;
       text-transform: uppercase;
-      margin: 0 0 5px;
+      margin: 0 0 4px;
       color: #14372f;
       letter-spacing: -0.01em;
     }
     .doc-meta {
-      font-size: 12px;
+      font-size: 11px;
       color: #5f6d66;
       margin: 2px 0;
+    }
+    .doc-head-cont {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #d4d4d2;
+    }
+    .doc-cont-org {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #14372f;
+    }
+    .doc-cont-meta {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.035em;
+      color: #5f6d66;
+      text-align: right;
     }
     .hh-dossier-box {
       display: flex;
@@ -372,44 +422,41 @@ export function buildTabularManagementReportHtml(
       align-items: stretch;
       gap: 14px;
       border: 1px solid #d4d4d2;
-      border-radius: 6px;
-      padding: 12px 14px;
+      border-radius: 0;
+      padding: 11px 13px;
       background: #f7f7f5;
-      margin-bottom: 12px;
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
     .hh-dossier-main {
       flex: 1;
       min-width: 0;
     }
     .hh-section-heading {
-      font-size: 11.5px;
+      font-size: 10.8px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.035em;
       color: #14372f;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
       padding-bottom: 4px;
       border-bottom: 1px solid #e2e5e3;
     }
     .hh-info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px 14px;
-      font-size: 11.8px;
+      gap: 3px 12px;
+      font-size: 11px;
       color: #121212;
     }
     .hh-info-span-all {
       grid-column: 1 / -1;
     }
     .hh-dossier-qr {
-      width: 118px;
+      width: 112px;
       flex-shrink: 0;
       border: 1px solid #e2e5e3;
-      border-radius: 4px;
+      border-radius: 0;
       background: #ffffff;
-      padding: 8px;
+      padding: 7px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -417,51 +464,49 @@ export function buildTabularManagementReportHtml(
       text-align: center;
     }
     .hh-qr-img {
-      width: 82px;
-      height: 82px;
+      width: 76px;
+      height: 76px;
       display: block;
     }
     .hh-qr-placeholder {
-      width: 82px;
-      height: 82px;
+      width: 76px;
+      height: 76px;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid #d4d4d2;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #5f6d66;
     }
     .hh-qr-caption {
-      font-size: 9.8px;
+      font-size: 9.2px;
       font-weight: 600;
       color: #5f6d66;
       margin-top: 4px;
       line-height: 1.25;
     }
     .hh-qr-path, .trace-link {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #14372f;
       text-decoration: underline;
-      word-break: break-all;
+      overflow-wrap: anywhere;
       margin-top: 2px;
     }
     .trace-link {
-      font-size: 11px;
+      font-size: inherit;
+      font-weight: 600;
     }
     .stats-strip {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       border: 1px solid #d4d4d2;
-      border-radius: 6px;
+      border-radius: 0;
       background: #ffffff;
-      margin-bottom: 14px;
       overflow: hidden;
-      break-inside: avoid;
-      page-break-inside: avoid;
     }
     .stat-cell {
-      padding: 7px 10px;
+      padding: 6.5px 9px;
       border-right: 1px solid #e2e5e3;
       display: flex;
       flex-direction: column;
@@ -471,12 +516,12 @@ export function buildTabularManagementReportHtml(
       border-right: none;
     }
     .stat-label {
-      font-size: 10.5px;
+      font-size: 10px;
       color: #5f6d66;
       font-weight: 600;
     }
     .stat-val {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #14372f;
       font-variant-numeric: tabular-nums;
@@ -485,14 +530,13 @@ export function buildTabularManagementReportHtml(
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin: 12px 0 8px;
+      gap: 10px;
+      margin: 0 0 6px;
       padding-bottom: 4px;
       border-bottom: 1px solid #14372f;
     }
     .part-heading {
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       color: #14372f;
@@ -500,120 +544,114 @@ export function buildTabularManagementReportHtml(
       letter-spacing: 0.02em;
     }
     .part-sub {
-      font-size: 11px;
+      font-size: 10.2px;
+      font-weight: 600;
       color: #5f6d66;
-    }
-    .print-layout-frame {
-      width: 100%;
-      border-collapse: collapse;
-      border: none;
-    }
-    .print-layout-thead,
-    .print-layout-tfoot {
-      display: none;
-    }
-    .print-layout-cell {
-      padding: 0;
-      border: none;
-      vertical-align: top;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
     table.data-table {
       width: 100%;
+      table-layout: fixed;
       border-collapse: collapse;
       font-family: "Bai Jamjuree", Arial, Helvetica, sans-serif;
-      font-size: 11.2px;
       font-variant-numeric: tabular-nums;
-    }
-    .data-table thead {
-      display: table-header-group;
-    }
-    .data-table tr {
-      break-inside: avoid;
-      page-break-inside: avoid;
+      background: #ffffff;
     }
     .data-table th,
     .data-table td {
-      border: 1px solid #c8cecb;
-      padding: 6px 7px;
+      border: 0.75px solid #c8cecb;
       text-align: left;
       vertical-align: top;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .data-table th {
       background: #f3f5f4;
       color: #14372f;
       font-weight: 700;
-      text-align: center;
-      font-size: 11px;
+      text-align: left;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
+    .data-table.is-regular th {
+      padding: 6px 5.5px;
+      font-size: 9.6px;
+    }
+    .data-table.is-regular td {
+      padding: 6px 5.5px;
+      font-size: 10.4px;
+      line-height: 1.38;
+    }
+    .data-table.is-dense th {
+      padding: 5px 4px;
+      font-size: 8.7px;
+    }
+    .data-table.is-dense td {
+      padding: 5px 4px;
+      font-size: 9.4px;
+      line-height: 1.34;
+    }
+    .data-table.is-ultra-dense th {
+      padding: 4.5px 3px;
+      font-size: 8px;
+    }
+    .data-table.is-ultra-dense td {
+      padding: 4.5px 3px;
+      font-size: 8.9px;
+      line-height: 1.3;
     }
     .data-table tbody tr:nth-child(even) {
       background: #fafbfa;
     }
-    .col-stt {
-      width: 34px;
+    .data-table th.col-stt,
+    .data-table td.col-stt {
+      padding-left: 2px;
+      padding-right: 2px;
       text-align: center;
+      white-space: nowrap;
+      overflow-wrap: normal;
       font-weight: 600;
     }
     .empty-cell {
-      text-align: center;
-      padding: 22px;
+      text-align: center !important;
+      padding: 18px !important;
       color: #5f6d66;
     }
     .doc-summary {
-      margin-top: 8px;
-      font-size: 12px;
+      font-size: 11.2px;
       font-weight: 700;
       color: #14372f;
     }
     .summary-mode-note, .appendix-note {
-      margin: 8px 0 0;
-      font-size: 11px;
+      margin: 6px 0 0;
+      font-size: 10.4px;
       color: #5f6d66;
-      line-height: 1.45;
-    }
-    .appendix-section {
-      margin-top: 18px;
-      padding-top: 14px;
-      border-top: 1px solid #e2e5e3;
-    }
-    .appendix-group {
-      margin-top: 10px;
+      line-height: 1.44;
     }
     .appendix-subhead {
-      font-size: 12px;
+      font-size: 10.8px;
       font-weight: 700;
       color: #14372f;
-      margin: 10px 0 8px;
-    }
-    .evidence-grid {
-      display: grid;
-      gap: 10px;
-    }
-    .evidence-grid-2 {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .evidence-grid-3 {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 4px 0 8px;
     }
     .evidence-card {
       border: 1px solid #d4d4d2;
-      border-radius: 6px;
+      border-radius: 0;
       background: #ffffff;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      break-inside: avoid;
-      page-break-inside: avoid;
+      height: 100%;
     }
     .evidence-card-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 6px 9px;
+      padding: 5.5px 9px;
       background: #f7f7f5;
       border-bottom: 1px solid #e2e5e3;
-      font-size: 11px;
+      font-size: 10px;
     }
     .evidence-ref {
       font-weight: 700;
@@ -624,6 +662,7 @@ export function buildTabularManagementReportHtml(
       color: #5f6d66;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+      text-align: right;
     }
     .evidence-frame {
       height: 172px;
@@ -632,7 +671,7 @@ export function buildTabularManagementReportHtml(
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4px;
+      padding: 5px;
       overflow: hidden;
     }
     .evidence-frame img {
@@ -642,26 +681,26 @@ export function buildTabularManagementReportHtml(
       height: auto;
       object-fit: contain;
       display: block;
-      border-radius: 2px;
     }
     .photo-fallback {
-      font-size: 11px;
+      font-size: 10.5px;
       color: #5f6d66;
       text-align: center;
       padding: 12px;
     }
     .evidence-meta {
       padding: 7px 9px;
-      font-size: 10.8px;
+      font-size: 10.2px;
       line-height: 1.4;
       display: flex;
       flex-direction: column;
       gap: 2px;
+      flex: 1 1 auto;
     }
     .evidence-activity {
       font-weight: 700;
       color: #121212;
-      font-size: 11.4px;
+      font-size: 10.8px;
     }
     .evidence-detail {
       color: #5f6d66;
@@ -681,178 +720,87 @@ export function buildTabularManagementReportHtml(
     .doc-signatures {
       display: flex;
       justify-content: space-between;
-      margin-top: 22px;
-      padding-top: 8px;
-      break-inside: avoid;
-      page-break-inside: avoid;
+      padding-top: 12px;
+      border-top: 1px solid #e2e5e3;
     }
     .sig-box {
-      width: 44%;
+      width: 45%;
       text-align: center;
     }
     .sig-date {
       font-style: italic;
-      font-size: 11.5px;
+      font-size: 10.8px;
       color: #5f6d66;
       margin-bottom: 3px;
     }
     .sig-role {
       font-weight: 700;
       text-transform: uppercase;
-      font-size: 12px;
+      font-size: 11px;
       color: #14372f;
     }
     .sig-note {
-      font-size: 11px;
+      font-size: 10.2px;
       color: #5f6d66;
-      margin-bottom: 56px;
+      margin-bottom: 48px;
     }
     .sig-name {
-      font-size: 12px;
+      font-size: 11.2px;
       font-weight: 700;
       color: #121212;
-    }
-    .doc-export-foot {
-      margin-top: 20px;
-      padding-top: 8px;
-      border-top: 1px solid #e2e5e3;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      font-size: 10.8px;
-      color: #5f6d66;
-      font-variant-numeric: tabular-nums;
-      break-inside: avoid;
-      page-break-inside: avoid;
-    }
-    @media print {
-      html, body {
-        background: #ffffff !important;
-        margin: 0 !important;
-        padding: 0 !important;
-      }
-      .print-toolbar {
-        display: none !important;
-      }
-      .a4-sheet-container {
-        max-width: none !important;
-        border: none !important;
-        padding: 0 !important;
-        box-shadow: none !important;
-      }
-      .print-layout-thead {
-        display: table-header-group !important;
-      }
-      .print-layout-tfoot {
-        display: table-footer-group !important;
-      }
-      .print-margin-spacer {
-        height: 12mm;
-      }
-      .print-layout-cell {
-        padding: 0 12mm !important;
-      }
-      .print-page-break {
-        page-break-before: always;
-        break-before: page;
-      }
-      .appendix-section {
-        margin-top: 0;
-        padding-top: 0;
-        border-top: none;
-      }
     }
   </style>
 </head>
 <body>
-  <div class="print-toolbar">
-    <span class="print-toolbar-info">${isHouseholdDetail
-      ? `Hồ sơ chi tiết nông hộ ${escapeHtml(hh?.code || "")}${hasPhotoAppendix ? ` kèm ${preparedPhotos.length} ảnh minh chứng` : ""}`
-      : `Báo cáo tổng hợp (${Number(data.total) || 0} bản ghi)`
-    }</span>
-    <div class="print-toolbar-actions">
-      <button type="button" id="report-btn-print" class="print-btn">In báo cáo / Lưu PDF</button>
-      <button type="button" id="report-btn-close" class="print-btn secondary">Đóng cửa sổ</button>
+  ${toolbarHtml}
+  <main id="a4-deck" class="a4-deck"></main>
+
+  <div id="a4-sandbox" class="a4-measure-sandbox no-print" aria-hidden="true">
+    <div id="tpl-head-full" class="doc-full-head a4-measure-item">
+      <header class="doc-header">
+        <div class="doc-org">
+          <strong>${escapeHtml(coopUpperName)}</strong>
+          <span>${escapeHtml(coopSubLine)}</span>
+        </div>
+        <div class="doc-nation">
+          <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong>
+          <span>Độc lập - Tự do - Hạnh phúc</span>
+        </div>
+      </header>
+      <div class="doc-title-wrap">
+        <h1 class="doc-title">${escapeHtml(report.docTitle)}</h1>
+        <div class="doc-meta">
+          ${
+            hh
+              ? `<strong>Hộ thành viên:</strong> ${escapeHtml(hh.name)} (${escapeHtml(hh.code)}), <strong>Kỳ trích xuất:</strong> ${escapeHtml(dateRangeLabel)}`
+              : `<strong>Phạm vi địa bàn:</strong> ${escapeHtml(normalizeReportAdminText(meta.villageName || "Tất cả thôn / tổ"))}, <strong>Kỳ báo cáo:</strong> ${escapeHtml(dateRangeLabel)}`
+          }
+        </div>
+        <div class="doc-meta">${escapeHtml(report.desc)}</div>
+      </div>
+    </div>
+
+    <header id="tpl-head-cont" class="doc-head-cont a4-measure-item">
+      <strong class="doc-cont-org">${escapeHtml(coopUpperName)}</strong>
+      <span class="doc-cont-meta">${escapeHtml(contRightMeta)}</span>
+    </header>
+
+    <footer id="tpl-foot" class="a4-sheet-footer a4-measure-item">
+      <span class="a4-sheet-footer-left">${escapeHtml(docFullLabel)} - Xuất lúc ${escapeHtml(exportedAtLabel)}</span>
+      <span class="a4-sheet-footer-page" data-page-slot="1">Trang 1 / 1</span>
+    </footer>
+
+    <div id="a4-sections" class="a4-measure-item">
+      ${householdProfileHtml}
+      ${statsStripHtml}
+      ${tableSectionHtml}
+      ${summaryBlockHtml}
+      ${appendixSectionsHtml.join("\n")}
+      ${closingBlockHtml}
     </div>
   </div>
-  <main class="a4-sheet-container">
-    <table class="print-layout-frame" role="presentation">
-      <thead class="print-layout-thead" aria-hidden="true">
-        <tr><td><div class="print-margin-spacer"></div></td></tr>
-      </thead>
-      <tfoot class="print-layout-tfoot" aria-hidden="true">
-        <tr><td><div class="print-margin-spacer"></div></td></tr>
-      </tfoot>
-      <tbody class="print-layout-body">
-        <tr>
-          <td class="print-layout-cell">
-            <header class="doc-header">
-              <div class="doc-org">
-                <strong>${escapeHtml(coopUpperName)}</strong>
-                <span>${escapeHtml(coopSubLine)}</span>
-              </div>
-              <div class="doc-nation">
-                <strong>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</strong>
-                <span>Độc lập - Tự do - Hạnh phúc</span>
-              </div>
-            </header>
 
-            <div class="doc-title-wrap">
-              <h1 class="doc-title">${escapeHtml(report.docTitle)}</h1>
-              <div class="doc-meta">
-                ${hh
-      ? `<strong>Hộ thành viên:</strong> ${escapeHtml(hh.name)} (${escapeHtml(hh.code)}) | <strong>Kỳ trích xuất:</strong> ${escapeHtml(dateRangeLabel)}`
-      : `<strong>Phạm vi địa bàn:</strong> ${escapeHtml(meta.villageName || "Tất cả thôn / tổ")} | <strong>Kỳ báo cáo:</strong> ${escapeHtml(dateRangeLabel)}`
-    }
-              </div>
-              <div class="doc-meta">${escapeHtml(report.desc)}</div>
-            </div>
-
-            ${householdProfileHtml}
-            ${statsStripHtml}
-
-            ${hasPhotoAppendix
-      ? `<div class="part-heading-bar">
-                     <h2 class="part-heading">Phần I. Bảng kê nhật ký và hồ sơ theo trình tự thời gian</h2>
-                     <span class="part-sub">Đơn vị kiểm soát: HTX Cư Né</span>
-                   </div>`
-      : ""
-    }
-
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th class="col-stt">STT</th>
-                  ${theadHtml}
-                </tr>
-              </thead>
-              <tbody>
-                ${tbodyHtml}
-              </tbody>
-            </table>
-
-            <div class="doc-summary">Tổng số bản ghi: ${Number(data.total) || 0}${hasPhotoAppendix ? ` | Tổng số hình ảnh phụ lục: ${preparedPhotos.length}` : ""
-    }</div>
-            ${summaryModeNoteHtml}
-            ${!hasPhotoAppendix ? closingBlockHtml : ""}
-          </td>
-        </tr>
-      </tbody>
-      ${hasPhotoAppendix
-      ? `<tbody class="print-layout-body print-page-break">
-               <tr>
-                 <td class="print-layout-cell">
-                   ${appendixHtml}
-                   ${closingBlockHtml}
-                 </td>
-               </tr>
-             </tbody>`
-      : ""
-    }
-    </table>
-  </main>
+  ${buildA4PaginatorScript()}
 </body>
 </html>`;
 }
@@ -863,6 +811,7 @@ export function buildPrintableReportHtml(
   meta: PrintableReportContextMeta,
   preparedPhotos: PreparedPhoto[],
   qrDataUrl: string | null,
+  options?: PrintableReportRenderOptions,
 ): string {
   if (
     data.type === "household-logbook" ||
@@ -875,6 +824,7 @@ export function buildPrintableReportHtml(
       meta,
       preparedPhotos,
       qrDataUrl,
+      options,
     );
   }
   return buildTabularManagementReportHtml(
@@ -883,15 +833,18 @@ export function buildPrintableReportHtml(
     meta,
     preparedPhotos,
     qrDataUrl,
+    options,
   );
 }
 
-export async function renderPrintableReportAsync(
-  win: Window | null,
+async function writeAndBindReportWindow(
+  win: Window,
   report: PrintableReportDocSpec,
   data: ReportDataPayload,
   meta: PrintableReportContextMeta,
   onPhotoProgress?: (done: number, total: number) => void,
+  refreshFetcher?: () => Promise<ReportDataPayload>,
+  autoTriggerPrint = true,
 ): Promise<void> {
   const rawPhotos = data.evidencePhotos ?? [];
   if (rawPhotos.length > 0) {
@@ -915,26 +868,76 @@ export async function renderPrintableReportAsync(
   ]);
 
   const html = buildPrintableReportHtml(report, data, meta, preparedPhotos, qrDataUrl);
+  if (win.closed) return;
 
+  const prevScrollY = win.scrollY || 0;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+
+  const typedWin = win as Window & { __pucRefreshReport?: () => void };
+  if (refreshFetcher) {
+    typedWin.__pucRefreshReport = () => {
+      const btn = win.document.getElementById("report-btn-refresh") as HTMLButtonElement | null;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Đang cập nhật...";
+      }
+      void refreshFetcher()
+        .then((freshData) =>
+          writeAndBindReportWindow(win, report, freshData, meta, undefined, refreshFetcher, false),
+        )
+        .catch(() => {
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "Cập nhật số liệu mới";
+          }
+        });
+    };
+  }
+
+  win.document.getElementById("report-btn-refresh")?.addEventListener("click", () => {
+    typedWin.__pucRefreshReport?.();
+  });
+  win.document.getElementById("report-btn-print")?.addEventListener("click", () => {
+    win.focus();
+    win.print();
+  });
+  win.document.getElementById("report-btn-close")?.addEventListener("click", () => {
+    win.close();
+  });
+
+  await waitForDocumentAssetsReady(win.document);
+  if (!autoTriggerPrint && prevScrollY > 0 && !win.closed) {
+    win.scrollTo(0, prevScrollY);
+  }
+  if (autoTriggerPrint && !win.closed) {
+    win.focus();
+    win.print();
+  }
+}
+
+export async function renderPrintableReportAsync(
+  win: Window | null,
+  report: PrintableReportDocSpec,
+  data: ReportDataPayload,
+  meta: PrintableReportContextMeta,
+  onPhotoProgress?: (done: number, total: number) => void,
+  refreshFetcher?: () => Promise<ReportDataPayload>,
+): Promise<void> {
   if (win && !win.closed) {
-    win.document.open();
-    win.document.write(html);
-    win.document.close();
-    win.document.getElementById("report-btn-print")?.addEventListener("click", () => {
-      win.focus();
-      win.print();
-    });
-    win.document.getElementById("report-btn-close")?.addEventListener("click", () => {
-      win.close();
-    });
-
-    await waitForDocumentAssetsReady(win.document);
-    if (!win.closed) {
-      win.focus();
-      win.print();
-    }
+    await writeAndBindReportWindow(win, report, data, meta, onPhotoProgress, refreshFetcher, true);
     return;
   }
 
+  const rawPhotos = data.evidencePhotos ?? [];
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://htxcune.com";
+  const [preparedPhotos, qrDataUrl] = await Promise.all([
+    prepareEvidencePhotos(rawPhotos, onPhotoProgress),
+    data.householdMeta
+      ? buildQrDataUrl(`${origin}${sanitizeTracePath(data.householdMeta.tracePath)}`)
+      : Promise.resolve(null),
+  ]);
+  const html = buildPrintableReportHtml(report, data, meta, preparedPhotos, qrDataUrl);
   printHtmlViaHiddenIframe(html);
 }

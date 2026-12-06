@@ -3,14 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { formatVn, todayIso } from "@/components/admin/catalog/form-utils";
+import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
-import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { FormError, Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
+import { useLiveDataSyncTick } from "@/lib/realtime-notifications";
 import type { HouseholdDto } from "@/types/api";
 import type { VillageRecord } from "@/types/catalog";
 import { buildExcelXlsxBlob, triggerBlobDownload } from "@/utils/download";
@@ -37,7 +38,7 @@ const REPORTS: ReportSpec[] = [
     type: "household-logbook",
     title: "Sổ nhật ký hộ dân",
     docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
-    desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn A4.",
+    desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn khổ A4 dọc.",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -46,7 +47,7 @@ const REPORTS: ReportSpec[] = [
     type: "households",
     title: "Hộ vùng trồng",
     docTitle: "Báo cáo danh sách hộ vùng trồng (VietGAP / GACC)",
-    desc: "Danh sách chủ hộ, số thửa, diện tích và đường dẫn hồ sơ số.",
+    desc: "Danh sách chủ hộ, số thửa thực tế, diện tích và đường dẫn hồ sơ số.",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
@@ -54,7 +55,7 @@ const REPORTS: ReportSpec[] = [
     type: "journal",
     title: "Nhật ký canh tác",
     docTitle: "Báo cáo nhật ký canh tác điện tử",
-    desc: "Lịch sử chăm sóc, bón phân, tưới nước và trạng thái xác minh.",
+    desc: "Lịch sử chăm sóc, bón phân, tưới nước và trạng thái xác minh thực tế.",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -89,7 +90,7 @@ const REPORTS: ReportSpec[] = [
     type: "harvest",
     title: "Lô hàng xuất khẩu",
     docTitle: "Báo cáo thống kê lô thu hoạch và xuất khẩu",
-    desc: "Sản lượng thu mua, đóng gói và xuất khẩu.",
+    desc: "Sản lượng thu mua, đóng gói và xuất khẩu thực tế.",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
@@ -105,15 +106,16 @@ const REPORTS: ReportSpec[] = [
 export default function Reports() {
   const { session } = useAuth();
   const canExportAudit = isCoopStaffRole(session?.user.role);
+  const liveSyncTick = useLiveDataSyncTick(Boolean(session));
   const [selectedReport, setSelectedReport] = usePersistedRecordSelection(
     "admin:reports:selected",
     REPORTS,
     (r) => r.id,
   );
-  const villages = useApiList<VillageRecord>(session && selectedReport ? "villages" : null, {
+  const villages = useApiList<VillageRecord>(session ? "villages" : null, {
     pageSize: 500,
   });
-  const households = useApiList<HouseholdDto>(session && selectedReport ? "households" : null, {
+  const households = useApiList<HouseholdDto>(session ? "households" : null, {
     pageSize: 500,
   });
   const [from, setFrom] = usePersistedState<string>("admin:reports:from", "");
@@ -139,6 +141,23 @@ export default function Reports() {
   const [previewData, setPreviewData] = useState<ReportDataPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const liveOverviewTotals = useMemo(() => {
+    let plotSum = 0;
+    let areaSum = 0;
+    let diarySum = 0;
+    for (const h of households.rows) {
+      plotSum += Number(h.plotCount ?? 0);
+      areaSum += Number(h.areaHa ?? 0);
+      diarySum += Number(h.diaryCount ?? 0);
+    }
+    return {
+      hhCount: households.rows.length,
+      plotSum,
+      areaSum: Math.round(areaSum * 100) / 100,
+      diarySum,
+    };
+  }, [households.rows]);
+
   const filteredHouseholds = useMemo(() => {
     if (!villageId) return households.rows;
     return households.rows.filter((h) => String(h.villageId) === villageId);
@@ -149,6 +168,11 @@ export default function Reports() {
     if (households.loading && households.rows.length === 0) return householdId;
     return filteredHouseholds.some((h) => String(h.id) === householdId) ? householdId : "";
   }, [householdId, filteredHouseholds, households.loading, households.rows.length]);
+
+  const selectedVillageName = useMemo(
+    () => villages.rows.find((v) => String(v.id) === villageId)?.name || "Tất cả thôn / tổ",
+    [villages.rows, villageId],
+  );
 
   const handleVillageChange = (nextVillageId: string) => {
     setVillageId(nextVillageId);
@@ -193,7 +217,7 @@ export default function Reports() {
     setError(null);
   }
 
-  // Tự động tải dữ liệu xem trước khi mở hộp thoại hoặc đổi bộ lọc (gắn preview=1 để không sinh nhật ký xuất thừa)
+  // Tự động tải dữ liệu xem trước khi mở hộp thoại, đổi bộ lọc hoặc nhận tín hiệu đồng bộ thời gian thực (SSE)
   useEffect(() => {
     if (!selectedReport || dateRangeError) return;
     let active = true;
@@ -208,11 +232,14 @@ export default function Reports() {
     api
       .get<ReportDataPayload>(`/reports/${selectedReport.type}?${params.toString()}`)
       .then((res) => {
-        if (active) setPreviewData(res);
+        if (active) {
+          setPreviewData(res);
+          setError(null);
+        }
       })
       .catch((err) => {
         if (active) {
-          setPreviewData(null);
+          setPreviewData((prev) => prev ?? null);
           setError(errorMessage(err, "Không tải được dữ liệu báo cáo."));
         }
       })
@@ -223,7 +250,7 @@ export default function Reports() {
     return () => {
       active = false;
     };
-  }, [selectedReport, from, to, villageId, effectiveHouseholdId, dateRangeError]);
+  }, [selectedReport, from, to, villageId, effectiveHouseholdId, dateRangeError, liveSyncTick]);
 
   const handleExport = async (report: ReportSpec, targetFormat: "EXCEL" | "PDF") => {
     if (from && to && from > to) {
@@ -255,12 +282,9 @@ export default function Reports() {
         }
       }
 
-      const data = await api.get<ReportDataPayload>(
-        `/reports/${report.type}${buildQueryString(exportParams)}`,
-      );
-
-      const selectedVillageName =
-        villages.rows.find((v) => String(v.id) === villageId)?.name || "Tất cả thôn / tổ";
+      const exportUrl = `/reports/${report.type}${buildQueryString(exportParams)}`;
+      const fetchExportPayload = () => api.get<ReportDataPayload>(exportUrl);
+      const data = await fetchExportPayload();
 
       if (targetFormat === "PDF") {
         const totalPhotos = data.evidencePhotos?.length ?? 0;
@@ -277,10 +301,11 @@ export default function Reports() {
             villageName: selectedVillageName,
           },
           (done, total) => setPhotoProgress({ done, total }),
+          fetchExportPayload,
         );
         const photoNote = totalPhotos > 0 ? `, kèm ${totalPhotos} ảnh minh chứng` : "";
         toast.success(
-          `Đã mở bản in PDF "${report.title}" (${formatVn(data.total, 0)} bản ghi${photoNote}).`,
+          `Đã mở bản in PDF khổ A4 "${report.title}" (${formatVn(data.total, 0)} bản ghi${photoNote}).`,
         );
         setSelectedReport(null);
       } else {
@@ -309,23 +334,31 @@ export default function Reports() {
       selectedReport?.type === "spray";
     const ordered = isDiaryReport
       ? [...filteredHouseholds].sort((a, b) => {
-        const aCnt = a.diaryCount ?? 0;
-        const bCnt = b.diaryCount ?? 0;
-        if ((aCnt > 0) !== (bCnt > 0)) return bCnt > 0 ? 1 : -1;
-        if (bCnt !== aCnt) return bCnt - aCnt;
-        return a.id - b.id;
-      })
+          const aCnt = a.diaryCount ?? 0;
+          const bCnt = b.diaryCount ?? 0;
+          if ((aCnt > 0) !== (bCnt > 0)) return bCnt > 0 ? 1 : -1;
+          if (bCnt !== aCnt) return bCnt - aCnt;
+          return a.id - b.id;
+        })
       : filteredHouseholds;
     return ordered.map((h) => {
       const plotPart = h.plotCodesSummary ? `, Thửa ${h.plotCodesSummary}` : "";
-      const countPart =
-        h.diaryCount !== undefined ? ` (${h.diaryCount} bản ghi)` : "";
+      const countPart = h.diaryCount !== undefined ? ` (${h.diaryCount} bản ghi)` : "";
       return {
         value: String(h.id),
         label: `${h.name}${plotPart}${countPart} - ${h.code}`,
       };
     });
   }, [filteredHouseholds, selectedReport?.type]);
+
+  const previewContextMeta = useMemo(
+    () => ({
+      from,
+      to,
+      villageName: previewData?.householdMeta?.villageName || selectedVillageName,
+    }),
+    [from, to, previewData?.householdMeta?.villageName, selectedVillageName],
+  );
 
   const exportButtonLabel = () => {
     if (downloading) {
@@ -334,11 +367,59 @@ export default function Reports() {
       }
       return "Đang xuất...";
     }
-    return format === "PDF" ? "Xuất PDF" : "Xuất Excel";
+    return format === "PDF" ? "Xuất PDF khổ A4" : "Xuất Excel";
   };
 
   return (
     <>
+      {!households.loading && households.rows.length > 0 && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+            border: "1px solid var(--border)",
+            borderRadius: 6,
+            background: "#ffffff",
+            marginBottom: 14,
+            overflow: "hidden",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
+              Nông hộ trong phạm vi
+            </div>
+            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
+              {formatVn(liveOverviewTotals.hhCount, 0)} hộ
+            </strong>
+          </div>
+          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
+              Tổng số thửa thực tế
+            </div>
+            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
+              {formatVn(liveOverviewTotals.plotSum, 0)} thửa
+            </strong>
+          </div>
+          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
+              Tổng diện tích thực tế
+            </div>
+            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
+              {formatVn(liveOverviewTotals.areaSum, 2)} ha
+            </strong>
+          </div>
+          <div style={{ padding: "10px 14px" }}>
+            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
+              Nhật ký điện tử thực tế
+            </div>
+            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
+              {formatVn(liveOverviewTotals.diarySum, 0)} bản ghi
+            </strong>
+          </div>
+        </div>
+      )}
+
       <div className="report-grid">
         {REPORTS.map((r) => (
           <article key={r.id} className="report-card">
@@ -373,7 +454,7 @@ export default function Reports() {
         <Modal
           title={selectedReport.title}
           onClose={() => !downloading && setSelectedReport(null)}
-          width={680}
+          width={760}
           footer={
             <>
               <button
@@ -387,7 +468,7 @@ export default function Reports() {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={downloading || previewLoading}
+                disabled={downloading || (previewLoading && !previewData)}
                 onClick={() => void handleExport(selectedReport, format)}
               >
                 {exportButtonLabel()}
@@ -453,7 +534,7 @@ export default function Reports() {
                       onChange={(e) => setIncludePhotos(e.target.checked)}
                     />
                     <span>
-                      Đính kèm phụ lục hình ảnh minh chứng thực địa (Phần II trên khổ giấy A4, tự động nén tối ưu dung lượng)
+                      Đính kèm phụ lục hình ảnh minh chứng thực địa (Phần II tự động cắt trang trên khổ A4 dọc)
                     </span>
                   </label>
                   {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (
@@ -471,133 +552,19 @@ export default function Reports() {
                 </>
               ) : (
                 <div className="report-photo-mode-hint">
-                  Đang ở chế độ tổng hợp nhiều hộ: tệp PDF giữ bố cục bảng gọn nhẹ kèm đường dẫn hồ sơ số của từng hộ. Chọn một nông hộ cụ thể ở ô Phạm vi nông hộ để xuất kèm phụ lục hình ảnh thực địa.
+                  Đang ở chế độ tất cả nông hộ: tệp PDF dàn trang trên khổ giấy A4 dọc, tự động cắt trang khi danh sách dài và giữ đầy đủ đường dẫn hồ sơ số của từng hộ. Chọn một nông hộ cụ thể để xuất kèm phụ lục ảnh thực địa Phần II.
                 </div>
               )}
             </div>
           )}
 
-          <div
-            style={{
-              marginTop: 12,
-              border: "1px solid var(--border)",
-              borderRadius: 6,
-              overflow: "hidden",
-              background: "#f8faf9",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 8,
-                padding: "8px 12px",
-                borderBottom: "1px solid var(--border)",
-                fontSize: 12.5,
-                fontWeight: 600,
-                color: "var(--ink)",
-                background: "#f1f5f3",
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              <span>
-                {previewData?.householdMeta
-                  ? `Xem trước hồ sơ hộ ${previewData.householdMeta.name} (${previewData.householdMeta.code})`
-                  : "Xem trước dữ liệu báo cáo"}
-              </span>
-              <span>
-                {previewLoading
-                  ? "Đang tải..."
-                  : `Tổng cộng: ${formatVn(previewData?.total ?? 0, 0)} bản ghi`}
-              </span>
-            </div>
-            <div style={{ overflowX: "auto" }}>
-              {previewLoading ? (
-                <div
-                  style={{
-                    padding: 20,
-                    textAlign: "center",
-                    fontSize: 12.5,
-                    color: "var(--text-muted)",
-                  }}
-                >
-                  Đang tổng hợp dữ liệu báo cáo...
-                </div>
-              ) : !previewData || previewData.rows.length === 0 ? (
-                <ContextualEmptyBox variant="reportChart" compact>
-                  Chưa có bản ghi nào trong khoảng thời gian và phạm vi đã chọn.
-                </ContextualEmptyBox>
-              ) : (
-                <table
-                  style={{
-                    width: "100%",
-                    borderCollapse: "collapse",
-                    fontSize: 12,
-                    fontVariantNumeric: "tabular-nums",
-                  }}
-                >
-                  <thead>
-                    <tr>
-                      {previewData.headers.map((h) => (
-                        <th
-                          key={h}
-                          style={{
-                            padding: "7px 10px",
-                            textAlign: "left",
-                            borderBottom: "1px solid var(--border)",
-                            background: "#fff",
-                            whiteSpace: "nowrap",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {previewData.rows.slice(0, 8).map((row, rIdx) => (
-                      <tr key={rIdx}>
-                        {row.map((cell, cIdx) => (
-                          <td
-                            key={cIdx}
-                            style={{
-                              padding: "6px 10px",
-                              borderBottom: "1px solid rgba(20,55,47,0.06)",
-                              whiteSpace: "nowrap",
-                              maxWidth: 220,
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                            title={cell}
-                          >
-                            {cell || "-"}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              )}
-            </div>
-            {previewData && previewData.total > 8 && (
-              <div
-                style={{
-                  padding: "6px 12px",
-                  fontSize: 11.5,
-                  color: "var(--text-muted)",
-                  borderTop: "1px solid var(--border)",
-                  background: "#fff",
-                  fontVariantNumeric: "tabular-nums",
-                }}
-              >
-                {previewData.total > 10_000
-                  ? `Hiển thị ${Math.min(8, previewData.rows.length)} dòng đầu tiên trên tổng số ${formatVn(previewData.total, 0)} bản ghi (tối đa 10.000 bản ghi mỗi lần xuất).`
-                  : `Hiển thị ${Math.min(8, previewData.rows.length)} dòng đầu tiên trên tổng số ${formatVn(previewData.total, 0)} bản ghi sẽ được xuất.`}
-              </div>
-            )}
-          </div>
+          <ReportA4LivePreview
+            reportSpec={selectedReport}
+            previewData={previewData}
+            loading={previewLoading}
+            meta={previewContextMeta}
+            defaultView={format === "PDF" ? "a4" : "table"}
+          />
 
           <FormError message={dateRangeError ?? error} />
         </Modal>

@@ -349,9 +349,12 @@ export function useAdminNotificationBadges() {
     return {
       sectionBadges: nextSections,
       subBadges: nextSubs,
-      unreadTotal: unread,
+      unreadTotal:
+        typeof notifications.data?.unread === "number"
+          ? Math.max(unread, notifications.data.unread)
+          : unread,
     };
-  }, [notifications.data?.data, can]);
+  }, [notifications.data?.data, notifications.data?.unread, can]);
 
   const getSectionBadge = useCallback(
     (section: SectionId): number => sectionBadges[section] ?? 0,

@@ -1,7 +1,10 @@
 export type {
+  PreparedPhoto,
   PrintableReportContextMeta,
   PrintableReportDocSpec,
+  PrintableReportRenderOptions,
   ReportBackendType,
+  ReportCoopMeta,
   ReportDataPayload,
   ReportEvidencePhotoItem,
   ReportHouseholdMeta,

@@ -65,6 +65,15 @@ export interface ReportSummaryStats {
   invoicePhotoCount: number;
 }
 
+export interface ReportCoopMeta {
+  coopLegalName: string;
+  coopAddress: string;
+  activeHouseholdCount: number;
+  totalPlotCount: number;
+  totalAreaHa: number;
+  generatedAtIso: string;
+}
+
 export interface ReportDataPayload {
   type: ReportBackendType;
   filename: string;
@@ -73,9 +82,14 @@ export interface ReportDataPayload {
   total: number;
   mode?: "summary" | "household_detail";
   householdMeta?: ReportHouseholdMeta | null;
+  coopMeta?: ReportCoopMeta;
   evidencePhotos?: ReportEvidencePhotoItem[];
   truncatedPhotoCount?: number;
   summaryStats?: ReportSummaryStats;
+}
+
+export interface PrintableReportRenderOptions {
+  previewOnly?: boolean;
 }
 
 export interface PrintableReportDocSpec {

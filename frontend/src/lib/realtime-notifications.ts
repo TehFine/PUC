@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
+import { useEffect, useState } from "react";
+import { notifyCountsChanged, onCountsChanged } from "@/components/admin/shared/counts-events";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries } from "@/hooks/use-api";
 import {
@@ -17,6 +17,8 @@ import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
   AUTH_SCOPE_CHANGED_EVENT,
+  DATA_MUTATED_EVENT,
+  DATA_SYNC_CHANNEL,
 } from "@/lib/api-client";
 import {
   isDiaryVerifiedNotification,
@@ -38,6 +40,13 @@ interface RealtimeNotificationPayload {
 }
 
 export const SESSIONS_SYNC_EVENT = "puc:sessions-sync";
+export const REPORTS_LIVE_SYNC_EVENT = "puc:reports-live-sync";
+
+function emitReportsLiveSync(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(REPORTS_LIVE_SYNC_EVENT));
+  }
+}
 
 type RealtimeStreamMessage =
   | { type: "notification"; item: RealtimeNotificationPayload }
@@ -108,6 +117,7 @@ function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
 
   invalidateQueries(NOTIFICATIONS_PATH);
   notifyCountsChanged();
+  emitReportsLiveSync();
 
   if (
     item.kind === "protocol" ||
@@ -120,6 +130,7 @@ function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
     refreshMountedApiQueries("/spray");
     refreshMountedApiQueries("/violations");
     refreshMountedApiQueries("/care-protocol");
+    refreshMountedApiQueries("/households");
     refreshMountedApiQueries("/dashboard");
     invalidateQueries(
       portalPath("journal"),
@@ -315,6 +326,9 @@ function handleStreamData(raw: string): void {
 
   if (parsed.type === "data-sync" && Array.isArray(parsed.tags)) {
     const tagSet = new Set(parsed.tags);
+    if (tagSet.has("dashboard") || tagSet.has("auth") || tagSet.has("portal")) {
+      invalidateQueries(NOTIFICATIONS_PATH);
+    }
     if (tagSet.has("dashboard")) {
       refreshMountedApiQueries("/dashboard");
       refreshMountedApiQueries("/trace-requests");
@@ -373,6 +387,7 @@ function handleStreamData(raw: string): void {
     if (tagSet.has("portal")) {
       invalidateQueries(...ALL_PORTAL_PATHS);
     }
+    emitReportsLiveSync();
   }
 }
 
@@ -405,6 +420,7 @@ function connectStreamIfNeeded(): void {
       notifyCountsChanged();
       if (wasReconnect) {
         refreshMountedApiQueries();
+        emitReportsLiveSync();
       }
     };
 
@@ -499,5 +515,62 @@ export function useRealtimeNotifications(enabled: boolean): void {
       }
     };
   }, [enabled]);
+}
+
+/**
+ * Hook lắng nghe sự kiện biến động dữ liệu thời gian thực (SSE, thao tác ghi cùng tab,
+ * BroadcastChannel đa tab, quay lại màn hình và khôi phục mạng) với cơ chế gộp xung 180ms,
+ * phục vụ làm mới ngầm báo cáo và khung xem trước A4 mà không làm giật hay trôi cuộn.
+ */
+export function useLiveDataSyncTick(enabled: boolean): number {
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleBump = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      if (timer !== null) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        setTick((prev) => prev + 1);
+      }, 180);
+    };
+
+    const offCounts = onCountsChanged(scheduleBump);
+    window.addEventListener(REPORTS_LIVE_SYNC_EVENT, scheduleBump);
+    window.addEventListener(DATA_MUTATED_EVENT, scheduleBump);
+    window.addEventListener("online", scheduleBump);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        scheduleBump();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    let bc: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== "undefined") {
+      try {
+        bc = new BroadcastChannel(DATA_SYNC_CHANNEL);
+        bc.addEventListener("message", scheduleBump);
+      } catch {
+        bc = null;
+      }
+    }
+
+    return () => {
+      if (timer !== null) clearTimeout(timer);
+      offCounts();
+      window.removeEventListener(REPORTS_LIVE_SYNC_EVENT, scheduleBump);
+      window.removeEventListener(DATA_MUTATED_EVENT, scheduleBump);
+      window.removeEventListener("online", scheduleBump);
+      document.removeEventListener("visibilitychange", onVisibility);
+      bc?.close();
+    };
+  }, [enabled]);
+
+  return tick;
 }
 

@@ -706,6 +706,7 @@ export function PortalNotificationsDrawerSheet({
   unreadNotifItems,
   readNotifItems,
   unreadCount,
+  readCount: readCountProp,
   apiNotifItems,
   fallbackNotifItems,
   loading,
@@ -721,6 +722,7 @@ export function PortalNotificationsDrawerSheet({
   unreadNotifItems: Array<AppNotification & { _readKey?: string }>;
   readNotifItems: Array<AppNotification & { _readKey?: string }>;
   unreadCount: number;
+  readCount?: number;
   apiNotifItems: AppNotification[];
   fallbackNotifItems: Array<AppNotification & { _readKey: string }>;
   loading: boolean;
@@ -741,7 +743,7 @@ export function PortalNotificationsDrawerSheet({
     (v): v is "unread" | "read" => v === "unread" || v === "read",
   );
 
-  const readCount = readNotifItems.length;
+  const readCount = typeof readCountProp === "number" ? readCountProp : readNotifItems.length;
   const visibleNotifItems = notifFilter === "unread" ? unreadNotifItems : readNotifItems;
   const selectedActionLabel = selectedNotif ? resolvePortalActionLabel(selectedNotif) : null;
   const selectedCategory = selectedNotif ? portalNotificationCategory(selectedNotif) : null;

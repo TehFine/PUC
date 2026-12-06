@@ -325,17 +325,39 @@ export async function buildQrDataUrl(targetUrl: string): Promise<string | null> 
   }
 }
 
+export function formatCompactTraceLabel(path: string): string {
+  const m = /^\/t\/([A-Za-z0-9._%-]+)$/.exec(path);
+  if (m && m[1].length > 14) {
+    const tok = m[1];
+    return `/t/${tok.slice(0, 6)}...${tok.slice(-4)}`;
+  }
+  return path;
+}
+
 export function renderCellHtml(cell: string, origin: string): string {
   const trimmed = (cell || "").trim();
   if (!trimmed) return "-";
   if (/^\/(t|trace)\/[A-Za-z0-9._%-]+$/.test(trimmed)) {
     const fullHref = `${origin}${trimmed}`;
-    return `<a href="${escapeHtml(fullHref)}" target="_blank" rel="noopener noreferrer" class="trace-link">${escapeHtml(trimmed)}</a>`;
+    const visibleLabel = formatCompactTraceLabel(trimmed);
+    return `<a href="${escapeHtml(fullHref)}" target="_blank" rel="noopener noreferrer" class="trace-link" title="${escapeHtml(trimmed)}">${escapeHtml(visibleLabel)}</a>`;
   }
   return escapeHtml(trimmed);
 }
 
 export async function waitForDocumentAssetsReady(doc: Document): Promise<void> {
+  const win = doc.defaultView as (Window & { __pucPaginateReady?: Promise<void> }) | null;
+  if (win?.__pucPaginateReady) {
+    try {
+      await Promise.race([
+        win.__pucPaginateReady,
+        new Promise((resolve) => setTimeout(resolve, 5000)),
+      ]);
+      return;
+    } catch {
+      // Fall through to standard font/image wait
+    }
+  }
   try {
     if (doc.fonts?.ready) {
       await Promise.race([

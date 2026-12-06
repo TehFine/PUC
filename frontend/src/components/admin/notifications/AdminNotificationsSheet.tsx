@@ -261,7 +261,14 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
 
   const unreadItems = items.filter((n) => !n.readAt);
   const readItems = items.filter((n) => Boolean(n.readAt));
-  const unread = unreadItems.length;
+  const unread =
+    typeof notifications.data?.unread === "number"
+      ? Math.max(unreadItems.length, notifications.data.unread)
+      : unreadItems.length;
+  const readTotal =
+    typeof notifications.data?.read === "number"
+      ? Math.max(readItems.length, notifications.data.read)
+      : readItems.length;
   const visibleItems = filter === "unread" ? unreadItems : readItems;
 
   useEffect(() => {
@@ -447,7 +454,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                       onClick={() => setFilter("read")}
                       style={{ fontVariantNumeric: "tabular-nums" }}
                     >
-                      Đã đọc ({readItems.length})
+                      Đã đọc ({readTotal})
                     </button>
                   </div>
 

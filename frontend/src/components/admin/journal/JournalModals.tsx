@@ -1,12 +1,15 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { formatVn } from "@/components/admin/catalog/form-utils";
+import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
 import { Modal, FormError } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { isCoopStaffRole } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
+import { useLiveDataSyncTick } from "@/lib/realtime-notifications";
 import { todayIso } from "@/components/admin/shared/form-utils";
 import { StoredMediaGallery } from "@/components/portal/shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "@/components/portal/shared/FieldEvidenceCapture";
@@ -264,6 +267,7 @@ export function HouseholdLogbookExportModal({
 }) {
   const { session } = useAuth();
   const canExportAudit = isCoopStaffRole(session?.user.role);
+  const liveSyncTick = useLiveDataSyncTick(true);
   const [householdId, setHouseholdId] = useState(
     initialHouseholdId || (householdOptions.length === 1 ? householdOptions[0].value : ""),
   );
@@ -275,6 +279,8 @@ export function HouseholdLogbookExportModal({
   const [includeInvoices, setIncludeInvoices] = useState(false);
   const [busyMode, setBusyMode] = useState<"PDF" | "EXCEL" | null>(null);
   const [photoProgress, setPhotoProgress] = useState<{ done: number; total: number } | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewData, setPreviewData] = useState<ReportDataPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const sortedExportOptions = useMemo<Option[]>(() => {
@@ -333,6 +339,63 @@ export function HouseholdLogbookExportModal({
 
   const effectiveFrom = timeScope === "range" ? from : "";
   const effectiveTo = timeScope === "range" ? to : "";
+  const dateRangeError =
+    effectiveFrom && effectiveTo && effectiveFrom > effectiveTo
+      ? "Ngày bắt đầu không được lớn hơn ngày kết thúc."
+      : null;
+
+  const logbookDocSpec = useMemo(
+    () => ({
+      title: "Sổ nhật ký hộ dân",
+      docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
+      desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn khổ A4 dọc.",
+    }),
+    [],
+  );
+
+  const previewKey = !dateRangeError ? `${householdId}|${effectiveFrom}|${effectiveTo}` : null;
+  const [trackedPreviewKey, setTrackedPreviewKey] = useState<string | null>(previewKey);
+  if (trackedPreviewKey !== previewKey) {
+    setTrackedPreviewKey(previewKey);
+    setPreviewData(null);
+    setPreviewLoading(Boolean(previewKey));
+  }
+
+  useEffect(() => {
+    if (dateRangeError) return;
+    let active = true;
+    const params = new URLSearchParams();
+    params.set("format", "json");
+    params.set("preview", "1");
+    if (effectiveFrom) params.set("from", effectiveFrom);
+    if (effectiveTo) params.set("to", effectiveTo);
+    if (householdId) params.set("householdId", householdId);
+
+    api
+      .get<ReportDataPayload>(`/reports/household-logbook?${params.toString()}`)
+      .then((res) => {
+        if (active) setPreviewData(res);
+      })
+      .catch(() => {
+        if (active) setPreviewData((prev) => prev ?? null);
+      })
+      .finally(() => {
+        if (active) setPreviewLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [householdId, effectiveFrom, effectiveTo, dateRangeError, liveSyncTick]);
+
+  const previewMeta = useMemo(
+    () => ({
+      from: effectiveFrom,
+      to: effectiveTo,
+      villageName: previewData?.householdMeta?.villageName || "Tất cả thôn / tổ",
+    }),
+    [effectiveFrom, effectiveTo, previewData?.householdMeta?.villageName],
+  );
 
   const handleExport = async (mode: "PDF" | "EXCEL") => {
     if (effectiveFrom && effectiveTo && effectiveFrom > effectiveTo) {
@@ -343,12 +406,7 @@ export function HouseholdLogbookExportModal({
     setPhotoProgress(null);
     setBusyMode(mode);
 
-    const docSpec = {
-      title: "Sổ nhật ký hộ dân",
-      docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
-      desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn A4.",
-    };
-    const popupWin = mode === "PDF" ? openPrintProgressWindow(docSpec.docTitle) : null;
+    const popupWin = mode === "PDF" ? openPrintProgressWindow(logbookDocSpec.docTitle) : null;
 
     try {
       const params = new URLSearchParams();
@@ -369,9 +427,9 @@ export function HouseholdLogbookExportModal({
         }
       }
 
-      const data = await api.get<ReportDataPayload>(
-        `/reports/household-logbook?${params.toString()}`,
-      );
+      const exportUrl = `/reports/household-logbook?${params.toString()}`;
+      const fetchExportPayload = () => api.get<ReportDataPayload>(exportUrl);
+      const data = await fetchExportPayload();
 
       if (mode === "PDF") {
         const totalPhotos = data.evidencePhotos?.length ?? 0;
@@ -380,7 +438,7 @@ export function HouseholdLogbookExportModal({
         }
         await renderPrintableReportAsync(
           popupWin,
-          docSpec,
+          logbookDocSpec,
           data,
           {
             from: effectiveFrom,
@@ -388,15 +446,16 @@ export function HouseholdLogbookExportModal({
             villageName: data.householdMeta?.villageName || "Tất cả thôn / tổ",
           },
           (done, total) => setPhotoProgress({ done, total }),
+          fetchExportPayload,
         );
-        toast.success(`Đã mở bản in sổ nhật ký (${data.total} bản ghi)`);
+        toast.success(`Đã mở bản in sổ nhật ký khổ A4 (${formatVn(data.total, 0)} bản ghi)`);
         onClose();
       } else {
         const hhSuffix = data.householdMeta ? `-${data.householdMeta.code.toLowerCase()}` : "";
         const dateSuffix = effectiveTo || todayIso();
         const blob = buildExcelXlsxBlob(data.headers, data.rows, "Sổ nhật ký hộ dân");
         triggerBlobDownload(blob, `so-nhat-ky${hhSuffix}-${dateSuffix}.xlsx`);
-        toast.success(`Đã xuất Excel sổ nhật ký (${data.total} bản ghi)`);
+        toast.success(`Đã xuất Excel sổ nhật ký (${formatVn(data.total, 0)} bản ghi)`);
         onClose();
       }
     } catch (err) {
@@ -413,15 +472,15 @@ export function HouseholdLogbookExportModal({
   const pdfBtnLabel =
     busyMode === "PDF"
       ? photoProgress && photoProgress.total > 0
-        ? `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})…`
-        : "Đang tạo PDF…"
-      : "Xuất PDF";
+        ? `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})...`
+        : "Đang tạo PDF..."
+      : "Xuất PDF khổ A4";
 
   return (
     <Modal
       title="Xuất sổ nhật ký hộ dân"
       onClose={busyMode ? () => undefined : onClose}
-      width={620}
+      width={740}
       footer={
         <>
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busyMode !== null}>
@@ -433,7 +492,7 @@ export function HouseholdLogbookExportModal({
             onClick={() => void handleExport("EXCEL")}
             disabled={busyMode !== null}
           >
-            {busyMode === "EXCEL" ? "Đang xuất…" : "Xuất Excel"}
+            {busyMode === "EXCEL" ? "Đang xuất..." : "Xuất Excel"}
           </button>
           <button
             type="button"
@@ -623,12 +682,20 @@ export function HouseholdLogbookExportModal({
           </>
         ) : (
           <div className="report-photo-mode-hint">
-            Đang chọn tất cả hộ: tệp PDF xuất bảng tổng hợp gọn nhẹ kèm đường dẫn hồ sơ số. Chọn một nông hộ cụ thể để xuất chi tiết toàn bộ lịch sử nhật ký kèm phụ lục ảnh thực địa.
+            Đang chọn tất cả hộ: tệp PDF dàn trang trên khổ giấy A4 dọc, tự động cắt trang khi danh sách dài và giữ đầy đủ đường dẫn hồ sơ số. Chọn một nông hộ cụ thể để xuất chi tiết toàn bộ lịch sử nhật ký kèm phụ lục ảnh thực địa.
           </div>
         )}
       </div>
 
-      <FormError message={error} />
+      <ReportA4LivePreview
+        reportSpec={logbookDocSpec}
+        previewData={previewData}
+        loading={previewLoading}
+        meta={previewMeta}
+        defaultView="a4"
+      />
+
+      <FormError message={dateRangeError ?? error} />
     </Modal>
   );
 }
