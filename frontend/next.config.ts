@@ -105,7 +105,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:folder(diseases|pesticides|fertilizers|varieties|training|stages|fonts|icons)/:path*",
+        source: "/:folder(diseases|pesticides|fertilizers|varieties|training|stages|fonts|icons|activities)/:path*",
         headers: immutableAssetHeaders,
       },
       {
