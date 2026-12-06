@@ -215,6 +215,28 @@ export class PublicController {
     );
   }
 
+  /** Danh sách mã mẫu trên `/trace` ưu tiên theo đúng vai trò và phạm vi của tài khoản đang đăng nhập. */
+  @Throttle(RateLimitTier.AUTH_TRACE)
+  @Get("trace-samples/scoped")
+  @Header("Cache-Control", "no-store, no-cache, must-revalidate")
+  @Header("Pragma", "no-cache")
+  async traceSamplesScoped(@CurrentUser() user: AuthUser) {
+    const scopeKey = [
+      user.id,
+      user.role,
+      user.householdId ?? "",
+      user.enterpriseId ?? "",
+      user.villageId ?? "",
+      user.assignedCommune ?? "",
+      user.assignedRegion ?? "",
+      user.coopCode ?? "",
+    ].join(":");
+    if (!this.db.cache) return this.traceability.traceSamples(user);
+    return this.db.cache.getOrLoad(`public:trace-samples:u:${scopeKey}`, 20_000, ["trace"], () =>
+      this.traceability.traceSamples(user),
+    );
+  }
+
   /** Luồng SSE thời gian thực thông báo ngay khi dữ liệu lô hàng, vùng trồng, kiểm nghiệm hoặc nhật ký thay đổi. */
   @Public()
   @SkipThrottle({ burst: true })

@@ -182,8 +182,8 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** Danh sách hồ sơ mẫu trên `/trace`: kèm qr_token ngẫu nhiên (/t/:token), mã lô chữ dự phòng và Bảng QR Thửa Đất mẫu. */
-  async traceSamples() {
-    return queryTraceSamples(this.db);
+  async traceSamples(user?: AuthUser) {
+    return queryTraceSamples(this.db, user);
   }
 
   /** Đối chứng trực tiếp tọa độ GPS điện thoại của Đoàn thẩm định / Cán bộ với ranh giới đa giác GIS của thửa đất. */

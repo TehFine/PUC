@@ -227,7 +227,7 @@ export async function resolveTraceLookupFlow(
               p.parcel_no,
               p.source,
               COALESCE(p.owner_name, h.name) AS owner_name,
-              COALESCE(p.village, pst.village_name, v.name) AS village,
+              COALESCE(p.village, pst.village_name, v.name, vp.name) AS village,
               COALESCE(p.zone_code, pst.zone_code) AS zone_code,
               COALESCE(p.variety, pst.variety) AS variety,
               COALESCE(p.planted_year, pst.planted_year) AS planted_year,
@@ -239,7 +239,7 @@ export async function resolveTraceLookupFlow(
               h.code AS household_code,
               h.status AS household_status,
               h.phone AS household_phone,
-              h.village_id,
+              COALESCE(h.village_id, vp.id) AS village_id,
               COALESCE(h.public_trace_consent, false) AS public_trace_consent,
               ${CCCD_MASKED_SQL} AS cccd_masked,
               ${publicAttachmentUrlSql("h.avatar_id")} AS avatar_url,
@@ -250,6 +250,8 @@ export async function resolveTraceLookupFlow(
        LEFT JOIN plot_signboard_tokens pst ON upper(btrim(pst.plot_code)) = upper(btrim(p.code))
        LEFT JOIN households h ON h.id = COALESCE(p.household_id, pst.household_id)
        LEFT JOIN villages v ON v.id = h.village_id
+       LEFT JOIN villages vp ON h.village_id IS NULL
+         AND lower(btrim(vp.name)) = lower(btrim(COALESCE(p.village, pst.village_name, '')))
        ${plotWhereSql}
        LIMIT 1`,
       [cleanCode],
@@ -277,7 +279,7 @@ export async function resolveTraceLookupFlow(
               NULL::text AS parcel_no,
               'signboard'::text AS source,
               h.name AS owner_name,
-              COALESCE(pst.village_name, v.name) AS village,
+              COALESCE(pst.village_name, v.name, vp.name) AS village,
               pst.zone_code,
               pst.variety,
               pst.planted_year,
@@ -292,7 +294,7 @@ export async function resolveTraceLookupFlow(
               h.code AS household_code,
               h.status AS household_status,
               h.phone AS household_phone,
-              h.village_id,
+              COALESCE(h.village_id, vp.id) AS village_id,
               COALESCE(h.public_trace_consent, false) AS public_trace_consent,
               ${CCCD_MASKED_SQL} AS cccd_masked,
               ${publicAttachmentUrlSql("h.avatar_id")} AS avatar_url,
@@ -302,6 +304,8 @@ export async function resolveTraceLookupFlow(
        FROM plot_signboard_tokens pst
        LEFT JOIN households h ON h.id = pst.household_id
        LEFT JOIN villages v ON v.id = h.village_id
+       LEFT JOIN villages vp ON h.village_id IS NULL
+         AND lower(btrim(vp.name)) = lower(btrim(COALESCE(pst.village_name, '')))
        ${sbWhereSql}
        LIMIT 1`,
       [cleanCode],
@@ -389,6 +393,19 @@ export async function resolveTraceLookupFlow(
   }
 
   if (matchedZoneCode) {
+    const preferHouseholdId =
+      ctx.user?.role === "farmer" &&
+      ctx.user.householdId !== null &&
+      ctx.user.householdId !== undefined
+        ? Number(ctx.user.householdId)
+        : null;
+    const preferVillageId =
+      ctx.user?.role === "village_officer" &&
+      ctx.user.villageId !== null &&
+      ctx.user.villageId !== undefined
+        ? Number(ctx.user.villageId)
+        : null;
+
     if (hasPlots) {
       const zonePlotRes = await deps.db.query(
         `SELECT COALESCE(p.household_id, pst.household_id) AS household_id,
@@ -398,7 +415,7 @@ export async function resolveTraceLookupFlow(
                 p.parcel_no,
                 p.source,
                 COALESCE(p.owner_name, h.name) AS owner_name,
-                COALESCE(p.village, pst.village_name, v.name) AS village,
+                COALESCE(p.village, pst.village_name, v.name, vp.name) AS village,
                 COALESCE(p.zone_code, pst.zone_code) AS zone_code,
                 COALESCE(p.variety, pst.variety) AS variety,
                 COALESCE(p.planted_year, pst.planted_year) AS planted_year,
@@ -410,7 +427,7 @@ export async function resolveTraceLookupFlow(
                 h.code AS household_code,
                 h.status AS household_status,
                 h.phone AS household_phone,
-                h.village_id,
+                COALESCE(h.village_id, vp.id) AS village_id,
                 COALESCE(h.public_trace_consent, false) AS public_trace_consent,
                 ${CCCD_MASKED_SQL} AS cccd_masked,
                 ${publicAttachmentUrlSql("h.avatar_id")} AS avatar_url,
@@ -421,10 +438,16 @@ export async function resolveTraceLookupFlow(
          LEFT JOIN plot_signboard_tokens pst ON upper(pst.plot_code) = upper(p.code)
          LEFT JOIN households h ON h.id = COALESCE(p.household_id, pst.household_id)
          LEFT JOIN villages v ON v.id = h.village_id
+         LEFT JOIN villages vp ON h.village_id IS NULL
+           AND lower(btrim(vp.name)) = lower(btrim(COALESCE(p.village, pst.village_name, '')))
          WHERE upper(btrim(COALESCE(p.zone_code, pst.zone_code, ''))) = upper($1)
-         ORDER BY (p.status = 'approved') DESC, p.id ASC
+         ORDER BY
+           ($2::bigint IS NOT NULL AND COALESCE(p.household_id, pst.household_id) = $2) DESC,
+           ($3::bigint IS NOT NULL AND COALESCE(h.village_id, vp.id) = $3) DESC,
+           (p.status = 'approved') DESC,
+           p.id ASC
          LIMIT 1`,
-        [matchedZoneCode],
+        [matchedZoneCode, preferHouseholdId, preferVillageId],
       );
       if (zonePlotRes.rowCount && zonePlotRes.rows[0]) {
         return buildPlotTraceResponse(deps, {
@@ -445,7 +468,7 @@ export async function resolveTraceLookupFlow(
                 NULL::text AS parcel_no,
                 'signboard'::text AS source,
                 h.name AS owner_name,
-                COALESCE(pst.village_name, v.name) AS village,
+                COALESCE(pst.village_name, v.name, vp.name) AS village,
                 pst.zone_code,
                 pst.variety,
                 pst.planted_year,
@@ -460,7 +483,7 @@ export async function resolveTraceLookupFlow(
                 h.code AS household_code,
                 h.status AS household_status,
                 h.phone AS household_phone,
-                h.village_id,
+                COALESCE(h.village_id, vp.id) AS village_id,
                 COALESCE(h.public_trace_consent, false) AS public_trace_consent,
                 ${CCCD_MASKED_SQL} AS cccd_masked,
                 ${publicAttachmentUrlSql("h.avatar_id")} AS avatar_url,
@@ -470,10 +493,15 @@ export async function resolveTraceLookupFlow(
          FROM plot_signboard_tokens pst
          LEFT JOIN households h ON h.id = pst.household_id
          LEFT JOIN villages v ON v.id = h.village_id
+         LEFT JOIN villages vp ON h.village_id IS NULL
+           AND lower(btrim(vp.name)) = lower(btrim(COALESCE(pst.village_name, '')))
          WHERE upper(btrim(COALESCE(pst.zone_code, ''))) = upper($1)
-         ORDER BY pst.plot_code ASC
+         ORDER BY
+           ($2::bigint IS NOT NULL AND pst.household_id = $2) DESC,
+           ($3::bigint IS NOT NULL AND COALESCE(h.village_id, vp.id) = $3) DESC,
+           pst.plot_code ASC
          LIMIT 1`,
-        [matchedZoneCode],
+        [matchedZoneCode, preferHouseholdId, preferVillageId],
       );
       if (zoneSbRes.rowCount && zoneSbRes.rows[0]) {
         return buildPlotTraceResponse(deps, {

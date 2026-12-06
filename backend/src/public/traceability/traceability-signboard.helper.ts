@@ -328,14 +328,15 @@ export async function buildPlotTraceResponse(
       adminLocations: [adminLocation],
     });
   const isExplicitPublicView = ctx.requestedView?.trim().toLowerCase() === "public";
+  const canShowOwnerPlotFields = !isExplicitPublicView && isOwnerFarmer;
   const canShowPlotRawPii = viewerTier !== "public" && isFullAuthorityStaff && plotInStaffScope;
   const canViewPlotFarmerIdentity =
     hasConsent ||
-    (!isExplicitPublicView && isOwnerFarmer) ||
+    canShowOwnerPlotFields ||
     (viewerTier !== "public" && isHtxOfficerInScope) ||
     canShowPlotRawPii;
   const canSeePlotCadastral =
-    isOwnerFarmer ||
+    canShowOwnerPlotFields ||
     (viewerTier === "authority" &&
       (canShowPlotRawPii || Boolean(temporaryGrant?.grantedTier === "authority" && temporaryGrant.active)));
 
@@ -344,7 +345,7 @@ export async function buildPlotTraceResponse(
     Boolean(temporaryGrant?.active) ||
     (viewerTier === "authority" && access.staffInScope) ||
     (!isExplicitPublicView && isHtxOfficerInScope && plotInStaffScope) ||
-    isOwnerFarmer;
+    canShowOwnerPlotFields;
 
   const plotDefaultCommune = /ea\s*kh[aă]l/i.test(adminLocation) ? "Xã Ea Khăl" : "Xã Krông Búk";
   const plotTreeCountVal: number | null =
@@ -394,7 +395,7 @@ export async function buildPlotTraceResponse(
       Boolean(fieldAuditPass?.active));
 
   let enterpriseData: Record<string, unknown> | undefined;
-  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || isOwnerFarmer) {
+  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || canShowOwnerPlotFields) {
     const visiblePlotLabs =
       viewerTier !== "authority"
         ? rawLabs.filter(

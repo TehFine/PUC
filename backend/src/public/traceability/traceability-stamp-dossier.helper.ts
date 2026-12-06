@@ -294,7 +294,7 @@ export async function buildFarmerStampTraceResponse(
       Boolean(temporaryGrant?.active) ||
       Boolean(fieldAuditPass?.active));
   let enterpriseData: Record<string, unknown> | undefined;
-  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || isStampOwnerFarmer) {
+  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || canShowOwnerStampFields) {
     const visibleStampLabs =
       viewerTier !== "authority" && stampPlotCode
         ? rawLabs.filter(
@@ -311,7 +311,7 @@ export async function buildFarmerStampTraceResponse(
             plotCodes: stampPlotCode ? [stampPlotCode] : [],
             restrictToPlotCodes: Boolean(stampPlotCode),
             canShowAllNames:
-              isStampOwnerFarmer || (ctx.user?.role === "htx_officer" && access.staffInScope),
+              canShowOwnerStampFields || (ctx.user?.role === "htx_officer" && access.staffInScope),
             limit: 20,
           })
         : undefined;

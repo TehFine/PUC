@@ -385,16 +385,17 @@ export async function buildHouseholdTraceResponse(
       adminLocations: [adminLocation],
     });
   const isExplicitPublicHhView = ctx.requestedView?.trim().toLowerCase() === "public";
+  const canShowOwnerHhFields = !isExplicitPublicHhView && isOwnerFarmer;
   const canShowHhRawPii = viewerTier !== "public" && isFullAuthorityStaff && hhInStaffScope;
   const canViewFarmerIdentity =
     hasConsent ||
-    (!isExplicitPublicHhView && isOwnerFarmer) ||
+    canShowOwnerHhFields ||
     (viewerTier !== "public" && isHtxOfficerInScope) ||
     canShowHhRawPii;
   const canSeePlotCodes =
     TIER_RANK[viewerTier] >= TIER_RANK.enterprise ||
     Boolean(fieldAuditPass?.active) ||
-    isOwnerFarmer;
+    canShowOwnerHhFields;
 
   const [integritySeal, massBalance, lastCareRes, communeLotContributions, approvedOn] =
     await Promise.all([
@@ -466,7 +467,7 @@ export async function buildHouseholdTraceResponse(
   });
 
   let enterpriseData: Record<string, unknown> | undefined;
-  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || isOwnerFarmer) {
+  if (TIER_RANK[viewerTier] >= TIER_RANK.enterprise || fieldAuditPass?.active || canShowOwnerHhFields) {
     const tier2EvidenceLogs =
       viewerTier !== "authority"
         ? await queryTier2CultivationEvidence(deps.db, {
