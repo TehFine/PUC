@@ -21,7 +21,9 @@ import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import {
   animatePopupExit,
   attachSmoothSheetSettle,
+  isKeyboardModalityActive,
   resolvePopupExitKind,
+  restoreFocusAfterOverlayClose,
   spawnExitCloneIfNeeded,
 } from "@/lib/popup-motion";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -138,9 +140,14 @@ export function Modal({
       const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
       // Trên thiết bị cảm ứng, dời focus sang thời điểm popup đã trượt dừng hẳn để tránh khựng frame đầu
       if (isCoarsePointer) return;
-      const items = focusable();
-      const initial = items.find((el) => el.tagName !== "BUTTON") ?? items[0] ?? panel;
-      initial?.focus({ preventScroll: true });
+      if (isKeyboardModalityActive()) {
+        const items = focusable();
+        const initial = items.find((el) => el.tagName !== "BUTTON") ?? items[0] ?? panel;
+        initial?.focus({ preventScroll: true });
+      } else {
+        const explicitAutoFocus = panel?.querySelector<HTMLElement>("[autofocus]:not([disabled])");
+        (explicitAutoFocus ?? panel)?.focus({ preventScroll: true });
+      }
     });
 
     const onKey = (event: KeyboardEvent) => {
@@ -172,7 +179,7 @@ export function Modal({
       window.cancelAnimationFrame(focusRaf);
       document.removeEventListener("keydown", onKey);
       unlockScroll();
-      previousFocus?.focus?.({ preventScroll: true });
+      restoreFocusAfterOverlayClose(previousFocus);
     };
   }, [handleClose, closeOnBackdrop]);
 

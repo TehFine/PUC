@@ -551,8 +551,10 @@ body.pt-body {
   outline: none;
 }
 
-.pt-asset-qr-btn:hover {
-  opacity: 0.92;
+@media (hover: hover) and (pointer: fine) {
+  .pt-asset-qr-btn:hover {
+    opacity: 0.92;
+  }
 }
 
 .pt-asset-qr-btn:active {
@@ -605,9 +607,10 @@ body.pt-body {
   pointer-events: none;
 }
 
-.pt-asset-qr-btn:hover .pt-asset-qr-overlay,
-.pt-asset-qr-btn:focus-visible .pt-asset-qr-overlay {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .pt-asset-qr-btn:hover .pt-asset-qr-overlay {
+    opacity: 1;
+  }
 }
 
 .pt-asset-qr-badge {
@@ -632,8 +635,10 @@ body.pt-body {
   transition: color 0.15s ease;
 }
 
-.pt-asset-qr-btn:hover .pt-asset-qr-subtext {
-  color: #0f172a;
+@media (hover: hover) and (pointer: fine) {
+  .pt-asset-qr-btn:hover .pt-asset-qr-subtext {
+    color: #0f172a;
+  }
 }
 
 /* ── GIỮ FORM NGANG TRÊN THIẾT BỊ DI ĐỘNG (MOBILE) ── */
@@ -2550,10 +2555,12 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   box-shadow: none !important;
 }
 
-.pt-widget-topbar-btn.is-primary.pt-hero-diary-btn:hover {
-  background: #e3e4ea !important;
-  color: #0f2c25 !important;
-  box-shadow: none !important;
+@media (hover: hover) and (pointer: fine) {
+  .pt-widget-topbar-btn.is-primary.pt-hero-diary-btn:hover {
+    background: #e3e4ea !important;
+    color: #0f2c25 !important;
+    box-shadow: none !important;
+  }
 }
 
 /* ── Thao tác nhanh (3 nút dạng thẻ ngang trên Desktop) ── */
@@ -2626,8 +2633,10 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   line-height: 1.35;
 }
 
-.pt-quick-btn:hover {
-  background: #f9fbfa;
+@media (hover: hover) and (pointer: fine) {
+  .pt-quick-btn:hover {
+    background: #f9fbfa;
+  }
 }
 
 .pt-quick-btn:active {
@@ -3255,14 +3264,19 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   transition: background-color 0.16s ease;
 }
 
-.pt-widget-item:hover {
-  background: rgba(20, 55, 47, 0.04);
+@media (hover: hover) and (pointer: fine) {
+  .pt-widget-item:hover {
+    background: rgba(20, 55, 47, 0.04);
+  }
+}
+
+.pt-widget-item:active {
+  background: rgba(20, 55, 47, 0.055);
 }
 
 .pt-widget-item:focus,
 .pt-widget-item:focus-visible {
   outline: none;
-  background: rgba(20, 55, 47, 0.04);
 }
 
 .pt-widget-clock-icon {
@@ -3275,9 +3289,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
 }
 
-.pt-widget-item:hover .pt-widget-clock-icon {
-  transform: scale(1.12) rotate(6deg);
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .pt-widget-item:hover .pt-widget-clock-icon {
+    transform: scale(1.12) rotate(6deg);
+    opacity: 1;
+  }
 }
 
 .pt-widget-item-text {
@@ -3293,8 +3309,10 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   transition: color 0.15s ease;
 }
 
-.pt-widget-item:hover .pt-widget-item-text {
-  color: var(--green-700);
+@media (hover: hover) and (pointer: fine) {
+  .pt-widget-item:hover .pt-widget-item-text {
+    color: var(--green-700);
+  }
 }
 
 .pt-widget-item-arrow {
@@ -3304,13 +3322,15 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   transition: transform 0.18s ease, color 0.18s ease, opacity 0.18s ease;
 }
 
-.pt-widget-item:hover .pt-widget-item-arrow,
-.pt-lab-test-row:hover .pt-widget-item-arrow,
-.pt-pest-card:hover .pt-widget-item-arrow,
-.pt-training-done-row:hover .pt-widget-item-arrow {
-  --detail-arrow-fg: #8a968f;
-  opacity: 1;
-  transform: translateX(3px);
+@media (hover: hover) and (pointer: fine) {
+  .pt-widget-item:hover .pt-widget-item-arrow,
+  .pt-lab-test-row:hover .pt-widget-item-arrow,
+  .pt-pest-card:hover .pt-widget-item-arrow,
+  .pt-training-done-row:hover .pt-widget-item-arrow {
+    --detail-arrow-fg: #8a968f;
+    opacity: 1;
+    transform: translateX(3px);
+  }
 }
 
 /* ── Icon note & mục nhật ký theo style thẻ nhắc nhở ── */

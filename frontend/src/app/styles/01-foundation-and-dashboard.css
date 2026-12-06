@@ -850,10 +850,12 @@ body::-webkit-scrollbar,
   border-radius: var(--r-btn) !important;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background: #f8fafc !important;
-  color: #0066d6 !important;
-  box-shadow: var(--shadow-btn-hover) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background: #f8fafc !important;
+    color: #0066d6 !important;
+    box-shadow: var(--shadow-btn-hover) !important;
+  }
 }
 
 .btn-outline {
@@ -865,10 +867,12 @@ body::-webkit-scrollbar,
   box-shadow: var(--shadow-card-sm) !important;
 }
 
-.btn-outline:hover:not(:disabled) {
-  background: #f8fafc !important;
-  color: #0066d6 !important;
-  box-shadow: var(--shadow-btn-hover) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn-outline:hover:not(:disabled) {
+    background: #f8fafc !important;
+    color: #0066d6 !important;
+    box-shadow: var(--shadow-btn-hover) !important;
+  }
 }
 
 .btn.btn-filter-toggle {
@@ -887,10 +891,12 @@ body::-webkit-scrollbar,
   outline: none !important;
 }
 
-.btn.btn-filter-toggle:hover:not(:disabled):not(.is-active) {
-  background: #f8fafc !important;
-  color: #14372f !important;
-  box-shadow: var(--shadow-card) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn.btn-filter-toggle:hover:not(:disabled):not(.is-active) {
+    background: #f8fafc !important;
+    color: #14372f !important;
+    box-shadow: var(--shadow-card) !important;
+  }
 }
 
 .btn.btn-filter-toggle.is-active {
@@ -902,10 +908,12 @@ body::-webkit-scrollbar,
   box-shadow: var(--shadow-card) !important;
 }
 
-.btn.btn-filter-toggle.is-active:hover:not(:disabled) {
-  background: #0f2c25 !important;
-  color: #ffffff !important;
-  box-shadow: var(--shadow-card) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn.btn-filter-toggle.is-active:hover:not(:disabled) {
+    background: #0f2c25 !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-card) !important;
+  }
 }
 
 html[data-perf="lite"] .btn.btn-filter-toggle {
@@ -937,10 +945,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   border-radius: var(--r-btn-sm);
 }
 
-.btn-danger:hover:not(:disabled) {
-  background: #991b1b !important;
-  color: #ffffff !important;
-  box-shadow: var(--shadow-btn-danger) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn-danger:hover:not(:disabled) {
+    background: #991b1b !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-btn-danger) !important;
+  }
 }
 
 .btn-confirm-cancel {
@@ -952,10 +962,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: var(--shadow-card-sm) !important;
 }
 
-.btn-confirm-cancel:hover:not(:disabled) {
-  background: #f7f7f5 !important;
-  color: #121212 !important;
-  box-shadow: var(--shadow-btn-hover) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn-confirm-cancel:hover:not(:disabled) {
+    background: #f7f7f5 !important;
+    color: #121212 !important;
+    box-shadow: var(--shadow-btn-hover) !important;
+  }
 }
 
 .btn-confirm-primary {
@@ -967,10 +979,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: var(--shadow-btn-dark) !important;
 }
 
-.btn-confirm-primary:hover:not(:disabled) {
-  background: #0d2620 !important;
-  color: #ffffff !important;
-  box-shadow: var(--shadow-btn-dark) !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn-confirm-primary:hover:not(:disabled) {
+    background: #0d2620 !important;
+    color: #ffffff !important;
+    box-shadow: var(--shadow-btn-dark) !important;
+  }
 }
 
 /* ─── NÚT NỀN TRẮNG KHI ĐẶT TRONG THẺ PANEL TRẮNG DÙNG MÀU NỀN TRANG (--bg-page) ─── */
@@ -999,29 +1013,31 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: none !important;
 }
 
-:is(
-  .card,
-  .table-wrap,
-  .chart-card,
-  .kpi-card,
-  .stat-card,
-  .report-card,
-  .schedule-card,
-  .standard-item,
-  .pt-pest-card,
-  .admin-notif-card,
-  .admin-notif-dropdown,
-  .offline-queue-card,
-  .offline-sync-bar,
-  .trace-req-list-card,
-  .zone-legend-card,
-  .hh-import-result
-)
-  :is(.btn-primary, .btn-outline, .btn.btn-filter-toggle:not(.is-active)):not(
-    .dash-bento-footer-btn
-  ):hover:not(:disabled) {
-  background: #e3e4ea !important;
-  box-shadow: none !important;
+@media (hover: hover) and (pointer: fine) {
+  :is(
+    .card,
+    .table-wrap,
+    .chart-card,
+    .kpi-card,
+    .stat-card,
+    .report-card,
+    .schedule-card,
+    .standard-item,
+    .pt-pest-card,
+    .admin-notif-card,
+    .admin-notif-dropdown,
+    .offline-queue-card,
+    .offline-sync-bar,
+    .trace-req-list-card,
+    .zone-legend-card,
+    .hh-import-result
+  )
+    :is(.btn-primary, .btn-outline, .btn.btn-filter-toggle:not(.is-active)):not(
+      .dash-bento-footer-btn
+    ):hover:not(:disabled) {
+    background: #e3e4ea !important;
+    box-shadow: none !important;
+  }
 }
 
 :is(.card, .table-wrap) .puc-sfb-input,
@@ -1050,8 +1066,10 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: var(--shadow-card-sm);
 }
 
-.btn-gold:hover:not(:disabled) {
-  background: #f7ecb8;
+@media (hover: hover) and (pointer: fine) {
+  .btn-gold:hover:not(:disabled) {
+    background: #f7ecb8;
+  }
 }
 
 /* ─── CARDS ───────────────────────────────────── */

@@ -310,13 +310,15 @@
     box-shadow 0.16s ease;
 }
 
-.pt-drawer-cta:hover:not(:disabled) {
-  background: #fafafa;
-  color: #0f2c25;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4;
+@media (hover: hover) and (pointer: fine) {
+  .pt-drawer-cta:hover:not(:disabled) {
+    background: #fafafa;
+    color: #0f2c25;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4;
+  }
 }
 
 .pt-drawer-cta:active:not(:disabled) {
@@ -337,10 +339,12 @@
   box-shadow: none;
 }
 
-.pt-drawer-cta.is-danger:hover:not(:disabled) {
-  background: #991b1b;
-  color: #ffffff;
-  box-shadow: none;
+@media (hover: hover) and (pointer: fine) {
+  .pt-drawer-cta.is-danger:hover:not(:disabled) {
+    background: #991b1b;
+    color: #ffffff;
+    box-shadow: none;
+  }
 }
 
 .pt-drawer-cta-ghost {
@@ -366,9 +370,11 @@
     transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.pt-drawer-cta-ghost:hover:not(:disabled) {
-  background: #e5e7eb;
-  color: #111827;
+@media (hover: hover) and (pointer: fine) {
+  .pt-drawer-cta-ghost:hover:not(:disabled) {
+    background: #e5e7eb;
+    color: #111827;
+  }
 }
 
 .pt-drawer-cta-ghost:active:not(:disabled) {
@@ -1642,15 +1648,15 @@
   min-width: 0;
 }
 
-/* Hiệu ứng khi hover/focus vào từng thẻ con: Đổi màu nhánh kết nối sang xanh ngọc Emerald */
-.pt-plots-tree-item:hover .pt-plots-branch-curve,
-.pt-plots-tree-item:focus-within .pt-plots-branch-curve {
-  border-color: #10b981;
-}
+/* Hiệu ứng khi di chuột vào từng thẻ con trên máy tính: Đổi màu nhánh kết nối sang xanh ngọc Emerald */
+@media (hover: hover) and (pointer: fine) {
+  .pt-plots-tree-item:hover .pt-plots-branch-curve {
+    border-color: #10b981;
+  }
 
-.pt-plots-tree-item:hover .pt-plots-trunk-line,
-.pt-plots-tree-item:focus-within .pt-plots-trunk-line {
-  background: #10b981;
+  .pt-plots-tree-item:hover .pt-plots-trunk-line {
+    background: #10b981;
+  }
 }
 
 .pt-plot-card-list {
@@ -1699,8 +1705,10 @@
   transition: opacity 0.16s ease;
 }
 
-.pt-plot-reminder-card:hover .pt-plot-trifold-icon {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .pt-plot-reminder-card:hover .pt-plot-trifold-icon {
+    opacity: 1;
+  }
 }
 
 /* Thân thông tin thửa đất */
@@ -1748,9 +1756,11 @@
   white-space: nowrap;
 }
 
-.pt-plot-qr-action-btn:hover {
-  background: #d0dff5;
-  color: #006ee6;
+@media (hover: hover) and (pointer: fine) {
+  .pt-plot-qr-action-btn:hover {
+    background: #d0dff5;
+    color: #006ee6;
+  }
 }
 
 .pt-plot-qr-action-btn:active {
@@ -1778,8 +1788,10 @@
   transition: opacity 0.18s ease;
 }
 
-.pt-plot-minimap:hover .pt-plot-minimap-overlay {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  .pt-plot-minimap:hover .pt-plot-minimap-overlay {
+    opacity: 1;
+  }
 }
 
 .pt-plot-minimap-expand-btn {
@@ -1797,8 +1809,10 @@
   transition: transform 0.18s ease;
 }
 
-.pt-plot-minimap:hover .pt-plot-minimap-expand-btn {
-  transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+  .pt-plot-minimap:hover .pt-plot-minimap-expand-btn {
+    transform: translateY(0);
+  }
 }
 
 /* Pin marker trong mini map */
@@ -2891,11 +2905,13 @@
   box-shadow: var(--shadow-btn-danger, var(--shadow-card-sm)) !important;
 }
 
-.pt-btn-danger:hover:not(:disabled),
-.pt-btn.pt-btn-ghost.pt-btn-danger:hover:not(:disabled),
-.pt-btn-danger-solid:hover:not(:disabled) {
-  background: #991b1b !important;
-  color: #ffffff !important;
+@media (hover: hover) and (pointer: fine) {
+  .pt-btn-danger:hover:not(:disabled),
+  .pt-btn.pt-btn-ghost.pt-btn-danger:hover:not(:disabled),
+  .pt-btn-danger-solid:hover:not(:disabled) {
+    background: #991b1b !important;
+    color: #ffffff !important;
+  }
 }
 
 .pt-confirm-inline {
@@ -3328,13 +3344,20 @@
   color: #991b1b;
 }
 
-.pt-notif-item:hover,
-.pt-list>li.pt-notif-item:hover,
-.pt-list>li.pt-notif-item:first-child:hover,
-.pt-notif-item.is-unread:hover,
-.pt-list>li.pt-notif-item.is-unread:hover,
-.pt-list>li.pt-notif-item.is-unread:first-child:hover {
-  background: #f6f9f7;
+@media (hover: hover) and (pointer: fine) {
+  .pt-notif-item:hover,
+  .pt-list>li.pt-notif-item:hover,
+  .pt-list>li.pt-notif-item:first-child:hover,
+  .pt-notif-item.is-unread:hover,
+  .pt-list>li.pt-notif-item.is-unread:hover,
+  .pt-list>li.pt-notif-item.is-unread:first-child:hover {
+    background: #f6f9f7;
+  }
+}
+
+.pt-notif-item:active,
+.pt-list>li.pt-notif-item:active {
+  background: #f1f5f3;
 }
 
 .pt-notif-item:focus,
@@ -3942,9 +3965,14 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   transition: background-color 0.16s ease;
 }
 
-.pt-search-result:hover,
+@media (hover: hover) and (pointer: fine) {
+  .pt-search-result:hover {
+    background: #ececf3;
+  }
+}
+
 .pt-search-result:focus-visible {
-  background: #ececf3;
+  outline: none;
 }
 
 .pt-search-result:active {

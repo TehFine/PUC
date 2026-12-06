@@ -1483,6 +1483,15 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   justify-content: center !important;
   padding: 20px !important;
   background: rgba(15, 23, 42, 0.46) !important;
+  overscroll-behavior: contain;
+}
+
+.modal-overlay.pt-sheet-backdrop.is-confirm-overlay:has(> .sys-alert-dialog) {
+  z-index: 10020 !important;
+}
+
+html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
+  border-radius: 0 !important;
 }
 
 .modal.pt-sheet.modal-confirm-sheet {
@@ -1595,6 +1604,26 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   background: #fbfbfc !important;
 }
 
+.modal.pt-sheet.modal-confirm-sheet .modal-footer:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+.modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer > :is(button, a, .btn) {
+  height: auto !important;
+  min-height: 48px !important;
+  padding: 10px 10px !important;
+  font-size: 14px !important;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none !important;
+}
+
+@media (max-width: 400px) {
+  .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer > :is(button, a, .btn) {
+    padding: 10px 8px !important;
+    font-size: 13.25px !important;
+  }
+}
+
 .modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn) {
   width: 100% !important;
   height: 48px !important;
@@ -1670,12 +1699,40 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   isolation: isolate;
 }
 
-.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet)>.modal-topbar {
+.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
+  --sheet-head-overlap: calc(56px + env(safe-area-inset-top, 0px));
+}
+
+.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet) {
   background: var(--surface-sheet, #eeeef2);
 }
 
-.modal:is(.modal-confirm-sheet, .broadcast-notice-modal, .hh-profile-sheet)>.modal-topbar {
-  background: #ffffff;
+.modal:not(.modal-confirm-sheet)>.modal-topbar {
+  background: transparent;
+}
+
+.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.modal-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: -22px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(238, 238, 242, 0.96) 0%,
+    rgba(238, 238, 242, 0.84) 36%,
+    rgba(238, 238, 242, 0.64) 58%,
+    rgba(238, 238, 242, 0.34) 78%,
+    rgba(238, 238, 242, 0.11) 91%,
+    rgba(238, 238, 242, 0) 100%
+  );
+}
+
+.modal.modal-confirm-sheet>.modal-topbar {
+  background: #fbfbfc;
 }
 
 .modal-header {
@@ -1768,7 +1825,16 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 }
 
 .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.modal-body {
-  scroll-padding-top: 12px;
+  margin-top: calc(-1 * var(--sheet-head-overlap, 56px));
+  scroll-padding-top: calc(var(--sheet-head-overlap, 56px) + 12px);
+}
+
+.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.modal-body::before {
+  content: "";
+  display: block;
+  height: var(--sheet-head-overlap, 56px);
+  flex-shrink: 0;
+  pointer-events: none;
 }
 
 .modal:not(:has(.modal-footer)) .modal-body {
@@ -1920,6 +1986,10 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   .modal.pt-sheet:not(.modal-confirm-sheet):not(.is-drawer) {
     width: clamp(520px, 50vw, 92vw) !important;
     max-width: clamp(520px, 50vw, 92vw) !important;
+  }
+
+  .modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
+    --sheet-head-overlap: 60px;
   }
 
   .modal-header {

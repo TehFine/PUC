@@ -3,6 +3,104 @@ export type PopupExitKind = "modal" | "drawer" | "sheet" | "floating-card";
 export const POPUP_OPEN_MS = 380;
 export const POPUP_CLOSE_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 
+const NON_TEXT_INPUT_TYPES = new Set([
+  "button",
+  "submit",
+  "reset",
+  "checkbox",
+  "radio",
+  "file",
+  "image",
+]);
+
+const KEYBOARD_MODALITY_KEYS = new Set([
+  "Tab",
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Enter",
+  " ",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
+
+let modalityTrackerAttached = false;
+let lastInputWasKeyboard = false;
+
+function ensureInputModalityTracker(): void {
+  if (modalityTrackerAttached || typeof window === "undefined") return;
+  modalityTrackerAttached = true;
+
+  const markPointer = () => {
+    lastInputWasKeyboard = false;
+  };
+  const markKeyboard = (event: KeyboardEvent) => {
+    if (event.metaKey || event.altKey || event.ctrlKey) return;
+    if (KEYBOARD_MODALITY_KEYS.has(event.key)) {
+      lastInputWasKeyboard = true;
+    }
+  };
+
+  window.addEventListener("pointerdown", markPointer, { capture: true, passive: true });
+  window.addEventListener("touchstart", markPointer, { capture: true, passive: true });
+  window.addEventListener("mousedown", markPointer, { capture: true, passive: true });
+  window.addEventListener("keydown", markKeyboard, { capture: true });
+}
+
+export function isKeyboardModalityActive(): boolean {
+  ensureInputModalityTracker();
+  return lastInputWasKeyboard;
+}
+
+export function isTextEditableElement(el: Element | null): boolean {
+  if (!el || !(el instanceof HTMLElement)) return false;
+  if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) return true;
+  if (el instanceof HTMLInputElement) {
+    return !NON_TEXT_INPUT_TYPES.has((el.type || "text").toLowerCase());
+  }
+  return el.isContentEditable;
+}
+
+export function blurNonTextTrigger(extra?: HTMLElement | null): void {
+  if (typeof document === "undefined") return;
+  const active = document.activeElement;
+  if (
+    active instanceof HTMLElement &&
+    active.tagName !== "BODY" &&
+    active.tagName !== "HTML" &&
+    !isTextEditableElement(active)
+  ) {
+    active.blur();
+  }
+  if (
+    extra &&
+    extra instanceof HTMLElement &&
+    document.activeElement === extra &&
+    !isTextEditableElement(extra)
+  ) {
+    extra.blur();
+  }
+}
+
+/**
+ * Khôi phục tiêu điểm sau khi đóng popup/sheet/modal theo đúng phương thức thao tác:
+ * - Điều hướng bằng bàn phím (`Tab` / phím mũi tên): trả `focus` về nút kích hoạt ban đầu (chuẩn WCAG 2.4.3).
+ * - Thao tác bằng cảm ứng hoặc chuột: dọn sạch `focus` trên thẻ/nút kích hoạt để không bị lưu màu nền hay trạng thái bấm sau khi thoát popup.
+ */
+export function restoreFocusAfterOverlayClose(previousFocus: HTMLElement | null): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  if (isKeyboardModalityActive()) {
+    if (previousFocus && previousFocus.isConnected) {
+      previousFocus.focus({ preventScroll: true });
+    }
+    return;
+  }
+  blurNonTextTrigger(previousFocus);
+}
+
 export function resolvePopupExitKind(
   _variant?: "drawer" | "modal",
   _desktopBreakpoint = 760,

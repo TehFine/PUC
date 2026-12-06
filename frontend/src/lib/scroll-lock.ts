@@ -1,3 +1,5 @@
+import { blurNonTextTrigger, isKeyboardModalityActive } from "./popup-motion";
+
 let lockCount = 0;
 let lockedScrollX = 0;
 let lockedScrollY = 0;
@@ -241,6 +243,11 @@ export function lockRootScroll(): () => void {
     return () => {};
   }
 
+  const triggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  if (!isKeyboardModalityActive()) {
+    blurNonTextTrigger(triggerEl);
+  }
+
   if (lockCount === 0) {
     cleanupListeners = attachRootScrollLock();
   }
@@ -254,6 +261,9 @@ export function lockRootScroll(): () => void {
     if (lockCount === 0 && cleanupListeners) {
       cleanupListeners();
       cleanupListeners = null;
+    }
+    if (!isKeyboardModalityActive()) {
+      blurNonTextTrigger(triggerEl);
     }
   };
 }

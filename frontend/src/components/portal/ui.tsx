@@ -13,6 +13,7 @@ import {
   animatePopupExit,
   attachSmoothSheetSettle,
   resolvePopupExitKind,
+  restoreFocusAfterOverlayClose,
   spawnExitCloneIfNeeded,
 } from "@/lib/popup-motion";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -245,7 +246,7 @@ export function Sheet({
     return () => {
       document.removeEventListener("keydown", onKey);
       unlockScroll();
-      previousFocus?.focus?.({ preventScroll: true });
+      restoreFocusAfterOverlayClose(previousFocus);
     };
   }, [handleClose, closeOnBackdrop]);
 

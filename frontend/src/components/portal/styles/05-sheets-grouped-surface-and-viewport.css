@@ -699,7 +699,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
 body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head {
-  background: #eeeef2;
+  background: transparent;
   border-bottom: none;
 }
 
@@ -1045,20 +1045,22 @@ body.pt-body .pt-ticket-open-btn {
     0 0 0 3px #ededec !important;
 }
 
-html:has(.app-shell) .pt-sheet .pt-btn-primary:hover:not(:disabled),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-html:has(.pt-app) .pt-btn-primary:hover:not(:disabled),
-html:has(.pt-app) .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
-body.pt-body .pt-btn-primary:hover:not(:disabled),
-body.pt-body .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-body.pt-body .pt-ticket-open-btn:hover:not(:disabled) {
-  background: #fafafa !important;
-  color: #0f2c25 !important;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4 !important;
+@media (hover: hover) and (pointer: fine) {
+  html:has(.app-shell) .pt-sheet .pt-btn-primary:hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-primary:hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
+  body.pt-body .pt-btn-primary:hover:not(:disabled),
+  body.pt-body .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  body.pt-body .pt-ticket-open-btn:hover:not(:disabled) {
+    background: #fafafa !important;
+    color: #0f2c25 !important;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4 !important;
+  }
 }
 
 html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
@@ -1106,10 +1108,12 @@ body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active) {
   box-shadow: none !important;
 }
 
-html:has(.pt-app) .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled),
-body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.5) !important;
-  color: #14372f !important;
+@media (hover: hover) and (pointer: fine) {
+  html:has(.pt-app) .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled),
+  body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active):hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.5) !important;
+    color: #14372f !important;
+  }
 }
 
 html:has(.pt-app) .pt-notif-markall-btn,
@@ -1126,14 +1130,16 @@ body.pt-body .pt-notif-markall-btn {
     0 0 0 3px #ededec !important;
 }
 
-html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
-body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
-  background: #fafafa !important;
-  color: #0f2c25 !important;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4 !important;
+@media (hover: hover) and (pointer: fine) {
+  html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
+  body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
+    background: #fafafa !important;
+    color: #0f2c25 !important;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4 !important;
+  }
 }
 
 /* Nút trắng nằm bên trong thẻ panel trắng (.pt-card, .pt-notif-item, .pt-detail-card, ...) chuyển sang nền trang (--bg-page) */
@@ -1153,20 +1159,22 @@ body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
   box-shadow: none !important;
 }
 
-:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
-  .pt-widget-sheet,
-  .pt-notif-item,
-  .pt-detail-card,
-  .pt-detail-cell,
-  .pt-diary-card,
-  .pt-lot-card,
-  .pt-stamp-card,
-  .pt-training-modules) :is(.pt-btn-primary,
-  .pt-btn-ghost:not(.pt-btn-danger),
-  .pt-drawer-cta:not(.is-danger),
-  .pt-drawer-cta-ghost):hover:not(:disabled) {
-  background: #e3e4ea !important;
-  box-shadow: none !important;
+@media (hover: hover) and (pointer: fine) {
+  :is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
+    .pt-widget-sheet,
+    .pt-notif-item,
+    .pt-detail-card,
+    .pt-detail-cell,
+    .pt-diary-card,
+    .pt-lot-card,
+    .pt-stamp-card,
+    .pt-training-modules) :is(.pt-btn-primary,
+    .pt-btn-ghost:not(.pt-btn-danger),
+    .pt-drawer-cta:not(.is-danger),
+    .pt-drawer-cta-ghost):hover:not(:disabled) {
+    background: #e3e4ea !important;
+    box-shadow: none !important;
+  }
 }
 
 html[data-perf="lite"] .pt-notif-filter-group .pt-btn,
@@ -1178,16 +1186,18 @@ html[data-perf="lite"] .pt-drawer-cta:not(.is-danger) {
     0 0 0 3px #ededec !important;
 }
 
-html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
-html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
-body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
-body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled) {
-  background: #fafafa !important;
-  color: #0f2c25 !important;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4 !important;
+@media (hover: hover) and (pointer: fine) {
+  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
+  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled) {
+    background: #fafafa !important;
+    color: #0f2c25 !important;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4 !important;
+  }
 }
 
 /* 5. Nhịp khoảng cách thoáng đãng trong biểu mẫu Ghi nhật ký canh tác & các form Sheet */
@@ -1508,9 +1518,11 @@ body.pt-body .pt-form-actions .pt-btn {
   color: #007aff !important;
 }
 
-.pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:hover:not(:disabled) {
-  background: #f5f7fa !important;
-  color: #0066d6 !important;
+@media (hover: hover) and (pointer: fine) {
+  .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:hover:not(:disabled) {
+    background: #f5f7fa !important;
+    color: #0066d6 !important;
+  }
 }
 
 .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:active:not(:disabled) {
@@ -1557,8 +1569,14 @@ body.pt-body .pt-form-actions .pt-btn {
   transition: background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.pt-vpicker-trigger:hover {
-  background: #fafafa;
+@media (hover: hover) and (pointer: fine) {
+  .pt-vpicker-trigger:hover {
+    background: #fafafa;
+  }
+}
+
+.pt-vpicker-trigger:active {
+  background: #f5f6f8;
 }
 
 .pt-vpicker-trigger:focus,
@@ -1905,9 +1923,11 @@ body.pt-body .pt-form-actions .pt-btn {
   }
 }
 
-.pt-vpicker-card:hover {
-  background: #fafcfb;
-  opacity: 1 !important;
+@media (hover: hover) and (pointer: fine) {
+  .pt-vpicker-card:hover {
+    background: #fafcfb;
+    opacity: 1 !important;
+  }
 }
 
 .pt-vpicker-card:focus,
@@ -2301,13 +2321,15 @@ html[data-perf="lite"] .pt-diary-task-label {
   outline: none !important;
 }
 
-.pt-diary-clear-choice:hover {
-  background: #fafafa;
-  color: #0f2c25;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4;
+@media (hover: hover) and (pointer: fine) {
+  .pt-diary-clear-choice:hover {
+    background: #fafafa;
+    color: #0f2c25;
+    box-shadow:
+      0 2px 5px rgba(15, 23, 42, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08),
+      0 0 0 3px #e6e6e4;
+  }
 }
 
 /* Thẻ hướng dẫn ghim ứng dụng ra Màn hình chính trên trình duyệt di động (Android & iPhone) */
@@ -2356,8 +2378,10 @@ html[data-perf="lite"] .pt-diary-task-label {
   transition: background-color 0.15s ease;
 }
 
-.pt-pwa-guide-dismiss:hover {
-  background: #e5e9ec;
+@media (hover: hover) and (pointer: fine) {
+  .pt-pwa-guide-dismiss:hover {
+    background: #e5e9ec;
+  }
 }
 
 .pt-pwa-guide-dismiss:active {
