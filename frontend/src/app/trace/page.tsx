@@ -35,6 +35,11 @@ interface SamplePlot {
   qrToken?: string | null;
 }
 
+interface SampleHousehold {
+  householdCode: string;
+  producerLabel?: string;
+}
+
 function extractPreservedUrlSuffix(rawUrl: string): string {
   try {
     const parsed = new URL(rawUrl, "https://puc.local");
@@ -108,9 +113,10 @@ interface TraceSamplesResponse {
   lots: SampleLot[];
   stamps: SampleStamp[];
   plots?: SamplePlot[];
+  households?: SampleHousehold[];
 }
 
-let cachedTraceSamples: TraceSamplesResponse | null = null;
+const cachedTraceSamplesByScope = new Map<string, TraceSamplesResponse>();
 
 const TRACE_HERO_SLIDES: readonly DwellSlide[] = [
   {
@@ -193,11 +199,21 @@ export default function TraceLookupPage() {
   const { status, session } = useAuth();
   const [code, setCode] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
-  const [samples, setSamples] = useState<TraceSamplesResponse | null>(() => cachedTraceSamples);
+  const authenticated = status === "authenticated";
+  const sampleScopeKey =
+    authenticated && session?.user?.id ? `u:${session.user.id}:${session.user.role}` : "anon";
+  const [samples, setSamples] = useState<TraceSamplesResponse | null>(
+    () => cachedTraceSamplesByScope.get(sampleScopeKey) ?? null,
+  );
   const auditSessionReady = useSyncExternalStore(subscribeAuditPassSession, readAuditSessionReady, () => false);
 
-  const authenticated = status === "authenticated";
   const workspaceHref = homePathFor(session?.user.role);
+
+  const [prevSampleScopeKey, setPrevSampleScopeKey] = useState(sampleScopeKey);
+  if (prevSampleScopeKey !== sampleScopeKey) {
+    setPrevSampleScopeKey(sampleScopeKey);
+    setSamples(cachedTraceSamplesByScope.get(sampleScopeKey) ?? null);
+  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -233,18 +249,27 @@ export default function TraceLookupPage() {
 
   useEffect(() => {
     let active = true;
+    const endpoint =
+      authenticated && session?.user?.id
+        ? "/public/trace-samples/scoped"
+        : "/public/trace-samples";
+
     const loadSamples = (silent: boolean) => {
-      if (!silent && cachedTraceSamples) return;
+      const existing = cachedTraceSamplesByScope.get(sampleScopeKey);
+      if (!silent && existing) {
+        if (active) setSamples(existing);
+        return;
+      }
       api
-        .get<TraceSamplesResponse>("/public/trace-samples")
+        .get<TraceSamplesResponse>(endpoint)
         .then((res) => {
-          cachedTraceSamples = res;
+          cachedTraceSamplesByScope.set(sampleScopeKey, res);
           if (active) setSamples(res);
         })
         .catch(() => { });
     };
 
-    loadSamples(Boolean(cachedTraceSamples));
+    loadSamples(cachedTraceSamplesByScope.has(sampleScopeKey));
 
     let eventSource: EventSource | null = null;
     if (typeof window !== "undefined" && "EventSource" in window) {
@@ -261,16 +286,23 @@ export default function TraceLookupPage() {
         loadSamples(true);
       }
     };
+    const handleAuthReset = () => {
+      cachedTraceSamplesByScope.clear();
+    };
     document.addEventListener("visibilitychange", handleWakeup);
     window.addEventListener("focus", handleWakeup);
+    window.addEventListener(AUTH_LOGOUT_EVENT, handleAuthReset);
+    window.addEventListener(AUTH_EXPIRED_EVENT, handleAuthReset);
 
     return () => {
       active = false;
       eventSource?.close();
       document.removeEventListener("visibilitychange", handleWakeup);
       window.removeEventListener("focus", handleWakeup);
+      window.removeEventListener(AUTH_LOGOUT_EVENT, handleAuthReset);
+      window.removeEventListener(AUTH_EXPIRED_EVENT, handleAuthReset);
     };
-  }, []);
+  }, [authenticated, sampleScopeKey, session?.user?.id]);
 
   const canUseInternalCodes = authenticated || auditSessionReady;
 
@@ -293,6 +325,7 @@ export default function TraceLookupPage() {
   const lots = useMemo(() => samples?.lots ?? [], [samples]);
   const stamps = useMemo(() => samples?.stamps ?? [], [samples]);
   const plots = useMemo(() => samples?.plots ?? [], [samples]);
+  const households = useMemo(() => samples?.households ?? [], [samples]);
 
   useEffect(() => {
     for (const lot of lots) {
@@ -308,7 +341,10 @@ export default function TraceLookupPage() {
       rememberTraceKindHint(st.code, kind);
       rememberTraceKindHint(st.qrToken, kind);
     }
-  }, [lots, plots, stamps]);
+    for (const hh of households) {
+      rememberTraceKindHint(hh.householdCode, "household");
+    }
+  }, [households, lots, plots, stamps]);
 
   const quickSamples = useMemo(() => {
     const picked: Array<{ label: string; href: string }> = [];
@@ -346,8 +382,17 @@ export default function TraceLookupPage() {
         });
       }
     }
+    for (const hh of households.slice(0, 1)) {
+      if (hh.householdCode && !seen.has(hh.householdCode)) {
+        seen.add(hh.householdCode);
+        picked.push({
+          label: `Hộ ${hh.householdCode}`,
+          href: `/trace/${encodeURIComponent(hh.householdCode)}`,
+        });
+      }
+    }
     return picked.slice(0, 4);
-  }, [lots, plots, stamps]);
+  }, [households, lots, plots, stamps]);
 
   return (
     <div className="lp sw-page sw-trace-page" id="top">

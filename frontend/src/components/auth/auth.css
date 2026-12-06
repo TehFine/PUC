@@ -177,22 +177,21 @@
   padding: 0 16px;
   border: none;
   outline: none;
-  border-radius: 6px;
-  background: #ffffff;
+  border-radius: var(--r-btn);
+  background: var(--bg-page, #eeeef2);
   color: var(--au-ink);
   font-size: 13.5px;
   font-weight: 500;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  box-shadow: var(--shadow-card-sm, 0 2px 6px rgba(15, 23, 42, 0.055), 0 6px 18px -4px rgba(15, 23, 42, 0.075));
+  box-shadow: none;
   transition:
     background-color 0.16s ease,
-    box-shadow 0.16s ease,
     color 0.16s ease;
 }
 
 .auth-top-cta:hover {
-  background: #f7f7f5;
+  background: #e3e4ea;
   box-shadow: var(--shadow-btn-hover, 0 4px 12px rgba(15, 23, 42, 0.085), 0 8px 22px -4px rgba(15, 23, 42, 0.1));
 }
 
@@ -457,7 +456,7 @@
   height: 48px;
   padding: 0 16px;
   border: 1px solid var(--au-border);
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   outline: none;
   background: var(--au-surface-input);
   color: var(--au-ink);
@@ -493,17 +492,16 @@
 
 select.auth-input {
   appearance: none;
-  padding-right: 40px;
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 0.9px), #121212 calc(50% - 0.9px), #121212 calc(50% + 0.9px), transparent calc(50% + 0.9px)),
-    linear-gradient(135deg, transparent calc(50% - 0.9px), #121212 calc(50% - 0.9px), #121212 calc(50% + 0.9px), transparent calc(50% + 0.9px));
+  -webkit-appearance: none;
+  padding-right: 42px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background-image: url("/icons/select-chevron.svg");
   background-repeat: no-repeat;
-  background-position:
-    right 22px top 50%,
-    right 16px top 50%;
-  background-size:
-    6px 9px,
-    6px 9px;
+  background-position: right 14px center;
+  background-size: 16px 16px;
+  cursor: pointer;
 }
 
 .auth-hint {
@@ -603,23 +601,26 @@ select.auth-input {
 .auth-mode-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px;
+  gap: 3px;
   padding: 3px;
   margin-bottom: 22px;
   border: none;
-  border-radius: 8px;
-  background: #ededec;
+  outline: none;
+  border-radius: calc(var(--r-btn-sm) + 3px);
+  background: #e2e4e3;
+  box-sizing: border-box;
 }
 
 .auth-mode-tab {
   display: flex;
   align-items: center;
   justify-content: center;
+  margin: 0;
   min-height: 40px;
   padding: 8px 12px;
   border: none;
   outline: none;
-  border-radius: 5.5px;
+  border-radius: var(--r-btn-sm);
   background: transparent;
   color: #6e7471;
   font: inherit;
@@ -651,8 +652,7 @@ select.auth-input {
 .auth-root .auth-mode-tab.is-active {
   background: #ffffff;
   color: var(--au-ink);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 
 .auth-mode-tab.is-active strong {
@@ -762,7 +762,7 @@ select.auth-input {
   margin: 0;
   border: none;
   outline: none;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   background: #1d1e20;
   color: #ffffff;
   text-decoration: none;
@@ -857,8 +857,8 @@ select.auth-input {
   padding: 0 20px;
   border: none;
   outline: none;
-  border-radius: 6px;
-  background: #ffffff;
+  border-radius: var(--r-btn);
+  background: var(--bg-page, #eeeef2);
   color: var(--au-ink);
   font: inherit;
   font-size: 14.5px;
@@ -866,16 +866,15 @@ select.auth-input {
   letter-spacing: -0.01em;
   line-height: 1.3;
   cursor: pointer;
-  box-shadow: var(--shadow-card-sm, 0 2px 6px rgba(15, 23, 42, 0.055), 0 6px 18px -4px rgba(15, 23, 42, 0.075));
+  box-shadow: none;
   transition:
     background-color 0.16s ease,
-    box-shadow 0.16s ease,
     color 0.16s ease;
 }
 
 .auth-google-btn:hover:not(:disabled) {
-  background: #f7f7f5;
-  box-shadow: var(--shadow-btn-hover, 0 3px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -4px rgba(15, 23, 42, 0.11));
+  background: #e3e4ea;
+  box-shadow: none;
 }
 
 .auth-google-btn:disabled {
@@ -939,7 +938,7 @@ select.auth-input {
   overflow-y: auto;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   background: #ffffff;
   color: var(--au-ink);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
@@ -994,7 +993,7 @@ select.auth-input {
   padding: 12px 10px;
   border: 0;
   border-bottom: 1px solid var(--au-line);
-  border-radius: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--au-ink);
   font: inherit;
@@ -1086,22 +1085,20 @@ select.auth-input {
   padding: 0 16px;
   border: none;
   outline: none;
-  border-radius: 6px;
-  background: #ffffff;
+  border-radius: var(--r-btn);
+  background: var(--bg-page, #eeeef2);
   color: var(--au-ink);
   font: inherit;
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
-  box-shadow: var(--shadow-card-sm, 0 2px 6px rgba(15, 23, 42, 0.055), 0 6px 18px -4px rgba(15, 23, 42, 0.075));
-  transition:
-    background-color 0.16s ease,
-    box-shadow 0.16s ease;
+  box-shadow: none;
+  transition: background-color 0.16s ease;
 }
 
 .auth-google-cancel-btn:hover:not(:disabled) {
-  background: #f7f7f5;
-  box-shadow: var(--shadow-btn-hover, 0 3px 10px rgba(15, 23, 42, 0.08), 0 10px 24px -4px rgba(15, 23, 42, 0.11));
+  background: #e3e4ea;
+  box-shadow: none;
 }
 
 .auth-google-cancel-btn.is-primary {

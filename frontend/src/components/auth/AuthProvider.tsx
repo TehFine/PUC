@@ -49,12 +49,12 @@ function isValidAuthSession(value: unknown): value is AuthSession {
   const candidate = value as Partial<AuthSession>;
   return Boolean(
     candidate.user &&
-      typeof candidate.user === "object" &&
-      typeof candidate.user.id === "number" &&
-      Number.isInteger(candidate.user.id) &&
-      candidate.user.id > 0 &&
-      typeof candidate.user.role === "string" &&
-      candidate.user.role.length > 0,
+    typeof candidate.user === "object" &&
+    typeof candidate.user.id === "number" &&
+    Number.isInteger(candidate.user.id) &&
+    candidate.user.id > 0 &&
+    typeof candidate.user.role === "string" &&
+    candidate.user.role.length > 0,
   );
 }
 
@@ -210,7 +210,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (typeof window !== "undefined") {
             try {
               sessionStorage.clear();
-            } catch {}
+            } catch { }
           }
         }
         if (options?.broadcastLogin !== false) {
@@ -265,7 +265,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (typeof window !== "undefined") {
         try {
           sessionStorage.clear();
-        } catch {}
+        } catch { }
         window.dispatchEvent(new Event(AUTH_LOGOUT_EVENT));
         if (options?.broadcastLogout) {
           broadcastAuthMessage({ type: "logout" });
@@ -513,7 +513,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("pageshow", onPageShow);
       try {
         channel?.close();
-      } catch {}
+      } catch { }
     };
   }, [applyAuthenticatedSession, clearClientAuthState, refresh]);
 

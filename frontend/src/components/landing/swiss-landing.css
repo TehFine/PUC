@@ -1610,7 +1610,8 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .sw-side-drawer {
-  width: min(640px, 100vw);
+  width: 50vw;
+  max-width: 100vw;
   height: 100%;
   height: 100dvh;
   background: #ffffff;
@@ -3086,7 +3087,7 @@ html[data-perf="lite"] .sw-side-drawer {
     overscroll-behavior-x: contain;
     border: 1px solid #d8d8d4;
     background: #ffffff;
-    scrollbar-width: thin;
+    scrollbar-width: none;
   }
 
   .sw-table.is-comfortable {

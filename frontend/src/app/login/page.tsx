@@ -432,7 +432,7 @@ export default function LoginPage() {
           <div
             style={{
               padding: "12px 16px",
-              borderRadius: 0,
+              borderRadius: "var(--r-lg)",
               background: "#f7f7f5",
               border: "1px solid #d4d4d2",
               fontSize: 13,
@@ -581,7 +581,7 @@ export default function LoginPage() {
             <div
               style={{
                 padding: "10px 14px",
-                borderRadius: 0,
+                borderRadius: "var(--r-lg)",
                 background: "#f7f7f5",
                 border: "1px solid #d4d4d2",
                 fontSize: 12.5,

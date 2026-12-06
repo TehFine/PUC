@@ -64,7 +64,7 @@ export default function RegisterPage() {
             marginTop: 16,
             marginBottom: 16,
             padding: "12px 16px",
-            borderRadius: 0,
+            borderRadius: "var(--r-lg)",
             background: "#f7f7f5",
             border: "1px solid #d4d4d2",
             fontSize: 13,

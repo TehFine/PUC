@@ -5,7 +5,12 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
-import { AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
+import {
+  AUTH_EXPIRED_EVENT,
+  AUTH_LOGOUT_EVENT,
+  refreshSession,
+  syncServerClockFromHeader,
+} from "@/lib/api-client";
 import {
   PUC_URL_SYNC_EVENT,
   pushUrlNavigation,
@@ -71,6 +76,61 @@ function hasLikelyActiveAuthOnBrowser(): boolean {
     // Bỏ qua nếu trình duyệt chặn cookie hoặc localStorage
   }
   return false;
+}
+
+async function fetchTraceEndpointWithRefresh(params: {
+  encodedCode: string;
+  querySuffix: string;
+  preferAuth: boolean;
+  headers?: HeadersInit;
+  signal: AbortSignal;
+}): Promise<Response> {
+  const { encodedCode, querySuffix, preferAuth, headers, signal } = params;
+  if (!preferAuth) {
+    const pubRes = await fetch(`/api/public/trace/${encodedCode}${querySuffix}`, {
+      credentials: "include",
+      headers,
+      cache: "no-store",
+      signal,
+    });
+    syncServerClockFromHeader(pubRes.headers.get("date"));
+    return pubRes;
+  }
+
+  const authUrl = `/api/trace/${encodedCode}${querySuffix}`;
+  let res = await fetch(authUrl, {
+    credentials: "include",
+    headers,
+    cache: "no-store",
+    signal,
+  });
+  syncServerClockFromHeader(res.headers.get("date"));
+
+  if (res.status === 401 && !signal.aborted) {
+    const refreshed = await refreshSession();
+    if (refreshed && !signal.aborted) {
+      res = await fetch(authUrl, {
+        credentials: "include",
+        headers,
+        cache: "no-store",
+        signal,
+      });
+      syncServerClockFromHeader(res.headers.get("date"));
+    }
+  }
+
+  if (res.status === 401 && !signal.aborted) {
+    const fallbackRes = await fetch(`/api/public/trace/${encodedCode}${querySuffix}`, {
+      credentials: "include",
+      headers,
+      cache: "no-store",
+      signal,
+    });
+    syncServerClockFromHeader(fallbackRes.headers.get("date"));
+    return fallbackRes;
+  }
+
+  return res;
 }
 
 export default function TraceView() {
@@ -241,6 +301,8 @@ export default function TraceView() {
     setPrevCode(code);
     setHintedKind(null);
     setShowZoneMap(false);
+    setSelectedView(readInitialViewParam());
+    setSuppressTempGrant(false);
     setData(null);
     setQrSrc("");
     setLoading(Boolean(code));
@@ -289,34 +351,55 @@ export default function TraceView() {
 
   const isAuthenticated = authStatus === "authenticated";
   const authUserId = session?.user?.id ?? null;
-  const lastFetchedAuthUserIdRef = useRef<number | null>(null);
+  const authUserIdRef = useRef<number | null>(authUserId);
+  const retryingAuthKeyRef = useRef<string | null>(null);
   const preferAuthenticatedEndpoint =
     isAuthenticated || (authStatus === "loading" && hasLikelyActiveAuthOnBrowser());
   const isAuthenticatedRef = useRef<boolean>(preferAuthenticatedEndpoint);
   const lastStableSigRef = useRef<string | null>(null);
+
+  const [prevAuthUserId, setPrevAuthUserId] = useState<number | null>(authUserId);
+  if (prevAuthUserId !== authUserId) {
+    const hadPrevAuth = prevAuthUserId !== null;
+    setPrevAuthUserId(authUserId);
+    if (authUserId !== null) {
+      if (!readInitialViewParam()) {
+        setSelectedView(null);
+        setSuppressTempGrant(false);
+      }
+      if (
+        hadPrevAuth ||
+        (data !== null && !data.accessControl?.isAuthenticated) ||
+        errorKind === "not_found"
+      ) {
+        if (errorKind === "not_found") {
+          setErrorKind(null);
+          setLoading(true);
+        }
+        setReloadNonce((n) => n + 1);
+      }
+    }
+  }
 
   useEffect(() => {
     isAuthenticatedRef.current = preferAuthenticatedEndpoint;
   }, [preferAuthenticatedEndpoint]);
 
   useEffect(() => {
-    if (
-      authUserId !== null &&
-      lastFetchedAuthUserIdRef.current !== null &&
-      lastFetchedAuthUserIdRef.current !== authUserId
-    ) {
-      setReloadNonce((n) => n + 1);
+    authUserIdRef.current = authUserId;
+    if (authUserId === null) {
+      retryingAuthKeyRef.current = null;
     }
-    if (authUserId !== null) {
-      lastFetchedAuthUserIdRef.current = authUserId;
-    } else if (authStatus === "anonymous") {
-      lastFetchedAuthUserIdRef.current = null;
-    }
-  }, [authUserId, authStatus]);
+  }, [authUserId]);
+
+  useEffect(() => {
+    retryingAuthKeyRef.current = null;
+  }, [code]);
 
   useEffect(() => {
     if (!code) return;
     let active = true;
+    let scheduledAuthRetry = false;
     const start = performance.now();
     const controller = new AbortController();
     const timeoutId = window.setTimeout(() => controller.abort(), 20_000);
@@ -326,30 +409,17 @@ export default function TraceView() {
     if (suppressTempGrant) qs.set("noGrant", "1");
     const querySuffix = qs.toString() ? `?${qs.toString()}` : "";
     const encodedCode = encodeURIComponent(code);
-    const primaryUrl = preferAuthenticatedEndpoint
-      ? `/api/trace/${encodedCode}${querySuffix}`
-      : `/api/public/trace/${encodedCode}${querySuffix}`;
     const reqHeaders: HeadersInit | undefined = auditPass
       ? { "x-audit-pass": auditPass }
       : undefined;
 
-    fetch(primaryUrl, {
-      credentials: "include",
+    fetchTraceEndpointWithRefresh({
+      encodedCode,
+      querySuffix,
+      preferAuth: preferAuthenticatedEndpoint,
       headers: reqHeaders,
-      cache: "no-store",
       signal: controller.signal,
     })
-      .then((res) => {
-        if (res.status === 401 && preferAuthenticatedEndpoint) {
-          return fetch(`/api/public/trace/${encodedCode}${querySuffix}`, {
-            credentials: "include",
-            headers: reqHeaders,
-            cache: "no-store",
-            signal: controller.signal,
-          });
-        }
-        return res;
-      })
       .then(async (res) => {
         reportRequestTime(performance.now() - start);
         if (!res.ok) {
@@ -378,36 +448,64 @@ export default function TraceView() {
         return res.json();
       })
       .then((payload: TraceData) => {
-        if (active) {
-          lastStableSigRef.current = buildStableTraceSignature(payload);
-          setData(payload);
-          setErrorKind(null);
-          setBlockedUntilMs(null);
-          const passInfo = payload.accessControl?.fieldAuditPass;
-          const tempGrantInfo = payload.accessControl?.temporaryGrant;
-          if (auditPass && !passInfo?.active && !tempGrantInfo?.active) {
-            try {
-              window.sessionStorage.removeItem(AUDIT_PASS_SESSION_KEY);
-            } catch {
-              // Bỏ qua nếu không xóa được sessionStorage
-            }
-            setAuditPass(null);
+        if (!active) return;
+        const liveUserId = authUserIdRef.current;
+        if (liveUserId !== null && !payload.accessControl?.isAuthenticated) {
+          const retryKey = `${code}:${liveUserId}`;
+          if (retryingAuthKeyRef.current !== retryKey) {
+            retryingAuthKeyRef.current = retryKey;
+            scheduledAuthRetry = true;
+            setReloadNonce((n) => n + 1);
+            return;
           }
-          if (passInfo?.active && passInfo.defaultLang) {
-            try {
-              const hasManualLang = Boolean(window.localStorage.getItem("puc_trace_lang"));
-              const hasUrlLang = Boolean(new URLSearchParams(window.location.search).get("lang"));
-              if (!hasManualLang && !hasUrlLang) {
-                setLang(passInfo.defaultLang);
-              }
-            } catch {
-              // Bỏ qua nếu không đọc được localStorage
+        }
+        if (payload.accessControl?.isAuthenticated) {
+          retryingAuthKeyRef.current = null;
+        }
+        lastStableSigRef.current = buildStableTraceSignature(payload);
+        setData(payload);
+        setErrorKind(null);
+        setBlockedUntilMs(null);
+        const passInfo = payload.accessControl?.fieldAuditPass;
+        const tempGrantInfo = payload.accessControl?.temporaryGrant;
+        if (auditPass && !passInfo?.active && !tempGrantInfo?.active) {
+          try {
+            window.sessionStorage.removeItem(AUDIT_PASS_SESSION_KEY);
+          } catch {
+            // Bỏ qua nếu không xóa được sessionStorage
+          }
+          setAuditPass(null);
+        }
+        if (passInfo?.active && passInfo.defaultLang) {
+          try {
+            const hasManualLang = Boolean(window.localStorage.getItem("puc_trace_lang"));
+            const hasUrlLang = Boolean(new URLSearchParams(window.location.search).get("lang"));
+            if (!hasManualLang && !hasUrlLang) {
+              setLang(passInfo.defaultLang);
             }
+          } catch {
+            // Bỏ qua nếu không đọc được localStorage
           }
         }
       })
       .catch((err: unknown) => {
         if (!active) return;
+        const liveUserId = authUserIdRef.current;
+        if (
+          !preferAuthenticatedEndpoint &&
+          liveUserId !== null &&
+          err instanceof Error &&
+          err.name === "TraceHttpError" &&
+          err.message === "not_found"
+        ) {
+          const retryKey = `${code}:${liveUserId}`;
+          if (retryingAuthKeyRef.current !== retryKey) {
+            retryingAuthKeyRef.current = retryKey;
+            scheduledAuthRetry = true;
+            setReloadNonce((n) => n + 1);
+            return;
+          }
+        }
         if (err instanceof Error && err.name === "TraceBlockedError") {
           const untilMs = Number(err.message.split(":")[1]) || Date.now() + 300_000;
           setNowTickMs(Date.now());
@@ -424,7 +522,7 @@ export default function TraceView() {
       })
       .finally(() => {
         window.clearTimeout(timeoutId);
-        if (active) {
+        if (active && !scheduledAuthRetry) {
           setLoading(false);
           setSwitchingTier(false);
         }
@@ -486,30 +584,17 @@ export default function TraceView() {
       const querySuffix = `?${qs.toString()}`;
       const encodedCode = encodeURIComponent(code);
       const preferAuth = isAuthenticatedRef.current;
-      const primaryUrl = preferAuth
-        ? `/api/trace/${encodedCode}${querySuffix}`
-        : `/api/public/trace/${encodedCode}${querySuffix}`;
       const reqHeaders: HeadersInit | undefined = auditPass
         ? { "x-audit-pass": auditPass }
         : undefined;
 
-      fetch(primaryUrl, {
-        credentials: "include",
+      fetchTraceEndpointWithRefresh({
+        encodedCode,
+        querySuffix,
+        preferAuth,
         headers: reqHeaders,
-        cache: "no-store",
         signal: controller.signal,
       })
-        .then((res) => {
-          if (res.status === 401 && preferAuth) {
-            return fetch(`/api/public/trace/${encodedCode}${querySuffix}`, {
-              credentials: "include",
-              headers: reqHeaders,
-              cache: "no-store",
-              signal: controller.signal,
-            });
-          }
-          return res;
-        })
         .then(async (res) => {
           if (res.status === 429) {
             const errJson = (await res.json().catch(() => null)) as {
