@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useApiList } from "@/hooks/use-api";
 import type { AccountRecord } from "@/types/accounts";
 import type { Role } from "@/types/api";
-import { ROLES } from "./settings-data";
+import { isHiddenManagementRole, ROLES } from "./settings-data";
 
 export default function RolesTab() {
   const accounts = useApiList<AccountRecord>("accounts", { pageSize: 500 });
@@ -39,7 +39,11 @@ export default function RolesTab() {
               <div>
                 <div className="role-card-name">{roleItem.name}</div>
                 <div className="role-card-count">
-                  {accounts.loading ? "Đang tính…" : `${count} tài khoản`}
+                  {isHiddenManagementRole(roleItem.role)
+                    ? "Nhóm quản trị (ẩn ở mục Tài khoản)"
+                    : accounts.loading
+                      ? "Đang tính…"
+                      : `${count} tài khoản`}
                 </div>
               </div>
             </div>

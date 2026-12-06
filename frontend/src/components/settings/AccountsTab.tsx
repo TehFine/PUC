@@ -9,6 +9,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList, useMutation } from "@/hooks/use-api";
@@ -17,7 +18,11 @@ import { usePersistedEditableSelection, usePersistedState } from "@/lib/back-nav
 import type { AccountRecord, DeletionRequestRecord } from "@/types/accounts";
 import AccountFormModal from "./AccountFormModal";
 import DeletionRequestModal from "./DeletionRequestModal";
-import { ROLE_LABELS } from "./settings-data";
+import {
+  isHiddenManagementRole,
+  MANAGED_ACCOUNT_ROLE_OPTIONS,
+  ROLE_LABELS,
+} from "./settings-data";
 
 const PAGE_SIZE = 20;
 
@@ -73,7 +78,8 @@ export default function AccountsTab({
   const canDeleteAccount = can("accounts", "delete");
   const canReadDeletionRequests = can("deletion-requests", "read");
   const [q, setQ] = useState("");
-  const [role, setRole] = usePersistedState("admin:accounts:role", "");
+  const [rawRole, setRole] = usePersistedState("admin:accounts:role", "");
+  const role = isHiddenManagementRole(rawRole) ? "" : rawRole;
   const [status, setStatus] = usePersistedState("admin:accounts:status", "");
   const [page, setPage] = usePersistedState("admin:accounts:page", 1);
   const debouncedQ = useDebounced(q);
@@ -85,6 +91,10 @@ export default function AccountsTab({
     page,
     pageSize: PAGE_SIZE,
   });
+  const visibleRows = useMemo(
+    () => list.rows.filter((a) => !isHiddenManagementRole(a.role)),
+    [list.rows],
+  );
 
   const pendingDelList = useApiList<DeletionRequestRecord>(
     canReadDeletionRequests ? "deletion-requests" : null,
@@ -105,13 +115,13 @@ export default function AccountsTab({
 
   const [viewingSnapshot, setViewingSnapshot] = useState<AccountRecord | null>(null);
   const viewing =
-    viewingSnapshot != null
-      ? (list.rows.find((r) => r.id === viewingSnapshot.id) ?? viewingSnapshot)
+    viewingSnapshot != null && !isHiddenManagementRole(viewingSnapshot.role)
+      ? (visibleRows.find((r) => r.id === viewingSnapshot.id) ?? viewingSnapshot)
       : null;
 
   const [editing, setEditing] = usePersistedEditableSelection(
     "admin:accounts:edit",
-    list.rows,
+    visibleRows,
     (r) => r.id,
     list.loading,
   );
@@ -150,63 +160,56 @@ export default function AccountsTab({
 
   return (
     <>
-      <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm theo họ tên, tên đăng nhập..."
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <SearchFilterBar
+        value={q}
+        onChange={(next) => {
+          setQ(next);
+          setPage(1);
+        }}
+        placeholder="Tìm theo họ tên, tên đăng nhập..."
+        filterModalTitle="Lọc tài khoản hệ thống"
+        filters={[
+          {
+            id: "role",
+            label: "Vai trò",
+            value: role,
+            allLabel: "Mọi vai trò",
+            options: MANAGED_ACCOUNT_ROLE_OPTIONS,
+            onChange: (next) => {
+              setRole(isHiddenManagementRole(next) ? "" : next);
               setPage(1);
-            }}
-          />
-        </div>
-        <select
-          className="filter-select"
-          value={role}
-          aria-label="Lọc theo vai trò"
-          onChange={(e) => {
-            setRole(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi vai trò</option>
-          {Object.entries(ROLE_LABELS).map(([val, label]) => (
-            <option key={val} value={val}>
-              {label}
-            </option>
-          ))}
-        </select>
-        <select
-          className="filter-select"
-          value={status}
-          aria-label="Lọc theo trạng thái"
-          onChange={(e) => {
-            setStatus(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi trạng thái</option>
-          <option value="active">Hoạt động</option>
-          <option value="locked">Đã khóa</option>
-        </select>
-      </div>
+            },
+          },
+          {
+            id: "status",
+            label: "Trạng thái",
+            value: status,
+            allLabel: "Mọi trạng thái",
+            options: [
+              { value: "active", label: "Hoạt động" },
+              { value: "locked", label: "Đã khóa" },
+            ],
+            onChange: (next) => {
+              setStatus(next);
+              setPage(1);
+            },
+          },
+        ]}
+      />
 
       <BlockState
         loading={list.loading}
         error={list.error}
-        empty={list.rows.length === 0}
+        empty={visibleRows.length === 0}
         emptyText="Không tìm thấy tài khoản phù hợp."
         variant="cards"
         onRetry={() => void list.refresh()}
       />
 
-      {list.rows.length > 0 && (
+      {visibleRows.length > 0 && (
         <>
           <ul className="admin-hh-list" role="list" aria-label="Danh sách tài khoản">
-            {list.rows.map((a) => {
+            {visibleRows.map((a) => {
               const isLocked = a.status !== "active";
               const pendingDel = pendingReqByAccountId.get(Number(a.id));
               return (

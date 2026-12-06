@@ -12,7 +12,7 @@ import type { AccountRecord, AccountStatus } from "@/types/accounts";
 import type { Role } from "@/types/api";
 import type { VillageRecord } from "@/types/catalog";
 import type { EnterpriseRecord, HouseholdOption } from "@/types/harvest";
-import { ROLE_LABELS } from "./settings-data";
+import { isHiddenManagementRole, MANAGED_ACCOUNT_ROLE_OPTIONS } from "./settings-data";
 
 export default function AccountFormModal({
   initial,
@@ -31,7 +31,9 @@ export default function AccountFormModal({
   const [username, setUsername] = useState(initial?.username ?? "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role>(initial?.role ?? "farmer");
+  const [role, setRole] = useState<Role>(
+    initial?.role && !isHiddenManagementRole(initial.role) ? initial.role : "farmer",
+  );
   const [status, setStatus] = useState<AccountStatus>(initial?.status ?? "active");
   const [villageId, setVillageId] = useState(str(initial?.villageId));
   const [householdId, setHouseholdId] = useState(str(initial?.householdId));
@@ -145,6 +147,7 @@ export default function AccountFormModal({
             onChange={setPassword}
             placeholder="Ít nhất 8 ký tự gồm chữ và số"
             autoComplete="off"
+            spellCheck={false}
           />
           <label
             style={{
@@ -171,7 +174,7 @@ export default function AccountFormModal({
           required
           value={role}
           onChange={(v) => setRole(v as Role)}
-          options={(Object.entries(ROLE_LABELS) as [Role, string][]).map(([value, label]) => ({ value, label }))}
+          options={MANAGED_ACCOUNT_ROLE_OPTIONS}
         />
         <SelectField
           label="Trạng thái"
@@ -189,10 +192,10 @@ export default function AccountFormModal({
             required
             value={enterpriseId}
             onChange={setEnterpriseId}
-            placeholder="— Chọn doanh nghiệp liên kết —"
+            placeholder="Chọn doanh nghiệp liên kết"
             options={enterprises.rows.map((ent) => ({
               value: String(ent.id),
-              label: `${ent.code} – ${ent.name}${ent.packhouseCode ? ` (PHC: ${ent.packhouseCode})` : ""}`,
+              label: `${ent.code}, ${ent.name}${ent.packhouseCode ? ` (PHC: ${ent.packhouseCode})` : ""}`,
             }))}
           />
         )}
@@ -228,8 +231,11 @@ export default function AccountFormModal({
             label="Thôn phụ trách (tùy chọn)"
             value={villageId}
             onChange={setVillageId}
-            placeholder="— Tất cả thôn trong xã —"
-            options={villages.rows.map((v) => ({ value: String(v.id), label: v.name }))}
+            placeholder="Tất cả thôn trong xã"
+            options={villages.rows.map((v) => ({
+              value: String(v.id),
+              label: v.name.replace(/\s*[—–]\s*/g, ", "),
+            }))}
           />
         )}
         {role === "farmer" && (
@@ -237,10 +243,10 @@ export default function AccountFormModal({
             label="Gắn với hộ nông dân (cho vai trò Nông dân)"
             value={householdId}
             onChange={setHouseholdId}
-            placeholder="— Không gắn hộ —"
+            placeholder="Không gắn hộ"
             options={households.rows.map((h) => ({
               value: String(h.id),
-              label: `${h.code} – ${h.name}${h.villageName ? ` (${h.villageName})` : ""}`,
+              label: `${h.code}, ${h.name}${h.villageName ? ` (${h.villageName.replace(/\s*[—–]\s*/g, ", ")})` : ""}`,
             }))}
           />
         )}

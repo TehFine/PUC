@@ -13,6 +13,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
 import { refreshMountedApiQueries, useApiList, useMutation } from "@/hooks/use-api";
@@ -322,51 +323,48 @@ export default function TraceAccessRequestsTab({
         </p>
       </div>
 
-      <div className="filter-bar trace-req-filter-bar">
-        <div className="trace-req-search-wrap">
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm mã yêu cầu, tên đoàn, SĐT, mã lô..."
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <SearchFilterBar
+        value={q}
+        onChange={(next) => {
+          setQ(next);
+          setPage(1);
+        }}
+        placeholder="Tìm mã yêu cầu, tên đoàn, SĐT, mã lô..."
+        filterModalTitle="Lọc yêu cầu cấp quyền QR"
+        filters={[
+          {
+            id: "status",
+            label: "Trạng thái",
+            value: statusFilter,
+            allLabel: "Mọi trạng thái",
+            options: [
+              { value: "pending", label: "Chờ duyệt" },
+              { value: "active", label: "Đang mở quyền" },
+              { value: "rejected", label: "Đã từ chối" },
+              { value: "revoked", label: "Đã thu hồi" },
+              { value: "expired", label: "Đã hết hạn" },
+            ],
+            onChange: (next) => {
+              setStatusFilter(next);
               setPage(1);
-            }}
-          />
-        </div>
-
-        <select
-          className="filter-select"
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Lọc theo trạng thái"
-        >
-          <option value="">Mọi trạng thái</option>
-          <option value="pending">Chờ duyệt</option>
-          <option value="active">Đang mở quyền</option>
-          <option value="rejected">Đã từ chối</option>
-          <option value="revoked">Đã thu hồi</option>
-          <option value="expired">Đã hết hạn</option>
-        </select>
-
-        <select
-          className="filter-select"
-          value={tierFilter}
-          onChange={(e) => {
-            setTierFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Lọc theo mức quyền"
-        >
-          <option value="">Mọi mức quyền</option>
-          <option value="enterprise">Cấp 2 - Đối tác</option>
-          <option value="authority">Cấp 3 - Thanh tra</option>
-        </select>
-      </div>
+            },
+          },
+          {
+            id: "tier",
+            label: "Mức quyền",
+            value: tierFilter,
+            allLabel: "Mọi mức quyền",
+            options: [
+              { value: "enterprise", label: "Cấp 2, Đối tác" },
+              { value: "authority", label: "Cấp 3, Thanh tra" },
+            ],
+            onChange: (next) => {
+              setTierFilter(next);
+              setPage(1);
+            },
+          },
+        ]}
+      />
 
       {typeof livePendingCount === "number" &&
         livePendingCount > 0 &&

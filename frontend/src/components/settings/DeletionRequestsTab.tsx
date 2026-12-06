@@ -13,6 +13,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
 import { refreshMountedApiQueries, useApiList, useMutation } from "@/hooks/use-api";
@@ -185,48 +186,47 @@ export default function DeletionRequestsTab({
 
   return (
     <>
-      <div className="filter-bar">
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm theo họ tên, mã định danh, người yêu cầu..."
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <SearchFilterBar
+        value={q}
+        onChange={(next) => {
+          setQ(next);
+          setPage(1);
+        }}
+        placeholder="Tìm theo họ tên, mã định danh, người yêu cầu..."
+        filterModalTitle="Lọc yêu cầu xóa"
+        filters={[
+          {
+            id: "targetType",
+            label: "Loại đối tượng",
+            value: targetTypeFilter,
+            allLabel: "Mọi đối tượng",
+            options: [
+              { value: "account", label: "Tài khoản hệ thống" },
+              { value: "household", label: "Hộ thành viên HTX" },
+            ],
+            onChange: (next) => {
+              setTargetTypeFilter(next);
               setPage(1);
-            }}
-          />
-        </div>
-        <select
-          className="filter-select"
-          value={targetTypeFilter}
-          aria-label="Lọc theo loại đối tượng"
-          onChange={(e) => {
-            setTargetTypeFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi đối tượng</option>
-          <option value="account">Tài khoản hệ thống</option>
-          <option value="household">Hộ thành viên HTX</option>
-        </select>
-        <select
-          className="filter-select"
-          value={statusFilter}
-          aria-label="Lọc theo trạng thái duyệt"
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi trạng thái</option>
-          <option value="pending">Chờ Phó HTX duyệt</option>
-          <option value="approved">Đã phê duyệt xóa</option>
-          <option value="rejected">Đã từ chối</option>
-          <option value="cancelled">Đã thu hồi</option>
-        </select>
-      </div>
+            },
+          },
+          {
+            id: "status",
+            label: "Trạng thái duyệt",
+            value: statusFilter,
+            allLabel: "Mọi trạng thái",
+            options: [
+              { value: "pending", label: "Chờ Phó HTX duyệt" },
+              { value: "approved", label: "Đã phê duyệt xóa" },
+              { value: "rejected", label: "Đã từ chối" },
+              { value: "cancelled", label: "Đã thu hồi" },
+            ],
+            onChange: (next) => {
+              setStatusFilter(next);
+              setPage(1);
+            },
+          },
+        ]}
+      />
 
       <BlockState
         loading={list.loading}

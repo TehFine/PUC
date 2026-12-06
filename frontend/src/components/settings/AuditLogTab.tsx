@@ -6,6 +6,7 @@ import BlockState from "@/components/admin/shared/BlockState";
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { useApiList } from "@/hooks/use-api";
 import { daysSince } from "@/lib/portal-labels";
 import type { AuditLogRecord } from "@/types/accounts";
@@ -114,38 +115,36 @@ export default function AuditLogTab() {
 
   return (
     <div className="audit-log-view">
-      <div className="filter-bar audit-log-filter-bar">
-        <div className="audit-log-search-wrap">
-          <input
-            type="text"
-            className="filter-input"
-            placeholder="Tìm người dùng, thao tác, đối tượng..."
-            value={q}
-            onChange={(e) => {
-              setQ(e.target.value);
+      <SearchFilterBar
+        value={q}
+        onChange={(next) => {
+          setQ(next);
+          setPage(1);
+        }}
+        placeholder="Tìm người dùng, thao tác, đối tượng..."
+        filterModalTitle="Lọc nhật ký thao tác"
+        filters={[
+          {
+            id: "action",
+            label: "Nhóm hành động",
+            value: action,
+            allLabel: "Mọi hành động",
+            options: [
+              { value: "Đăng nhập", label: "Đăng nhập" },
+              { value: "Tạo mới", label: "Tạo mới" },
+              { value: "Cập nhật", label: "Cập nhật" },
+              { value: "Phê duyệt", label: "Phê duyệt" },
+              { value: "Thu hồi", label: "Thu hồi" },
+              { value: "Xóa", label: "Xóa" },
+              { value: "Cảnh báo", label: "Cảnh báo" },
+            ],
+            onChange: (next) => {
+              setAction(next);
               setPage(1);
-            }}
-          />
-        </div>
-        <select
-          className="filter-select"
-          value={action}
-          aria-label="Lọc theo hành động"
-          onChange={(e) => {
-            setAction(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="">Mọi hành động</option>
-          <option value="Đăng nhập">Đăng nhập</option>
-          <option value="Tạo mới">Tạo mới</option>
-          <option value="Cập nhật">Cập nhật</option>
-          <option value="Phê duyệt">Phê duyệt</option>
-          <option value="Thu hồi">Thu hồi</option>
-          <option value="Xóa">Xóa</option>
-          <option value="Cảnh báo">Cảnh báo</option>
-        </select>
-      </div>
+            },
+          },
+        ]}
+      />
 
       <BlockState
         loading={list.loading}
