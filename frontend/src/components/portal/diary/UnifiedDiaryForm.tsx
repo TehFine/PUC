@@ -229,6 +229,7 @@ export function UnifiedDiaryForm({
     initialDraftSlots: initialDraft?.mediaSlots,
   });
   const [saving, setSaving] = useState(false);
+  const submittingRef = useRef(false);
   const lowEndDevice = useMemo(() => isConstrainedImageMemory(), []);
   const [error, setError] = useState<string | null>(null);
 
@@ -521,6 +522,7 @@ export function UnifiedDiaryForm({
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (submittingRef.current || saving) return;
     const nowToday = todayIso();
     const effectiveMaxDate =
       hasDraftCaptureDate && draftCapturedMeta.capturedDateVn! < nowToday
@@ -564,6 +566,7 @@ export function UnifiedDiaryForm({
       return;
     }
 
+    submittingRef.current = true;
     setSaving(true);
     setError(null);
     stopGpsWatch();
@@ -698,6 +701,8 @@ export function UnifiedDiaryForm({
     } catch (err) {
       setError(errorMessage(err, "Không lưu được nhật ký. Vui lòng thử lại."));
       setSaving(false);
+    } finally {
+      submittingRef.current = false;
     }
   };
 

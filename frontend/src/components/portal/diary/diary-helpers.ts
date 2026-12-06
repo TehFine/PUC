@@ -27,17 +27,17 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
  * toàn bộ giao diện trong và ngoài sẽ tự động cập nhật đồng bộ theo nguồn duy nhất này.
  */
 export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
-  "Tưới nước": "/activities/voinuoc.jpeg?v=4",
-  "Bón phân": "/activities/baophan.jpeg?v=4",
-  "Phun thuốc BVTV": "/activities/binhxit.jpeg?v=4",
-  "Làm đất & Cải tạo đất": "/activities/quocxoi.jpeg?v=4",
-  "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.jpeg?v=4",
-  "Thụ phấn bổ sung": "/activities/quetphan.jpeg?v=4",
-  "Tỉa cành & Tỉa quả non": "/activities/keoquanon.jpeg?v=4",
-  "Bao trái sầu riêng": "/activities/cotqua.jpeg?v=4",
-  "Cắt cỏ & Dọn vườn": "/activities/catco.jpeg?v=4",
-  "Thu hoạch": "/activities/xerua.jpeg?v=4",
-  "Khác": "/activities/tonghop.jpeg?v=4",
+  "Tưới nước": "/activities/voinuoc.webp?v=5",
+  "Bón phân": "/activities/baophan.webp?v=5",
+  "Phun thuốc BVTV": "/activities/binhxit.webp?v=5",
+  "Làm đất & Cải tạo đất": "/activities/quocxoi.webp?v=5",
+  "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.webp?v=5",
+  "Thụ phấn bổ sung": "/activities/quetphan.webp?v=5",
+  "Tỉa cành & Tỉa quả non": "/activities/keoquanon.webp?v=5",
+  "Bao trái sầu riêng": "/activities/cotqua.webp?v=5",
+  "Cắt cỏ & Dọn vườn": "/activities/catco.webp?v=5",
+  "Thu hoạch": "/activities/xerua.webp?v=5",
+  "Khác": "/activities/tonghop.webp?v=5",
 };
 
 const PREBUILT_WEBP_ACTIVITY_BASENAMES = new Set([
@@ -81,6 +81,9 @@ export function activityPictureSmallSrc(src: string): string {
 function activityPictureWebpSrc(src: string): string | null {
   const qIndex = src.indexOf("?");
   const pathname = qIndex >= 0 ? src.slice(0, qIndex) : src;
+  if (/\.webp$/i.test(pathname)) {
+    return src;
+  }
   const search = qIndex >= 0 ? src.slice(qIndex) : "";
   const match = /^\/activities\/(?:s\/)?([^/]+)\.(?:jpe?g|png)$/i.exec(pathname);
   if (!match || !PREBUILT_WEBP_ACTIVITY_BASENAMES.has(match[1].toLowerCase())) {
@@ -209,7 +212,7 @@ export function warmStaticAssetUrlsOnDisk(urls: readonly string[]): void {
           await fetch(url, {
             method: "GET",
             credentials: "same-origin",
-            cache: "force-cache",
+            cache: "default",
             priority: "low",
           } as RequestInit);
         } catch {

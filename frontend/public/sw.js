@@ -7,7 +7,7 @@
  *    và xóa sạch bộ đệm khung /portal ngay khi đăng xuất hoặc đổi tài khoản trên thiết bị dùng chung.
  */
 
-const STATIC_CACHE = "puc-static-v5";
+const STATIC_CACHE = "puc-static-v6";
 const SHELL_CACHE = "puc-portal-shell-v1";
 const TILE_CACHE = "puc-map-tiles-v1";
 const MAX_STATIC_ENTRIES = 400;
@@ -76,16 +76,7 @@ async function matchActivityCrossTierFallback(cache, url) {
   const altPath = isSmall
     ? url.pathname.replace("/activities/s/", "/activities/")
     : url.pathname.replace("/activities/", "/activities/s/");
-  const candidates = [
-    `${url.origin}${altPath}${search}`,
-    `${url.origin}${url.pathname}`,
-    `${url.origin}${altPath}`,
-  ];
-  for (const candidate of candidates) {
-    const hit = await cache.match(candidate);
-    if (hit) return hit;
-  }
-  return null;
+  return (await cache.match(`${url.origin}${altPath}${search}`)) || null;
 }
 
 function isPortalNavigation(request, url) {
@@ -149,7 +140,8 @@ self.addEventListener("fetch", (event) => {
         const cached = await cache.match(request);
         if (cached && isHashedChunk) return cached;
 
-        const networkFetch = fetch(request)
+        const fetchOptions = !cached && !isHashedChunk ? { cache: "no-cache" } : undefined;
+        const networkFetch = fetch(request, fetchOptions)
           .then((response) => {
             if (response && response.status === 200 && response.type === "basic") {
               cache.put(request, response.clone()).then(() => trimCache(STATIC_CACHE, MAX_STATIC_ENTRIES));
@@ -254,7 +246,10 @@ function enqueueWarmStaticAssets(rawUrls) {
         const existing = await cache.match(normalizedHref);
         if (existing) continue;
         try {
-          const response = await fetch(normalizedHref, { credentials: "same-origin" });
+          const response = await fetch(normalizedHref, {
+            credentials: "same-origin",
+            cache: "no-cache",
+          });
           if (response && response.status === 200 && response.type === "basic") {
             await cache.put(normalizedHref, response.clone());
           }

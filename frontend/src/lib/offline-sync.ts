@@ -599,9 +599,58 @@ let currentSnapshot: OfflineSyncSnapshot = EMPTY_SYNC_SNAPSHOT;
 const syncListeners = new Set<() => void>();
 let activeSyncUserId: number | null = null;
 let syncRunning = false;
+let lastManualTriggerAt = 0;
 const inflightInlineItemIds = new Set<string>();
 let clearRecentTimer: ReturnType<typeof setTimeout> | undefined;
 let portalInvalidateHandler: ((keys: string[]) => void) | null = null;
+
+const SYNC_CHANNEL_NAME = "puc-offline-sync-bus";
+const TAB_INSTANCE_ID =
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `tab_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+let syncBroadcastChannel: BroadcastChannel | null = null;
+
+function ensureSyncBroadcastChannel(): BroadcastChannel | null {
+  if (typeof window === "undefined" || typeof BroadcastChannel === "undefined") return null;
+  if (syncBroadcastChannel) return syncBroadcastChannel;
+  try {
+    const ch = new BroadcastChannel(SYNC_CHANNEL_NAME);
+    ch.onmessage = (ev: MessageEvent) => {
+      const msg = ev.data as {
+        type?: string;
+        sender?: string;
+        userId?: number | null;
+        portalKeys?: string[];
+      } | null;
+      if (!msg || msg.sender === TAB_INSTANCE_ID) return;
+      if (msg.type === "OUTBOX_CHANGED" && msg.userId && msg.userId === activeSyncUserId) {
+        void refreshOfflineQueueState(msg.userId);
+        if (Array.isArray(msg.portalKeys) && msg.portalKeys.length > 0 && portalInvalidateHandler) {
+          portalInvalidateHandler(msg.portalKeys);
+        }
+      }
+    };
+    syncBroadcastChannel = ch;
+    return ch;
+  } catch {
+    return null;
+  }
+}
+
+function broadcastOfflineOutboxChange(userId: number | null, portalKeys?: string[]): void {
+  if (!userId) return;
+  try {
+    ensureSyncBroadcastChannel()?.postMessage({
+      type: "OUTBOX_CHANGED",
+      sender: TAB_INSTANCE_ID,
+      userId,
+      portalKeys,
+    });
+  } catch {
+    // ignore BroadcastChannel errors
+  }
+}
 
 /*
  * Bộ đếm thế hệ phiên đồng bộ: tăng mỗi khi đăng xuất, hết phiên hoặc đổi tài khoản trên cùng thiết bị.
@@ -906,6 +955,7 @@ async function putOutboxItem(item: OfflineOutboxItem): Promise<void> {
   const tx = db.transaction(STORE_OUTBOX, "readwrite");
   tx.objectStore(STORE_OUTBOX).put(item);
   await idbTxDone(tx);
+  broadcastOfflineOutboxChange(item.userId);
 }
 
 /**
@@ -958,31 +1008,67 @@ async function readOwnOutboxItem(id: string): Promise<OfflineOutboxItem | null> 
   }
 }
 
-export async function removeOfflineOutboxItem(id: string): Promise<void> {
-  // Chỉ cho xóa bản ghi thuộc đúng tài khoản đang đăng nhập.
+export async function removeOfflineOutboxItem(
+  id: string,
+): Promise<"removed" | "already-synced" | "busy"> {
+  if (inflightInlineItemIds.has(id)) {
+    toast.info("Bản ghi đang được gửi trực tiếp lên máy chủ, vui lòng đợi giây lát");
+    return "busy";
+  }
+  // Đọc tươi từ IndexedDB: nếu hệ thống tự đồng bộ đã gửi xong trước khi người dùng kịp bấm Xóa, xử lý êm không báo lỗi.
   const own = await readOwnOutboxItem(id);
-  if (!own) return;
+  if (!own) {
+    await refreshOfflineQueueState();
+    toast.success("Bản ghi này đã được tự đồng bộ lên hệ thống trước đó");
+    return "already-synced";
+  }
+  if (syncRunning && own.status === "syncing" && own.nextRetryAt > Date.now()) {
+    toast.info("Bản ghi đang được tải lên máy chủ, không cần xóa");
+    return "busy";
+  }
   await deleteOutboxItemById(own.id);
+  broadcastOfflineOutboxChange(own.userId);
   await refreshOfflineQueueState();
+  return "removed";
 }
 
-export async function retryOfflineOutboxItem(id: string): Promise<void> {
+export async function retryOfflineOutboxItem(
+  id: string,
+): Promise<"retrying" | "already-synced" | "busy"> {
+  if (syncRunning || inflightInlineItemIds.has(id)) {
+    toast.info("Hệ thống đang đồng bộ dữ liệu lên máy chủ, vui lòng đợi giây lát");
+    return "busy";
+  }
   const own = await readOwnOutboxItem(id);
-  if (!own) return;
+  if (!own) {
+    await refreshOfflineQueueState();
+    toast.success("Bản ghi này đã được tự đồng bộ lên hệ thống trước đó");
+    return "already-synced";
+  }
+  if (own.status === "syncing" && own.nextRetryAt > Date.now()) {
+    toast.info("Bản ghi đang trong tiến trình đồng bộ lên máy chủ");
+    return "busy";
+  }
   const db = await openOfflineDb();
-  if (!db) return;
+  if (!db) return "busy";
   const tx = db.transaction(STORE_OUTBOX, "readwrite");
   const store = tx.objectStore(STORE_OUTBOX);
   const existing = (await idbReq(store.get(id))) as OfflineOutboxItem | undefined;
-  if (existing && existing.userId === own.userId) {
-    existing.status = "queued";
-    existing.nextRetryAt = 0;
-    existing.lastError = null;
-    store.put(existing);
+  if (!existing || existing.userId !== own.userId) {
+    await idbTxDone(tx).catch(() => undefined);
+    await refreshOfflineQueueState();
+    toast.success("Bản ghi này đã được tự đồng bộ lên hệ thống trước đó");
+    return "already-synced";
   }
+  existing.status = "queued";
+  existing.nextRetryAt = 0;
+  existing.lastError = null;
+  store.put(existing);
   await idbTxDone(tx);
+  broadcastOfflineOutboxChange(own.userId);
   await refreshOfflineQueueState();
-  void triggerOfflineSyncNow();
+  void triggerOfflineSyncNow(true);
+  return "retrying";
 }
 
 /* ──────────────────────────── Kho giữ hình chụp ngoài rẫy để điền chi tiết sau ──────────────────────────── */
@@ -1455,6 +1541,7 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
       });
 
       await deleteOutboxItemById(item.id);
+      broadcastOfflineOutboxChange(userId, options.portalKeysToInvalidate);
       if (owner.isOwner()) {
         await refreshOfflineQueueState(userId);
       }
@@ -1490,6 +1577,7 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
       // Lỗi dữ liệu nghiệp vụ do máy chủ trả về ngay lúc biểu mẫu còn mở (400/403/404/409):
       // xóa bản tạm trong hàng đợi để người dùng sửa trực tiếp trên biểu mẫu mà không bị đọng bản lỗi.
       await deleteOutboxItemById(item.id);
+      broadcastOfflineOutboxChange(userId, options.portalKeysToInvalidate);
       if (owner.isOwner()) {
         await refreshOfflineQueueState(userId);
       }
@@ -1562,11 +1650,21 @@ function enrichPortalFieldEvidence(
   };
 }
 
-async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
-  if (syncRunning) return;
+async function runSyncLoopInternal(
+  forceIgnoreBackoff: boolean,
+  manualUserAction = false,
+): Promise<void> {
+  if (syncRunning) {
+    if (manualUserAction) {
+      toast.info("Hệ thống đang đồng bộ dữ liệu lên máy chủ, vui lòng đợi giây lát");
+    }
+    return;
+  }
   // Chỉ đồng bộ cho tài khoản đang hoạt động trong tab (không đọc localStorage dùng chung giữa các tab).
   const uid = activeSyncUserId;
   if (!uid) return;
+  // Khóa ngay từ đầu trước mọi lệnh await (kể cả đọc IndexedDB và kiểm tra /api/health) để triệt tiêu 100% đua luồng kép.
+  syncRunning = true;
   const owner = captureSyncOwner(uid);
 
   /** Chỉ cập nhật thanh trạng thái khi tài khoản chạy tiến trình vẫn là tài khoản đang đăng nhập. */
@@ -1577,68 +1675,89 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
     if (owner.isOwner()) recomputeSnapshot(items, patch);
   };
 
-  const [initialItems, initialAllDrafts] = await Promise.all([
-    listUserOutboxItems(uid),
-    listUserDraftsAll(uid),
-  ]);
-  if (!owner.isOwner()) return;
-  const now = Date.now();
-  const candidates = initialItems.filter((it) => {
-    if (inflightInlineItemIds.has(it.id)) return false;
-    if (it.status === "syncing") {
-      // Bản ghi đang ở trạng thái syncing phải tôn trọng thời hạn thuê (lease) kể cả khi có sự kiện focus/online.
-      return it.nextRetryAt <= now;
-    }
-    if (it.status === "queued") {
-      return forceIgnoreBackoff || it.nextRetryAt <= now;
-    }
-    // Tự động khôi phục các bản ghi bị kẹt trên thiết bị do lỗi đua luồng X-Idempotency-Key trước bản vá.
-    if (
-      it.status === "failed" &&
-      typeof it.lastError === "string" &&
-      it.lastError.includes("X-Idempotency-Key") &&
-      it.attempts <= 4 &&
-      it.nextRetryAt <= now
-    ) {
-      return true;
-    }
-    return false;
-  });
-  const draftsNeedingPreUpload = initialAllDrafts.filter((d) =>
-    d.mediaSlots.some((s) => !s.uploadedId && Boolean(s.blob)),
-  );
-  if (candidates.length === 0 && draftsNeedingPreUpload.length === 0) {
-    const { drafts, workingDraft } = splitDrafts(initialAllDrafts);
-    publishIfOwner(initialItems, {
-      drafts,
-      workingDraft,
-      isSyncing: false,
-      isPreUploadingDrafts: false,
-      activeItemLabel: null,
-      activeMediaProgress: null,
-    });
-    return;
-  }
-
-  const reachable = await probeUsableConnection();
-  if (!reachable || !owner.isOwner()) {
-    const { drafts, workingDraft } = splitDrafts(initialAllDrafts);
-    publishIfOwner(initialItems, {
-      drafts,
-      workingDraft,
-      isSyncing: false,
-      isPreUploadingDrafts: false,
-      activeItemLabel: null,
-      activeMediaProgress: null,
-    });
-    return;
-  }
-
-  syncRunning = true;
   let syncedInBatch = 0;
   const portalKeysToRefresh = new Set<string>();
+  let earlyExitHandled = false;
 
   try {
+    const [initialItems, initialAllDrafts] = await Promise.all([
+      listUserOutboxItems(uid),
+      listUserDraftsAll(uid),
+    ]);
+    if (!owner.isOwner()) {
+      earlyExitHandled = true;
+      return;
+    }
+    const now = Date.now();
+    const candidates = initialItems.filter((it) => {
+      if (inflightInlineItemIds.has(it.id)) return false;
+      if (it.status === "syncing") {
+        // Bản ghi đang ở trạng thái syncing phải tôn trọng thời hạn thuê (lease) kể cả khi có sự kiện focus/online.
+        return it.nextRetryAt <= now;
+      }
+      if (it.status === "queued") {
+        return forceIgnoreBackoff || it.nextRetryAt <= now;
+      }
+      // Tự động khôi phục các bản ghi bị kẹt trên thiết bị do lỗi đua luồng X-Idempotency-Key trước bản vá.
+      if (
+        it.status === "failed" &&
+        typeof it.lastError === "string" &&
+        it.lastError.includes("X-Idempotency-Key") &&
+        it.attempts <= 4 &&
+        it.nextRetryAt <= now
+      ) {
+        return true;
+      }
+      return false;
+    });
+    const draftsNeedingPreUpload = initialAllDrafts.filter((d) =>
+      d.mediaSlots.some((s) => !s.uploadedId && Boolean(s.blob)),
+    );
+    if (candidates.length === 0 && draftsNeedingPreUpload.length === 0) {
+      earlyExitHandled = true;
+      const { drafts, workingDraft } = splitDrafts(initialAllDrafts);
+      publishIfOwner(initialItems, {
+        drafts,
+        workingDraft,
+        isSyncing: false,
+        isPreUploadingDrafts: false,
+        activeItemLabel: null,
+        activeMediaProgress: null,
+      });
+      if (manualUserAction) {
+        if (initialItems.length === 0) {
+          toast.success("Toàn bộ nhật ký trên máy đã được đồng bộ lên hệ thống");
+        } else if (initialItems.some((it) => it.status === "syncing")) {
+          toast.info("Bản ghi đang được tải lên máy chủ, vui lòng đợi giây lát");
+        }
+      }
+      return;
+    }
+
+    if (candidates.length > 0 && manualUserAction) {
+      publishIfOwner(initialItems, {
+        isSyncing: true,
+        activeItemLabel: candidates[0]?.label ?? null,
+      });
+    }
+
+    const reachable = await probeUsableConnection();
+    if (!reachable || !owner.isOwner()) {
+      earlyExitHandled = true;
+      const { drafts, workingDraft } = splitDrafts(initialAllDrafts);
+      publishIfOwner(initialItems, {
+        drafts,
+        workingDraft,
+        isSyncing: false,
+        isPreUploadingDrafts: false,
+        activeItemLabel: null,
+        activeMediaProgress: null,
+      });
+      if (manualUserAction && !reachable) {
+        toast.info("Đường truyền chưa ổn định. Bản ghi vẫn được lưu an toàn và sẽ tự gửi khi có sóng");
+      }
+      return;
+    }
     for (const item of candidates) {
       if (isDeviceOfflineNow()) break;
       if (!owner.isOwner()) break;
@@ -1668,7 +1787,7 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           if (slot.uploadedId && slot.uploadedId > 0) continue;
           // Kiểm tra lại tài khoản trước TỪNG tệp (mỗi tệp có thể mất 15 đến 40 giây trên sóng yếu).
           if (!owner.isOwner()) throw new OfflineAuthChangedError();
-          const uploaded = await uploadSingleSlot(slot, owner.signal, item.attempts > 0);
+          const uploaded = await uploadSingleSlot(slot, owner.signal, Boolean(slot.sha256));
           slot.uploadedId = uploaded.id;
           slot.uploadedUrl = uploaded.url;
           slot.blob = undefined;
@@ -1837,16 +1956,18 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
     }
   } finally {
     syncRunning = false;
-    if (owner.isOwner()) {
+    if (!earlyExitHandled && owner.isOwner()) {
       const [remaining, remainingDrafts] = await Promise.all([
         listUserOutboxItems(uid),
         listUserDraftsAll(uid),
       ]);
       if (owner.isOwner()) {
         if (syncedInBatch > 0) {
-          if (portalKeysToRefresh.size > 0 && portalInvalidateHandler) {
-            portalInvalidateHandler(Array.from(portalKeysToRefresh));
+          const keysArr = Array.from(portalKeysToRefresh);
+          if (keysArr.length > 0 && portalInvalidateHandler) {
+            portalInvalidateHandler(keysArr);
           }
+          broadcastOfflineOutboxChange(uid, keysArr);
           notifyDataMutated();
           toast.success(
             syncedInBatch === 1
@@ -1857,7 +1978,9 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           clearRecentTimer = setTimeout(() => {
             currentSnapshot = { ...currentSnapshot, recentSyncedCount: 0 };
             emitSyncChange();
-          }, 6_000);
+          }, 2_800);
+        } else {
+          broadcastOfflineOutboxChange(uid);
         }
 
         const split = splitDrafts(remainingDrafts);
@@ -1873,7 +1996,7 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
           lastSyncedAt: syncedInBatch > 0 ? Date.now() : currentSnapshot.lastSyncedAt,
         });
       }
-    } else if (activeSyncUserId !== null) {
+    } else if (!earlyExitHandled && activeSyncUserId !== null) {
       // Tài khoản mới đã đăng nhập trong lúc tiến trình cũ đang dừng: nhường lượt đồng bộ cho tài khoản mới.
       setTimeout(() => {
         void triggerOfflineSyncNow(false);
@@ -1882,8 +2005,28 @@ async function runSyncLoopInternal(forceIgnoreBackoff: boolean): Promise<void> {
   }
 }
 
-export async function triggerOfflineSyncNow(forceIgnoreBackoff = true): Promise<void> {
+export async function triggerOfflineSyncNow(
+  forceIgnoreBackoff = true,
+  options?: { manual?: boolean },
+): Promise<void> {
   if (typeof window === "undefined") return;
+  const manual = Boolean(options?.manual);
+  if (manual) {
+    const now = Date.now();
+    if (now - lastManualTriggerAt < 1_200) {
+      return;
+    }
+    lastManualTriggerAt = now;
+    if (isDeviceOfflineNow()) {
+      toast.info("Thiết bị đang mất sóng. Bản ghi vẫn được lưu an toàn trên máy");
+      return;
+    }
+    if (syncRunning) {
+      toast.info("Hệ thống đang đồng bộ dữ liệu lên máy chủ, vui lòng đợi giây lát");
+      return;
+    }
+  }
+
   const navWithLocks = navigator as Navigator & {
     locks?: {
       request: (
@@ -1899,13 +2042,19 @@ export async function triggerOfflineSyncNow(forceIgnoreBackoff = true): Promise<
       "puc-offline-sync-worker",
       { ifAvailable: true },
       async (lock) => {
-        if (!lock) return;
-        await runSyncLoopInternal(forceIgnoreBackoff);
+        if (!lock) {
+          if (manual) {
+            await refreshOfflineQueueState();
+            toast.info("Một cửa sổ khác đang đồng bộ dữ liệu lên máy chủ, vui lòng đợi giây lát");
+          }
+          return;
+        }
+        await runSyncLoopInternal(forceIgnoreBackoff, manual);
       },
     );
     return;
   }
-  await runSyncLoopInternal(forceIgnoreBackoff);
+  await runSyncLoopInternal(forceIgnoreBackoff, manual);
 }
 
 let engineAttached = false;
@@ -1952,6 +2101,7 @@ if (typeof window !== "undefined") {
 }
 
 export function attachOfflineSyncEngine(userId: number | null): void {
+  ensureSyncBroadcastChannel();
   if (userId !== activeSyncUserId) {
     // Đổi tài khoản: hủy mọi tiến trình tải ảnh/gửi bản ghi của tài khoản trước.
     invalidateSyncAuth();

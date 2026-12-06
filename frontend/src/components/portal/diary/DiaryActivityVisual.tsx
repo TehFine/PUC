@@ -52,8 +52,9 @@ export function DiaryActivityVisual({
 
   const activePictureSrc = (() => {
     if (!visual.pictureSrc || fallbackStage === 2) return null;
-    if (useFullRes && fallbackStage === 0) {
-      return visual.pictureSrc;
+    if (useFullRes) {
+      if (fallbackStage === 0) return visual.pictureSrc;
+      return visual.smallPictureSrc ?? visual.pictureSrc;
     }
     if (fallbackStage === 0 && visual.smallPictureSrc) {
       return visual.smallPictureSrc;
@@ -63,9 +64,13 @@ export function DiaryActivityVisual({
 
   const activeWebpSrc = (() => {
     if (disableWebp || !activePictureSrc) return null;
-    if (activePictureSrc === visual.pictureSrc) return visual.webpSrc;
-    if (activePictureSrc === visual.smallPictureSrc) return visual.smallWebpSrc;
-    return null;
+    const candidate =
+      activePictureSrc === visual.pictureSrc
+        ? visual.webpSrc
+        : activePictureSrc === visual.smallPictureSrc
+          ? visual.smallWebpSrc
+          : null;
+    return candidate && candidate !== activePictureSrc ? candidate : null;
   })();
 
   const handlePictureError = () => {
@@ -74,7 +79,7 @@ export function DiaryActivityVisual({
       return;
     }
     setFallbackStage((prev) => {
-      if (prev === 0 && hasDistinctSmall && !useFullRes) return 1;
+      if (prev === 0 && hasDistinctSmall) return 1;
       return 2;
     });
   };
