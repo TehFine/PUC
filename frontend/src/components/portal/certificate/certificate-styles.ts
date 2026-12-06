@@ -624,8 +624,8 @@ export const CERTIFICATE_MODAL_CSS = `
     backdrop-filter: none;
   }
   .cert-modal-container {
-    width: min(856px, 94vw);
-    max-width: min(856px, 94vw);
+    width: clamp(856px, 50vw, 94vw);
+    max-width: clamp(856px, 50vw, 94vw);
     height: 100vh;
     height: 100dvh;
     margin: 0;
@@ -652,25 +652,28 @@ export const CERTIFICATE_MODAL_CSS = `
     height: 40px;
     padding: 0;
     border: none;
-    border-radius: 6px;
-    background: #f2f4f7;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     color: #111827;
     cursor: pointer;
     flex-shrink: 0;
-    transition: background-color 0.16s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.16s ease;
   }
   .cert-drawer-back-btn svg {
     transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cert-drawer-back-btn:hover {
-    background: #e5e8ee;
+    background: transparent;
     color: #0f172a;
+    opacity: 0.72;
   }
   .cert-drawer-back-btn:hover svg {
     transform: translateX(2px);
   }
   .cert-drawer-back-btn:active {
-    background: #dce0e8;
+    background: transparent;
+    opacity: 0.52;
   }
   .cert-status-badge {
     font-size: 14px;
@@ -700,8 +703,7 @@ export const CERTIFICATE_MODAL_CSS = `
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(15, 23, 42, 0.16) transparent;
+    scrollbar-width: none;
   }
 }
 

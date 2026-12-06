@@ -1,9 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { type ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { Camera, Globe, Mail, PublicIcon } from "@/components/ui/PublicIcon";
+import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
+import { Globe, Mail, PublicIcon } from "@/components/ui/PublicIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
@@ -15,7 +17,6 @@ import {
 } from "@/hooks/use-portal";
 import { api, errorMessage } from "@/lib/api-client";
 import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
-import { HOUSEHOLD_STATUS } from "@/lib/portal-labels";
 import { INTRO_PATH } from "@/lib/routes";
 import type { AppNotification, PortalOverview, PortalProfile } from "@/types/portal";
 import { formatDate, formatTime, groupNotificationsByDay } from "@/utils/format";
@@ -39,6 +40,8 @@ import {
   resolveNotificationIcon,
   resolvePortalActionLabel,
 } from "./portal-shell-helpers";
+
+const AvatarCropSheet = dynamic(() => import("@/components/ui/AvatarCropSheet"), { ssr: false });
 
 function DrawerCloseCta({ label }: { label: string }) {
   const close = useSheetClose();
@@ -86,19 +89,59 @@ export function PortalProfileDrawerSheet({
 }) {
   const { lang, setLang, t } = usePortalLang();
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [loadingAdjustFile, setLoadingAdjustFile] = useState(false);
   const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [confirmRemoveAvatar, setConfirmRemoveAvatar] = useState(false);
   const [savingConsent, setSavingConsent] = useState(false);
   const [consentError, setConsentError] = useState<string | null>(null);
   const [localConsentOverride, setLocalConsentOverride] = useState<boolean | undefined>(undefined);
+  const [revealedCccd, setRevealedCccd] = useState<string | null>(null);
+  const [loadingCccd, setLoadingCccd] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement | null>(null);
 
+  useEffect(() => {
+    const clearSensitiveCccd = () => {
+      setRevealedCccd(null);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") clearSensitiveCccd();
+    };
+    window.addEventListener("pagehide", clearSensitiveCccd);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", clearSensitiveCccd);
+      document.removeEventListener("visibilitychange", onVisibility);
+      clearSensitiveCccd();
+    };
+  }, []);
+
+  const handleToggleRevealCccd = async () => {
+    if (loadingCccd) return;
+    if (revealedCccd) {
+      setRevealedCccd(null);
+      return;
+    }
+    setLoadingCccd(true);
+    try {
+      const res = await api.post<{ cccd: string | null }>("/portal/profile/reveal-cccd");
+      if (res.cccd) {
+        setRevealedCccd(res.cccd);
+      } else {
+        toast.error(t("Chưa có dữ liệu CCCD đầy đủ."));
+      }
+    } catch (err) {
+      toast.error(errorMessage(err, "Không thể tải số CCCD đầy đủ. Vui lòng thử lại."));
+    } finally {
+      setLoadingCccd(false);
+    }
+  };
+
   const profHousehold = profile?.household ?? overview?.household;
-  const householdStatus = HOUSEHOLD_STATUS[profHousehold?.status ?? "pending"] ?? HOUSEHOLD_STATUS.pending;
   const publicTraceConsent =
     localConsentOverride !== undefined ? localConsentOverride : Boolean(profile?.household?.publicTraceConsent);
 
-  const handleAvatarChange = async (e: ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || uploadingAvatar) return;
@@ -109,14 +152,39 @@ export function PortalProfileDrawerSheet({
       return;
     }
 
+    setAvatarError(null);
+    setPendingAvatarFile(file);
+  };
+
+  const handleOpenAdjustCurrentAvatar = async () => {
+    if (!avatarUrl || uploadingAvatar || loadingAdjustFile) return;
+    setLoadingAdjustFile(true);
+    setAvatarError(null);
+    try {
+      const res = await fetch(avatarUrl, { credentials: "include" });
+      if (!res.ok) throw new Error("Không thể tải ảnh đại diện hiện tại để căn chỉnh.");
+      const blob = await res.blob();
+      const mime = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
+      const ext = mime === "image/webp" ? "webp" : mime === "image/png" ? "png" : "jpg";
+      setPendingAvatarFile(new File([blob], `avatar-hien-tai.${ext}`, { type: mime, lastModified: Date.now() }));
+    } catch (err) {
+      setAvatarError(errorMessage(err, "Không thể mở ảnh đại diện hiện tại để căn chỉnh."));
+    } finally {
+      setLoadingAdjustFile(false);
+    }
+  };
+
+  const handleConfirmCroppedAvatar = async (croppedFile: File) => {
+    if (uploadingAvatar) return;
     setUploadingAvatar(true);
     setAvatarError(null);
     try {
-      const attachmentId = await uploadPortalFile(file, "avatar");
+      const attachmentId = await uploadPortalFile(croppedFile, "avatar");
       const saved = await api.patch<{ avatarUrl: string | null }>("/portal/profile/avatar", {
         avatarId: attachmentId,
       });
       onAvatarOverrideChange(saved.avatarUrl);
+      setPendingAvatarFile(null);
       invalidateQueries(portalPath("profile"));
       invalidateQueries(portalPath("overview"));
       toast.success(t("Đã cập nhật ảnh đại diện"));
@@ -157,11 +225,11 @@ export function PortalProfileDrawerSheet({
       invalidateQueries(portalPath("profile"));
       toast.success(
         saved.publicTraceConsent
-          ? t("Đã bật hiển thị tên trên QR")
-          : t("Đã ẩn tên trên QR công khai"),
+          ? t("Đã bật hiển thị công khai ảnh và tên hộ")
+          : t("Đã tắt hiển thị công khai ảnh"),
       );
     } catch (err) {
-      setConsentError(errorMessage(err, "Không thể cập nhật tùy chọn hiển thị tên trên QR."));
+      setConsentError(errorMessage(err, "Không thể cập nhật tùy chọn hiển thị công khai."));
     } finally {
       setSavingConsent(false);
     }
@@ -179,319 +247,296 @@ export function PortalProfileDrawerSheet({
           ref={avatarInputRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          onChange={(e) => void handleAvatarChange(e)}
+          onChange={handleAvatarChange}
           style={{ display: "none" }}
           aria-hidden="true"
           tabIndex={-1}
         />
 
-        <div className="pt-profile-popup-head is-split-card">
-          <div className="pt-profile-head-top">
-            <button
-              type="button"
-              className="pt-profile-avatar-trigger"
-              onClick={() => avatarInputRef.current?.click()}
-              disabled={uploadingAvatar}
-              title={t("Bấm để tải lên hoặc đổi ảnh đại diện hộ")}
-              aria-label={t("Tải lên hoặc đổi ảnh đại diện hộ")}
-            >
-              <div className="pt-profile-avatar-lg">
-                {avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatarUrl} alt={displayName} className="pt-profile-avatar-img" loading="lazy" decoding="async" />
-                ) : (
-                  <span>{initials}</span>
-                )}
+        {pendingAvatarFile && (
+          <AvatarCropSheet
+            key={`${pendingAvatarFile.name}-${pendingAvatarFile.size}-${pendingAvatarFile.lastModified}`}
+            file={pendingAvatarFile}
+            displayName={displayName}
+            pending={uploadingAvatar}
+            externalError={avatarError}
+            labels={{
+              title: t("Căn chỉnh ảnh đại diện"),
+              hint: t("Kéo ảnh để chọn góc hiển thị đẹp nhất, bấm hoặc nhấn giữ nút cộng trừ để thu phóng."),
+              zoomLabel: t("Thu phóng"),
+              zoomOutLabel: t("Thu nhỏ ảnh"),
+              zoomInLabel: t("Phóng to ảnh"),
+              resetLabel: t("Đặt lại"),
+              reselectLabel: t("Chọn ảnh khác"),
+              removeLabel: t("Xóa ảnh"),
+              cancelLabel: t("Hủy"),
+              confirmLabel: t("Lưu ảnh đại diện"),
+              busyLabel: t("Đang xử lý…"),
+            }}
+            onReselect={() => avatarInputRef.current?.click()}
+            onRequestRemove={
+              avatarUrl
+                ? () => {
+                    if (!uploadingAvatar) {
+                      setPendingAvatarFile(null);
+                      setConfirmRemoveAvatar(true);
+                    }
+                  }
+                : undefined
+            }
+            onCancel={() => {
+              if (!uploadingAvatar) {
+                setPendingAvatarFile(null);
+                setAvatarError(null);
+              }
+            }}
+            onConfirm={handleConfirmCroppedAvatar}
+          />
+        )}
+
+        <AccountProfileHero
+          displayName={displayName}
+          initials={initials}
+          avatarUrl={avatarUrl}
+          uploadingAvatar={uploadingAvatar}
+          adjustingAvatar={loadingAdjustFile}
+          publicConsent={publicTraceConsent}
+          savingConsent={savingConsent}
+          addAvatarLabel={t("Thêm ảnh đại diện")}
+          changeAvatarLabel={t("Đổi ảnh đại diện")}
+          uploadingAvatarLabel={t("Đang tải ảnh…")}
+          publicConsentLabel={t("Hiển thị công khai ảnh")}
+          publicConsentActiveLabel={t("Đang công khai ảnh")}
+          savingConsentLabel={t("Đang lưu…")}
+          adjustAvatarLabel={t("Chỉnh ảnh")}
+          adjustingAvatarLabel={t("Đang mở…")}
+          stageAriaLabel={t("Tải lên hoặc đổi ảnh đại diện hộ")}
+          onPickAvatar={() => avatarInputRef.current?.click()}
+          onTogglePublicConsent={() => void handleToggleTraceConsent(!publicTraceConsent)}
+          onAdjustAvatar={() => void handleOpenAdjustCurrentAvatar()}
+        />
+
+        {confirmRemoveAvatar && (
+          <ConfirmDialog
+            title={t("Xóa ảnh đại diện")}
+            message={t("Xác nhận xóa ảnh đại diện hiện tại của hộ nông dân?")}
+            confirmLabel={t("Xóa ảnh")}
+            cancelLabel={t("Hủy")}
+            danger
+            pending={uploadingAvatar}
+            error={avatarError}
+            onConfirm={() => void handleRemoveAvatar()}
+            onClose={() => {
+              if (!uploadingAvatar) setConfirmRemoveAvatar(false);
+            }}
+          />
+        )}
+
+        <div className="pt-profile-body">
+          {avatarError && <InlineError message={avatarError} />}
+          {consentError && <InlineError message={consentError} />}
+
+          <section className="pt-profile-section">
+            <h3 className="pt-profile-section-title">{t("Thông tin cá nhân")}</h3>
+            <div className="pt-profile-details">
+              <div className="pt-profile-row">
+                <RadialPngIcon src="/qr-code.png" size={22} className="pt-profile-icon" />
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Mã hộ")}</span>
+                  <strong className="pt-profile-val" data-no-translate={profHousehold?.code ? "true" : undefined}>
+                    {profHousehold?.code || t("Chưa cập nhật")}
+                  </strong>
+                </div>
               </div>
-              <span className="pt-profile-avatar-cam" aria-hidden="true">
-                <Camera size={13} strokeWidth={2.4} />
-              </span>
-            </button>
 
-            <div className="pt-profile-head-info">
-              <strong className="pt-profile-name" data-no-translate="true">{displayName}</strong>
-            </div>
-          </div>
-
-          <div className="pt-profile-head-split">
-            <div className="pt-profile-head-cell">
-              <span className="pt-profile-kicker" data-no-translate={profHousehold?.code ? "true" : undefined}>
-                {profHousehold?.code || "HỘ THÀNH VIÊN"}
-              </span>
-            </div>
-            <div className="pt-profile-head-cell">
-              <span className={`pt-profile-status is-${householdStatus.tone}`}>
-                {householdStatus.label}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-profile-photo-card">
-          <div className="pt-profile-photo-main">
-            <div className="pt-profile-photo-info">
-              <strong className="pt-profile-photo-title">
-                {t("Ảnh đại diện hộ")}
-              </strong>
-              <span className="pt-profile-photo-desc">
-                {t("Hiển thị trên hồ sơ truy xuất QR")}
-              </span>
-            </div>
-            <div className="pt-profile-photo-actions">
-              <button
-                type="button"
-                className="pt-profile-photo-upload-btn"
-                onClick={() => avatarInputRef.current?.click()}
-                disabled={uploadingAvatar}
-              >
-                <span>
-                  {uploadingAvatar
-                    ? t("Đang tải ảnh…")
-                    : avatarUrl
-                      ? t("Đổi ảnh")
-                      : t("Tải ảnh lên")}
+              <div className="pt-profile-row">
+                <span className="pt-profile-icon" aria-hidden="true">
+                  <Globe size={20} strokeWidth={2.1} />
                 </span>
-              </button>
-              {avatarUrl && (
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Hiển thị công khai ảnh")}</span>
+                  <strong className={`pt-profile-val ${publicTraceConsent ? "is-tone-ok" : ""}`.trim()}>
+                    {publicTraceConsent ? t("Đang bật trên hồ sơ QR") : t("Đang ẩn mặc định")}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="pt-profile-row">
+                <RadialPngIcon src="/call.png" size={23} className="pt-profile-icon" />
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Số điện thoại")}</span>
+                  <strong className="pt-profile-val" data-no-translate="true">
+                    {profHousehold?.phone || t("Chưa cập nhật")}
+                  </strong>
+                </div>
+              </div>
+
+              <div className="pt-profile-row">
+                <span className="pt-profile-icon" aria-hidden="true">
+                  <Mail size={20} />
+                </span>
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Email liên kết Google")}</span>
+                  <strong className="pt-profile-val" data-no-translate={linkedEmail ? "true" : undefined}>
+                    {linkedEmail || t("Chưa liên kết")}
+                  </strong>
+                </div>
+              </div>
+
+              {profile?.household?.cccdMasked && (
                 <button
                   type="button"
-                  className="pt-profile-photo-remove-btn"
-                  onClick={() => setConfirmRemoveAvatar(true)}
-                  disabled={uploadingAvatar}
-                  title={t("Gỡ ảnh đại diện hiện tại")}
-                  aria-label={t("Gỡ ảnh đại diện hiện tại")}
+                  className="pt-profile-row is-interactive"
+                  onClick={() => void handleToggleRevealCccd()}
+                  disabled={loadingCccd}
+                  aria-pressed={Boolean(revealedCccd)}
+                  title={revealedCccd ? t("Ẩn số") : t("Xem đủ số")}
                 >
-                  <span>{t("Xóa ảnh")}</span>
+                  <RadialPngIcon src="/id-card.png" size={23} className="pt-profile-icon" />
+                  <div className="pt-profile-row-content">
+                    <span className="pt-profile-label">{t("CCCD chủ hộ")}</span>
+                    <strong className="pt-profile-val" data-no-translate="true">
+                      {loadingCccd ? t("Đang mở…") : revealedCccd || profile.household.cccdMasked}
+                    </strong>
+                  </div>
                 </button>
               )}
-            </div>
-          </div>
-          {avatarError && <InlineError message={avatarError} />}
-          {confirmRemoveAvatar && (
-            <ConfirmDialog
-              title={t("Xóa ảnh đại diện")}
-              message={t("Xác nhận xóa ảnh đại diện hiện tại của hộ nông dân?")}
-              confirmLabel={t("Xóa ảnh")}
-              danger
-              pending={uploadingAvatar}
-              error={avatarError}
-              onConfirm={() => void handleRemoveAvatar()}
-              onClose={() => {
-                if (!uploadingAvatar) setConfirmRemoveAvatar(false);
-              }}
-            />
-          )}
-        </div>
 
-        <div className="pt-profile-photo-card">
-          <div className="pt-profile-photo-main">
-            <div className="pt-profile-photo-info">
-              <strong className="pt-profile-photo-title">
-                {t("Hiển thị tên hộ trên QR công khai")}
-              </strong>
-              <span className="pt-profile-photo-desc">
-                {publicTraceConsent
-                  ? t("Đang bật - Người tiêu dùng quét QR thấy tên hộ cùng HTX Cư Né")
-                  : t("Đang tắt - Mặc định bảo mật, chỉ hiển thị tên HTX Cư Né")}
-              </span>
+              <div className="pt-profile-row">
+                <RadialPngIcon src="/placeholder.png" size={23} className="pt-profile-icon" />
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Địa bàn")}</span>
+                  <strong className="pt-profile-val">
+                    {formatHouseholdLocation(profHousehold?.villageName, profHousehold?.communeLocation)}
+                  </strong>
+                </div>
+              </div>
+
+              {profHousehold?.villageLeader && (
+                <div className="pt-profile-row">
+                  <RadialPngIcon src="/leader.png" size={23} className="pt-profile-icon" />
+                  <div className="pt-profile-row-content">
+                    <span className="pt-profile-label">{t("Trưởng thôn")}</span>
+                    <strong className="pt-profile-val" data-no-translate="true">{profHousehold.villageLeader}</strong>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-profile-row">
+                <RadialPngIcon src="/scale.png" size={23} className="pt-profile-icon" />
+                <div className="pt-profile-row-content">
+                  <span className="pt-profile-label">{t("Quy mô vườn")}</span>
+                  <strong className="pt-profile-val">
+                    {profHousehold?.plotCount ?? 0} {t("thửa")},{" "}
+                    {(profHousehold?.areaHa ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha
+                  </strong>
+                </div>
+              </div>
             </div>
-            <div className="pt-profile-photo-actions">
-              <button
-                type="button"
-                className="pt-profile-photo-upload-btn"
-                onClick={() => void handleToggleTraceConsent(!publicTraceConsent)}
-                disabled={savingConsent}
-                aria-pressed={publicTraceConsent}
-              >
-                <span>
-                  {savingConsent
-                    ? t("Đang lưu…")
-                    : publicTraceConsent
-                      ? t("Tắt hiển thị")
-                      : t("Đồng ý hiển thị")}
+          </section>
+
+          <section className="pt-profile-section">
+            <h3 className="pt-profile-section-title">{t("Tài khoản và bảo mật")}</h3>
+            <div className="pt-profile-action-card">
+              <div className="pt-profile-lang-row" role="group" aria-label={t("Ngôn ngữ")}>
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <Globe size={21} strokeWidth={2.1} />
                 </span>
-              </button>
-            </div>
-          </div>
-          {consentError && <InlineError message={consentError} />}
-        </div>
-
-        <div className="pt-profile-details">
-          <div className="pt-profile-row">
-            <RadialPngIcon src="/call.png" size={24} className="pt-profile-icon" />
-            <div className="pt-profile-row-content">
-              <span className="pt-profile-label">Số điện thoại</span>
-              <strong className="pt-profile-val" data-no-translate="true">
-                {profHousehold?.phone || "Chưa cập nhật"}
-              </strong>
-            </div>
-          </div>
-
-          <div className="pt-profile-row">
-            <span className="pt-profile-icon" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 24, height: 24, color: "#166534" }}>
-              <Mail size={20} />
-            </span>
-            <div className="pt-profile-row-content">
-              <span className="pt-profile-label">Email liên kết Google</span>
-              <strong className="pt-profile-val" data-no-translate="true">
-                {linkedEmail || "Chưa liên kết"}
-              </strong>
-            </div>
-          </div>
-
-          {profile?.household?.cccdMasked && (
-            <div className="pt-profile-row">
-              <RadialPngIcon src="/id-card.png" size={24} className="pt-profile-icon" />
-              <div className="pt-profile-row-content">
-                <span className="pt-profile-label">CCCD chủ hộ</span>
-                <strong className="pt-profile-val" data-no-translate="true">{profile.household.cccdMasked}</strong>
+                <span className="pt-profile-action-title">{t("Ngôn ngữ")}</span>
+                <div className="pt-lang-seg" data-no-translate translate="no">
+                  <button
+                    type="button"
+                    className={`pt-lang-seg-btn ${lang === "vi" ? "is-active" : ""}`}
+                    onClick={() => setLang("vi")}
+                    aria-pressed={lang === "vi"}
+                  >
+                    Tiếng Việt
+                  </button>
+                  <button
+                    type="button"
+                    className={`pt-lang-seg-btn ${lang === "en" ? "is-active" : ""}`}
+                    onClick={() => setLang("en")}
+                    aria-pressed={lang === "en"}
+                  >
+                    English
+                  </button>
+                  <button
+                    type="button"
+                    className={`pt-lang-seg-btn ${lang === "zh" ? "is-active" : ""}`}
+                    onClick={() => setLang("zh")}
+                    aria-pressed={lang === "zh"}
+                  >
+                    中文
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
 
-          <div className="pt-profile-row">
-            <RadialPngIcon src="/placeholder.png" size={24} className="pt-profile-icon" />
-            <div className="pt-profile-row-content">
-              <span className="pt-profile-label">Địa bàn</span>
-              <strong className="pt-profile-val">
-                {formatHouseholdLocation(profHousehold?.villageName, profHousehold?.communeLocation)}
-              </strong>
-            </div>
-          </div>
-
-          {profHousehold?.villageLeader && (
-            <div className="pt-profile-row">
-              <RadialPngIcon src="/leader.png" size={24} className="pt-profile-icon" />
-              <div className="pt-profile-row-content">
-                <span className="pt-profile-label">Trưởng thôn</span>
-                <strong className="pt-profile-val" data-no-translate="true">{profHousehold.villageLeader}</strong>
-              </div>
-            </div>
-          )}
-
-          <div className="pt-profile-row">
-            <RadialPngIcon src="/scale.png" size={24} className="pt-profile-icon" />
-            <div className="pt-profile-row-content">
-              <span className="pt-profile-label">Quy mô vườn</span>
-              <strong className="pt-profile-val">
-                {profHousehold?.plotCount ?? 0} thửa -{" "}
-                {(profHousehold?.areaHa ?? 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha
-              </strong>
-            </div>
-          </div>
-        </div>
-
-        <div className="pt-profile-footer">
-          <div className="pt-profile-lang-row" role="group" aria-label={t("Ngôn ngữ")}>
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <Globe size={21} strokeWidth={2.1} />
-            </span>
-            <span className="pt-profile-action-title">{t("Ngôn ngữ")}</span>
-            <div className="pt-lang-seg" data-no-translate translate="no">
               <button
                 type="button"
-                className={`pt-lang-seg-btn ${lang === "vi" ? "is-active" : ""}`}
-                onClick={() => setLang("vi")}
-                aria-pressed={lang === "vi"}
+                className="pt-profile-intro-btn"
+                onClick={onOpenTwoFactor}
               >
-                Tiếng Việt
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <RadialPngIcon src="/face-id.png" size={22} />
+                </span>
+                <span className="pt-profile-action-title">
+                  {twoFactorEnabled ? t("Xác thực 2 lớp (OTP) - Đang bật") : t("Xác thực 2 lớp (OTP)")}
+                </span>
+                <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
+
               <button
                 type="button"
-                className={`pt-lang-seg-btn ${lang === "en" ? "is-active" : ""}`}
-                onClick={() => setLang("en")}
-                aria-pressed={lang === "en"}
+                className="pt-profile-intro-btn"
+                onClick={onOpenSessions}
               >
-                English
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <RadialPngIcon src="/signal.png" size={22} />
+                </span>
+                <span className="pt-profile-action-title">{t("Phiên đăng nhập và đăng xuất từ xa")}</span>
+                <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
+
               <button
                 type="button"
-                className={`pt-lang-seg-btn ${lang === "zh" ? "is-active" : ""}`}
-                onClick={() => setLang("zh")}
-                aria-pressed={lang === "zh"}
+                className="pt-profile-intro-btn"
+                onClick={onOpenEditAccount}
               >
-                中文
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <RadialPngIcon src="/update.png" size={21} />
+                </span>
+                <span className="pt-profile-action-title">{t("Cập nhật Email Google và Tài khoản")}</span>
+                <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
+
+              <button
+                type="button"
+                className="pt-profile-intro-btn"
+                onClick={onOpenChangePassword}
+              >
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <RadialPngIcon src="/key.png" size={22} />
+                </span>
+                <span className="pt-profile-action-title">{t("Đổi mật khẩu")}</span>
+                <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+              </button>
+
+              <Link
+                href={INTRO_PATH}
+                className="pt-profile-intro-btn"
+                onClick={() => {
+                  resetOverlayHistoryOnRouteLeave();
+                }}
+                title={t("Về trang giới thiệu HTX Cư Né")}
+              >
+                <span className="pt-profile-action-icon" aria-hidden="true">
+                  <Image src="/newlogo.png" alt="" width={24} height={24} />
+                </span>
+                <span className="pt-profile-action-title">{t("Trang giới thiệu HTX")}</span>
+                <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
+              </Link>
             </div>
-          </div>
-
-          <button
-            type="button"
-            className="pt-profile-intro-btn"
-            onClick={() => {
-              onClose();
-              onOpenTwoFactor();
-            }}
-          >
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <RadialPngIcon src="/face-id.png" size={22} />
-            </span>
-            <span className="pt-profile-action-title">
-              {twoFactorEnabled ? t("Xác thực 2 lớp (OTP) - Đang bật") : t("Xác thực 2 lớp (OTP)")}
-            </span>
-            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-          </button>
-
-          <button
-            type="button"
-            className="pt-profile-intro-btn"
-            onClick={() => {
-              onClose();
-              onOpenSessions();
-            }}
-          >
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <RadialPngIcon src="/signal.png" size={22} />
-            </span>
-            <span className="pt-profile-action-title">{t("Phiên đăng nhập và đăng xuất từ xa")}</span>
-            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-          </button>
-
-          <button
-            type="button"
-            className="pt-profile-intro-btn"
-            onClick={() => {
-              onClose();
-              onOpenEditAccount();
-            }}
-          >
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <RadialPngIcon src="/update.png" size={21} />
-            </span>
-            <span className="pt-profile-action-title">{t("Cập nhật Email Google & Tài khoản")}</span>
-            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-          </button>
-
-          <button
-            type="button"
-            className="pt-profile-intro-btn"
-            onClick={() => {
-              onClose();
-              onOpenChangePassword();
-            }}
-          >
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <RadialPngIcon src="/key.png" size={22} />
-            </span>
-            <span className="pt-profile-action-title">{t("Đổi mật khẩu")}</span>
-            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-          </button>
-
-          <Link
-            href={INTRO_PATH}
-            className="pt-profile-intro-btn"
-            onClick={() => {
-              resetOverlayHistoryOnRouteLeave();
-              onClose();
-            }}
-            title={t("Về trang giới thiệu HTX Cư Né")}
-          >
-            <span className="pt-profile-action-icon" aria-hidden="true">
-              <Image src="/newlogo.png" alt="" width={24} height={24} />
-            </span>
-            <span className="pt-profile-action-title">{t("Trang giới thiệu HTX")}</span>
-            <DetailArrowIcon size={22} className="pt-profile-intro-arrow" />
-          </Link>
+          </section>
 
           <button
             id="portal-logout"
@@ -736,17 +781,10 @@ export function PortalNotificationsDrawerSheet({
       className={`pt-notif-sheet ${selectedNotif ? "is-detail-open" : ""}`.trim()}
       footer={
         selectedNotif ? (
-          <DrawerSummaryFooter
-            actions={
-              selectedActionLabel ? (
+          selectedActionLabel ? (
+            <DrawerSummaryFooter
+              actions={
                 <div className="pt-notif-detail-actions">
-                  <button
-                    type="button"
-                    className="pt-btn pt-btn-ghost"
-                    onClick={() => onSelectNotif(null)}
-                  >
-                    {t("Quay lại")}
-                  </button>
                   <button
                     type="button"
                     className="pt-btn pt-btn-primary"
@@ -755,17 +793,9 @@ export function PortalNotificationsDrawerSheet({
                     {t(selectedActionLabel)}
                   </button>
                 </div>
-              ) : (
-                <button
-                  type="button"
-                  className="pt-drawer-cta"
-                  onClick={() => onSelectNotif(null)}
-                >
-                  <span>{t("Quay lại danh sách")}</span>
-                </button>
-              )
-            }
-          />
+              }
+            />
+          ) : undefined
         ) : (
           <DrawerSummaryFooter
             actions={

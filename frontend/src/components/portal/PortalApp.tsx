@@ -32,7 +32,6 @@ import {
   replaceUrlPreservingState,
   resetOverlayHistoryOnRouteLeave,
   saveWorkspaceUrl,
-  useBackLayer,
   usePersistedState,
 } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
@@ -273,11 +272,19 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
     return () => window.removeEventListener(PUC_URL_SYNC_EVENT, onSync);
   }, [status, session?.user.role, activeUserId]);
 
+  const clearIntentAction = useCallback(() => {
+    setIntent((prev) => (prev.action ? { nonce: prev.nonce } : prev));
+  }, []);
+
   const navigate = useCallback(
     (next: PortalTabId, action?: PortalAction) => {
       setNavWheelOpen(false);
       const nextUrl = buildPortalTabUrl(next, action);
-      if (next !== tabRef.current || action) {
+      const currentUrl =
+        typeof window !== "undefined"
+          ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+          : "";
+      if (next !== tabRef.current || action || (currentUrl && nextUrl !== currentUrl)) {
         pushUrlNavigation(nextUrl);
       } else {
         replaceUrlPreservingState(nextUrl);
@@ -487,7 +494,6 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       (selectedNotifSnapshot?.id === selectedNotifId ? selectedNotifSnapshot : null)
     );
   }, [notifItems, selectedNotifId, selectedNotifSnapshot]);
-  useBackLayer(Boolean(notifOpen && selectedNotif), () => setSelectedNotif(null));
   const unreadNotifItems = useMemo(() => notifItems.filter((n) => !n.readAt), [notifItems]);
   const readNotifItems = useMemo(() => notifItems.filter((n) => Boolean(n.readAt)), [notifItems]);
   const portalTabBadges = useMemo<Partial<Record<PortalTabId, number>>>(() => {
@@ -597,14 +603,10 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
     if (item.kind === "system") {
       const lowerTitle = (item.title || "").toLowerCase();
       if (lowerTitle.includes("xác thực 2 lớp") || lowerTitle.includes("otp")) {
-        setSelectedNotif(null);
-        setNotifOpen(false);
         setTwoFactorOpen(true);
         return;
       }
       if (rawLink === "/login" || lowerTitle.includes("phiên đăng nhập")) {
-        setSelectedNotif(null);
-        setNotifOpen(false);
         setSessionsOpen(true);
         return;
       }
@@ -617,8 +619,6 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       }
       if (rawLink.startsWith("/#") || rawLink.startsWith("/gioi-thieu")) {
         resetOverlayHistoryOnRouteLeave();
-        setSelectedNotif(null);
-        setNotifOpen(false);
         const introTarget = rawLink.startsWith("/#")
           ? `${INTRO_PATH}${rawLink.slice(1)}`
           : rawLink;
@@ -778,13 +778,33 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         <div key={`${tab}-${intent.nonce}-${lang}`} className="pt-tab-pane is-active">
           {tab === "home" && <HomeTab onNavigate={navigate} />}
           {tab === "plots" && <PlotsTab />}
-          {tab === "diary" && <DiaryTab initialAction={intent.action} />}
+          {tab === "diary" && (
+            <DiaryTab initialAction={intent.action} onConsumeAction={clearIntentAction} />
+          )}
           {tab === "stamps" && <StampsTab overview={overview} />}
           {tab === "inspection" && <InspectionTab />}
           {tab === "learn" && <LearnTab initialAction={intent.action} />}
           <SupportFooter onOpen={openSupport} />
         </div>
       </main>
+
+      {searchOpen && (
+        <PortalSearchDialog
+          onClose={() => {
+            setSearchOpen(false);
+            const target = pendingSearchTargetRef.current;
+            pendingSearchTargetRef.current = null;
+            if (target) handleSearchPick(target);
+          }}
+          onPick={(target) => {
+            if (target.kind === "global") {
+              handleSearchPick(target);
+              return;
+            }
+            pendingSearchTargetRef.current = target;
+          }}
+        />
+      )}
 
       {profileOpen && (
         <PortalProfileDrawerSheet
@@ -844,7 +864,13 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       {sessionsOpen && (
         <ActiveSessionsSheet
           onClose={() => setSessionsOpen(false)}
-          onRevokedCurrent={logout}
+          onRevokedCurrent={async () => {
+            setSessionsOpen(false);
+            setProfileOpen(false);
+            setNotifOpen(false);
+            setSearchOpen(false);
+            await logout();
+          }}
         />
       )}
 
@@ -853,23 +879,11 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
           onSuccess={() => {
             toast.exit(t("Đã đổi mật khẩu, vui lòng đăng nhập lại"));
             setPasswordOpen(false);
+            setProfileOpen(false);
+            setSearchOpen(false);
             void logout();
           }}
           onClose={() => setPasswordOpen(false)}
-        />
-      )}
-
-      {searchOpen && (
-        <PortalSearchDialog
-          onClose={() => {
-            setSearchOpen(false);
-            const target = pendingSearchTargetRef.current;
-            pendingSearchTargetRef.current = null;
-            if (target) handleSearchPick(target);
-          }}
-          onPick={(target) => {
-            pendingSearchTargetRef.current = target;
-          }}
         />
       )}
 

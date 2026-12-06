@@ -815,11 +815,12 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
       <style jsx global>{`
         .pt-sheet.pt-signboard-sheet {
-          --drawer-w: 760px;
+          --drawer-w: clamp(520px, 50vw, 92vw);
         }
         @media (min-width: 760px) {
           .pt-sheet.pt-signboard-sheet {
-            max-width: 740px;
+            width: clamp(520px, 50vw, 92vw);
+            max-width: clamp(520px, 50vw, 92vw);
           }
         }
 

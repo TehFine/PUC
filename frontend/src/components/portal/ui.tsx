@@ -257,14 +257,16 @@ export function Sheet({
   );
 
   useBackLayer(true, handleClose);
+  // Đăng ký chi tiết sau danh sách, kể cả khi khôi phục cả hai sau khi tải lại.
+  useBackLayer(hasSubBack, () => onBack?.());
   useDialogKeyboardViewport(backdropRef, sheetRef, isClosingRef);
 
-  // Vuốt đóng trên mobile cho toàn bộ popup trượt từ cạnh dưới lên; tắt trên desktop
+  // Vuốt đóng trên mobile cho toàn bộ popup trượt từ cạnh dưới lên; giữ vuốt đóng cho màn hình hồ sơ ở mọi kích thước
   useSheetSwipe({
     sheetRef,
     handleRef: dragZoneRef,
     onDismiss: handleClose,
-    enabled: !isDesktop && !isDesktopDrawer,
+    enabled: (!isDesktop && !isDesktopDrawer) || className.includes("pt-profile-sheet"),
   });
 
   const sheetNode = (
@@ -298,6 +300,7 @@ export function Sheet({
                 <button
                   type="button"
                   className="pt-sheet-step-back-btn"
+                  data-no-sheet-drag
                   onClick={(e) => {
                     e.stopPropagation();
                     onBack();
@@ -306,7 +309,7 @@ export function Sheet({
                   aria-label={backLabel}
                   title={backLabel}
                 >
-                  <PublicIcon src="/icons/arrow-left.svg" size={18} color="#14372f" aria-hidden="true" />
+                  <PublicIcon src="/icons/arrow-left.svg" size={20} color="#14372f" aria-hidden="true" />
                 </button>
               ) : (
                 variant === "drawer" && (
@@ -330,6 +333,7 @@ export function Sheet({
                 <button
                   type="button"
                   className="pt-icon-btn pt-sheet-close-btn"
+                  data-no-sheet-drag
                   onClick={(e) => {
                     e.stopPropagation();
                     handleClose();
@@ -365,98 +369,13 @@ export function Field({ label, htmlFor, children }: { label: string; htmlFor: st
 }
 
 /**
- * Giữ lớp mờ dần tinh tế cố định ở 2 cạnh khi thanh tab tràn ngang
- * và tự động trượt mượt đưa nút tab đang chọn về vùng trung tâm khi bấm.
+ * Tự động trượt mượt đưa nút tab / nhãn lọc đang chọn về vùng trung tâm khi bấm.
  */
-function useCameraDialFade(
+function useCenterActiveDockTab(
   trackRef: React.RefObject<HTMLDivElement | null>,
   activeKey?: string,
-  containerRef?: React.RefObject<HTMLDivElement | null>,
 ) {
   const hasMountedRef = useRef(false);
-  const maxScrollRef = useRef<number | null>(null);
-  const lastFadeRef = useRef<{ over: boolean; l: string; r: string } | null>(null);
-
-  const applyFadeValues = useCallback(
-    (el: HTMLDivElement, maxScroll: number) => {
-      const host = containerRef?.current ?? el;
-      const isOverflowing = maxScroll > 2;
-      let nextL = "0px";
-      let nextR = "0px";
-      if (isOverflowing) {
-        const scrollLeft = el.scrollLeft;
-        const leftRatio = Math.min(1, Math.max(0, scrollLeft) / 24);
-        const rightRatio = Math.min(1, Math.max(0, maxScroll - scrollLeft) / 24);
-        nextL = leftRatio >= 0.999 ? "var(--seg-fade)" : leftRatio <= 0.001 ? "0px" : `calc(var(--seg-fade) * ${leftRatio.toFixed(2)})`;
-        nextR = rightRatio >= 0.999 ? "var(--seg-fade)" : rightRatio <= 0.001 ? "0px" : `calc(var(--seg-fade) * ${rightRatio.toFixed(2)})`;
-      }
-      const prev = lastFadeRef.current;
-      if (!prev || prev.over !== isOverflowing) {
-        host.classList.toggle("has-edge-fade", isOverflowing);
-      }
-      if (!prev || prev.l !== nextL) {
-        host.style.setProperty("--seg-fade-l", nextL);
-      }
-      if (!prev || prev.r !== nextR) {
-        host.style.setProperty("--seg-fade-r", nextR);
-      }
-      lastFadeRef.current = { over: isOverflowing, l: nextL, r: nextR };
-    },
-    [containerRef],
-  );
-
-  const measureAndSync = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
-    maxScrollRef.current = maxScroll;
-    applyFadeValues(el, maxScroll);
-  }, [trackRef, applyFadeValues]);
-
-  const syncScrollOnly = useCallback(() => {
-    const el = trackRef.current;
-    if (!el) return;
-    const maxScroll = maxScrollRef.current ?? Math.max(0, el.scrollWidth - el.clientWidth);
-    maxScrollRef.current = maxScroll;
-    applyFadeValues(el, maxScroll);
-  }, [trackRef, applyFadeValues]);
-
-  useEffect(() => {
-    const el = trackRef.current;
-    if (!el) return;
-
-    let rafId = requestAnimationFrame(measureAndSync);
-    const onScroll = () => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        syncScrollOnly();
-      });
-    };
-    const onResize = () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        measureAndSync();
-      });
-    };
-
-    el.addEventListener("scroll", onScroll, { passive: true });
-    let ro: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== "undefined") {
-      ro = new ResizeObserver(onResize);
-      ro.observe(el);
-    } else {
-      window.addEventListener("resize", onResize, { passive: true });
-    }
-
-    return () => {
-      if (rafId) cancelAnimationFrame(rafId);
-      el.removeEventListener("scroll", onScroll);
-      if (ro) ro.disconnect();
-      else window.removeEventListener("resize", onResize);
-    };
-  }, [trackRef, measureAndSync, syncScrollOnly]);
 
   useEffect(() => {
     const el = trackRef.current;
@@ -464,15 +383,10 @@ function useCameraDialFade(
     const isFirst = !hasMountedRef.current;
     hasMountedRef.current = true;
 
-    // Gom toàn bộ thao tác đọc kích thước DOM vào 1 frame trước khi ghi class / cuộn thanh tab
     const rafId = requestAnimationFrame(() => {
       const track = trackRef.current;
       if (!track) return;
-      const scrollW = track.scrollWidth;
-      const clientW = track.clientWidth;
-      const overflow = Math.max(0, scrollW - clientW);
-      maxScrollRef.current = overflow;
-
+      const overflow = Math.max(0, track.scrollWidth - track.clientWidth);
       if (overflow > 2) {
         const activeBtn = track.querySelector<HTMLElement>(
           '[aria-selected="true"], button.active, button.is-active',
@@ -484,14 +398,13 @@ function useCameraDialFade(
           centerDockItem(track, activeBtn, preferInstant ? "auto" : "smooth");
         }
       }
-      applyFadeValues(track, overflow);
     });
 
     return () => cancelAnimationFrame(rafId);
-  }, [activeKey, trackRef, applyFadeValues]);
+  }, [activeKey, trackRef]);
 }
 
-/** Thanh chứa các nút tab con với hiệu ứng mờ dần cố định ở 2 cạnh dock. */
+/** Thanh chứa các nút tab con trượt ngang mượt mà. */
 export function SegmentedTabs({
   ariaLabel,
   activeKey,
@@ -503,12 +416,11 @@ export function SegmentedTabs({
   className?: string;
   children: ReactNode;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  useCameraDialFade(trackRef, activeKey, containerRef);
+  useCenterActiveDockTab(trackRef, activeKey);
 
   return (
-    <div ref={containerRef} className={`pt-segmented ${className}`.trim()}>
+    <div className={`pt-segmented ${className}`.trim()}>
       <div className="pt-segmented-viewport">
         <div
           ref={trackRef}
@@ -523,7 +435,7 @@ export function SegmentedTabs({
   );
 }
 
-/** Thanh bộ lọc chip ngang với hiệu ứng mờ dần cố định ở 2 đầu khi tràn màn hình. */
+/** Thanh bộ lọc chip ngang trượt mượt mà khi tràn màn hình. */
 export function FadeFilterBar({
   ariaLabel,
   activeKey,
@@ -536,7 +448,7 @@ export function FadeFilterBar({
   children: ReactNode;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
-  useCameraDialFade(trackRef, activeKey);
+  useCenterActiveDockTab(trackRef, activeKey);
 
   return (
     <div

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { isLowEndDevice } from "@/lib/network";
@@ -239,6 +240,19 @@ export default function RadialNavWheel({
       >
         <div ref={headRef} className="pt-radial-sheet-head">
           <h2 className="pt-radial-sheet-title">{t("Điều hướng")}</h2>
+          <button
+            type="button"
+            className="pt-radial-close-btn"
+            data-no-sheet-drag
+            onClick={(e) => {
+              e.stopPropagation();
+              handleClose();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+            aria-label={t("Đóng")}
+          >
+            <CloseCircleIcon size={28} />
+          </button>
         </div>
 
         <div className="pt-radial-card-list" role="radiogroup" aria-label={t("Danh mục chức năng")}>

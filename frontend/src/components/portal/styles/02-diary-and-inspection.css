@@ -33,7 +33,7 @@
   margin-left: auto;
   min-height: 36px;
   padding: 8px 16px;
-  border-radius: 5.5px;
+  border-radius: var(--r-btn);
   background: #ffffff;
   color: #14372f;
   border: none;
@@ -109,7 +109,7 @@
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
@@ -142,6 +142,10 @@
   text-align: left;
   cursor: pointer;
   transition: background-color 0.16s ease;
+}
+
+.pt-diary-day-row:is(button, [role="button"]) {
+  border-radius: var(--r-sm);
 }
 
 .pt-diary-day-row:hover {
@@ -455,7 +459,7 @@
   overflow: hidden;
   background: #ffffff;
   border: 1px solid rgba(15, 23, 42, 0.1);
-  border-radius: 6px;
+  border-radius: var(--r-lg);
 }
 
 .pt-journal-gps-text {
@@ -632,7 +636,7 @@
   right: 8px;
   height: 30px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: var(--r-btn-sm);
   background: #c81e1e;
   color: #ffffff;
   border: none;
@@ -845,35 +849,29 @@
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
 }
 
 .pt-widget-topbar-btn.is-primary {
-  background: #ffffff !important;
+  background: var(--bg-page, #eeeef2) !important;
   border: none !important;
   outline: none !important;
   color: #14372f !important;
   font-weight: 600 !important;
-  border-radius: 5.5px !important;
+  border-radius: var(--r-btn) !important;
   padding: 8px 16px !important;
   line-height: 1.2 !important;
   text-align: center;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec !important;
+  box-shadow: none !important;
 }
 
 .pt-widget-topbar-btn.is-primary:hover {
-  background: #fafafa !important;
+  background: #e3e4ea !important;
   border: none !important;
   outline: none !important;
   color: #0f2c25 !important;
   transform: none;
-  box-shadow:
-    0 2px 5px rgba(15, 23, 42, 0.14),
-    0 1px 2px rgba(15, 23, 42, 0.08),
-    0 0 0 3px #e6e6e4 !important;
+  box-shadow: none !important;
 }
 
 .pt-reminders {
@@ -1264,7 +1262,7 @@
   flex-direction: column;
   gap: 3px;
   padding: 14px 18px;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1383,7 +1381,7 @@
 @media (max-width: 640px) {
   .pt-vietgap-card {
     padding: 12px 15px 13px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .pt-vietgap-card .pt-timeline-kicker {
@@ -1752,4 +1750,3 @@
   flex-direction: column;
   gap: 10px;
 }
-

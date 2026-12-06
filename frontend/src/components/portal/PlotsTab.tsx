@@ -151,14 +151,6 @@ export default function PlotsTab() {
         )}
       </section>
 
-      {signboardPlot && (
-        <GardenSignboardModal
-          plot={signboardPlot}
-          householdName={overview.data?.household?.name || "Hộ nông dân HTX Cư Né"}
-          onClose={() => setSignboardPlot(null)}
-        />
-      )}
-
       {mapViewPlot && (
         <PlotMapModal
           key={mapViewPlot.id || mapViewPlot.code}
@@ -168,9 +160,16 @@ export default function PlotsTab() {
           householdCommuneLocation={overview.data?.household?.communeLocation ?? null}
           onClose={() => setMapViewPlot(null)}
           onOpenSignboard={(p) => {
-            setMapViewPlot(null);
             setSignboardPlot(p);
           }}
+        />
+      )}
+
+      {signboardPlot && (
+        <GardenSignboardModal
+          plot={signboardPlot}
+          householdName={overview.data?.household?.name || "Hộ nông dân HTX Cư Né"}
+          onClose={() => setSignboardPlot(null)}
         />
       )}
     </div>

@@ -96,6 +96,7 @@ export function ConfirmButton({
   title = "Xác nhận xóa",
   question,
   confirmLabel = "Xóa",
+  cancelLabel = "Hủy",
   busy = false,
   onConfirm,
   className = "pt-btn pt-btn-danger",
@@ -105,6 +106,7 @@ export function ConfirmButton({
   title?: string;
   question: ReactNode;
   confirmLabel?: string;
+  cancelLabel?: string;
   busy?: boolean;
   onConfirm: () => void | Promise<void>;
   className?: string;
@@ -131,6 +133,7 @@ export function ConfirmButton({
           title={title}
           message={question}
           confirmLabel={confirmLabel}
+          cancelLabel={cancelLabel}
           danger
           pending={busy}
           onConfirm={() => void handleConfirm()}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { OfflinePendingDiaryCards } from "@/components/ui/OfflineSyncBar";
 import { usePortal } from "@/hooks/use-portal";
@@ -27,7 +27,13 @@ import { RadialPngIcon } from "./RadialIcons";
 import { ProgressiveListFooter, useProgressiveCount } from "./shared/controls";
 import { EmptyState, Sheet, StateBlock } from "./ui";
 
-export default function DiaryTab({ initialAction }: { initialAction?: PortalAction } = {}) {
+export default function DiaryTab({
+  initialAction,
+  onConsumeAction,
+}: {
+  initialAction?: PortalAction;
+  onConsumeAction?: () => void;
+} = {}) {
   const sync = useOfflineSyncState();
   const journal = usePortal<PortalList<PortalJournalEntry>>("journal");
   const spray = usePortal<PortalList<PortalSprayRecord>>("spray");
@@ -38,11 +44,21 @@ export default function DiaryTab({ initialAction }: { initialAction?: PortalActi
     null,
     (v): v is string | null => v === null || typeof v === "string",
   );
-  const actionOpensForm = initialAction === "journal-add" || initialAction === "spray-add";
-  const formOpen = actionOpensForm || persistedFormOpen;
+  const [actionActive, setActionActive] = useState(
+    () => initialAction === "journal-add" || initialAction === "spray-add",
+  );
+  const formOpen = actionActive || persistedFormOpen;
   const formInitialActivity =
-    initialAction === "spray-add" ? SPRAY_ACTIVITY_NAME : (persistedFormActivity ?? undefined);
-  const setFormOpen = (next: boolean) => setPersistedFormOpen(next);
+    actionActive && initialAction === "spray-add"
+      ? SPRAY_ACTIVITY_NAME
+      : (persistedFormActivity ?? undefined);
+  const setFormOpen = (next: boolean) => {
+    if (!next) {
+      setActionActive(false);
+      onConsumeAction?.();
+    }
+    setPersistedFormOpen(next);
+  };
   const setFormInitialActivity = (next: string | undefined) => setPersistedFormActivity(next ?? null);
 
   const [selectedJournal, setSelectedJournal] = usePersistedRecordSelection(

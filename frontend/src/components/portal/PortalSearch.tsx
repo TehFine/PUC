@@ -305,11 +305,12 @@ function SearchPanel({
     if (inputRef.current && document.activeElement === inputRef.current) inputRef.current.blur();
   };
 
-  // Ghi nhận lựa chọn rồi đóng popup; thao tác thật chạy sau khi popup đóng hẳn (xem PortalSearchButton)
+  // Ghi nhận lựa chọn: nếu là tiện ích nổi toàn cục (hồ sơ, thông báo, đổi mật khẩu, hỗ trợ) thì mở đè lên trên
+  // để khi thoát ra quay về lại khung tìm kiếm; nếu chuyển sang tab nghiệp vụ thì đóng khung tìm kiếm rồi chuyển tab.
   const pick = (target: PortalSearchTarget) => {
     hideKeyboard();
     onPick(target);
-    if (close) close();
+    if (target.kind !== "global" && close) close();
   };
 
   return (
@@ -414,7 +415,7 @@ function SearchDrawerFooter({
 
   const trigger = (target: PortalSearchTarget) => {
     onPick(target);
-    if (close) close();
+    if (target.kind !== "global" && close) close();
   };
 
   return (
@@ -513,6 +514,10 @@ export function PortalSearchButton({
         <PortalSearchDialog
           onClose={handleClosed}
           onPick={(target) => {
+            if (target.kind === "global") {
+              onPick(target);
+              return;
+            }
             pendingRef.current = target;
           }}
         />

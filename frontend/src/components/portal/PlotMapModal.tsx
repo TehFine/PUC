@@ -405,7 +405,9 @@ export default function PlotMapModal({
     const unlockScroll = lockRootScroll();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") handleRequestClose();
+      if (e.key !== "Escape") return;
+      if (document.querySelector(".pt-sheet-backdrop, .modal-overlay")) return;
+      handleRequestClose();
     };
     window.addEventListener("keydown", onKeyDown);
 
