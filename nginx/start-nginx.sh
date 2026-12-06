@@ -10,6 +10,7 @@ CERT_FILE="/etc/letsencrypt/live/${DOMAIN}/fullchain.pem"
 KEY_FILE="/etc/letsencrypt/live/${DOMAIN}/privkey.pem"
 
 mkdir -p /var/www/certbot /var/cache/nginx/puc_cache
+rm -rf /var/cache/nginx/puc_cache/* 2>/dev/null || true
 chown -R nginx:nginx /var/cache/nginx/puc_cache 2>/dev/null || true
 
 if [ -f "$CERT_FILE" ] && [ -f "$KEY_FILE" ]; then
