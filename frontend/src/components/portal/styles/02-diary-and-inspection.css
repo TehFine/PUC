@@ -417,6 +417,16 @@
   left: 66px;
 }
 
+.pt-diary-day-card:has(.pt-notif-lead-slot.is-illustration)>li+li::before {
+  left: 72px;
+}
+
+@media (max-width: 640px) {
+  .pt-diary-day-card:has(.pt-notif-lead-slot.is-illustration)>li+li::before {
+    left: 68px;
+  }
+}
+
 .pt-diary-day-row {
   display: flex;
   align-items: center;

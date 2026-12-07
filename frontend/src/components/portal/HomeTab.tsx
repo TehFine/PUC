@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { PublicIcon } from "@/components/ui/PublicIcon";
+import { resolveNotificationIcon } from "@/lib/notification-icons";
 import {
   daysSince,
   formatPortalDayHeading,
@@ -44,6 +45,7 @@ function getConciseScheduleTitle(title: string): string {
 
 interface ActionItem {
   id: string;
+  kind?: string;
   date: string;
   title: string;
   detail?: string | null;
@@ -82,12 +84,12 @@ function parseReminderDetail(raw?: string | null): { detail: string | null; plot
   let cleaned = raw.trim().replace(/^\d{2}\/\d{2}\/\d{4}\s*-\s*/, "").trim();
   let plotLabel: string | null = null;
 
-  const trailingPlot = /^(.*?)\s*-\s*(Thửa\s+[^\s-]+.*)$/i.exec(cleaned);
+  const trailingPlot = /^(.*?)\s+-\s+(Thửa\s+\S.*)$/i.exec(cleaned);
   if (trailingPlot) {
     cleaned = trailingPlot[1].trim();
     plotLabel = trailingPlot[2].trim();
   } else {
-    const leadingPlot = /^(Thửa\s+[^\s-]+)\s*-\s*(.+)$/i.exec(cleaned);
+    const leadingPlot = /^(Thửa\s+\S+)\s+-\s+(.+)$/i.exec(cleaned);
     if (leadingPlot) {
       plotLabel = leadingPlot[1].trim();
       cleaned = leadingPlot[2].trim();
@@ -194,6 +196,7 @@ function buildActionItems(overview: PortalOverview, firstViolation?: PortalViola
 
         return {
           id: `${rem.kind}-${idx}`,
+          kind: rem.kind,
           date: itemDate,
           title: getConciseReminderTitle(rem),
           detail: parsed.detail,
@@ -218,6 +221,7 @@ function buildActionItems(overview: PortalOverview, firstViolation?: PortalViola
   if (isDiaryIdle || hasDiaryViolation) {
     items.push({
       id: "diary",
+      kind: "journal",
       date: today,
       title: "Chưa ghi nhật ký",
       plotLabel: firstViolation?.plotCode ? `Thửa ${firstViolation.plotCode}` : null,
@@ -230,6 +234,7 @@ function buildActionItems(overview: PortalOverview, firstViolation?: PortalViola
   if (stats.openViolations > 0 && isNonDiaryViolation) {
     items.push({
       id: "violations",
+      kind: "violation",
       date: normalizePortalDayIso(firstViolation?.detectedOn),
       title: getConciseViolationTitle(firstViolation, stats.openViolations),
       plotLabel: firstViolation?.plotCode ? `Thửa ${firstViolation.plotCode}` : null,
@@ -241,6 +246,7 @@ function buildActionItems(overview: PortalOverview, firstViolation?: PortalViola
   if (lastTest?.result === "fail") {
     items.push({
       id: "test-fail",
+      kind: "violation",
       date: normalizePortalDayIso(lastTest.sampledOn),
       title: "Mẫu kiểm nghiệm chưa đạt",
       plotLabel: lastTest.plotCode ? `Thửa ${lastTest.plotCode}` : null,
@@ -425,7 +431,13 @@ export default function HomeTab({
                   <span className="pt-diary-day-label">{group.label}</span>
                 </div>
                 <ul className="pt-diary-day-card" role="list">
-                  {group.items.map((item) => (
+                  {group.items.map((item) => {
+                    const remIcon = resolveNotificationIcon({
+                      kind: item.kind,
+                      title: item.title,
+                      body: item.detail,
+                    });
+                    return (
                     <li key={item.id}>
                       <div
                         role="button"
@@ -439,12 +451,17 @@ export default function HomeTab({
                           }
                         }}
                       >
-                        <PublicIcon
-                          src="/note.png"
-                          size={20}
-                          color="#000000"
-                          className="pt-widget-note-icon"
-                        />
+                        <span
+                          className={`pt-notif-lead-slot${remIcon.isIllustration ? " is-illustration" : ""}`}
+                          aria-hidden="true"
+                        >
+                          <PublicIcon
+                            src={remIcon.src}
+                            size={remIcon.size ?? 22}
+                            color={remIcon.color}
+                            className="pt-notif-lead-icon"
+                          />
+                        </span>
                         <span className="pt-diary-item-body">
                           <span className="pt-diary-item-title">{item.title}</span>
                           {item.detail && (
@@ -461,7 +478,8 @@ export default function HomeTab({
                         <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               </div>
             ))}
