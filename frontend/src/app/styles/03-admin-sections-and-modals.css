@@ -458,12 +458,14 @@
   color: var(--text-primary);
 }
 
-.admin-diary-drawer .admin-diary-media-lead .pt-detail-photo-img {
+.admin-diary-drawer .admin-diary-media-lead .pt-detail-photo-img,
+.admin-diary-drawer .admin-diary-media-lead .pt-media-carousel-slide .pt-lazy-video-card {
   height: 230px;
 }
 
 @media (min-width: 760px) {
-  .modal.pt-sheet.is-drawer.admin-diary-drawer .admin-diary-media-lead .pt-detail-photo-img {
+  .modal.pt-sheet.is-drawer.admin-diary-drawer .admin-diary-media-lead .pt-detail-photo-img,
+  .modal.pt-sheet.is-drawer.admin-diary-drawer .admin-diary-media-lead .pt-media-carousel-slide .pt-lazy-video-card {
     height: clamp(290px, 40dvh, 430px);
   }
 }

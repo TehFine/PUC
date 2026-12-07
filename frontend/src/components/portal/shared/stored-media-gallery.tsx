@@ -252,17 +252,17 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
   }
 
   return (
-    <div className="pt-detail-photo-frame">
+    <div className="pt-lazy-video-card is-playing">
       <video
         src={url}
         controls
         autoPlay
         playsInline
         preload="metadata"
-        className="pt-detail-photo-img"
+        className="pt-lazy-video-player"
       />
       {caption && (
-        <div className="pt-detail-photo-overlay">
+        <div className="pt-lazy-video-playing-caption">
           <span>{caption}</span>
         </div>
       )}
