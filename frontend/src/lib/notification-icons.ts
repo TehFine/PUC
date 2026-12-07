@@ -1,13 +1,14 @@
 export type NotificationIconSrc =
   | "/notifications_icon/bando.png"
   | "/notifications_icon/f12.png"
+  | "/notifications_icon/loiserver.png"
   | "/notifications_icon/nhacnhoghinhatky.png"
   | "/notifications_icon/nhatky.png"
   | "/notifications_icon/phiendangnhap.png"
+  | "/notifications_icon/qrcode.png"
   | "/warning.png"
   | "/approval.png"
   | "/harvest.png"
-  | "/qr-code.png"
   | "/education.png"
   | "/report.png"
   | "/newspaper.png"
@@ -52,16 +53,34 @@ export function isSecurityWarningNotification(item: NotificationCandidate): bool
 }
 
 /**
- * Nhận diện cảnh báo mở F12 / DevTools, can thiệp gói tin API hoặc sự cố mã máy chủ.
+ * Nhận diện cảnh báo lỗi máy chủ (500), sự cố hệ thống hoặc bảo trì kỹ thuật máy chủ.
  */
-function isDevtoolsOrCodeAlertNotification(item: NotificationCandidate): boolean {
+function isServerErrorNotification(item: NotificationCandidate): boolean {
+  const title = (item.title || "").toLowerCase();
+  const body = (item.body || "").toLowerCase();
+  return (
+    title.includes("lỗi máy chủ") ||
+    title.includes("sự cố máy chủ") ||
+    title.includes("sự cố hệ thống") ||
+    title.includes("(500)") ||
+    title.includes("bảo trì kỹ thuật") ||
+    title.includes("bảo trì định kỳ") ||
+    title.includes("bảo trì hệ thống") ||
+    body.includes("lỗi máy chủ") ||
+    body.includes("sự cố máy chủ")
+  );
+}
+
+/**
+ * Nhận diện cảnh báo mở F12 / DevTools hoặc can thiệp gói tin API.
+ */
+function isDevtoolsOrInterceptionNotification(item: NotificationCandidate): boolean {
   const title = (item.title || "").toLowerCase();
   const body = (item.body || "").toLowerCase();
   return (
     title.includes("công cụ f12") ||
     title.includes("trình duyệt (f12)") ||
     title.includes("can thiệp gói tin") ||
-    title.includes("lỗi máy chủ nội bộ") ||
     body.includes("công cụ kiểm tra trình duyệt (f12)") ||
     body.includes("devtools")
   );
@@ -89,6 +108,30 @@ function isSessionCredentialNotification(item: NotificationCandidate): boolean {
 }
 
 /**
+ * Nhận diện các thông báo cấp quyền xem hồ sơ QR đột xuất và cấp phát/quản lý tem QR truy xuất.
+ */
+function isQrPermissionNotification(item: NotificationCandidate): boolean {
+  const link = (item.link || "").toLowerCase();
+  const title = (item.title || "").toLowerCase();
+  return (
+    link.includes("sub=trace-requests") ||
+    link.includes("sub=stamps") ||
+    link.includes("tab=stamps") ||
+    link.startsWith("/trace/") ||
+    link.startsWith("/t/") ||
+    title.includes("cấp quyền qr") ||
+    title.includes("hồ sơ qr") ||
+    title.includes("yêu cầu qr") ||
+    title.includes("mã qr") ||
+    title.includes("truy xuất qr") ||
+    title.includes("tem truy xuất") ||
+    title.includes("tem quả") ||
+    title.includes("cấp tem") ||
+    title.includes("đợt tem")
+  );
+}
+
+/**
  * Nhận diện thông báo cập nhật ranh giới / bản đồ thửa đất thành công gửi cho nông hộ.
  */
 export function isPlotMapUpdateNotification(item: NotificationCandidate): boolean {
@@ -112,8 +155,11 @@ export function isPlotMapUpdateNotification(item: NotificationCandidate): boolea
  * Nhận diện các thông báo nhắc nhở ghi nhật ký, đến lịch chăm sóc, khai báo chậm hoặc quá hạn nhật ký.
  */
 export function isDiaryReminderNotification(item: NotificationCandidate): boolean {
+  const kind = (item.kind || "").toLowerCase();
   const title = (item.title || "").toLowerCase();
   const body = (item.body || "").toLowerCase();
+
+  if (kind === "journal") return true;
 
   return (
     title.includes("nhắc ghi nhật ký") ||
@@ -179,10 +225,28 @@ export function resolveNotificationIcon(item: NotificationCandidate): Notificati
   const kind = (item.kind || "").toLowerCase();
   const link = (item.link || "").toLowerCase();
 
-  if (isDevtoolsOrCodeAlertNotification(item)) {
+  if (isServerErrorNotification(item)) {
+    return {
+      src: "/notifications_icon/loiserver.png",
+      color: "#b91c1c",
+      size: 42,
+      detailSize: 28,
+      isIllustration: true,
+    };
+  }
+  if (isDevtoolsOrInterceptionNotification(item)) {
     return {
       src: "/notifications_icon/f12.png",
       color: "#b91c1c",
+      size: 42,
+      detailSize: 28,
+      isIllustration: true,
+    };
+  }
+  if (isQrPermissionNotification(item)) {
+    return {
+      src: "/notifications_icon/qrcode.png",
+      color: "#15803d",
       size: 42,
       detailSize: 28,
       isIllustration: true,
@@ -226,14 +290,6 @@ export function resolveNotificationIcon(item: NotificationCandidate): Notificati
   }
   if (kind === "violation" || link.includes("violation")) {
     return { src: "/warning.png", color: "#b91c1c", size: 22 };
-  }
-  if (
-    link.includes("sub=trace-requests") ||
-    link.includes("sub=stamps") ||
-    link.includes("tab=stamps") ||
-    link.startsWith("/trace/")
-  ) {
-    return { src: "/qr-code.png", color: "#14372f", size: 21 };
   }
   if (kind === "harvest" || link.includes("harvest")) {
     return { src: "/harvest.png", color: "#15803d", size: 22 };
