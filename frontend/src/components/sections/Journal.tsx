@@ -480,15 +480,13 @@ export default function Journal() {
                                     <span className="admin-diary-plot">Thửa {j.plotCode}</span>
                                   </span>
                                   <span
-                                    className={`admin-diary-meta-stack ${
-                                      isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
-                                    }`.trim()}
+                                    className={`admin-diary-meta-stack ${isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                      }`.trim()}
                                   >
                                     <span className="admin-diary-time">{declaredTime}</span>
                                     <span
-                                      className={`admin-diary-verify-sub ${
-                                        isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
-                                      }`.trim()}
+                                      className={`admin-diary-verify-sub ${isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                        }`.trim()}
                                     >
                                       {j.verificationStatus === "verified"
                                         ? "HTX đã xác minh"
@@ -535,15 +533,13 @@ export default function Journal() {
                                   </span>
                                 </span>
                                 <span
-                                  className={`admin-diary-meta-stack ${
-                                    isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
-                                  }`.trim()}
+                                  className={`admin-diary-meta-stack ${isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                    }`.trim()}
                                 >
                                   <span className="admin-diary-time">{declaredTime}</span>
                                   <span
-                                    className={`admin-diary-verify-sub ${
-                                      isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
-                                    }`.trim()}
+                                    className={`admin-diary-verify-sub ${isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
+                                      }`.trim()}
                                   >
                                     {s.verificationStatus === "verified"
                                       ? "HTX đã xác minh"
