@@ -22,7 +22,7 @@ export function buildPerfBootstrapScript(allowNetOverride: boolean): string {
     ? `var net=(qn==="slow"||qn==="offline"||qn==="good")?qn:${NET_DETECT_EXPR};`
     : `var net=${NET_DETECT_EXPR};`;
   const tail =
-    'd.dataset.net=net;if(qp==="lite"||qp==="full"){d.dataset.perf=qp;return;}var l=net!=="good"||(n.hardwareConcurrency>0&&n.hardwareConcurrency<=4)||(n.deviceMemory>0&&n.deviceMemory<=4)||!!(c&&c.saveData)||(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches);d.dataset.perf=l?"lite":"full";}catch(e){}})();';
+    'd.dataset.net=net;var sa=!!(n.standalone===true||(typeof matchMedia==="function"&&matchMedia("(display-mode: standalone),(display-mode: fullscreen),(display-mode: minimal-ui),(display-mode: window-controls-overlay)").matches));d.dataset.displayMode=sa?"standalone":"browser";if(qp==="lite"||qp==="full"){d.dataset.perf=qp;return;}var l=net!=="good"||(n.hardwareConcurrency>0&&n.hardwareConcurrency<=4)||(n.deviceMemory>0&&n.deviceMemory<=4)||!!(c&&c.saveData)||(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches);d.dataset.perf=l?"lite":"full";}catch(e){}})();';
   return `${head}${netAssign}${tail}`;
 }
 

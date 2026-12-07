@@ -1086,7 +1086,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         /* ─── Vùng xem trước nhãn in ─── */
         .batch-qr-preview-area {
-          padding: 16px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+          padding: 16px 16px calc(20px + var(--popup-box-safe-b, 0px));
           flex: 1;
           background: #f7f7f5;
         }

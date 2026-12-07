@@ -3,6 +3,89 @@ export type PopupExitKind = "modal" | "drawer" | "sheet" | "floating-card";
 export const POPUP_OPEN_MS = 380;
 export const POPUP_CLOSE_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 
+const PARTIAL_MOBILE_SHEET_SELECTOR =
+  ".modal-confirm-sheet, .pt-visual-picker-sheet, .batch-qr-modal, .media-bottom-sheet";
+
+/**
+ * Đồng bộ màu nền gốc (`<html>`, `<body>`) và thẻ `<meta name="theme-color">` với bề mặt thực tế
+ * đang chiếm cạnh trên cùng của màn hình di động (`y = 0`), giúp thanh trạng thái trình duyệt / iOS
+ * và phần đầu popup (như Hồ sơ nông hộ nền trắng `#ffffff` trên trang Quản trị `#eeeef2`) hòa làm một lớp liền mạch.
+ */
+export function syncViewportTopSurfaceColor(): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const root = document.documentElement;
+  const body = document.body;
+  if (!root || !body) return;
+
+  const isMobileSheetViewport = window.innerWidth < 760;
+  const hasGroupedAppShell = Boolean(document.querySelector(".app-shell, .pt-app"));
+  const basePageColor = hasGroupedAppShell ? "#eeeef2" : "#ffffff";
+  let topColor = basePageColor;
+  let activeSheetDragging = false;
+
+  if (isMobileSheetViewport) {
+    const backdrops = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        ".pt-sheet-backdrop, .modal-overlay, .pt-radial-backdrop, .sw-drawer-backdrop",
+      ),
+    );
+    for (let i = backdrops.length - 1; i >= 0; i--) {
+      const bd = backdrops[i];
+      if (bd.classList.contains("is-closing")) continue;
+      const panel = bd.querySelector<HTMLElement>(
+        ":scope > .modal, :scope > .pt-sheet, :scope > .pt-radial-sheet, :scope > .sw-side-drawer, :scope > .batch-qr-modal, :scope > .media-bottom-sheet",
+      );
+      if (!panel) continue;
+      if (panel.classList.contains("is-closing") || panel.dataset.closing === "true") continue;
+      if (panel.matches(PARTIAL_MOBILE_SHEET_SELECTOR)) continue;
+      if (
+        panel.classList.contains("qr-scanner-modal") &&
+        !panel.classList.contains("has-dossier-result")
+      ) {
+        continue;
+      }
+
+      activeSheetDragging = panel.dataset.dragging === "true";
+      if (panel.matches(".hh-profile-sheet, .broadcast-notice-modal, .sw-side-drawer")) {
+        topColor = "#ffffff";
+      } else if (panel.classList.contains("pt-profile-sheet")) {
+        topColor = "#17362c";
+      } else {
+        topColor = "#eeeef2";
+      }
+      break;
+    }
+  }
+
+  let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+  if (metas.length === 0 && document.head) {
+    const created = document.createElement("meta");
+    created.setAttribute("name", "theme-color");
+    created.setAttribute("content", topColor);
+    document.head.appendChild(created);
+    metas = [created];
+  } else {
+    for (let i = 0; i < metas.length; i++) {
+      if (metas[i].getAttribute("content") !== topColor) {
+        metas[i].setAttribute("content", topColor);
+      }
+    }
+  }
+
+  if (isMobileSheetViewport) {
+    const rootBg = activeSheetDragging ? basePageColor : topColor;
+    if (root.style.backgroundColor !== rootBg) {
+      root.style.backgroundColor = rootBg;
+    }
+    if (body.style.backgroundColor !== rootBg) {
+      body.style.backgroundColor = rootBg;
+    }
+  } else {
+    if (root.style.backgroundColor) root.style.removeProperty("background-color");
+    if (body.style.backgroundColor) body.style.removeProperty("background-color");
+  }
+}
+
 const NON_TEXT_INPUT_TYPES = new Set([
   "button",
   "submit",
@@ -147,6 +230,7 @@ export function attachSmoothSheetSettle(
   let settled = false;
   delete panel.dataset.closing;
   panel.dataset.animating = "true";
+  syncViewportTopSurfaceColor();
 
   if (backdrop) {
     backdrop.style.setProperty("animation", "none", "important");
@@ -165,6 +249,7 @@ export function attachSmoothSheetSettle(
       panel.dataset.dragging === "true" ||
       panel.dataset.closing === "true"
     ) {
+      syncViewportTopSurfaceColor();
       return;
     }
 
@@ -179,6 +264,7 @@ export function attachSmoothSheetSettle(
       backdrop.style.opacity = "1";
     }
 
+    syncViewportTopSurfaceColor();
     onSettled?.();
   };
 
@@ -222,6 +308,7 @@ export function animatePopupExit(
   delete panel.dataset.animating;
   delete panel.dataset.dragging;
   panel.dataset.closing = "true";
+  syncViewportTopSurfaceColor();
   panel.style.pointerEvents = "none";
   panel.style.backfaceVisibility = "hidden";
   panel.style.setProperty("-webkit-backface-visibility", "hidden");

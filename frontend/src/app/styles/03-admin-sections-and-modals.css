@@ -1390,6 +1390,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .modal-overlay {
   position: fixed;
   inset: 0;
+  bottom: calc(var(--browser-bottom-occluded, 0px) - var(--pwa-bottom-bleed, 0px));
   z-index: 1050;
   width: auto;
   height: auto;
@@ -1495,6 +1496,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal.pt-sheet.modal-confirm-sheet {
+  --popup-foot-safe-b: 0px;
+  --popup-box-safe-b: 0px;
   width: min(100%, var(--modal-max-w, 360px)) !important;
   max-width: var(--modal-max-w, 360px) !important;
   height: auto !important;
@@ -1693,7 +1696,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-topbar {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 6;
   isolation: isolate;
 }
@@ -1707,7 +1711,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   background-color: var(--sheet-bg, #eeeef2);
 }
 
-.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet)>.modal-topbar::after {
+.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.modal-topbar::after {
   content: "";
   position: absolute;
   left: 0;
@@ -1823,11 +1827,11 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal:not(:has(.modal-footer)) .modal-body {
-  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(18px + var(--popup-box-safe-b, 0px));
 }
 
 .modal-footer {
-  padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px calc(12px + var(--popup-box-safe-b, 0px));
   border-top: 1px solid rgba(60, 60, 67, 0.12);
   background-color: var(--sheet-bg, #eeeef2);
   display: flex;
@@ -1847,7 +1851,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div)) {
-  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  padding: 0 !important;
   margin: 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-bottom: none !important;
@@ -1862,10 +1866,10 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   flex: 1 1 0 !important;
   max-width: none !important;
   min-width: 0 !important;
-  height: 48px !important;
-  min-height: 48px !important;
+  height: calc(48px + var(--popup-foot-safe-b, 0px)) !important;
+  min-height: calc(48px + var(--popup-foot-safe-b, 0px)) !important;
   margin: 0 !important;
-  padding: 0 14px !important;
+  padding: 0 14px var(--popup-foot-safe-b, 0px) !important;
   border: none !important;
   border-radius: 0 !important;
   outline: none !important;
@@ -1892,7 +1896,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
 @media (max-width: 640px) {
   .modal-footer:not(:has(> div)):has(> :nth-child(4))> :is(button, a, .btn) {
-    padding: 0 6px !important;
+    padding: 0 6px var(--popup-foot-safe-b, 0px) !important;
     font-size: 13.5px !important;
     letter-spacing: -0.015em;
   }
@@ -1969,6 +1973,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal:not(.modal-confirm-sheet):not(.is-drawer),
   .modal.pt-sheet:not(.modal-confirm-sheet):not(.is-drawer) {
+    --popup-foot-safe-b: 0px;
+    --popup-box-safe-b: 0px;
     width: clamp(520px, 50vw, 92vw) !important;
     max-width: clamp(520px, 50vw, 92vw) !important;
   }
@@ -1999,9 +2005,9 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   }
 
   .modal-footer:not(:has(> div))> :is(button, a, .btn) {
-    height: 48px !important;
-    min-height: 48px !important;
-    padding: 0 16px !important;
+    height: calc(48px + var(--popup-foot-safe-b, 0px)) !important;
+    min-height: calc(48px + var(--popup-foot-safe-b, 0px)) !important;
+    padding: 0 16px var(--popup-foot-safe-b, 0px) !important;
   }
 
   /* Ngăn kéo dọc cạnh phải cho Modal chi tiết trên màn hình lớn / laptop */
@@ -2019,7 +2025,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     min-height: 100% !important;
     max-height: 100% !important;
     padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: 0;
     margin: 0 !important;
     border: none !important;
     border-radius: 8px 0 0 8px !important;
@@ -2109,8 +2115,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     background-color: var(--sheet-bg, #eeeef2);
   }
 
+  .modal.pt-sheet.is-drawer:not(:has(.modal-footer)) .modal-body {
+    padding-bottom: calc(24px + var(--popup-box-safe-b, 0px));
+  }
+
   .modal.pt-sheet.is-drawer .modal-footer:has(> div) {
-    padding: 14px 24px;
+    padding: 12px 24px calc(12px + var(--popup-box-safe-b, 0px));
     background-color: var(--sheet-bg, #eeeef2);
     border-top: 1px solid rgba(60, 60, 67, 0.1);
   }

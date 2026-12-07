@@ -1460,7 +1460,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 16px calc(16px + var(--popup-box-safe-b, 0px));
   background: #f7f7f5;
   display: flex;
   flex-direction: column;
@@ -3211,6 +3211,56 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 @media screen and (max-width: 759px) {
+  /* Đồng nhất tuyệt đối màu nền đỉnh trang, thanh trạng thái trình duyệt / iOS và popup nền trắng toàn màn hình */
+  html:root:has(
+    .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
+  ):not(:has(
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+  )),
+  html:root:has(
+    .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
+  ):not(:has(
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+  )) body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Khi popup trắng đã trượt lên kín 100% khung nhìn (không còn đang trượt mở/kéo/đóng), đồng nhất cả lớp nền cố định phía dưới thành #ffffff để Safari PageColorSampler không lấy nhầm màu #eeeef2 của .app-header */
+  html:root:has(
+    .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing)
+  ):not(:has(
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+  )) :is(.app-shell, .app-header::before, .pt-app, .pt-topbar, .pt-topbar::before) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
+
+  .modal-overlay.pt-sheet-backdrop:not(.is-closing):has(
+    > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing)
+  ) {
+    background: #ffffff !important;
+  }
+
+  .modal-overlay.pt-sheet-backdrop[data-kb-open="true"]:has(> .hh-profile-sheet) {
+    background: #ffffff !important;
+  }
+
+  .modal-overlay.pt-sheet-backdrop[data-kb-open="true"]:has(> .hh-profile-sheet)::before {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: -100vh;
+    bottom: -100vh;
+    background: #ffffff;
+    z-index: -1;
+    pointer-events: none;
+  }
+
   .modal-overlay.pt-sheet-backdrop.is-confirm-overlay:has(> .broadcast-notice-modal) {
     align-items: stretch !important;
     padding: 0 !important;
@@ -3783,7 +3833,7 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
 }
 
 html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-sheet-body {
-  background: #efefec !important;
+  background: var(--sheet-bg, #eeeef2) !important;
   padding: 12px 10px 20px !important;
 }
 

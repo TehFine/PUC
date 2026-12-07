@@ -6091,7 +6091,7 @@ html[data-perf="lite"] .tr-req-modal-close {
     border-left: none;
     border-right: none;
     border-bottom: none;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-bottom: var(--popup-box-safe-b, 0px);
   }
 
   .tr-req-modal-head {

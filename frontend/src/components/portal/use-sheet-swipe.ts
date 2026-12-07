@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { syncViewportTopSurfaceColor } from "@/lib/popup-motion";
 
 /**
  * Thao tác vuốt cho các popup dạng bảng trượt từ dưới lên, lấy cảm hứng từ khung bình luận TikTok / Facebook:
@@ -146,6 +147,7 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       samples = [{ y, t: performance.now() }];
       delete sheet.dataset.animating;
       sheet.dataset.dragging = "true";
+      syncViewportTopSurfaceColor();
       sheet.style.willChange = "transform";
       sheet.style.backfaceVisibility = "hidden";
       sheet.style.setProperty("-webkit-backface-visibility", "hidden");
@@ -165,6 +167,7 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
         sheet.style.transition = "";
         sheet.style.transform = "";
         snapTimer = null;
+        syncViewportTopSurfaceColor();
       }, SNAP_BACK_MS + 20);
     };
 

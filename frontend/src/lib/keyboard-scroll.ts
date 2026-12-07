@@ -1,7 +1,8 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, type RefObject } from "react";
-import { isKeyboardModalityActive } from "./popup-motion";
+import { isKeyboardModalityActive, syncViewportTopSurfaceColor } from "./popup-motion";
 
 const PICKER_INPUT_TYPES = new Set([
   "date",
@@ -40,6 +41,56 @@ export function isTextEntryElement(el: Element | null | undefined): el is HTMLEl
     return !NON_TEXT_INPUT_TYPES.has(inputType);
   }
   return false;
+}
+
+const STANDALONE_DISPLAY_MEDIA =
+  "(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay)";
+
+function isIosStandaloneWebApp(): boolean {
+  if (typeof navigator === "undefined") return false;
+  return (navigator as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+export function isStandaloneDisplayMode(): boolean {
+  if (typeof window === "undefined") return false;
+  if (isIosStandaloneWebApp()) return true;
+  return typeof window.matchMedia === "function" && window.matchMedia(STANDALONE_DISPLAY_MEDIA).matches;
+}
+
+/**
+ * Đồng bộ trạng thái môi trường hiển thị (`browser` so với ứng dụng `standalone` PWA)
+ * và bù trừ lỗi hụt chiều cao `innerHeight` trên iOS WebKit Standalone lúc vừa mở từ màn hình chính
+ * (khi `window.innerHeight` bị cắt hụt 20px-34px so với chiều cao vật lý của khung màn hình).
+ */
+function syncDisplayAndBottomEdgeVars(keyboardOpen: boolean): boolean {
+  if (typeof window === "undefined") return false;
+  const root = document.documentElement;
+  const standalone = isStandaloneDisplayMode();
+  const nextMode = standalone ? "standalone" : "browser";
+  if (root.dataset.displayMode !== nextMode) {
+    root.dataset.displayMode = nextMode;
+  }
+
+  const vv = window.visualViewport;
+  if (!keyboardOpen && isIosStandaloneWebApp() && (!vv || vv.scale <= 1.02)) {
+    const scrW = window.screen?.width || 0;
+    const scrH = window.screen?.height || 0;
+    if (scrW > 0 && scrH > 0) {
+      const isPortrait =
+        (typeof window.matchMedia === "function" && window.matchMedia("(orientation: portrait)").matches) ||
+        window.innerHeight >= window.innerWidth;
+      const expectedW = isPortrait ? Math.min(scrW, scrH) : Math.max(scrW, scrH);
+      const expectedH = isPortrait ? Math.max(scrW, scrH) : Math.min(scrW, scrH);
+      const shortfall = Math.round(expectedH - window.innerHeight);
+      if (Math.abs(window.innerWidth - expectedW) <= 2 && shortfall >= 18 && shortfall <= 48) {
+        root.style.setProperty("--pwa-bottom-bleed", `${shortfall}px`);
+        return standalone;
+      }
+    }
+  }
+
+  root.style.setProperty("--pwa-bottom-bleed", "0px");
+  return standalone;
 }
 
 function isNativePickerElement(el: Element | null | undefined): el is HTMLElement {
@@ -304,10 +355,34 @@ export function useDialogKeyboardViewport(
       }
     };
 
+    const syncBrowserBottomOcclusion = () => {
+      if (!vv || vv.scale > 1.02 || isStandaloneDisplayMode()) {
+        backdrop.style.removeProperty("--browser-bottom-occluded");
+        return;
+      }
+      const isCoarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+      if (!isCoarse) {
+        backdrop.style.removeProperty("--browser-bottom-occluded");
+        return;
+      }
+      const prevOccluded = Number.parseFloat(backdrop.style.getPropertyValue("--browser-bottom-occluded")) || 0;
+      const rect = backdrop.getBoundingClientRect();
+      if (rect.height <= 0) return;
+      const rawFixedBottom = rect.bottom + prevOccluded;
+      const visibleBottom = vv.offsetTop + vv.height;
+      const occluded = Math.round(rawFixedBottom - visibleBottom);
+      if (occluded >= 4 && occluded <= 84) {
+        backdrop.style.setProperty("--browser-bottom-occluded", `${occluded}px`);
+      } else if (prevOccluded !== 0) {
+        backdrop.style.removeProperty("--browser-bottom-occluded");
+      }
+    };
+
     const syncViewport = () => {
       if (isClosingRef?.current || panel.dataset.closing === "true") return;
       if (!vv || vv.scale > 1.02) {
         if (kbOpen || backdrop.dataset.kbOpen === "true") clearViewportStyles();
+        backdrop.style.removeProperty("--browser-bottom-occluded");
         return;
       }
 
@@ -333,16 +408,21 @@ export function useDialogKeyboardViewport(
       const heightDrop = Math.max(baselineHeight - vv.height, window.innerHeight - vv.height);
       const viewportShifted = vv.offsetTop > 2 || heightDrop > 88;
       const nextKbOpen = focusedInside && viewportShifted;
+      syncDisplayAndBottomEdgeVars(nextKbOpen);
 
       if (nextKbOpen) {
         kbOpen = true;
         backdrop.dataset.kbOpen = "true";
+        backdrop.style.removeProperty("--browser-bottom-occluded");
         backdrop.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
         backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
         backdrop.style.setProperty("--kb-full-height", `${Math.round(baselineHeight)}px`);
         backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
       } else {
         clearViewportStyles();
+        if (!focusedInside) {
+          syncBrowserBottomOcclusion();
+        }
       }
 
       if (focusedInside && isTextEntryElement(active)) {
@@ -485,6 +565,9 @@ export function useDialogKeyboardViewport(
       }, 180);
     };
 
+    syncViewport();
+    const initViewportRaf = window.requestAnimationFrame(syncViewport);
+
     panel.addEventListener("touchstart", onTouchStart, { passive: true });
     panel.addEventListener("touchend", onTouchEnd, { passive: true });
     panel.addEventListener("focusin", onFocusIn);
@@ -493,9 +576,11 @@ export function useDialogKeyboardViewport(
     panel.addEventListener("input", onInput);
     vv?.addEventListener("resize", syncViewport);
     vv?.addEventListener("scroll", syncViewport);
+    window.addEventListener("resize", syncViewport);
     window.addEventListener("orientationchange", onOrientationChange);
 
     return () => {
+      window.cancelAnimationFrame(initViewportRaf);
       clearFocusTimers();
       panel.removeEventListener("touchstart", onTouchStart);
       panel.removeEventListener("touchend", onTouchEnd);
@@ -505,7 +590,9 @@ export function useDialogKeyboardViewport(
       panel.removeEventListener("input", onInput);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
+      window.removeEventListener("resize", syncViewport);
       window.removeEventListener("orientationchange", onOrientationChange);
+      backdrop.style.removeProperty("--browser-bottom-occluded");
       clearViewportStyles();
     };
   }, [backdropRef, panelRef, isClosingRef]);
@@ -516,11 +603,39 @@ export function useDialogKeyboardViewport(
  * đảm bảo các ô nhập liệu ở cuối trang luôn cuộn lên trên bàn phím ảo khi bấm vào hoặc đang gõ.
  */
 export function KeyboardScrollGuard() {
+  const pathname = usePathname();
+
+  useEffect(() => {
+    syncViewportTopSurfaceColor();
+    const raf = window.requestAnimationFrame(syncViewportTopSurfaceColor);
+    return () => window.cancelAnimationFrame(raf);
+  }, [pathname]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const vv = window.visualViewport;
     let maxViewportHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
     let timers: number[] = [];
+    let surfaceRaf = 0;
+
+    const scheduleTopSurfaceSync = () => {
+      syncViewportTopSurfaceColor();
+      if (surfaceRaf) window.cancelAnimationFrame(surfaceRaf);
+      surfaceRaf = window.requestAnimationFrame(() => {
+        surfaceRaf = 0;
+        syncViewportTopSurfaceColor();
+      });
+    };
+
+    const bodyChildObserver =
+      typeof MutationObserver !== "undefined" && document.body
+        ? new MutationObserver(() => {
+            scheduleTopSurfaceSync();
+          })
+        : null;
+    if (bodyChildObserver && document.body) {
+      bodyChildObserver.observe(document.body, { childList: true });
+    }
 
     const clearTimers = () => {
       for (let i = 0; i < timers.length; i++) {
@@ -579,17 +694,27 @@ export function KeyboardScrollGuard() {
 
     const syncRootViewportVars = () => {
       const root = document.documentElement;
+      const kbActive = isKbOpenNow();
+      syncDisplayAndBottomEdgeVars(kbActive);
       const clientW = root.clientWidth || window.innerWidth;
       if (clientW > 0) {
         root.style.setProperty("--app-vw", `${Math.round(clientW)}px`);
       }
-      if (!isKbOpenNow()) {
+      if (!kbActive) {
         const visibleH = vv && vv.scale <= 1.02 ? vv.height : window.innerHeight;
         if (visibleH > 0) {
           root.style.setProperty("--app-vh", `${Math.round(visibleH)}px`);
         }
       }
+      syncViewportTopSurfaceColor();
     };
+
+    const standaloneMql =
+      typeof window.matchMedia === "function" ? window.matchMedia(STANDALONE_DISPLAY_MEDIA) : null;
+    const onDisplayModeChange = () => {
+      syncRootViewportVars();
+    };
+    standaloneMql?.addEventListener?.("change", onDisplayModeChange);
 
     syncRootViewportVars();
     const initRaf = window.requestAnimationFrame(syncRootViewportVars);
@@ -653,9 +778,12 @@ export function KeyboardScrollGuard() {
 
     return () => {
       clearTimers();
+      if (surfaceRaf) window.cancelAnimationFrame(surfaceRaf);
+      bodyChildObserver?.disconnect();
       window.cancelAnimationFrame(initRaf);
       window.clearTimeout(settleTimerA);
       window.clearTimeout(settleTimerB);
+      standaloneMql?.removeEventListener?.("change", onDisplayModeChange);
       document.removeEventListener("click", onPickerInputClick);
       document.removeEventListener("focusin", onFocusIn);
       document.removeEventListener("focusout", onFocusOut);

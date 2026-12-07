@@ -727,12 +727,12 @@ html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
 body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
   background-color: #eeeef2;
-  padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 22px 18px calc(22px + var(--popup-box-safe-b, 0px));
 }
 
 html:has(.app-shell) .pt-sheet.hh-profile-sheet .pt-sheet-body {
   background: #ffffff;
-  padding: 20px 18px calc(26px + env(safe-area-inset-bottom, 0px));
+  padding: 20px 18px calc(20px + var(--popup-box-safe-b, 0px));
 }
 
 html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-body {
@@ -1465,7 +1465,7 @@ body.pt-body .pt-form-actions .pt-btn {
   align-items: stretch !important;
   justify-content: stretch !important;
   gap: 0 !important;
-  padding: 0 0 env(safe-area-inset-bottom, 0px) !important;
+  padding: 0 !important;
   margin: 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-bottom: none !important;
@@ -1476,10 +1476,10 @@ body.pt-body .pt-form-actions .pt-btn {
 .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
   flex: 1 1 0;
   min-width: 0;
-  height: 50px;
-  min-height: 50px;
+  height: calc(50px + var(--popup-foot-safe-b, 0px));
+  min-height: calc(50px + var(--popup-foot-safe-b, 0px));
   margin: 0;
-  padding: 0 16px;
+  padding: 0 16px var(--popup-foot-safe-b, 0px);
   border: none !important;
   border-radius: 0 !important;
   outline: none;
@@ -1534,9 +1534,9 @@ body.pt-body .pt-form-actions .pt-btn {
   }
 
   .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn {
-    height: 50px;
-    min-height: 50px;
-    padding: 0 18px;
+    height: calc(50px + var(--popup-foot-safe-b, 0px));
+    min-height: calc(50px + var(--popup-foot-safe-b, 0px));
+    padding: 0 18px var(--popup-foot-safe-b, 0px);
   }
 }
 
@@ -1716,7 +1716,7 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-sheet.pt-visual-picker-sheet>.pt-sheet-body {
-  padding: 20px 16px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 20px 16px calc(16px + var(--popup-box-safe-b, 0px)) !important;
   overflow-y: auto;
 }
 
@@ -2374,4 +2374,22 @@ html[data-perf="lite"] .pt-diary-task-label {
   font-size: 13px;
   line-height: 1.5;
   color: #5f6d66;
+}
+
+@media screen and (max-width: 759px) {
+  html:root:has(
+    .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
+  ):not(:has(
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+  )),
+  html:root:has(
+    .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
+  ):not(:has(
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+  )) body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+  }
 }

@@ -1273,7 +1273,7 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head h2 {
 
 html body .pt-sheet.pt-profile-sheet>.pt-sheet-body {
   margin-top: 0 !important;
-  padding: 0 0 calc(26px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 0 calc(20px + var(--popup-box-safe-b, 0px)) !important;
   background: #eeeef2 !important;
 }
 
@@ -1293,8 +1293,8 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
     width: 100% !important;
     max-width: 100% !important;
     height: 100% !important;
-    min-height: 100dvh !important;
-    max-height: 100dvh !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
     margin: 0 !important;
     border-radius: 0 !important;
     animation: pt-sheet-slide-up 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -2800,11 +2800,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-sheet-body {
-    padding: 16px max(16px, env(safe-area-inset-right, 16px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 16px));
+    padding: 16px max(16px, env(safe-area-inset-right, 16px)) calc(18px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
   }
 
   .pt-sheet-footer {
-    padding: 12px max(16px, env(safe-area-inset-right, 16px)) calc(14px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 16px));
+    padding: 12px max(16px, env(safe-area-inset-right, 16px)) calc(12px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
   }
 
   .pt-stack {

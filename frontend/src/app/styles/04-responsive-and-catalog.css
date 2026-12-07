@@ -1339,7 +1339,7 @@
   }
 
   .modal-footer:has(> div) {
-    padding: 12px 20px calc(14px + env(safe-area-inset-bottom, 0px));
+    padding: 12px 20px calc(12px + var(--popup-box-safe-b, 0px));
   }
 
   .page-header {
