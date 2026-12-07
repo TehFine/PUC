@@ -1540,7 +1540,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
 .dash-insight-head {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
   width: 100%;

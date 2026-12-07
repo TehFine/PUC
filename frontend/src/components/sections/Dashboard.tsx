@@ -284,6 +284,16 @@ export default function Dashboard() {
     return rangeKey === "1D" ? periodTotal : 0;
   }, [summary?.dailyActivity, rangeKey, periodTotal]);
 
+  const todayHouseholds = useMemo(() => {
+    const fromBackend = summary?.activeHouseholdsByRange?.["1D"];
+    if (typeof fromBackend === "number") return fromBackend;
+    const rawDaily = summary?.dailyActivity;
+    if (rawDaily && rawDaily.length > 0) {
+      return Number(rawDaily[rawDaily.length - 1]?.householdCount) || 0;
+    }
+    return 0;
+  }, [summary?.activeHouseholdsByRange, summary?.dailyActivity]);
+
   const periodActiveHouseholds = useMemo(() => {
     const fromBackend = summary?.activeHouseholdsByRange?.[rangeKey];
     if (typeof fromBackend === "number") return fromBackend;
@@ -296,6 +306,7 @@ export default function Dashboard() {
   const smoothPeriodTotal = useSmoothNumber(periodTotal, 0);
   const smoothTodayCount = useSmoothNumber(todayCount, 0);
   const smoothPeriodHouseholds = useSmoothNumber(periodActiveHouseholds, 0);
+  const smoothTodayHouseholds = useSmoothNumber(todayHouseholds, 0);
 
   const zoneScaleRows = useMemo(() => {
     const list = [...(summary?.villages ?? [])];
@@ -354,24 +365,14 @@ export default function Dashboard() {
           {canViewActivityChart && (
             <section className="dash-bento-card dash-insight-card">
               <div className="dash-insight-body">
-                <header className="dash-insight-head">
-                  <div className="dash-insight-heading-group">
-                    <h2 className="dash-insight-title">Số hộ khai báo</h2>
-                    <div className="dash-insight-hh-hero" aria-live="polite">
-                      <strong className="dash-insight-hh-num">
-                        {registeredHouseholds > 0
-                          ? `${formatVn(smoothPeriodHouseholds)}/${formatVn(registeredHouseholds)}`
-                          : formatVn(smoothPeriodHouseholds)}
-                      </strong>
-                      <span className="dash-insight-hh-unit">HỘ</span>
-                    </div>
-                  </div>
-                </header>
                 <InsightLineChart
                   data={activitySeries}
                   rangeKey={rangeKey}
                   ranges={ACTIVITY_RANGES}
                   onRangeChange={setRangeKey}
+                  periodHouseholds={smoothPeriodHouseholds}
+                  todayHouseholds={smoothTodayHouseholds}
+                  registeredHouseholds={registeredHouseholds}
                   periodDeclarations={smoothPeriodTotal}
                   todayDeclarations={smoothTodayCount}
                   ariaLabel={`Biểu đồ số hộ khai báo và số lượng lượt khai báo trong ${activeRangeLabel}`}
