@@ -40,10 +40,11 @@ Khi đọc hoặc chỉnh sửa bất kỳ tệp nào trong `frontend/`, bắt b
   - Giữ nguyên cấu hình `productionBrowserSourceMaps: false` và bộ header bảo mật CSP/frame-ancestors trong `src/lib/csp.ts` và `next.config.ts`.
 - **Tải lười thư viện nặng**: Không `import` tĩnh các thư viện nặng như `leaflet`, `qrcode` hay các phân hệ biểu đồ/bản đồ quản trị ở cấp đầu tệp của màn hình chính; luôn dùng `await import(...)` bên trong `useEffect`/hàm xử lý hoặc `next/dynamic` (`ssr: false`).
 
-### 4. Kiểm tra Bắt buộc Trước khi Hoàn tất hoặc Commit
+### 4. Kiểm tra Bắt buộc Khi Chạy Test, Trước khi Hoàn tất hoặc Commit
 
-Mỗi khi sửa mã trong `frontend/`, bắt buộc chạy kiểm tra và đảm bảo không có bất kỳ lỗi nào trước khi kết thúc hoặc tạo commit:
+Mỗi khi người dùng yêu cầu chạy test / kiểm tra hoặc khi sửa mã trong `frontend/`, bắt buộc chạy kiểm tra chống xung đột VPS kèm chuỗi kiểm tra Frontend và đảm bảo đạt 0 lỗi trước khi kết thúc hoặc tạo commit:
 
 ```bash
-cd /home/the/PUC/frontend && npx tsc --noEmit && npm run lint && npm run build
+bash /home/the/PUC/scripts/check-vps-conflicts.sh
+cd /home/the/PUC/frontend && npx tsc --noEmit && npm run lint && NODE_ENV=production npm run build
 ```

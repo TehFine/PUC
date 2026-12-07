@@ -49,11 +49,12 @@ Khi đọc hoặc chỉnh sửa bất kỳ tệp nào trong `backend/`, bắt bu
 
 ---
 
-## 5. Kiểm tra Bắt buộc Trước khi Hoàn tất hoặc Commit
+## 5. Kiểm tra Bắt buộc Khi Chạy Test, Trước khi Hoàn tất hoặc Commit
 
-Mỗi khi sửa mã hoặc thêm migration/endpoint trong `backend/`, bắt buộc chạy trọn vẹn chuỗi kiểm tra dưới đây và đảm bảo vượt qua 100% (bao gồm cả bộ test phân quyền, chống giả mạo chữ ký request và lỗ hổng bảo mật trong `backend/test/`):
+Mỗi khi người dùng yêu cầu chạy test / kiểm tra hoặc khi sửa mã, thêm migration/endpoint trong `backend/`, bắt buộc chạy kiểm tra chống xung đột VPS kèm trọn vẹn chuỗi kiểm tra dưới đây và đảm bảo vượt qua 100% (bao gồm bộ test phân quyền, chống giả mạo chữ ký request và lỗ hổng bảo mật trong `backend/tests/`):
 
 ```bash
+bash /home/the/PUC/scripts/check-vps-conflicts.sh
 cd /home/the/PUC/backend && npm run db:migrate && npm run typecheck && npm run build && npm test
 ```
 

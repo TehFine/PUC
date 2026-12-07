@@ -99,19 +99,25 @@ Mọi biểu mẫu, luồng lưu trữ trình duyệt và endpoint API mới ho�
 
 ---
 
-## 7. Cổng Kiểm tra Bắt buộc Trước khi Hoàn tất hoặc Commit (Build, Lint và Test)
+## 7. Cổng Kiểm tra Bắt buộc Khi Chạy Test, Trước khi Hoàn tất hoặc Commit (Build, Lint, Test và Chống Xung đột VPS)
 
-Trước khi báo cáo hoàn thành bất kỳ thay đổi mã nguồn nào (và **bắt buộc 100% trước mỗi lần commit**), phải chủ động chạy đầy đủ quy trình xác minh sau mà không đợi người dùng nhắc:
+Mỗi khi người dùng yêu cầu **chạy test / kiểm tra**, trước khi báo cáo hoàn thành bất kỳ thay đổi mã nguồn nào và **bắt buộc 100% trước mỗi lần commit/push**, phải chủ động chạy đầy đủ quy trình xác minh sau (kết hợp skill `.agents/skills/vps-conflict-check/SKILL.md`) mà không đợi người dùng nhắc:
 
-1. **Kiểm tra Frontend (`frontend/`)**:
+1. **Kiểm tra Chống Xung đột Triển khai VPS (`scripts/check-vps-conflicts.sh`)**:
+   - Luôn chạy `bash /home/the/PUC/scripts/check-vps-conflicts.sh` mỗi lần chạy test và trước khi commit/push để đảm bảo đạt `0 LOI`:
+     - Không xung đột nhánh hoặc sửa đè tệp với `origin/main` (`git merge-tree`), không sót dấu conflict Git và không rò rỉ tệp nhạy cảm/cục bộ.
+     - Không sửa/xóa/đổi tên tệp SQL migration đã từng tồn tại trên `origin/main` (tránh lệch bảng `schema_migrations` trên PostgreSQL VPS), không trùng số thứ tự migration và mọi bảng mới đều đã đăng ký vào `TABLE_TO_TAGS`.
+     - `package.json` khớp 100% với `package-lock.json` (đảm bảo `RUN npm ci` trong Docker trên VPS không gãy), phiên bản Node khớp `.nvmrc` và hai `Dockerfile`, Stage 2 của `frontend/Dockerfile` đã `COPY` đủ mọi module runtime của `next.config.ts`, đường dẫn `import` cùng tài nguyên `public/` khớp chính xác chữ hoa - chữ thường trên Linux.
+     - Toàn bộ script vận hành (`scripts/*.sh`, `scripts/puc-tg-bot.py`), `Dockerfile`, `docker-compose.prod.yml`, `.env.prod.example` và cấu hình Nginx (`nginx/*`, tắt đệm `SSE`) hợp lệ, chuẩn dòng `LF` (không dính `CRLF`).
+2. **Kiểm tra Frontend (`frontend/`)**:
    - `npx tsc --noEmit` đạt 0 lỗi kiểu tĩnh.
    - `npm run lint` đạt 0 lỗi ESLint.
-   - `npm run build` biên dịch thành công toàn bộ các route sản phẩm (ngăn chặn triệt để lỗi gãy build khi triển khai Vercel hoặc Docker).
-2. **Kiểm tra Backend (`backend/`)**:
+   - `NODE_ENV=production npm run build` biên dịch thành công toàn bộ các route sản phẩm (ngăn chặn triệt để lỗi gãy build khi triển khai Docker trên VPS).
+3. **Kiểm tra Backend (`backend/`)**:
    - `npm run db:migrate` chạy trơn tru (khi có thay đổi SQL migration).
    - `npm run typecheck` và `npm run build` đạt 0 lỗi, xuất sạch thư mục `dist/`.
-   - `npm test` vượt qua 100% toàn bộ các bộ kiểm thử chức năng, phân quyền và kiểm thử lỗ hổng bảo mật (`test/*.test.ts`).
-3. **Tự rà soát Giao diện và Bảo mật**:
+   - `npm test` vượt qua 100% toàn bộ các bộ kiểm thử chức năng, phân quyền và kiểm thử lỗ hổng bảo mật (`tests/*.test.ts`).
+4. **Tự rà soát Giao diện và Bảo mật**:
    - Đã loại bỏ hết emoji, icon thừa, `border-left` màu, chấm `dot`, `outline` lem, bo góc sai chuẩn và ký tự nối cấm chưa?
    - Đã căn chỉnh chuẩn trên cả Laptop và Mobile, giữ đúng phông `Bai Jamjuree` (kể cả `placeholder`) và số liệu thực thời gian thực chưa?
    - Có biểu mẫu hay endpoint mới nào thiếu chống lưu mật khẩu, thiếu ký số request, thiếu phân quyền phạm vi hoặc thiếu test bảo mật không?
