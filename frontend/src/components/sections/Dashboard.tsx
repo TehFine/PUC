@@ -2,10 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import InsightLineChart, { type InsightPoint } from "@/components/ui/charts/InsightLineChart";
+import InsightLineChart, {
+  type InsightPoint,
+  type InsightRangeKey,
+  type InsightRangeOption,
+} from "@/components/ui/charts/InsightLineChart";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { SkeletonCards, SkeletonStats } from "@/components/ui/Skeleton";
-import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
+import { refreshMountedApiQueries, revalidateMountedApiQueries, useApi } from "@/hooks/use-api";
 import BlockState from "@/components/admin/shared/BlockState";
 import {
   onCountsChanged,
@@ -19,7 +23,22 @@ import { formatDate } from "@/utils/format";
 import type { DashboardSummary } from "@/types/dashboard";
 import type { HouseholdStatus } from "@/types/households";
 
-type ActivityRangeDays = 7 | 14 | 30;
+const ACTIVITY_RANGES: readonly InsightRangeOption[] = [
+  { key: "1D", label: "1 ngày" },
+  { key: "1W", label: "1 tuần" },
+  { key: "1M", label: "1 tháng" },
+  { key: "3M", label: "3 tháng" },
+  { key: "6M", label: "6 tháng" },
+  { key: "1Y", label: "1 năm" },
+];
+
+const RANGE_DAY_COUNTS: Record<Exclude<InsightRangeKey, "1D">, number> = {
+  "1W": 7,
+  "1M": 30,
+  "3M": 90,
+  "6M": 180,
+  "1Y": 365,
+};
 
 function readStatusCounts(
   raw: DashboardSummary["householdStatus"],
@@ -45,7 +64,7 @@ function readStatusCounts(
   return counts;
 }
 
-function buildFallbackDays(days: ActivityRangeDays): InsightPoint[] {
+function buildFallbackDays(days: number): InsightPoint[] {
   const out: InsightPoint[] = [];
   const calibrated = getServerCalibratedDate();
   const fmt = new Intl.DateTimeFormat("en-GB", {
@@ -61,6 +80,42 @@ function buildFallbackDays(days: ActivityRangeDays): InsightPoint[] {
     const mm = parts.find((p) => p.type === "month")?.value ?? "01";
     const yyyy = parts.find((p) => p.type === "year")?.value ?? "2026";
     out.push({ label: `${dd}/${mm}`, dateIso: `${yyyy}-${mm}-${dd}`, value: 0 });
+  }
+  return out;
+}
+
+function buildFallbackHours(): InsightPoint[] {
+  const calibrated = getServerCalibratedDate();
+  const fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = fmt.formatToParts(calibrated);
+  const dd = parts.find((p) => p.type === "day")?.value ?? "01";
+  const mm = parts.find((p) => p.type === "month")?.value ?? "01";
+  const yyyy = parts.find((p) => p.type === "year")?.value ?? "2026";
+  const curHour = Number(parts.find((p) => p.type === "hour")?.value ?? "12") || 12;
+  const curMin = Number(parts.find((p) => p.type === "minute")?.value ?? "0") || 0;
+  const curSlot = Math.min(95, Math.max(0, curHour * 4 + Math.floor(curMin / 15)));
+  const dateIso = `${yyyy}-${mm}-${dd}`;
+  const out: InsightPoint[] = [];
+  for (let slot = 0; slot < 96; slot++) {
+    const hr = Math.floor(slot / 4);
+    const min = (slot % 4) * 15;
+    out.push({
+      label: `${String(hr).padStart(2, "0")}:${String(min).padStart(2, "0")}`,
+      dateIso,
+      slot,
+      hour: hr,
+      isFuture: slot > curSlot,
+      value: 0,
+      householdCount: 0,
+    });
   }
   return out;
 }
@@ -134,27 +189,25 @@ export default function Dashboard() {
   const canReadSchedule = can("schedule", "read");
   const canViewHarvestCard = canReadHarvest || canReadTesting;
 
-  const [rangeDays, setRangeDays] = useState<ActivityRangeDays>(7);
+  const [rangeKey, setRangeKey] = useState<InsightRangeKey>("6M");
   const { data: summary, loading, error, refresh } = useApi<DashboardSummary>("/dashboard/summary");
 
   // Đồng bộ tức thì khi có sự kiện thay đổi số đếm quản trị (ngoài luồng SSE data-sync tự động)
   useEffect(() => onCountsChanged(() => refreshMountedApiQueries("/dashboard")), []);
 
-  // Nhịp đối chiếu nền êm ái (20 giây khi tab đang mở, dùng ETag 304 0-byte nếu không đổi)
-  // đảm bảo cập nhật cả khi dữ liệu CSDL được ghi trực tiếp từ tiến trình bên ngoài.
+  // Nhịp đối chiếu nền êm ái (20 giây khi tab đang mở, giữ ETag 304 0-byte nếu không đổi)
+  // đảm bảo cập nhật cả khung 15 phút hiện tại (1 ngày) lẫn khi CSDL được ghi trực tiếp từ bên ngoài.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const interval = window.setInterval(() => {
       if (document.visibilityState === "visible") {
-        refreshMountedApiQueries("/dashboard");
+        revalidateMountedApiQueries("/dashboard");
       }
     }, 20_000);
     return () => window.clearInterval(interval);
   }, []);
 
   const counts = summary?.counts ?? {};
-  const totalHouseholds = counts.households ?? 0;
-  const totalPlots = counts.plots ?? 0;
   const totalAreaHa = counts.areaHa ?? 0;
   const qualifiedHouseholds = counts.qualifiedHouseholds ?? 0;
   const openViolations = counts.openViolations ?? 0;
@@ -176,15 +229,37 @@ export default function Dashboard() {
   const labPassPct = labTotal > 0 ? Math.round(percent(labPassed, labTotal)) : null;
 
   const smoothAreaHa = useSmoothNumber(totalAreaHa, 2);
-  const smoothHouseholds = useSmoothNumber(totalHouseholds, 0);
-  const smoothPlots = useSmoothNumber(totalPlots, 0);
   const smoothQualifiedPct = useSmoothNumber(qualifiedPct, 0);
   const smoothHarvestTons = useSmoothNumber(harvestTons, 1);
 
+  const activeRangeLabel = useMemo(
+    () => ACTIVITY_RANGES.find((r) => r.key === rangeKey)?.label ?? "6 tháng",
+    [rangeKey],
+  );
+
   const activitySeries = useMemo<InsightPoint[]>(() => {
+    if (rangeKey === "1D") {
+      const hourly = summary?.hourlyActivity;
+      if (hourly && hourly.length >= 2) {
+        return hourly.map((item) => ({
+          label: item.label,
+          dateIso: item.date,
+          slot: typeof item.slot === "number" ? item.slot : undefined,
+          hour: Number(item.hour),
+          isFuture: Boolean(item.isFuture),
+          value: Number(item.count) || 0,
+          journalCount: Number(item.journalCount ?? item.count) || 0,
+          sprayCount: Number(item.sprayCount) || 0,
+          householdCount: Number(item.householdCount) || 0,
+        }));
+      }
+      return buildFallbackHours();
+    }
+
+    const targetDays = RANGE_DAY_COUNTS[rangeKey];
     const raw = summary?.dailyActivity;
     if (raw && raw.length >= 2) {
-      const sliced = raw.length > rangeDays ? raw.slice(raw.length - rangeDays) : raw;
+      const sliced = raw.length > targetDays ? raw.slice(raw.length - targetDays) : raw;
       return sliced.map((item) => ({
         label: item.label,
         dateIso: item.date,
@@ -194,16 +269,33 @@ export default function Dashboard() {
         householdCount: Number(item.householdCount) || 0,
       }));
     }
-    return buildFallbackDays(rangeDays);
-  }, [summary?.dailyActivity, rangeDays]);
+    return buildFallbackDays(targetDays);
+  }, [summary?.dailyActivity, summary?.hourlyActivity, rangeKey]);
 
   const periodTotal = useMemo(
-    () => activitySeries.reduce((sum, pt) => sum + (Number(pt.value) || 0), 0),
+    () => activitySeries.reduce((sum, pt) => sum + (pt.isFuture ? 0 : Number(pt.value) || 0), 0),
     [activitySeries],
   );
-  const todayCount = activitySeries.length > 0 ? Number(activitySeries[activitySeries.length - 1]?.value) || 0 : 0;
+  const todayCount = useMemo(() => {
+    const rawDaily = summary?.dailyActivity;
+    if (rawDaily && rawDaily.length > 0) {
+      return Number(rawDaily[rawDaily.length - 1]?.count) || 0;
+    }
+    return rangeKey === "1D" ? periodTotal : 0;
+  }, [summary?.dailyActivity, rangeKey, periodTotal]);
+
+  const periodActiveHouseholds = useMemo(() => {
+    const fromBackend = summary?.activeHouseholdsByRange?.[rangeKey];
+    if (typeof fromBackend === "number") return fromBackend;
+    return activitySeries.reduce(
+      (maxHh, pt) => Math.max(maxHh, pt.isFuture ? 0 : Number(pt.householdCount) || 0),
+      0,
+    );
+  }, [summary?.activeHouseholdsByRange, rangeKey, activitySeries]);
+
   const smoothPeriodTotal = useSmoothNumber(periodTotal, 0);
   const smoothTodayCount = useSmoothNumber(todayCount, 0);
+  const smoothPeriodHouseholds = useSmoothNumber(periodActiveHouseholds, 0);
 
   const zoneScaleRows = useMemo(() => {
     const list = [...(summary?.villages ?? [])];
@@ -242,11 +334,6 @@ export default function Dashboard() {
     });
   }, [summary?.villages]);
 
-  const distinctZoneCount = useMemo(() => {
-    const codes = new Set(zoneScaleRows.map((r) => r.zoneCode).filter(Boolean));
-    return codes.size;
-  }, [zoneScaleRows]);
-
   const upcomingSchedule = summary?.upcomingSchedule ?? [];
   const upcomingScheduleCount = counts.upcomingScheduleCount ?? upcomingSchedule.length;
 
@@ -268,36 +355,27 @@ export default function Dashboard() {
             <section className="dash-bento-card dash-insight-card">
               <div className="dash-insight-body">
                 <header className="dash-insight-head">
-                  <h2 className="dash-insight-title">Nhật ký canh tác</h2>
-                  <div className="dash-insight-kpis" aria-live="polite">
-                    <span>
-                      Tổng {rangeDays} ngày: <strong>{formatVn(smoothPeriodTotal)}</strong> lượt
-                    </span>
-                    <span>
-                      Hôm nay: <strong>{formatVn(smoothTodayCount)}</strong> lượt
-                    </span>
+                  <div className="dash-insight-heading-group">
+                    <h2 className="dash-insight-title">Số hộ khai báo</h2>
+                    <div className="dash-insight-hh-hero" aria-live="polite">
+                      <strong className="dash-insight-hh-num">
+                        {registeredHouseholds > 0
+                          ? `${formatVn(smoothPeriodHouseholds)}/${formatVn(registeredHouseholds)}`
+                          : formatVn(smoothPeriodHouseholds)}
+                      </strong>
+                      <span className="dash-insight-hh-unit">HỘ</span>
+                    </div>
                   </div>
                 </header>
                 <InsightLineChart
                   data={activitySeries}
-                  metricLabel="Lượt ghi nhận"
-                  ariaLabel={`Biểu đồ lượt ghi nhận nhật ký canh tác ${rangeDays} ngày gần nhất`}
+                  rangeKey={rangeKey}
+                  ranges={ACTIVITY_RANGES}
+                  onRangeChange={setRangeKey}
+                  periodDeclarations={smoothPeriodTotal}
+                  todayDeclarations={smoothTodayCount}
+                  ariaLabel={`Biểu đồ số hộ khai báo và số lượng lượt khai báo trong ${activeRangeLabel}`}
                 />
-                <div className="dash-insight-foot">
-                  <div className="dash-insight-range" role="group" aria-label="Khung thời gian biểu đồ">
-                    {([7, 14, 30] as const).map((days) => (
-                      <button
-                        key={days}
-                        type="button"
-                        className={`dash-insight-range-btn${rangeDays === days ? " is-active" : ""}`}
-                        aria-pressed={rangeDays === days}
-                        onClick={() => setRangeDays(days)}
-                      >
-                        {days} ngày
-                      </button>
-                    ))}
-                  </div>
-                </div>
               </div>
             </section>
           )}
@@ -316,15 +394,6 @@ export default function Dashboard() {
                       <span className="dash-bento-num">{formatVn(smoothAreaHa, 2)}</span>
                       <span className="dash-bento-unit">ha</span>
                     </div>
-                  </div>
-
-                  <div className="dash-bento-inline-specs is-centered">
-                    <span>Hộ <strong>{formatVn(smoothHouseholds)}</strong></span>
-                    <span>Thửa <strong>{formatVn(smoothPlots)}</strong></span>
-                    <span>
-                      {distinctZoneCount > 0 && distinctZoneCount === zoneScaleRows.length ? "Mã vùng" : "Thôn"}{" "}
-                      <strong>{formatVn(zoneScaleRows.length)}</strong>
-                    </span>
                   </div>
 
                   <div className="dash-bento-clean-list">

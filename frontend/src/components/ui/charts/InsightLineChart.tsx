@@ -10,47 +10,111 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type RefObject,
 } from "react";
+
+export type InsightRangeKey = "1D" | "1W" | "1M" | "3M" | "6M" | "1Y";
+
+export interface InsightRangeOption {
+  key: InsightRangeKey;
+  label: string;
+}
 
 export interface InsightPoint {
   label: string;
+  /** Tổng số lượt khai báo (nhật ký canh tác + phun thuốc) tại mốc thời gian này — vẽ ở biểu đồ xung bên dưới */
   value: number;
+  /** Số hộ nông dân tham gia khai báo tại mốc thời gian này — vẽ ở biểu đồ đường vùng bên trên */
+  householdCount?: number;
   dateIso?: string;
+  slot?: number;
+  hour?: number;
+  isFuture?: boolean;
   journalCount?: number;
   sprayCount?: number;
-  householdCount?: number;
 }
 
 interface InsightLineChartProps {
   data: InsightPoint[];
-  metricLabel: string;
+  rangeKey: InsightRangeKey;
+  ranges: readonly InsightRangeOption[];
+  onRangeChange: (next: InsightRangeKey) => void;
+  periodDeclarations: number;
+  todayDeclarations: number;
   ariaLabel: string;
   height?: number;
 }
 
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-const NICE_STEPS = [1, 2, 5, 10, 15, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
-const INTERVAL_COUNT = 7;
-const MORPH_DURATION_MS = 380;
+const BAND_COUNT = 4;
+const IMPULSE_TIERS = 3;
+const NICE_STEPS = [
+  1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200, 250, 500, 1000, 2000, 5000,
+];
+const MORPH_DURATION_MS = 280;
 
-function buildScale(maxValue: number): { yMax: number; ticks: number[] } {
-  const targetTop = Math.max(maxValue * 1.35, INTERVAL_COUNT);
+interface FinancialScale {
+  yMin: number;
+  yMax: number;
+  step: number;
+  bandLabels: number[];
+}
+
+function buildFinancialScale(values: readonly number[]): FinancialScale {
+  if (values.length === 0) {
+    return { yMin: 0, yMax: 4, step: 1, bandLabels: [4, 3, 2, 1] };
+  }
+  let minVal = Infinity;
+  let maxVal = 0;
+  for (const raw of values) {
+    const v = Math.max(0, Number(raw) || 0);
+    if (v < minVal) minVal = v;
+    if (v > maxVal) maxVal = v;
+  }
+  if (!Number.isFinite(minVal)) minVal = 0;
+
+  if (maxVal <= 0) {
+    return { yMin: 0, yMax: 4, step: 1, bandLabels: [4, 3, 2, 1] };
+  }
+
+  let yMin = 0;
+  if (minVal > 0 && maxVal - minVal >= BAND_COUNT) {
+    yMin = Math.max(0, Math.floor(minVal - (maxVal - minVal) * 0.12));
+  }
+
+  const requiredSpan = Math.max((maxVal - yMin) * 1.04, BAND_COUNT);
   let chosenStep = NICE_STEPS[NICE_STEPS.length - 1];
   for (const step of NICE_STEPS) {
-    if (step * INTERVAL_COUNT >= targetTop) {
+    if (step * BAND_COUNT >= requiredSpan) {
       chosenStep = step;
       break;
     }
   }
-  if (maxValue === 0) {
-    chosenStep = 5;
+
+  const yMax = yMin + chosenStep * BAND_COUNT;
+  const bandLabels: number[] = [];
+  for (let b = 0; b < BAND_COUNT; b++) {
+    bandLabels.push(yMax - b * chosenStep);
   }
-  const ticks: number[] = [];
-  for (let i = 0; i <= INTERVAL_COUNT; i++) {
-    ticks.push(i * chosenStep);
+  return { yMin, yMax, step: chosenStep, bandLabels };
+}
+
+function buildImpulseCeiling(values: readonly number[]): number {
+  let maxVal = 0;
+  for (const raw of values) {
+    const v = Math.max(0, Number(raw) || 0);
+    if (v > maxVal) maxVal = v;
   }
-  return { yMax: chosenStep * INTERVAL_COUNT, ticks };
+  if (maxVal <= 0) return 3;
+  // Chọn mức trần khớp sát đỉnh thực tế để cột cao nhất vươn sát vạch chấm trên cùng giống mẫu tham chiếu
+  if (maxVal <= 12) return Math.max(3, maxVal);
+  for (const step of NICE_STEPS) {
+    if (step * IMPULSE_TIERS >= maxVal) {
+      return Math.min(step * IMPULSE_TIERS, Math.ceil(maxVal * 1.06));
+    }
+  }
+  return Math.ceil(maxVal * 1.05);
 }
 
 function samplePolyline(arr: readonly number[], t: number): number {
@@ -69,17 +133,13 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/**
- * Nội suy 60fps mượt mà cho tỷ lệ tung độ [0..1] của từng điểm trên đường cong
- * (kể cả khi số lượng điểm thay đổi giữa 7 / 14 / 30 ngày hoặc khi dữ liệu mới vừa đổ về).
- */
 function useAnimatedRatios(targetRatios: readonly number[]): { ratios: number[]; isMorphing: boolean } {
   const [ratios, setRatios] = useState<number[]>(() => [...targetRatios]);
   const [isMorphing, setIsMorphing] = useState(false);
   const currentRef = useRef<number[]>([...targetRatios]);
   const rafRef = useRef<number>(0);
 
-  const signature = targetRatios.map((r) => r.toFixed(5)).join("|");
+  const signature = targetRatios.map((r) => r.toFixed(4)).join("|");
 
   useEffect(() => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
@@ -114,12 +174,8 @@ function useAnimatedRatios(targetRatios: readonly number[]): { ratios: number[];
         setIsMorphing(false);
         return;
       }
-      if (now === startAt) {
-        setIsMorphing(true);
-      }
       const elapsed = now - startAt;
       const p = Math.min(Math.max(elapsed / MORPH_DURATION_MS, 0), 1);
-      // easeOutQuart: khởi đầu nhạy tức thì, hạ cánh êm không vọt lố
       const eased = 1 - Math.pow(1 - p, 4);
       const next = targetRatios.map((target, i) => {
         const from = startRatios[i] ?? target;
@@ -158,270 +214,236 @@ function useAnimatedRatios(targetRatios: readonly number[]): { ratios: number[];
   };
 }
 
-/**
- * Đường cong đơn điệu Fritsch–Carlson (Monotone Cubic Hermite):
- * đi chính xác qua mọi điểm dữ liệu thực tế, không bao giờ vọt quá đỉnh hoặc tụt xuống dưới 0.
- */
-function buildMonotoneSplinePath(
-  pts: { x: number; y: number }[],
-  plotTop: number,
-  plotBottom: number,
-): string {
+function buildLinearPolylinePath(pts: readonly { x: number; y: number }[]): string {
   const n = pts.length;
   if (n === 0) return "";
-  if (n === 1) return `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
-
-  const dx: number[] = new Array(n - 1);
-  const secants: number[] = new Array(n - 1);
-  for (let i = 0; i < n - 1; i++) {
-    dx[i] = Math.max(pts[i + 1].x - pts[i].x, 0.0001);
-    secants[i] = (pts[i + 1].y - pts[i].y) / dx[i];
-  }
-
-  const tangents: number[] = new Array(n).fill(0);
-  tangents[0] = secants[0];
-  tangents[n - 1] = secants[n - 2];
-
-  for (let i = 1; i < n - 1; i++) {
-    if (secants[i - 1] * secants[i] <= 0) {
-      tangents[i] = 0;
-    } else {
-      tangents[i] = (secants[i - 1] + secants[i]) / 2;
-    }
-  }
-
-  for (let i = 0; i < n - 1; i++) {
-    if (Math.abs(secants[i]) < 1e-6) {
-      tangents[i] = 0;
-      tangents[i + 1] = 0;
-    } else {
-      const a = tangents[i] / secants[i];
-      const b = tangents[i + 1] / secants[i];
-      const normSq = a * a + b * b;
-      if (normSq > 9) {
-        const tau = 3 / Math.sqrt(normSq);
-        tangents[i] = tau * a * secants[i];
-        tangents[i + 1] = tau * b * secants[i];
-      }
-    }
-  }
-
   let d = `M${pts[0].x.toFixed(2)},${pts[0].y.toFixed(2)}`;
-  for (let i = 0; i < n - 1; i++) {
-    const p0 = pts[i];
-    const p1 = pts[i + 1];
-    const h = dx[i] / 3;
-    const cp1x = p0.x + h;
-    const cp2x = p1.x - h;
-    const cp1y = Math.min(plotBottom, Math.max(plotTop, p0.y + tangents[i] * h));
-    const cp2y = Math.min(plotBottom, Math.max(plotTop, p1.y - tangents[i + 1] * h));
-    d += ` C${cp1x.toFixed(2)},${cp1y.toFixed(2)} ${cp2x.toFixed(2)},${cp2y.toFixed(2)} ${p1.x.toFixed(2)},${p1.y.toFixed(2)}`;
+  for (let i = 1; i < n; i++) {
+    d += ` L${pts[i].x.toFixed(2)},${pts[i].y.toFixed(2)}`;
   }
   return d;
 }
 
-function pickDefaultActiveIndex(data: InsightPoint[]): number {
-  if (data.length === 0) return 0;
-  let bestIdx = data.length - 1;
-  let bestVal = -Infinity;
-  for (let i = 0; i < data.length; i++) {
-    // Ưu tiên ngày gần nhất khi có cùng mức đỉnh (>=)
-    if (data[i].value >= bestVal) {
-      bestVal = data[i].value;
-      bestIdx = i;
-    }
-  }
-  if (bestVal <= 0) {
-    return data.length - 1;
-  }
-  return bestIdx;
+function parseIsoParts(dateIso?: string): { year: number; month: number; day: number } | null {
+  if (!dateIso) return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateIso);
+  if (!m) return null;
+  return {
+    year: Number(m[1]),
+    month: Number(m[2]),
+    day: Number(m[3]),
+  };
 }
 
-export default function InsightLineChart({
-  data,
-  metricLabel,
-  ariaLabel,
-  height = 268,
-}: InsightLineChartProps) {
-  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const cachedLeftRef = useRef<number | null>(null);
-  const touchModeRef = useRef<"idle" | "undecided" | "scrub" | "scroll">("idle");
-  const geomRef = useRef<{ plotLeft: number; stepX: number; n: number }>({
-    plotLeft: 0,
-    stepX: 0,
-    n: 0,
-  });
-  const prevValuesByDateRef = useRef<Map<string, number> | null>(null);
-  const prevLengthRef = useRef<number>(data.length);
-
-  const [width, setWidth] = useState(0);
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
-  const [liveFocusIdx, setLiveFocusIdx] = useState<number | null>(null);
-  const [isScrubbing, setIsScrubbing] = useState(false);
-
-  useIsomorphicLayoutEffect(() => {
-    const el = wrapRef.current;
-    if (!el) return;
-    let rafId = 0;
-    const initial = Math.round(el.clientWidth);
-    if (initial > 0) setWidth(initial);
-
-    const ro = new ResizeObserver(([entry]) => {
-      const nextW = Math.round(entry?.contentRect?.width ?? 0);
-      if (nextW > 0) {
-        if (rafId) window.cancelAnimationFrame(rafId);
-        rafId = window.requestAnimationFrame(() => {
-          rafId = 0;
-          setWidth((prev) => (Math.abs(prev - nextW) > 1 ? nextW : prev));
-        });
-      }
-    });
-    ro.observe(el);
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      ro.disconnect();
-    };
-  }, []);
-
-  // Khi có bản ghi mới vừa về trên cùng khung thời gian, tự động hướng điểm neo tới ngày vừa thay đổi
-  useEffect(() => {
-    const nextMap = new Map<string, number>();
-    data.forEach((pt, idx) => {
-      const key = pt.dateIso ?? `${idx}:${pt.label}`;
-      nextMap.set(key, Number(pt.value) || 0);
-    });
-
-    if (prevLengthRef.current !== data.length) {
-      prevLengthRef.current = data.length;
-      prevValuesByDateRef.current = nextMap;
-      const raf = requestAnimationFrame(() => {
-        setHoverIdx(null);
-        setLiveFocusIdx(null);
-      });
-      return () => cancelAnimationFrame(raf);
+function formatVietnameseCrosshairDate(pt: InsightPoint | undefined, rangeKey: InsightRangeKey): string {
+  if (!pt) return "";
+  const parts = parseIsoParts(pt.dateIso);
+  if (parts) {
+    const dateText = `ngày ${parts.day} thg ${parts.month}, ${parts.year}`;
+    if (rangeKey === "1D" && pt.label) {
+      return `${pt.label}, ${dateText}`;
     }
-
-    const prevMap = prevValuesByDateRef.current;
-    prevValuesByDateRef.current = nextMap;
-    if (!prevMap) return;
-
-    let changedIdx: number | null = null;
-    for (let i = data.length - 1; i >= 0; i--) {
-      const key = data[i].dateIso ?? `${i}:${data[i].label}`;
-      const prevVal = prevMap.get(key);
-      const curVal = Number(data[i].value) || 0;
-      if (prevVal !== undefined && prevVal !== curVal) {
-        changedIdx = i;
-        break;
-      }
+    if (rangeKey === "1D" && typeof pt.hour === "number") {
+      return `${String(pt.hour).padStart(2, "0")}:00, ${dateText}`;
     }
-    if (changedIdx !== null) {
-      const targetIdx = changedIdx;
-      const raf = requestAnimationFrame(() => {
-        setLiveFocusIdx(targetIdx);
-      });
-      return () => cancelAnimationFrame(raf);
-    }
-  }, [data]);
+    return dateText;
+  }
+  return pt.label;
+}
 
-  const defaultIdx = useMemo(() => pickDefaultActiveIndex(data), [data]);
+function formatShortAxisPointLabel(pt: InsightPoint | undefined, rangeKey: InsightRangeKey): string {
+  if (!pt) return "";
+  if (rangeKey === "1D") {
+    if (pt.label) return pt.label;
+    if (typeof pt.hour === "number") return `${String(pt.hour).padStart(2, "0")}:00`;
+    return "";
+  }
+  const parts = parseIsoParts(pt.dateIso);
+  if (parts) {
+    return `${String(parts.day).padStart(2, "0")}/${String(parts.month).padStart(2, "0")}`;
+  }
+  return pt.label;
+}
+
+interface XGridItem {
+  index: number;
+  x: number;
+  label: string | null;
+}
+
+function buildXGridItems(
+  data: readonly InsightPoint[],
+  pts: readonly { x: number; y: number }[],
+  rangeKey: InsightRangeKey,
+  plotLeft: number,
+  plotRight: number,
+  isMobile: boolean,
+): XGridItem[] {
   const n = data.length;
-  const resolvedDefault = liveFocusIdx !== null && liveFocusIdx < n ? liveFocusIdx : defaultIdx;
-  const activeIdx = n > 0 ? Math.min(Math.max(hoverIdx ?? resolvedDefault, 0), n - 1) : 0;
+  if (n <= 1 || pts.length !== n) return [];
+  const plotSpan = Math.max(plotRight - plotLeft, 1);
+  const stepX = plotSpan / (n - 1);
 
-  const maxValue = useMemo(
-    () => data.reduce((m, item) => Math.max(m, Number(item.value) || 0), 0),
-    [data],
-  );
-  const { yMax, ticks } = useMemo(() => buildScale(maxValue), [maxValue]);
-
-  const targetRatios = useMemo(
-    () => data.map((pt) => Math.min(Math.max((Number(pt.value) || 0) / Math.max(yMax, 1), 0), 1)),
-    [data, yMax],
-  );
-  const { ratios: animatedRatios, isMorphing } = useAnimatedRatios(targetRatios);
-
-  const isMobile = width > 0 && width < 520;
-  const svgHeight = isMobile ? Math.min(height, 236) : height;
-  const plotTop = 10;
-  const plotBottom = svgHeight - (isMobile ? 34 : 38);
-  const plotHeight = Math.max(plotBottom - plotTop, 1);
-
-  const gridLeft = isMobile ? 32 : 46;
-  const gridRight = Math.max(gridLeft + 40, width - (isMobile ? 4 : 8));
-  const gridSpan = gridRight - gridLeft;
-  const insetX = Math.round(gridSpan * (n > 10 ? (isMobile ? 0.025 : 0.035) : isMobile ? 0.05 : 0.065));
-  const plotLeft = gridLeft + insetX;
-  const plotRight = Math.max(plotLeft + 20, gridRight - insetX);
-  const stepX = n > 1 ? (plotRight - plotLeft) / (n - 1) : 0;
-
-  const pts = useMemo(
-    () =>
-      data.map((_, i) => ({
-        x: plotLeft + i * stepX,
-        y: plotBottom - (animatedRatios[i] ?? 0) * plotHeight,
-      })),
-    [data, animatedRatios, plotLeft, stepX, plotBottom, plotHeight],
-  );
-
-  const curvePath = useMemo(
-    () => buildMonotoneSplinePath(pts, plotTop, plotBottom),
-    [pts, plotTop, plotBottom],
-  );
-  const areaPath = useMemo(() => {
-    if (pts.length < 2 || !curvePath) return "";
-    return `${curvePath} L${pts[pts.length - 1].x.toFixed(2)},${plotBottom.toFixed(2)} L${pts[0].x.toFixed(2)},${plotBottom.toFixed(2)} Z`;
-  }, [curvePath, pts, plotBottom]);
-
-  // Tính nhãn trục hoành phân bố đều và không chồng lấn trên cả Laptop và Mobile
-  const visibleXIndices = useMemo(() => {
-    const visible = new Set<number>();
-    if (n <= 0) return visible;
-    if (n === 1 || stepX <= 0) {
-      visible.add(0);
-      return visible;
+  if (rangeKey === "1D" && n >= 48) {
+    // Chuẩn 96 khung 15 phút: nhãn giờ nằm chính giữa ngay dưới cột 00:00, 06:00, 12:00, 18:00 và lưới phụ mỗi 3 giờ
+    const items: XGridItem[] = [];
+    const step3h = Math.max(1, Math.round(n / 8));
+    for (let i = 0; i < n; i += step3h) {
+      const x = pts[i]?.x ?? plotLeft;
+      const isSixHourAnchor = i % (step3h * 2) === 0;
+      const lbl = isSixHourAnchor ? (data[i]?.label ?? null) : null;
+      items.push({ index: i, x, label: lbl });
     }
-    const minGapPx = n <= 7 ? (isMobile ? 38 : 46) : isMobile ? 48 : 58;
-    if (stepX >= minGapPx) {
-      for (let i = 0; i < n; i++) visible.add(i);
-      return visible;
-    }
-    const plotSpan = stepX * (n - 1);
-    const intervals = Math.max(1, Math.min(n - 1, Math.floor(plotSpan / minGapPx)));
-    for (let k = 0; k <= intervals; k++) {
-      visible.add(Math.round((k * (n - 1)) / intervals));
-    }
-    return visible;
-  }, [n, stepX, isMobile]);
+    return items;
+  }
 
-  useIsomorphicLayoutEffect(() => {
-    geomRef.current = { plotLeft, stepX, n };
-  }, [plotLeft, stepX, n]);
+  if (rangeKey === "1W") {
+    // Neo ngược từ mốc hôm nay (n - 1) để cột ngày hiện tại luôn có nhãn ngày nằm chính giữa ngay bên dưới
+    const labelStride = stepX < (isMobile ? 48 : 56) ? 2 : 1;
+    const items: XGridItem[] = [];
+    for (let i = 0; i < n; i++) {
+      const x = pts[i]?.x ?? plotLeft;
+      const distFromLatest = n - 1 - i;
+      const showLabel = distFromLatest % labelStride === 0;
+      items.push({
+        index: i,
+        x,
+        label: showLabel ? formatShortAxisPointLabel(data[i], rangeKey) : null,
+      });
+    }
+    return items;
+  }
 
-  // Hỗ trợ cảm ứng vuốt ngang mượt mà qua từng ngày trên điện thoại / máy tính bảng mà vẫn giữ cuộn dọc tự nhiên
+  if (rangeKey === "1M") {
+    // Bước lùi đều từ cột hôm nay (n - 1) để ngày cuối cùng (hôm nay) luôn hiển thị chuẩn dưới thanh cuối
+    const stride = 5 * stepX < (isMobile ? 46 : 56) ? 7 : 5;
+    const indices: number[] = [];
+    for (let i = n - 1; i >= 0; i -= stride) {
+      indices.push(i);
+    }
+    indices.reverse();
+    return indices.map((idx) => ({
+      index: idx,
+      x: pts[idx]?.x ?? plotLeft,
+      label: formatShortAxisPointLabel(data[idx], rangeKey),
+    }));
+  }
+
+  const candidates: { index: number; label: string; isMajor: boolean }[] = [];
+
+  if (rangeKey === "3M" || rangeKey === "6M" || rangeKey === "1Y") {
+    let prevMonth = -1;
+    for (let i = 0; i < n; i++) {
+      const parsed = parseIsoParts(data[i].dateIso);
+      if (!parsed) continue;
+      if (i === 0) {
+        prevMonth = parsed.month;
+        if (parsed.day <= 3) {
+          candidates.push({ index: i, label: `Tháng ${parsed.month}`, isMajor: true });
+        }
+        continue;
+      }
+      if (parsed.month !== prevMonth) {
+        prevMonth = parsed.month;
+        candidates.push({ index: i, label: `Tháng ${parsed.month}`, isMajor: true });
+      } else if (rangeKey === "3M" && parsed.day === 15) {
+        candidates.push({ index: i, label: "", isMajor: false });
+      }
+    }
+  } else {
+    const stride = n <= 10 ? 2 : 3;
+    for (let i = n - 1; i >= 0; i -= stride) {
+      candidates.push({ index: i, label: data[i].label, isMajor: true });
+    }
+    candidates.reverse();
+  }
+
+  const minGridGap = isMobile ? 32 : 42;
+  const filteredGrid: { index: number; label: string; isMajor: boolean; x: number }[] = [];
+  for (const c of candidates) {
+    const x = pts[c.index]?.x ?? plotLeft;
+    if (x < plotLeft - 0.5 || x > plotRight + 0.5) continue;
+    const prev = filteredGrid[filteredGrid.length - 1];
+    if (prev && x - prev.x < minGridGap) continue;
+    filteredGrid.push({ ...c, x });
+  }
+
+  const minLabelGap =
+    rangeKey === "3M" || rangeKey === "6M" || rangeKey === "1Y"
+      ? isMobile
+        ? 64
+        : 78
+      : isMobile
+        ? 48
+        : 58;
+
+  let lastLabeledX = -Infinity;
+  return filteredGrid.map((item) => {
+    const canShowLabel =
+      item.isMajor &&
+      Boolean(item.label) &&
+      item.x >= plotLeft - 0.5 &&
+      item.x <= plotRight + 0.5 &&
+      item.x - lastLabeledX >= minLabelGap;
+
+    if (canShowLabel) {
+      lastLabeledX = item.x;
+      return { index: item.index, x: item.x, label: item.label };
+    }
+    return { index: item.index, x: item.x, label: null };
+  });
+}
+
+function resolveRestingTrendTone(values: readonly number[]): "up" | "down" | "neutral" {
+  if (values.length < 2) return "neutral";
+  let maxVal = 0;
+  let firstActiveVal: number | null = null;
+  for (let i = 0; i < values.length; i++) {
+    const v = Number(values[i]) || 0;
+    if (v > maxVal) maxVal = v;
+    if (firstActiveVal === null && v > 0) firstActiveVal = v;
+  }
+  if (maxVal <= 0) return "neutral";
+  const baseline = (Number(values[0]) || 0) > 0 ? Number(values[0]) || 0 : (firstActiveVal ?? 0);
+  const latest = Number(values[values.length - 1]) || 0;
+  return latest < baseline ? "down" : "up";
+}
+
+function useTouchScrubBinding(
+  stageRef: RefObject<HTMLDivElement | null>,
+  geomRef: RefObject<{ plotLeft: number; stepX: number; maxIdx: number; rangeKey: InsightRangeKey }>,
+  setHoverState: React.Dispatch<React.SetStateAction<{ rangeKey: InsightRangeKey; index: number } | null>>,
+  setIsScrubbing: React.Dispatch<React.SetStateAction<boolean>>,
+  touchModeRef: RefObject<"idle" | "undecided" | "scrub" | "scroll">,
+  cachedLeftRef: RefObject<number | null>,
+) {
   useEffect(() => {
-    const el = wrapRef.current;
+    const el = stageRef.current;
     if (!el) return;
     let startX = 0;
     let startY = 0;
 
     const applyClientX = (clientX: number, forceMeasure = false) => {
-      const { plotLeft: pLeft, stepX: sX, n: count } = geomRef.current;
-      if (count <= 1 || sX <= 0) return;
+      const { plotLeft: pLeft, stepX: sX, maxIdx, rangeKey: curRange } = geomRef.current;
+      if (maxIdx < 0 || sX <= 0) return;
       if (forceMeasure || cachedLeftRef.current === null) {
         cachedLeftRef.current = el.getBoundingClientRect().left;
       }
       const relX = clientX - cachedLeftRef.current - pLeft;
       const nextIdx = Math.round(relX / sX);
-      const clamped = Math.min(Math.max(nextIdx, 0), count - 1);
-      setHoverIdx((prev) => (prev === clamped ? prev : clamped));
+      const clamped = Math.min(Math.max(nextIdx, 0), maxIdx);
+      setHoverState((prev) =>
+        prev && prev.rangeKey === curRange && prev.index === clamped
+          ? prev
+          : { rangeKey: curRange, index: clamped },
+      );
     };
 
     const onTouchStart = (ev: TouchEvent) => {
       if (ev.touches.length !== 1) {
         touchModeRef.current = "idle";
         setIsScrubbing(false);
+        setHoverState(null);
         return;
       }
       const t = ev.touches[0];
@@ -446,6 +468,7 @@ export default function InsightLineChart({
         } else if (absY > 9 && absY > absX * 1.25) {
           touchModeRef.current = "scroll";
           setIsScrubbing(false);
+          setHoverState(null);
           return;
         }
       }
@@ -462,6 +485,7 @@ export default function InsightLineChart({
       touchModeRef.current = "idle";
       cachedLeftRef.current = null;
       setIsScrubbing(false);
+      setHoverState(null);
     };
 
     el.addEventListener("touchstart", onTouchStart, { passive: true });
@@ -474,44 +498,289 @@ export default function InsightLineChart({
       el.removeEventListener("touchend", endTouch);
       el.removeEventListener("touchcancel", endTouch);
     };
+  }, [stageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef]);
+}
+
+export default function InsightLineChart({
+  data,
+  rangeKey,
+  ranges,
+  onRangeChange,
+  periodDeclarations,
+  todayDeclarations,
+  ariaLabel,
+  height = 216,
+}: InsightLineChartProps) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const upperStageRef = useRef<HTMLDivElement>(null);
+  const lowerStageRef = useRef<HTMLDivElement>(null);
+  const cachedLeftRef = useRef<number | null>(null);
+  const touchModeRef = useRef<"idle" | "undecided" | "scrub" | "scroll">("idle");
+
+  const [width, setWidth] = useState(0);
+  const [hoverState, setHoverState] = useState<{ rangeKey: InsightRangeKey; index: number } | null>(null);
+  const [isScrubbing, setIsScrubbing] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const el = upperStageRef.current;
+    if (!el) return;
+    let rafId = 0;
+    const initial = Math.round(el.clientWidth);
+    if (initial > 0) setWidth(initial);
+
+    const ro = new ResizeObserver(([entry]) => {
+      const nextW = Math.round(entry?.contentRect?.width ?? 0);
+      if (nextW > 0) {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        rafId = window.requestAnimationFrame(() => {
+          rafId = 0;
+          setWidth((prev) => (Math.abs(prev - nextW) > 1 ? nextW : prev));
+        });
+      }
+    });
+    ro.observe(el);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, []);
+
+  const n = data.length;
+  const lastElapsedIdx = useMemo(() => {
+    if (n === 0) return 0;
+    if (rangeKey !== "1D") return n - 1;
+    for (let i = n - 1; i >= 0; i--) {
+      if (!data[i].isFuture) return i;
+    }
+    return n - 1;
+  }, [data, n, rangeKey]);
+
+  const rawHoverIdx = hoverState && hoverState.rangeKey === rangeKey ? hoverState.index : null;
+  const isInspecting = rawHoverIdx !== null && n > 0;
+  const activeIdx =
+    n > 0 ? Math.min(Math.max(rawHoverIdx ?? lastElapsedIdx, 0), lastElapsedIdx) : 0;
+
+  const setHoverIdxForCurrentRange = (next: number | null | ((prev: number | null) => number | null)) => {
+    setHoverState((prev) => {
+      const prevIdx = prev && prev.rangeKey === rangeKey ? prev.index : null;
+      const resolved = typeof next === "function" ? next(prevIdx) : next;
+      if (resolved === null) return null;
+      const clamped = Math.min(Math.max(resolved, 0), Math.max(0, lastElapsedIdx));
+      if (prev && prev.rangeKey === rangeKey && prev.index === clamped) return prev;
+      return { rangeKey, index: clamped };
+    });
+  };
+
+  // Biểu đồ đường vùng phía trên: Số hộ khai báo (householdCount)
+  const householdValues = useMemo(
+    () => data.map((item) => Math.max(0, Number(item.householdCount) || 0)),
+    [data],
+  );
+  const elapsedHouseholdValues = useMemo(
+    () => householdValues.slice(0, lastElapsedIdx + 1),
+    [householdValues, lastElapsedIdx],
+  );
+  const hhScale = useMemo(() => buildFinancialScale(elapsedHouseholdValues), [elapsedHouseholdValues]);
+  const hhSpanY = Math.max(hhScale.yMax - hhScale.yMin, 1);
+
+  const hhTargetRatios = useMemo(
+    () => householdValues.map((v) => Math.min(Math.max((v - hhScale.yMin) / hhSpanY, 0), 1)),
+    [householdValues, hhScale.yMin, hhSpanY],
+  );
+  const { ratios: animatedHhRatios, isMorphing: hhMorphing } = useAnimatedRatios(hhTargetRatios);
+
+  // Biểu đồ xung nhịp phía dưới: Số lượng khai báo (value = journalCount + sprayCount + mốc quy trình độc lập)
+  const declarationValues = useMemo(
+    () => data.map((item) => Math.max(0, Number(item.value) || 0)),
+    [data],
+  );
+  const elapsedDeclarationValues = useMemo(
+    () => declarationValues.slice(0, lastElapsedIdx + 1),
+    [declarationValues, lastElapsedIdx],
+  );
+  const peakDeclarations = useMemo(
+    () => elapsedDeclarationValues.reduce((m, v) => Math.max(m, v), 0),
+    [elapsedDeclarationValues],
+  );
+  const impulseCeiling = useMemo(
+    () => buildImpulseCeiling(elapsedDeclarationValues),
+    [elapsedDeclarationValues],
+  );
+  const declTargetRatios = useMemo(
+    () => declarationValues.map((v) => Math.min(Math.max(v / Math.max(impulseCeiling, 1), 0), 1)),
+    [declarationValues, impulseCeiling],
+  );
+  const { ratios: animatedDeclRatios, isMorphing: declMorphing } = useAnimatedRatios(declTargetRatios);
+  const isMorphing = hhMorphing || declMorphing;
+
+  const isMobile = width > 0 && width < 540;
+  const upperSvgHeight = isMobile ? Math.min(height, 198) : height;
+  const plotTop = 8;
+  const plotBottom = upperSvgHeight - (isMobile ? 25 : 27);
+  const plotHeight = Math.max(plotBottom - plotTop, 1);
+
+  const lowerSvgHeight = isMobile ? 96 : 106;
+  const barTop = 6;
+  const barBottom = lowerSvgHeight - (isMobile ? 22 : 24);
+  const barPlotHeight = Math.max(barBottom - barTop, 1);
+
+  const formattedBandLabels = useMemo(
+    () => hhScale.bandLabels.map((val) => val.toLocaleString("vi-VN")),
+    [hhScale.bandLabels],
+  );
+  const maxYChars = useMemo(
+    () => formattedBandLabels.reduce((m, s) => Math.max(m, s.length), 2),
+    [formattedBandLabels],
+  );
+  const yAxisColWidth = isMobile
+    ? Math.max(38, Math.round(maxYChars * 7.2 + 14))
+    : Math.max(48, Math.round(maxYChars * 7.8 + 18));
+
+  const gridLeft = isMobile ? 10 : 12;
+  const gridRight = Math.max(gridLeft + 60, width - yAxisColWidth);
+  const plotLeft = gridLeft;
+  const plotRight = gridRight;
+  const plotSpan = Math.max(plotRight - plotLeft, 1);
+  const stepX = n > 1 ? plotSpan / (n - 1) : 0;
+
+  const geomRef = useRef<{ plotLeft: number; stepX: number; maxIdx: number; rangeKey: InsightRangeKey }>({
+    plotLeft,
+    stepX,
+    maxIdx: lastElapsedIdx,
+    rangeKey,
+  });
+  useIsomorphicLayoutEffect(() => {
+    geomRef.current = { plotLeft, stepX, maxIdx: lastElapsedIdx, rangeKey };
+  }, [plotLeft, stepX, lastElapsedIdx, rangeKey]);
+
+  useTouchScrubBinding(upperStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef);
+  useTouchScrubBinding(lowerStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef);
+
+  const hhPts = useMemo(
+    () =>
+      data.map((_, i) => ({
+        x: plotLeft + i * stepX,
+        y: plotBottom - (animatedHhRatios[i] ?? 0) * plotHeight,
+      })),
+    [data, animatedHhRatios, plotLeft, stepX, plotBottom, plotHeight],
+  );
+
+  const elapsedHhPts = useMemo(
+    () => hhPts.slice(0, lastElapsedIdx + 1),
+    [hhPts, lastElapsedIdx],
+  );
+
+  const polylinePath = useMemo(() => buildLinearPolylinePath(elapsedHhPts), [elapsedHhPts]);
+  const areaPath = useMemo(() => {
+    if (elapsedHhPts.length < 2 || !polylinePath) return "";
+    const lastPt = elapsedHhPts[elapsedHhPts.length - 1];
+    const firstPt = elapsedHhPts[0];
+    return `${polylinePath} L${lastPt.x.toFixed(2)},${plotBottom.toFixed(2)} L${firstPt.x.toFixed(2)},${plotBottom.toFixed(2)} Z`;
+  }, [polylinePath, elapsedHhPts, plotBottom]);
+
+  const xGridItems = useMemo(
+    () => buildXGridItems(data, hhPts, rangeKey, plotLeft, plotRight, isMobile),
+    [data, hhPts, rangeKey, plotLeft, plotRight, isMobile],
+  );
+
+  // Hạt chấm tròn chân biểu đồ xung nhịp bên dưới: giữ đúng mật độ hạt rời sắc nét kiểu Apple Fitness
+  const baselineDots = useMemo(() => {
+    if (n <= 0) return [];
+    const maxReadableDots = Math.max(16, Math.floor(plotSpan / (isMobile ? 3.5 : 3.9)));
+    if (n <= maxReadableDots) {
+      return hhPts.map((p) => p.x);
+    }
+    const count = Math.min(96, maxReadableDots);
+    const arr: number[] = [];
+    for (let k = 0; k < count; k++) {
+      arr.push(plotLeft + (k / Math.max(count - 1, 1)) * plotSpan);
+    }
+    return arr;
+  }, [n, hhPts, plotLeft, plotSpan, isMobile]);
+
+  const barStrokeWidth = useMemo(() => {
+    if (n <= 8) return isMobile ? 5 : 6.2;
+    if (n <= 32) return isMobile ? 3.4 : 4.4;
+    if (n <= 100) return isMobile ? 2.25 : 2.85;
+    if (n <= 190) return isMobile ? 1.65 : 2.2;
+    return isMobile ? 1.25 : 1.75;
+  }, [n, isMobile]);
+
+  const restingTone = useMemo(() => resolveRestingTrendTone(elapsedHouseholdValues), [elapsedHouseholdValues]);
+  const visualMode: "inspect" | "up" | "down" | "neutral" = isInspecting ? "inspect" : restingTone;
+
+  const palette =
+    visualMode === "inspect"
+      ? {
+          stroke: "#1da1f2",
+          gradTop: "#1da1f2",
+          gradTopOpacity: "0.31",
+          gradMidOpacity: "0.12",
+          gradBotOpacity: "0.015",
+        }
+      : visualMode === "down"
+        ? {
+            stroke: "#e03120",
+            gradTop: "#e03120",
+            gradTopOpacity: "0.25",
+            gradMidOpacity: "0.095",
+            gradBotOpacity: "0.012",
+          }
+        : visualMode === "up"
+          ? {
+              stroke: "#168a42",
+              gradTop: "#168a42",
+              gradTopOpacity: "0.23",
+              gradMidOpacity: "0.085",
+              gradBotOpacity: "0.012",
+            }
+          : {
+              stroke: "#1da1f2",
+              gradTop: "#1da1f2",
+              gradTopOpacity: "0.14",
+              gradMidOpacity: "0.05",
+              gradBotOpacity: "0.008",
+            };
 
   if (n === 0) {
     return null;
   }
 
-  const activePoint = pts[activeIdx] ?? { x: plotLeft, y: plotBottom };
+  const activePoint = hhPts[activeIdx] ?? { x: plotLeft, y: plotBottom };
   const activeData = data[activeIdx];
-  const rawActiveVal = Number(activeData?.value) || 0;
-  const formattedVal = rawActiveVal.toLocaleString("vi-VN");
+  const activeHouseholds = Math.max(0, Number(activeData?.householdCount) || 0);
+  const activeDeclarations = Math.max(0, Number(activeData?.value) || 0);
+  const activeJournalCnt = Math.max(0, Number(activeData?.journalCount) || 0);
+  const activeSprayCnt = Math.max(0, Number(activeData?.sprayCount) || 0);
 
-  const sprayCnt = Number(activeData?.sprayCount) || 0;
-  const journalCnt = Number(activeData?.journalCount) || 0;
-  const calloutHeader = activeData?.label ? `${activeData.label} - ${metricLabel}` : metricLabel;
-  const calloutSub =
-    sprayCnt > 0 && journalCnt > 0
-      ? `${journalCnt} canh tác, ${sprayCnt} phun thuốc`
-      : sprayCnt > 0 && journalCnt === 0
-        ? `${sprayCnt} lần phun thuốc`
-        : null;
+  const activeBarRatio = animatedDeclRatios[activeIdx] ?? 0;
+  const activeBarTopY =
+    activeDeclarations > 0
+      ? Math.min(barBottom - 3.5, barBottom - activeBarRatio * barPlotHeight)
+      : barBottom;
 
-  // Neo hộp chú thích phía trên đường cong nhưng không bao giờ che khuất điểm dữ liệu thực
-  const secondGridFromTopY = plotTop + plotHeight / INTERVAL_COUNT;
-  const pinY = Math.max(plotTop + 12, Math.min(secondGridFromTopY, activePoint.y - 24));
-  const estCalloutWidth = calloutSub ? (isMobile ? 162 : 176) : isMobile ? 138 : 154;
-  const canFitRight = width <= 0 || activePoint.x + 13 + estCalloutWidth <= width - 2;
-  const canFitLeft = activePoint.x - 13 - estCalloutWidth >= 2;
-  const flipCalloutLeft = !canFitRight && (canFitLeft || activePoint.x > width * 0.5);
+  const crosshairDateText = formatVietnameseCrosshairDate(activeData, rangeKey);
+  const activeAxisLabel = formatShortAxisPointLabel(activeData, rangeKey);
+  const formattedActiveHh = activeHouseholds.toLocaleString("vi-VN");
+  const formattedActiveDecl = activeDeclarations.toLocaleString("vi-VN");
+
+  const readoutHalfW = rangeKey === "1D" ? (isMobile ? 92 : 102) : isMobile ? 70 : 78;
+  const maxAnchorRight = Math.max(plotLeft + 40, width - 4);
+  const clampedReadoutX =
+    width > 0
+      ? Math.min(Math.max(activePoint.x, readoutHalfW + 2), Math.max(readoutHalfW + 2, maxAnchorRight - readoutHalfW))
+      : activePoint.x;
+  const activeLabelCollisionGap = isMobile ? 46 : 54;
 
   const selectAtClientX = (el: HTMLDivElement, clientX: number, forceMeasure = false) => {
-    if (n <= 1 || stepX <= 0) return;
+    if (lastElapsedIdx < 0 || stepX <= 0) return;
     if (forceMeasure || cachedLeftRef.current === null) {
       cachedLeftRef.current = el.getBoundingClientRect().left;
     }
     const relX = clientX - cachedLeftRef.current - plotLeft;
     const nextIdx = Math.round(relX / stepX);
-    const clamped = Math.min(Math.max(nextIdx, 0), n - 1);
-    setHoverIdx((prev) => (prev === clamped ? prev : clamped));
+    const clamped = Math.min(Math.max(nextIdx, 0), lastElapsedIdx);
+    setHoverIdxForCurrentRange(clamped);
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -522,11 +791,13 @@ export default function InsightLineChart({
       return;
     }
     cachedLeftRef.current = e.currentTarget.getBoundingClientRect().left;
+    selectAtClientX(e.currentTarget, e.clientX);
   };
 
   const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
     cachedLeftRef.current = e.currentTarget.getBoundingClientRect().left;
+    selectAtClientX(e.currentTarget, e.clientX);
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -538,178 +809,405 @@ export default function InsightLineChart({
     selectAtClientX(e.currentTarget, e.clientX);
   };
 
+  const handlePointerLeave = (e: PointerEvent<HTMLDivElement>) => {
+    cachedLeftRef.current = null;
+    if (e.pointerType !== "touch") setHoverState(null);
+  };
+
+  const handlePointerCancel = () => {
+    cachedLeftRef.current = null;
+    setIsScrubbing(false);
+    setHoverState(null);
+  };
+
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
+    if ("ontouchstart" in window && touchModeRef.current === "idle") return;
     selectAtClientX(e.currentTarget, e.clientX, true);
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowRight") {
-      setHoverIdx(Math.min(activeIdx + 1, n - 1));
+      setHoverIdxForCurrentRange((prev) => Math.min((prev ?? lastElapsedIdx) + 1, lastElapsedIdx));
     } else if (e.key === "ArrowLeft") {
-      setHoverIdx(Math.max(activeIdx - 1, 0));
+      setHoverIdxForCurrentRange((prev) => Math.max((prev ?? lastElapsedIdx) - 1, 0));
+    } else if (e.key === "Home") {
+      setHoverIdxForCurrentRange(0);
+    } else if (e.key === "End") {
+      setHoverIdxForCurrentRange(lastElapsedIdx);
     } else if (e.key === "Escape") {
-      setHoverIdx(null);
+      setHoverIdxForCurrentRange(null);
     } else {
       return;
     }
     e.preventDefault();
   };
 
+  const crispLeft = Math.round(gridLeft) + 0.5;
+  const crispRight = Math.round(gridRight) + 0.5;
+  const crispBottom = Math.round(plotBottom) + 0.5;
+  const crispActiveX = Math.round(activePoint.x) + 0.5;
+
+  const displayedImpulseNumber = isInspecting ? activeDeclarations : periodDeclarations;
+  const impulseSubDetail = isInspecting
+    ? activeDeclarations > 0 && activeSprayCnt > 0 && activeJournalCnt > 0
+      ? `${activeJournalCnt.toLocaleString("vi-VN")} canh tác, ${activeSprayCnt.toLocaleString("vi-VN")} phun thuốc`
+      : activeDeclarations > 0 && activeSprayCnt > 0 && activeJournalCnt === 0
+        ? `${activeSprayCnt.toLocaleString("vi-VN")} lần phun thuốc`
+        : activeDeclarations > 0
+          ? `${formattedActiveHh} hộ tham gia, ${activeJournalCnt.toLocaleString("vi-VN")} canh tác`
+          : "Chưa có khai báo tại mốc này"
+    : rangeKey !== "1D"
+      ? `Hôm nay: ${todayDeclarations.toLocaleString("vi-VN")} lượt`
+      : peakDeclarations > 0
+        ? `Cao nhất khung 15 phút: ${peakDeclarations.toLocaleString("vi-VN")} lượt`
+        : "Chưa có khai báo hôm nay";
+
   return (
-    <div
-      ref={wrapRef}
-      className={`dash-insight-stage${isMorphing ? " is-morphing" : ""}${isScrubbing ? " is-scrubbing" : ""}`}
-      style={{ minHeight: svgHeight }}
-      role="img"
-      aria-label={`${ariaLabel}: ngày ${activeData?.label ?? ""}, ${formattedVal} ${metricLabel.toLowerCase()}`}
-      tabIndex={0}
-      onPointerDown={handlePointerDown}
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={(e) => {
-        cachedLeftRef.current = null;
-        if (e.pointerType !== "touch") setHoverIdx(null);
-      }}
-      onPointerCancel={() => {
-        cachedLeftRef.current = null;
-        setIsScrubbing(false);
-      }}
-      onClick={handleClick}
-      onBlur={() => setHoverIdx(null)}
-      onKeyDown={handleKeyDown}
-    >
-      {width > 0 && (
-        <>
-          <svg
-            width={width}
-            height={svgHeight}
-            className="dash-insight-svg"
-            aria-hidden="true"
-          >
+    <div className="dash-fin-wrap">
+      {/* Dải điều khiển phía trên lưới: bình thường hiện 6 mốc thời gian, khi trỏ/vuốt hiện ngày và cặp chỉ số Hộ - Lượt cùng trục tâm */}
+      <div className={`dash-fin-topstrip${isInspecting ? " is-inspecting" : ""}`}>
+        {isInspecting && width > 0 ? (
+          <div className="dash-fin-readout" aria-hidden="true">
+            <div className="dash-fin-readout-group" style={{ left: clampedReadoutX }}>
+              <span className="dash-fin-readout-date">{crosshairDateText}</span>
+              <span className="dash-fin-readout-pair">
+                <strong className="dash-fin-readout-hh">{formattedActiveHh} hộ</strong>
+                <strong className="dash-fin-readout-decl">{formattedActiveDecl} lượt</strong>
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="dash-insight-range" role="group" aria-label="Khung thời gian biểu đồ">
+            {ranges.map((opt) => {
+              const active = rangeKey === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`dash-insight-range-btn${active ? " is-active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => {
+                    setHoverState(null);
+                    setIsScrubbing(false);
+                    onRangeChange(opt.key);
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* TẦNG 1: Biểu đồ đường vùng tài chính thể hiện SỐ HỘ KHAI BÁO */}
+      <div
+        ref={upperStageRef}
+        className={`dash-insight-stage${isMorphing ? " is-morphing" : ""}${isScrubbing ? " is-scrubbing" : ""}`}
+        style={{ minHeight: upperSvgHeight }}
+        role="img"
+        aria-label={`${ariaLabel}: ${crosshairDateText}, ${formattedActiveHh} hộ khai báo với ${formattedActiveDecl} lượt khai báo`}
+        tabIndex={0}
+        onPointerDown={handlePointerDown}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        onPointerCancel={handlePointerCancel}
+        onClick={handleClick}
+        onBlur={() => setHoverState(null)}
+        onKeyDown={handleKeyDown}
+      >
+        {width > 0 && (
+          <svg width={width} height={upperSvgHeight} className="dash-insight-svg" aria-hidden="true">
             <defs>
-              <linearGradient id={`${uid}-dot`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#343438" />
-                <stop offset="100%" stopColor="#111113" />
-              </linearGradient>
               <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#18181b" stopOpacity="0.065" />
-                <stop offset="100%" stopColor="#18181b" stopOpacity="0.0" />
+                <stop offset="0%" stopColor={palette.gradTop} stopOpacity={palette.gradTopOpacity} />
+                <stop offset="62%" stopColor={palette.gradTop} stopOpacity={palette.gradMidOpacity} />
+                <stop offset="100%" stopColor={palette.gradTop} stopOpacity={palette.gradBotOpacity} />
               </linearGradient>
             </defs>
 
-            {/* Hệ đường lưới ngang mảnh và trục tung bên trái */}
-            {ticks.map((tickVal) => {
-              const rawY = plotBottom - (tickVal / yMax) * plotHeight;
+            {/* Lưới ngang 4 dải đều + nhãn số hộ nằm dọc cột bên phải */}
+            {Array.from({ length: BAND_COUNT + 1 }, (_, b) => {
+              const rawY = plotTop + (b / BAND_COUNT) * plotHeight;
               const crispY = Math.round(rawY) + 0.5;
+              const isBaseline = b === BAND_COUNT;
+              const labelText = !isBaseline ? formattedBandLabels[b] : null;
               return (
-                <g key={tickVal}>
-                  <text
-                    x={0}
-                    y={rawY}
-                    textAnchor="start"
-                    dominantBaseline="central"
-                    className="dash-insight-y-label"
-                  >
-                    {tickVal.toLocaleString("vi-VN")}
-                  </text>
+                <g key={`h-${b}`}>
                   <line
-                    x1={gridLeft}
+                    x1={crispLeft}
                     y1={crispY}
-                    x2={gridRight}
+                    x2={isBaseline ? Math.max(crispRight, width - 1) : crispRight}
                     y2={crispY}
-                    stroke="#ececee"
+                    stroke={isBaseline ? "#d5d8de" : "#eaecf0"}
                     strokeWidth={1}
                   />
+                  {labelText !== null && (
+                    <text
+                      x={gridRight + (isMobile ? 8 : 11)}
+                      y={rawY + (isMobile ? 11 : 12)}
+                      textAnchor="start"
+                      dominantBaseline="central"
+                      className="dash-insight-y-label"
+                    >
+                      {labelText}
+                    </text>
+                  )}
                 </g>
               );
             })}
 
-            {/* Lớp nền bóng nhẹ dưới đường cong giúp đọc độ cao trực quan */}
+            <line x1={crispLeft} y1={plotTop} x2={crispLeft} y2={crispBottom} stroke="#eaecf0" strokeWidth={1} />
+            <line x1={crispRight} y1={plotTop} x2={crispRight} y2={crispBottom} stroke="#eaecf0" strokeWidth={1} />
+
+            {xGridItems.map((item) => {
+              const crispX = Math.round(item.x) + 0.5;
+              const hasLabel = item.label !== null;
+              const hideForActive =
+                isInspecting && Boolean(activeAxisLabel) && Math.abs(item.x - activePoint.x) < activeLabelCollisionGap;
+              return (
+                <g key={`v-${item.index}`}>
+                  {Math.abs(crispX - crispLeft) > 1.5 && Math.abs(crispX - crispRight) > 1.5 && (
+                    <line
+                      x1={crispX}
+                      y1={plotTop}
+                      x2={crispX}
+                      y2={crispBottom}
+                      stroke="#eaecf0"
+                      strokeWidth={1}
+                    />
+                  )}
+                  {hasLabel && (
+                    <>
+                      <line
+                        x1={crispX}
+                        y1={crispBottom}
+                        x2={crispX}
+                        y2={crispBottom + 5}
+                        stroke="#cfd4dc"
+                        strokeWidth={1}
+                      />
+                      {!hideForActive && (
+                        <text
+                          x={item.x}
+                          y={plotBottom + (isMobile ? 16 : 18)}
+                          textAnchor="middle"
+                          className="dash-insight-x-label"
+                        >
+                          {item.label}
+                        </text>
+                      )}
+                    </>
+                  )}
+                </g>
+              );
+            })}
+
             {areaPath && <path d={areaPath} fill={`url(#${uid}-area)`} />}
 
-            {/* Đường cong chính nét liền màu đen than */}
-            <path
-              d={curvePath}
-              fill="none"
-              stroke="#18181b"
-              strokeWidth={isMobile ? 2.25 : 2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            {polylinePath && (
+              <path
+                d={polylinePath}
+                fill="none"
+                stroke={palette.stroke}
+                strokeWidth={isInspecting ? 2 : 1.85}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            )}
 
-            {/* Đường gióng dọc nét đứt tại mốc đang chọn */}
-            <line
-              x1={activePoint.x}
-              y1={plotTop}
-              x2={activePoint.x}
-              y2={plotBottom}
-              stroke="#18181b"
-              strokeWidth={1.5}
-              strokeDasharray="4 3"
-              className="dash-insight-guide"
-            />
-
-            {/* Điểm neo chính xác ngay trên đường cong tại giá trị thực tế */}
-            <circle
-              cx={activePoint.x}
-              cy={activePoint.y}
-              r={4.25}
-              fill="#ffffff"
-              stroke="#18181b"
-              strokeWidth={2.25}
-              className="dash-insight-curve-dot"
-            />
-
-            {/* Nút tròn đen đối chiếu hộp chú thích trên đường gióng dọc */}
-            <circle cx={activePoint.x} cy={pinY} r={8.5} fill="#ffffff" className="dash-insight-pin" />
-            <circle cx={activePoint.x} cy={pinY} r={6.5} fill={`url(#${uid}-dot)`} className="dash-insight-pin" />
-
-            {/* Nhãn ngày tháng trục hoành (luôn tránh đè chữ tại cả điểm mặc định lẫn điểm đang trỏ) */}
-            {(() => {
-              const halfLabelW = isMobile ? 17 : 19;
-              const minX = gridLeft + halfLabelW;
-              const maxX = Math.max(minX, width - (isMobile ? 2 : 4) - halfLabelW);
-              const clampX = (rawX: number) => Math.min(Math.max(rawX, minX), maxX);
-              const activeLabelX = clampX(activePoint.x);
-              const minActiveClearance = isMobile ? 40 : 46;
-
-              return data.map((pt, i) => {
-                const isSelected = i === activeIdx;
-                if (!visibleXIndices.has(i) && !isSelected) return null;
-                const x = clampX(pts[i]?.x ?? plotLeft);
-                if (!isSelected && Math.abs(x - activeLabelX) < minActiveClearance) {
-                  return null;
-                }
-                return (
+            {isInspecting && (
+              <g className="dash-fin-crosshair">
+                <line
+                  x1={crispActiveX}
+                  y1={Math.max(0, plotTop - 6)}
+                  x2={crispActiveX}
+                  y2={Math.min(upperSvgHeight, plotBottom + 5)}
+                  stroke="#1da1f2"
+                  strokeWidth={1.5}
+                />
+                <circle
+                  cx={activePoint.x}
+                  cy={activePoint.y}
+                  r={isMobile ? 5.75 : 6.25}
+                  fill="#38bdf8"
+                  stroke="#121212"
+                  strokeWidth={2}
+                />
+                {activeAxisLabel && (
                   <text
-                    key={pt.dateIso ?? `${pt.label}-${i}`}
-                    x={x}
-                    y={plotBottom + (isMobile ? 22 : 25)}
+                    x={activePoint.x}
+                    y={plotBottom + (isMobile ? 16 : 18)}
                     textAnchor="middle"
-                    className={`dash-insight-x-label${isSelected ? " is-active" : ""}`}
+                    className="dash-insight-x-label is-active"
                   >
-                    {pt.label}
+                    {activeAxisLabel}
                   </text>
-                );
-              });
-            })()}
+                )}
+              </g>
+            )}
           </svg>
+        )}
+      </div>
 
-          {/* Hộp chú thích nền đen có mũi nhọn trỏ vào nút tròn */}
-          <div
-            className={`dash-insight-callout${flipCalloutLeft ? " is-left" : " is-right"}`}
-            style={{
-              left: flipCalloutLeft ? activePoint.x - 13 : activePoint.x + 13,
-              top: pinY,
-            }}
-            aria-hidden="true"
-          >
-            <span className="dash-insight-callout-label">{calloutHeader}</span>
-            <strong className="dash-insight-callout-val">{formattedVal}</strong>
-            {calloutSub && <span className="dash-insight-callout-sub">{calloutSub}</span>}
+      {/* TẦNG 2: Biểu đồ xung nhịp lồng bên dưới thể hiện SỐ LƯỢNG KHAI BÁO (1 hộ có thể khai báo nhiều lần/ngày) */}
+      <div className="dash-impulse-panel">
+        <div className="dash-impulse-head">
+          <div className="dash-impulse-title-block">
+            <span className="dash-impulse-label">
+              {isInspecting ? `Số lượng khai báo (${crosshairDateText})` : "Số lượng khai báo"}
+            </span>
+            <div className="dash-impulse-hero">
+              <strong className="dash-impulse-num">{displayedImpulseNumber.toLocaleString("vi-VN")}</strong>
+              <span className="dash-impulse-unit">LƯỢT</span>
+            </div>
           </div>
-        </>
-      )}
+          <span className="dash-impulse-meta">{impulseSubDetail}</span>
+        </div>
+
+        <div
+          ref={lowerStageRef}
+          className={`dash-impulse-stage${isScrubbing ? " is-scrubbing" : ""}`}
+          style={{ minHeight: lowerSvgHeight }}
+          onPointerDown={handlePointerDown}
+          onPointerEnter={handlePointerEnter}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+          onPointerCancel={handlePointerCancel}
+          onClick={handleClick}
+        >
+          {width > 0 && (
+            <svg width={width} height={lowerSvgHeight} className="dash-insight-svg" aria-hidden="true">
+              {/* 3 đường chấm ngang mảnh chia tầng tham chiếu + nhãn trần đỉnh sát góc trái trên */}
+              {Array.from({ length: IMPULSE_TIERS }, (_, t) => {
+                const rawY = barTop + (t / IMPULSE_TIERS) * barPlotHeight;
+                const crispY = Math.round(rawY) + 0.5;
+                return (
+                  <line
+                    key={`imp-tier-${t}`}
+                    x1={crispLeft}
+                    y1={crispY}
+                    x2={crispRight}
+                    y2={crispY}
+                    stroke="#c8cdd5"
+                    strokeWidth={1}
+                    strokeDasharray="1.4 2.6"
+                  />
+                );
+              })}
+
+              <text
+                x={plotLeft}
+                y={barTop + (isMobile ? 11 : 12)}
+                textAnchor="start"
+                dominantBaseline="central"
+                className="dash-impulse-scale-label"
+              >
+                {impulseCeiling.toLocaleString("vi-VN")} LƯỢT
+              </text>
+
+              {/* Chuỗi hạt chấm tròn mảnh dọc đường đáy chuẩn biểu đồ xung nhịp */}
+              {baselineDots.map((dotX, idx) => (
+                <circle
+                  key={`bdot-${idx}`}
+                  cx={dotX}
+                  cy={barBottom}
+                  r={isMobile ? 1.15 : 1.25}
+                  fill="#fa114f"
+                  fillOpacity={isInspecting ? 0.45 : 0.82}
+                />
+              ))}
+
+              {/* Các thanh xung dọc đầu tròn biểu diễn tổng số lượt khai báo tại từng mốc */}
+              {data.map((pt, i) => {
+                const declVal = Math.max(0, Number(pt.value) || 0);
+                if (declVal <= 0 || pt.isFuture) return null;
+                const x = hhPts[i]?.x ?? plotLeft;
+                const ratio = animatedDeclRatios[i] ?? 0;
+                const topY = Math.min(barBottom - 3.5, barBottom - ratio * barPlotHeight);
+                const isSelectedBar = isInspecting && i === activeIdx;
+                return (
+                  <line
+                    key={`bar-${pt.dateIso ?? i}-${pt.slot ?? i}`}
+                    x1={x}
+                    y1={barBottom}
+                    x2={x}
+                    y2={topY}
+                    stroke="#fa114f"
+                    strokeOpacity={isInspecting && !isSelectedBar ? 0.36 : 1}
+                    strokeWidth={isSelectedBar ? barStrokeWidth + 0.9 : barStrokeWidth}
+                    strokeLinecap="round"
+                  />
+                );
+              })}
+
+              {/* Trục gióng dọc đồng bộ từ biểu đồ số hộ bên trên xuyên thẳng xuống thanh số lượt khai báo */}
+              {isInspecting && (
+                <g className="dash-impulse-crosshair">
+                  <line
+                    x1={crispActiveX}
+                    y1={0}
+                    x2={crispActiveX}
+                    y2={barBottom + 5}
+                    stroke="#fa114f"
+                    strokeOpacity={0.55}
+                    strokeWidth={1.25}
+                  />
+                  <circle
+                    cx={activePoint.x}
+                    cy={activeBarTopY}
+                    r={isMobile ? 4.5 : 5}
+                    fill="#fa114f"
+                    stroke="#121212"
+                    strokeWidth={1.85}
+                  />
+                  {activeAxisLabel && (
+                    <text
+                      x={activePoint.x}
+                      y={barBottom + (isMobile ? 16 : 18)}
+                      textAnchor="middle"
+                      className="dash-impulse-x-label is-active"
+                    >
+                      {activeAxisLabel}
+                    </text>
+                  )}
+                </g>
+              )}
+
+              {/* Nhãn mốc thời gian căn chính giữa ngay dưới vị trí từng cột biểu đồ */}
+              {xGridItems.map((item) => {
+                if (item.label === null) return null;
+                const crispX = Math.round(item.x) + 0.5;
+                const hideForActive =
+                  isInspecting && Boolean(activeAxisLabel) && Math.abs(item.x - activePoint.x) < activeLabelCollisionGap;
+                return (
+                  <g key={`imp-x-${item.index}`}>
+                    <line
+                      x1={crispX}
+                      y1={barBottom + 2}
+                      x2={crispX}
+                      y2={barBottom + 6}
+                      stroke="#cfd4dc"
+                      strokeWidth={1}
+                    />
+                    {!hideForActive && (
+                      <text
+                        x={item.x}
+                        y={barBottom + (isMobile ? 16 : 18)}
+                        textAnchor="middle"
+                        className="dash-impulse-x-label"
+                      >
+                        {item.label}
+                      </text>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -52,6 +52,18 @@ export interface DashboardDailyActivityPoint {
   householdCount?: number;
 }
 
+export interface DashboardHourlyActivityPoint {
+  date: string;
+  slot?: number;
+  hour: number;
+  label: string;
+  isFuture?: boolean;
+  count: number;
+  journalCount?: number;
+  sprayCount?: number;
+  householdCount?: number;
+}
+
 export interface DashboardViolation {
   id: number;
   severity: "critical" | "warning";
@@ -86,6 +98,8 @@ export interface DashboardSummary {
   villages?: DashboardVillage[];
   journalTrend?: DashboardTrendPoint[];
   dailyActivity?: DashboardDailyActivityPoint[];
+  hourlyActivity?: DashboardHourlyActivityPoint[];
+  activeHouseholdsByRange?: Partial<Record<"1D" | "1W" | "1M" | "3M" | "6M" | "1Y", number>>;
   labTests?: { total?: number; pass?: number; fail?: number };
   recentViolations?: DashboardViolation[];
   pendingApprovals?: DashboardPendingApproval[];
