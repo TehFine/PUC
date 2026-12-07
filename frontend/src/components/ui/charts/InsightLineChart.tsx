@@ -39,6 +39,9 @@ interface InsightLineChartProps {
   rangeKey: InsightRangeKey;
   ranges: readonly InsightRangeOption[];
   onRangeChange: (next: InsightRangeKey) => void;
+  periodHouseholds?: number;
+  todayHouseholds?: number;
+  registeredHouseholds?: number;
   periodDeclarations: number;
   todayDeclarations: number;
   ariaLabel: string;
@@ -265,13 +268,24 @@ function formatShortAxisPointLabel(pt: InsightPoint | undefined, rangeKey: Insig
   return pt.label;
 }
 
-interface XGridItem {
+export interface XGridItem {
   index: number;
   x: number;
   label: string | null;
 }
 
-function buildXGridItems(
+function clampAxisLabelX(rawX: number, label: string, svgWidth: number, isMobile: boolean): number {
+  if (svgWidth <= 0 || !label) return rawX;
+  const charPx = isMobile ? 3.45 : 3.75;
+  const halfW = label.length * charPx + 3;
+  const bleedAllowance = isMobile ? 8 : 14;
+  const minX = halfW - bleedAllowance;
+  const maxX = svgWidth - halfW + bleedAllowance;
+  if (minX >= maxX) return svgWidth / 2;
+  return Math.min(Math.max(rawX, minX), maxX);
+}
+
+export function buildXGridItems(
   data: readonly InsightPoint[],
   pts: readonly { x: number; y: number }[],
   rangeKey: InsightRangeKey,
@@ -285,7 +299,7 @@ function buildXGridItems(
   const stepX = plotSpan / (n - 1);
 
   if (rangeKey === "1D" && n >= 48) {
-    // Chuẩn 96 khung 15 phút: nhãn giờ nằm chính giữa ngay dưới cột 00:00, 06:00, 12:00, 18:00 và lưới phụ mỗi 3 giờ
+    // Chuẩn 96 khung 15 phút: vạch và nhãn giờ nằm chính xác tại cột 00:00 (0), 06:00 (24), 12:00 (48), 18:00 (72), lưới phụ mỗi 3 giờ
     const items: XGridItem[] = [];
     const step3h = Math.max(1, Math.round(n / 8));
     for (let i = 0; i < n; i += step3h) {
@@ -298,8 +312,8 @@ function buildXGridItems(
   }
 
   if (rangeKey === "1W") {
-    // Neo ngược từ mốc hôm nay (n - 1) để cột ngày hiện tại luôn có nhãn ngày nằm chính giữa ngay bên dưới
-    const labelStride = stepX < (isMobile ? 48 : 56) ? 2 : 1;
+    // Neo ngược từ ngày hôm nay (n - 1): màn rộng hiện đủ 7/7 ngày, màn rất hẹp cách đều 2 ngày và luôn giữ hôm nay
+    const labelStride = stepX < (isMobile ? 44 : 52) ? 2 : 1;
     const items: XGridItem[] = [];
     for (let i = 0; i < n; i++) {
       const x = pts[i]?.x ?? plotLeft;
@@ -315,8 +329,8 @@ function buildXGridItems(
   }
 
   if (rangeKey === "1M") {
-    // Bước lùi đều từ cột hôm nay (n - 1) để ngày cuối cùng (hôm nay) luôn hiển thị chuẩn dưới thanh cuối
-    const stride = 5 * stepX < (isMobile ? 46 : 56) ? 7 : 5;
+    // Chia bước lùi đều từ cột hôm nay (n - 1) để mỗi vạch ngày trùng khít 100% tâm cột ngày thực tế đó
+    const stride = 5 * stepX < (isMobile ? 44 : 54) ? 7 : 5;
     const indices: number[] = [];
     for (let i = n - 1; i >= 0; i -= stride) {
       indices.push(i);
@@ -329,68 +343,80 @@ function buildXGridItems(
     }));
   }
 
-  const candidates: { index: number; label: string; isMajor: boolean }[] = [];
-
   if (rangeKey === "3M" || rangeKey === "6M" || rangeKey === "1Y") {
-    let prevMonth = -1;
+    // Chỉ neo vạch tháng đúng vào ngày mùng 1 đầu tháng (parsed.day === 1) để số ngày giữa 2 vạch tháng khớp tuyệt đối lịch thực tế
+    const firstOfMonths: { index: number; month: number; x: number }[] = [];
+    const midMonths: { index: number; x: number }[] = [];
+
     for (let i = 0; i < n; i++) {
       const parsed = parseIsoParts(data[i].dateIso);
       if (!parsed) continue;
-      if (i === 0) {
-        prevMonth = parsed.month;
-        if (parsed.day <= 3) {
-          candidates.push({ index: i, label: `Tháng ${parsed.month}`, isMajor: true });
-        }
-        continue;
-      }
-      if (parsed.month !== prevMonth) {
-        prevMonth = parsed.month;
-        candidates.push({ index: i, label: `Tháng ${parsed.month}`, isMajor: true });
+      const x = pts[i]?.x ?? plotLeft;
+      if (parsed.day === 1) {
+        firstOfMonths.push({ index: i, month: parsed.month, x });
       } else if (rangeKey === "3M" && parsed.day === 15) {
-        candidates.push({ index: i, label: "", isMajor: false });
+        midMonths.push({ index: i, x });
       }
     }
-  } else {
-    const stride = n <= 10 ? 2 : 3;
-    for (let i = n - 1; i >= 0; i -= stride) {
-      candidates.push({ index: i, label: data[i].label, isMajor: true });
+
+    if (firstOfMonths.length > 0) {
+      const mCount = firstOfMonths.length;
+      const avgMonthGap =
+        mCount > 1
+          ? (firstOfMonths[mCount - 1].x - firstOfMonths[0].x) / (mCount - 1)
+          : plotSpan;
+      const minMonthLabelPx = isMobile ? 62 : 74;
+      const stepChoices = [1, 2, 3, 4, 6, 12];
+      let monthLabelStep = 1;
+      for (const candidateStep of stepChoices) {
+        if (candidateStep * avgMonthGap >= minMonthLabelPx) {
+          monthLabelStep = candidateStep;
+          break;
+        }
+        monthLabelStep = candidateStep;
+      }
+      const gridMonthStep = avgMonthGap >= (isMobile ? 24 : 30) ? 1 : monthLabelStep;
+
+      const out: XGridItem[] = [];
+      for (let mIdx = 0; mIdx < mCount; mIdx++) {
+        const distFromLatestMonth = mCount - 1 - mIdx;
+        if (distFromLatestMonth % gridMonthStep !== 0 && distFromLatestMonth % monthLabelStep !== 0) {
+          continue;
+        }
+        const m = firstOfMonths[mIdx];
+        const showLabel = distFromLatestMonth % monthLabelStep === 0;
+        out.push({
+          index: m.index,
+          x: m.x,
+          label: showLabel ? `Tháng ${m.month}` : null,
+        });
+      }
+
+      if (rangeKey === "3M" && avgMonthGap >= (isMobile ? 76 : 96)) {
+        for (const mid of midMonths) {
+          out.push({ index: mid.index, x: mid.x, label: null });
+        }
+        out.sort((a, b) => a.index - b.index);
+      }
+      return out;
     }
-    candidates.reverse();
   }
 
-  const minGridGap = isMobile ? 32 : 42;
-  const filteredGrid: { index: number; label: string; isMajor: boolean; x: number }[] = [];
-  for (const c of candidates) {
-    const x = pts[c.index]?.x ?? plotLeft;
-    if (x < plotLeft - 0.5 || x > plotRight + 0.5) continue;
-    const prev = filteredGrid[filteredGrid.length - 1];
-    if (prev && x - prev.x < minGridGap) continue;
-    filteredGrid.push({ ...c, x });
+  const stride = n <= 10 ? 2 : 3;
+  const fallbackIndices: number[] = [];
+  for (let i = n - 1; i >= 0; i -= stride) {
+    fallbackIndices.push(i);
   }
-
-  const minLabelGap =
-    rangeKey === "3M" || rangeKey === "6M" || rangeKey === "1Y"
-      ? isMobile
-        ? 64
-        : 78
-      : isMobile
-        ? 48
-        : 58;
-
+  fallbackIndices.reverse();
+  const minLabelGap = isMobile ? 48 : 58;
   let lastLabeledX = -Infinity;
-  return filteredGrid.map((item) => {
-    const canShowLabel =
-      item.isMajor &&
-      Boolean(item.label) &&
-      item.x >= plotLeft - 0.5 &&
-      item.x <= plotRight + 0.5 &&
-      item.x - lastLabeledX >= minLabelGap;
-
-    if (canShowLabel) {
-      lastLabeledX = item.x;
-      return { index: item.index, x: item.x, label: item.label };
+  return fallbackIndices.map((idx) => {
+    const x = pts[idx]?.x ?? plotLeft;
+    if (x - lastLabeledX >= minLabelGap) {
+      lastLabeledX = x;
+      return { index: idx, x, label: formatShortAxisPointLabel(data[idx], rangeKey) };
     }
-    return { index: item.index, x: item.x, label: null };
+    return { index: idx, x, label: null };
   });
 }
 
@@ -409,13 +435,36 @@ function resolveRestingTrendTone(values: readonly number[]): "up" | "down" | "ne
   return latest < baseline ? "down" : "up";
 }
 
+function mapClientXToIndex(
+  clientX: number,
+  rect: { left: number; width: number },
+  svgWidth: number,
+  plotLeft: number,
+  stepX: number,
+  maxIdx: number,
+): number {
+  const svgX =
+    rect.width > 0 && svgWidth > 0
+      ? ((clientX - rect.left) / rect.width) * svgWidth
+      : clientX - rect.left;
+  const relX = svgX - plotLeft;
+  const nextIdx = Math.round(relX / stepX);
+  return Math.min(Math.max(nextIdx, 0), maxIdx);
+}
+
 function useTouchScrubBinding(
   stageRef: RefObject<HTMLDivElement | null>,
-  geomRef: RefObject<{ plotLeft: number; stepX: number; maxIdx: number; rangeKey: InsightRangeKey }>,
+  geomRef: RefObject<{
+    svgWidth: number;
+    plotLeft: number;
+    stepX: number;
+    maxIdx: number;
+    rangeKey: InsightRangeKey;
+  }>,
   setHoverState: React.Dispatch<React.SetStateAction<{ rangeKey: InsightRangeKey; index: number } | null>>,
   setIsScrubbing: React.Dispatch<React.SetStateAction<boolean>>,
   touchModeRef: RefObject<"idle" | "undecided" | "scrub" | "scroll">,
-  cachedLeftRef: RefObject<number | null>,
+  cachedRectRef: RefObject<{ left: number; width: number } | null>,
 ) {
   useEffect(() => {
     const el = stageRef.current;
@@ -424,14 +473,13 @@ function useTouchScrubBinding(
     let startY = 0;
 
     const applyClientX = (clientX: number, forceMeasure = false) => {
-      const { plotLeft: pLeft, stepX: sX, maxIdx, rangeKey: curRange } = geomRef.current;
+      const { svgWidth, plotLeft: pLeft, stepX: sX, maxIdx, rangeKey: curRange } = geomRef.current;
       if (maxIdx < 0 || sX <= 0) return;
-      if (forceMeasure || cachedLeftRef.current === null) {
-        cachedLeftRef.current = el.getBoundingClientRect().left;
+      if (forceMeasure || cachedRectRef.current === null) {
+        const r = el.getBoundingClientRect();
+        cachedRectRef.current = { left: r.left, width: r.width };
       }
-      const relX = clientX - cachedLeftRef.current - pLeft;
-      const nextIdx = Math.round(relX / sX);
-      const clamped = Math.min(Math.max(nextIdx, 0), maxIdx);
+      const clamped = mapClientXToIndex(clientX, cachedRectRef.current, svgWidth, pLeft, sX, maxIdx);
       setHoverState((prev) =>
         prev && prev.rangeKey === curRange && prev.index === clamped
           ? prev
@@ -483,7 +531,7 @@ function useTouchScrubBinding(
 
     const endTouch = () => {
       touchModeRef.current = "idle";
-      cachedLeftRef.current = null;
+      cachedRectRef.current = null;
       setIsScrubbing(false);
       setHoverState(null);
     };
@@ -498,7 +546,7 @@ function useTouchScrubBinding(
       el.removeEventListener("touchend", endTouch);
       el.removeEventListener("touchcancel", endTouch);
     };
-  }, [stageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef]);
+  }, [stageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedRectRef]);
 }
 
 export default function InsightLineChart({
@@ -506,6 +554,9 @@ export default function InsightLineChart({
   rangeKey,
   ranges,
   onRangeChange,
+  periodHouseholds = 0,
+  todayHouseholds = 0,
+  registeredHouseholds = 0,
   periodDeclarations,
   todayDeclarations,
   ariaLabel,
@@ -514,7 +565,7 @@ export default function InsightLineChart({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const upperStageRef = useRef<HTMLDivElement>(null);
   const lowerStageRef = useRef<HTMLDivElement>(null);
-  const cachedLeftRef = useRef<number | null>(null);
+  const cachedRectRef = useRef<{ left: number; width: number } | null>(null);
   const touchModeRef = useRef<"idle" | "undecided" | "scrub" | "scroll">("idle");
 
   const [width, setWidth] = useState(0);
@@ -525,16 +576,24 @@ export default function InsightLineChart({
     const el = upperStageRef.current;
     if (!el) return;
     let rafId = 0;
-    const initial = Math.round(el.clientWidth);
-    if (initial > 0) setWidth(initial);
+    const measureNow = () => {
+      const rectW = el.getBoundingClientRect().width;
+      const next = Math.round(rectW > 0 ? rectW : el.clientWidth);
+      if (next > 0) {
+        setWidth((prev) => (prev !== next ? next : prev));
+      }
+    };
+    measureNow();
 
     const ro = new ResizeObserver(([entry]) => {
-      const nextW = Math.round(entry?.contentRect?.width ?? 0);
+      cachedRectRef.current = null;
+      const rawW = entry?.contentRect?.width ?? el.getBoundingClientRect().width;
+      const nextW = Math.round(rawW);
       if (nextW > 0) {
         if (rafId) window.cancelAnimationFrame(rafId);
         rafId = window.requestAnimationFrame(() => {
           rafId = 0;
-          setWidth((prev) => (Math.abs(prev - nextW) > 1 ? nextW : prev));
+          setWidth((prev) => (prev !== nextW ? nextW : prev));
         });
       }
     });
@@ -615,13 +674,13 @@ export default function InsightLineChart({
 
   const isMobile = width > 0 && width < 540;
   const upperSvgHeight = isMobile ? Math.min(height, 198) : height;
-  const plotTop = 8;
-  const plotBottom = upperSvgHeight - (isMobile ? 25 : 27);
+  const plotTop = 8.5;
+  const plotBottom = Math.floor(upperSvgHeight - (isMobile ? 25 : 27)) + 0.5;
   const plotHeight = Math.max(plotBottom - plotTop, 1);
 
   const lowerSvgHeight = isMobile ? 96 : 106;
-  const barTop = 6;
-  const barBottom = lowerSvgHeight - (isMobile ? 22 : 24);
+  const barTop = 6.5;
+  const barBottom = Math.floor(lowerSvgHeight - (isMobile ? 23 : 25)) + 0.5;
   const barPlotHeight = Math.max(barBottom - barTop, 1);
 
   const formattedBandLabels = useMemo(
@@ -636,33 +695,39 @@ export default function InsightLineChart({
     ? Math.max(38, Math.round(maxYChars * 7.2 + 14))
     : Math.max(48, Math.round(maxYChars * 7.8 + 18));
 
-  const gridLeft = isMobile ? 10 : 12;
-  const gridRight = Math.max(gridLeft + 60, width - yAxisColWidth);
-  const plotLeft = gridLeft;
-  const plotRight = gridRight;
+  // Neo biên trái/phải chuẩn half-pixel (.5) để cột đầu (i = 0), cột cuối (i = n - 1), vạch lưới và thanh xung dùng chung 1 trục X duy nhất
+  const plotLeft = (isMobile ? 16 : 20) + 0.5;
+  const plotRight = Math.max(plotLeft + 60, Math.floor(width - yAxisColWidth) + 0.5);
   const plotSpan = Math.max(plotRight - plotLeft, 1);
   const stepX = n > 1 ? plotSpan / (n - 1) : 0;
 
-  const geomRef = useRef<{ plotLeft: number; stepX: number; maxIdx: number; rangeKey: InsightRangeKey }>({
+  const geomRef = useRef<{
+    svgWidth: number;
+    plotLeft: number;
+    stepX: number;
+    maxIdx: number;
+    rangeKey: InsightRangeKey;
+  }>({
+    svgWidth: width,
     plotLeft,
     stepX,
     maxIdx: lastElapsedIdx,
     rangeKey,
   });
   useIsomorphicLayoutEffect(() => {
-    geomRef.current = { plotLeft, stepX, maxIdx: lastElapsedIdx, rangeKey };
-  }, [plotLeft, stepX, lastElapsedIdx, rangeKey]);
+    geomRef.current = { svgWidth: width, plotLeft, stepX, maxIdx: lastElapsedIdx, rangeKey };
+  }, [width, plotLeft, stepX, lastElapsedIdx, rangeKey]);
 
-  useTouchScrubBinding(upperStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef);
-  useTouchScrubBinding(lowerStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedLeftRef);
+  useTouchScrubBinding(upperStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedRectRef);
+  useTouchScrubBinding(lowerStageRef, geomRef, setHoverState, setIsScrubbing, touchModeRef, cachedRectRef);
 
   const hhPts = useMemo(
     () =>
       data.map((_, i) => ({
-        x: plotLeft + i * stepX,
+        x: n > 1 ? plotLeft + i * stepX : plotLeft + plotSpan / 2,
         y: plotBottom - (animatedHhRatios[i] ?? 0) * plotHeight,
       })),
-    [data, animatedHhRatios, plotLeft, stepX, plotBottom, plotHeight],
+    [data, n, animatedHhRatios, plotLeft, plotSpan, stepX, plotBottom, plotHeight],
   );
 
   const elapsedHhPts = useMemo(
@@ -683,28 +748,21 @@ export default function InsightLineChart({
     [data, hhPts, rangeKey, plotLeft, plotRight, isMobile],
   );
 
-  // Hạt chấm tròn chân biểu đồ xung nhịp bên dưới: giữ đúng mật độ hạt rời sắc nét kiểu Apple Fitness
-  const baselineDots = useMemo(() => {
-    if (n <= 0) return [];
-    const maxReadableDots = Math.max(16, Math.floor(plotSpan / (isMobile ? 3.5 : 3.9)));
-    if (n <= maxReadableDots) {
-      return hhPts.map((p) => p.x);
-    }
-    const count = Math.min(96, maxReadableDots);
-    const arr: number[] = [];
-    for (let k = 0; k < count; k++) {
-      arr.push(plotLeft + (k / Math.max(count - 1, 1)) * plotSpan);
-    }
-    return arr;
-  }, [n, hhPts, plotLeft, plotSpan, isMobile]);
+  // Độ rộng cột và bán kính hạt ngày rỗng tỉ lệ trực tiếp theo khoảng cách thực tế stepX:
+  // Mỗi ngày/khung 15 phút sở hữu đúng 1 vị trí x_i, luôn có khe trắng tách rời trên mọi màn hình (320px đến 4K), không bao giờ lệch hay đè hạt.
+  const barWidth = useMemo(() => {
+    if (stepX <= 0) return isMobile ? 4 : 5;
+    if (stepX >= 28) return isMobile ? 5 : 6;
+    if (stepX >= 8) return Math.min(isMobile ? 3.8 : 4.4, stepX * 0.48);
+    return Math.min(stepX * 0.72, Math.max(0.42, Math.min(3.2, stepX * 0.58)));
+  }, [stepX, isMobile]);
 
-  const barStrokeWidth = useMemo(() => {
-    if (n <= 8) return isMobile ? 5 : 6.2;
-    if (n <= 32) return isMobile ? 3.4 : 4.4;
-    if (n <= 100) return isMobile ? 2.25 : 2.85;
-    if (n <= 190) return isMobile ? 1.65 : 2.2;
-    return isMobile ? 1.25 : 1.75;
-  }, [n, isMobile]);
+  const zeroDotRadius = useMemo(() => {
+    if (stepX <= 0) return 1.25;
+    return Math.min(isMobile ? 1.3 : 1.45, Math.max(0.24, Math.min(barWidth * 0.48, stepX * 0.26)));
+  }, [stepX, barWidth, isMobile]);
+
+  const barBaseY = barBottom + zeroDotRadius;
 
   const restingTone = useMemo(() => resolveRestingTrendTone(elapsedHouseholdValues), [elapsedHouseholdValues]);
   const visualMode: "inspect" | "up" | "down" | "neutral" = isInspecting ? "inspect" : restingTone;
@@ -754,9 +812,10 @@ export default function InsightLineChart({
   const activeSprayCnt = Math.max(0, Number(activeData?.sprayCount) || 0);
 
   const activeBarRatio = animatedDeclRatios[activeIdx] ?? 0;
+  const activeBarMinH = Math.max(barWidth, 2.2);
   const activeBarTopY =
     activeDeclarations > 0
-      ? Math.min(barBottom - 3.5, barBottom - activeBarRatio * barPlotHeight)
+      ? Math.min(barBaseY - activeBarMinH, barBottom - activeBarRatio * barPlotHeight)
       : barBottom;
 
   const crosshairDateText = formatVietnameseCrosshairDate(activeData, rangeKey);
@@ -771,15 +830,15 @@ export default function InsightLineChart({
       ? Math.min(Math.max(activePoint.x, readoutHalfW + 2), Math.max(readoutHalfW + 2, maxAnchorRight - readoutHalfW))
       : activePoint.x;
   const activeLabelCollisionGap = isMobile ? 46 : 54;
+  const clampedActiveLabelX = clampAxisLabelX(activePoint.x, activeAxisLabel, width, isMobile);
 
   const selectAtClientX = (el: HTMLDivElement, clientX: number, forceMeasure = false) => {
     if (lastElapsedIdx < 0 || stepX <= 0) return;
-    if (forceMeasure || cachedLeftRef.current === null) {
-      cachedLeftRef.current = el.getBoundingClientRect().left;
+    if (forceMeasure || cachedRectRef.current === null) {
+      const r = el.getBoundingClientRect();
+      cachedRectRef.current = { left: r.left, width: r.width };
     }
-    const relX = clientX - cachedLeftRef.current - plotLeft;
-    const nextIdx = Math.round(relX / stepX);
-    const clamped = Math.min(Math.max(nextIdx, 0), lastElapsedIdx);
+    const clamped = mapClientXToIndex(clientX, cachedRectRef.current, width, plotLeft, stepX, lastElapsedIdx);
     setHoverIdxForCurrentRange(clamped);
   };
 
@@ -790,13 +849,15 @@ export default function InsightLineChart({
       }
       return;
     }
-    cachedLeftRef.current = e.currentTarget.getBoundingClientRect().left;
+    const r = e.currentTarget.getBoundingClientRect();
+    cachedRectRef.current = { left: r.left, width: r.width };
     selectAtClientX(e.currentTarget, e.clientX);
   };
 
   const handlePointerEnter = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "touch") return;
-    cachedLeftRef.current = e.currentTarget.getBoundingClientRect().left;
+    const r = e.currentTarget.getBoundingClientRect();
+    cachedRectRef.current = { left: r.left, width: r.width };
     selectAtClientX(e.currentTarget, e.clientX);
   };
 
@@ -810,12 +871,12 @@ export default function InsightLineChart({
   };
 
   const handlePointerLeave = (e: PointerEvent<HTMLDivElement>) => {
-    cachedLeftRef.current = null;
+    cachedRectRef.current = null;
     if (e.pointerType !== "touch") setHoverState(null);
   };
 
   const handlePointerCancel = () => {
-    cachedLeftRef.current = null;
+    cachedRectRef.current = null;
     setIsScrubbing(false);
     setHoverState(null);
   };
@@ -842,10 +903,20 @@ export default function InsightLineChart({
     e.preventDefault();
   };
 
-  const crispLeft = Math.round(gridLeft) + 0.5;
-  const crispRight = Math.round(gridRight) + 0.5;
-  const crispBottom = Math.round(plotBottom) + 0.5;
-  const crispActiveX = Math.round(activePoint.x) + 0.5;
+  const displayedHouseholds = isInspecting ? activeHouseholds : periodHouseholds;
+  const formattedHeroHouseholds =
+    registeredHouseholds > 0
+      ? `${displayedHouseholds.toLocaleString("vi-VN")}/${registeredHouseholds.toLocaleString("vi-VN")}`
+      : displayedHouseholds.toLocaleString("vi-VN");
+  const upperSubDetail = isInspecting
+    ? activeHouseholds > 0
+      ? `${formattedActiveDecl} lượt khai báo tại mốc này`
+      : "Chưa có hộ khai báo tại mốc này"
+    : rangeKey !== "1D"
+      ? `Hôm nay: ${todayHouseholds.toLocaleString("vi-VN")} hộ`
+      : todayHouseholds > 0
+        ? `Trong ngày: ${todayHouseholds.toLocaleString("vi-VN")} hộ tham gia`
+        : "Chưa có hộ khai báo hôm nay";
 
   const displayedImpulseNumber = isInspecting ? activeDeclarations : periodDeclarations;
   const impulseSubDetail = isInspecting
@@ -864,6 +935,19 @@ export default function InsightLineChart({
 
   return (
     <div className="dash-fin-wrap">
+      <header className="dash-insight-head">
+        <div className="dash-insight-heading-group">
+          <h2 className="dash-insight-title">
+            {isInspecting ? `Số hộ khai báo (${crosshairDateText})` : "Số hộ khai báo"}
+          </h2>
+          <div className="dash-insight-hh-hero" aria-live="polite">
+            <strong className="dash-insight-hh-num">{formattedHeroHouseholds}</strong>
+            <span className="dash-insight-hh-unit">HỘ</span>
+          </div>
+        </div>
+        <span className="dash-impulse-meta">{upperSubDetail}</span>
+      </header>
+
       {/* Dải điều khiển phía trên lưới: bình thường hiện 6 mốc thời gian, khi trỏ/vuốt hiện ngày và cặp chỉ số Hộ - Lượt cùng trục tâm */}
       <div className={`dash-fin-topstrip${isInspecting ? " is-inspecting" : ""}`}>
         {isInspecting && width > 0 ? (
@@ -918,7 +1002,13 @@ export default function InsightLineChart({
         onKeyDown={handleKeyDown}
       >
         {width > 0 && (
-          <svg width={width} height={upperSvgHeight} className="dash-insight-svg" aria-hidden="true">
+          <svg
+            width={width}
+            height={upperSvgHeight}
+            viewBox={`0 0 ${width} ${upperSvgHeight}`}
+            className="dash-insight-svg"
+            aria-hidden="true"
+          >
             <defs>
               <linearGradient id={`${uid}-area`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor={palette.gradTop} stopOpacity={palette.gradTopOpacity} />
@@ -930,22 +1020,22 @@ export default function InsightLineChart({
             {/* Lưới ngang 4 dải đều + nhãn số hộ nằm dọc cột bên phải */}
             {Array.from({ length: BAND_COUNT + 1 }, (_, b) => {
               const rawY = plotTop + (b / BAND_COUNT) * plotHeight;
-              const crispY = Math.round(rawY) + 0.5;
+              const crispY = b === 0 ? plotTop : b === BAND_COUNT ? plotBottom : Math.round(rawY) + 0.5;
               const isBaseline = b === BAND_COUNT;
               const labelText = !isBaseline ? formattedBandLabels[b] : null;
               return (
                 <g key={`h-${b}`}>
                   <line
-                    x1={crispLeft}
+                    x1={plotLeft}
                     y1={crispY}
-                    x2={isBaseline ? Math.max(crispRight, width - 1) : crispRight}
+                    x2={isBaseline ? Math.max(plotRight, width - 1) : plotRight}
                     y2={crispY}
                     stroke={isBaseline ? "#d5d8de" : "#eaecf0"}
                     strokeWidth={1}
                   />
                   {labelText !== null && (
                     <text
-                      x={gridRight + (isMobile ? 8 : 11)}
+                      x={plotRight + (isMobile ? 8 : 11)}
                       y={rawY + (isMobile ? 11 : 12)}
                       textAnchor="start"
                       dominantBaseline="central"
@@ -958,22 +1048,24 @@ export default function InsightLineChart({
               );
             })}
 
-            <line x1={crispLeft} y1={plotTop} x2={crispLeft} y2={crispBottom} stroke="#eaecf0" strokeWidth={1} />
-            <line x1={crispRight} y1={plotTop} x2={crispRight} y2={crispBottom} stroke="#eaecf0" strokeWidth={1} />
+            <line x1={plotLeft} y1={plotTop} x2={plotLeft} y2={plotBottom} stroke="#eaecf0" strokeWidth={1} />
+            <line x1={plotRight} y1={plotTop} x2={plotRight} y2={plotBottom} stroke="#eaecf0" strokeWidth={1} />
 
             {xGridItems.map((item) => {
-              const crispX = Math.round(item.x) + 0.5;
               const hasLabel = item.label !== null;
+              const clampedLabelX = item.label ? clampAxisLabelX(item.x, item.label, width, isMobile) : item.x;
               const hideForActive =
-                isInspecting && Boolean(activeAxisLabel) && Math.abs(item.x - activePoint.x) < activeLabelCollisionGap;
+                isInspecting &&
+                Boolean(activeAxisLabel) &&
+                Math.abs(clampedLabelX - clampedActiveLabelX) < activeLabelCollisionGap;
               return (
                 <g key={`v-${item.index}`}>
-                  {Math.abs(crispX - crispLeft) > 1.5 && Math.abs(crispX - crispRight) > 1.5 && (
+                  {Math.abs(item.x - plotLeft) > 0.75 && Math.abs(item.x - plotRight) > 0.75 && (
                     <line
-                      x1={crispX}
+                      x1={item.x}
                       y1={plotTop}
-                      x2={crispX}
-                      y2={crispBottom}
+                      x2={item.x}
+                      y2={plotBottom}
                       stroke="#eaecf0"
                       strokeWidth={1}
                     />
@@ -981,16 +1073,16 @@ export default function InsightLineChart({
                   {hasLabel && (
                     <>
                       <line
-                        x1={crispX}
-                        y1={crispBottom}
-                        x2={crispX}
-                        y2={crispBottom + 5}
+                        x1={item.x}
+                        y1={plotBottom}
+                        x2={item.x}
+                        y2={plotBottom + 5}
                         stroke="#cfd4dc"
                         strokeWidth={1}
                       />
                       {!hideForActive && (
                         <text
-                          x={item.x}
+                          x={clampedLabelX}
                           y={plotBottom + (isMobile ? 16 : 18)}
                           textAnchor="middle"
                           className="dash-insight-x-label"
@@ -1020,9 +1112,9 @@ export default function InsightLineChart({
             {isInspecting && (
               <g className="dash-fin-crosshair">
                 <line
-                  x1={crispActiveX}
+                  x1={activePoint.x}
                   y1={Math.max(0, plotTop - 6)}
-                  x2={crispActiveX}
+                  x2={activePoint.x}
                   y2={Math.min(upperSvgHeight, plotBottom + 5)}
                   stroke="#1da1f2"
                   strokeWidth={1.5}
@@ -1037,7 +1129,7 @@ export default function InsightLineChart({
                 />
                 {activeAxisLabel && (
                   <text
-                    x={activePoint.x}
+                    x={clampedActiveLabelX}
                     y={plotBottom + (isMobile ? 16 : 18)}
                     textAnchor="middle"
                     className="dash-insight-x-label is-active"
@@ -1078,17 +1170,23 @@ export default function InsightLineChart({
           onClick={handleClick}
         >
           {width > 0 && (
-            <svg width={width} height={lowerSvgHeight} className="dash-insight-svg" aria-hidden="true">
+            <svg
+              width={width}
+              height={lowerSvgHeight}
+              viewBox={`0 0 ${width} ${lowerSvgHeight}`}
+              className="dash-insight-svg"
+              aria-hidden="true"
+            >
               {/* 3 đường chấm ngang mảnh chia tầng tham chiếu + nhãn trần đỉnh sát góc trái trên */}
               {Array.from({ length: IMPULSE_TIERS }, (_, t) => {
                 const rawY = barTop + (t / IMPULSE_TIERS) * barPlotHeight;
-                const crispY = Math.round(rawY) + 0.5;
+                const crispY = t === 0 ? barTop : Math.round(rawY) + 0.5;
                 return (
                   <line
                     key={`imp-tier-${t}`}
-                    x1={crispLeft}
+                    x1={plotLeft}
                     y1={crispY}
-                    x2={crispRight}
+                    x2={plotRight}
                     y2={crispY}
                     stroke="#c8cdd5"
                     strokeWidth={1}
@@ -1107,49 +1205,61 @@ export default function InsightLineChart({
                 {impulseCeiling.toLocaleString("vi-VN")} LƯỢT
               </text>
 
-              {/* Chuỗi hạt chấm tròn mảnh dọc đường đáy chuẩn biểu đồ xung nhịp */}
-              {baselineDots.map((dotX, idx) => (
-                <circle
-                  key={`bdot-${idx}`}
-                  cx={dotX}
-                  cy={barBottom}
-                  r={isMobile ? 1.15 : 1.25}
-                  fill="#fa114f"
-                  fillOpacity={isInspecting ? 0.45 : 0.82}
-                />
-              ))}
-
-              {/* Các thanh xung dọc đầu tròn biểu diễn tổng số lượt khai báo tại từng mốc */}
+              {/* Ánh xạ 1-1 chính xác từng ngày / khung 15 phút vào đúng trục x_i:
+                  - Ngày không phát sinh khai báo: 1 chấm tròn tại (x_i, barBottom)
+                  - Ngày có khai báo: 1 thanh xung đầu tròn tâm đúng x_i, chân bằng phẳng với hàng chấm tròn */}
               {data.map((pt, i) => {
-                const declVal = Math.max(0, Number(pt.value) || 0);
-                if (declVal <= 0 || pt.isFuture) return null;
                 const x = hhPts[i]?.x ?? plotLeft;
+                const declVal = Math.max(0, Number(pt.value) || 0);
+                const isSelectedCol = isInspecting && i === activeIdx;
+
+                if (declVal <= 0 || pt.isFuture) {
+                  return (
+                    <circle
+                      key={`col-dot-${pt.dateIso ?? i}-${pt.slot ?? i}`}
+                      cx={x}
+                      cy={barBottom}
+                      r={zeroDotRadius}
+                      fill="#fa114f"
+                      fillOpacity={pt.isFuture ? 0.24 : isInspecting && !isSelectedCol ? 0.42 : 0.84}
+                    />
+                  );
+                }
+
                 const ratio = animatedDeclRatios[i] ?? 0;
-                const topY = Math.min(barBottom - 3.5, barBottom - ratio * barPlotHeight);
-                const isSelectedBar = isInspecting && i === activeIdx;
+                const w = isSelectedCol
+                  ? Math.min(
+                      Math.max(barWidth + 0.75, barWidth * 1.18),
+                      stepX > 0 ? Math.max(barWidth, stepX * 0.82) : barWidth + 0.75,
+                    )
+                  : barWidth;
+                const minBarH = Math.max(w, 2.2);
+                const topY = Math.min(barBaseY - minBarH, barBottom - ratio * barPlotHeight);
+                const barH = Math.max(minBarH, barBaseY - topY);
+
                 return (
-                  <line
-                    key={`bar-${pt.dateIso ?? i}-${pt.slot ?? i}`}
-                    x1={x}
-                    y1={barBottom}
-                    x2={x}
-                    y2={topY}
-                    stroke="#fa114f"
-                    strokeOpacity={isInspecting && !isSelectedBar ? 0.36 : 1}
-                    strokeWidth={isSelectedBar ? barStrokeWidth + 0.9 : barStrokeWidth}
-                    strokeLinecap="round"
+                  <rect
+                    key={`col-bar-${pt.dateIso ?? i}-${pt.slot ?? i}`}
+                    x={x - w / 2}
+                    y={barBaseY - barH}
+                    width={w}
+                    height={barH}
+                    rx={w / 2}
+                    ry={w / 2}
+                    fill="#fa114f"
+                    fillOpacity={isInspecting && !isSelectedCol ? 0.36 : 1}
                   />
                 );
               })}
 
-              {/* Trục gióng dọc đồng bộ từ biểu đồ số hộ bên trên xuyên thẳng xuống thanh số lượt khai báo */}
+              {/* Trục gióng dọc đồng bộ 100% cùng tọa độ x_i từ biểu đồ số hộ bên trên xuyên xuống thanh số lượt */}
               {isInspecting && (
                 <g className="dash-impulse-crosshair">
                   <line
-                    x1={crispActiveX}
+                    x1={activePoint.x}
                     y1={0}
-                    x2={crispActiveX}
-                    y2={barBottom + 5}
+                    x2={activePoint.x}
+                    y2={barBaseY + 5.5}
                     stroke="#fa114f"
                     strokeOpacity={0.55}
                     strokeWidth={1.25}
@@ -1164,8 +1274,8 @@ export default function InsightLineChart({
                   />
                   {activeAxisLabel && (
                     <text
-                      x={activePoint.x}
-                      y={barBottom + (isMobile ? 16 : 18)}
+                      x={clampedActiveLabelX}
+                      y={barBottom + (isMobile ? 17 : 19)}
                       textAnchor="middle"
                       className="dash-impulse-x-label is-active"
                     >
@@ -1175,26 +1285,28 @@ export default function InsightLineChart({
                 </g>
               )}
 
-              {/* Nhãn mốc thời gian căn chính giữa ngay dưới vị trí từng cột biểu đồ */}
+              {/* Vạch tick khóa cứng đúng tâm x_i của ngày tương ứng, nhãn chữ tự bảo vệ biên màn hình */}
               {xGridItems.map((item) => {
                 if (item.label === null) return null;
-                const crispX = Math.round(item.x) + 0.5;
+                const clampedLabelX = clampAxisLabelX(item.x, item.label, width, isMobile);
                 const hideForActive =
-                  isInspecting && Boolean(activeAxisLabel) && Math.abs(item.x - activePoint.x) < activeLabelCollisionGap;
+                  isInspecting &&
+                  Boolean(activeAxisLabel) &&
+                  Math.abs(clampedLabelX - clampedActiveLabelX) < activeLabelCollisionGap;
                 return (
                   <g key={`imp-x-${item.index}`}>
                     <line
-                      x1={crispX}
-                      y1={barBottom + 2}
-                      x2={crispX}
-                      y2={barBottom + 6}
+                      x1={item.x}
+                      y1={barBaseY + 1.5}
+                      x2={item.x}
+                      y2={barBaseY + 5.5}
                       stroke="#cfd4dc"
                       strokeWidth={1}
                     />
                     {!hideForActive && (
                       <text
-                        x={item.x}
-                        y={barBottom + (isMobile ? 16 : 18)}
+                        x={clampedLabelX}
+                        y={barBottom + (isMobile ? 17 : 19)}
                         textAnchor="middle"
                         className="dash-impulse-x-label"
                       >
