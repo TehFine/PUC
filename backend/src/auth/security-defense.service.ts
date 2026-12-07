@@ -241,7 +241,8 @@ export class SecurityDefenseService {
   /**
    * Ghi nhận vi phạm toàn vẹn gói tin API (chỉnh sửa JSON/URL qua Burp Suite, giả mạo chữ ký, phát lại gói tin).
    * Khi vượt ngưỡng trong 60 giây: tự động thu hồi phiên đăng nhập ngay trong cơ sở dữ liệu, xóa cookie,
-   * khóa tạm thiết bị 15 phút, ghi nhật ký kiểm toán và đẩy cảnh báo thời gian thực tới Quản trị viên.
+   * khóa tạm thiết bị 15 phút, ghi nhật ký kiểm toán; nếu phiên thuộc nông hộ thì chỉ thông báo cho nông hộ đó,
+   * ngược lại đẩy cảnh báo thời gian thực tới Quản trị viên.
    */
   async recordIntegrityStrike(params: {
     ip?: string;
@@ -288,23 +289,26 @@ export class SecurityDefenseService {
       this.tokens.clearAuthCookies(params.res);
     }
 
-    let actorInfo: { id: number | null; name: string; username: string | null } = {
+    let actorInfo: { id: number | null; name: string; username: string | null; role: string | null } = {
       id: null,
       name: "Khách (chưa xác thực)",
       username: null,
+      role: null,
     };
 
-    if (params.sessionId && params.userId) {
+    if (params.userId) {
       try {
-        await this.db.query(
-          `UPDATE refresh_tokens
-           SET revoked_at = now(), revoked_reason = 'security'
-           WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL`,
-          [params.sessionId, params.userId],
-        );
-        this.notifications.disconnectUserStreams(params.userId, { onlySessionId: params.sessionId });
-        const uRes = await this.db.query<{ full_name: string; username: string }>(
-          "SELECT full_name, username FROM users WHERE id = $1",
+        if (params.sessionId) {
+          await this.db.query(
+            `UPDATE refresh_tokens
+             SET revoked_at = now(), revoked_reason = 'security'
+             WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL`,
+            [params.sessionId, params.userId],
+          );
+          this.notifications.disconnectUserStreams(params.userId, { onlySessionId: params.sessionId });
+        }
+        const uRes = await this.db.query<{ full_name: string; username: string; role: string }>(
+          "SELECT full_name, username, role FROM users WHERE id = $1",
           [params.userId],
         );
         if (uRes.rows[0]) {
@@ -312,11 +316,12 @@ export class SecurityDefenseService {
             id: params.userId,
             name: uRes.rows[0].full_name,
             username: uRes.rows[0].username,
+            role: uRes.rows[0].role,
           };
         }
       } catch (error) {
         this.logger.error(
-          `Lỗi khi thu hồi phiên vi phạm toàn vẹn #${params.sessionId}: ${error instanceof Error ? error.message : String(error)}`,
+          `Lỗi khi thu hồi phiên vi phạm toàn vẹn #${params.sessionId ?? 0}: ${error instanceof Error ? error.message : String(error)}`,
         );
       }
     }
@@ -339,14 +344,23 @@ export class SecurityDefenseService {
         actorInfo.id !== null ? { id: actorInfo.id, name: actorInfo.name } : undefined,
       );
 
-      await this.notifications.notifyRoles(["admin", "htx_head"], {
-        kind: "system",
-        title: "Cảnh báo bảo mật: Chặn hành vi can thiệp gói tin API",
-        body: actorInfo.username
-          ? `Tài khoản ${actorInfo.name} (${actorInfo.username}) vừa bị thu hồi phiên #${params.sessionId} và khóa tạm 15 phút do sửa hoặc phát lại gói tin bất thường từ IP ${cleanIp}.`
-          : `Một thiết bị tại IP ${cleanIp} vừa bị khóa tạm 15 phút do liên tục gửi gói tin API giả mạo hoặc phát lại trái phép.`,
-        link: "/admin?section=system&sub=audit",
-      });
+      if (actorInfo.id !== null && actorInfo.role === "farmer") {
+        await this.notifications.notifyUsers([actorInfo.id], {
+          kind: "system",
+          title: "Cảnh báo bảo mật: Đã thu hồi phiên đăng nhập bất thường",
+          body: "Hệ thống phát hiện dữ liệu phiên làm việc có dấu hiệu bị can thiệp bất thường nên đã tự động đăng xuất và tạm khóa thiết bị 15 phút để bảo vệ tài khoản của bạn.",
+          link: "/login",
+        });
+      } else {
+        await this.notifications.notifyRoles(["admin", "htx_head"], {
+          kind: "system",
+          title: "Cảnh báo bảo mật: Chặn hành vi can thiệp gói tin API",
+          body: actorInfo.username
+            ? `Tài khoản ${actorInfo.name} (${actorInfo.username}) vừa bị thu hồi phiên #${params.sessionId} và khóa tạm 15 phút do sửa hoặc phát lại gói tin bất thường từ IP ${cleanIp}.`
+            : `Một thiết bị tại IP ${cleanIp} vừa bị khóa tạm 15 phút do liên tục gửi gói tin API giả mạo hoặc phát lại trái phép.`,
+          link: "/admin?section=system&sub=audit",
+        });
+      }
     }
 
     return {
@@ -363,6 +377,7 @@ export class SecurityDefenseService {
     userId: number;
     username: string;
     fullName: string;
+    role?: string;
     sessionId: number;
     ip?: string;
     expectedUa?: string | null;
@@ -374,6 +389,7 @@ export class SecurityDefenseService {
       this.tokens.clearAuthCookies(params.res);
     }
 
+    let resolvedRole = params.role ?? null;
     try {
       if (params.revokeAll) {
         await Promise.all([
@@ -392,6 +408,10 @@ export class SecurityDefenseService {
           [params.sessionId, params.userId],
         );
         this.notifications.disconnectUserStreams(params.userId, { onlySessionId: params.sessionId });
+      }
+      if (!resolvedRole) {
+        const uRes = await this.db.query<{ role: string }>("SELECT role FROM users WHERE id = $1", [params.userId]);
+        resolvedRole = uRes.rows[0]?.role ?? null;
       }
     } catch (error) {
       this.logger.error(
@@ -417,6 +437,18 @@ export class SecurityDefenseService {
       { id: params.userId, name: params.fullName },
     );
 
+    const userNotice = {
+      kind: "system" as const,
+      title: "Đã thu hồi một phiên đăng nhập có dấu hiệu bất thường",
+      body: "Hệ thống phát hiện phiên đăng nhập của bạn được sử dụng từ môi trường khác với lúc đăng nhập nên đã tự động hủy phiên để bảo vệ tài khoản.",
+      link: "/login",
+    };
+
+    if (resolvedRole === "farmer") {
+      await this.notifications.notifyUsers([params.userId], userNotice);
+      return;
+    }
+
     await Promise.all([
       this.notifications.notifyRoles(["admin", "htx_head"], {
         kind: "system",
@@ -424,18 +456,14 @@ export class SecurityDefenseService {
         body: `Phiên #${params.sessionId} của tài khoản ${params.fullName} (${params.username}) vừa bị thu hồi tự động do xuất hiện trên công cụ hoặc thiết bị lạ (${actualFp}) từ IP ${cleanIp}.`,
         link: "/admin?section=system&sub=audit",
       }),
-      this.notifications.notifyUsers([params.userId], {
-        kind: "system",
-        title: "Đã thu hồi một phiên đăng nhập có dấu hiệu bất thường",
-        body: `Hệ thống phát hiện phiên đăng nhập của bạn được sử dụng từ môi trường khác với lúc đăng nhập nên đã tự động hủy phiên để bảo vệ tài khoản.`,
-        link: "/login",
-      }),
+      this.notifications.notifyUsers([params.userId], userNotice),
     ]);
   }
 
   /**
    * Ghi nhận sự kiện người dùng đang đăng nhập bấm mở công cụ kiểm tra trình duyệt (F12 / DevTools)
    * để lưu vết kiểm toán và gửi thông báo cảnh báo nguy cơ lộ cookie, token phiên.
+   * Với tài khoản nông hộ, chỉ gửi thông báo nhắc nhở cho chính nông hộ đó, không gửi về Quản trị viên.
    */
   async recordClientDevToolsEvent(params: {
     userId: number;
@@ -472,6 +500,16 @@ export class SecurityDefenseService {
       { id: params.userId, name: params.fullName },
     );
 
+    if (params.role === "farmer") {
+      await this.notifications.notifyUsers([params.userId], {
+        kind: "system",
+        title: "Cảnh báo bảo mật: Không chia sẻ cookie hoặc token phiên",
+        body: "Bạn vừa mở công cụ kiểm tra trình duyệt (F12). Tuyệt đối không sao chép cookie, token hay dán mã lạ vào đây để bảo vệ tài khoản.",
+        link: "/portal",
+      });
+      return { ok: true, alerted: true };
+    }
+
     const tasks: Promise<unknown>[] = [
       this.notifications.notifyRoles(["admin", "htx_head", "support_specialist"], {
         kind: "system",
@@ -491,7 +529,7 @@ export class SecurityDefenseService {
           kind: "system",
           title: "Cảnh báo bảo mật: Không chia sẻ cookie hoặc token phiên",
           body: "Bạn vừa mở công cụ kiểm tra trình duyệt (F12). Tuyệt đối không sao chép cookie, token hay dán mã lạ vào đây để bảo vệ tài khoản.",
-          link: params.role === "farmer" ? "/portal" : "/admin",
+          link: "/admin",
         }),
       );
     }

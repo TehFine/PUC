@@ -614,6 +614,28 @@ export async function refreshUserSessionFlow(
           },
           { id: row.user_id, name: row.full_name },
         );
+        const reuseUserNotice = {
+          kind: "system" as const,
+          title: "Cảnh báo bảo mật: Đã thu hồi phiên đăng nhập bất thường",
+          body: "Hệ thống phát hiện mã phiên đăng nhập cũ bị sử dụng lại bất thường nên đã tự động đăng xuất toàn bộ thiết bị để bảo vệ tài khoản của bạn.",
+          link: "/login",
+        };
+        if (row.role === "farmer") {
+          await deps.notifications.notifyUsers([row.user_id], reuseUserNotice);
+        } else {
+          const reuseTasks: Promise<unknown>[] = [
+            deps.notifications.notifyRoles(["admin", "htx_head"], {
+              kind: "system",
+              title: "Cảnh báo bảo mật: Phát hiện dùng lại refresh token đã thu hồi",
+              body: `Tài khoản ${row.full_name} (${row.username}) vừa được thu hồi toàn bộ phiên do phát hiện dùng lại refresh token cũ ngoài cửa sổ cho phép.`,
+              link: "/admin?section=system&sub=audit",
+            }),
+          ];
+          if (row.role !== "admin" && row.role !== "htx_head") {
+            reuseTasks.push(deps.notifications.notifyUsers([row.user_id], reuseUserNotice));
+          }
+          await Promise.all(reuseTasks);
+        }
       }
     }
     throw new RefreshRejected();
@@ -649,12 +671,28 @@ export async function refreshUserSessionFlow(
       },
       { id: row.user_id, name: row.full_name },
     );
-    await deps.notifications.notifyRoles(["admin", "htx_head"], {
-      kind: "system",
-      title: "Cảnh báo bảo mật: Chặn nghi vấn đánh cắp refresh token",
-      body: `Tài khoản ${row.full_name} (${row.username}) vừa được thu hồi toàn bộ phiên do phát hiện làm mới phiên từ môi trường lạ (${actualFp}).`,
-      link: "/admin?section=system&sub=audit",
-    });
+    const mismatchUserNotice = {
+      kind: "system" as const,
+      title: "Cảnh báo bảo mật: Đã thu hồi phiên đăng nhập bất thường",
+      body: "Hệ thống phát hiện phiên đăng nhập của bạn được làm mới từ môi trường khác với lúc đăng nhập nên đã tự động đăng xuất toàn bộ thiết bị để bảo vệ tài khoản.",
+      link: "/login",
+    };
+    if (row.role === "farmer") {
+      await deps.notifications.notifyUsers([row.user_id], mismatchUserNotice);
+    } else {
+      const mismatchTasks: Promise<unknown>[] = [
+        deps.notifications.notifyRoles(["admin", "htx_head"], {
+          kind: "system",
+          title: "Cảnh báo bảo mật: Chặn nghi vấn đánh cắp refresh token",
+          body: `Tài khoản ${row.full_name} (${row.username}) vừa được thu hồi toàn bộ phiên do phát hiện làm mới phiên từ môi trường lạ (${actualFp}).`,
+          link: "/admin?section=system&sub=audit",
+        }),
+      ];
+      if (row.role !== "admin" && row.role !== "htx_head") {
+        mismatchTasks.push(deps.notifications.notifyUsers([row.user_id], mismatchUserNotice));
+      }
+      await Promise.all(mismatchTasks);
+    }
     throw new RefreshRejected();
   }
 

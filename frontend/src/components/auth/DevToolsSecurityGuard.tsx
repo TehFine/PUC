@@ -39,18 +39,20 @@ function emitConsoleSelfXssWarning(): void {
 export default function DevToolsSecurityGuard() {
   const { status, session } = useAuth();
   const statusRef = useRef(status);
+  const roleRef = useRef<string | null>(session?.user.role ?? null);
   const userIdRef = useRef<number | null>(session?.user.id ?? null);
   const lastLocalToastAtRef = useRef(0);
   const lastServerReportAtRef = useRef(0);
 
   useEffect(() => {
     statusRef.current = status;
+    roleRef.current = session?.user.role ?? null;
     const nextUserId = session?.user.id ?? null;
     if (userIdRef.current !== nextUserId) {
       userIdRef.current = nextUserId;
       lastServerReportAtRef.current = 0;
     }
-  }, [status, session?.user.id]);
+  }, [status, session?.user.id, session?.user.role]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -92,7 +94,11 @@ export default function DevToolsSecurityGuard() {
             const doneNow = Date.now();
             if (doneNow - lastLocalToastAtRef.current >= LOCAL_TOAST_COOLDOWN_MS) {
               lastLocalToastAtRef.current = doneNow;
-              toast.securityWarn("Cảnh báo bảo mật: Phát hiện mở công cụ F12 trên trình duyệt");
+              toast.securityWarn(
+                roleRef.current === "farmer"
+                  ? "Cảnh báo bảo mật: Không chia sẻ cookie hoặc token phiên"
+                  : "Cảnh báo bảo mật: Phát hiện mở công cụ F12 trên trình duyệt",
+              );
             }
           }
         })

@@ -153,6 +153,7 @@ export class JwtAuthGuard implements CanActivate {
         userId: row.id,
         username: row.username,
         fullName: row.full_name,
+        role: row.role,
         sessionId: verified.sessionId,
         ip: request.ip,
         expectedUa: row.session_user_agent,

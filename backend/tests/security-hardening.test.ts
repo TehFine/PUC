@@ -82,6 +82,7 @@ function extractCookieValue(setCookies: string[] | string | undefined, name: str
 
 const ADMIN_USERNAME = "0901234567";
 const HTX_USERNAME = "0912345678";
+const FARMER_USERNAME = "0905123456";
 const VILLAGE_PREFIX = "Thôn Kiểm Thử Bảo Mật ";
 
 let nest: INestApplication;
@@ -114,7 +115,7 @@ afterAll(async () => {
       "DELETE FROM notifications WHERE title LIKE 'Cảnh báo bảo mật:%' OR title = 'Đã thu hồi một phiên đăng nhập có dấu hiệu bất thường'",
     );
     await db.query(
-      "DELETE FROM audit_logs WHERE action IN ('Chặn can thiệp gói tin API', 'Chặn đánh cắp phiên đăng nhập')",
+      "DELETE FROM audit_logs WHERE action IN ('Chặn can thiệp gói tin API', 'Chặn đánh cắp phiên đăng nhập', 'Cảnh báo mở công cụ trình duyệt (F12)')",
     );
   } finally {
     await nest.close();
@@ -732,6 +733,179 @@ describe("7. Khóa chặt phiên theo thiết bị (Session Binding) chống đ�
       expect(Number(f12AuditCheck.rows[0].cnt)).toBeGreaterThanOrEqual(1);
     } finally {
       unsubscribe();
+    }
+  });
+});
+
+describe("8. Cô lập thông báo bảo mật và token của nông hộ: chỉ thông báo cho nông hộ đó, không gửi về Quản trị viên", () => {
+  it("chỉ đẩy thông báo F12, đánh cắp cookie/refresh token và can thiệp gói tin cho chính nông hộ mà không tạo thông báo cho Quản trị viên", async () => {
+    const [adminRow, farmerRow] = await Promise.all([
+      db.query<{ id: number }>("SELECT id FROM users WHERE username = $1", [ADMIN_USERNAME]),
+      db.query<{ id: number }>("SELECT id FROM users WHERE username = $1", [FARMER_USERNAME]),
+    ]);
+    const adminId = Number(adminRow.rows[0].id);
+    const farmerId = Number(farmerRow.rows[0].id);
+
+    const baselineNotifRes = await db.query<{ max_id: string }>(
+      "SELECT COALESCE(MAX(id), 0)::text AS max_id FROM notifications",
+    );
+    const baselineNotifId = Number(baselineNotifRes.rows[0].max_id);
+
+    const adminLiveAlerts: RealtimeStreamEvent[] = [];
+    const farmerLiveAlerts: RealtimeStreamEvent[] = [];
+    const unsubAdmin = notifications.subscribeUserStream(adminId, "admin", (ev) => {
+      adminLiveAlerts.push(ev);
+    });
+    let unsubFarmer = notifications.subscribeUserStream(
+      farmerId,
+      "farmer",
+      (ev) => {
+        farmerLiveAlerts.push(ev);
+      },
+      { sessionId: 999_991 },
+    );
+
+    const mobileAndroidUa =
+      "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+
+    try {
+      // 8.1. Nông hộ mở công cụ F12 -> chỉ thông báo cho nông hộ, không gửi cho Quản trị viên
+      const login1 = await request(app)
+        .post("/api/auth/login")
+        .set("User-Agent", mobileAndroidUa)
+        .send({ username: FARMER_USERNAME, password: TEST_PASSWORD });
+      expect(login1.status).toBe(200);
+      const cookies1 = login1.headers["set-cookie"] as unknown as string[];
+      const access1 = extractCookieValue(cookies1, "htx_access")!;
+      const csrf1 = extractCookieValue(cookies1, "htx_csrf")!;
+      const feSec1 = loadFrontendSecurityRuntime({ cookie: `htx_csrf=${encodeURIComponent(csrf1)}` }, []);
+
+      const f12Body = JSON.stringify({ event: "devtools_f12", path: "/portal" });
+      const f12Headers = feSec1.buildSignedSecurityHeaders(
+        "POST",
+        "/api/auth/security-event",
+        f12Body,
+        Date.now(),
+      );
+      const f12Res = await request(app)
+        .post("/api/auth/security-event")
+        .set("User-Agent", mobileAndroidUa)
+        .set("Cookie", `htx_access=${encodeURIComponent(access1)}; htx_csrf=${encodeURIComponent(csrf1)}`)
+        .set("Content-Type", "application/json")
+        .set(f12Headers)
+        .send(f12Body);
+      expect(f12Res.status).toBe(200);
+      expect(f12Res.body.alerted).toBe(true);
+
+      // 8.2. Cookie htx_access của nông hộ xuất hiện trên công cụ lạ -> hủy phiên đó và chỉ thông báo cho nông hộ
+      const hijackCookieRes = await request(app)
+        .get("/api/auth/me")
+        .set("User-Agent", "python-requests/2.32.3")
+        .set("Cookie", `htx_access=${encodeURIComponent(access1)}`);
+      expect(hijackCookieRes.status).toBe(401);
+      expect(hijackCookieRes.body.code).toBe("SESSION_BINDING_MISMATCH");
+
+      // 8.3. Refresh token htx_refresh của nông hộ bị làm mới từ thiết bị lạ -> thu hồi toàn bộ phiên và chỉ lưu thông báo cho nông hộ
+      const login2 = await request(app)
+        .post("/api/auth/login")
+        .set("User-Agent", mobileAndroidUa)
+        .send({ username: FARMER_USERNAME, password: TEST_PASSWORD });
+      expect(login2.status).toBe(200);
+      const refresh2 = extractCookieValue(login2.headers["set-cookie"] as unknown as string[], "htx_refresh")!;
+
+      const hijackRefreshRes = await request(app)
+        .post("/api/auth/refresh")
+        .set("User-Agent", "curl/8.7.1")
+        .set("Cookie", `htx_refresh=${encodeURIComponent(refresh2)}`);
+      expect(hijackRefreshRes.status).toBe(401);
+      expect(farmerLiveAlerts.some((ev) => ev.type === "session-revoked")).toBe(true);
+
+      // Nông hộ đăng nhập lại trên thiết bị hợp lệ sau khi toàn bộ phiên cũ bị thu hồi
+      unsubFarmer = notifications.subscribeUserStream(
+        farmerId,
+        "farmer",
+        (ev) => {
+          farmerLiveAlerts.push(ev);
+        },
+        { sessionId: 999_992 },
+      );
+
+      // 8.4. Can thiệp gói tin API trên một phiên khác của nông hộ 3 lần -> thu hồi phiên đó, khóa tạm thiết bị, chỉ báo cho nông hộ
+      const login3 = await request(app)
+        .post("/api/auth/login")
+        .set("User-Agent", mobileAndroidUa)
+        .send({ username: FARMER_USERNAME, password: TEST_PASSWORD });
+      expect(login3.status).toBe(200);
+      const cookies3 = login3.headers["set-cookie"] as unknown as string[];
+      const access3 = extractCookieValue(cookies3, "htx_access")!;
+      const csrf3 = extractCookieValue(cookies3, "htx_csrf")!;
+      const cookieHeader3 = `htx_access=${encodeURIComponent(access3)}; htx_csrf=${encodeURIComponent(csrf3)}`;
+      const feSec3 = loadFrontendSecurityRuntime({ cookie: `htx_csrf=${encodeURIComponent(csrf3)}` }, []);
+      const legitSecBody = JSON.stringify({ event: "devtools_f12", path: "/portal" });
+      const tamperedSecBody = JSON.stringify({ event: "devtools_f12", path: "/portal/tampered" });
+
+      for (let attempt = 1; attempt <= 2; attempt += 1) {
+        const headers = feSec3.buildSignedSecurityHeaders(
+          "POST",
+          "/api/auth/security-event",
+          legitSecBody,
+          Date.now(),
+        );
+        const res = await request(app)
+          .post("/api/auth/security-event")
+          .set("User-Agent", mobileAndroidUa)
+          .set("Cookie", cookieHeader3)
+          .set("Content-Type", "application/json")
+          .set(headers)
+          .send(tamperedSecBody);
+        expect(res.status).toBe(403);
+        expect(res.body.code).toBe("PAYLOAD_TAMPERED");
+      }
+
+      const thirdHeaders = feSec3.buildSignedSecurityHeaders(
+        "POST",
+        "/api/auth/security-event",
+        legitSecBody,
+        Date.now(),
+      );
+      const quarantineRes = await request(app)
+        .post("/api/auth/security-event")
+        .set("User-Agent", mobileAndroidUa)
+        .set("Cookie", cookieHeader3)
+        .set("Content-Type", "application/json")
+        .set(thirdHeaders)
+        .send(tamperedSecBody);
+      expect(quarantineRes.status).toBe(429);
+      expect(quarantineRes.body.code).toBe("SECURITY_QUARANTINED");
+
+      // Thiết bị đang mở của nông hộ nhận trực tiếp các cảnh báo bảo mật qua SSE
+      const farmerNotifTitles = farmerLiveAlerts
+        .filter((ev): ev is Extract<RealtimeStreamEvent, { type: "notification" }> => ev.type === "notification")
+        .map((ev) => ev.item.title);
+      expect(farmerNotifTitles).toContain("Cảnh báo bảo mật: Không chia sẻ cookie hoặc token phiên");
+      expect(farmerNotifTitles).toContain("Đã thu hồi một phiên đăng nhập có dấu hiệu bất thường");
+      expect(farmerNotifTitles).toContain("Cảnh báo bảo mật: Đã thu hồi phiên đăng nhập bất thường");
+
+      // Quản trị viên tuyệt đối không nhận bất kỳ thông báo SSE nào từ các sự kiện bảo mật/token của nông hộ
+      const adminNotifEvents = adminLiveAlerts.filter((ev) => ev.type === "notification");
+      expect(adminNotifEvents).toHaveLength(0);
+
+      // Kiểm tra trong bảng notifications: toàn bộ 4 thông báo sinh ra trong ca test chỉ gắn duy nhất cho farmerId
+      const createdNotifs = await db.query<{ user_id: number; role: string; title: string }>(
+        `SELECT n.user_id, u.role, n.title
+         FROM notifications n
+         JOIN users u ON u.id = n.user_id
+         WHERE n.id > $1`,
+        [baselineNotifId],
+      );
+      expect(createdNotifs.rows.length).toBe(4);
+      for (const row of createdNotifs.rows) {
+        expect(Number(row.user_id)).toBe(farmerId);
+        expect(row.role).toBe("farmer");
+      }
+    } finally {
+      unsubAdmin();
+      unsubFarmer();
     }
   });
 });
