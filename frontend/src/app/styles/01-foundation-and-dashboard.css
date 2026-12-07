@@ -4,6 +4,7 @@
  * nút bo tròn và điểm nhấn vàng chanh. Bảng màu dưới đây trùng với các biến --lp-* trong landing.css.
  */
 :root {
+  color-scheme: light;
   /* Thương hiệu */
   --ink: #14372f;
   --ink-soft: #2c5a4b;
@@ -134,6 +135,26 @@ select,
 textarea,
 optgroup {
   font-family: inherit;
+  color-scheme: light;
+}
+
+/* Chống trình duyệt tự động nhuộm nền xanh/vàng khi autofill hoặc gợi ý trên các ô nhập liệu trong popup & biểu mẫu */
+:where(.modal, .pt-sheet, .app-shell, .pt-app, .batch-qr-modal)
+  :where(input, textarea, select):is(:-webkit-autofill, :-webkit-autofill:hover, :-webkit-autofill:focus, :-webkit-autofill:active) {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #1c1c1e !important;
+  caret-color: #1c1c1e;
+  transition: background-color 99999s ease-out 0s;
+}
+
+:where(.card, .table-wrap, .hh-profile-sheet, .trace-req-form-card, .pt-card, .cp-zone-card, .cp-optional-wrap, .batch-qr-toolbar)
+  :where(input, textarea, select):is(:-webkit-autofill, :-webkit-autofill:hover, :-webkit-autofill:focus, :-webkit-autofill:active) {
+  -webkit-box-shadow: 0 0 0 1000px #eeeef2 inset !important;
+  box-shadow: 0 0 0 1000px #eeeef2 inset !important;
+  -webkit-text-fill-color: #1c1c1e !important;
+  caret-color: #1c1c1e;
+  transition: background-color 99999s ease-out 0s;
 }
 
 :where(.app-shell, .pt-app, .pt-sheet, .modal, .auth-root, .tr-root)
@@ -147,6 +168,11 @@ input[type="file"]::-webkit-file-upload-button {
   border-radius: var(--r-inset);
 }
 
+*,
+*::before,
+*::after,
+*:focus,
+*:focus-visible,
 button,
 button:focus,
 button:focus-visible,
@@ -502,7 +528,8 @@ body::-webkit-scrollbar,
   display: flex;
   flex-direction: column;
   background: #fff;
-  border: 1px solid var(--border);
+  border: none;
+  outline: none;
   border-radius: 8px;
   box-shadow: var(--shadow-lg);
   overflow: hidden;
@@ -1047,15 +1074,22 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   box-shadow: none !important;
 }
 
-:is(.card, .table-wrap) .puc-sfb-input:hover:not(:focus),
 :is(.card, .table-wrap) .puc-sfb-input:focus {
-  background: #e8e9ef !important;
+  background: var(--bg-page, #eeeef2) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-:is(.card, .table-wrap) .puc-sfb-filter-btn:not(.is-active):hover {
-  background: #e3e4ea !important;
+@media (hover: hover) and (pointer: fine) {
+  :is(.card, .table-wrap) .puc-sfb-input:hover:not(:focus) {
+    background: var(--bg-page, #eeeef2) !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  :is(.card, .table-wrap) .puc-sfb-filter-btn:not(.is-active):hover {
+    background: #e3e4ea !important;
+  }
 }
 
 .btn-gold {
@@ -1747,7 +1781,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   height: 24px;
   padding: 0 8px;
   border-radius: 5px;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: none;
   background: #f7f7f5;
   font-size: 13px;
   font-weight: 700;
@@ -2477,10 +2511,12 @@ input[type="date"].filter-select {
   font-variant-numeric: tabular-nums;
 }
 
-.filter-input:hover,
-.filter-select:hover {
-  background-color: #ffffff;
-  border: none;
+@media (hover: hover) and (pointer: fine) {
+  .filter-input:hover,
+  .filter-select:hover {
+    background-color: #ffffff;
+    border: none;
+  }
 }
 
 .filter-input:focus,
@@ -2599,10 +2635,12 @@ input[type="date"].filter-select {
   font-family: inherit;
 }
 
-.puc-sfb-input:hover:not(:focus) {
-  background: #ffffff;
-  border: none;
-  box-shadow: var(--shadow-card);
+@media (hover: hover) and (pointer: fine) {
+  .puc-sfb-input:hover:not(:focus) {
+    background: #ffffff;
+    border: none;
+    box-shadow: var(--shadow-card);
+  }
 }
 
 .puc-sfb-input:focus {
@@ -2664,8 +2702,10 @@ input[type="date"].filter-select {
   border-radius: var(--r-btn-sm) !important;
 }
 
-.puc-sfb-filter-btn:hover:not(.is-active) {
-  background: #fafafa !important;
+@media (hover: hover) and (pointer: fine) {
+  .puc-sfb-filter-btn:hover:not(.is-active) {
+    background: #fafafa !important;
+  }
 }
 
 .puc-sfb-filter-btn.is-active {
@@ -2673,8 +2713,10 @@ input[type="date"].filter-select {
   color: #ffffff !important;
 }
 
-.puc-sfb-filter-btn.is-active:hover {
-  background: #0f2c25 !important;
+@media (hover: hover) and (pointer: fine) {
+  .puc-sfb-filter-btn.is-active:hover {
+    background: #0f2c25 !important;
+  }
 }
 
 .puc-sfb-filter-badge {

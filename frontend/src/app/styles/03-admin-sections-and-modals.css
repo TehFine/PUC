@@ -25,7 +25,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(20, 55, 47, 0.1);
+  border: none;
   box-sizing: border-box;
   user-select: none;
 }
@@ -439,7 +439,7 @@
 .admin-diary-empty-media {
   padding: 14px 16px;
   border-radius: 8px;
-  border: 1px solid #d4d4d2;
+  border: none;
   background: #ffffff;
   color: var(--text-secondary);
   font-size: 13px;
@@ -539,7 +539,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .trace-req-view .filter-select:focus {
   outline: none !important;
   border: none;
-  background-color: #e8e9ef;
+  background-color: var(--bg-page, #eeeef2);
 }
 
 .trace-req-view>.empty-state {
@@ -964,7 +964,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .report-photo-options {
   margin-top: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--border);
+  border: none;
   border-radius: 6px;
   background: #f7f7f5;
   display: flex;
@@ -1435,9 +1435,11 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 .modal,
 .modal.pt-sheet {
+  --sheet-bg: var(--surface-sheet, #eeeef2);
   --mist: #ffffff;
   --bg-input: #ffffff;
   --bg-card: #ffffff;
+  color-scheme: light;
   width: 100%;
   max-width: 100%;
   height: 100%;
@@ -1445,12 +1447,10 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   max-height: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--surface-sheet, #eeeef2);
+  background-color: var(--sheet-bg);
   border: none;
   border-radius: 0;
   box-shadow: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   touch-action: pan-x pan-y pinch-zoom;
   overflow: hidden;
@@ -1502,14 +1502,13 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   max-height: calc(100vh - 40px) !important;
   max-height: calc(100dvh - 40px) !important;
   border-radius: 8px !important;
-  border: 1px solid #d4d4d2 !important;
+  border: none !important;
   outline: none !important;
   padding-bottom: 0 !important;
+  --sheet-bg: #fbfbfc;
   background: #fbfbfc !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden !important;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
 }
 
@@ -1524,7 +1523,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     max-height: calc(100vh - 40px) !important;
     max-height: calc(100dvh - 40px) !important;
     border-radius: 8px !important;
-    border: 1px solid #d4d4d2 !important;
+    border: none !important;
     outline: none !important;
     padding-bottom: 0 !important;
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
@@ -1699,34 +1698,28 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   isolation: isolate;
 }
 
-.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-  --sheet-head-overlap: calc(56px + env(safe-area-inset-top, 0px));
-}
-
 .modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet) {
-  background: var(--surface-sheet, #eeeef2);
+  --sheet-bg: var(--surface-sheet, #eeeef2);
+  background-color: var(--sheet-bg);
 }
 
 .modal:not(.modal-confirm-sheet)>.modal-topbar {
-  background: transparent;
+  background-color: var(--sheet-bg, #eeeef2);
 }
 
-.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.modal-topbar::after {
+.modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet)>.modal-topbar::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  bottom: -22px;
-  z-index: -1;
+  top: 100%;
+  bottom: auto;
+  height: 10px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(238, 238, 242, 0.96) 0%,
-    rgba(238, 238, 242, 0.84) 36%,
-    rgba(238, 238, 242, 0.64) 58%,
-    rgba(238, 238, 242, 0.34) 78%,
-    rgba(238, 238, 242, 0.11) 91%,
+    rgba(238, 238, 242, 0.92) 0%,
     rgba(238, 238, 242, 0) 100%
   );
 }
@@ -1817,7 +1810,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   flex: 1;
   min-height: 0;
   padding: 20px 20px 24px;
-  background: var(--surface-sheet, #eeeef2);
+  background-color: var(--sheet-bg, #eeeef2);
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1825,16 +1818,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.modal-body {
-  margin-top: calc(-1 * var(--sheet-head-overlap, 56px));
-  scroll-padding-top: calc(var(--sheet-head-overlap, 56px) + 12px);
-}
-
-.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.modal-body::before {
-  content: "";
-  display: block;
-  height: var(--sheet-head-overlap, 56px);
-  flex-shrink: 0;
-  pointer-events: none;
+  margin-top: 0;
+  scroll-padding-top: 16px;
 }
 
 .modal:not(:has(.modal-footer)) .modal-body {
@@ -1843,8 +1828,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
 .modal-footer {
   padding: 12px 18px calc(14px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid rgba(60, 60, 67, 0.16);
-  background: #ffffff;
+  border-top: 1px solid rgba(60, 60, 67, 0.12);
+  background-color: var(--sheet-bg, #eeeef2);
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1977,7 +1962,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     max-height: calc(100dvh - 40px);
     border-radius: var(--r-lg);
     border: none;
-    background: var(--surface-sheet, #eeeef2);
+    background-color: var(--sheet-bg, #eeeef2);
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
     animation: pt-sheet-slide-up-centered 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -1986,10 +1971,6 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   .modal.pt-sheet:not(.modal-confirm-sheet):not(.is-drawer) {
     width: clamp(520px, 50vw, 92vw) !important;
     max-width: clamp(520px, 50vw, 92vw) !important;
-  }
-
-  .modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-    --sheet-head-overlap: 60px;
   }
 
   .modal-header {
@@ -2008,8 +1989,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal-footer:has(> div) {
     padding: 12px 24px;
-    background: var(--surface-sheet, #eeeef2);
     border-top: 1px solid rgba(60, 60, 67, 0.1);
+    background-color: var(--sheet-bg, #eeeef2);
   }
 
   .modal-footer:not(:has(> div)) {
@@ -2125,12 +2106,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal.pt-sheet.is-drawer .modal-body {
     padding: 22px 24px 28px;
-    background: var(--surface-sheet, #eeeef2);
+    background-color: var(--sheet-bg, #eeeef2);
   }
 
   .modal.pt-sheet.is-drawer .modal-footer:has(> div) {
     padding: 14px 24px;
-    background: var(--surface-sheet, #eeeef2);
+    background-color: var(--sheet-bg, #eeeef2);
     border-top: 1px solid rgba(60, 60, 67, 0.1);
   }
 }
@@ -2230,7 +2211,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   align-items: flex-start;
   gap: 11px;
   padding: 12px 14px;
-  border: 1px solid #e2e8f0;
+  border: none;
   border-radius: 6px;
   background: #f8fafc;
 }
@@ -2554,7 +2535,7 @@ select.form-input {
 
 .modal:not(.modal-confirm-sheet) .form-group.form-checkbox-group {
   background: #ffffff;
-  border: 1px solid var(--card-border-soft);
+  border: none;
   border-radius: 8px;
   padding: 14px 15px;
   box-shadow: var(--shadow-card-sm);
@@ -2695,7 +2676,7 @@ select.form-input {
 }
 
 :is(.card, .table-wrap, .hh-profile-sheet, .trace-req-form-card) .form-input:focus:not(:disabled) {
-  background-color: #e8e9ef;
+  background-color: var(--bg-page, #eeeef2);
   box-shadow: none;
 }
 

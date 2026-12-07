@@ -1,6 +1,6 @@
 /* ── Biểu mẫu khai báo và xem minh chứng trong Sheet di động ── */
 .pt-sheet-body:has(.cp-declare-form) {
-  background: #f7f7f5;
+  background-color: var(--surface-sheet, #eeeef2);
 }
 
 .cp-declare-form {
@@ -13,7 +13,7 @@
   padding: 14px 16px;
   border-radius: var(--r-lg);
   background: #f3f7ee;
-  border: 1px solid #d4dfd7;
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -59,7 +59,8 @@
   padding: 16px;
   border-radius: var(--r-lg);
   background: #ffffff;
-  border: 1px solid #d4d4d2;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -81,8 +82,8 @@
   height: 24px;
   padding: 0 7px;
   border-radius: 4px;
-  border: 1px solid #d4d4d2;
-  background: #f7f7f5;
+  border: none;
+  background: #f1f3f5;
   color: #14372f;
   font-size: 12px;
   font-weight: 700;
@@ -330,7 +331,8 @@
 
 .cp-optional-wrap {
   border-radius: 8px;
-  border: 1px solid #d4d4d2;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
   background: #ffffff;
   overflow: hidden;
 }
@@ -383,7 +385,7 @@
   padding: 12px 14px;
   border-radius: 6px;
   background: #f6f9f7;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -683,22 +685,27 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* 1. Nền các bảng biểu mẫu & chi tiết (Sheet / Drawer) trong Cổng hộ dân & Khu quản trị */
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet),
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet),
-body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet),
-html:has(.pt-app) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet),
-html:has(.app-shell) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet),
-body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet) {
-  background: #eeeef2 !important;
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet),
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet),
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet),
+html:has(.pt-app) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet),
+html:has(.app-shell) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet),
+body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) {
+  --sheet-bg: #eeeef2;
+  background-color: #eeeef2 !important;
   border: none !important;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-topbar,
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.pt-profile-sheet) .pt-sheet-head {
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-topbar,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-topbar,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-topbar {
+  background-color: var(--sheet-bg, #eeeef2);
+  border-bottom: none;
+}
+
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-head,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-head,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-head {
   background: transparent;
   border-bottom: none;
 }
@@ -716,10 +723,10 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {
   color: #14372f;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet) .pt-sheet-body,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet) .pt-sheet-body,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet) .pt-sheet-body {
-  background: #eeeef2;
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
+  background-color: #eeeef2;
   padding: 22px 18px calc(28px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -743,10 +750,10 @@ html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-
   }
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-footer {
-  background: #eeeef2;
+html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-footer,
+html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-footer,
+body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-footer {
+  background-color: #eeeef2;
   border-top: 1px solid rgba(60, 60, 67, 0.1);
 }
 
@@ -1024,7 +1031,7 @@ html:has(.pt-app) .pt-attach-add {
   border: 1px dashed rgba(60, 60, 67, 0.22);
 }
 
-/* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, ...) đồng bộ kiểu khay xám #ededec bo khít viền nút trắng */
+/* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, ...) đổ bóng nhẹ không vòng outline */
 html:has(.app-shell) .pt-sheet .pt-btn-primary,
 html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger),
 html:has(.pt-app) .pt-btn-primary,
@@ -1039,10 +1046,7 @@ body.pt-body .pt-ticket-open-btn {
   border-radius: var(--r-btn) !important;
   outline: none !important;
   font-weight: 600 !important;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec !important;
+  box-shadow: var(--shadow-card-sm) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1056,10 +1060,7 @@ body.pt-body .pt-ticket-open-btn {
   body.pt-body .pt-ticket-open-btn:hover:not(:disabled) {
     background: #fafafa !important;
     color: #0f2c25 !important;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4 !important;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
   }
 }
 
@@ -1074,10 +1075,7 @@ body.pt-body .pt-drawer-cta-ghost {
   border-radius: var(--r-btn) !important;
   outline: none !important;
   font-weight: 600 !important;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec !important;
+  box-shadow: var(--shadow-card-sm) !important;
 }
 
 html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active,
@@ -1124,10 +1122,7 @@ body.pt-body .pt-notif-markall-btn {
   border-radius: var(--r-btn) !important;
   outline: none !important;
   font-weight: 600 !important;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec !important;
+  box-shadow: var(--shadow-card-sm) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1135,14 +1130,11 @@ body.pt-body .pt-notif-markall-btn {
   body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
     background: #fafafa !important;
     color: #0f2c25 !important;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4 !important;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
   }
 }
 
-/* Nút trắng nằm bên trong thẻ panel trắng (.pt-card, .pt-notif-item, .pt-detail-card, ...) chuyển sang nền trang (--bg-page) */
+/* Nút trắng nằm bên trong thẻ panel trắng (.pt-card, .pt-notif-item, .offline-queue-card, ...) chuyển sang nền trang (--bg-page) */
 :is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
   .pt-widget-sheet,
   .pt-notif-item,
@@ -1151,7 +1143,10 @@ body.pt-body .pt-notif-markall-btn {
   .pt-diary-card,
   .pt-lot-card,
   .pt-stamp-card,
-  .pt-training-modules) :is(.pt-btn-primary,
+  .pt-training-modules,
+  .offline-queue-card,
+  .pt-offline-card,
+  .pt-offline-sheet-list) :is(.pt-btn-primary,
   .pt-btn-ghost:not(.pt-btn-danger),
   .pt-drawer-cta:not(.is-danger),
   .pt-drawer-cta-ghost) {
@@ -1168,7 +1163,10 @@ body.pt-body .pt-notif-markall-btn {
     .pt-diary-card,
     .pt-lot-card,
     .pt-stamp-card,
-    .pt-training-modules) :is(.pt-btn-primary,
+    .pt-training-modules,
+    .offline-queue-card,
+    .pt-offline-card,
+    .pt-offline-sheet-list) :is(.pt-btn-primary,
     .pt-btn-ghost:not(.pt-btn-danger),
     .pt-drawer-cta:not(.is-danger),
     .pt-drawer-cta-ghost):hover:not(:disabled) {
@@ -1177,13 +1175,9 @@ body.pt-body .pt-notif-markall-btn {
   }
 }
 
-html[data-perf="lite"] .pt-notif-filter-group .pt-btn,
 html[data-perf="lite"] .pt-notif-markall-btn,
 html[data-perf="lite"] .pt-drawer-cta:not(.is-danger) {
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec !important;
+  box-shadow: var(--shadow-card-sm) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1193,10 +1187,7 @@ html[data-perf="lite"] .pt-drawer-cta:not(.is-danger) {
   body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled) {
     background: #fafafa !important;
     color: #0f2c25 !important;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4 !important;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
   }
 }
 
@@ -1611,6 +1602,7 @@ body.pt-body .pt-form-actions .pt-btn {
   border: none;
   outline: none;
   background: #ffffff;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1672,8 +1664,8 @@ body.pt-body .pt-form-actions .pt-btn {
   color: #14372f;
   padding: 5px 10px;
   border-radius: var(--r-inset);
-  border: 1px solid rgba(20, 55, 47, 0.16);
-  background: #f7f7f5;
+  border: none;
+  background: var(--bg-page, #eeeef2);
 }
 
 .pt-sheet-backdrop:has(.pt-visual-picker-sheet) {
@@ -1963,6 +1955,8 @@ body.pt-body .pt-form-actions .pt-btn {
   align-items: center;
   justify-content: center;
   padding: 8px;
+  background: #ffffff;
+  isolation: isolate;
   box-sizing: border-box;
   overflow: hidden;
   transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -2055,20 +2049,7 @@ body.pt-body .pt-form-actions .pt-btn {
     bottom: auto !important;
     height: var(--kb-full-height, 100vh) !important;
     max-height: var(--kb-full-height, 100vh) !important;
-    background: var(--surface-sheet, #eeeef2) !important;
     overflow: hidden !important;
-  }
-
-  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: -100vh;
-    bottom: -100vh;
-    background: var(--surface-sheet, #eeeef2);
-    z-index: -1;
-    pointer-events: none;
   }
 
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
@@ -2147,7 +2128,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
 
 @media (max-width: 900px),
 (pointer: coarse) {
-  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus, select:focus) {
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus) {
     padding-bottom: max(46vh, 320px) !important;
   }
 }
@@ -2239,7 +2220,8 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-
   aspect-ratio: 1 / 1;
   max-width: 190px;
   min-height: 112px;
-  background: transparent;
+  background-color: var(--sheet-bg, #eeeef2);
+  isolation: isolate;
   pointer-events: none;
 }
 
@@ -2309,10 +2291,7 @@ html[data-perf="lite"] .pt-diary-task-label {
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec;
+  box-shadow: var(--shadow-card-sm);
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -2325,10 +2304,7 @@ html[data-perf="lite"] .pt-diary-task-label {
   .pt-diary-clear-choice:hover {
     background: #fafafa;
     color: #0f2c25;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
   }
 }
 

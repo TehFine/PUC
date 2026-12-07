@@ -309,13 +309,13 @@
   align-items: center;
   gap: 16px;
   background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.11);
+  border: none;
   outline: none;
   border-radius: var(--r-lg);
   padding: 12px 16px;
   box-sizing: border-box;
-  box-shadow: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.16s ease;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -374,6 +374,7 @@
   align-items: center;
   justify-content: center;
   background: #ffffff;
+  isolation: isolate;
   border-radius: 6px;
   border: none;
   outline: none;
@@ -583,7 +584,8 @@
   align-items: center;
   justify-content: center;
   padding: 10px 0 6px;
-  background: transparent;
+  background-color: var(--sheet-bg, #eeeef2);
+  isolation: isolate;
   border: none;
   box-shadow: none;
 }
@@ -1268,7 +1270,7 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
-  border: 1px solid rgba(20, 55, 47, 0.05);
+  border: none;
 }
 
 .pt-training-progress-head {
@@ -1485,7 +1487,7 @@
 
 .pt-training-alert-box {
   background: #fffbeb;
-  border: 1px solid #d4d4d2;
+  border: none;
   border-radius: 6px;
   padding: 11px 14px;
   font-size: 12.5px;
@@ -1566,8 +1568,9 @@
   padding: 16px 18px;
   border-radius: var(--r-lg);
   background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.08);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  border: none;
+  outline: none;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2145,6 +2148,8 @@
 }
 
 .pt-sheet {
+  --sheet-bg: var(--surface-sheet, #eeeef2);
+  color-scheme: light;
   width: 100%;
   max-width: 100%;
   height: 100%;
@@ -2153,10 +2158,8 @@
   display: flex;
   flex-direction: column;
   border-radius: 0;
-  background: #ffffff;
+  background-color: var(--sheet-bg);
   box-shadow: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   touch-action: pan-x pan-y pinch-zoom;
   overflow: hidden;
@@ -2184,30 +2187,23 @@
   cursor: grab;
 }
 
-.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-  --sheet-head-overlap: calc(56px + env(safe-area-inset-top, 0px));
-}
-
 .pt-sheet:not(.modal-confirm-sheet)>.pt-sheet-topbar {
-  background: transparent;
+  background-color: var(--sheet-bg, #eeeef2);
 }
 
-.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.pt-sheet-topbar::after {
+.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet):not(.pt-avatar-crop-sheet)>.pt-sheet-topbar::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  bottom: -22px;
-  z-index: -1;
+  top: 100%;
+  bottom: auto;
+  height: 10px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(238, 238, 242, 0.96) 0%,
-    rgba(238, 238, 242, 0.84) 36%,
-    rgba(238, 238, 242, 0.64) 58%,
-    rgba(238, 238, 242, 0.34) 78%,
-    rgba(238, 238, 242, 0.11) 91%,
+    rgba(238, 238, 242, 0.92) 0%,
     rgba(238, 238, 242, 0) 100%
   );
 }
@@ -2266,6 +2262,7 @@
   flex: 1;
   min-height: 0;
   padding: 16px 18px calc(20px + env(safe-area-inset-bottom));
+  background-color: var(--sheet-bg, #eeeef2);
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -2275,16 +2272,8 @@
 }
 
 .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.pt-sheet-body {
-  margin-top: calc(-1 * var(--sheet-head-overlap, 56px));
-  scroll-padding-top: calc(var(--sheet-head-overlap, 56px) + 12px);
-}
-
-.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-search-sheet)>.pt-sheet-body::before {
-  content: "";
-  display: block;
-  height: var(--sheet-head-overlap, 56px);
-  flex-shrink: 0;
-  pointer-events: none;
+  margin-top: 0;
+  scroll-padding-top: 16px;
 }
 
 @keyframes pt-sheet-slide-up {
@@ -2357,10 +2346,6 @@
 
   .pt-sheet::before {
     display: none;
-  }
-
-  .pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal) {
-    --sheet-head-overlap: 60px;
   }
 
   .pt-sheet-head {

@@ -122,7 +122,8 @@
   flex-shrink: 0;
   padding: 3px 8px;
   border-radius: 4px;
-  border: 1px solid #b91c1c;
+  border: none;
+  outline: none;
   background: #b91c1c;
   color: #ffffff;
   font-size: 11.5px;
@@ -166,10 +167,7 @@
   outline: none !important;
   background: #ffffff;
   color: #14372f;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec;
+  box-shadow: var(--shadow-card-sm);
   font-size: 13.5px;
   font-weight: 600;
   line-height: 1.3;
@@ -205,10 +203,7 @@
   .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) {
     background: #fafafa;
     color: #0f2c25;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
   }
 }
 
@@ -232,10 +227,7 @@
   .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.is-disabled) {
     background: #fafafa;
     color: #0f2c25;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
   }
 }
 
@@ -246,16 +238,11 @@
 .pt-multi-media-btn.is-gray:active:not(.is-disabled),
 .pt-multi-media-field label.pt-multi-media-btn.is-gray:active:not(.is-disabled) {
   background: #f4f4f2;
-  box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.1),
-    0 0 0 3px #ededec;
+  box-shadow: var(--shadow-card-sm);
 }
 
 html[data-perf="lite"] .pt-multi-media-btn {
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec;
+  box-shadow: var(--shadow-card-sm);
 }
 
 .pt-multi-media-btn.is-disabled {
@@ -266,7 +253,7 @@ html[data-perf="lite"] .pt-multi-media-btn {
 .pt-multi-media-progress {
   padding: 8px 10px;
   border-radius: 6px;
-  border: 1px solid #d4d4d2;
+  border: none;
   background: #f3f7ee;
   color: #14372f;
   font-size: 12.5px;
@@ -876,10 +863,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   background: #ffffff;
   border: none !important;
   outline: none !important;
-  box-shadow:
-    0 1px 3px rgba(15, 23, 42, 0.11),
-    0 1px 2px rgba(15, 23, 42, 0.06),
-    0 0 0 3px #ededec;
+  box-shadow: var(--shadow-card-sm);
   color: #14372f;
 }
 
@@ -891,10 +875,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.is-disabled) {
     background: #fafafa;
     color: #0f2c25;
-    box-shadow:
-      0 2px 5px rgba(15, 23, 42, 0.14),
-      0 1px 2px rgba(15, 23, 42, 0.08),
-      0 0 0 3px #e6e6e4;
+    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
   }
 }
 
@@ -1055,8 +1036,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   align-items: center;
   justify-content: center;
   border-radius: 5px;
-  border: 1px solid #d4dcd8;
-  background: #f7f8f7;
+  border: none;
+  background: #f1f3f5;
   color: #14372f;
   font-size: 12.5px;
   font-weight: 700;
@@ -1159,7 +1140,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   margin: 0;
   padding: 8px 10px;
   border-radius: 5px;
-  border: 1px solid #d4d4d2;
+  border: none;
   background: #fef2f2;
   color: #b91c1c;
   font-size: 12.5px;
@@ -1368,8 +1349,6 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   flex-direction: column;
   overflow: hidden;
   outline: none;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
   animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -2167,7 +2146,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   min-height: 44px;
   padding: 6px 6px 6px 12px;
   background: #ffffff;
-  border: 1px solid #d4d4d2;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
   border-radius: 6px;
   box-sizing: border-box;
 }
@@ -2305,7 +2285,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   padding: 12px 14px;
   border-radius: 6px;
   background: #ffffff;
-  border: 1px solid #d4d4d2;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
@@ -2348,7 +2329,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   margin-bottom: 22px;
   padding: 13px 14px;
   background: #ffffff;
-  border: 1px solid #d4d4d2;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
   border-radius: 6px;
   box-sizing: border-box;
 }
@@ -2419,31 +2401,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
     bottom: auto !important;
     height: var(--kb-full-height, 100vh) !important;
     max-height: var(--kb-full-height, 100vh) !important;
-    background: var(--surface-sheet, #eeeef2) !important;
     overflow: hidden !important;
-  }
-
-  .modal-overlay[data-kb-open="true"]:has(>.hh-profile-sheet),
-  .pt-sheet-backdrop[data-kb-open="true"]:has(>.hh-profile-sheet) {
-    background: #ffffff !important;
-  }
-
-  .modal-overlay[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before,
-  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet))::before {
-    content: "";
-    position: fixed;
-    left: 0;
-    right: 0;
-    top: -100vh;
-    bottom: -100vh;
-    background: var(--surface-sheet, #eeeef2);
-    z-index: -1;
-    pointer-events: none;
-  }
-
-  .modal-overlay[data-kb-open="true"]:has(>.hh-profile-sheet)::before,
-  .pt-sheet-backdrop[data-kb-open="true"]:has(>.hh-profile-sheet)::before {
-    background: #ffffff;
   }
 
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet),
@@ -2536,9 +2494,9 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
     padding-bottom: clamp(150px, 34vh, 260px) !important;
   }
 
-  /* Dự phòng cho WebView không cập nhật visualViewport: mở rộng hành trình cuộn khi đang gõ chữ */
-  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus, select:focus),
-  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):focus, select:focus) {
+  /* Dự phòng cho WebView không cập nhật visualViewport: chỉ mở rộng hành trình cuộn khi đang gõ chữ (không áp dụng cho select / ô chọn ngày) */
+  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus),
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus) {
     padding-bottom: max(46vh, 320px) !important;
   }
 
@@ -3174,11 +3132,17 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /* ─── HỘP THOẠI SOẠN THÔNG BÁO TOÀN NÔNG HỘ (MOBILE TRÀN MÀN HÌNH, LAPTOP CĂN GIỮA RỘNG RÃI) ─── */
 .modal.pt-sheet.broadcast-notice-modal {
-  --sheet-head-overlap: calc(48px + env(safe-area-inset-top, 0px));
+  --sheet-bg: #ffffff;
   background: #ffffff !important;
 }
 
-.modal.pt-sheet.broadcast-notice-modal .modal-topbar,
+.modal.pt-sheet.broadcast-notice-modal .modal-topbar {
+  background: #ffffff !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+
 .modal.pt-sheet.broadcast-notice-modal .modal-header,
 .modal.pt-sheet.broadcast-notice-modal .pt-sheet-head {
   background: transparent !important;
@@ -3192,15 +3156,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  bottom: -18px;
-  z-index: -1;
+  top: 100%;
+  bottom: auto;
+  height: 10px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.96) 0%,
-      rgba(255, 255, 255, 0.84) 38%,
-      rgba(255, 255, 255, 0.62) 62%,
-      rgba(255, 255, 255, 0.28) 82%,
+      rgba(255, 255, 255, 0.94) 0%,
       rgba(255, 255, 255, 0) 100%);
 }
 
@@ -3211,10 +3173,16 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /* ─── HỒ SƠ CHI TIẾT NÔNG HỘ (NỀN TRẮNG #FFFFFF ĐỒNG NHẤT TRÊN CẢ LAPTOP VÀ MOBILE) ─── */
 .modal.pt-sheet.hh-profile-sheet,
 .modal.pt-sheet.is-drawer.hh-profile-sheet {
+  --sheet-bg: #ffffff;
   background: #ffffff !important;
 }
 
-.modal.pt-sheet.hh-profile-sheet .modal-topbar,
+.modal.pt-sheet.hh-profile-sheet .modal-topbar {
+  background: #ffffff !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
 .modal.pt-sheet.hh-profile-sheet .modal-header,
 .modal.pt-sheet.hh-profile-sheet .pt-sheet-head {
   background: transparent !important;
@@ -3227,14 +3195,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  bottom: -18px;
-  z-index: -1;
+  top: 100%;
+  bottom: auto;
+  height: 10px;
+  z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg,
-      rgba(255, 255, 255, 0.97) 0%,
-      rgba(255, 255, 255, 0.88) 42%,
-      rgba(255, 255, 255, 0.62) 72%,
+      rgba(255, 255, 255, 0.94) 0%,
       rgba(255, 255, 255, 0) 100%) !important;
 }
 
@@ -3840,7 +3807,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
   margin-inline: auto;
   padding: 11px 14px;
   border-radius: 8px;
-  border: 1px solid #d4d4d2;
+  border: none;
   background: #fffbeb;
   color: #78350f;
   display: flex;

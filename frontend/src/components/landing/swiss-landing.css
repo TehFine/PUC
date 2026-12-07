@@ -591,7 +591,7 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .sw-training-slide:focus-visible .sw-training-photo {
-  box-shadow: 0 0 0 1.5px var(--sw-ink);
+  box-shadow: none;
 }
 
 .sw-training-caption {

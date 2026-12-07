@@ -135,13 +135,12 @@ body.pt-body {
   height: 40px;
   border-radius: 6px;
   background: #ffffff;
-  border: 1px solid var(--border);
-  box-shadow: none;
-  transition: border-color 0.16s ease, background-color 0.16s ease;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
+  transition: background-color 0.16s ease;
 }
 
 .pt-brand:hover .pt-brand-mark {
-  border-color: rgba(20, 55, 47, 0.24);
   background: #f7f9f8;
 }
 
@@ -572,7 +571,7 @@ body.pt-body {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2e8f0;
+  border: none;
   box-shadow: none;
   overflow: hidden;
 }
@@ -1549,7 +1548,7 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
 
 .pt-profile-action-card {
   background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.1);
+  border: none;
   border-radius: 8px;
   box-shadow: var(--shadow-card-sm);
   display: flex;
@@ -1808,22 +1807,20 @@ button.pt-profile-row.is-interactive:disabled {
   height: 42px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid var(--border);
+  border: none;
   background: #ffffff;
   color: var(--ink);
   box-shadow: 0 2px 8px rgba(20, 55, 47, 0.06);
   cursor: pointer;
   outline: none;
   transition: box-shadow 0.16s ease,
-    background-color 0.16s ease,
-    border-color 0.16s ease;
+    background-color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-nav-btn:hover {
     background-color: #f8fafc;
-    border-color: rgba(20, 55, 47, 0.2);
     box-shadow: 0 4px 12px rgba(20, 55, 47, 0.09);
   }
 }
@@ -1842,7 +1839,7 @@ button.pt-profile-row.is-interactive:disabled {
   gap: 8px;
   padding: 0 18px;
   border-radius: var(--r-btn);
-  border: 1px solid #b91c1c;
+  border: none;
   outline: none;
   background: #b91c1c;
   color: #ffffff;
@@ -2576,15 +2573,16 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
-  border: 1px solid var(--border);
+  border: none;
+  outline: none;
   border-radius: var(--r-btn-lg);
   background: #fff;
-  box-shadow: none;
+  box-shadow: var(--shadow-card-sm);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease;
 }
 
 .pt-quick-icon {
@@ -2954,10 +2952,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 /* ── Thẻ / danh sách ── */
 .pt-card {
   padding: 20px;
-  border: 1px solid rgba(20, 55, 47, 0.11);
+  border: none;
+  outline: none;
   border-radius: var(--r-lg);
   background: #fff;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
 }
 
 .pt-card-head {
