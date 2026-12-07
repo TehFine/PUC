@@ -3135,8 +3135,8 @@
   right: -5px;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
-  border-radius: 4px;
+  padding: 0 4.5px;
+  border-radius: 999px;
   background: #dc2626;
   color: #ffffff;
   font-family: var(--font-body-stack);
@@ -3144,6 +3144,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3157,8 +3158,8 @@
   margin-left: 6px;
   min-width: 18px;
   height: 18px;
-  padding: 0 5px;
-  border-radius: 4px;
+  padding: 0 4.5px;
+  border-radius: 999px;
   background: #dc2626;
   color: #ffffff;
   font-family: var(--font-body-stack);
@@ -3166,6 +3167,7 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   display: inline-flex;
   align-items: center;
   justify-content: center;
