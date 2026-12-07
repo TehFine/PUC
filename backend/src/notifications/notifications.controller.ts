@@ -9,6 +9,8 @@ import { MarkNotificationsReadBatchDto } from "./notifications.dto";
 import { NotificationsService } from "./notifications.service";
 
 const SSE_HEARTBEAT_MS = 15_000;
+// Đệm mở đầu 2KB chuẩn SSE comment giúp giải phóng tức thì bộ đệm proxy trung gian (Next.js rewrites / WebKit) ngay khi kết nối.
+const SSE_CONNECT_PREAMBLE = `: connected ${" ".repeat(2048)}\n\n`;
 
 function writeSseChunk(res: Response, chunk: string): void {
   if (res.writableEnded || res.destroyed) return;
@@ -39,7 +41,7 @@ export class NotificationsController {
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
     res.flushHeaders?.();
-    writeSseChunk(res, ": connected\n\n");
+    writeSseChunk(res, SSE_CONNECT_PREAMBLE);
 
     let closed = false;
     let unsubscribe = () => {};

@@ -44,6 +44,12 @@ interface DashboardListsRow {
   upcoming_schedule: Record<string, unknown>[];
 }
 
+interface DashboardActivitySeriesRow {
+  daily_activity: Record<string, unknown>[];
+  hourly_activity: Record<string, unknown>[];
+  active_households_by_range: Record<string, number>;
+}
+
 @Injectable()
 export class DashboardService {
   /** Bảng plots (PostGIS) có hay không gần như không đổi khi đang chạy: chỉ kiểm tra 1 lần rồi lưu lại. */
@@ -112,7 +118,14 @@ export class DashboardService {
     };
     const isAdmin = isAdminPrivilegedRole(user.role);
 
-    const [hasPlots, hasDelReqTable, hasTraceReqTable, hasCareDeclarations] = await Promise.all([
+    const [
+      hasPlots,
+      hasDelReqTable,
+      hasTraceReqTable,
+      hasCareDeclarations,
+      hasJournalCapturedAt,
+      hasSprayCapturedAt,
+    ] = await Promise.all([
       this.hasPlotsTable(),
       canReadDeletionRequests && inCoopScope
         ? hasPublicTable(this.db, "member_deletion_requests")
@@ -120,15 +133,36 @@ export class DashboardService {
       canReadTraceRequests && inCoopScope
         ? hasPublicTable(this.db, "trace_access_requests")
         : Promise.resolve(false),
-      canReadJournal && canReadSpray
+      canReadJournal || canReadSpray
         ? hasPublicTable(this.db, "care_milestone_declarations")
         : Promise.resolve(false),
+      canReadJournal
+        ? hasPublicColumn(this.db, "journal_entries", "client_captured_at")
+        : Promise.resolve(false),
+      canReadSpray
+        ? hasPublicColumn(this.db, "spray_records", "client_captured_at")
+        : Promise.resolve(false),
     ]);
-    const hasPlotZoneCode = hasPlots ? await hasPublicColumn(this.db, "plots", "zone_code") : false;
+    const [hasPlotZoneCode, hasCareDeclaredAt] = await Promise.all([
+      hasPlots ? hasPublicColumn(this.db, "plots", "zone_code") : Promise.resolve(false),
+      hasCareDeclarations
+        ? hasPublicColumn(this.db, "care_milestone_declarations", "declared_at")
+        : Promise.resolve(false),
+    ]);
     const dedupCareSpraySql =
       canReadJournal && canReadSpray && hasCareDeclarations
         ? "AND NOT EXISTS (SELECT 1 FROM care_milestone_declarations cmd WHERE cmd.spray_record_id = sr.id AND cmd.journal_entry_id IS NOT NULL)"
         : "";
+    const canReadStandaloneCare = canReadJournal && hasCareDeclarations;
+    const journalRecordedAtExpr = hasJournalCapturedAt
+      ? "COALESCE(je.client_captured_at, je.created_at)"
+      : "je.created_at";
+    const sprayRecordedAtExpr = hasSprayCapturedAt
+      ? "COALESCE(sr.client_captured_at, sr.created_at)"
+      : "sr.created_at";
+    const careRecordedAtExpr = hasCareDeclaredAt
+      ? "COALESCE(cmd.declared_at, cmd.created_at)"
+      : "cmd.created_at";
 
     const householdsCountExpr = !canReadHouseholds
       ? "0"
@@ -407,7 +441,8 @@ export class DashboardService {
       canReadJournal || canReadSpray
         ? `(
              ${canReadJournal ? `(SELECT count(*)::int FROM journal_entries je JOIN hh ON hh.id = je.household_id WHERE je.entry_on >= ${TODAY_VN_SQL} - 29 AND je.entry_on <= ${TODAY_VN_SQL})` : "0"} +
-             ${canReadSpray ? `(SELECT count(*)::int FROM spray_records sr JOIN hh ON hh.id = sr.household_id WHERE sr.sprayed_on >= ${TODAY_VN_SQL} - 29 AND sr.sprayed_on <= ${TODAY_VN_SQL} ${dedupCareSpraySql})` : "0"}
+             ${canReadSpray ? `(SELECT count(*)::int FROM spray_records sr JOIN hh ON hh.id = sr.household_id WHERE sr.sprayed_on >= ${TODAY_VN_SQL} - 29 AND sr.sprayed_on <= ${TODAY_VN_SQL} ${dedupCareSpraySql})` : "0"} +
+             ${canReadStandaloneCare ? `(SELECT count(*)::int FROM care_milestone_declarations cmd JOIN hh ON hh.id = cmd.household_id WHERE cmd.journal_entry_id IS NULL AND cmd.spray_record_id IS NULL AND cmd.performed_on >= ${TODAY_VN_SQL} - 29 AND cmd.performed_on <= ${TODAY_VN_SQL})` : "0"}
            )`
         : "0";
 
@@ -576,7 +611,7 @@ export class DashboardService {
                ${trendHhWhere}
              )
              SELECT to_char(m.month_start, 'YYYY-MM') AS month,
-                    (${canReadJournal ? "COALESCE(j.cnt, 0)" : "0"} + ${canReadSpray ? "COALESCE(s.cnt, 0)" : "0"})::int AS count
+                    (${canReadJournal ? "COALESCE(j.cnt, 0)" : "0"} + ${canReadSpray ? "COALESCE(s.cnt, 0)" : "0"} + ${canReadStandaloneCare ? "COALESCE(c.cnt, 0)" : "0"})::int AS count
              FROM generate_series(
                date_trunc('month', ${TODAY_VN_SQL}) - interval '5 months',
                date_trunc('month', ${TODAY_VN_SQL}),
@@ -597,6 +632,19 @@ export class DashboardService {
                  ${dedupCareSpraySql}
                GROUP BY 1
              ) s ON s.m_start = m.month_start
+             ${
+               canReadStandaloneCare
+                 ? `LEFT JOIN (
+                      SELECT date_trunc('month', cmd.performed_on) AS m_start, count(*)::int AS cnt
+                      FROM care_milestone_declarations cmd
+                      JOIN scoped_hh ON scoped_hh.id = cmd.household_id
+                      WHERE cmd.journal_entry_id IS NULL
+                        AND cmd.spray_record_id IS NULL
+                        AND cmd.performed_on >= date_trunc('month', ${TODAY_VN_SQL}) - interval '5 months'
+                      GROUP BY 1
+                    ) c ON c.m_start = m.month_start`
+                 : ""
+             }
              ORDER BY m.month_start ASC`
           : `SELECT to_char(m.month_start, 'YYYY-MM') AS month,
                     0 AS count
@@ -608,70 +656,188 @@ export class DashboardService {
              ORDER BY m.month_start ASC`,
         trendParams,
       ),
-      this.db.query(
+      this.db.query<DashboardActivitySeriesRow>(
         canReadJournal || canReadSpray
           ? `WITH scoped_hh AS (
                SELECT h.id
                FROM households h
                ${dailyHhWhere}
              ),
+             cur_slot AS (
+               SELECT LEAST(
+                 95,
+                 GREATEST(
+                   0,
+                   (
+                     EXTRACT(HOUR FROM (now() AT TIME ZONE 'Asia/Ho_Chi_Minh'))::int * 4 +
+                     FLOOR(EXTRACT(MINUTE FROM (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')) / 15)::int
+                   )::int
+                 )
+               ) AS val
+             ),
              raw_events AS (
-               ${
-                 canReadJournal && canReadSpray
-                   ? `SELECT je.entry_on AS day_on, je.household_id, 1::int AS is_journal, 0::int AS is_spray
+               ${[
+                 canReadJournal
+                   ? `SELECT je.entry_on AS day_on, ${journalRecordedAtExpr} AS recorded_at, je.household_id, 1::int AS is_journal, 0::int AS is_spray
                       FROM journal_entries je
                       JOIN scoped_hh ON scoped_hh.id = je.household_id
-                      WHERE je.entry_on >= ${TODAY_VN_SQL} - 29 AND je.entry_on <= ${TODAY_VN_SQL}
-                      UNION ALL
-                      SELECT sr.sprayed_on AS day_on, sr.household_id, 0::int AS is_journal, 1::int AS is_spray
+                      WHERE je.entry_on >= ${TODAY_VN_SQL} - 364 AND je.entry_on <= ${TODAY_VN_SQL}`
+                   : "",
+                 canReadSpray
+                   ? `SELECT sr.sprayed_on AS day_on, ${sprayRecordedAtExpr} AS recorded_at, sr.household_id, 0::int AS is_journal, 1::int AS is_spray
                       FROM spray_records sr
                       JOIN scoped_hh ON scoped_hh.id = sr.household_id
-                      WHERE sr.sprayed_on >= ${TODAY_VN_SQL} - 29 AND sr.sprayed_on <= ${TODAY_VN_SQL}
+                      WHERE sr.sprayed_on >= ${TODAY_VN_SQL} - 364 AND sr.sprayed_on <= ${TODAY_VN_SQL}
                         ${dedupCareSpraySql}`
-                   : canReadJournal
-                     ? `SELECT je.entry_on AS day_on, je.household_id, 1::int AS is_journal, 0::int AS is_spray
-                        FROM journal_entries je
-                        JOIN scoped_hh ON scoped_hh.id = je.household_id
-                        WHERE je.entry_on >= ${TODAY_VN_SQL} - 29 AND je.entry_on <= ${TODAY_VN_SQL}`
-                     : `SELECT sr.sprayed_on AS day_on, sr.household_id, 0::int AS is_journal, 1::int AS is_spray
-                        FROM spray_records sr
-                        JOIN scoped_hh ON scoped_hh.id = sr.household_id
-                        WHERE sr.sprayed_on >= ${TODAY_VN_SQL} - 29 AND sr.sprayed_on <= ${TODAY_VN_SQL}`
-               }
+                   : "",
+                 canReadStandaloneCare
+                   ? `SELECT cmd.performed_on AS day_on, ${careRecordedAtExpr} AS recorded_at, cmd.household_id, 1::int AS is_journal, 0::int AS is_spray
+                      FROM care_milestone_declarations cmd
+                      JOIN scoped_hh ON scoped_hh.id = cmd.household_id
+                      WHERE cmd.journal_entry_id IS NULL
+                        AND cmd.spray_record_id IS NULL
+                        AND cmd.performed_on >= ${TODAY_VN_SQL} - 364
+                        AND cmd.performed_on <= ${TODAY_VN_SQL}`
+                   : "",
+               ]
+                 .filter(Boolean)
+                 .join("\n               UNION ALL\n               ")}
              ),
-             agg AS (
+             daily_agg AS (
                SELECT day_on,
                       SUM(is_journal)::int AS j_cnt,
                       SUM(is_spray)::int AS s_cnt,
                       COUNT(DISTINCT household_id)::int AS hh_cnt
                FROM raw_events
                GROUP BY day_on
+             ),
+             hourly_agg AS (
+               SELECT LEAST(
+                        GREATEST(
+                          CASE
+                            WHEN (re.recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = ${TODAY_VN_SQL}
+                              THEN (
+                                EXTRACT(HOUR FROM (re.recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh'))::int * 4 +
+                                FLOOR(EXTRACT(MINUTE FROM (re.recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')) / 15)::int
+                              )::int
+                            ELSE 0
+                          END,
+                          0
+                        ),
+                        cur_slot.val
+                      )::int AS slot,
+                      SUM(re.is_journal)::int AS j_cnt,
+                      SUM(re.is_spray)::int AS s_cnt,
+                      COUNT(DISTINCT re.household_id)::int AS hh_cnt
+               FROM raw_events re
+               CROSS JOIN cur_slot
+               WHERE re.day_on = ${TODAY_VN_SQL}
+               GROUP BY 1
              )
-             SELECT to_char(d.day_start, 'YYYY-MM-DD') AS date,
-                    to_char(d.day_start, 'DD/MM') AS label,
-                    (COALESCE(agg.j_cnt, 0) + COALESCE(agg.s_cnt, 0))::int AS count,
-                    COALESCE(agg.j_cnt, 0)::int AS journal_count,
-                    COALESCE(agg.s_cnt, 0)::int AS spray_count,
-                    COALESCE(agg.hh_cnt, 0)::int AS household_count
-             FROM generate_series(
-               ${TODAY_VN_SQL} - 29,
-               ${TODAY_VN_SQL},
-               interval '1 day'
-             ) AS d(day_start)
-             LEFT JOIN agg ON agg.day_on = d.day_start::date
-             ORDER BY d.day_start ASC`
-          : `SELECT to_char(d.day_start, 'YYYY-MM-DD') AS date,
-                    to_char(d.day_start, 'DD/MM') AS label,
-                    0 AS count,
-                    0 AS journal_count,
-                    0 AS spray_count,
-                    0 AS household_count
-             FROM generate_series(
-               ${TODAY_VN_SQL} - 29,
-               ${TODAY_VN_SQL},
-               interval '1 day'
-             ) AS d(day_start)
-             ORDER BY d.day_start ASC`,
+             SELECT
+               COALESCE(
+                 (
+                   SELECT json_agg(
+                     json_build_object(
+                       'date', to_char(d.day_start, 'YYYY-MM-DD'),
+                       'label', to_char(d.day_start, 'DD/MM'),
+                       'count', (COALESCE(da.j_cnt, 0) + COALESCE(da.s_cnt, 0))::int,
+                       'journalCount', COALESCE(da.j_cnt, 0)::int,
+                       'sprayCount', COALESCE(da.s_cnt, 0)::int,
+                       'householdCount', COALESCE(da.hh_cnt, 0)::int
+                     )
+                     ORDER BY d.day_start ASC
+                   )
+                   FROM generate_series(${TODAY_VN_SQL} - 364, ${TODAY_VN_SQL}, interval '1 day') AS d(day_start)
+                   LEFT JOIN daily_agg da ON da.day_on = d.day_start::date
+                 ),
+                 '[]'::json
+               ) AS daily_activity,
+               COALESCE(
+                 (
+                   SELECT json_agg(
+                     json_build_object(
+                       'date', to_char(${TODAY_VN_SQL}, 'YYYY-MM-DD'),
+                       'slot', s.slot,
+                       'hour', (s.slot / 4)::int,
+                       'label', lpad(((s.slot / 4)::int)::text, 2, '0') || ':' || lpad((((s.slot % 4) * 15)::int)::text, 2, '0'),
+                       'isFuture', (s.slot > cur_slot.val),
+                       'count', (COALESCE(ha.j_cnt, 0) + COALESCE(ha.s_cnt, 0))::int,
+                       'journalCount', COALESCE(ha.j_cnt, 0)::int,
+                       'sprayCount', COALESCE(ha.s_cnt, 0)::int,
+                       'householdCount', COALESCE(ha.hh_cnt, 0)::int
+                     )
+                     ORDER BY s.slot ASC
+                   )
+                   FROM cur_slot
+                   CROSS JOIN generate_series(0, 95) AS s(slot)
+                   LEFT JOIN hourly_agg ha ON ha.slot = s.slot
+                 ),
+                 '[]'::json
+               ) AS hourly_activity,
+               (
+                 SELECT json_build_object(
+                   '1D', COUNT(DISTINCT household_id) FILTER (WHERE day_on = ${TODAY_VN_SQL})::int,
+                   '1W', COUNT(DISTINCT household_id) FILTER (WHERE day_on >= ${TODAY_VN_SQL} - 6)::int,
+                   '1M', COUNT(DISTINCT household_id) FILTER (WHERE day_on >= ${TODAY_VN_SQL} - 29)::int,
+                   '3M', COUNT(DISTINCT household_id) FILTER (WHERE day_on >= ${TODAY_VN_SQL} - 89)::int,
+                   '6M', COUNT(DISTINCT household_id) FILTER (WHERE day_on >= ${TODAY_VN_SQL} - 179)::int,
+                   '1Y', COUNT(DISTINCT household_id)::int
+                 )
+                 FROM raw_events
+               ) AS active_households_by_range`
+          : `WITH cur_slot AS (
+               SELECT LEAST(
+                 95,
+                 GREATEST(
+                   0,
+                   (
+                     EXTRACT(HOUR FROM (now() AT TIME ZONE 'Asia/Ho_Chi_Minh'))::int * 4 +
+                     FLOOR(EXTRACT(MINUTE FROM (now() AT TIME ZONE 'Asia/Ho_Chi_Minh')) / 15)::int
+                   )::int
+                 )
+               ) AS val
+             )
+             SELECT
+               COALESCE(
+                 (
+                   SELECT json_agg(
+                     json_build_object(
+                       'date', to_char(d.day_start, 'YYYY-MM-DD'),
+                       'label', to_char(d.day_start, 'DD/MM'),
+                       'count', 0,
+                       'journalCount', 0,
+                       'sprayCount', 0,
+                       'householdCount', 0
+                     )
+                     ORDER BY d.day_start ASC
+                   )
+                   FROM generate_series(${TODAY_VN_SQL} - 364, ${TODAY_VN_SQL}, interval '1 day') AS d(day_start)
+                 ),
+                 '[]'::json
+               ) AS daily_activity,
+               COALESCE(
+                 (
+                   SELECT json_agg(
+                     json_build_object(
+                       'date', to_char(${TODAY_VN_SQL}, 'YYYY-MM-DD'),
+                       'slot', s.slot,
+                       'hour', (s.slot / 4)::int,
+                       'label', lpad(((s.slot / 4)::int)::text, 2, '0') || ':' || lpad((((s.slot % 4) * 15)::int)::text, 2, '0'),
+                       'isFuture', (s.slot > cur_slot.val),
+                       'count', 0,
+                       'journalCount', 0,
+                       'sprayCount', 0,
+                       'householdCount', 0
+                     )
+                     ORDER BY s.slot ASC
+                   )
+                   FROM cur_slot
+                   CROSS JOIN generate_series(0, 95) AS s(slot)
+                 ),
+                 '[]'::json
+               ) AS hourly_activity,
+               json_build_object('1D', 0, '1W', 0, '1M', 0, '3M', 0, '6M', 0, '1Y', 0) AS active_households_by_range`,
         dailyParams,
       ),
       this.db.query<DashboardListsRow>(
@@ -769,13 +935,16 @@ export class DashboardService {
       pendingRegistrations: restCounts.pendingSignups + restCounts.pendingPasswordResets,
     };
     const listsRow = listsRes.rows[0];
+    const activityRow = dailyRes.rows[0];
 
     return {
       counts,
       householdStatus,
       villages: camelRows(villagesRes.rows),
       journalTrend: camelRows(trendRes.rows),
-      dailyActivity: camelRows(dailyRes.rows),
+      dailyActivity: activityRow?.daily_activity ?? [],
+      hourlyActivity: activityRow?.hourly_activity ?? [],
+      activeHouseholdsByRange: activityRow?.active_households_by_range ?? {},
       labTests: {
         total: counts.labTests,
         pass: counts.labTestsPassed,

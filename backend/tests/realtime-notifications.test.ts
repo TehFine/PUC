@@ -1132,4 +1132,146 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       }
     }
   });
+
+  it("Biểu đồ kép Dashboard cập nhật tức thì qua SSE data-sync khi 1 nông hộ khai báo nhiều lần trong ngày và khi xóa bản ghi", async () => {
+    const adminSession = await loggedIn(USERS.admin);
+    const createdJournalIds: number[] = [];
+    const adminEvents: RealtimeStreamEvent[] = [];
+    const unsubAdmin = notifications.subscribeUserStream(adminSession.user.id, "admin", (ev) => {
+      adminEvents.push(ev);
+    });
+
+    try {
+      const hhRow = await db.query<{ id: number; plot_code: string; today_vn: string }>(
+        `SELECT h.id::int AS id,
+                COALESCE(
+                  (SELECT je.plot_code FROM journal_entries je WHERE je.household_id = h.id AND je.plot_code IS NOT NULL LIMIT 1),
+                  'T-01'
+                ) AS plot_code,
+                to_char((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, 'YYYY-MM-DD') AS today_vn
+           FROM households h
+          ORDER BY h.id ASC
+          LIMIT 1`,
+      );
+      expect(hhRow.rows.length).toBe(1);
+      const targetHouseholdId = hhRow.rows[0]!.id;
+      const targetPlotCode = hhRow.rows[0]!.plot_code;
+      const todayIso = hhRow.rows[0]!.today_vn;
+
+      const baseRes = await adminSession.agent.get("/api/dashboard/summary");
+      expect(baseRes.status).toBe(200);
+      const baseDaily = (baseRes.body.dailyActivity as Array<{
+        date: string;
+        count: number;
+        householdCount: number;
+      }>).find((d) => d.date === todayIso);
+      expect(baseDaily).toBeDefined();
+      const baseTodayDecl = Number(baseDaily!.count);
+      const baseTodayHh = Number(baseDaily!.householdCount);
+      const baseHourlySum = (baseRes.body.hourlyActivity as Array<{ count: number; isFuture?: boolean }>)
+        .filter((s) => !s.isFuture)
+        .reduce((sum, s) => sum + Number(s.count || 0), 0);
+      expect(baseHourlySum).toBe(baseTodayDecl);
+
+      const alreadyActiveTodayRes = await db.query<{ cnt: number }>(
+        `SELECT COUNT(*)::int AS cnt
+           FROM (
+             SELECT 1 FROM journal_entries WHERE household_id = $1 AND entry_on = $2::date
+             UNION ALL
+             SELECT 1 FROM spray_records WHERE household_id = $1 AND sprayed_on = $2::date
+             UNION ALL
+             SELECT 1 FROM care_milestone_declarations
+              WHERE household_id = $1 AND performed_on = $2::date
+                AND journal_entry_id IS NULL AND spray_record_id IS NULL
+           ) t`,
+        [targetHouseholdId, todayIso],
+      );
+      const expectedHhDelta = (alreadyActiveTodayRes.rows[0]?.cnt ?? 0) === 0 ? 1 : 0;
+
+      adminEvents.length = 0;
+
+      // Lần khai báo thứ 1 trong ngày của hộ này
+      const j1Res = await adminSession.agent.post("/api/journal").send({
+        householdId: targetHouseholdId,
+        plotCode: targetPlotCode,
+        entryOn: todayIso,
+        activity: "Tưới nước",
+        detail: "Kiểm thử realtime biểu đồ lần 1",
+      });
+      expect(j1Res.status).toBe(201);
+      createdJournalIds.push(Number(j1Res.body.id));
+
+      // Chờ nhịp gom xung 40ms của NotificationsService đẩy data-sync: ["dashboard"]
+      await new Promise((r) => setTimeout(r, 90));
+      expect(
+        adminEvents.some(
+          (ev) => ev.type === "data-sync" && ev.tags.includes("dashboard"),
+        ),
+      ).toBe(true);
+
+      // Lần khai báo thứ 2 trong cùng một ngày của chính hộ đó: số lượt tăng +2, số hộ chỉ tăng tối đa +1
+      adminEvents.length = 0;
+      const j2Res = await adminSession.agent.post("/api/journal").send({
+        householdId: targetHouseholdId,
+        plotCode: targetPlotCode,
+        entryOn: todayIso,
+        activity: "Bón phân",
+        detail: "Kiểm thử realtime biểu đồ lần 2",
+      });
+      expect(j2Res.status).toBe(201);
+      createdJournalIds.push(Number(j2Res.body.id));
+
+      await new Promise((r) => setTimeout(r, 90));
+      expect(
+        adminEvents.some(
+          (ev) => ev.type === "data-sync" && ev.tags.includes("dashboard"),
+        ),
+      ).toBe(true);
+
+      // Truy vấn lại Dashboard ngay lập tức (không bị kẹt bộ nhớ đệm L1 15s)
+      const afterTwoRes = await adminSession.agent.get("/api/dashboard/summary");
+      expect(afterTwoRes.status).toBe(200);
+      const afterTwoDaily = (afterTwoRes.body.dailyActivity as Array<{
+        date: string;
+        count: number;
+        householdCount: number;
+      }>).find((d) => d.date === todayIso);
+      expect(afterTwoDaily).toBeDefined();
+      expect(Number(afterTwoDaily!.count)).toBe(baseTodayDecl + 2);
+      expect(Number(afterTwoDaily!.householdCount)).toBe(baseTodayHh + expectedHhDelta);
+      expect(Number(afterTwoRes.body.activeHouseholdsByRange?.["1D"])).toBe(baseTodayHh + expectedHhDelta);
+
+      const afterTwoHourlySum = (afterTwoRes.body.hourlyActivity as Array<{ count: number; isFuture?: boolean }>)
+        .filter((s) => !s.isFuture)
+        .reduce((sum, s) => sum + Number(s.count || 0), 0);
+      expect(afterTwoHourlySum).toBe(baseTodayDecl + 2);
+
+      // Xóa cả 2 bản ghi trong CSDL -> DatabaseService tự xóa đệm L1 + đẩy SSE data-sync và số liệu Dashboard giảm về trạng thái gốc tức thì
+      adminEvents.length = 0;
+      await db.query("DELETE FROM journal_entries WHERE id = ANY($1::bigint[])", [createdJournalIds]);
+      createdJournalIds.length = 0;
+
+      await new Promise((r) => setTimeout(r, 90));
+      expect(
+        adminEvents.some(
+          (ev) => ev.type === "data-sync" && ev.tags.includes("dashboard"),
+        ),
+      ).toBe(true);
+
+      const restoredRes = await adminSession.agent.get("/api/dashboard/summary");
+      expect(restoredRes.status).toBe(200);
+      const restoredDaily = (restoredRes.body.dailyActivity as Array<{
+        date: string;
+        count: number;
+        householdCount: number;
+      }>).find((d) => d.date === todayIso);
+      expect(Number(restoredDaily?.count)).toBe(baseTodayDecl);
+      expect(Number(restoredDaily?.householdCount)).toBe(baseTodayHh);
+    } finally {
+      unsubAdmin();
+      if (createdJournalIds.length > 0) {
+        await db.query("DELETE FROM journal_entries WHERE id = ANY($1::bigint[])", [createdJournalIds]);
+      }
+    }
+  });
 });
