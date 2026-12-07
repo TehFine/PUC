@@ -34,7 +34,6 @@ interface TraceAccessRequestBannerProps {
   isAuthenticated: boolean;
   fieldAuditPassActive: boolean;
   loginHref: string;
-  defaultRequesterName?: string | null;
   onGrantActivated: (passToken: string, grantedTier: "enterprise" | "authority") => void;
   onDeviceBlocked?: (retryAfterSeconds: number, blockedUntil?: string | null) => void;
 }
@@ -46,8 +45,6 @@ const COPY: Record<
     cardDesc: string;
     requestBtn: string;
     loginBtn: string;
-    upgradeTitle: string;
-    upgradeDesc: string;
     pendingTitleFmt: (code: string) => string;
     pendingDesc: string;
     sendAnotherBtn: string;
@@ -80,20 +77,18 @@ const COPY: Record<
   }
 > = {
   vi: {
-    cardTitle: "Mở hồ sơ theo vai trò hoặc yêu cầu cấp quyền kiểm tra",
+    cardTitle: "Đăng nhập thành viên hoặc xin duyệt xem chi tiết hồ sơ",
     cardDesc:
-      "Thành viên hệ thống bấm Đăng nhập để mở hồ sơ theo vai trò, đoàn làm việc ngoài hệ thống bấm Yêu cầu cấp quyền để được duyệt ngay trên trang này.",
-    requestBtn: "Yêu cầu cấp quyền",
+      "Thành viên có tài khoản bấm Đăng nhập để xem theo vai trò. Đoàn kiểm tra hoặc đối tác bên ngoài bấm Xin duyệt xem hồ sơ để được phê duyệt xem tạm thời ngay trên trang này (không cấp quyền vào hệ thống).",
+    requestBtn: "Xin duyệt xem hồ sơ",
     loginBtn: "Đăng nhập",
-    upgradeTitle: "Cần xem hồ sơ cấp cơ quan thanh tra?",
-    upgradeDesc: "Gửi yêu cầu để Quản trị viên mở quyền xem toàn diện ngay trên trang này.",
-    pendingTitleFmt: (code) => `Đang chờ duyệt (${code})`,
+    pendingTitleFmt: (code) => `Đang chờ phê duyệt xem hồ sơ (${code})`,
     pendingDesc:
-      "Mỗi thiết bị gửi 1 yêu cầu mỗi lượt, hết hạn xem mới được gửi lại. Trang tự mở ngay khi được duyệt.",
+      "Mỗi thiết bị gửi 1 yêu cầu mỗi lượt, hết thời hạn xem mới được gửi lại. Hồ sơ trên trang này sẽ tự mở ngay khi được duyệt.",
     sendAnotherBtn: "Gửi yêu cầu mới",
-    rejectedTitleFmt: (code) => `Chưa được duyệt (${code})`,
+    rejectedTitleFmt: (code) => `Chưa được duyệt xem hồ sơ (${code})`,
     rejectedDescFmt: (note) =>
-      note ? `Phản hồi: ${note}` : "Vui lòng kiểm tra lại thông tin và gửi lại yêu cầu.",
+      note ? `Phản hồi: ${note}` : "Vui lòng kiểm tra lại thông tin và gửi lại yêu cầu xem hồ sơ.",
     retryBtn: "Gửi lại yêu cầu",
     warnStrikeFmt: (strike, maxStrikes, isApproved) =>
       strike <= 1
@@ -101,21 +96,22 @@ const COPY: Record<
           ? `Thiết bị đang còn thời hạn xem hồ sơ, hết hạn mới được gửi lại. Nhắc nhở ${strike}/${maxStrikes} (quá ${maxStrikes} lần sẽ tạm khóa 5 phút).`
           : `Thiết bị đã gửi yêu cầu và đang chờ duyệt. Nhắc nhở ${strike}/${maxStrikes} (quá ${maxStrikes} lần sẽ tạm khóa 5 phút).`
         : `Nhắc nhở ${strike}/${maxStrikes}: Thiết bị đang có yêu cầu hiệu lực. Nếu gửi thêm 1 lần nữa sẽ tạm khóa 5 phút.`,
-    modalTitle: "Yêu cầu quyền xem hồ sơ chi tiết",
-    modalSub: "Hồ sơ sẽ tự động mở ngay khi Quản trị viên phê duyệt.",
+    modalTitle: "Xin phê duyệt xem chi tiết hồ sơ",
+    modalSub:
+      "Chỉ mở quyền xem tạm thời ngay trên trang hồ sơ này sau khi Quản trị viên phê duyệt, không cấp tài khoản vào hệ thống.",
     nameLabel: "Họ tên người đại diện",
     namePh: "Nhập họ tên trưởng đoàn hoặc cán bộ...",
     orgLabel: "Đơn vị công tác",
     orgPh: "Tên đoàn kiểm tra, cơ quan hoặc công ty...",
     phoneLabel: "Số điện thoại liên hệ",
     phonePh: "Nhập số điện thoại 10 chữ số (VD: 0912345678)...",
-    tierLabel: "Mức hồ sơ cần mở",
-    tierOptEnterprise: "Hồ sơ Đối tác và Kiểm tra tại vườn",
-    tierOptAuthority: "Hồ sơ Thanh tra cơ quan quản lý",
+    tierLabel: "Phạm vi thông tin xin xem",
+    tierOptEnterprise: "Hồ sơ đối tác và kiểm tra tại vườn",
+    tierOptAuthority: "Hồ sơ thanh tra cơ quan quản lý",
     purposeLabel: "Lý do làm việc",
     purposePh: "Nêu ngắn gọn mục đích thẩm định vùng trồng hoặc kiểm tra lô hàng...",
     cancelBtn: "Hủy",
-    submitBtn: "Gửi yêu cầu",
+    submitBtn: "Gửi yêu cầu duyệt",
     submittingBtn: "Đang gửi...",
     headContactLabel: "Liên hệ Trưởng HTX:",
     errInvalidName: "Vui lòng nhập họ tên người đại diện hợp lệ (ít nhất 2 chữ cái, không chứa ký tự lạ).",
@@ -125,18 +121,16 @@ const COPY: Record<
     defaultErr: "Chưa thể gửi yêu cầu lúc này. Vui lòng kiểm tra thông tin và thử lại.",
   },
   en: {
-    cardTitle: "Sign In for Role Access or Request Inspection Access",
+    cardTitle: "Member Sign In or Request Approval to View Dossier",
     cardDesc:
-      "System members sign in to view role-scoped data, or visiting delegations request real-time approval on this page.",
-    requestBtn: "Request Access",
+      "System members sign in to view role-assigned records. Visiting delegations or external partners can request temporary read-only approval on this page (no internal system access is granted).",
+    requestBtn: "Request View Approval",
     loginBtn: "Sign In",
-    upgradeTitle: "Need full regulatory inspection access?",
-    upgradeDesc: "Send a request for Administrators to unlock the full dossier on this page.",
-    pendingTitleFmt: (code) => `Awaiting approval (${code})`,
+    pendingTitleFmt: (code) => `Awaiting view approval (${code})`,
     pendingDesc:
-      "One request per device until viewing time expires. This page unlocks automatically once approved.",
+      "One request per device until viewing time expires. This dossier unlocks automatically on this page once approved.",
     sendAnotherBtn: "New Request",
-    rejectedTitleFmt: (code) => `Request declined (${code})`,
+    rejectedTitleFmt: (code) => `View request declined (${code})`,
     rejectedDescFmt: (note) =>
       note ? `Note: ${note}` : "Please check your details and submit again.",
     retryBtn: "Resubmit",
@@ -146,21 +140,22 @@ const COPY: Record<
           ? `Your viewing pass is still active; you can only request again once it expires. Warning ${strike}/${maxStrikes} (${maxStrikes} attempts lock access for 5 minutes).`
           : `A request from this device is already pending review. Warning ${strike}/${maxStrikes} (${maxStrikes} attempts lock access for 5 minutes).`
         : `Warning ${strike}/${maxStrikes}: An active request already exists on this device. One more repeat attempt will pause access for 5 minutes.`,
-    modalTitle: "Request Extended Dossier Access",
-    modalSub: "The dossier unlocks automatically once approved by an administrator.",
+    modalTitle: "Request Temporary Dossier View Approval",
+    modalSub:
+      "Grants temporary read-only viewing on this dossier page once approved by an administrator, without internal system access.",
     nameLabel: "Representative Name",
     namePh: "Enter delegation lead or inspector name...",
     orgLabel: "Organization / Agency",
     orgPh: "Inspection team, company, or authority...",
     phoneLabel: "Contact Phone",
     phonePh: "10-digit phone number (starting with 0)...",
-    tierLabel: "Requested Dossier Scope",
-    tierOptEnterprise: "Partner Assessment & Orchard Audit",
+    tierLabel: "Requested Viewing Scope",
+    tierOptEnterprise: "Partner Assessment and Orchard Audit",
     tierOptAuthority: "Regulatory Inspection Dossier",
     purposeLabel: "Inspection Purpose",
     purposePh: "Briefly state the purpose of this audit or inspection...",
     cancelBtn: "Cancel",
-    submitBtn: "Send Request",
+    submitBtn: "Submit for Approval",
     submittingBtn: "Sending...",
     headContactLabel: "Contact Cooperative Head:",
     errInvalidName: "Please enter a valid representative name (at least 2 letters, no special symbols).",
@@ -170,40 +165,39 @@ const COPY: Record<
     defaultErr: "Unable to submit request. Please check all fields and retry.",
   },
   zh: {
-    cardTitle: "系统成员登录或申请现场核查授权",
-    cardDesc: "系统内部成员请登录以按角色开启对应档案，外部到访考察团可在线提交实时授权申请。",
-    requestBtn: "申请临时授权",
+    cardTitle: "内部成员登录或申请审批查阅详细档案",
+    cardDesc:
+      "系统成员请登录按角色查阅对应信息。外部考察团或合作方可在当前页面提交临时只读查阅申请（批准后仅限本页查阅，不授予系统后台权限）。",
+    requestBtn: "申请查阅档案",
     loginBtn: "账号登录",
-    upgradeTitle: "需要查看监管稽核完整档案？",
-    upgradeDesc: "向管理员发送实时申请，审批通过后本页将直接解锁完整档案。",
-    pendingTitleFmt: (code) => `等待审批（${code}）`,
-    pendingDesc: "每台设备每次限提交 1 次申请，到期后方可重新申请。批准后本页将自动解锁。",
+    pendingTitleFmt: (code) => `等待审批查阅（${code}）`,
+    pendingDesc: "每台设备每次限提交 1 次申请，查阅期满后方可重新提交。批准后当前档案页将自动解锁。",
     sendAnotherBtn: "新建申请",
-    rejectedTitleFmt: (code) => `申请未通过（${code}）`,
+    rejectedTitleFmt: (code) => `查阅申请未通过（${code}）`,
     rejectedDescFmt: (note) =>
       note ? `回复：${note}` : "请核对单位与联系信息后重新提交。",
     retryBtn: "重新提交",
     warnStrikeFmt: (strike, maxStrikes, isApproved) =>
       strike <= 1
         ? isApproved
-          ? `当前设备授权仍在有效期内，到期后方可重新申请。提醒 ${strike}/${maxStrikes}（满 ${maxStrikes} 次将暂停访问 5 分钟）。`
+          ? `当前设备查阅期仍有效，到期后方可重新申请。提醒 ${strike}/${maxStrikes}（满 ${maxStrikes} 次将暂停访问 5 分钟）。`
           : `当前设备已有待审批申请，请勿重复提交。提醒 ${strike}/${maxStrikes}（满 ${maxStrikes} 次将暂停访问 5 分钟）。`
         : `提醒 ${strike}/${maxStrikes}：当前设备已有有效申请，若再重复提交 1 次将暂停访问 5 分钟。`,
-    modalTitle: "申请查看详细档案权限",
-    modalSub: "管理员批准后，当前页面将自动解锁档案。",
+    modalTitle: "申请审批临时查阅详细档案",
+    modalSub: "管理员批准后仅在当前页面开启临时只读查阅，不开通系统内部账号权限。",
     nameLabel: "代表人姓名",
     namePh: "请输入考察团负责人或抽检人员姓名...",
     orgLabel: "所属单位",
     orgPh: "考察团、采购企业或监管部门名称...",
     phoneLabel: "联系电话",
     phonePh: "请输入 10 位手机号码（以 0 开头）...",
-    tierLabel: "申请查看范围",
+    tierLabel: "申请查阅范围",
     tierOptEnterprise: "合作方评估与果园核查档案",
-    tierOptAuthority: "监管部门全面稽核档案",
+    tierOptAuthority: "监管部门稽核档案",
     purposeLabel: "核查事由",
     purposePh: "请简要说明本次现场考察、验货或抽检事由...",
     cancelBtn: "取消",
-    submitBtn: "提交申请",
+    submitBtn: "提交审批申请",
     submittingBtn: "正在提交...",
     headContactLabel: "联系合作社社长：",
     errInvalidName: "请输入有效的代表人姓名（至少包含 2 个文字，不含特殊符号）。",
@@ -261,24 +255,17 @@ export default function TraceAccessRequestBanner({
   isAuthenticated,
   fieldAuditPassActive,
   loginHref,
-  defaultRequesterName,
   onGrantActivated,
   onDeviceBlocked,
 }: TraceAccessRequestBannerProps) {
   const c = COPY[lang];
   const [savedReq, setSavedReq] = useState<SavedTraceReqSession | null>(() => readSavedReq());
-  const safeDefaultName =
-    isAuthenticated && actualTier !== "authority" && defaultRequesterName
-      ? defaultRequesterName
-      : "";
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [requesterName, setRequesterName] = useState(safeDefaultName);
+  const [requesterName, setRequesterName] = useState("");
   const [organization, setOrganization] = useState("");
   const [contactPhone, setContactPhone] = useState("");
-  const [requestedTier, setRequestedTier] = useState<"enterprise" | "authority">(
-    actualTier === "enterprise" ? "authority" : "enterprise",
-  );
+  const [requestedTier, setRequestedTier] = useState<"enterprise" | "authority">("enterprise");
   const [purpose, setPurpose] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -288,16 +275,13 @@ export default function TraceAccessRequestBanner({
   const [prevIsAuthenticated, setPrevIsAuthenticated] = useState(isAuthenticated);
   if (prevIsAuthenticated !== isAuthenticated) {
     setPrevIsAuthenticated(isAuthenticated);
-    if (!isAuthenticated) {
-      // Khi phiên đăng nhập kết thúc hoặc bị thu hồi (ví dụ bấm F12), xóa sạch dữ liệu biểu mẫu của phiên cũ
-      setRequesterName("");
-      setOrganization("");
-      setContactPhone("");
-      setPurpose("");
-      setFormError(null);
-      setFormErrorIsWarn(false);
-      setModalOpen(false);
-    }
+    setRequesterName("");
+    setOrganization("");
+    setContactPhone("");
+    setPurpose("");
+    setFormError(null);
+    setFormErrorIsWarn(false);
+    setModalOpen(false);
   }
 
   const [prevScannedCode, setPrevScannedCode] = useState(scannedCode);
@@ -330,14 +314,6 @@ export default function TraceAccessRequestBanner({
   const openRequestModal = () => {
     setFormError(null);
     setFormErrorIsWarn(false);
-    if (!isAuthenticated) {
-      // Đảm bảo khách chưa đăng nhập không bao giờ bị điền sẵn họ tên từ phiên trước trên máy dùng chung
-      if (defaultRequesterName && requesterName === defaultRequesterName) {
-        setRequesterName("");
-      }
-    } else if (!requesterName && safeDefaultName) {
-      setRequesterName(safeDefaultName);
-    }
     setModalOpen(true);
   };
 
@@ -412,6 +388,7 @@ export default function TraceAccessRequestBanner({
   }, [onDeviceBlocked, onGrantActivated]);
 
   useEffect(() => {
+    if (isAuthenticated || actualTier !== "public" || fieldAuditPassActive) return;
     if (!savedReq || savedReq.status !== "pending") return;
 
     const initTimer = window.setTimeout(() => {
@@ -451,7 +428,7 @@ export default function TraceAccessRequestBanner({
       document.removeEventListener("visibilitychange", onWake);
       window.removeEventListener("focus", onWake);
     };
-  }, [checkPendingStatus, savedReq]);
+  }, [actualTier, checkPendingStatus, fieldAuditPassActive, isAuthenticated, savedReq]);
 
   useEffect(() => {
     const clearSensitiveFormState = () => {
@@ -477,7 +454,9 @@ export default function TraceAccessRequestBanner({
     };
   }, []);
 
-  if (actualTier === "authority") {
+  // Khi người dùng đã đăng nhập (bất kỳ vai trò nào), hệ thống đã phân quyền cố định lượng thông tin được xem theo đúng chức trách;
+  // chỉ hiển thị khung đăng nhập / xin phê duyệt xem hồ sơ cho người ngoài chưa đăng nhập và chưa có thẻ/quyền xem tạm thời.
+  if (isAuthenticated || actualTier !== "public" || fieldAuditPassActive) {
     return null;
   }
 
@@ -613,10 +592,10 @@ export default function TraceAccessRequestBanner({
       setModalOpen(false);
       toast.success(
         lang === "en"
-          ? "Access request sent"
+          ? "Dossier view request submitted"
           : lang === "zh"
-            ? "已提交查阅申请"
-            : "Đã gửi yêu cầu cấp quyền",
+            ? "已提交档案查阅审批申请"
+            : "Đã gửi yêu cầu duyệt xem hồ sơ",
       );
       if (typeof window !== "undefined") {
         window.dispatchEvent(new CustomEvent(DATA_MUTATED_EVENT));
@@ -641,8 +620,7 @@ export default function TraceAccessRequestBanner({
   const isApprovedOnCurrentCode =
     savedReq?.status === "approved" &&
     savedReq.scannedCode?.toUpperCase() === scannedCode.toUpperCase();
-  const hideBannerCard = fieldAuditPassActive || isApprovedOnCurrentCode;
-  const canShowLoginLink = !isAuthenticated || actualTier === "public";
+  const hideBannerCard = isApprovedOnCurrentCode;
 
   const renderRequestStatusSection = () => {
     if (savedReq?.status === "pending") {
@@ -658,11 +636,9 @@ export default function TraceAccessRequestBanner({
             </p>
           )}
           <div className="tr-uac-actions">
-            {canShowLoginLink && (
-              <Link href={loginHref} className="tr-uac-btn-solid">
-                {c.loginBtn}
-              </Link>
-            )}
+            <Link href={loginHref} className="tr-uac-btn-solid">
+              {c.loginBtn}
+            </Link>
             <button
               type="button"
               className="tr-uac-btn-outline"
@@ -684,11 +660,9 @@ export default function TraceAccessRequestBanner({
             {c.rejectedDescFmt(savedReq.reviewNote ?? null)}
           </p>
           <div className="tr-uac-actions">
-            {canShowLoginLink && (
-              <Link href={loginHref} className="tr-uac-btn-solid">
-                {c.loginBtn}
-              </Link>
-            )}
+            <Link href={loginHref} className="tr-uac-btn-solid">
+              {c.loginBtn}
+            </Link>
             <button
               type="button"
               className="tr-uac-btn-outline is-strong"
@@ -706,21 +680,14 @@ export default function TraceAccessRequestBanner({
   return (
     <>
       {!hideBannerCard && (
-        <section
-          className="tr-unified-access-card is-compact no-print"
-          aria-label={actualTier === "enterprise" ? c.upgradeTitle : c.cardTitle}
-        >
+        <div className="tr-unified-access-card is-compact no-print">
           {savedReq?.status === "pending" || savedReq?.status === "rejected" ? (
             <div className="tr-uac-single">{renderRequestStatusSection()}</div>
           ) : (
             <div className="tr-uac-single is-inline">
               <div className="tr-uac-single-copy">
-                <strong className="tr-uac-title">
-                  {actualTier === "enterprise" ? c.upgradeTitle : c.cardTitle}
-                </strong>
-                <p className="tr-uac-desc">
-                  {actualTier === "enterprise" ? c.upgradeDesc : c.cardDesc}
-                </p>
+                <strong className="tr-uac-title">{c.cardTitle}</strong>
+                <p className="tr-uac-desc">{c.cardDesc}</p>
                 {warningNotice && (
                   <p className="tr-uac-warn-inline" role="alert">
                     {warningNotice}
@@ -728,14 +695,12 @@ export default function TraceAccessRequestBanner({
                 )}
               </div>
               <div className="tr-uac-actions">
-                {canShowLoginLink && (
-                  <Link href={loginHref} className="tr-uac-btn-solid">
-                    {c.loginBtn}
-                  </Link>
-                )}
+                <Link href={loginHref} className="tr-uac-btn-solid">
+                  {c.loginBtn}
+                </Link>
                 <button
                   type="button"
-                  className={!canShowLoginLink ? "tr-uac-btn-solid" : "tr-uac-btn-outline is-strong"}
+                  className="tr-uac-btn-outline is-strong"
                   onClick={openRequestModal}
                 >
                   {c.requestBtn}
@@ -750,7 +715,7 @@ export default function TraceAccessRequestBanner({
               0982576648
             </a>
           </div>
-        </section>
+        </div>
       )}
 
       {modalOpen && (
@@ -869,9 +834,7 @@ export default function TraceAccessRequestBanner({
                     setRequestedTier(e.target.value as "enterprise" | "authority")
                   }
                 >
-                  {actualTier === "public" && (
-                    <option value="enterprise">{c.tierOptEnterprise}</option>
-                  )}
+                  <option value="enterprise">{c.tierOptEnterprise}</option>
                   <option value="authority">{c.tierOptAuthority}</option>
                 </select>
               </label>

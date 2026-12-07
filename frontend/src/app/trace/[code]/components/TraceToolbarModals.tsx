@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "@/components/ui/PublicIcon";
 import { ROLE_LABELS } from "@/constants/roles";
+import type { Role } from "@/types/api";
 import { resetOverlayHistoryOnRouteLeave } from "@/lib/back-navigation";
 import { INTRO_PATH } from "@/lib/routes";
 import { isSafeExternalHttpsUrl, isSafeMediaUrl } from "@/utils/url-safety";
@@ -230,6 +231,71 @@ export function TraceLookupErrorCard({
   );
 }
 
+const TRACE_ROLE_TITLES: Record<Role, Record<TraceLang, string>> = {
+  farmer: {
+    vi: "Nông hộ",
+    en: "Farmer",
+    zh: "农户",
+  },
+  htx_head: {
+    vi: "Trưởng HTX",
+    en: "Cooperative Head",
+    zh: "合作社社长",
+  },
+  htx_deputy: {
+    vi: "Phó HTX",
+    en: "Cooperative Deputy Head",
+    zh: "合作社副社长",
+  },
+  htx_officer: {
+    vi: "Cán bộ HTX",
+    en: "Cooperative Officer",
+    zh: "合作社干部",
+  },
+  village_officer: {
+    vi: "Cán bộ thôn",
+    en: "Village Officer",
+    zh: "村级管理员",
+  },
+  inspector: {
+    vi: "Kiểm tra viên",
+    en: "Inspector",
+    zh: "稽查员",
+  },
+  enterprise: {
+    vi: "Doanh nghiệp",
+    en: "Enterprise Partner",
+    zh: "合作企业",
+  },
+  support_specialist: {
+    vi: "Chuyên viên hỗ trợ",
+    en: "Support Specialist",
+    zh: "系统支持专员",
+  },
+  admin: {
+    vi: "Quản trị viên",
+    en: "Administrator",
+    zh: "系统管理员",
+  },
+};
+
+function resolveTraceViewerRoleTitle(
+  role: Role | null | undefined,
+  fallbackLabel: string | undefined,
+  lang: TraceLang,
+): string {
+  if (role && TRACE_ROLE_TITLES[role]) {
+    return TRACE_ROLE_TITLES[role][lang];
+  }
+  if (role && ROLE_LABELS[role]) {
+    return ROLE_LABELS[role];
+  }
+  if (fallbackLabel?.trim()) {
+    return fallbackLabel.trim();
+  }
+  return lang === "en" ? "Account" : lang === "zh" ? "当前账号" : "Người dùng";
+}
+
 export function TraceStatusAndTierBanners({
   lang,
   activeKind,
@@ -250,7 +316,8 @@ export function TraceStatusAndTierBanners({
   onSelectTier: (tier: ViewerTier) => void;
 }) {
   const t = TRACE_UI_COPY[lang];
-  const isFarmerViewer = ac.isAuthenticated && ac.viewerRole === "farmer";
+  const viewerRoleTitle = resolveTraceViewerRoleTitle(ac.viewerRole, ac.viewerTierLabel, lang);
+  const viewerDisplayName = ac.viewerName?.trim() || "";
 
   return (
     <>
@@ -302,8 +369,8 @@ export function TraceStatusAndTierBanners({
           const scopeCopy = getScopeDeniedCopy(
             activeKind,
             lang,
-            ac.viewerName || "Người dùng",
-            ac.viewerRole ? ROLE_LABELS[ac.viewerRole] : ac.viewerTierLabel,
+            viewerDisplayName || (lang === "en" ? "User" : lang === "zh" ? "用户" : "Người dùng"),
+            viewerRoleTitle,
             lang === "vi" ? (ac.scopeReason ?? null) : null,
           );
           return (
@@ -330,46 +397,129 @@ export function TraceStatusAndTierBanners({
         })()}
 
       {(ac.isAuthenticated || Boolean(ac.temporaryGrant?.active) || ac.actualTier !== "public") && (
-        <section
-          className="tr-tier-bar no-print"
-          aria-label="Thông tin người xem truy xuất"
-        >
+        <div className="tr-tier-bar no-print" role="status">
           <div className="tr-tier-bar-info">
             {ac.isAuthenticated && (
               <div className="tr-tier-role-line">
-                {isFarmerViewer ? (
-                  <strong data-no-translate="true">{ac.viewerName || "Nông hộ"}</strong>
+                {lang === "en" ? (
+                  <span>
+                    {viewerRoleTitle}{" "}
+                    {viewerDisplayName ? (
+                      <>
+                        <strong data-no-translate="true">{viewerDisplayName}</strong> is viewing
+                        this dossier
+                      </>
+                    ) : (
+                      "is viewing this dossier"
+                    )}
+                  </span>
+                ) : lang === "zh" ? (
+                  <span>
+                    {viewerRoleTitle}
+                    {viewerDisplayName ? (
+                      <>
+                        {" "}
+                        <strong data-no-translate="true">{viewerDisplayName}</strong>{" "}
+                      </>
+                    ) : (
+                      ""
+                    )}
+                    正在查看档案
+                  </span>
                 ) : (
                   <span>
-                    {lang === "en" ? "Account: " : lang === "zh" ? "当前账号：" : "Tài khoản: "}
-                    <strong data-no-translate="true">{ac.viewerName || "Người dùng"}</strong> (
-                    {ac.viewerRole ? ROLE_LABELS[ac.viewerRole] : ac.viewerTierLabel})
+                    {viewerRoleTitle}{" "}
+                    {viewerDisplayName ? (
+                      <>
+                        <strong data-no-translate="true">{viewerDisplayName}</strong> đang xem hồ sơ
+                      </>
+                    ) : (
+                      "đang xem hồ sơ"
+                    )}
                   </span>
                 )}
               </div>
             )}
             {ac.temporaryGrant?.active && (
               <div className="tr-tier-role-line is-tabular">
-                <span>
-                  {ac.isAuthenticated ? "Quyền tạm thời: " : "Đoàn kiểm tra: "}
-                  <strong>{ac.temporaryGrant.requesterName}</strong> (
-                  {ac.temporaryGrant.organization}, mã {ac.temporaryGrant.requestCode})
-                </span>
+                {lang === "en" ? (
+                  <span>
+                    {ac.isAuthenticated ? "Temporary inspection access: " : "Inspection Delegation "}
+                    <strong data-no-translate="true">{ac.temporaryGrant.requesterName}</strong> (
+                    <span data-no-translate="true">{ac.temporaryGrant.organization}</span>, code{" "}
+                    <span data-no-translate="true">{ac.temporaryGrant.requestCode}</span>)
+                    {ac.isAuthenticated ? "" : " is viewing this dossier"}
+                  </span>
+                ) : lang === "zh" ? (
+                  <span>
+                    {ac.isAuthenticated ? "临时稽查授权：" : "检查团 "}
+                    <strong data-no-translate="true">{ac.temporaryGrant.requesterName}</strong>（
+                    <span data-no-translate="true">{ac.temporaryGrant.organization}</span>，编号{" "}
+                    <span data-no-translate="true">{ac.temporaryGrant.requestCode}</span>）
+                    {ac.isAuthenticated ? "" : "正在查看档案"}
+                  </span>
+                ) : (
+                  <span>
+                    {ac.isAuthenticated ? "Quyền tạm thời: " : "Đoàn kiểm tra "}
+                    <strong data-no-translate="true">{ac.temporaryGrant.requesterName}</strong> (
+                    <span data-no-translate="true">{ac.temporaryGrant.organization}</span>, mã{" "}
+                    <span data-no-translate="true">{ac.temporaryGrant.requestCode}</span>)
+                    {ac.isAuthenticated ? "" : " đang xem hồ sơ"}
+                  </span>
+                )}
               </div>
             )}
             {ac.temporaryGrant?.active && (
               <span className="tr-tier-audit-note is-tabular">
-                Hiệu lực đến {formatTraceDateTime(ac.temporaryGrant.expiresAt, lang)}
-                {ac.temporaryGrant.reviewedByName
-                  ? `, duyệt bởi ${ac.temporaryGrant.reviewedByName}`
-                  : ""}
+                {lang === "en" ? (
+                  <>
+                    Valid until {formatTraceDateTime(ac.temporaryGrant.expiresAt, lang)}
+                    {ac.temporaryGrant.reviewedByName ? (
+                      <>
+                        , approved by{" "}
+                        <span data-no-translate="true">{ac.temporaryGrant.reviewedByName}</span>
+                      </>
+                    ) : (
+                      ""
+                    )}
+                  </>
+                ) : lang === "zh" ? (
+                  <>
+                    有效期至 {formatTraceDateTime(ac.temporaryGrant.expiresAt, lang)}
+                    {ac.temporaryGrant.reviewedByName ? (
+                      <>
+                        ，审批人{" "}
+                        <span data-no-translate="true">{ac.temporaryGrant.reviewedByName}</span>
+                      </>
+                    ) : (
+                      ""
+                    )}
+                  </>
+                ) : (
+                  <>
+                    Hiệu lực đến {formatTraceDateTime(ac.temporaryGrant.expiresAt, lang)}
+                    {ac.temporaryGrant.reviewedByName
+                      ? `, duyệt bởi ${ac.temporaryGrant.reviewedByName}`
+                      : ""}
+                  </>
+                )}
               </span>
             )}
           </div>
 
           {ac.actualTier !== "public" && (
             <div className="tr-tier-actions-right">
-              <div className="tr-tier-switch" role="tablist" aria-label="Chọn chế độ hiển thị">
+              <div
+                className="tr-tier-switch"
+                role="tablist"
+                aria-label={
+                  lang === "en"
+                    ? "Select display tier"
+                    : lang === "zh"
+                      ? "选择展示层级"
+                      : "Chọn chế độ hiển thị"
+                }
+              >
                 <button
                   type="button"
                   role="tab"
@@ -378,7 +528,7 @@ export function TraceStatusAndTierBanners({
                   className={`tr-tier-btn ${ac.viewerTier === "public" ? "is-active" : ""}`}
                   onClick={() => onSelectTier("public")}
                 >
-                  Công khai
+                  {lang === "en" ? "Public" : lang === "zh" ? "公开" : "Công khai"}
                 </button>
                 <button
                   type="button"
@@ -388,7 +538,7 @@ export function TraceStatusAndTierBanners({
                   className={`tr-tier-btn ${ac.viewerTier === "enterprise" ? "is-active" : ""}`}
                   onClick={() => onSelectTier("enterprise")}
                 >
-                  Đối tác
+                  {lang === "en" ? "Partner" : lang === "zh" ? "合作方" : "Đối tác"}
                 </button>
                 {ac.actualTier === "authority" && (
                   <button
@@ -399,7 +549,7 @@ export function TraceStatusAndTierBanners({
                     className={`tr-tier-btn ${ac.viewerTier === "authority" ? "is-active" : ""}`}
                     onClick={() => onSelectTier("authority")}
                   >
-                    Quản lý
+                    {lang === "en" ? "Authority" : lang === "zh" ? "监管" : "Quản lý"}
                   </button>
                 )}
               </div>
@@ -409,12 +559,16 @@ export function TraceStatusAndTierBanners({
                   className="tr-tier-sub-action-btn"
                   onClick={onClearAuditPass}
                 >
-                  Thoát quyền tạm thời
+                  {lang === "en"
+                    ? "Exit temporary access"
+                    : lang === "zh"
+                      ? "退出临时授权"
+                      : "Thoát quyền tạm thời"}
                 </button>
               )}
             </div>
           )}
-        </section>
+        </div>
       )}
 
       {pub.lotIdentity.status === "revoked" &&
@@ -576,9 +730,6 @@ export function TraceExternalToolsSection({
         isAuthenticated={ac.isAuthenticated}
         fieldAuditPassActive={Boolean(ac.fieldAuditPass?.active)}
         loginHref={loginWithNextHref}
-        defaultRequesterName={
-          ac.isAuthenticated && ac.actualTier !== "authority" ? ac.viewerName : null
-        }
         onGrantActivated={onGrantActivated}
         onDeviceBlocked={onDeviceBlocked}
       />
