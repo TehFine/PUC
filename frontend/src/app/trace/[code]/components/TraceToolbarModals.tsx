@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useEffect, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/PublicIcon";
 import { ROLE_LABELS } from "@/constants/roles";
 import type { Role } from "@/types/api";
-import { resetOverlayHistoryOnRouteLeave } from "@/lib/back-navigation";
+import { resetOverlayHistoryOnRouteLeave, useBackLayer } from "@/lib/back-navigation";
 import { INTRO_PATH } from "@/lib/routes";
 import { isSafeExternalHttpsUrl, isSafeMediaUrl } from "@/utils/url-safety";
 import TraceAccessRequestBanner from "../TraceAccessRequestBanner";
@@ -800,16 +800,41 @@ export function TraceExternalToolsSection({
 }
 
 export function TraceOverlayModals({
+  lang = "vi",
   gisModalPlot,
   onCloseGisModal,
   tracePreviewMedia,
   onClosePreviewMedia,
+  pendingPdfSave,
+  onClosePendingPdfSave,
+  onConfirmSavePdf,
 }: {
+  lang?: TraceLang;
   gisModalPlot: GisModalPlotTarget | null;
   onCloseGisModal: () => void;
   tracePreviewMedia: TracePreviewMediaState | null;
   onClosePreviewMedia: () => void;
+  pendingPdfSave?: { blob: Blob; fileName: string } | null;
+  onClosePendingPdfSave?: () => void;
+  onConfirmSavePdf?: () => void;
 }) {
+  const hasPendingPdf = Boolean(pendingPdfSave);
+  useBackLayer(hasPendingPdf, () => {
+    onClosePendingPdfSave?.();
+  });
+
+  useEffect(() => {
+    if (!hasPendingPdf) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        onClosePendingPdfSave?.();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [hasPendingPdf, onClosePendingPdfSave]);
+
   return (
     <>
       {gisModalPlot && (
@@ -828,6 +853,79 @@ export function TraceOverlayModals({
           subtitle={tracePreviewMedia.subtitle}
           onClose={onClosePreviewMedia}
         />
+      )}
+
+      {pendingPdfSave && (
+        <div
+          className="tr-req-modal-backdrop no-print"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tr-pdf-ready-heading"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              onClosePendingPdfSave?.();
+            }
+          }}
+        >
+          <div className="tr-req-modal-panel">
+            <div className="tr-req-modal-head">
+              <h2 id="tr-pdf-ready-heading" className="tr-req-modal-title">
+                {lang === "en"
+                  ? "A4 PDF Dossier Ready"
+                  : lang === "zh"
+                    ? "A4 格式 PDF 档案已就绪"
+                    : "Tệp PDF khổ A4 đã sẵn sàng"}
+              </h2>
+              <p className="tr-req-modal-sub">
+                {lang === "en"
+                  ? "Tap Save PDF below to download or share this dossier on your device."
+                  : lang === "zh"
+                    ? "请点击下方保存 PDF 按钮以保存至设备或直接转发。"
+                    : "Bấm Lưu tệp PDF bên dưới để tải về thiết bị hoặc chia sẻ trực tiếp."}
+              </p>
+              <button
+                type="button"
+                className="tr-req-modal-close"
+                aria-label={lang === "en" ? "Close" : lang === "zh" ? "关闭" : "Đóng"}
+                onClick={() => onClosePendingPdfSave?.()}
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="tr-req-modal-form">
+              <div
+                className="is-tabular"
+                data-no-translate="true"
+                style={{
+                  fontSize: "13px",
+                  fontWeight: 600,
+                  color: "#14372f",
+                  wordBreak: "break-all",
+                }}
+              >
+                {pendingPdfSave.fileName}
+              </div>
+
+              <div className="tr-req-modal-actions">
+                <button
+                  type="button"
+                  className="tr-req-btn-secondary"
+                  onClick={() => onClosePendingPdfSave?.()}
+                >
+                  {lang === "en" ? "Close" : lang === "zh" ? "关闭" : "Đóng"}
+                </button>
+                <button
+                  type="button"
+                  className="tr-req-btn-primary"
+                  onClick={() => onConfirmSavePdf?.()}
+                >
+                  {lang === "en" ? "Save PDF" : lang === "zh" ? "保存 PDF" : "Lưu tệp PDF"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </>
   );

@@ -79,6 +79,7 @@ function getSyncChannel(): BroadcastChannel | null {
 }
 
 export function notifyDataMutated(): void {
+  clearMemoryEtagCache();
   if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(DATA_MUTATED_EVENT));
   try {
@@ -139,6 +140,20 @@ let etagSessionEpoch = 0;
 export function clearMemoryEtagCache(): void {
   etagSessionEpoch += 1;
   memoryEtagCache.clear();
+}
+
+export function invalidateMemoryEtagCache(prefix?: string): void {
+  if (!prefix) {
+    clearMemoryEtagCache();
+    return;
+  }
+  for (const key of memoryEtagCache.keys()) {
+    const sep = key.indexOf(":");
+    const rawPath = sep >= 0 ? key.slice(sep + 1) : key;
+    if (rawPath.startsWith(prefix)) {
+      memoryEtagCache.delete(key);
+    }
+  }
 }
 
 function setMemoryEtagEntry(cacheKey: string, etag: string, data: unknown): void {

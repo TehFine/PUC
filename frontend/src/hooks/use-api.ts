@@ -11,6 +11,7 @@ import {
   api,
   errorMessage,
   getAuthScopeUserId,
+  invalidateMemoryEtagCache,
 } from "@/lib/api-client";
 import {
   isTransientNetworkError,
@@ -91,7 +92,10 @@ if (typeof window !== "undefined") {
   if (typeof BroadcastChannel !== "undefined") {
     try {
       const bc = new BroadcastChannel(DATA_SYNC_CHANNEL);
-      bc.addEventListener("message", scheduleLiveMutationRefresh);
+      bc.addEventListener("message", () => {
+        invalidateMemoryEtagCache();
+        scheduleLiveMutationRefresh();
+      });
     } catch {
       // ignore
     }
@@ -116,8 +120,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("online", onForegroundOrOnline);
 }
 
-/** Xóa bộ nhớ đệm API (gọi tự động sau khi mutation thành công hoặc khi làm mới thủ công). */
+/** Xóa bộ nhớ đệm API và ETag tương ứng (gọi tự động sau khi mutation thành công, SSE data-sync hoặc làm mới thủ công). */
 export function invalidateApiCache(prefix?: string) {
+  invalidateMemoryEtagCache(prefix);
   if (!prefix) {
     apiCache.clear();
     return;
@@ -128,6 +133,24 @@ export function invalidateApiCache(prefix?: string) {
     if (rawPath.startsWith(prefix)) {
       apiCache.delete(key);
     }
+  }
+}
+
+/** Đánh dấu hết hạn bộ đệm đọc theo tiền tố nhưng giữ ETag để đối chiếu nền 304 0-byte tiết kiệm băng thông. */
+export function revalidateMountedApiQueries(prefix?: string): void {
+  for (const [key, entry] of apiCache.entries()) {
+    if (!prefix) {
+      entry.timestamp = 0;
+      continue;
+    }
+    const sep = key.indexOf(":");
+    const rawPath = sep >= 0 ? key.slice(sep + 1) : key;
+    if (rawPath.startsWith(prefix)) {
+      entry.timestamp = 0;
+    }
+  }
+  for (const listener of liveRefreshListeners) {
+    listener(prefix);
   }
 }
 

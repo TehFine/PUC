@@ -165,6 +165,13 @@ export default function TraceView() {
   const [searchCode, setSearchCode] = useState(code);
   const [copied, setCopied] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [pendingPdfSave, setPendingPdfSave] = useState<{
+    blob: Blob;
+    fileName: string;
+  } | null>(null);
+  const savePdfFnRef = useRef<
+    ((pdfBlob: Blob, rawFileName: string) => Promise<"downloaded" | "shared">) | null
+  >(null);
   const [qrSrc, setQrSrc] = useState<string>("");
   const [gisModalPlot, setGisModalPlot] = useState<GisModalPlotTarget | null>(null);
 
@@ -835,12 +842,13 @@ export default function TraceView() {
     });
     setExportingPdf(true);
     try {
-      const { exportTraceDossierToA4Pdf } = await import("./trace-pdf-export");
-      const exported = await exportTraceDossierToA4Pdf(
+      const pdfMod = await import("./trace-pdf-export");
+      savePdfFnRef.current = pdfMod.savePreparedTracePdfBlob;
+      const result = await pdfMod.exportTraceDossierToA4Pdf(
         fileName,
         lang === "zh" ? "zh-CN" : lang,
       );
-      if (exported) {
+      if (result.status === "downloaded" || result.status === "shared") {
         toast.success(
           lang === "en"
             ? "Exported A4 PDF dossier"
@@ -848,6 +856,10 @@ export default function TraceView() {
               ? "已导出 A4 格式 PDF 档案"
               : "Đã xuất tệp PDF khổ A4",
         );
+        return;
+      }
+      if (result.status === "needs_user_tap") {
+        setPendingPdfSave({ blob: result.blob, fileName: result.fileName });
         return;
       }
     } catch {
@@ -1013,10 +1025,34 @@ export default function TraceView() {
       </main>
 
       <TraceOverlayModals
+        lang={lang}
         gisModalPlot={gisModalPlot}
         onCloseGisModal={() => setGisModalPlot(null)}
         tracePreviewMedia={tracePreviewMedia}
         onClosePreviewMedia={() => setTracePreviewMedia(null)}
+        pendingPdfSave={pendingPdfSave}
+        onClosePendingPdfSave={() => setPendingPdfSave(null)}
+        onConfirmSavePdf={() => {
+          if (!pendingPdfSave) return;
+          const target = pendingPdfSave;
+          setPendingPdfSave(null);
+          const notifyDone = () => {
+            toast.success(
+              lang === "en"
+                ? "Exported A4 PDF dossier"
+                : lang === "zh"
+                  ? "已导出 A4 格式 PDF 档案"
+                  : "Đã xuất tệp PDF khổ A4",
+            );
+          };
+          if (savePdfFnRef.current) {
+            void savePdfFnRef.current(target.blob, target.fileName).then(notifyDone);
+          } else {
+            void import("./trace-pdf-export").then(({ savePreparedTracePdfBlob }) =>
+              savePreparedTracePdfBlob(target.blob, target.fileName).then(notifyDone),
+            );
+          }
+        }}
       />
     </div>
   );
