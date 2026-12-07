@@ -63,9 +63,8 @@ export function SearchFilterBar({
       >
         <div className="puc-sfb-box">
           <PublicIcon
-            src="/icons/search.svg"
-            size={compact ? 16 : 17}
-            strokeWidth={2}
+            src="/search.png"
+            size={compact ? 15 : 16}
             className="puc-sfb-icon"
             aria-hidden="true"
           />
@@ -103,9 +102,8 @@ export function SearchFilterBar({
             aria-expanded={filterOpen}
           >
             <PublicIcon
-              src="/icons/sliders-horizontal.svg"
+              src="/filter.png"
               size={compact ? 17 : 18}
-              strokeWidth={2}
               aria-hidden="true"
             />
             {activeCount > 0 ? (

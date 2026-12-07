@@ -93,8 +93,8 @@ export const MapPin = createPublicIcon("/location-pin.png", "MapPin");
 export const NotebookPen = createPublicIcon("/diary.png", "NotebookPen");
 export const Package = createPublicIcon("/harvest.png", "Package");
 export const Scale = createPublicIcon("/scale.png", "Scale");
-export const Search = createPublicIcon("/icons/search.svg", "Search");
-export const SlidersHorizontal = createPublicIcon("/icons/sliders-horizontal.svg", "SlidersHorizontal");
+export const Search = createPublicIcon("/search.png", "Search");
+export const SlidersHorizontal = createPublicIcon("/filter.png", "SlidersHorizontal");
 export const TreePine = createPublicIcon("/land.png", "TreePine");
 
 /* ── Icon vector tĩnh tại `public/icons/*.svg` ── */
