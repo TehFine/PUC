@@ -2054,7 +2054,7 @@
 .pt-sheet-backdrop {
   position: fixed;
   inset: 0;
-  bottom: calc(var(--browser-bottom-occluded, 0px) - var(--pwa-bottom-bleed, 0px));
+  bottom: var(--browser-bottom-occluded, 0px);
   z-index: 1050;
   width: auto;
   height: auto;

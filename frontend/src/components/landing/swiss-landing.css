@@ -1602,7 +1602,7 @@ html[data-perf="lite"] .sw-dwell-dot {
 .sw-side-backdrop {
   position: fixed;
   inset: 0;
-  bottom: calc(var(--browser-bottom-occluded, 0px) - var(--pwa-bottom-bleed, 0px));
+  bottom: var(--browser-bottom-occluded, 0px);
   z-index: 95;
   background: rgba(15, 18, 22, 0.36);
   display: flex;

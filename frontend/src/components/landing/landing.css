@@ -778,7 +778,7 @@ html:has(.lp) body {
 .eh-drawer-backdrop {
   position: fixed;
   inset: 0;
-  bottom: calc(var(--browser-bottom-occluded, 0px) - var(--pwa-bottom-bleed, 0px));
+  bottom: var(--browser-bottom-occluded, 0px);
   z-index: 95;
   background: rgba(15, 23, 42, 0.22);
   opacity: 0;
