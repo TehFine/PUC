@@ -141,23 +141,6 @@ export default function Reports() {
   const [previewData, setPreviewData] = useState<ReportDataPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const liveOverviewTotals = useMemo(() => {
-    let plotSum = 0;
-    let areaSum = 0;
-    let diarySum = 0;
-    for (const h of households.rows) {
-      plotSum += Number(h.plotCount ?? 0);
-      areaSum += Number(h.areaHa ?? 0);
-      diarySum += Number(h.diaryCount ?? 0);
-    }
-    return {
-      hhCount: households.rows.length,
-      plotSum,
-      areaSum: Math.round(areaSum * 100) / 100,
-      diarySum,
-    };
-  }, [households.rows]);
-
   const filteredHouseholds = useMemo(() => {
     if (!villageId) return households.rows;
     return households.rows.filter((h) => String(h.villageId) === villageId);
@@ -372,54 +355,6 @@ export default function Reports() {
 
   return (
     <>
-      {!households.loading && households.rows.length > 0 && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-            border: "1px solid var(--border)",
-            borderRadius: 6,
-            background: "#ffffff",
-            marginBottom: 14,
-            overflow: "hidden",
-            fontVariantNumeric: "tabular-nums",
-          }}
-        >
-          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
-            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
-              Nông hộ trong phạm vi
-            </div>
-            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
-              {formatVn(liveOverviewTotals.hhCount, 0)} hộ
-            </strong>
-          </div>
-          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
-            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
-              Tổng số thửa thực tế
-            </div>
-            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
-              {formatVn(liveOverviewTotals.plotSum, 0)} thửa
-            </strong>
-          </div>
-          <div style={{ padding: "10px 14px", borderRight: "1px solid var(--border)" }}>
-            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
-              Tổng diện tích thực tế
-            </div>
-            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
-              {formatVn(liveOverviewTotals.areaSum, 2)} ha
-            </strong>
-          </div>
-          <div style={{ padding: "10px 14px" }}>
-            <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 600 }}>
-              Nhật ký điện tử thực tế
-            </div>
-            <strong style={{ fontSize: 17, color: "var(--ink)" }}>
-              {formatVn(liveOverviewTotals.diarySum, 0)} bản ghi
-            </strong>
-          </div>
-        </div>
-      )}
-
       <div className="report-grid">
         {REPORTS.map((r) => (
           <article key={r.id} className="report-card">
