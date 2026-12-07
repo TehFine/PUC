@@ -7,7 +7,6 @@ import InsightLineChart, {
   type InsightRangeKey,
   type InsightRangeOption,
 } from "@/components/ui/charts/InsightLineChart";
-import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { SkeletonCards, SkeletonStats } from "@/components/ui/Skeleton";
 import { refreshMountedApiQueries, revalidateMountedApiQueries, useApi } from "@/hooks/use-api";
 import BlockState from "@/components/admin/shared/BlockState";
@@ -20,6 +19,7 @@ import { formatVn, percent } from "@/components/admin/shared/form-utils";
 import { badgeOf, SCHEDULE_KIND } from "@/components/admin/shared/labels";
 import { getServerCalibratedDate } from "@/lib/api-client";
 import { formatDate } from "@/utils/format";
+import { getZoneColor } from "@/components/zones/zone-data";
 import type { DashboardSummary } from "@/types/dashboard";
 import type { HouseholdStatus } from "@/types/households";
 
@@ -187,7 +187,12 @@ export default function Dashboard() {
   const canReadTesting = can("testing", "read");
   const canReadViolations = can("violations", "read");
   const canReadSchedule = can("schedule", "read");
+  const canReadApprovals = can("approvals", "read");
+  const canReadRegistrations = can("registrations", "read");
+  const canReadTraceRequests = can("trace-requests", "read");
+  const canReadTraining = can("training", "read");
   const canViewHarvestCard = canReadHarvest || canReadTesting;
+  const canViewScheduleCard = canReadSchedule || canReadApprovals || canReadRegistrations;
 
   const [rangeKey, setRangeKey] = useState<InsightRangeKey>("6M");
   const { data: summary, loading, error, refresh } = useApi<DashboardSummary>("/dashboard/summary");
@@ -215,6 +220,13 @@ export default function Dashboard() {
   const harvestLots = summary?.harvest?.lots ?? 0;
   const labTotal = counts.labTests ?? summary?.labTests?.total ?? 0;
   const labPassed = counts.labTestsPassed ?? summary?.labTests?.pass ?? 0;
+  const labFailed = summary?.labTests?.fail ?? Math.max(0, labTotal - labPassed);
+  const pendingApprovals = counts.pendingApprovals ?? 0;
+  const pendingRegistrations =
+    counts.pendingRegistrations ?? (counts.pendingSignups ?? 0) + (counts.pendingPasswordResets ?? 0);
+  const pendingTraceRequests = counts.pendingTraceRequests ?? 0;
+  const journalLast30Days = counts.journalLast30Days ?? 0;
+  const trainingCourses = counts.trainingCourses ?? 0;
 
   const statusCounts = useMemo(
     () => readStatusCounts(summary?.householdStatus, qualifiedHouseholds),
@@ -304,27 +316,24 @@ export default function Dashboard() {
       const areaHa = Number(v.areaHa ?? 0);
       const cleanName = String(v.name ?? "").replace(/\s*[—–]\s*/g, ", ").trim();
       const zoneCode = v.zoneCode?.trim() || "";
-      const primaryMetric =
-        areaHa > 0
-          ? `${formatVn(areaHa, 2)} ha`
-          : plots > 0
-            ? `${formatVn(plots)} thửa`
-            : `${formatVn(households)} hộ`;
-      const secondaryMetric =
-        areaHa > 0 && (households > 0 || plots > 0)
-          ? `${formatVn(households)} hộ, ${formatVn(plots)} thửa`
-          : areaHa <= 0 && households > 0 && plots > 0
-            ? `${formatVn(households)} hộ`
-            : "";
+      const metricValue =
+        areaHa > 0 ? formatVn(areaHa, 2) : plots > 0 ? formatVn(plots) : formatVn(households);
+      const metricUnit = areaHa > 0 ? "HA" : plots > 0 ? "THỬA" : "HỘ";
       return {
         id: v.id,
         cleanName,
         zoneCode,
-        primaryMetric,
-        secondaryMetric,
+        plots,
+        metricValue,
+        metricUnit,
       };
     });
   }, [summary?.villages]);
+
+  const totalPlots = useMemo(() => {
+    if (typeof counts.plots === "number") return counts.plots;
+    return zoneScaleRows.reduce((sum, z) => sum + z.plots, 0);
+  }, [counts.plots, zoneScaleRows]);
 
   const upcomingSchedule = summary?.upcomingSchedule ?? [];
   const upcomingScheduleCount = counts.upcomingScheduleCount ?? upcomingSchedule.length;
@@ -360,40 +369,310 @@ export default function Dashboard() {
             </section>
           )}
 
-          {/* CÁC THẺ CHỈ SỐ THEO QUYỀN TRUY CẬP THỰC TẾ */}
+          {/* CÁC THẺ CHỈ SỐ THEO BỐ CỤC LƯỚI 2 CỘT ĐỒNG BỘ MÀU SẮC */}
           {(() => {
+            type MetricTone = "is-gold" | "is-blue" | "is-crimson" | "is-green" | "is-cyan";
+            interface MetricCell {
+              key: string;
+              label: string;
+              value: string;
+              unit: string;
+              tone: MetricTone;
+              customColor?: string;
+            }
+
+            const renderMetricGrid = (cells: MetricCell[], ariaLabel: string) => (
+              <div className="dash-fit-grid" aria-label={ariaLabel}>
+                {cells.map((cell) => (
+                  <div key={cell.key} className="dash-fit-cell">
+                    <span className="dash-fit-label" title={cell.label}>
+                      {cell.label}
+                    </span>
+                    <div
+                      className={`dash-fit-metric ${cell.tone}`}
+                      style={cell.customColor ? { color: cell.customColor } : undefined}
+                    >
+                      <strong className="dash-fit-val">{cell.value}</strong>
+                      <span
+                        className={`dash-fit-unit${cell.unit === "%" ? " is-tight" : ""}`}
+                      >
+                        {cell.unit}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            );
+
+            const zoneTones: readonly MetricTone[] = [
+              "is-blue",
+              "is-blue",
+              "is-cyan",
+              "is-green",
+              "is-green",
+            ];
+
+            const scaleCells: MetricCell[] = [
+              {
+                key: "total-area",
+                label: "Tổng diện tích",
+                value: formatVn(smoothAreaHa, 2),
+                unit: "HA",
+                tone: "is-gold",
+              },
+            ];
+
+            if (zoneScaleRows.length === 0) {
+              scaleCells.push(
+                {
+                  key: "total-plots",
+                  label: "Tổng số thửa",
+                  value: formatVn(totalPlots),
+                  unit: "THỬA",
+                  tone: "is-blue",
+                },
+                {
+                  key: "total-hh",
+                  label: "Hộ canh tác",
+                  value: formatVn(registeredHouseholds),
+                  unit: "HỘ",
+                  tone: "is-green",
+                },
+                {
+                  key: "zone-count",
+                  label: "Mã vùng trồng",
+                  value: "0",
+                  unit: "MÃ",
+                  tone: "is-cyan",
+                },
+              );
+            } else {
+              if ((1 + zoneScaleRows.length) % 2 !== 0) {
+                scaleCells.push({
+                  key: "total-plots",
+                  label: "Tổng số thửa",
+                  value: formatVn(totalPlots),
+                  unit: "THỬA",
+                  tone: "is-cyan",
+                });
+              }
+              if (zoneScaleRows.length === 1) {
+                scaleCells.push(
+                  {
+                    key: "total-plots",
+                    label: "Tổng số thửa",
+                    value: formatVn(totalPlots),
+                    unit: "THỬA",
+                    tone: "is-blue",
+                  },
+                  {
+                    key: "total-hh",
+                    label: "Hộ canh tác",
+                    value: formatVn(registeredHouseholds),
+                    unit: "HỘ",
+                    tone: "is-cyan",
+                  },
+                );
+              }
+              zoneScaleRows.forEach((v, idx) => {
+                scaleCells.push({
+                  key: `zone-${v.id}`,
+                  label: v.cleanName,
+                  value: v.metricValue,
+                  unit: v.metricUnit,
+                  tone: zoneTones[idx % zoneTones.length],
+                  customColor: v.zoneCode ? getZoneColor(v.zoneCode).dot : undefined,
+                });
+              });
+            }
+
+            const standardRateTone: MetricTone =
+              registeredHouseholds === 0
+                ? "is-cyan"
+                : qualifiedPct >= 75
+                  ? "is-green"
+                  : qualifiedPct >= 50
+                    ? "is-gold"
+                    : "is-crimson";
+
+            const standardCells: MetricCell[] = [
+              {
+                key: "qual-pct",
+                label: "Tỷ lệ đạt chuẩn",
+                value: String(smoothQualifiedPct),
+                unit: "%",
+                tone: standardRateTone,
+              },
+              {
+                key: "reg-hh",
+                label: "Tổng hộ đăng ký",
+                value: formatVn(registeredHouseholds),
+                unit: "HỘ",
+                tone: "is-blue",
+              },
+              {
+                key: "qual-hh",
+                label: "Hộ đủ chuẩn",
+                value: formatVn(statusCounts.qualified),
+                unit: "HỘ",
+                tone: "is-green",
+              },
+              {
+                key: "pend-hh",
+                label: "Chờ thẩm định",
+                value: formatVn(statusCounts.pending),
+                unit: "HỘ",
+                tone: "is-cyan",
+              },
+              {
+                key: "imp-hh",
+                label: "Đang khắc phục",
+                value: formatVn(statusCounts.improve),
+                unit: "HỘ",
+                tone: "is-gold",
+              },
+              {
+                key: "vio-hh",
+                label: "Đang vi phạm",
+                value: formatVn(statusCounts.violation),
+                unit: "HỘ",
+                tone: "is-crimson",
+              },
+            ];
+
+            const harvestCells: MetricCell[] = [];
+            if (canReadHarvest) {
+              harvestCells.push(
+                {
+                  key: "harv-tons",
+                  label: "Sản lượng thu hoạch",
+                  value: formatVn(smoothHarvestTons, 1),
+                  unit: "TẤN",
+                  tone: "is-gold",
+                },
+                {
+                  key: "harv-lots",
+                  label: "Lô thu hoạch",
+                  value: formatVn(harvestLots),
+                  unit: "LÔ",
+                  tone: "is-blue",
+                },
+              );
+            }
+            if (canReadTesting) {
+              harvestCells.push(
+                {
+                  key: "lab-total",
+                  label: "Phiếu kiểm nghiệm",
+                  value: formatVn(labTotal),
+                  unit: "PHIẾU",
+                  tone: "is-cyan",
+                },
+                {
+                  key: "lab-pass",
+                  label: "Mẫu đạt chuẩn MRL",
+                  value: labPassPct !== null ? String(labPassPct) : "0",
+                  unit: labPassPct !== null ? "%" : "PHIẾU",
+                  tone: labPassPct !== null && labPassPct < 75 ? "is-gold" : "is-green",
+                },
+                {
+                  key: "lab-fail",
+                  label: "Mẫu vượt ngưỡng",
+                  value: formatVn(labFailed),
+                  unit: "PHIẾU",
+                  tone: "is-crimson",
+                },
+              );
+            }
+            if (canReadViolations) {
+              harvestCells.push({
+                key: "open-vio",
+                label: "Vi phạm đang mở",
+                value: formatVn(openViolations),
+                unit: "VỤ",
+                tone: "is-crimson",
+              });
+            }
+
+            const scheduleCells: MetricCell[] = [];
+            if (canReadSchedule) {
+              scheduleCells.push({
+                key: "sched-upcoming",
+                label: "Đợt kiểm tra sắp tới",
+                value: formatVn(upcomingScheduleCount),
+                unit: "ĐỢT",
+                tone: "is-blue",
+              });
+            }
+            if (canReadPlots || canReadHouseholds) {
+              scheduleCells.push({
+                key: "sched-plots",
+                label: "Tổng thửa giám sát",
+                value: formatVn(totalPlots),
+                unit: "THỬA",
+                tone: "is-cyan",
+              });
+            }
+            if (canReadApprovals) {
+              scheduleCells.push({
+                key: "pend-appr",
+                label: "Hồ sơ chờ duyệt",
+                value: formatVn(pendingApprovals),
+                unit: "HỒ SƠ",
+                tone: "is-gold",
+              });
+            }
+            if (canReadRegistrations) {
+              scheduleCells.push({
+                key: "pend-reg",
+                label: "Tài khoản chờ duyệt",
+                value: formatVn(pendingRegistrations),
+                unit: "ĐƠN",
+                tone: "is-gold",
+              });
+            }
+            if (canViewActivityChart) {
+              scheduleCells.push({
+                key: "journal-30d",
+                label: "Khai báo 30 ngày",
+                value: formatVn(journalLast30Days),
+                unit: "LƯỢT",
+                tone: "is-green",
+              });
+            }
+            if (canReadTraceRequests) {
+              scheduleCells.push({
+                key: "trace-req",
+                label: "Thanh tra truy xuất",
+                value: formatVn(pendingTraceRequests),
+                unit: "ĐƠN",
+                tone: "is-crimson",
+              });
+            } else if (canReadTraining) {
+              scheduleCells.push({
+                key: "training-cnt",
+                label: "Chuyên đề tập huấn",
+                value: formatVn(trainingCourses),
+                unit: "KHÓA",
+                tone: "is-green",
+              });
+            } else if (canReadViolations && !canViewHarvestCard) {
+              scheduleCells.push({
+                key: "sched-vio",
+                label: "Vi phạm cần hậu kiểm",
+                value: formatVn(openViolations),
+                unit: "VỤ",
+                tone: "is-crimson",
+              });
+            }
+
             const scaleCard = canReadHouseholds ? (
-              <section key="scale" className="dash-bento-card">
+              <article key="scale" className="dash-bento-card">
                 <div className="dash-bento-body">
                   <header className="dash-bento-head">
                     <h2 className="dash-bento-title">Quy mô vùng trồng</h2>
                   </header>
-
-                  <div className="dash-bento-hero is-centered">
-                    <div className="dash-bento-figure">
-                      <span className="dash-bento-num">{formatVn(smoothAreaHa, 2)}</span>
-                      <span className="dash-bento-unit">ha</span>
-                    </div>
-                  </div>
-
-                  <div className="dash-bento-clean-list">
-                    {zoneScaleRows.length === 0 ? (
-                      <p className="dash-bento-footnote">Chưa có dữ liệu phân bổ vùng trồng.</p>
-                    ) : (
-                      zoneScaleRows.map((v) => (
-                        <div key={v.id} className="dash-bento-clean-row dash-bento-zone-row">
-                          <div className="dash-bento-zone-main">
-                            <span className="dash-bento-zone-name">{v.cleanName}</span>
-                            {v.zoneCode && <span className="dash-bento-zone-code">{v.zoneCode}</span>}
-                          </div>
-                          <div className="dash-bento-zone-stats">
-                            <strong>{v.primaryMetric}</strong>
-                            {v.secondaryMetric && <span>{v.secondaryMetric}</span>}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                  {renderMetricGrid(scaleCells, "Thống kê quy mô vùng trồng")}
                 </div>
 
                 {canReadPlots && (
@@ -407,49 +686,16 @@ export default function Dashboard() {
                     </button>
                   </footer>
                 )}
-              </section>
+              </article>
             ) : null;
 
             const exportStandardCard = canReadHouseholds ? (
-              <section key="standard" className="dash-bento-card">
+              <article key="standard" className="dash-bento-card">
                 <div className="dash-bento-body">
                   <header className="dash-bento-head">
                     <h2 className="dash-bento-title">Chuẩn xuất khẩu</h2>
-                    <span
-                      className={`dash-bento-tag${registeredHouseholds === 0 ? "" : qualifiedPct >= 75 ? " is-ok" : " is-warn"
-                        }`}
-                    >
-                      {formatVn(qualifiedHouseholds)}/{formatVn(registeredHouseholds)} hộ
-                    </span>
                   </header>
-
-                  <div className="dash-bento-hero is-centered">
-                    <div className="dash-bento-figure">
-                      <span className="dash-bento-num">{smoothQualifiedPct}</span>
-                      <span className="dash-bento-unit">%</span>
-                    </div>
-                  </div>
-
-                  <div className="dash-bento-clean-list" aria-label="Phân bổ trạng thái nông hộ">
-                    <div className="dash-bento-clean-row">
-                      <span>Đủ chuẩn</span>
-                      <strong>{formatVn(statusCounts.qualified)}</strong>
-                    </div>
-                    <div className="dash-bento-clean-row">
-                      <span>Chờ duyệt</span>
-                      <strong>{formatVn(statusCounts.pending)}</strong>
-                    </div>
-                    <div className="dash-bento-clean-row">
-                      <span>Khắc phục</span>
-                      <strong>{formatVn(statusCounts.improve)}</strong>
-                    </div>
-                    <div className="dash-bento-clean-row">
-                      <span>Vi phạm</span>
-                      <strong className={statusCounts.violation > 0 ? "is-danger" : ""}>
-                        {formatVn(statusCounts.violation)}
-                      </strong>
-                    </div>
-                  </div>
+                  {renderMetricGrid(standardCells, "Phân bổ trạng thái nông hộ đạt chuẩn xuất khẩu")}
                 </div>
 
                 <footer className="dash-bento-footer">
@@ -461,12 +707,12 @@ export default function Dashboard() {
                     Danh sách nông hộ
                   </button>
                 </footer>
-              </section>
+              </article>
             ) : null;
 
             const harvestCard = (fullSpan: boolean) =>
               canViewHarvestCard ? (
-                <section
+                <article
                   key="harvest"
                   className="dash-bento-card"
                   style={fullSpan ? { gridColumn: "1 / -1" } : undefined}
@@ -481,49 +727,7 @@ export default function Dashboard() {
                             : "Kiểm nghiệm an toàn"}
                       </h2>
                     </header>
-
-                    <div className="dash-bento-hero is-centered">
-                      <div className="dash-bento-figure">
-                        {canReadHarvest ? (
-                          <>
-                            <span className="dash-bento-num">{formatVn(smoothHarvestTons, 1)}</span>
-                            <span className="dash-bento-unit">tấn</span>
-                          </>
-                        ) : (
-                          <>
-                            <span className="dash-bento-num">{labPassPct ?? 0}</span>
-                            <span className="dash-bento-unit">%</span>
-                          </>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="dash-bento-clean-list">
-                      {canReadHarvest && (
-                        <div className="dash-bento-clean-row">
-                          <span>Lô thu hoạch</span>
-                          <strong>{formatVn(harvestLots)} lô</strong>
-                        </div>
-                      )}
-                      {canReadTesting && (
-                        <div className="dash-bento-clean-row">
-                          <span>Tỷ lệ mẫu đạt MRL</span>
-                          <strong>{labPassPct !== null ? `${labPassPct}%` : "Chưa có phiếu"}</strong>
-                        </div>
-                      )}
-                      {canReadTesting && (
-                        <div className="dash-bento-clean-row">
-                          <span>Phiếu kiểm nghiệm đạt</span>
-                          <strong>{labTotal > 0 ? `${formatVn(labPassed)}/${formatVn(labTotal)}` : "0"}</strong>
-                        </div>
-                      )}
-                      {canReadViolations && (
-                        <div className="dash-bento-clean-row">
-                          <span>Vi phạm mở</span>
-                          <strong className={openViolations > 0 ? "is-danger" : ""}>{formatVn(openViolations)}</strong>
-                        </div>
-                      )}
-                    </div>
+                    {renderMetricGrid(harvestCells, "Thống kê sản lượng thu hoạch và kiểm nghiệm")}
                   </div>
 
                   <footer className="dash-bento-footer">
@@ -546,12 +750,12 @@ export default function Dashboard() {
                       </button>
                     )}
                   </footer>
-                </section>
+                </article>
               ) : null;
 
             const scheduleCard = (fullSpan: boolean) =>
-              canReadSchedule ? (
-                <section
+              canViewScheduleCard ? (
+                <article
                   key="schedule"
                   className="dash-bento-card"
                   style={fullSpan ? { gridColumn: "1 / -1" } : undefined}
@@ -559,27 +763,13 @@ export default function Dashboard() {
                   <div className="dash-bento-body">
                     <header className="dash-bento-head">
                       <h2 className="dash-bento-title">Lịch kiểm tra thực địa</h2>
-                      {canReadViolations && (
-                        <span className={`dash-bento-tag ${openViolations === 0 ? "is-ok" : "is-danger"}`}>
-                          {openViolations === 0 ? "Không vi phạm mở" : `${formatVn(openViolations)} vi phạm mở`}
-                        </span>
-                      )}
                     </header>
 
-                    <div className="dash-bento-hero is-centered">
-                      <div className="dash-bento-figure">
-                        <span className="dash-bento-num">{formatVn(upcomingScheduleCount)}</span>
-                        <span className="dash-bento-unit">đợt</span>
-                      </div>
-                    </div>
+                    {renderMetricGrid(scheduleCells, "Thống kê kiểm tra thực địa và xét duyệt")}
 
-                    {upcomingSchedule.length === 0 ? (
-                      <ContextualEmptyBox variant="fieldCalendar" compact className="dash-bento-empty">
-                        Chưa có đợt kiểm tra thực địa mới trong danh sách sắp tới.
-                      </ContextualEmptyBox>
-                    ) : (
+                    {canReadSchedule && upcomingSchedule.length > 0 && (
                       <div className="dash-bento-schedule-list">
-                        {upcomingSchedule.slice(0, 4).map((s) => {
+                        {upcomingSchedule.slice(0, 3).map((s) => {
                           const kind = badgeOf(SCHEDULE_KIND, s.kind);
                           return (
                             <div key={s.id} className="dash-bento-schedule-row">
@@ -599,19 +789,30 @@ export default function Dashboard() {
                   </div>
 
                   <footer className="dash-bento-footer">
-                    <button
-                      type="button"
-                      className="dash-bento-footer-btn"
-                      onClick={() => requestApprovalTab("schedule")}
-                    >
-                      Xem lịch kiểm tra
-                    </button>
+                    {canReadApprovals && (
+                      <button
+                        type="button"
+                        className="dash-bento-footer-btn"
+                        onClick={() => requestApprovalTab("pending")}
+                      >
+                        Hồ sơ duyệt
+                      </button>
+                    )}
+                    {canReadSchedule && (
+                      <button
+                        type="button"
+                        className="dash-bento-footer-btn is-primary"
+                        onClick={() => requestApprovalTab("schedule")}
+                      >
+                        {canReadApprovals ? "Lịch kiểm tra" : "Xem lịch kiểm tra"}
+                      </button>
+                    )}
                   </footer>
-                </section>
+                </article>
               ) : null;
 
             const topRowCards = [scaleCard, exportStandardCard].filter(Boolean);
-            const bottomRowCount = (canViewHarvestCard ? 1 : 0) + (canReadSchedule ? 1 : 0);
+            const bottomRowCount = (canViewHarvestCard ? 1 : 0) + (canViewScheduleCard ? 1 : 0);
             const totalVisible = topRowCards.length + bottomRowCount;
 
             if (totalVisible === 3) {
