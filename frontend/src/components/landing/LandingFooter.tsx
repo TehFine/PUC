@@ -221,7 +221,7 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
           © 2026 Bản quyền thuộc HTX Nông nghiệp Cư Né - Xã Krông Búk, Đắk Lắk
         </p>
         <p className="sw-ft-colophon-credit">
-          <span>Thiết kế và phát triển: Đặng Văn Thế</span>
+          <span>Thiết kế, phát triển và vận hành bởi Đặng Văn Thế</span>
           <span className="sw-ft-colophon-sep" aria-hidden="true" />
           <a href="tel:0366663778" className="sw-ft-colophon-tel">
             0366 663 778

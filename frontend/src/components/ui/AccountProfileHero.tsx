@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Globe, PublicIcon } from "@/components/ui/PublicIcon";
+import { Camera, PublicIcon } from "@/components/ui/PublicIcon";
 
 export interface AccountProfileHeroProps {
   displayName: string;
@@ -110,7 +110,11 @@ export function AccountProfileHero({
               aria-pressed={publicConsent}
             >
               <span className="pt-profile-hero-btn-circle" aria-hidden="true">
-                <Globe size={19} color={publicConsent ? "#14372f" : "#ffffff"} />
+                <PublicIcon
+                  src={publicConsent ? "/unlock.png" : "/lock.png"}
+                  size={19}
+                  color={publicConsent ? "#14372f" : "#ffffff"}
+                />
               </span>
               <span className="pt-profile-hero-btn-label">
                 {savingConsent

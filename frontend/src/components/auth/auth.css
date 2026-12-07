@@ -1561,6 +1561,18 @@ select.auth-input {
   }
 }
 
+@media (max-width: 420px) {
+  .auth-foot-credit {
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .auth-foot-credit-sep {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .auth-top-cta {
     height: 36px;

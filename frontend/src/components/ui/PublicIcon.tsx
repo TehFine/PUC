@@ -109,7 +109,6 @@ export const Compass = createPublicIcon("/icons/compass.svg", "Compass");
 export const Download = createPublicIcon("/icons/download.svg", "Download");
 export const ExternalLink = createPublicIcon("/icons/external-link.svg", "ExternalLink");
 export const FlaskConical = createPublicIcon("/icons/flask.svg", "FlaskConical");
-export const Globe = createPublicIcon("/icons/globe.svg", "Globe");
 export const GraduationCap = createPublicIcon("/icons/graduation-cap.svg", "GraduationCap");
 export const Lock = createPublicIcon("/icons/lock.svg", "Lock");
 export const Mail = createPublicIcon("/icons/mail.svg", "Mail");

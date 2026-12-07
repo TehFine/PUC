@@ -264,7 +264,7 @@ export default function AuthShell({
             © 2026 HTX Nông nghiệp Cư Né - Krông Búk, Đắk Lắk
           </p>
           <p className="auth-foot-credit">
-            <span>Thiết kế và phát triển: Đặng Văn Thế</span>
+            <span>Thiết kế, phát triển và vận hành bởi Đặng Văn Thế</span>
             <span className="auth-foot-credit-sep" aria-hidden="true" />
             <a href="tel:0366663778" className="auth-foot-credit-tel">
               0366 663 778

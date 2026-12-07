@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
-import { Globe, Mail, PublicIcon } from "@/components/ui/PublicIcon";
+import { Mail, PublicIcon } from "@/components/ui/PublicIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
@@ -350,9 +350,11 @@ export function PortalProfileDrawerSheet({
               </div>
 
               <div className="pt-profile-row">
-                <span className="pt-profile-icon" aria-hidden="true">
-                  <Globe size={20} strokeWidth={2.1} />
-                </span>
+                <RadialPngIcon
+                  src={publicTraceConsent ? "/unlock.png" : "/lock.png"}
+                  size={21}
+                  className="pt-profile-icon"
+                />
                 <div className="pt-profile-row-content">
                   <span className="pt-profile-label">{t("Hiển thị công khai ảnh")}</span>
                   <strong className={`pt-profile-val ${publicTraceConsent ? "is-tone-ok" : ""}`.trim()}>
@@ -440,7 +442,7 @@ export function PortalProfileDrawerSheet({
             <div className="pt-profile-action-card">
               <div className="pt-profile-lang-row" role="group" aria-label={t("Ngôn ngữ")}>
                 <span className="pt-profile-action-icon" aria-hidden="true">
-                  <Globe size={21} strokeWidth={2.1} />
+                  <RadialPngIcon src="/language.png" size={22} />
                 </span>
                 <span className="pt-profile-action-title">{t("Ngôn ngữ")}</span>
                 <div className="pt-lang-seg" data-no-translate translate="no">
