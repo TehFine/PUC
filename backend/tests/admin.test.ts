@@ -894,6 +894,15 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
     expect(adminMe.status).toBe(200);
     expect(adminMe.body.user.role).toBe("admin");
 
+    // Chặn mật khẩu yếu, có khoảng trắng, lặp ký tự hoặc chứa mã hộ công khai / SĐT đăng nhập
+    for (const badPwd of ["Farmer Pass123", "12345678a", "aaaa1111", "KB-SEC-HH01a", "0971112233a"]) {
+      const badRes = await htx.post(`/api/households/${hh.body.id}/issue-account`).send({
+        username: "0971112233",
+        password: badPwd,
+      });
+      expect(badRes.status).toBe(400);
+    }
+
     // Cấp tài khoản hợp lệ cho nông hộ -> không tự sinh email giả @gmail.com
     const issued = await htx.post(`/api/households/${hh.body.id}/issue-account`).send({
       username: "0971112233",

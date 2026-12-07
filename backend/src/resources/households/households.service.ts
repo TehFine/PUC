@@ -695,6 +695,47 @@ export class HouseholdsService extends BaseCrudService {
       throw badRequest("Không được gắn địa chỉ email giả định tự sinh. Vui lòng nhập email thực tế hoặc để trống.");
     }
 
+    const normalizedPwd = dto.password.normalize("NFC");
+    if (/[\s\u0000-\u001F\u007F]/.test(normalizedPwd)) {
+      throw badRequest("Mật khẩu ban hành không được chứa khoảng trắng hoặc ký tự điều khiển.");
+    }
+    if (/(.)\1{3,}/.test(normalizedPwd) || new Set(normalizedPwd.toLowerCase()).size < 4) {
+      throw badRequest("Mật khẩu ban hành quá đơn giản do lặp lại ký tự nhiều lần.");
+    }
+    const compactPwd = normalizedPwd.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const weakExact = new Set([
+      "password1",
+      "password123",
+      "qwerty123",
+      "qwertyui1",
+      "abc12345",
+      "abcd1234",
+      "admin123",
+      "admin1234",
+      "htxcune1",
+      "htxcune123",
+      "saurieng1",
+      "saurieng123",
+      "nongdan1",
+      "nongdan123",
+    ]);
+    if (
+      weakExact.has(compactPwd) ||
+      /^(?:1234567|12345678|123456789|1234567890|87654321|0987654321)[a-z]*$/.test(compactPwd) ||
+      /^[a-z]*(?:1234567|12345678|123456789|1234567890)$/.test(compactPwd)
+    ) {
+      throw badRequest("Mật khẩu ban hành quá dễ đoán, vui lòng chọn mật khẩu mạnh hơn.");
+    }
+    const forbiddenTokens = [
+      cleanUsername.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      hh.phone.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      hh.code.toLowerCase().replace(/[^a-z0-9]/g, ""),
+      cleanEmail ? (cleanEmail.split("@")[0] ?? "").toLowerCase().replace(/[^a-z0-9]/g, "") : "",
+    ].filter((tok, idx) => (idx === 1 ? tok.length >= 6 : tok.length >= 4));
+    if (forbiddenTokens.some((tok) => compactPwd.includes(tok))) {
+      throw badRequest("Mật khẩu ban hành không được chứa tên đăng nhập, số điện thoại hoặc mã hộ.");
+    }
+
     const [{ rows: existingByHh }, { rows: existingByUsername }] = await Promise.all([
       this.db.query<{ id: number; username: string; role: string; status: string }>(
         "SELECT id, username, role, status FROM users WHERE household_id = $1 LIMIT 1",

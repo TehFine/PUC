@@ -109,7 +109,9 @@ export class IssueHouseholdAccountDto {
   @NormalizePassword()
   @IsString()
   @MinLength(8, { message: "Mật khẩu ban hành cần tối thiểu 8 ký tự." })
+  @MaxLength(64, { message: "Mật khẩu ban hành tối đa 64 ký tự." })
   @MaxPasswordUtf8Bytes()
+  @Matches(/^\S+$/, { message: "Mật khẩu ban hành không được chứa khoảng trắng." })
   @Matches(/[A-Za-z]/, { message: "Mật khẩu cần có chữ cái." })
   @Matches(/[0-9]/, { message: "Mật khẩu cần có chữ số." })
   password!: string;
