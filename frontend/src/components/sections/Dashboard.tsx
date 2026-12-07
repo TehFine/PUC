@@ -276,23 +276,6 @@ export default function Dashboard() {
     () => activitySeries.reduce((sum, pt) => sum + (pt.isFuture ? 0 : Number(pt.value) || 0), 0),
     [activitySeries],
   );
-  const todayCount = useMemo(() => {
-    const rawDaily = summary?.dailyActivity;
-    if (rawDaily && rawDaily.length > 0) {
-      return Number(rawDaily[rawDaily.length - 1]?.count) || 0;
-    }
-    return rangeKey === "1D" ? periodTotal : 0;
-  }, [summary?.dailyActivity, rangeKey, periodTotal]);
-
-  const todayHouseholds = useMemo(() => {
-    const fromBackend = summary?.activeHouseholdsByRange?.["1D"];
-    if (typeof fromBackend === "number") return fromBackend;
-    const rawDaily = summary?.dailyActivity;
-    if (rawDaily && rawDaily.length > 0) {
-      return Number(rawDaily[rawDaily.length - 1]?.householdCount) || 0;
-    }
-    return 0;
-  }, [summary?.activeHouseholdsByRange, summary?.dailyActivity]);
 
   const periodActiveHouseholds = useMemo(() => {
     const fromBackend = summary?.activeHouseholdsByRange?.[rangeKey];
@@ -304,9 +287,7 @@ export default function Dashboard() {
   }, [summary?.activeHouseholdsByRange, rangeKey, activitySeries]);
 
   const smoothPeriodTotal = useSmoothNumber(periodTotal, 0);
-  const smoothTodayCount = useSmoothNumber(todayCount, 0);
   const smoothPeriodHouseholds = useSmoothNumber(periodActiveHouseholds, 0);
-  const smoothTodayHouseholds = useSmoothNumber(todayHouseholds, 0);
 
   const zoneScaleRows = useMemo(() => {
     const list = [...(summary?.villages ?? [])];
@@ -371,10 +352,8 @@ export default function Dashboard() {
                   ranges={ACTIVITY_RANGES}
                   onRangeChange={setRangeKey}
                   periodHouseholds={smoothPeriodHouseholds}
-                  todayHouseholds={smoothTodayHouseholds}
                   registeredHouseholds={registeredHouseholds}
                   periodDeclarations={smoothPeriodTotal}
-                  todayDeclarations={smoothTodayCount}
                   ariaLabel={`Biểu đồ số hộ khai báo và số lượng lượt khai báo trong ${activeRangeLabel}`}
                 />
               </div>

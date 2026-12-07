@@ -40,10 +40,8 @@ interface InsightLineChartProps {
   ranges: readonly InsightRangeOption[];
   onRangeChange: (next: InsightRangeKey) => void;
   periodHouseholds?: number;
-  todayHouseholds?: number;
   registeredHouseholds?: number;
   periodDeclarations: number;
-  todayDeclarations: number;
   ariaLabel: string;
   height?: number;
 }
@@ -555,10 +553,8 @@ export default function InsightLineChart({
   ranges,
   onRangeChange,
   periodHouseholds = 0,
-  todayHouseholds = 0,
   registeredHouseholds = 0,
   periodDeclarations,
-  todayDeclarations,
   ariaLabel,
   height = 216,
 }: InsightLineChartProps) {
@@ -656,10 +652,6 @@ export default function InsightLineChart({
   const elapsedDeclarationValues = useMemo(
     () => declarationValues.slice(0, lastElapsedIdx + 1),
     [declarationValues, lastElapsedIdx],
-  );
-  const peakDeclarations = useMemo(
-    () => elapsedDeclarationValues.reduce((m, v) => Math.max(m, v), 0),
-    [elapsedDeclarationValues],
   );
   const impulseCeiling = useMemo(
     () => buildImpulseCeiling(elapsedDeclarationValues),
@@ -808,8 +800,6 @@ export default function InsightLineChart({
   const activeData = data[activeIdx];
   const activeHouseholds = Math.max(0, Number(activeData?.householdCount) || 0);
   const activeDeclarations = Math.max(0, Number(activeData?.value) || 0);
-  const activeJournalCnt = Math.max(0, Number(activeData?.journalCount) || 0);
-  const activeSprayCnt = Math.max(0, Number(activeData?.sprayCount) || 0);
 
   const activeBarRatio = animatedDeclRatios[activeIdx] ?? 0;
   const activeBarMinH = Math.max(barWidth, 2.2);
@@ -922,41 +912,21 @@ export default function InsightLineChart({
     registeredHouseholds > 0
       ? `${displayedHouseholds.toLocaleString("vi-VN")}/${registeredHouseholds.toLocaleString("vi-VN")}`
       : displayedHouseholds.toLocaleString("vi-VN");
-  const upperSubDetail = isInspecting
-    ? activeHouseholds > 0
-      ? `${formattedActiveDecl} lượt khai báo tại mốc này`
-      : "Chưa có hộ khai báo tại mốc này"
-    : rangeKey !== "1D"
-      ? `Hôm nay: ${todayHouseholds.toLocaleString("vi-VN")} hộ`
-      : todayHouseholds > 0
-        ? `Trong ngày: ${todayHouseholds.toLocaleString("vi-VN")} hộ tham gia`
-        : "Chưa có hộ khai báo hôm nay";
-
   const displayedImpulseNumber = isInspecting ? activeDeclarations : periodDeclarations;
-  const impulseSubDetail = isInspecting
-    ? activeDeclarations > 0 && activeSprayCnt > 0 && activeJournalCnt > 0
-      ? `${activeJournalCnt.toLocaleString("vi-VN")} canh tác, ${activeSprayCnt.toLocaleString("vi-VN")} phun thuốc`
-      : activeDeclarations > 0 && activeSprayCnt > 0 && activeJournalCnt === 0
-        ? `${activeSprayCnt.toLocaleString("vi-VN")} lần phun thuốc`
-        : activeDeclarations > 0
-          ? `${formattedActiveHh} hộ tham gia, ${activeJournalCnt.toLocaleString("vi-VN")} canh tác`
-          : "Chưa có khai báo tại mốc này"
-    : rangeKey !== "1D"
-      ? `Hôm nay: ${todayDeclarations.toLocaleString("vi-VN")} lượt`
-      : peakDeclarations > 0
-        ? `Cao nhất khung 15 phút: ${peakDeclarations.toLocaleString("vi-VN")} lượt`
-        : "Chưa có khai báo hôm nay";
 
   return (
     <div className="dash-fin-wrap">
       <header className="dash-insight-head">
         <div className="dash-insight-heading-group">
-          <div className="dash-insight-hh-hero" aria-live="polite">
+          <div
+            className="dash-insight-hh-hero"
+            style={{ color: palette.stroke }}
+            aria-live="polite"
+          >
             <strong className="dash-insight-hh-num">{formattedHeroHouseholds}</strong>
             <span className="dash-insight-hh-unit">HỘ</span>
           </div>
         </div>
-        <span className="dash-impulse-meta">{upperSubDetail}</span>
       </header>
 
       {/* Dải điều khiển phía trên biểu đồ số hộ: bình thường hiện 6 mốc thời gian, khi trỏ/vuốt hiện ngày và số hộ màu xanh ngay trên vạch gióng */}
@@ -1157,12 +1127,11 @@ export default function InsightLineChart({
       <div className="dash-impulse-panel">
         <div className="dash-impulse-head">
           <div className="dash-impulse-title-block">
-            <div className="dash-impulse-hero">
+            <div className="dash-impulse-hero" aria-live="polite">
               <strong className="dash-impulse-num">{displayedImpulseNumber.toLocaleString("vi-VN")}</strong>
               <span className="dash-impulse-unit">LƯỢT</span>
             </div>
           </div>
-          <span className="dash-impulse-meta">{impulseSubDetail}</span>
         </div>
 
         <div
