@@ -125,22 +125,27 @@
 .pt-offline-card-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px 12px;
-  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: center;
+  text-align: center;
   padding: 13px 16px;
 }
 
 .pt-offline-card-title-wrap {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  align-items: safe center;
+  text-align: center;
   gap: 2px;
-  min-width: 0;
+  min-inline-size: 0;
   flex: 1 1 auto;
 }
 
 .pt-offline-card-title {
   margin: 0;
+  inline-size: 100%;
+  text-align: center;
   font-size: 14.5px;
   font-weight: 700;
   line-height: 1.35;
@@ -148,6 +153,8 @@
 }
 
 .pt-offline-card-subcount {
+  inline-size: 100%;
+  text-align: center;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.38;
