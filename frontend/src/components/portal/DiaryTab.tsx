@@ -130,13 +130,24 @@ export default function DiaryTab({
             Ghi nhật ký
           </button>
         </div>
+      </section>
 
-        <PortalOfflineQueueSection kinds={["portal-journal", "portal-spray"]} />
+      <PortalOfflineQueueSection kinds={["portal-journal", "portal-spray"]} />
+
+      <section className="pt-diary-history-section" aria-labelledby="diary-history-heading">
+        <div className="pt-diary-history-head">
+          <h2 id="diary-history-heading" className="pt-plots-title">
+            Lịch sử nhật ký
+          </h2>
+        </div>
+
         <StateBlock loading={isLoading} error={combinedError} />
 
-        {hasLoadedOnce && combinedItems.length === 0 && !hasPendingOfflineItems && (
+        {hasLoadedOnce && combinedItems.length === 0 && (
           <EmptyState icon="diary" variant="journal">
-            Chưa có nhật ký nào. Bấm “Ghi nhật ký” để lưu công việc đầu tiên.
+            {hasPendingOfflineItems
+              ? "Chưa có bản ghi đã đồng bộ. Bản ghi trong hàng đợi sẽ tự chuyển xuống đây khi có mạng."
+              : "Chưa có nhật ký nào. Bấm “Ghi nhật ký” để lưu công việc đầu tiên."}
           </EmptyState>
         )}
 

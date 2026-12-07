@@ -120,20 +120,6 @@ export function PortalOfflineQueueSection({
               </span>
             )}
           </div>
-
-          <button
-            type="button"
-            className="pt-offline-view-btn"
-            onClick={() => setListOpen(true)}
-          >
-            <span>Xem bản ghi</span>
-            <span
-              className="pt-offline-count-badge"
-              aria-label={`${pendingItems.length} bản ghi chưa được gửi`}
-            >
-              {pendingItems.length}
-            </span>
-          </button>
         </div>
 
         {singleItem && singleInfo && (
@@ -178,6 +164,22 @@ export function PortalOfflineQueueSection({
             )}
           </div>
         )}
+
+        <footer className="pt-offline-card-foot">
+          <button
+            type="button"
+            className="pt-offline-view-btn"
+            onClick={() => setListOpen(true)}
+          >
+            <span>Xem bản ghi</span>
+            <span
+              className="pt-offline-count-badge"
+              aria-label={`${pendingItems.length} bản ghi chưa được gửi`}
+            >
+              {pendingItems.length}
+            </span>
+          </button>
+        </footer>
       </article>
 
       {listOpen && (
