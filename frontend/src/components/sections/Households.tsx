@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useApiList } from "@/hooks/use-api";
 import BlockState from "@/components/admin/shared/BlockState";
@@ -35,6 +35,27 @@ const HouseholdImportModal = dynamic(() => lazyChunk(() => import("@/components/
 
 const PAGE_SIZE = 25;
 const STATUS_OPTIONS = optionsOf(HOUSEHOLD_STATUS);
+const DESKTOP_ZONE_LEGEND_QUERY = "(min-width: 901px)";
+
+function subscribeDesktopZoneLegend(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+  const mql = window.matchMedia(DESKTOP_ZONE_LEGEND_QUERY);
+  mql.addEventListener("change", onStoreChange);
+  return () => mql.removeEventListener("change", onStoreChange);
+}
+
+function getDesktopZoneLegendSnapshot(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return true;
+  }
+  return window.matchMedia(DESKTOP_ZONE_LEGEND_QUERY).matches;
+}
+
+function getDesktopZoneLegendServerSnapshot(): boolean {
+  return true;
+}
 
 function formatAreaLabel(villageName?: string | null, villageId?: number | null): string {
   const raw = (villageName || (villageId != null ? `Thôn #${villageId}` : "Chưa rõ địa bàn")).trim();
@@ -51,6 +72,12 @@ export default function Households() {
 
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = usePersistedState("admin:households:zone", "");
+  const isLaptopOrLarger = useSyncExternalStore(
+    subscribeDesktopZoneLegend,
+    getDesktopZoneLegendSnapshot,
+    getDesktopZoneLegendServerSnapshot,
+  );
+  const effectiveZoneFilter = isLaptopOrLarger ? zoneFilter : "";
   const debouncedSearch = useDebounced(search);
   const [villageId, setVillageId] = usePersistedState("admin:households:village", "");
   const [status, setStatus] = usePersistedState("admin:households:status", "");
@@ -59,7 +86,7 @@ export default function Households() {
   const { villages, options: villageOptions } = useVillageOptions();
   const list = useApiList<HouseholdRecord>("households", {
     q: debouncedSearch.trim() || undefined,
-    zone: zoneFilter || undefined,
+    zone: effectiveZoneFilter || undefined,
     villageId: villageId || undefined,
     status: status || undefined,
     page,
@@ -166,54 +193,56 @@ export default function Households() {
         ]}
       />
 
-      <div className="zone-legend-card">
-        <div className="zone-legend-title">Phân màu theo Mã vùng trồng</div>
-        <div className="zone-legend-grid">
-          <button
-            type="button"
-            className={`zone-legend-item ${zoneFilter === "" ? "is-active" : ""}`}
-            aria-pressed={zoneFilter === ""}
-            onClick={() => {
-              setZoneFilter("");
-              setPage(1);
-            }}
-            style={{
-              backgroundColor: ALL_ZONES_THEME.solid,
-              backgroundImage: ALL_ZONES_THEME.gradient,
-              color: ALL_ZONES_THEME.onGradient,
-            }}
-          >
-            <span className="zone-legend-code">Tất cả vùng</span>
-            <span className="zone-legend-sub">Hiển thị toàn bộ các hộ</span>
-          </button>
-          {KNOWN_ZONES.map((z) => {
-            const zc = getZoneColor(z.code);
-            const active = zoneFilter === z.code;
-            const cleanZoneLabel = z.label.replace(/\s*[—–]\s*/g, ", ");
-            return (
-              <button
-                key={z.code}
-                type="button"
-                className={`zone-legend-item ${active ? "is-active" : ""}`}
-                aria-pressed={active}
-                onClick={() => {
-                  setZoneFilter(active ? "" : z.code);
-                  setPage(1);
-                }}
-                title={`Lọc các hộ thuộc vùng ${z.code} (${cleanZoneLabel})`}
-                style={{
-                  backgroundColor: zc.solid,
-                  backgroundImage: zc.gradient,
-                  color: zc.onGradient,
-                }}
-              >
-                <span className="zone-legend-code">{z.code}</span>
-                <span className="zone-legend-sub">{cleanZoneLabel}</span>
-              </button>
-            );
-          })}
+      {isLaptopOrLarger && (
+        <div className="zone-legend-card">
+          <div className="zone-legend-title">Phân màu theo Mã vùng trồng</div>
+          <div className="zone-legend-grid">
+            <button
+              type="button"
+              className={`zone-legend-item ${zoneFilter === "" ? "is-active" : ""}`}
+              aria-pressed={zoneFilter === ""}
+              onClick={() => {
+                setZoneFilter("");
+                setPage(1);
+              }}
+              style={{
+                backgroundColor: ALL_ZONES_THEME.solid,
+                backgroundImage: ALL_ZONES_THEME.gradient,
+                color: ALL_ZONES_THEME.onGradient,
+              }}
+            >
+              <span className="zone-legend-code">Tất cả vùng</span>
+              <span className="zone-legend-sub">Hiển thị toàn bộ các hộ</span>
+            </button>
+            {KNOWN_ZONES.map((z) => {
+              const zc = getZoneColor(z.code);
+              const active = zoneFilter === z.code;
+              const cleanZoneLabel = z.label.replace(/\s*[—–]\s*/g, ", ");
+              return (
+                <button
+                  key={z.code}
+                  type="button"
+                  className={`zone-legend-item ${active ? "is-active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => {
+                    setZoneFilter(active ? "" : z.code);
+                    setPage(1);
+                  }}
+                  title={`Lọc các hộ thuộc vùng ${z.code} (${cleanZoneLabel})`}
+                  style={{
+                    backgroundColor: zc.solid,
+                    backgroundImage: zc.gradient,
+                    color: zc.onGradient,
+                  }}
+                >
+                  <span className="zone-legend-code">{z.code}</span>
+                  <span className="zone-legend-sub">{cleanZoneLabel}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       <BlockState
         loading={list.loading}

@@ -3429,24 +3429,9 @@ html[data-perf="lite"] .zone-legend-item.is-active {
   }
 }
 
-@media (max-width: 640px) {
-  .zone-legend-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-  }
-
-  .zone-legend-item {
-    min-height: 56px;
-    padding: 10px 11px;
-    border-radius: 8px;
-  }
-
-  .zone-legend-code {
-    font-size: 12px;
-  }
-
-  .zone-legend-sub {
-    font-size: 11px;
+@media (max-width: 900px) {
+  .zone-legend-card {
+    display: none !important;
   }
 }
 

@@ -624,7 +624,7 @@ video.pt-media-viewer-content {
   border: none;
   outline: none;
   border-radius: var(--r-lg);
-  background: #ffffff;
+  background: transparent;
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
@@ -637,8 +637,10 @@ video.pt-media-viewer-content {
   text-align: center;
   gap: 6px;
   width: 100%;
+  margin: 0;
   padding: 20px 18px 16px;
   border: none;
+  border-radius: 0 !important;
   background: #ffffff;
   font-family: inherit;
   cursor: pointer;
@@ -671,8 +673,10 @@ video.pt-media-viewer-content {
   position: relative;
   display: block;
   width: 100%;
+  margin: 0;
   padding: 0;
   border: none;
+  border-radius: 0 !important;
   background: #111827;
   cursor: pointer;
   overflow: hidden;
@@ -683,6 +687,7 @@ video.pt-media-viewer-content {
   width: 100%;
   aspect-ratio: 16 / 9;
   max-height: 220px;
+  border-radius: 0 !important;
   object-fit: cover;
 }
 
@@ -729,8 +734,9 @@ video.pt-media-viewer-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1px;
-  border-top: 1px solid rgba(60, 60, 67, 0.14);
-  background: rgba(60, 60, 67, 0.14);
+  border-top: 1px solid rgba(20, 55, 47, 0.12);
+  background: #ffffff;
+  border-radius: 0;
   width: 100%;
 }
 
@@ -2024,6 +2030,9 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 .admin-hh-list {
+  --hh-row-pad-x: 4px;
+  --hh-avatar-size: 38px;
+  --hh-avatar-gap: 12px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2032,6 +2041,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 .admin-hh-list>li {
+  position: relative;
   border-bottom: 1px solid rgba(20, 55, 47, 0.1);
 }
 
@@ -2039,8 +2049,23 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   border-bottom: none;
 }
 
+.admin-hh-list>li:has(.admin-hh-avatar) {
+  border-bottom: none;
+}
+
+.admin-hh-list>li:has(.admin-hh-avatar):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--hh-row-pad-x) + var(--hh-avatar-size) + var(--hh-avatar-gap));
+  right: var(--hh-row-pad-x);
+  bottom: 0;
+  height: 1px;
+  background: rgba(20, 55, 47, 0.1);
+  pointer-events: none;
+}
+
 .admin-diary-row.admin-hh-row {
-  padding: 12px 4px;
+  padding: 12px var(--hh-row-pad-x, 4px);
   background: transparent;
   border-radius: 6px;
 }
@@ -2048,14 +2073,14 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 .admin-hh-identity {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--hh-avatar-gap, 12px);
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .admin-hh-avatar {
-  width: 38px;
-  height: 38px;
+  width: var(--hh-avatar-size, 38px);
+  height: var(--hh-avatar-size, 38px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -2133,18 +2158,24 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 @media (max-width: 680px) {
+  .admin-hh-list {
+    --hh-row-pad-x: 2px;
+    --hh-avatar-size: 36px;
+    --hh-avatar-gap: 10px;
+  }
+
   .admin-diary-row.admin-hh-row {
-    padding: 11px 2px;
+    padding: 11px var(--hh-row-pad-x, 2px);
     gap: 10px;
   }
 
   .admin-hh-identity {
-    gap: 10px;
+    gap: var(--hh-avatar-gap, 10px);
   }
 
   .admin-hh-avatar {
-    width: 36px;
-    height: 36px;
+    width: var(--hh-avatar-size, 36px);
+    height: var(--hh-avatar-size, 36px);
     font-size: 12.5px;
   }
 
@@ -3469,8 +3500,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   border-radius: var(--r-btn);
   border: none;
   outline: none;
-  background: #ffffff;
-  box-shadow: var(--shadow-card-sm);
+  background: var(--bg-page, #eeeef2);
+  box-shadow: none;
   color: #1f2937;
   font-family: inherit;
   font-size: 13px;
@@ -3506,8 +3537,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .modal.pt-sheet.broadcast-notice-modal .form-input {
   border-radius: var(--r-sm) !important;
   border: none !important;
-  background-color: #ffffff !important;
-  box-shadow: var(--shadow-card) !important;
+  background-color: var(--bg-page, #eeeef2) !important;
+  box-shadow: none !important;
   outline: none !important;
 }
 
