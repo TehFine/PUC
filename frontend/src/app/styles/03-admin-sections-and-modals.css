@@ -768,22 +768,23 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   font-size: 13.5px;
   font-weight: 600;
   color: #007aff !important;
-  background: #ffffff !important;
+  background: var(--bg-page, #eeeef2) !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
-  box-shadow: var(--shadow-card-sm) !important;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.btn.sys-alert-tpl-btn:hover:not(:disabled) {
-  background: #e6f0ff !important;
-  border-color: rgba(0, 122, 255, 0.34) !important;
-  color: #0062cc !important;
+@media (hover: hover) and (pointer: fine) {
+  .btn.sys-alert-tpl-btn:hover:not(:disabled) {
+    background: #e3e4ea !important;
+    color: #0062cc !important;
+  }
 }
 
 .btn.sys-alert-tpl-btn:active:not(:disabled) {
-  background: #dbeafe !important;
+  background: #dcdee6 !important;
   color: #0055b3 !important;
 }
 
@@ -2276,9 +2277,15 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     max-height: 340px;
     overflow-y: auto;
   }
+
+  @media (max-width: 759px) {
+    textarea.form-input.is-autogrow {
+      max-height: 240px;
+    }
+  }
 }
 
-:is(.card, .table-wrap, .hh-profile-sheet, .trace-req-form-card) .form-input:not(:disabled) {
+:is(.card, .table-wrap, .hh-profile-sheet, .broadcast-notice-modal, .trace-req-form-card) .form-input:not(:disabled) {
   background-color: var(--bg-page, #eeeef2);
   border: none;
   box-shadow: none;

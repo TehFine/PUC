@@ -1091,12 +1091,20 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   .session-device-card,
   .zone-legend-card,
   .hh-import-file-box,
-  .hh-import-result
+  .hh-import-result,
+  .hh-acc-slip,
+  .hh-profile-sheet .modal-body,
+  .broadcast-notice-modal .modal-body
 )
-  :is(.btn-primary, .btn-outline, .btn.btn-filter-toggle:not(.is-active)):not(
-    .dash-bento-footer-btn
-  ) {
+  :is(
+    .btn-primary,
+    .btn-outline,
+    .btn.sys-alert-tpl-btn,
+    .hh-acc-gen-btn,
+    .btn.btn-filter-toggle:not(.is-active)
+  ):not(.dash-bento-footer-btn) {
   background: var(--bg-page, #eeeef2) !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 
@@ -1132,12 +1140,20 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
     .session-device-card,
     .zone-legend-card,
     .hh-import-file-box,
-    .hh-import-result
+    .hh-import-result,
+    .hh-acc-slip,
+    .hh-profile-sheet .modal-body,
+    .broadcast-notice-modal .modal-body
   )
-    :is(.btn-primary, .btn-outline, .btn.btn-filter-toggle:not(.is-active)):not(
-      .dash-bento-footer-btn
-    ):hover:not(:disabled) {
+    :is(
+      .btn-primary,
+      .btn-outline,
+      .btn.sys-alert-tpl-btn,
+      .hh-acc-gen-btn,
+      .btn.btn-filter-toggle:not(.is-active)
+    ):not(.dash-bento-footer-btn):hover:not(:disabled) {
     background: #e3e4ea !important;
+    border-color: transparent !important;
     box-shadow: none !important;
   }
 }
@@ -1173,12 +1189,20 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   .session-device-card,
   .zone-legend-card,
   .hh-import-file-box,
-  .hh-import-result
+  .hh-import-result,
+  .hh-acc-slip,
+  .hh-profile-sheet .modal-body,
+  .broadcast-notice-modal .modal-body
 )
-  :is(.btn-primary, .btn-outline, .btn.btn-filter-toggle:not(.is-active)):not(
-    .dash-bento-footer-btn
-  ):active:not(:disabled) {
+  :is(
+    .btn-primary,
+    .btn-outline,
+    .btn.sys-alert-tpl-btn,
+    .hh-acc-gen-btn,
+    .btn.btn-filter-toggle:not(.is-active)
+  ):not(.dash-bento-footer-btn):active:not(:disabled) {
   background: #dcdee6 !important;
+  border-color: transparent !important;
   box-shadow: none !important;
 }
 
