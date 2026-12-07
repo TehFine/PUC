@@ -3357,32 +3357,39 @@ html[data-net="slow"] .kpi-card svg rect {
   transition: box-shadow 160ms ease, opacity 160ms ease, filter 160ms ease;
 }
 
-.zone-legend-item:focus {
+.zone-legend-item:focus,
+.zone-legend-item:focus-visible {
   outline: none !important;
 }
 
-.zone-legend-item:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px #1e293b, var(--shadow-card);
+.zone-legend-item:not(.is-active) {
+  opacity: 0.44;
+  filter: saturate(0.82);
+  box-shadow: var(--shadow-card-sm);
+}
+
+.zone-legend-item:not(.is-active):focus-visible {
+  opacity: 0.84;
+  filter: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .zone-legend-item:hover {
-    filter: brightness(1.06);
+  .zone-legend-item:not(.is-active):hover {
+    opacity: 0.76;
+    filter: saturate(0.95);
   }
 }
 
 .zone-legend-item.is-active {
+  opacity: 1;
+  filter: none;
   box-shadow: var(--shadow-card);
 }
 
-.zone-legend-grid:has(.zone-legend-item.is-active:not(:first-child)) .zone-legend-item.is-active {
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 3.5px rgba(15, 23, 42, 0.72), var(--shadow-card);
-}
-
-.zone-legend-grid:has(.zone-legend-item.is-active:not(:first-child)) .zone-legend-item:not(.is-active) {
-  opacity: 0.44;
-  filter: saturate(0.8);
+@media (prefers-reduced-motion: reduce) {
+  .zone-legend-item {
+    transition: none;
+  }
 }
 
 html[data-perf="lite"] .zone-legend-item,
