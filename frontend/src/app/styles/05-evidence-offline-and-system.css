@@ -2411,10 +2411,11 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
     max-height: var(--kb-full-height, 100vh) !important;
   }
 
-  .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body,
-  .modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body {
-    padding-bottom: calc(var(--kb-inset, 320px) + 96px) !important;
-    scroll-padding-bottom: calc(var(--kb-inset, 320px) + 80px) !important;
+  html body .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body,
+  html body .modal-overlay[data-kb-open="true"]>.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body,
+  html body .modal-overlay[data-kb-open="true"]>.modal.broadcast-notice-modal .modal-body {
+    padding-bottom: calc(var(--kb-inset, 340px) + 180px) !important;
+    scroll-padding-bottom: calc(var(--kb-inset, 340px) + 120px) !important;
   }
 }
 
@@ -2469,9 +2470,9 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   max-height: calc(var(--vv-height, 100dvh) - 12px) !important;
 }
 
-/* Đệm cuộn dư bên dưới biểu mẫu trong Modal / Drawer / Sheet để ô cuối cùng luôn kéo được lên ngang tầm mắt */
-.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
-.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
+/* Đệm cuộn dư bên dưới biểu mẫu trong Modal / Drawer / Sheet khi chưa bật bàn phím ảo */
+.modal-overlay:not([data-kb-open="true"])>.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)),
+.pt-sheet-backdrop:not([data-kb-open="true"])>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)) {
   scroll-padding-top: 16px;
   scroll-padding-bottom: 132px;
   padding-bottom: clamp(120px, 26vh, 210px) !important;
@@ -2479,8 +2480,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 
 @media screen and (min-width: 760px) and (pointer: fine) {
 
-  .modal:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
-  .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
+  .modal-overlay:not([data-kb-open="true"])>.modal:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)),
+  .pt-sheet-backdrop:not([data-kb-open="true"])>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)) {
     padding-bottom: 22px !important;
   }
 }
@@ -2488,16 +2489,16 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 @media (max-width: 900px),
 (pointer: coarse) {
 
-  .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select),
-  .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select) {
+  .modal-overlay:not([data-kb-open="true"])>.modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .modal-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)),
+  .pt-sheet-backdrop:not([data-kb-open="true"])>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet) .pt-sheet-body:where(:has(textarea, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select)) {
     scroll-padding-bottom: 160px;
     padding-bottom: clamp(150px, 34vh, 260px) !important;
   }
 
   /* Dự phòng cho WebView không cập nhật visualViewport: chỉ mở rộng hành trình cuộn khi đang gõ chữ (không áp dụng cho select / ô chọn ngày) */
-  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus),
-  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus) {
-    padding-bottom: max(46vh, 320px) !important;
+  .modal-overlay:not([data-kb-open="true"]) .modal:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .modal-body:where(:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus)),
+  .pt-sheet-backdrop:not([data-kb-open="true"]) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body:where(:has(textarea:focus, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="date"]):not([type="time"]):not([type="datetime-local"]):not([type="month"]):not([type="week"]):focus)) {
+    padding-bottom: max(52vh, 360px) !important;
   }
 
   /* Biểu mẫu nằm trực tiếp ở cuối trang chính (Cảnh báo hệ thống, Đăng nhập, Đăng ký...) */
@@ -3318,8 +3319,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     line-height: 1.25 !important;
   }
 
-  .modal.pt-sheet.broadcast-notice-modal .modal-body {
+  .modal-overlay:not([data-kb-open="true"])>.modal.pt-sheet.broadcast-notice-modal .modal-body {
     padding: 6px 18px 20px !important;
+  }
+
+  .modal-overlay[data-kb-open="true"]>.modal.pt-sheet.broadcast-notice-modal .modal-body {
+    padding-top: 6px !important;
+    padding-inline: 18px !important;
   }
 }
 

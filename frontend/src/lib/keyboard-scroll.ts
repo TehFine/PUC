@@ -120,30 +120,139 @@ function findNearestScrollContainer(target: HTMLElement, boundary?: HTMLElement 
   return null;
 }
 
+let lastKnownClosedViewportHeight = 0;
+let caretMirrorEl: HTMLDivElement | null = null;
+let caretMarkerEl: HTMLSpanElement | null = null;
+
+const MIRROR_STYLE_PROPS = [
+  "direction",
+  "fontFamily",
+  "fontSize",
+  "fontWeight",
+  "fontStyle",
+  "fontVariantNumeric",
+  "letterSpacing",
+  "lineHeight",
+  "textTransform",
+  "wordSpacing",
+  "textIndent",
+  "tabSize",
+  "paddingTop",
+  "paddingRight",
+  "paddingBottom",
+  "paddingLeft",
+] as const;
+
+function getCaretMirrorNodes(): { mirror: HTMLDivElement; marker: HTMLSpanElement } | null {
+  if (typeof document === "undefined" || !document.body) return null;
+  if (!caretMirrorEl || !caretMirrorEl.isConnected || !caretMarkerEl) {
+    const mirror = document.createElement("div");
+    mirror.setAttribute("aria-hidden", "true");
+    mirror.style.position = "fixed";
+    mirror.style.top = "0";
+    mirror.style.left = "-9999px";
+    mirror.style.visibility = "hidden";
+    mirror.style.pointerEvents = "none";
+    mirror.style.zIndex = "-1";
+    mirror.style.boxSizing = "border-box";
+    mirror.style.border = "0";
+    mirror.style.margin = "0";
+    mirror.style.whiteSpace = "pre-wrap";
+    mirror.style.overflowWrap = "break-word";
+    mirror.style.wordBreak = "break-word";
+    mirror.style.overflow = "hidden";
+
+    const marker = document.createElement("span");
+    marker.style.display = "inline-block";
+    marker.style.width = "0";
+    marker.style.padding = "0";
+    marker.style.border = "0";
+    marker.textContent = "\u200b";
+
+    document.body.appendChild(mirror);
+    caretMirrorEl = mirror;
+    caretMarkerEl = marker;
+  }
+  return { mirror: caretMirrorEl, marker: caretMarkerEl };
+}
+
 /**
- * Ước lượng tọa độ dọc của con trỏ soạn thảo bên trong `<textarea>` nhiều dòng
- * để khi người dùng gõ văn bản dài, dòng đang gõ luôn nằm trong vùng nhìn thấy.
+ * Đo chính xác tọa độ pixel dòng con trỏ đang gõ bên trong `<textarea>`
+ * (hỗ trợ cả dòng tự xuống hàng mềm lẫn ký tự xuống dòng `\n` và cuộn nội bộ của `<textarea>`).
  */
-function resolveActiveTargetBand(field: HTMLElement, visibleHeight: number): { top: number; bottom: number } {
+function measureTextareaCaretBand(
+  field: HTMLTextAreaElement,
+  rect: DOMRect,
+  wrapTop: number,
+): { top: number; bottom: number; caretOnly: boolean } | null {
+  if (field.clientWidth <= 0) return null;
+  const nodes = getCaretMirrorNodes();
+  if (!nodes) return null;
+
+  const { mirror, marker } = nodes;
+  const cs = window.getComputedStyle(field);
+  mirror.style.width = `${field.clientWidth}px`;
+  for (let i = 0; i < MIRROR_STYLE_PROPS.length; i++) {
+    const prop = MIRROR_STYLE_PROPS[i];
+    mirror.style[prop] = cs[prop];
+  }
+
+  const val = field.value || "";
+  const caretPos = typeof field.selectionEnd === "number" ? field.selectionEnd : val.length;
+  mirror.textContent = val.slice(0, caretPos);
+  marker.textContent = "\u200b";
+  mirror.appendChild(marker);
+
+  const caretOffsetTop = marker.offsetTop;
+  const lineHeight =
+    Number.parseFloat(cs.lineHeight) ||
+    Math.round((Number.parseFloat(cs.fontSize) || 14.5) * 1.42);
+
+  // Xóa trắng ngay nội dung đo tạm để không giữ dữ liệu người dùng trong DOM ẩn
+  mirror.textContent = "";
+
+  // Nếu bản thân `<textarea>` chạm ngưỡng max-height và có thanh cuộn riêng, giữ con trỏ luôn lộ rõ bên trong ô
+  if (field.scrollHeight > field.clientHeight + 2) {
+    const padBottom = Number.parseFloat(cs.paddingBottom) || 10;
+    const minVisibleBottom = caretOffsetTop + lineHeight + padBottom;
+    if (minVisibleBottom > field.scrollTop + field.clientHeight) {
+      field.scrollTop = minVisibleBottom - field.clientHeight;
+    } else if (caretOffsetTop < field.scrollTop + 6) {
+      field.scrollTop = Math.max(0, caretOffsetTop - 6);
+    }
+  }
+
+  const caretViewportTop = rect.top + field.clientTop + (caretOffsetTop - field.scrollTop);
+  const caretViewportBottom = caretViewportTop + lineHeight;
+
+  return {
+    top: Math.max(wrapTop, caretViewportTop - 28),
+    bottom: Math.min(rect.bottom + 10, caretViewportBottom + 14),
+    caretOnly: true,
+  };
+}
+
+/**
+ * Xác định dải tọa độ dọc cần giữ trong vùng nhìn thấy phía trên bàn phím ảo.
+ */
+function resolveActiveTargetBand(
+  field: HTMLElement,
+  visibleHeight: number,
+  mode: "focus" | "typing" | "pretap",
+): { top: number; bottom: number; caretOnly: boolean } {
   const rect = field.getBoundingClientRect();
   const fieldWrap = field.closest(".form-group, .pt-field") as HTMLElement | null;
   const wrapTop = fieldWrap ? Math.min(fieldWrap.getBoundingClientRect().top, rect.top) : rect.top - 22;
 
-  if (field instanceof HTMLTextAreaElement && rect.height > Math.max(110, visibleHeight * 0.56)) {
-    const val = field.value || "";
-    const caretPos = typeof field.selectionEnd === "number" ? field.selectionEnd : val.length;
-    const beforeCaret = val.slice(0, caretPos);
-    const currentLine = beforeCaret.split("\n").length - 1;
-    const totalLines = Math.max(1, val.split("\n").length);
-    const ratio = Math.min(1, Math.max(0, (currentLine + 0.85) / totalLines));
-    const caretY = rect.top + Math.max(26, Math.min(rect.height - 8, ratio * rect.height));
-    return {
-      top: Math.max(wrapTop, caretY - 48),
-      bottom: Math.min(rect.bottom + 8, caretY + 24),
-    };
+  if (
+    field instanceof HTMLTextAreaElement &&
+    (mode === "typing" || rect.height > Math.max(104, visibleHeight * 0.52))
+  ) {
+    const measured = measureTextareaCaretBand(field, rect, wrapTop);
+    if (measured) return measured;
   }
 
-  return { top: wrapTop, bottom: rect.bottom };
+  return { top: wrapTop, bottom: rect.bottom, caretOnly: false };
 }
 
 /**
@@ -179,18 +288,18 @@ export function ensureFieldVisible(
       ? Math.max(scrollerRect.top, siblingTopbar.getBoundingClientRect().bottom)
       : scrollerRect.top;
     const safeTop = Math.max(effectiveScrollerTop, screenTop) + 12;
-    const safeBottom = Math.min(scrollerRect.bottom, screenBottom) - 14;
+    const safeBottom = Math.min(scrollerRect.bottom, screenBottom) - 18;
     const visibleHeight = safeBottom - safeTop;
     if (visibleHeight <= 44) return;
 
-    const band = resolveActiveTargetBand(field, visibleHeight);
+    const band = resolveActiveTargetBand(field, visibleHeight, mode);
     const fieldRect = field.getBoundingClientRect();
 
     // Trước khi bàn phím kịp đẩy khung cố định của trình duyệt di động lên:
     // đưa ngay ô nằm ở nửa dưới màn hình lên vùng 1/4 trên của thân popup một cách tức thời (instant).
     if (mode === "pretap") {
       if (fieldRect.bottom > screenTop + (screenBottom - screenTop) * 0.44) {
-        const targetTop = safeTop + Math.min(28, Math.max(8, visibleHeight * 0.08));
+        const targetTop = safeTop + Math.min(24, Math.max(8, visibleHeight * 0.08));
         const delta = band.top - targetTop;
         if (delta > 4) {
           scroller.scrollTop += delta;
@@ -200,22 +309,39 @@ export function ensureFieldVisible(
     }
 
     if (mode === "typing") {
-      if (band.bottom > safeBottom) {
-        scroller.scrollTop += band.bottom - safeBottom + 16;
-      } else if (band.top < safeTop && fieldRect.height > visibleHeight * 0.68) {
-        scroller.scrollTop -= safeTop - band.top + 12;
+      const typingBottomGuard = safeBottom - 18;
+      if (band.bottom > typingBottomGuard) {
+        scroller.scrollTop += band.bottom - typingBottomGuard + 14;
+      } else if (band.top < safeTop && (band.caretOnly || fieldRect.height > visibleHeight * 0.62)) {
+        scroller.scrollTop = Math.max(0, scroller.scrollTop - (safeTop - band.top + 10));
       }
       return;
     }
 
     if (kbOpen || isCoarse) {
-      const comfortAnchor = safeTop + Math.min(28, Math.max(8, visibleHeight * 0.1));
-      const tooLow = band.bottom > safeBottom - 12 || fieldRect.top > safeTop + visibleHeight * 0.46;
+      const comfortAnchor = safeTop + Math.min(24, Math.max(8, visibleHeight * 0.08));
+      if (band.caretOnly) {
+        if (band.bottom > safeBottom - 18) {
+          scroller.scrollTop += band.bottom - (safeBottom - 26);
+          return;
+        }
+        if (band.top < safeTop) {
+          scroller.scrollTop = Math.max(0, scroller.scrollTop - (safeTop - band.top + 10));
+          return;
+        }
+        if (fieldRect.top > safeTop + visibleHeight * 0.42 && fieldRect.height <= visibleHeight * 0.68) {
+          const delta = fieldRect.top - comfortAnchor;
+          if (delta > 3) scroller.scrollTop += delta;
+        }
+        return;
+      }
+
+      const tooLow = band.bottom > safeBottom - 14 || fieldRect.top > safeTop + visibleHeight * 0.42;
       if (tooLow) {
         const desiredDelta =
-          fieldRect.height <= visibleHeight * 0.72
+          fieldRect.height <= visibleHeight * 0.68
             ? band.top - comfortAnchor
-            : band.bottom - (safeBottom - 16);
+            : band.bottom - (safeBottom - 22);
         if (desiredDelta > 3) {
           scroller.scrollTop += desiredDelta;
         }
@@ -249,12 +375,14 @@ export function ensureFieldVisible(
   const visibleHeight = safeBottom - safeTop;
   if (visibleHeight <= 60) return;
 
-  const band = resolveActiveTargetBand(field, visibleHeight);
+  const band = resolveActiveTargetBand(field, visibleHeight, mode);
   const fieldRect = field.getBoundingClientRect();
 
   if (mode === "typing") {
-    if (band.bottom > safeBottom) {
-      window.scrollBy({ top: band.bottom - safeBottom + 20, behavior: "auto" });
+    if (band.bottom > safeBottom - 16) {
+      window.scrollBy({ top: band.bottom - (safeBottom - 24), behavior: "auto" });
+    } else if (band.top < safeTop && band.caretOnly) {
+      window.scrollBy({ top: band.top - safeTop - 10, behavior: "auto" });
     }
     return;
   }
@@ -303,6 +431,7 @@ export function useDialogKeyboardViewport(
     // Theo dõi chiều cao chuẩn khi chưa mở bàn phím; tự động cập nhật lại khi không còn focus ô gõ chữ
     // để việc thu phóng cửa sổ hoặc ẩn/hiện thanh địa chỉ không làm kẹt trạng thái bàn phím.
     let baselineHeight = Math.max(
+      lastKnownClosedViewportHeight,
       window.innerHeight,
       document.documentElement.clientHeight,
       vv ? vv.height : 0,
@@ -376,9 +505,13 @@ export function useDialogKeyboardViewport(
           document.documentElement.clientHeight,
           vv.height,
         );
+        if (!isTextEntryElement(active)) {
+          lastKnownClosedViewportHeight = Math.max(lastKnownClosedViewportHeight, baselineHeight);
+        }
       } else {
         baselineHeight = Math.max(
           baselineHeight,
+          lastKnownClosedViewportHeight,
           window.innerHeight,
           document.documentElement.clientHeight,
           vv.height,
@@ -526,22 +659,52 @@ export function useDialogKeyboardViewport(
       }
     };
 
-    const onInput = (event: Event) => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (!isTextEntryElement(target) || !panel.contains(target)) return;
+    const scheduleTypingEnsure = (target: HTMLElement) => {
       window.requestAnimationFrame(() => {
+        if (document.activeElement !== target || isClosingRef?.current) return;
         ensureFieldVisible(target, {
           boundary: panel,
           mode: "typing",
           keyboardOpen: kbOpen,
         });
+        // Chạy thêm 1 nhịp sau khi React useLayoutEffect / field-sizing cập nhật chiều cao <textarea>
+        window.requestAnimationFrame(() => {
+          if (document.activeElement !== target || isClosingRef?.current) return;
+          ensureFieldVisible(target, {
+            boundary: panel,
+            mode: "typing",
+            keyboardOpen: kbOpen,
+          });
+        });
       });
+    };
+
+    const onInput = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!isTextEntryElement(target) || !panel.contains(target)) return;
+      scheduleTypingEnsure(target);
+    };
+
+    const onKeyUp = (event: KeyboardEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!(target instanceof HTMLTextAreaElement) || !panel.contains(target)) return;
+      if (
+        event.key === "Enter" ||
+        event.key === "ArrowDown" ||
+        event.key === "ArrowUp" ||
+        event.key === "ArrowLeft" ||
+        event.key === "ArrowRight"
+      ) {
+        scheduleTypingEnsure(target);
+      }
     };
 
     const onOrientationChange = () => {
       baselineHeight = 0;
+      lastKnownClosedViewportHeight = 0;
       window.setTimeout(() => {
         baselineHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
+        lastKnownClosedViewportHeight = baselineHeight;
         syncViewport();
       }, 180);
     };
@@ -555,6 +718,7 @@ export function useDialogKeyboardViewport(
     panel.addEventListener("focusout", onFocusOut);
     panel.addEventListener("change", onPickerChange);
     panel.addEventListener("input", onInput);
+    panel.addEventListener("keyup", onKeyUp);
     vv?.addEventListener("resize", syncViewport);
     vv?.addEventListener("scroll", syncViewport);
     window.addEventListener("resize", syncViewport);
@@ -569,6 +733,7 @@ export function useDialogKeyboardViewport(
       panel.removeEventListener("focusout", onFocusOut);
       panel.removeEventListener("change", onPickerChange);
       panel.removeEventListener("input", onInput);
+      panel.removeEventListener("keyup", onKeyUp);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);
       window.removeEventListener("resize", syncViewport);
@@ -684,6 +849,7 @@ export function KeyboardScrollGuard() {
       if (!kbActive) {
         const visibleH = vv && vv.scale <= 1.02 ? vv.height : window.innerHeight;
         if (visibleH > 0) {
+          lastKnownClosedViewportHeight = Math.max(lastKnownClosedViewportHeight, Math.round(visibleH));
           root.style.setProperty("--app-vh", `${Math.round(visibleH)}px`);
         }
       }

@@ -185,11 +185,17 @@ export function TextAreaField({
   const syncHeight = useCallback(() => {
     const el = textareaRef.current;
     if (!el || !autoGrow || SUPPORTS_NATIVE_FIELD_SIZING) return;
-    const maxHeight = 340;
+    const isCompactViewport = typeof window !== "undefined" && window.innerWidth < 760;
+    const maxHeight = isCompactViewport ? 240 : 340;
+    const scroller = el.closest(".modal-body, .pt-sheet-body") as HTMLElement | null;
+    const prevScrollTop = scroller ? scroller.scrollTop : null;
     el.style.height = "auto";
     const nextHeight = Math.min(maxHeight, Math.max(minHeight, el.scrollHeight));
     el.style.height = `${nextHeight}px`;
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+    if (scroller && prevScrollTop !== null) {
+      scroller.scrollTop = prevScrollTop;
+    }
   }, [autoGrow, minHeight]);
 
   useLayoutEffect(() => {
