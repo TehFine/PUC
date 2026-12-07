@@ -147,6 +147,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
         localizedMsg = "Số lượng tệp tải lên vượt quá giới hạn cho phép.";
       } else if (/multipart:\s*boundary not found/i.test(rawMsg)) {
         localizedMsg = "Định dạng dữ liệu biểu mẫu tải lên không hợp lệ.";
+      } else if (/unexpected end of form|premature close/i.test(rawMsg)) {
+        localizedMsg = "Tệp tải lên bị ngắt quãng giữa chừng do đường truyền yếu. Vui lòng thử gửi lại.";
       } else if (/^[A-Za-z0-9\s.,:'"()/_-]+$/.test(rawMsg)) {
         // Không lộ thông điệp mặc định bằng tiếng Anh của framework/middleware ra màn hình người dùng cuối
         localizedMsg =

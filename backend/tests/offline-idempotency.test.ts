@@ -493,5 +493,29 @@ describe("Đồng bộ vùng sóng yếu & Chống ghi trùng bằng X-Idempoten
       }
     }
   });
+
+  it("trả thông báo tiếng Việt rõ nghĩa khi luồng multipart tải ảnh bị ngắt giữa chừng trên mạng yếu", async () => {
+    const farmerAn = await loggedIn("0905123456");
+    const boundary = "----PucTruncatedBoundary987654";
+    const truncatedBody = [
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="purpose"',
+      "",
+      "journal",
+      `--${boundary}`,
+      'Content-Disposition: form-data; name="file"; filename="anh-bi-dut.webp"',
+      "Content-Type: image/webp",
+      "",
+      "RIFF",
+    ].join("\r\n");
+
+    const res = await farmerAn
+      .post("/api/uploads")
+      .set("Content-Type", `multipart/form-data; boundary=${boundary}`)
+      .send(truncatedBody);
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toContain("bị ngắt quãng giữa chừng");
+  });
 });
 
