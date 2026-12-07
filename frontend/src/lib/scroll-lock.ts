@@ -5,6 +5,9 @@ let lockedScrollX = 0;
 let lockedScrollY = 0;
 let lastTouchX = 0;
 let lastTouchY = 0;
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
 let multiTouchActiveUntil = 0;
 let cleanupListeners: (() => void) | null = null;
 
@@ -113,6 +116,9 @@ function attachRootScrollLock(): () => void {
       return;
     }
     if (event.touches.length === 1) {
+      touchStartTime = performance.now();
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
       lastTouchX = event.touches[0].clientX;
       lastTouchY = event.touches[0].clientY;
     }
@@ -147,6 +153,16 @@ function attachRootScrollLock(): () => void {
     if (target.closest('.leaflet-container, input[type="range"]')) {
       lastTouchX = touch.clientX;
       lastTouchY = touch.clientY;
+      return;
+    }
+
+    // Trong vùng hiển thị đúng tỷ lệ thực tế cho phép người dùng tự chụm 2 ngón phóng to (`[data-pinch-zoom-zone]`),
+    // không chặn dao động nhỏ (< 12px) ở 160ms đầu khi ngón thứ nhất vừa chạm màn hình chờ ngón thứ hai hạ xuống.
+    if (
+      target.closest("[data-pinch-zoom-zone]") &&
+      performance.now() - touchStartTime < 160 &&
+      Math.hypot(touch.clientX - touchStartX, touch.clientY - touchStartY) < 12
+    ) {
       return;
     }
 

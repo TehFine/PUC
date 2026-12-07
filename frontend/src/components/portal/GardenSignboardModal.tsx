@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import type { PortalPlot } from "@/types/portal";
 import { triggerBlobDownload } from "@/utils/download";
@@ -558,7 +558,12 @@ function printSignboardViaIsolatedSheet(
   doc.close();
 }
 
+const SIGNBOARD_BASE_WIDTH_PX = 960;
+const SIGNBOARD_BASE_MIN_HEIGHT_PX = 648;
+
 export default function GardenSignboardModal({ plot, householdName, onClose }: Props) {
+  const previewWrapRef = useRef<HTMLDivElement | null>(null);
+  const plateRef = useRef<HTMLDivElement | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [fetchedSignboard, setFetchedSignboard] = useState<{
     plotCode: string;
@@ -636,6 +641,73 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
     };
   }, [plot.code, resolvedToken]);
 
+  useLayoutEffect(() => {
+    const wrapEl = previewWrapRef.current;
+    const plateEl = plateRef.current;
+    if (!wrapEl || !plateEl) return;
+
+    let printing = false;
+
+    const updateScale = () => {
+      if (printing) return;
+      const availWidth =
+        wrapEl.clientWidth ||
+        (typeof window !== "undefined" ? Math.max(240, window.innerWidth - 32) : 0);
+      if (availWidth <= 0) return;
+
+      const nextScale =
+        availWidth >= SIGNBOARD_BASE_WIDTH_PX
+          ? 1
+          : Number((availWidth / SIGNBOARD_BASE_WIDTH_PX).toFixed(6));
+      const naturalHeight = Math.max(
+        SIGNBOARD_BASE_MIN_HEIGHT_PX,
+        plateEl.offsetHeight || SIGNBOARD_BASE_MIN_HEIGHT_PX,
+      );
+      const frameWidth = Math.round(SIGNBOARD_BASE_WIDTH_PX * nextScale * 100) / 100;
+      const frameHeight = Math.round(naturalHeight * nextScale * 100) / 100;
+
+      wrapEl.style.setProperty("--signboard-scale", String(nextScale));
+      wrapEl.style.setProperty("--signboard-frame-w", `${frameWidth}px`);
+      wrapEl.style.setProperty("--signboard-frame-h", `${frameHeight}px`);
+    };
+
+    const onBeforePrint = () => {
+      printing = true;
+      wrapEl.style.setProperty("--signboard-scale", "1");
+      wrapEl.style.removeProperty("--signboard-frame-w");
+      wrapEl.style.removeProperty("--signboard-frame-h");
+    };
+
+    const onAfterPrint = () => {
+      printing = false;
+      updateScale();
+    };
+
+    updateScale();
+
+    const hasRo = typeof ResizeObserver !== "undefined";
+    const ro = hasRo ? new ResizeObserver(() => updateScale()) : null;
+    ro?.observe(wrapEl);
+    ro?.observe(plateEl);
+
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      void document.fonts.ready.then(() => updateScale());
+    }
+
+    window.addEventListener("resize", updateScale);
+    window.addEventListener("orientationchange", updateScale);
+    window.addEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("afterprint", onAfterPrint);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateScale);
+      window.removeEventListener("orientationchange", updateScale);
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("afterprint", onAfterPrint);
+    };
+  }, []);
+
   const safeCode = (plot.code || "lo-vuon").replace(/[^a-zA-Z0-9-_]+/g, "-");
   const traceHref = resolvedToken
     ? `/t/${encodeURIComponent(resolvedToken)}`
@@ -700,114 +772,113 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           </div>
         </div>
 
-        <div className="signboard-preview-wrap">
-          {/* Biển cắm vườn 3 ngôn ngữ phục vụ thẩm định thực địa */}
-          <div className="garden-signboard-plate">
-            <div className="plate-top">
-              <div className="plate-flag">
-                UBND XÃ KRÔNG BÚK - MÔ HÌNH ĐIỂM TRUY XUẤT NGUỒN GỐC TỈNH ĐẮK LẮK
-              </div>
-              <div className="plate-org">
-                HTX KINH DOANH - DỊCH VỤ TỔNG HỢP CƯ NÉ - XÃ KRÔNG BÚK, ĐẮK LẮK
-              </div>
-              <div className="plate-main-title">BIỂN ĐỊNH DANH THỬA VƯỜN SẦU RIÊNG</div>
-              <div
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: 700,
-                  color: "#334155",
-                  marginTop: 3,
-                }}
-              >
-                榴莲注册果园地块标识牌 / REGISTERED DURIAN PARCEL SIGNBOARD
-              </div>
-            </div>
-
-            <div className="plate-grid">
-              <div className="plate-info">
-                <div className="plate-row highlight-box">
-                  <span className="plate-lbl">MÃ THỬA / 地块编号:</span>
-                  <strong className="plate-val big-code">{plot.code}</strong>
+        <div
+          ref={previewWrapRef}
+          className="signboard-preview-wrap"
+          data-pinch-zoom-zone="true"
+        >
+          {/* Khung giữ cố định tỷ lệ biển cắm thực tế 40:27 (960x648 ~ 1600x1080) trên mọi thiết bị và trình duyệt */}
+          <div className="signboard-stage-frame" data-no-sheet-drag="true">
+            <div ref={plateRef} className="garden-signboard-plate">
+              <div className="plate-top">
+                <div className="plate-flag">
+                  UBND XÃ KRÔNG BÚK - MÔ HÌNH ĐIỂM TRUY XUẤT NGUỒN GỐC TỈNH ĐẮK LẮK
                 </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Mã vùng PUC / 果园编码:</span>
-                  <strong className="plate-val">{plot.zoneCode?.trim() || "Chưa có mã vùng"}</strong>
+                <div className="plate-org">
+                  HTX KINH DOANH - DỊCH VỤ TỔNG HỢP CƯ NÉ - XÃ KRÔNG BÚK, ĐẮK LẮK
                 </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Chủ hộ / 农户代表:</span>
-                  <strong className="plate-val">{householdName}</strong>
-                </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Quy mô / 面积与株数:</span>
-                  <span className="plate-val">
-                    {plot.areaHa} ha
-                    {resolvedTreeCount != null && resolvedTreeCount > 0
-                      ? ` (${Number(resolvedTreeCount).toLocaleString("vi-VN")} cây / 株)`
-                      : " (Số cây: Chưa cập nhật)"}
-                  </span>
-                </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Trần sản lượng / 核定配额:</span>
-                  <strong className="plate-val">
-                    {resolvedMaxQuotaKg && resolvedMaxQuotaKg > 0
-                      ? `${Number(resolvedMaxQuotaKg).toLocaleString("vi-VN")} kg / vụ`
-                      : "Theo biên bản thẩm định đầu vụ"}
-                  </strong>
-                </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Giống / 榴莲品种:</span>
-                  <span className="plate-val">{plot.variety?.trim() || "Chưa cập nhật"}</span>
-                </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Địa chính / 地籍档案:</span>
-                  <span className="plate-val">
-                    {plot.parcel || plot.sheet
-                      ? `Thửa ${plot.parcel || "-"}, Tờ ${plot.sheet || "-"}`
-                      : plot.plantedYear
-                        ? `Năm trồng ${plot.plantedYear}`
-                        : "Chưa cập nhật"}
-                  </span>
-                </div>
-
-                <div className="plate-row">
-                  <span className="plate-lbl">Quy chuẩn / 执行标准:</span>
-                  <span className="plate-val">VietGAP và Nghị định thư GACC</span>
+                <div className="plate-main-title">BIỂN ĐỊNH DANH THỬA VƯỜN SẦU RIÊNG</div>
+                <div className="plate-sub">
+                  榴莲注册果园地块标识牌 / REGISTERED DURIAN PARCEL SIGNBOARD
                 </div>
               </div>
 
-              <a
-                href={traceHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="plate-qr-box plate-qr-link"
-                title={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plot.code}`}
-                aria-label={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plot.code}`}
-              >
-                <div className="plate-qr-frame">
-                  {qrDataUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={qrDataUrl} alt={plot.code} className="plate-qr-img" />
-                  ) : (
-                    <div className="plate-qr-skeleton" />
-                  )}
-                </div>
-                <span className="plate-qr-caption">Quét mã QR truy xuất hồ sơ thửa vườn</span>
-              </a>
-            </div>
+              <div className="plate-grid">
+                <div className="plate-info">
+                  <div className="plate-row highlight-box">
+                    <span className="plate-lbl">MÃ THỬA / 地块编号:</span>
+                    <strong className="plate-val big-code">{plot.code}</strong>
+                  </div>
 
-            <div className="plate-bottom">
-              <span>
-                Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa (VI / 中文 / EN)
-              </span>
-              <span className="protect-warning">
-                NGHIÊM CẤM TỰ Ý DI DỜI BIỂN ĐỊNH DANH THỬA VƯỜN
-              </span>
+                  <div className="plate-row">
+                    <span className="plate-lbl">Mã vùng PUC / 果园编码:</span>
+                    <strong className="plate-val">{plot.zoneCode?.trim() || "Chưa có mã vùng"}</strong>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Chủ hộ / 农户代表:</span>
+                    <strong className="plate-val">{householdName}</strong>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Quy mô / 面积与株数:</span>
+                    <span className="plate-val">
+                      {plot.areaHa} ha
+                      {resolvedTreeCount != null && resolvedTreeCount > 0
+                        ? ` (${Number(resolvedTreeCount).toLocaleString("vi-VN")} cây / 株)`
+                        : " (Số cây: Chưa cập nhật)"}
+                    </span>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Trần sản lượng / 核定配额:</span>
+                    <strong className="plate-val">
+                      {resolvedMaxQuotaKg && resolvedMaxQuotaKg > 0
+                        ? `${Number(resolvedMaxQuotaKg).toLocaleString("vi-VN")} kg / vụ`
+                        : "Theo biên bản thẩm định đầu vụ"}
+                    </strong>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Giống / 榴莲品种:</span>
+                    <span className="plate-val">{plot.variety?.trim() || "Chưa cập nhật"}</span>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Địa chính / 地籍档案:</span>
+                    <span className="plate-val">
+                      {plot.parcel || plot.sheet
+                        ? `Thửa ${plot.parcel || "-"}, Tờ ${plot.sheet || "-"}`
+                        : plot.plantedYear
+                          ? `Năm trồng ${plot.plantedYear}`
+                          : "Chưa cập nhật"}
+                    </span>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Quy chuẩn / 执行标准:</span>
+                    <span className="plate-val">VietGAP và Nghị định thư GACC</span>
+                  </div>
+                </div>
+
+                <a
+                  href={traceHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="plate-qr-box plate-qr-link"
+                  title={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plot.code}`}
+                  aria-label={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plot.code}`}
+                >
+                  <div className="plate-qr-frame">
+                    {qrDataUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={qrDataUrl} alt={plot.code} className="plate-qr-img" />
+                    ) : (
+                      <div className="plate-qr-skeleton" />
+                    )}
+                  </div>
+                  <span className="plate-qr-caption">Quét mã QR truy xuất hồ sơ thửa vườn</span>
+                </a>
+              </div>
+
+              <div className="plate-bottom">
+                <span>
+                  Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa (VI / 中文 / EN)
+                </span>
+                <span className="protect-warning">
+                  NGHIÊM CẤM TỰ Ý DI DỜI BIỂN ĐỊNH DANH THỬA VƯỜN
+                </span>
+              </div>
             </div>
           </div>
         </div>
@@ -815,19 +886,20 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
       <style jsx global>{`
         .pt-sheet.pt-signboard-sheet {
-          --drawer-w: clamp(520px, 50vw, 92vw);
+          --drawer-w: clamp(560px, 62vw, 1008px);
         }
         @media (min-width: 760px) {
           .pt-sheet.pt-signboard-sheet {
-            width: clamp(520px, 50vw, 92vw);
-            max-width: clamp(520px, 50vw, 92vw);
+            width: clamp(560px, 62vw, 1008px);
+            max-width: min(1008px, 94vw);
           }
         }
 
         .signboard-sheet-content {
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          align-items: stretch;
+          gap: 14px;
         }
 
         .signboard-toolbar {
@@ -894,106 +966,163 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
         }
 
         .signboard-preview-wrap {
-          padding: 18px;
-          background: #edf2ee;
-          border: 1px solid #d4d4d2;
-          border-radius: 8px;
+          width: 100%;
+          padding: 2px 0 8px;
+          background: transparent;
+          border: none;
+          border-radius: 0;
           display: flex;
           justify-content: center;
-          overflow-x: hidden;
+          align-items: flex-start;
+          touch-action: pan-x pan-y pinch-zoom;
         }
 
-        /* ─── Biển cắm chuẩn thiết kế thực địa ─── */
-        .garden-signboard-plate {
+        .signboard-stage-frame {
+          position: relative;
+          width: var(--signboard-frame-w, 100%);
+          max-width: 960px;
+          height: var(--signboard-frame-h, auto);
+          aspect-ratio: 960 / 648;
+          margin: 0 auto;
+          overflow: hidden;
           background: #ffffff;
-          border: 3.5px solid #14532d;
+          border-radius: calc(8px * var(--signboard-scale, 1));
+          box-shadow: 0 8px 22px rgba(20, 55, 47, 0.09);
+          flex-shrink: 0;
+          touch-action: pan-x pan-y pinch-zoom;
+        }
+
+        /* ─── Biển cắm chuẩn kích thước thực địa 960x648 (đúng tỷ lệ 1600:1080 = 40:27 trên mọi thiết bị & trình duyệt) ─── */
+        .garden-signboard-plate {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 960px;
+          min-width: 960px;
+          max-width: 960px;
+          min-height: 648px;
+          padding: 30px 38px 26px;
+          background: #ffffff;
+          border: 5px solid #14532d;
           border-radius: 8px;
-          width: 100%;
-          max-width: 660px;
-          padding: 22px 26px 20px;
-          box-shadow: 0 8px 22px rgba(20, 55, 47, 0.08);
-          color: #0f172a;
           box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          gap: 16px;
+          color: #0f172a;
+          font-family: var(--font-body-stack), "Bai Jamjuree", Arial, Helvetica, sans-serif;
           font-variant-numeric: tabular-nums;
+          font-synthesis: none;
+          transform-origin: top left;
+          transform: scale(var(--signboard-scale, 1));
+          -webkit-text-size-adjust: none;
+          -moz-text-size-adjust: none;
+          text-size-adjust: none;
+          touch-action: pan-x pan-y pinch-zoom;
+        }
+
+        .garden-signboard-plate * {
+          -webkit-text-size-adjust: none;
+          -moz-text-size-adjust: none;
+          text-size-adjust: none;
+          font-synthesis: none;
         }
 
         .plate-top {
           text-align: center;
-          border-bottom: 2px solid #14532d;
-          padding-bottom: 10px;
-          margin-bottom: 16px;
+          border-bottom: 2.5px solid #14532d;
+          padding-bottom: 13px;
+          margin: 0;
         }
 
         .plate-flag {
-          font-size: 11px;
+          font-size: 13.5px;
           font-weight: 700;
           color: #b91c1c;
-          letter-spacing: 0.6px;
+          letter-spacing: 0.04em;
+          line-height: 1.3;
         }
 
         .plate-org {
-          font-size: 13px;
-          font-weight: 800;
+          font-size: 16.5px;
+          font-weight: 700;
           color: #14532d;
-          margin-top: 3px;
+          margin-top: 4px;
+          line-height: 1.3;
         }
 
         .plate-main-title {
-          font-size: 18px;
-          font-weight: 800;
+          font-size: 23.5px;
+          font-weight: 700;
           color: #0f172a;
+          margin-top: 5px;
+          letter-spacing: 0.02em;
+          line-height: 1.25;
+        }
+
+        .plate-sub {
+          font-size: 13px;
+          font-weight: 700;
+          color: #334155;
           margin-top: 4px;
-          letter-spacing: 0.4px;
+          line-height: 1.3;
         }
 
         .plate-grid {
           display: grid;
-          grid-template-columns: minmax(0, 1fr) 188px;
-          gap: 18px;
+          grid-template-columns: minmax(0, 1fr) 252px;
+          gap: 28px;
           align-items: center;
         }
 
         .plate-info {
           display: flex;
           flex-direction: column;
-          gap: 7.5px;
+          gap: 10px;
           min-width: 0;
         }
 
         .plate-row {
-          font-size: 12.5px;
+          font-size: 15px;
+          line-height: 1.36;
           display: grid;
-          grid-template-columns: 162px minmax(0, 1fr);
+          grid-template-columns: 214px minmax(0, 1fr);
           align-items: baseline;
-          gap: 10px;
-          padding: 0 10px;
+          gap: 12px;
+          padding: 0 13px;
           font-variant-numeric: tabular-nums;
         }
+
         .plate-lbl {
           color: #475569;
           font-weight: 600;
           white-space: nowrap;
         }
+
         .plate-val {
           color: #0f172a;
           font-weight: 600;
+          text-align: left;
           word-break: break-word;
         }
 
         .highlight-box {
           background: #ecfdf5;
-          border: 1px solid #bbf7d0;
-          padding: 6px 10px;
+          border: 1.5px solid #bbf7d0;
+          padding: 9px 13px;
           border-radius: 6px;
           align-items: center;
         }
+
         .big-code {
           font-family: inherit;
           font-variant-numeric: tabular-nums;
           letter-spacing: 0.015em;
-          font-size: 16px;
+          font-size: 21px;
+          line-height: 1.2;
           color: #15803d;
-          font-weight: 800;
+          font-weight: 700;
         }
 
         .plate-qr-box {
@@ -1001,7 +1130,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          gap: 6px;
+          gap: 8px;
           text-align: center;
           border: none;
           padding: 0;
@@ -1011,17 +1140,17 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
         }
 
         .plate-qr-frame {
-          padding: 8px;
-          border: 1px solid #d4d4d2;
+          padding: 11px;
+          border: 1.5px solid #d4d4d2;
           border-radius: 6px;
           background: #ffffff;
         }
 
         .plate-qr-caption {
-          font-size: 10px;
+          font-size: 12px;
           font-weight: 600;
           color: #475569;
-          line-height: 1.3;
+          line-height: 1.35;
         }
 
         .plate-qr-link {
@@ -1046,40 +1175,46 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
         .plate-qr-img,
         .plate-qr-skeleton {
-          width: 164px;
-          height: 164px;
+          width: 224px;
+          height: 224px;
           border-radius: 4px;
           display: block;
         }
 
+        .plate-qr-skeleton {
+          background: #f1f5f9;
+        }
+
         .plate-bottom {
-          margin-top: 16px;
-          padding-top: 10px;
-          border-top: 1px solid #cbd5e1;
+          padding-top: 12px;
+          border-top: 1.5px solid #cbd5e1;
           display: flex;
+          flex-direction: row;
           justify-content: space-between;
           align-items: center;
-          gap: 16px;
-          font-size: 9px;
+          gap: 18px;
+          font-size: 11.5px;
           font-weight: 600;
           color: #475569;
-          line-height: 1.4;
+          line-height: 1.35;
         }
+
         .plate-bottom > span:first-child {
+          flex: 1 1 auto;
+          min-width: 0;
           text-align: left;
         }
+
         .protect-warning {
+          flex: 0 0 auto;
+          max-width: 48%;
           color: #b91c1c;
-          font-weight: 800;
+          font-weight: 700;
           text-align: right;
         }
 
-        /* ─── Responsive cho màn hình di động (≤ 640px) ─── */
+        /* ─── Trên di động chỉ co giãn thanh nút thao tác bên ngoài, giữ nguyên 100% tỷ lệ biển cắm thực tế ─── */
         @media (max-width: 640px) {
-          .signboard-toolbar {
-            padding: 0;
-          }
-
           .signboard-action-btns {
             width: 100%;
             display: grid;
@@ -1091,154 +1226,6 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           .signboard-print-btn {
             width: 100%;
             padding: 10px 12px;
-          }
-
-          .signboard-preview-wrap {
-            padding: 12px 8px;
-            border-radius: 8px;
-          }
-
-          .garden-signboard-plate {
-            padding: 14px 12px;
-            border-width: 3px;
-            border-radius: 8px;
-            max-width: 100%;
-          }
-
-          .plate-top {
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-          }
-
-          .plate-flag {
-            font-size: 10px;
-            letter-spacing: 0.4px;
-          }
-
-          .plate-org {
-            font-size: 11.5px;
-          }
-
-          .plate-main-title {
-            font-size: 14.5px;
-            line-height: 1.25;
-            letter-spacing: 0.2px;
-            margin-top: 4px;
-          }
-
-          .plate-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            align-items: stretch;
-          }
-
-          .plate-info {
-            gap: 6.5px;
-          }
-
-          .plate-row {
-            font-size: 12px;
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: 8px;
-            padding: 0 4px;
-          }
-
-          .plate-lbl {
-            min-width: 0;
-            flex-shrink: 0;
-            color: #475569;
-          }
-
-          .plate-val {
-            text-align: right;
-            word-break: break-word;
-          }
-
-          .highlight-box {
-            padding: 6px 8px;
-          }
-
-          .big-code {
-            font-size: 15px;
-          }
-
-          .plate-qr-box {
-            margin: 6px auto 0;
-            padding: 0;
-          }
-
-          .plate-qr-img,
-          .plate-qr-skeleton {
-            width: 152px;
-            height: 152px;
-          }
-
-          .plate-bottom {
-            margin-top: 13px;
-            padding-top: 8px;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            text-align: center;
-            font-size: 9px;
-            line-height: 1.35;
-          }
-          .plate-bottom > span:first-child,
-          .protect-warning {
-            text-align: center;
-          }
-        }
-
-        /* ─── Tối ưu cho màn hình siêu nhỏ (≤ 380px như iPhone SE) ─── */
-        @media (max-width: 380px) {
-          .signboard-toolbar {
-            padding: 0;
-          }
-
-          .signboard-preview-wrap {
-            padding: 8px 4px;
-          }
-
-          .garden-signboard-plate {
-            padding: 12px 10px;
-            border-width: 2.5px;
-          }
-
-          .plate-flag {
-            font-size: 9px;
-          }
-
-          .plate-org {
-            font-size: 10.5px;
-          }
-
-          .plate-main-title {
-            font-size: 13px;
-          }
-
-          .plate-row {
-            font-size: 11px;
-            gap: 6px;
-          }
-
-          .big-code {
-            font-size: 13.5px;
-          }
-
-          .plate-qr-box {
-            padding: 0;
-          }
-
-          .plate-qr-img {
-            width: 136px;
-            height: 136px;
-          }
-
-          .plate-bottom {
-            font-size: 8.5px;
           }
         }
 
@@ -1306,11 +1293,27 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
             box-shadow: none !important;
           }
 
-          .garden-signboard-plate {
+          .signboard-stage-frame {
             position: static !important;
-            box-shadow: none !important;
             width: 100% !important;
             max-width: 242mm !important;
+            height: auto !important;
+            aspect-ratio: auto !important;
+            overflow: visible !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            margin: 0 auto !important;
+          }
+
+          .garden-signboard-plate {
+            position: static !important;
+            transform: none !important;
+            box-shadow: none !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 242mm !important;
+            min-height: 163mm !important;
             border: 3.5px solid #14532d !important;
             border-radius: 8px !important;
             padding: 9mm 11mm 8.5mm !important;
@@ -1327,7 +1330,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
           .plate-top {
             padding-bottom: 4.2mm !important;
-            margin-bottom: 6mm !important;
+            margin-bottom: 0 !important;
           }
           .plate-flag {
             font-size: 13.5px !important;
@@ -1337,6 +1340,9 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           }
           .plate-main-title {
             font-size: 24px !important;
+          }
+          .plate-sub {
+            font-size: 13.5px !important;
           }
           .plate-grid {
             display: grid !important;
@@ -1386,7 +1392,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
             font-size: 11px !important;
           }
           .plate-bottom {
-            margin-top: 6mm !important;
+            margin-top: 0 !important;
             padding-top: 3.6mm !important;
             flex-direction: row !important;
             justify-content: space-between !important;
