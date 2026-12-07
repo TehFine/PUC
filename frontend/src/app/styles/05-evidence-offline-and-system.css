@@ -2200,6 +2200,170 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   }
 }
 
+/* ── Hộp thoại Ban hành tài khoản nông hộ (gọn rõ, căn thẳng hàng trên cả máy tính và di động) ── */
+.hh-acc-lead {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #5f6d66;
+}
+
+.hh-acc-lead .is-num,
+.hh-acc-num-input {
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-acc-pwd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.hh-acc-pwd-head > label {
+  margin: 0 !important;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.hh-acc-gen-btn {
+  flex-shrink: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(20, 55, 47, 0.14);
+  outline: none;
+  background: #ffffff;
+  color: #0284c7;
+  font-family: var(--font-body-stack);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hh-acc-gen-btn:hover:not(:disabled) {
+    background: #f4f8fc;
+    color: #0369a1;
+    border-color: rgba(2, 132, 199, 0.28);
+  }
+}
+
+.hh-acc-gen-btn:active:not(:disabled) {
+  background: #e8f1fb;
+}
+
+.hh-acc-gen-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.hh-acc-pwd-input {
+  font-family: var(--font-body-stack);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.015em;
+  font-weight: 600;
+}
+
+.hh-acc-pwd-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  margin-top: 7px;
+  flex-wrap: wrap;
+}
+
+.hh-acc-pwd-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #5f6d66;
+}
+
+.hh-acc-pwd-hint.is-ok {
+  color: #15803d;
+}
+
+.hh-acc-pwd-hint.is-err {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.hh-acc-show-pwd {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  margin: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: #4b5563 !important;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.hh-acc-slip {
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 55, 47, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+
+.hh-acc-slip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hh-acc-slip-row > span:first-child {
+  color: #5f6d66;
+}
+
+.hh-acc-slip-row strong {
+  color: #14372f;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.hh-acc-slip-row strong.is-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-acc-slip-row strong.is-accent {
+  color: #15803d;
+  font-size: 14.5px;
+}
+
+.hh-acc-slip-row strong.is-pwd {
+  color: #9a6712;
+  font-size: 14.5px;
+  letter-spacing: 0.02em;
+}
+
+.hh-acc-slip-pwd {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hh-acc-slip-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #5f6d66;
+  line-height: 1.48;
+}
+
 /* ── Hộp thoại Nhập danh sách hộ dân từ CSV (đồng bộ màu nút, rút gọn cân đối trên di động) ── */
 .hh-import-lead {
   margin: 0 0 14px;

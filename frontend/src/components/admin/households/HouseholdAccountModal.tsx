@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
@@ -13,34 +13,110 @@ const DIGITS = "23456789";
 const SYMBOLS = "@#$!";
 const ALL_CHARS = UPPER + LOWER + DIGITS + SYMBOLS;
 
-function randomChar(charset: string, buf: Uint32Array, index: number): string {
-  return charset[buf[index] % charset.length];
-}
+const WEAK_EXACT_PASSWORDS = new Set([
+  "password1",
+  "password123",
+  "qwerty123",
+  "qwertyui1",
+  "abc12345",
+  "abcd1234",
+  "admin123",
+  "admin1234",
+  "htxcune1",
+  "htxcune123",
+  "saurieng1",
+  "saurieng123",
+  "nongdan1",
+  "nongdan123",
+]);
 
-/** Sinh mật khẩu ngẫu nhiên mật mã học 12 ký tự (bắt buộc Web Crypto CSPRNG). */
-function generateSecurePassword(): string {
+function csprngInt(maxExclusive: number): number {
   if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") {
     throw new Error("Trình duyệt không hỗ trợ bộ sinh số ngẫu nhiên mật mã học.");
   }
-  const randomValues = new Uint32Array(24);
-  crypto.getRandomValues(randomValues);
+  const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+  const buf = new Uint32Array(1);
+  let val = 0;
+  do {
+    crypto.getRandomValues(buf);
+    val = buf[0];
+  } while (val >= limit);
+  return val % maxExclusive;
+}
+
+function pickRandomChar(charset: string): string {
+  return charset[csprngInt(charset.length)];
+}
+
+/** Sinh mật khẩu ngẫu nhiên mật mã học 12 ký tự (Web Crypto CSPRNG không lệch modulo). */
+function generateSecurePassword(): string {
   const chars = [
-    randomChar(UPPER, randomValues, 0),
-    randomChar(LOWER, randomValues, 1),
-    randomChar(DIGITS, randomValues, 2),
-    randomChar(SYMBOLS, randomValues, 3),
+    pickRandomChar(UPPER),
+    pickRandomChar(LOWER),
+    pickRandomChar(DIGITS),
+    pickRandomChar(SYMBOLS),
   ];
   for (let i = 4; i < 12; i += 1) {
-    chars.push(randomChar(ALL_CHARS, randomValues, i));
+    chars.push(pickRandomChar(ALL_CHARS));
   }
-  // Xáo trộn Fisher–Yates bằng các số ngẫu nhiên còn lại
   for (let i = chars.length - 1; i > 0; i -= 1) {
-    const j = randomValues[12 + i] % (i + 1);
+    const j = csprngInt(i + 1);
     const tmp = chars[i];
     chars[i] = chars[j];
     chars[j] = tmp;
   }
   return chars.join("");
+}
+
+function compactAlphaNum(input: string): string {
+  return input.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function validateIssuedPassword(
+  rawPassword: string,
+  context: { username: string; phone?: string | null; householdCode?: string | null; email?: string | null },
+): string | null {
+  const pwd = rawPassword.normalize("NFC");
+  if (!pwd) {
+    return "Vui lòng nhập mật khẩu ban hành.";
+  }
+  if (/[\s\u0000-\u001F\u007F]/.test(pwd)) {
+    return "Mật khẩu không được chứa khoảng trắng.";
+  }
+  if (pwd.length < 8) {
+    return "Mật khẩu cần tối thiểu 8 ký tự.";
+  }
+  if (pwd.length > 64 || new TextEncoder().encode(pwd).length > 72) {
+    return "Mật khẩu tối đa 64 ký tự (72 byte UTF-8).";
+  }
+  if (!/[A-Za-z]/.test(pwd) || !/[0-9]/.test(pwd)) {
+    return "Mật khẩu cần có cả chữ cái và chữ số.";
+  }
+  if (/(.)\1{3,}/.test(pwd) || new Set(pwd.toLowerCase()).size < 4) {
+    return "Mật khẩu quá đơn giản do lặp lại ký tự nhiều lần.";
+  }
+
+  const compact = compactAlphaNum(pwd);
+  if (
+    WEAK_EXACT_PASSWORDS.has(compact) ||
+    /^(?:1234567|12345678|123456789|1234567890|87654321|0987654321)[a-z]*$/.test(compact) ||
+    /^[a-z]*(?:1234567|12345678|123456789|1234567890)$/.test(compact)
+  ) {
+    return "Mật khẩu quá dễ đoán, vui lòng tạo mật khẩu mạnh hơn.";
+  }
+
+  const forbiddenTokens = [
+    compactAlphaNum(context.username),
+    context.phone ? compactAlphaNum(context.phone) : "",
+    context.householdCode ? compactAlphaNum(context.householdCode) : "",
+    context.email ? compactAlphaNum(context.email.split("@")[0] ?? "") : "",
+  ].filter((tok, idx) => (idx === 1 ? tok.length >= 6 : tok.length >= 4));
+
+  if (forbiddenTokens.some((tok) => compact.includes(tok))) {
+    return "Mật khẩu không được chứa tên đăng nhập, số điện thoại hoặc mã hộ.";
+  }
+
+  return null;
 }
 
 export default function HouseholdAccountModal({
@@ -52,10 +128,19 @@ export default function HouseholdAccountModal({
   onClose: () => void;
   onIssued: () => void;
 }) {
+  const uid = useId();
+  const formId = `${uid}-issue-form`;
+  const pwdHintId = `${uid}-pwd-hint`;
+
+  const usernameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+
   const hasExisting = Boolean(household.accountId);
   const [username, setUsername] = useState(household.accountUsername || household.phone || "");
   const [email, setEmail] = useState(household.accountEmail || "");
   const [password, setPassword] = useState(() => generateSecurePassword());
+  const [passwordTouched, setPasswordTouched] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showIssuedPassword, setShowIssuedPassword] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -78,14 +163,58 @@ export default function HouseholdAccountModal({
     };
   }, []);
 
-  const submit = async () => {
-    const cleanUser = username.trim();
+  const passwordIssue = useMemo(
+    () =>
+      validateIssuedPassword(password, {
+        username: username.trim(),
+        phone: household.phone,
+        householdCode: household.code,
+        email: email.trim(),
+      }),
+    [password, username, household.phone, household.code, email],
+  );
+
+  const submit = async (e?: FormEvent) => {
+    if (e) e.preventDefault();
+    if (busy) return;
+
+    const cleanUser = username.trim().replace(/\s+/g, "");
     if (!cleanUser) {
-      setError("Vui lòng nhập tên đăng nhập (Số điện thoại chủ hộ).");
+      setError("Vui lòng nhập tên đăng nhập.");
+      usernameRef.current?.focus();
       return;
     }
-    if (password.trim().length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-      setError("Mật khẩu ban hành cần tối thiểu 8 ký tự, bao gồm cả chữ cái và chữ số.");
+    if (!/^[0-9A-Za-z._-]{3,64}$/.test(cleanUser)) {
+      setError("Tên đăng nhập gồm 3 đến 64 ký tự chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.");
+      usernameRef.current?.focus();
+      return;
+    }
+
+    const cleanEmail = email.trim() ? email.trim().toLowerCase() : null;
+    if (cleanEmail) {
+      if (cleanEmail.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+        setError("Địa chỉ Email Google không hợp lệ.");
+        emailRef.current?.focus();
+        return;
+      }
+      if (/(?:^nongho\.[0-9]+@gmail\.com$|\.htxcune@gmail\.com$)/i.test(cleanEmail)) {
+        setError("Không dùng email tự sinh giả định. Vui lòng nhập Gmail thực tế hoặc để trống.");
+        emailRef.current?.focus();
+        return;
+      }
+    }
+
+    const normalizedPassword = password.normalize("NFC");
+    const pwdErr = validateIssuedPassword(normalizedPassword, {
+      username: cleanUser,
+      phone: household.phone,
+      householdCode: household.code,
+      email: cleanEmail,
+    });
+    if (pwdErr) {
+      setPasswordTouched(true);
+      setError(pwdErr);
+      passwordRef.current?.focus();
       return;
     }
 
@@ -97,8 +226,8 @@ export default function HouseholdAccountModal({
         email: string | null;
       }>(`/households/${household.id}/issue-account`, {
         username: cleanUser,
-        password: password.trim(),
-        email: email.trim() ? email.trim().toLowerCase() : null,
+        password: normalizedPassword,
+        email: cleanEmail,
       });
       toast.success(
         hasExisting
@@ -107,7 +236,7 @@ export default function HouseholdAccountModal({
       );
       setIssuedResult({
         username: res.username,
-        password: password.trim(),
+        password: normalizedPassword,
         email: res.email,
       });
       setPassword("");
@@ -122,37 +251,38 @@ export default function HouseholdAccountModal({
   const copyCredentials = async () => {
     if (!issuedResult) return;
     const text = [
-      "PHIẾU BÀN GIAO TÀI KHOẢN CỔNG HỘ DÂN – HTX SẦU RIÊNG CƯ NÉ",
+      "PHIẾU BÀN GIAO TÀI KHOẢN CỔNG HỘ DÂN, HTX SẦU RIÊNG CƯ NÉ",
       `Chủ hộ: ${household.name}`,
-      `Mã vùng trồng / Mã hộ: ${household.code}`,
-      `Thôn: ${household.villageName || `Thôn #${household.villageId}`}`,
-      `Tên đăng nhập (SĐT): ${issuedResult.username}`,
+      `Mã hộ: ${household.code}`,
+      `Địa bàn: ${(household.villageName || `Thôn #${household.villageId}`).replace(/\s*[—–]\s*/g, ", ")}`,
+      `Tên đăng nhập: ${issuedResult.username}`,
       `Mật khẩu khởi tạo: ${issuedResult.password}`,
-      issuedResult.email ? `Email Google liên kết: ${issuedResult.email}` : null,
+      issuedResult.email ? `Email Google: ${issuedResult.email}` : null,
     ]
       .filter(Boolean)
       .join("\n");
 
     if (await copySensitiveWithAutoClear(text)) {
-      toast.success("Đã sao chép phiếu bàn giao (tự xóa sau 45s)");
+      toast.success("Đã sao chép phiếu bàn giao (tự xóa sau 45 giây)");
     } else {
       toast.error("Không sao chép tự động được.");
     }
   };
 
   if (issuedResult) {
+    const maskedBullets = "*".repeat(Math.min(Math.max(issuedResult.password.length, 8), 16));
     return (
       <Modal
-        title="Phiếu bàn giao tài khoản hộ nông dân"
+        title="Phiếu bàn giao tài khoản"
         onClose={() => {
           setIssuedResult(null);
           onClose();
         }}
-        width={520}
+        width={500}
         footer={
           <>
             <button type="button" className="btn btn-outline" onClick={() => void copyCredentials()}>
-              Sao chép phiếu bàn giao
+              Sao chép phiếu
             </button>
             <button
               type="button"
@@ -167,41 +297,29 @@ export default function HouseholdAccountModal({
           </>
         }
       >
-        <div
-          style={{
-            padding: 16,
-            borderRadius: 8,
-            background: "#f2f8f4",
-            border: "none",
-            display: "grid",
-            gap: 10,
-            fontSize: 13.5,
-          }}
-        >
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ color: "var(--text-secondary)" }}>Chủ hộ thành viên:</span>
-            <strong style={{ overflowWrap: "anywhere" }}>{household.name}</strong>
+        <div className="hh-acc-slip">
+          <div className="hh-acc-slip-row">
+            <span>Chủ hộ</span>
+            <strong>{household.name}</strong>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ color: "var(--text-secondary)" }}>Mã hộ / Vùng trồng:</span>
-            <strong style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>{household.code}</strong>
+          <div className="hh-acc-slip-row">
+            <span>Mã hộ</span>
+            <strong className="is-num">{household.code}</strong>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ color: "var(--text-secondary)" }}>Tên đăng nhập (SĐT):</span>
-            <strong style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", color: "var(--green-800)", fontSize: 15 }}>
-              {issuedResult.username}
-            </strong>
+          <div className="hh-acc-slip-row">
+            <span>Tên đăng nhập</span>
+            <strong className="is-num is-accent">{issuedResult.username}</strong>
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ color: "var(--text-secondary)" }}>Mật khẩu đã ban hành:</span>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-              <strong style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em", color: "#b45309", fontSize: 15 }}>
-                {showIssuedPassword ? issuedResult.password : "••••••••••••"}
+          <div className="hh-acc-slip-row">
+            <span>Mật khẩu</span>
+            <span className="hh-acc-slip-pwd">
+              <strong className="is-num is-pwd">
+                {showIssuedPassword ? issuedResult.password : maskedBullets}
               </strong>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
-                style={{ padding: "2px 8px", fontSize: 11.5 }}
+                className="hh-acc-gen-btn"
+                aria-pressed={showIssuedPassword}
                 onClick={() => setShowIssuedPassword((v) => !v)}
               >
                 {showIssuedPassword ? "Ẩn" : "Hiện"}
@@ -209,132 +327,163 @@ export default function HouseholdAccountModal({
             </span>
           </div>
           {issuedResult.email && (
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-              <span style={{ color: "var(--text-secondary)" }}>Email Google liên kết:</span>
-              <strong style={{ fontFamily: "var(--font-num-stack)", overflowWrap: "anywhere" }}>{issuedResult.email}</strong>
+            <div className="hh-acc-slip-row">
+              <span>Email Google</span>
+              <strong className="is-num">{issuedResult.email}</strong>
             </div>
           )}
         </div>
-        <p style={{ margin: "12px 0 0", fontSize: 13, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-          Tài khoản đã được kích hoạt và gắn trực tiếp với hồ sơ hộ <strong>{household.code}</strong>. Người dùng có thể đăng nhập ngay trên Cổng hộ dân và tự đổi mật khẩu sau khi nhận bàn giao.
+        <p className="hh-acc-slip-note">
+          Tài khoản đã kích hoạt cho hộ <strong>{household.code}</strong>. Chủ hộ có thể đăng nhập ngay và tự đổi mật khẩu sau khi nhận bàn giao.
         </p>
       </Modal>
     );
   }
 
+  const showPwdInvalid = passwordTouched && Boolean(passwordIssue);
+
   return (
     <Modal
-      title={`${hasExisting ? "Cấp lại" : "Ban hành"} tài khoản: ${household.name}`}
+      title={hasExisting ? "Cấp lại tài khoản" : "Ban hành tài khoản"}
       onClose={busy ? () => undefined : onClose}
-      width={520}
+      width={500}
       footer={
         <>
           <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>
             Hủy
           </button>
-          <button type="button" className="btn btn-primary" onClick={() => void submit()} disabled={busy}>
-            {busy ? "Đang ban hành…" : hasExisting ? "Cập nhật & Cấp lại" : "Ban hành tài khoản"}
+          <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
+            {busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Ban hành tài khoản"}
           </button>
         </>
       }
     >
-      <p style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
-        Thiết lập tài khoản đăng nhập Cổng hộ dân cho hộ <strong>{household.name}</strong> (Mã hộ:{" "}
-        <code>{household.code}</code> - {household.villageName || `Thôn #${household.villageId}`}).
-      </p>
+      <form
+        id={formId}
+        autoComplete="off"
+        data-form-type="other"
+        noValidate
+        onSubmit={(e) => void submit(e)}
+      >
+        <p className="hh-acc-lead">
+          {hasExisting ? "Cấp lại" : "Cấp"} tài khoản Cổng hộ dân cho <strong>{household.name}</strong> (<span className="is-num">{household.code}</span>).
+        </p>
 
-      <div className="form-group">
-        <label htmlFor="issue-acc-username">Tên đăng nhập (mặc định theo SĐT chủ hộ)</label>
-        <input
-          id="issue-acc-username"
-          className="form-input"
-          autoComplete="off"
-          spellCheck={false}
-          autoCorrect="off"
-          autoCapitalize="off"
-          data-lpignore="true"
-          data-1p-ignore="true"
-          value={username}
-          disabled={busy}
-          onChange={(e) => setUsername(e.target.value)}
-          placeholder="VD: 0974564405"
-        />
-      </div>
-
-      <div className="form-group">
-        <label htmlFor="issue-acc-email">Email Google thực tế của chủ hộ (tùy chọn - để trống nếu chưa có)</label>
-        <input
-          id="issue-acc-email"
-          type="email"
-          className="form-input"
-          autoComplete="off"
-          spellCheck={false}
-          autoCorrect="off"
-          autoCapitalize="off"
-          data-lpignore="true"
-          data-1p-ignore="true"
-          value={email}
-          disabled={busy}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="Để trống nếu hộ chưa cung cấp Gmail cá nhân"
-        />
-      </div>
-
-      <div className="form-group">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-          <label htmlFor="issue-acc-password" style={{ margin: 0 }}>
-            Mật khẩu ban hành (tối thiểu 8 ký tự gồm chữ và số)
-          </label>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            style={{ padding: "2px 8px", fontSize: 11.5 }}
-            disabled={busy}
-            onClick={() => setPassword(generateSecurePassword())}
-          >
-            Tạo ngẫu nhiên mới
-          </button>
-        </div>
-        <input
-          id="issue-acc-password"
-          type={showPassword ? "text" : "password"}
-          className="form-input"
-          autoComplete="off"
-          spellCheck={false}
-          autoCorrect="off"
-          autoCapitalize="off"
-          data-lpignore="true"
-          data-1p-ignore="true"
-          data-form-type="other"
-          style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", letterSpacing: "0.02em", fontWeight: 600 }}
-          value={password}
-          disabled={busy}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="Mật khẩu khởi tạo ngẫu nhiên"
-        />
-        <label
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            marginTop: 6,
-            fontSize: 12,
-            color: "var(--text-secondary)",
-            cursor: "pointer",
-            userSelect: "none",
-          }}
-        >
+        <div className="form-group">
+          <label htmlFor="issue-acc-username">Tên đăng nhập</label>
           <input
-            type="checkbox"
-            checked={showPassword}
-            onChange={(e) => setShowPassword(e.target.checked)}
+            ref={usernameRef}
+            id="issue-acc-username"
+            name="issued_username"
+            className="form-input hh-acc-num-input"
+            autoComplete="off"
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="none"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            maxLength={64}
+            value={username}
+            disabled={busy}
+            onChange={(e) => {
+              setUsername(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Số điện thoại chủ hộ, VD: 0974564405"
           />
-          <span>Hiện mật khẩu ban hành</span>
-        </label>
-      </div>
+        </div>
 
-      <FormError message={error} />
+        <div className="form-group">
+          <label htmlFor="issue-acc-email">Email Google (tùy chọn)</label>
+          <input
+            ref={emailRef}
+            id="issue-acc-email"
+            name="issued_email"
+            type="email"
+            className="form-input"
+            autoComplete="off"
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="none"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            maxLength={120}
+            value={email}
+            disabled={busy}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              if (error) setError(null);
+            }}
+            placeholder="Để trống nếu chủ hộ chưa có Gmail"
+          />
+        </div>
+
+        <div className="form-group" style={{ marginBottom: 0 }}>
+          <div className="hh-acc-pwd-head">
+            <label htmlFor="issue-acc-password">Mật khẩu ban hành</label>
+            <button
+              type="button"
+              className="hh-acc-gen-btn"
+              disabled={busy}
+              onClick={() => {
+                setPassword(generateSecurePassword());
+                setPasswordTouched(false);
+                setError(null);
+              }}
+            >
+              Tạo mới
+            </button>
+          </div>
+
+          <input
+            ref={passwordRef}
+            id="issue-acc-password"
+            name="issued_password"
+            type={showPassword ? "text" : "password"}
+            className="form-input hh-acc-pwd-input"
+            autoComplete="off"
+            spellCheck={false}
+            autoCorrect="off"
+            autoCapitalize="none"
+            data-lpignore="true"
+            data-1p-ignore="true"
+            data-form-type="other"
+            minLength={8}
+            maxLength={64}
+            aria-invalid={showPwdInvalid}
+            aria-describedby={pwdHintId}
+            value={password}
+            disabled={busy}
+            onChange={(e) => {
+              const next = e.target.value;
+              setPassword(next);
+              if (error) setError(null);
+            }}
+            onBlur={() => setPasswordTouched(true)}
+            placeholder="Nhập hoặc tạo mật khẩu mới"
+          />
+
+          <div className="hh-acc-pwd-foot">
+            <span
+              id={pwdHintId}
+              className={`hh-acc-pwd-hint${showPwdInvalid ? " is-err" : !passwordIssue ? " is-ok" : ""}`}
+            >
+              {showPwdInvalid ? passwordIssue : "Từ 8 ký tự, gồm chữ và số, không khoảng trắng"}
+            </span>
+
+            <label className="hh-acc-show-pwd">
+              <input
+                type="checkbox"
+                checked={showPassword}
+                onChange={(e) => setShowPassword(e.target.checked)}
+              />
+              <span>Hiện mật khẩu</span>
+            </label>
+          </div>
+        </div>
+
+        <FormError message={error} />
+      </form>
     </Modal>
   );
 }
-
