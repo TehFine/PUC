@@ -58,11 +58,12 @@ export function isStandaloneDisplayMode(): boolean {
 }
 
 /**
- * Đồng bộ trạng thái môi trường hiển thị (`browser` so với ứng dụng `standalone` PWA)
- * và bù trừ lỗi hụt chiều cao `innerHeight` trên iOS WebKit Standalone lúc vừa mở từ màn hình chính
- * (khi `window.innerHeight` bị cắt hụt 20px-34px so với chiều cao vật lý của khung màn hình).
+ * Đồng bộ thuộc tính môi trường hiển thị (`browser` so với ứng dụng `standalone` PWA) lên thẻ `<html>`.
+ * Lưu ý: Trên iOS Standalone (`statusBarStyle: "default"`), phần chênh lệch 44px-54px giữa `screen.height`
+ * và `window.innerHeight` nằm ở thanh trạng thái gốc phía trên cùng, còn `bottom: 0` của WebView đã chạm sát
+ * mép đáy vật lý của màn hình — tuyệt đối không được gán `bottom` âm kẻo đẩy thanh nút chân popup tràn khỏi màn hình.
  */
-function syncDisplayAndBottomEdgeVars(keyboardOpen: boolean): boolean {
+function syncDisplayModeAttr(): boolean {
   if (typeof window === "undefined") return false;
   const root = document.documentElement;
   const standalone = isStandaloneDisplayMode();
@@ -70,26 +71,6 @@ function syncDisplayAndBottomEdgeVars(keyboardOpen: boolean): boolean {
   if (root.dataset.displayMode !== nextMode) {
     root.dataset.displayMode = nextMode;
   }
-
-  const vv = window.visualViewport;
-  if (!keyboardOpen && isIosStandaloneWebApp() && (!vv || vv.scale <= 1.02)) {
-    const scrW = window.screen?.width || 0;
-    const scrH = window.screen?.height || 0;
-    if (scrW > 0 && scrH > 0) {
-      const isPortrait =
-        (typeof window.matchMedia === "function" && window.matchMedia("(orientation: portrait)").matches) ||
-        window.innerHeight >= window.innerWidth;
-      const expectedW = isPortrait ? Math.min(scrW, scrH) : Math.max(scrW, scrH);
-      const expectedH = isPortrait ? Math.max(scrW, scrH) : Math.min(scrW, scrH);
-      const shortfall = Math.round(expectedH - window.innerHeight);
-      if (Math.abs(window.innerWidth - expectedW) <= 2 && shortfall >= 18 && shortfall <= 48) {
-        root.style.setProperty("--pwa-bottom-bleed", `${shortfall}px`);
-        return standalone;
-      }
-    }
-  }
-
-  root.style.setProperty("--pwa-bottom-bleed", "0px");
   return standalone;
 }
 
@@ -408,7 +389,7 @@ export function useDialogKeyboardViewport(
       const heightDrop = Math.max(baselineHeight - vv.height, window.innerHeight - vv.height);
       const viewportShifted = vv.offsetTop > 2 || heightDrop > 88;
       const nextKbOpen = focusedInside && viewportShifted;
-      syncDisplayAndBottomEdgeVars(nextKbOpen);
+      syncDisplayModeAttr();
 
       if (nextKbOpen) {
         kbOpen = true;
@@ -695,7 +676,7 @@ export function KeyboardScrollGuard() {
     const syncRootViewportVars = () => {
       const root = document.documentElement;
       const kbActive = isKbOpenNow();
-      syncDisplayAndBottomEdgeVars(kbActive);
+      syncDisplayModeAttr();
       const clientW = root.clientWidth || window.innerWidth;
       if (clientW > 0) {
         root.style.setProperty("--app-vw", `${Math.round(clientW)}px`);

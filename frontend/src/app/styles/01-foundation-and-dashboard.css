@@ -89,9 +89,8 @@
    * - Ứng dụng PWA màn hình chính (standalone / fullscreen): đệm quang học gọn tối đa 7px ngay trong lòng nút,
    *   vừa tách chữ khỏi vạch vuốt hệ điều hành vừa triệt tiêu hoàn toàn khoảng trắng 34px thừa dưới đáy.
    */
-  --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.16), 5px);
-  --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.22), 8px);
-  --pwa-bottom-bleed: 0px;
+  --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.18), 6px);
+  --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.24), 8px);
 }
 
 @supports (height: 100dvh) {
@@ -103,14 +102,14 @@
 
 @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui), (display-mode: window-controls-overlay) {
   :root {
-    --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.2), 7px);
-    --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.28), 10px);
+    --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.28), 10px);
+    --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.34), 12px);
   }
 }
 
 html[data-display-mode="standalone"] {
-  --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.2), 7px);
-  --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.28), 10px);
+  --popup-foot-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.28), 10px);
+  --popup-box-safe-b: clamp(0px, calc(env(safe-area-inset-bottom, 0px) * 0.34), 12px);
 }
 
 .modal-overlay[data-kb-open="true"],
