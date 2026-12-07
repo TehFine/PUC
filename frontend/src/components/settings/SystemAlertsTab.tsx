@@ -368,7 +368,7 @@ export default function SystemAlertsTab() {
           className="card"
           style={{
             padding: "18px 20px",
-            border: "1px solid #d4d4d2",
+            border: "none",
             background: (SEVERITY_META[activeAlert.severity] ?? SEVERITY_META.info).bg,
             display: "flex",
             flexWrap: "wrap",

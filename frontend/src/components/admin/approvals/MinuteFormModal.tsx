@@ -121,7 +121,7 @@ export function MinuteDetailModal({
         </div>
 
         {hasCoords && (
-          <div style={{ padding: "8px 10px", background: "#ffffff", border: "1px solid #d4d4d2", borderRadius: 6 }}>
+          <div style={{ padding: "8px 10px", background: "#ffffff", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 6 }}>
             <div style={{ fontSize: 11.5, color: "#14532d", fontWeight: 700 }}>
               Tọa độ GPS hiện trường:{" "}
               <span style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>

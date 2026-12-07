@@ -157,7 +157,7 @@ export default function PlotQuotasModal({
             padding: "10px 14px",
             borderRadius: 8,
             background: "#f4f9f5",
-            border: "1px solid #d4d4d2",
+            border: "none",
             fontSize: 12.5,
             lineHeight: 1.5,
             color: "#1e293b",
@@ -177,23 +177,23 @@ export default function PlotQuotasModal({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            <div style={{ padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Thửa đã thẩm định</div>
               <strong style={{ fontSize: 16 }}>{summary.plotCount} thửa</strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Tổng trần sản lượng vụ</div>
               <strong style={{ fontSize: 16, color: "#15803d" }}>
                 {(summary.totalMaxQuotaKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn
               </strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Lũy kế đã xuất lô</div>
               <strong style={{ fontSize: 16 }}>
                 {(summary.totalUsedKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn ({summary.utilizationPct}%)
               </strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "1px solid #e2e8f0", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Hạn ngạch còn lại</div>
               <strong style={{ fontSize: 16 }}>
                 {(summary.totalRemainingKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn
@@ -236,7 +236,7 @@ export default function PlotQuotasModal({
               padding: 14,
               marginBottom: 14,
               borderRadius: "var(--r-lg)",
-              border: "1px solid #cbd5e1",
+              border: "none",
               background: "#f8fafc",
             }}
           >

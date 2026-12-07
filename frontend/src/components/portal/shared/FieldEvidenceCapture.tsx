@@ -351,7 +351,7 @@ function InAppCameraBody({
             maxHeight: "54vh",
             borderRadius: 8,
             overflow: "hidden",
-            border: "1px solid #d4d4d2",
+            border: "none",
             background: "#121212",
           }}
         >
@@ -395,7 +395,7 @@ function InAppCameraBody({
               right: 8,
               padding: "4px 10px",
               borderRadius: 5,
-              border: "1px solid rgba(255, 255, 255, 0.28)",
+              border: "none",
               background: "rgba(18, 18, 18, 0.72)",
               color: "#ffffff",
               fontSize: 12,
@@ -411,8 +411,9 @@ function InAppCameraBody({
           style={{
             padding: "14px 16px",
             borderRadius: 8,
-            border: "1px solid #d4d4d2",
-            background: "#f7f7f5",
+            border: "none",
+            background: "#ffffff",
+            boxShadow: "var(--shadow-card-sm)",
             color: "#14372f",
             fontSize: 13,
             lineHeight: 1.5,
@@ -462,12 +463,7 @@ function InAppCameraBody({
       >
         <button
           type="button"
-          className="pt-btn"
-          style={{
-            border: "1px solid #d4d4d2",
-            background: "#ffffff",
-            color: "#14372f",
-          }}
+          className="pt-btn pt-btn-ghost"
           onClick={() => {
             stopStream();
             closeSheet();

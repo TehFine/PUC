@@ -216,7 +216,7 @@ export default function NewsFormModal({
             data-news-section=""
             style={{
               background: "var(--bg-input, #f7f9f6)",
-              border: "1px solid var(--border)",
+              border: "none",
               borderRadius: 6,
               padding: "12px 14px",
               marginBottom: 10,

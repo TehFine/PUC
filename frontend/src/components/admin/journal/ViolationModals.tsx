@@ -83,7 +83,7 @@ export function ViolationDetailModal({
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
           Nội dung vi phạm
         </div>
-        <div style={{ padding: "12px 14px", borderRadius: 6, border: "1px solid #e5e7eb", background: "var(--bg-input)", fontSize: 13.5 }}>
+        <div style={{ padding: "12px 14px", borderRadius: 6, border: "none", background: "var(--bg-input)", fontSize: 13.5 }}>
           <div style={{ fontWeight: 600, marginBottom: 4 }}>{violation.title}</div>
           <div style={{ color: "var(--text-secondary)", lineHeight: 1.5 }}>
             {violation.description || "Không có mô tả chi tiết."}
@@ -98,7 +98,7 @@ export function ViolationDetailModal({
           Phản hồi giải trình từ hộ nông dân
         </div>
         {violation.farmerResponse ? (
-          <div style={{ padding: "12px 14px", borderRadius: 6, background: "#f0fdf4", border: "1px solid #d4d4d2" }}>
+          <div style={{ padding: "12px 14px", borderRadius: 6, background: "#f0fdf4", border: "none" }}>
             <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>{violation.farmerResponse}</div>
             {violation.farmerResponseAt && (
               <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 4, fontVariantNumeric: "tabular-nums" }}>
@@ -125,7 +125,7 @@ export function ViolationDetailModal({
           <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
             Kết quả xử lý ({formatDate(violation.resolvedOn)})
           </div>
-          <div style={{ padding: "12px 14px", borderRadius: 6, border: "1px solid #d4d4d2", background: "#eef8e3", fontSize: 13.5 }}>
+          <div style={{ padding: "12px 14px", borderRadius: 6, border: "none", background: "#eef8e3", fontSize: 13.5 }}>
             {violation.resolutionNotes || "Đã đánh dấu hoàn tất xử lý."}
           </div>
         </div>
@@ -147,7 +147,7 @@ function JournalEvidence({ violation }: { violation: ViolationRow }) {
       style={{
         padding: "10px 12px",
         borderRadius: 6,
-        border: "1px solid #d4d4d2",
+        border: "none",
         fontSize: 12.5,
         lineHeight: 1.5,
         marginBottom: 14,
@@ -221,7 +221,7 @@ export function ViolationResolveModal({
             style={{
               padding: "10px 12px",
               borderRadius: 6,
-              border: "1px solid #d4d4d2",
+              border: "none",
               background: "var(--mist)",
               fontSize: 12.5,
               marginBottom: 14,

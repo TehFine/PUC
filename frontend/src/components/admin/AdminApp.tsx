@@ -157,10 +157,10 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   useRealtimeNotifications(status === "authenticated" && !isFarmer);
   const directSectionScope: SectionId | null =
     active === "households" ||
-    active === "zones" ||
-    active === "testing" ||
-    active === "news" ||
-    active === "reports"
+      active === "zones" ||
+      active === "testing" ||
+      active === "news" ||
+      active === "reports"
       ? active
       : null;
   useAutoAcknowledgeAdminScope(directSectionScope);
@@ -344,7 +344,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
             padding: "24px",
             textAlign: "center",
             borderRadius: 6,
-            border: "1px solid #d4d4d2",
+            border: "none",
           }}
         >
           <h2 style={{ fontSize: 16, fontWeight: 600, color: "#14372f", margin: "0 0 8px" }}>

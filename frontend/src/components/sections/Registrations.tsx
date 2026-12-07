@@ -556,7 +556,7 @@ export default function Registrations({
             style={{
               padding: "12px 14px",
               borderRadius: 6,
-              border: "1px solid #d4d4d2",
+              border: "none",
               background: "#f7f7f5",
               textAlign: "center",
             }}

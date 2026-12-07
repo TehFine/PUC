@@ -277,7 +277,7 @@ export default function FieldAuditPassesModal({
               padding: "10px 14px",
               borderRadius: 6,
               background: "#f4f9f5",
-              border: "1px solid #d4d4d2",
+              border: "none",
               fontSize: 12.5,
               lineHeight: 1.5,
               color: "#1e293b",
@@ -293,8 +293,9 @@ export default function FieldAuditPassesModal({
                 padding: "12px 14px",
                 marginBottom: 14,
                 borderRadius: 6,
-                border: "1px solid #d4d4d2",
+                border: "none",
                 background: "#ffffff",
+                boxShadow: "var(--shadow-card-sm)",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -335,7 +336,7 @@ export default function FieldAuditPassesModal({
                   padding: "8px 10px",
                   borderRadius: 4,
                   background: "#f7f7f5",
-                  border: "1px solid #d4d4d2",
+                  border: "none",
                   wordBreak: "break-all",
                   color: "#121212",
                 }}
@@ -355,7 +356,7 @@ export default function FieldAuditPassesModal({
                 padding: 14,
                 marginBottom: 14,
                 borderRadius: 6,
-                border: "1px solid #cbd5e1",
+                border: "none",
                 background: "#f8fafc",
               }}
             >
@@ -534,7 +535,7 @@ export default function FieldAuditPassesModal({
               padding: "10px 14px",
               borderRadius: 8,
               background: "#f8fafc",
-              border: "1px solid #cbd5e1",
+              border: "none",
               fontSize: 12.5,
               lineHeight: 1.5,
               color: "#1e293b",

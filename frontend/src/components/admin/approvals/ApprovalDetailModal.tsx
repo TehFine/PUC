@@ -221,7 +221,9 @@ export default function ApprovalDetailModal({
                     style={{
                       padding: 10,
                       borderRadius: 6,
-                      border: "1px solid var(--border)",
+                      border: "none",
+                      background: "#ffffff",
+                      boxShadow: "var(--shadow-card-sm)",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",

@@ -172,7 +172,7 @@ export default function HouseholdAccountModal({
             padding: 16,
             borderRadius: 8,
             background: "#f2f8f4",
-            border: "1px solid #d4d4d2",
+            border: "none",
             display: "grid",
             gap: 10,
             fontSize: 13.5,

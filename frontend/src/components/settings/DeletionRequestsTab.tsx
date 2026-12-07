@@ -433,7 +433,7 @@ export default function DeletionRequestsTab({
                 marginTop: 14,
                 padding: "10px 12px",
                 borderRadius: 6,
-                border: "1px solid #d4d4d2",
+                border: "none",
                 background: "#f7f7f5",
                 fontSize: 12.5,
                 color: "#5f6d66",

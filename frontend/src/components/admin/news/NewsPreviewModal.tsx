@@ -92,7 +92,7 @@ export default function NewsPreviewModal({
               padding: "12px 16px",
               borderRadius: 6,
               background: "#fefce8",
-              border: "1px solid #d4d4d2",
+              border: "none",
               marginTop: 14,
             }}
           >

@@ -207,7 +207,7 @@ export default function IncidentTraceModal({
               padding: "10px 14px",
               borderRadius: 8,
               background: plotResult.affectedLots.length > 0 ? "#fef2f2" : "#f0fdf4",
-              border: "1px solid #d4d4d2",
+              border: "none",
               marginBottom: 14,
               fontSize: 13,
             }}
@@ -305,7 +305,7 @@ export default function IncidentTraceModal({
               padding: "10px 14px",
               borderRadius: 8,
               background: "#f0fdf4",
-              border: "1px solid #d4d4d2",
+              border: "none",
               marginBottom: 14,
               fontSize: 13,
             }}

@@ -334,12 +334,12 @@ export default function Reports() {
       selectedReport?.type === "spray";
     const ordered = isDiaryReport
       ? [...filteredHouseholds].sort((a, b) => {
-          const aCnt = a.diaryCount ?? 0;
-          const bCnt = b.diaryCount ?? 0;
-          if ((aCnt > 0) !== (bCnt > 0)) return bCnt > 0 ? 1 : -1;
-          if (bCnt !== aCnt) return bCnt - aCnt;
-          return a.id - b.id;
-        })
+        const aCnt = a.diaryCount ?? 0;
+        const bCnt = b.diaryCount ?? 0;
+        if ((aCnt > 0) !== (bCnt > 0)) return bCnt > 0 ? 1 : -1;
+        if (bCnt !== aCnt) return bCnt - aCnt;
+        return a.id - b.id;
+      })
       : filteredHouseholds;
     return ordered.map((h) => {
       const plotPart = h.plotCodesSummary ? `, Thửa ${h.plotCodesSummary}` : "";
