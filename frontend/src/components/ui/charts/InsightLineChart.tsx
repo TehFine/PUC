@@ -918,6 +918,7 @@ export default function InsightLineChart({
     <div className="dash-fin-wrap">
       <header className="dash-insight-head">
         <div className="dash-insight-heading-group">
+          <h2 className="dash-insight-title">Thống kê bản ghi</h2>
           <div
             className="dash-insight-hh-hero"
             style={{ color: palette.stroke }}
