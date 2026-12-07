@@ -14,7 +14,7 @@ import { useVillageOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
-import { getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
+import { ALL_ZONES_THEME, getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
 import {
   usePersistedEditableSelection,
   usePersistedRecordSelection,
@@ -172,18 +172,18 @@ export default function Households() {
           <button
             type="button"
             className={`zone-legend-item ${zoneFilter === "" ? "is-active" : ""}`}
+            aria-pressed={zoneFilter === ""}
             onClick={() => {
               setZoneFilter("");
               setPage(1);
             }}
             style={{
-              background: zoneFilter === "" ? "#0f172a" : "#ffffff",
-              color: zoneFilter === "" ? "#ffffff" : "#1e293b",
+              backgroundColor: ALL_ZONES_THEME.solid,
+              backgroundImage: ALL_ZONES_THEME.gradient,
+              color: ALL_ZONES_THEME.onGradient,
             }}
           >
-            <span className="zone-legend-code" style={{ fontFamily: "var(--font-body-stack)" }}>
-              Tất cả vùng
-            </span>
+            <span className="zone-legend-code">Tất cả vùng</span>
             <span className="zone-legend-sub">Hiển thị toàn bộ các hộ</span>
           </button>
           {KNOWN_ZONES.map((z) => {
@@ -195,14 +195,16 @@ export default function Households() {
                 key={z.code}
                 type="button"
                 className={`zone-legend-item ${active ? "is-active" : ""}`}
+                aria-pressed={active}
                 onClick={() => {
                   setZoneFilter(active ? "" : z.code);
                   setPage(1);
                 }}
                 title={`Lọc các hộ thuộc vùng ${z.code} (${cleanZoneLabel})`}
                 style={{
-                  background: zc.bg,
-                  color: zc.text,
+                  backgroundColor: zc.solid,
+                  backgroundImage: zc.gradient,
+                  color: zc.onGradient,
                 }}
               >
                 <span className="zone-legend-code">{z.code}</span>
@@ -246,8 +248,8 @@ export default function Households() {
                       <HouseholdAvatar
                         name={h.name}
                         avatarUrl={h.avatarUrl}
-                        bg={zc.bg}
-                        fg={zc.text}
+                        bg={zc.gradient}
+                        fg={zc.onGradient}
                       />
                       <span className="admin-audit-row-main">
                         <strong className="admin-diary-hh">{h.name}</strong>

@@ -5,6 +5,7 @@
  */
 :root {
   color-scheme: light;
+  --in-oklab: ;
   /* Thương hiệu */
   --ink: #14372f;
   --ink-soft: #2c5a4b;
@@ -97,6 +98,12 @@
   :root {
     --app-vh: 100dvh;
     --app-vw: 100dvw;
+  }
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
   }
 }
 

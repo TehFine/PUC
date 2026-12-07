@@ -471,8 +471,8 @@ export default function Journal() {
                                 <HouseholdAvatar
                                   name={j.householdName}
                                   avatarUrl={avatarUrl}
-                                  bg={zc.bg}
-                                  fg={zc.text}
+                                  bg={zc.gradient}
+                                  fg={zc.onGradient}
                                 />
                                 <span className="admin-diary-ledger-body">
                                   <span className="admin-diary-main">
@@ -524,8 +524,8 @@ export default function Journal() {
                               <HouseholdAvatar
                                 name={s.householdName}
                                 avatarUrl={avatarUrl}
-                                bg={zc.bg}
-                                fg={zc.text}
+                                bg={zc.gradient}
+                                fg={zc.onGradient}
                               />
                               <span className="admin-diary-ledger-body">
                                 <span className="admin-diary-main">

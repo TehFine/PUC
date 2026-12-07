@@ -23,92 +23,131 @@ export interface PlotsSummary {
 export interface ZoneColorTheme {
   zoneCode: string;
   dot: string;
+  solid: string;
+  gradient: string;
+  onGradient: string;
   bg: string;
   text: string;
   border: string;
   rowTint: string;
 }
 
+export const ALL_ZONES_THEME = {
+  solid: "#1c574e",
+  gradient: "linear-gradient(104deg var(--in-oklab), #213314 0%, #1b574e 52%, #256182 100%)",
+  onGradient: "#ffffff",
+} as const;
+
 const ZONE_COLOR_PALETTE: Omit<ZoneColorTheme, "zoneCode">[] = [
-  // 1. Emerald Green
+  // 1. Deep Forest Pine -> Rich Emerald -> Vibrant Leaf Green (66-PUC-SR0001-00728)
   {
-    dot: "#10b981",
-    bg: "#c6f0dc",
-    text: "#065f46",
-    border: "#6ee7b7",
-    rowTint: "#e0f7ec",
+    dot: "#25852a",
+    solid: "#145929",
+    gradient: "linear-gradient(104deg var(--in-oklab), #072b1c 0%, #145929 54%, #3f750b 100%)",
+    onGradient: "#ffffff",
+    bg: "#e6f4ea",
+    text: "#145929",
+    border: "#8ad19c",
+    rowTint: "#f2faf4",
   },
-  // 2. Ocean Blue
+  // 2. Midnight Navy -> Royal Cobalt -> Electric Indigo (66-PUC-SR0001-00732)
   {
-    dot: "#2563eb",
-    bg: "#cce0ff",
-    text: "#1e40af",
-    border: "#93c5fd",
-    rowTint: "#e2eeff",
+    dot: "#2f49c7",
+    solid: "#1f3ba3",
+    gradient: "linear-gradient(104deg var(--in-oklab), #111e4d 0%, #1f3ba3 54%, #3c52cf 100%)",
+    onGradient: "#ffffff",
+    bg: "#e6ebfc",
+    text: "#1e3799",
+    border: "#9fb0f2",
+    rowTint: "#f2f5fd",
   },
-  // 3. Amber Gold
+  // 3. Deep Espresso Bronze -> Burnt Amber -> Golden Ochre (66-PUC-SR0001-00733)
   {
-    dot: "#d97706",
-    bg: "#fde2a3",
-    text: "#92400e",
-    border: "#fcd34d",
-    rowTint: "#fef0cf",
+    dot: "#c27108",
+    solid: "#8c4d06",
+    gradient: "linear-gradient(104deg var(--in-oklab), #592c07 0%, #8c4d06 54%, #9c6704 100%)",
+    onGradient: "#ffffff",
+    bg: "#faeed8",
+    text: "#874906",
+    border: "#ebbf73",
+    rowTint: "#fdf6ea",
   },
-  // 4. Royal Violet
+  // 4. Deep Royal Aubergine -> Vibrant Amethyst -> Orchid Magenta (66-PUC-SR0001-00762)
   {
-    dot: "#7c3aed",
-    bg: "#ddd2fe",
-    text: "#5b21b6",
-    border: "#c4b5fd",
-    rowTint: "#ede7fe",
+    dot: "#7a2bc2",
+    solid: "#622399",
+    gradient: "linear-gradient(104deg var(--in-oklab), #2b1057 0%, #622399 54%, #8f399c 100%)",
+    onGradient: "#ffffff",
+    bg: "#f1e6fa",
+    text: "#5e2094",
+    border: "#cca6ed",
+    rowTint: "#f8f2fc",
   },
-  // 5. Coral Rose
+  // 5. Deep Garnet Wine -> Crimson Berry -> Warm Terracotta Vermilion (VN-ĐLOR-0273)
   {
-    dot: "#e11d48",
-    bg: "#fecdd6",
-    text: "#9f1239",
-    border: "#fda4af",
-    rowTint: "#ffe4e9",
+    dot: "#c23522",
+    solid: "#942126",
+    gradient: "linear-gradient(104deg var(--in-oklab), #4a101b 0%, #942126 52%, #bd4615 100%)",
+    onGradient: "#ffffff",
+    bg: "#fbe6e3",
+    text: "#8f1f22",
+    border: "#eda79d",
+    rowTint: "#fdf1ef",
   },
-  // 6. Cyan Teal (fallback for future zones)
+  // 6. Midnight Indigo -> Cerulean Ocean -> Rich Jade Teal (fallback for future zones)
   {
-    dot: "#0891b2",
-    bg: "#baeef7",
-    text: "#155e75",
-    border: "#67e8f9",
-    rowTint: "#dcf6fa",
+    dot: "#0d786b",
+    solid: "#0b5175",
+    gradient: "linear-gradient(104deg var(--in-oklab), #191d59 0%, #0b5175 54%, #0a7868 100%)",
+    onGradient: "#ffffff",
+    bg: "#e3f3f2",
+    text: "#0b5466",
+    border: "#8ed0cf",
+    rowTint: "#eff9f8",
   },
-  // 7. Warm Orange (fallback for future zones)
+  // 7. Deep Plum -> Dusty Berry -> Warm Sunset Coral (fallback for future zones)
   {
-    dot: "#ea580c",
-    bg: "#fed7aa",
-    text: "#9a3412",
-    border: "#fdba74",
-    rowTint: "#ffead5",
+    dot: "#9e354c",
+    solid: "#852d53",
+    gradient: "linear-gradient(104deg var(--in-oklab), #421b40 0%, #852d53 52%, #ad462b 100%)",
+    onGradient: "#ffffff",
+    bg: "#f8e6ed",
+    text: "#7d2645",
+    border: "#e3a6bd",
+    rowTint: "#fcf2f6",
   },
-  // 8. Indigo (fallback for future zones)
+  // 8. Moss Olive -> Pine Teal -> Steel Ocean Blue (fallback for future zones)
   {
-    dot: "#4f46e5",
-    bg: "#c7d2fe",
-    text: "#3730a3",
-    border: "#a5b4fc",
-    rowTint: "#e4e8ff",
+    dot: "#22637a",
+    solid: "#1c594e",
+    gradient: "linear-gradient(104deg var(--in-oklab), #233614 0%, #1c594e 52%, #246182 100%)",
+    onGradient: "#ffffff",
+    bg: "#e4f0f4",
+    text: "#1b5163",
+    border: "#98c3d1",
+    rowTint: "#f1f7f9",
   },
-  // 9. Fuchsia (fallback for future zones)
+  // 9. Deep Mahogany -> Burnt Rust -> Warm Tangelo (fallback for future zones)
   {
-    dot: "#c026d3",
-    bg: "#f5d0fe",
-    text: "#86198f",
-    border: "#f0abfc",
-    rowTint: "#fae5ff",
+    dot: "#b5480d",
+    solid: "#8c3709",
+    gradient: "linear-gradient(104deg var(--in-oklab), #471808 0%, #8c3709 52%, #ad5809 100%)",
+    onGradient: "#ffffff",
+    bg: "#fbe9df",
+    text: "#873509",
+    border: "#edb393",
+    rowTint: "#fdf3ed",
   },
-  // 10. Lime (fallback for future zones)
+  // 10. Deep Cypress -> Jade Forest -> Meadow Olive (fallback for future zones)
   {
-    dot: "#65a30d",
-    bg: "#d9f99d",
-    text: "#3f6212",
-    border: "#bef264",
-    rowTint: "#eaf8d3",
+    dot: "#227544",
+    solid: "#135c49",
+    gradient: "linear-gradient(104deg var(--in-oklab), #0c2e2c 0%, #135c49 52%, #2e6e24 100%)",
+    onGradient: "#ffffff",
+    bg: "#e4f3eb",
+    text: "#14573d",
+    border: "#96cfb0",
+    rowTint: "#f1f9f5",
   },
 ];
 

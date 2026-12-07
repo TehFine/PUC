@@ -173,7 +173,11 @@ export default function HouseholdDetailModal({
         <div className="hh-profile-top">
           <div
             className="hh-profile-avatar"
-            style={safeAvatarUrl ? undefined : { background: zc.bg, color: zc.text }}
+            style={
+              safeAvatarUrl
+                ? undefined
+                : { backgroundColor: zc.solid, backgroundImage: zc.gradient, color: zc.onGradient }
+            }
             aria-hidden="true"
           >
             {safeAvatarUrl ? (
