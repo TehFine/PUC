@@ -385,7 +385,7 @@
   .sw-trace-topbar {
     height: 54px;
     box-sizing: border-box;
-    border-top: 1px solid #dfdeda;
+    border-top: none;
     border-bottom: 1px solid #e2e1dd;
     box-shadow: 0 2px 6px rgba(20, 20, 20, 0.045);
   }
