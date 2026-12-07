@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import { ConfirmDialog, Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { useNetworkQuality } from "@/lib/network";
 import {
+  materializeOfflineSlotBlob,
   type OfflineMediaSlot,
   type OfflineOutboxItem,
   removeOfflineOutboxItem,
@@ -38,6 +39,69 @@ export function formatSyncTimestamp(iso: string): string {
   }
 }
 
+interface ManagedBlobUrlEntry {
+  url: string;
+  refs: number;
+  revokeTimer: ReturnType<typeof setTimeout> | null;
+}
+
+const slotBlobUrlCache = new WeakMap<OfflineMediaSlot, ManagedBlobUrlEntry>();
+
+function retainSlotBlobUrl(slot: OfflineMediaSlot): string | null {
+  if (slot.isVideo || typeof URL === "undefined") return null;
+  const existing = slotBlobUrlCache.get(slot);
+  if (existing) {
+    if (existing.revokeTimer !== null) {
+      clearTimeout(existing.revokeTimer);
+      existing.revokeTimer = null;
+    }
+    existing.refs += 1;
+    return existing.url;
+  }
+  const liveBlob = materializeOfflineSlotBlob(slot);
+  if (!liveBlob) return null;
+  const created: ManagedBlobUrlEntry = {
+    url: URL.createObjectURL(liveBlob),
+    refs: 1,
+    revokeTimer: null,
+  };
+  slotBlobUrlCache.set(slot, created);
+  return created.url;
+}
+
+function releaseSlotBlobUrl(slot: OfflineMediaSlot): void {
+  const existing = slotBlobUrlCache.get(slot);
+  if (!existing) return;
+  existing.refs = Math.max(0, existing.refs - 1);
+  if (existing.refs === 0 && existing.revokeTimer === null) {
+    existing.revokeTimer = setTimeout(() => {
+      const latest = slotBlobUrlCache.get(slot);
+      if (latest && latest.refs === 0) {
+        URL.revokeObjectURL(latest.url);
+        slotBlobUrlCache.delete(slot);
+      }
+    }, 250);
+  }
+}
+
+function useSlotObjectUrl(slot: OfflineMediaSlot): string | null {
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const before = slotBlobUrlCache.get(slot)?.url ?? null;
+      const after = retainSlotBlobUrl(slot);
+      if (before !== after) {
+        onStoreChange();
+      }
+      return () => {
+        releaseSlotBlobUrl(slot);
+      };
+    },
+    [slot],
+  );
+  const getSnapshot = useCallback(() => slotBlobUrlCache.get(slot)?.url ?? null, [slot]);
+  return useSyncExternalStore(subscribe, getSnapshot, () => null);
+}
+
 export function LocalSlotPreview({
   slot,
   className = "offline-thumb-box",
@@ -45,29 +109,28 @@ export function LocalSlotPreview({
   slot: OfflineMediaSlot;
   className?: string;
 }) {
-  const blobUrl = useMemo(() => {
-    if (!slot.blob || slot.isVideo || typeof URL === "undefined") {
-      return null;
-    }
-    return URL.createObjectURL(slot.blob);
-  }, [slot.blob, slot.isVideo]);
+  const blobUrl = useSlotObjectUrl(slot);
+  const slotIdentity = `${slot.sha256 ?? ""}:${slot.fileName}:${slot.sizeBytes}`;
+  const [brokenIdentity, setBrokenIdentity] = useState<string | null>(null);
+  const imgBroken = brokenIdentity === slotIdentity;
 
-  useEffect(() => {
-    if (!blobUrl) return;
-    return () => {
-      URL.revokeObjectURL(blobUrl);
-    };
-  }, [blobUrl]);
-
-  const imgSrc =
-    blobUrl ?? (!slot.isVideo && isSafeMediaUrl(slot.uploadedUrl) ? slot.uploadedUrl : null);
+  const imgSrc = !imgBroken
+    ? blobUrl ?? (!slot.isVideo && isSafeMediaUrl(slot.uploadedUrl) ? slot.uploadedUrl : null)
+    : null;
 
   if (slot.isVideo) {
-    if (isSafeRasterDataUrl(slot.posterDataUrl)) {
+    if (isSafeRasterDataUrl(slot.posterDataUrl) && !imgBroken) {
       return (
         <div className={className} title={slot.fileName}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={slot.posterDataUrl} alt={slot.fileName} className="offline-thumb-img" loading="lazy" decoding="async" />
+          <img
+            src={slot.posterDataUrl}
+            alt={slot.fileName}
+            className="offline-thumb-img"
+            loading="lazy"
+            decoding="async"
+            onError={() => setBrokenIdentity(slotIdentity)}
+          />
         </div>
       );
     }
@@ -83,7 +146,12 @@ export function LocalSlotPreview({
     return (
       <div className={className} title={slot.fileName}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={imgSrc} alt={slot.fileName} className="offline-thumb-img" />
+        <img
+          src={imgSrc}
+          alt={slot.fileName}
+          className="offline-thumb-img"
+          onError={() => setBrokenIdentity(slotIdentity)}
+        />
       </div>
     );
   }
@@ -91,7 +159,7 @@ export function LocalSlotPreview({
   return (
     <div className={`${className} is-video`} title={slot.fileName}>
       <span>ẢNH</span>
-      <small>{slot.uploadedId ? "Đã tải" : "Trong máy"}</small>
+      <small>{slot.uploadedId ? "Đã tải" : imgBroken ? "Cần chọn lại" : "Trong máy"}</small>
     </div>
   );
 }

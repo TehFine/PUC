@@ -10,7 +10,11 @@ import {
   type UploadPurpose,
 } from "@/lib/api-client";
 import { getNetworkQualitySnapshot, isLowEndDevice } from "@/lib/network";
-import { isDeviceOfflineNow, type OfflineMediaSlot } from "@/lib/offline-sync";
+import {
+  isDeviceOfflineNow,
+  materializeOfflineSlotBlob,
+  type OfflineMediaSlot,
+} from "@/lib/offline-sync";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import { FieldCameraCaptureModal } from "./FieldEvidenceCapture";
 import {
@@ -234,19 +238,20 @@ export interface UseMultiPhotoPickerOptions {
 function buildInitialPickerItems(options: UseMultiPhotoPickerOptions): MultiMediaItem[] {
   if (options.initialDraftSlots && options.initialDraftSlots.length > 0) {
     return options.initialDraftSlots.map((slot, idx) => {
+      const liveBlob = materializeOfflineSlotBlob(slot) ?? undefined;
       let previewUrl: string | null = null;
       let revokeOnCleanup = false;
       if (slot.isVideo) {
         previewUrl = slot.posterDataUrl ?? null;
-      } else if (slot.blob && typeof URL !== "undefined") {
-        previewUrl = URL.createObjectURL(slot.blob);
+      } else if (liveBlob && typeof URL !== "undefined") {
+        previewUrl = URL.createObjectURL(liveBlob);
         revokeOnCleanup = true;
       } else if (slot.uploadedUrl && isSafeMediaUrl(slot.uploadedUrl)) {
         previewUrl = slot.uploadedUrl;
       }
       const fileObj =
-        slot.blob && typeof File !== "undefined"
-          ? new File([slot.blob], slot.fileName || `anh-${idx + 1}.webp`, {
+        liveBlob && typeof File !== "undefined"
+          ? new File([liveBlob], slot.fileName || `anh-${idx + 1}.webp`, {
             type: slot.mimeType || (slot.isVideo ? "video/mp4" : "image/webp"),
           })
           : undefined;
@@ -254,13 +259,13 @@ function buildInitialPickerItems(options: UseMultiPhotoPickerOptions): MultiMedi
         key: `draft-slot-${idx}-${slot.sha256 ?? slot.fileName}-${Math.random().toString(36).slice(2, 6)}`,
         name: slot.fileName || (slot.isVideo ? `Video hiện trường #${idx + 1}` : `Ảnh hiện trường #${idx + 1}`),
         isVideo: slot.isVideo,
-        sizeBytes: slot.sizeBytes || slot.blob?.size,
+        sizeBytes: slot.sizeBytes || liveBlob?.size,
         durationSec: slot.durationSec ?? null,
         posterDataUrl: slot.posterDataUrl ?? null,
         previewUrl,
         revokeOnCleanup,
         file: fileObj,
-        blob: slot.blob,
+        blob: liveBlob,
         precompressed: !slot.isVideo,
         sha256: slot.sha256,
         captureSource: slot.captureSource,
@@ -377,6 +382,24 @@ export function useMultiPhotoPicker(purpose: UploadPurpose, options: UseMultiPho
   }, [enableBackgroundUpload, purpose]);
 
   useEffect(() => {
+    // Trong React Strict Mode (khi phát triển), lần hủy giả lập đầu tiên sẽ thu hồi blobUrl khởi tạo từ useState;
+    // tự động cấp lại blobUrl sống ngay khi remount để ảnh xem trước không bao giờ hiện biểu tượng gãy.
+    if (typeof URL !== "undefined") {
+      const needsRefresh = itemsRef.current.some(
+        (it) => it.revokeOnCleanup && !it.previewUrl && Boolean(it.blob),
+      );
+      if (needsRefresh) {
+        const refreshed = itemsRef.current.map((it) => {
+          if (it.revokeOnCleanup && !it.previewUrl && it.blob) {
+            return { ...it, previewUrl: URL.createObjectURL(it.blob) };
+          }
+          return it;
+        });
+        itemsRef.current = refreshed;
+        setItems(refreshed);
+      }
+    }
+
     const abortBg = () => {
       bgAbortRef.current?.abort();
       bgAbortRef.current = null;
@@ -396,11 +419,14 @@ export function useMultiPhotoPicker(purpose: UploadPurpose, options: UseMultiPho
       window.removeEventListener(AUTH_LOGOUT_EVENT, abortBg);
       window.removeEventListener(AUTH_EXPIRED_EVENT, abortBg);
       window.removeEventListener(AUTH_SCOPE_CHANGED_EVENT, abortBg);
-      for (const item of itemsRef.current) {
-        if (item.revokeOnCleanup && item.previewUrl) {
-          URL.revokeObjectURL(item.previewUrl);
+      const cleared = itemsRef.current.map((it) => {
+        if (it.revokeOnCleanup && it.previewUrl) {
+          URL.revokeObjectURL(it.previewUrl);
+          return { ...it, previewUrl: null };
         }
-      }
+        return it;
+      });
+      itemsRef.current = cleared;
     };
   }, [pumpBackgroundUpload]);
 

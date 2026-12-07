@@ -95,9 +95,73 @@ export interface OfflineMediaSlot {
   sha256?: string;
   captureSource?: "in_app_camera" | "camera" | "upload";
   capturedAtIso?: string;
+  /** Mảng byte nhị phân độc lập lưu trực tiếp trong IndexedDB (không bao giờ bị trình duyệt thu hồi handle như Blob khi ghi đè bản ghi). */
+  bytes?: ArrayBuffer;
   blob?: Blob;
   uploadedId?: number;
   uploadedUrl?: string;
+}
+
+/**
+ * Tái tạo đối tượng `Blob` sống trong RAM từ mảng `bytes: ArrayBuffer` lưu trong IndexedDB
+ * (hoặc dùng `slot.blob` nếu còn hợp lệ), chống triệt để lỗi mất/rỗng Blob trên Safari và Chromium sau khi tải lại trang hoặc cập nhật bản ghi.
+ */
+export function materializeOfflineSlotBlob(slot: OfflineMediaSlot): Blob | null {
+  const mime = slot.mimeType || (slot.isVideo ? "video/mp4" : "image/webp");
+  if (slot.bytes instanceof ArrayBuffer && slot.bytes.byteLength > 0) {
+    return new Blob([slot.bytes], { type: mime });
+  }
+  if (slot.bytes && ArrayBuffer.isView(slot.bytes)) {
+    const view = slot.bytes as ArrayBufferView;
+    if (view.byteLength > 0) {
+      const copy = new Uint8Array(view.byteLength);
+      copy.set(new Uint8Array(view.buffer, view.byteOffset, view.byteLength));
+      return new Blob([copy], { type: mime });
+    }
+  }
+  if (slot.blob instanceof Blob && slot.blob.size > 0) {
+    return slot.blob;
+  }
+  return null;
+}
+
+function hydrateMediaSlotsFromIdb(slots: OfflineMediaSlot[] | undefined): OfflineMediaSlot[] {
+  if (!Array.isArray(slots)) return [];
+  return slots.map((slot) => {
+    const hydratedBlob = materializeOfflineSlotBlob(slot);
+    return hydratedBlob ? { ...slot, blob: hydratedBlob } : { ...slot };
+  });
+}
+
+async function ensureSlotsHaveDetachedBytes(
+  slots: OfflineMediaSlot[],
+  keepBytesWhenUploaded = false,
+): Promise<OfflineMediaSlot[]> {
+  const out: OfflineMediaSlot[] = [];
+  for (const slot of slots) {
+    if (slot.uploadedId && slot.uploadedId > 0 && !keepBytesWhenUploaded) {
+      out.push({ ...slot, bytes: undefined, blob: undefined });
+      continue;
+    }
+    let bytes = slot.bytes instanceof ArrayBuffer && slot.bytes.byteLength > 0 ? slot.bytes : undefined;
+    if (!bytes && slot.blob instanceof Blob && slot.blob.size > 0) {
+      try {
+        const ab = await slot.blob.arrayBuffer();
+        if (ab.byteLength > 0) {
+          bytes = ab;
+          slot.bytes = ab;
+        }
+      } catch {
+        bytes = undefined;
+      }
+    }
+    if (bytes) {
+      out.push({ ...slot, bytes, blob: undefined });
+    } else {
+      out.push({ ...slot });
+    }
+  }
+  return out;
 }
 
 export interface OfflineFieldDraft {
@@ -806,7 +870,9 @@ async function listUserOutboxItems(userId: number | null): Promise<OfflineOutbox
     const tx = db.transaction(STORE_OUTBOX, "readonly");
     const index = tx.objectStore(STORE_OUTBOX).index("by_user");
     const rows = (await idbReq(index.getAll(userId))) as OfflineOutboxItem[];
-    return rows.sort((a, b) => a.createdAt - b.createdAt);
+    return rows
+      .map((row) => ({ ...row, mediaSlots: hydrateMediaSlotsFromIdb(row.mediaSlots) }))
+      .sort((a, b) => a.createdAt - b.createdAt);
   } catch {
     return [];
   }
@@ -820,7 +886,9 @@ async function listUserDraftsAll(userId: number | null): Promise<OfflineFieldDra
     const tx = db.transaction(STORE_DRAFTS, "readonly");
     const index = tx.objectStore(STORE_DRAFTS).index("by_user");
     const rows = (await idbReq(index.getAll(userId))) as OfflineFieldDraft[];
-    return rows.sort((a, b) => b.updatedAt - a.updatedAt);
+    return rows
+      .map((row) => ({ ...row, mediaSlots: hydrateMediaSlotsFromIdb(row.mediaSlots) }))
+      .sort((a, b) => b.updatedAt - a.updatedAt);
   } catch {
     return [];
   }
@@ -873,9 +941,11 @@ async function putFieldDraftRecord(draft: OfflineFieldDraft): Promise<void> {
   if (!db || !db.objectStoreNames.contains(STORE_DRAFTS)) {
     throw new Error("Thiết bị không hỗ trợ lưu trữ ảnh tạm ngoại tuyến IndexedDB.");
   }
+  const persistedSlots = await ensureSlotsHaveDetachedBytes(draft.mediaSlots, true);
+  const recordForIdb: OfflineFieldDraft = { ...draft, mediaSlots: persistedSlots };
   const writeOnce = async () => {
     const tx = db.transaction(STORE_DRAFTS, "readwrite");
-    tx.objectStore(STORE_DRAFTS).put(draft);
+    tx.objectStore(STORE_DRAFTS).put(recordForIdb);
     await idbTxDone(tx);
   };
   try {
@@ -952,8 +1022,10 @@ async function deleteFieldDraftRecordById(id: string): Promise<void> {
 async function putOutboxItem(item: OfflineOutboxItem): Promise<void> {
   const db = await openOfflineDb();
   if (!db) throw new Error("Thiết bị không hỗ trợ lưu trữ ngoại tuyến IndexedDB.");
+  const persistedSlots = await ensureSlotsHaveDetachedBytes(item.mediaSlots, false);
+  const recordForIdb: OfflineOutboxItem = { ...item, mediaSlots: persistedSlots };
   const tx = db.transaction(STORE_OUTBOX, "readwrite");
-  tx.objectStore(STORE_OUTBOX).put(item);
+  tx.objectStore(STORE_OUTBOX).put(recordForIdb);
   await idbTxDone(tx);
   broadcastOfflineOutboxChange(item.userId);
 }
@@ -965,6 +1037,8 @@ async function putOutboxItem(item: OfflineOutboxItem): Promise<void> {
 async function updateOutboxItemIfPresent(item: OfflineOutboxItem): Promise<boolean> {
   const db = await openOfflineDb();
   if (!db) return false;
+  const persistedSlots = await ensureSlotsHaveDetachedBytes(item.mediaSlots, false);
+  const recordForIdb: OfflineOutboxItem = { ...item, mediaSlots: persistedSlots };
   const tx = db.transaction(STORE_OUTBOX, "readwrite");
   const store = tx.objectStore(STORE_OUTBOX);
   const current = (await idbReq(store.get(item.id))) as OfflineOutboxItem | undefined;
@@ -972,7 +1046,7 @@ async function updateOutboxItemIfPresent(item: OfflineOutboxItem): Promise<boole
     await idbTxDone(tx).catch(() => undefined);
     return false;
   }
-  store.put(item);
+  store.put(recordForIdb);
   await idbTxDone(tx);
   return true;
 }
@@ -1002,7 +1076,8 @@ async function readOwnOutboxItem(id: string): Promise<OfflineOutboxItem | null> 
   try {
     const tx = db.transaction(STORE_OUTBOX, "readonly");
     const existing = (await idbReq(tx.objectStore(STORE_OUTBOX).get(id))) as OfflineOutboxItem | undefined;
-    return existing && existing.userId === activeSyncUserId ? existing : null;
+    if (!existing || existing.userId !== activeSyncUserId) return null;
+    return { ...existing, mediaSlots: hydrateMediaSlotsFromIdb(existing.mediaSlots) };
   } catch {
     return null;
   }
@@ -1049,22 +1124,15 @@ export async function retryOfflineOutboxItem(
     toast.info("Bản ghi đang trong tiến trình đồng bộ lên máy chủ");
     return "busy";
   }
-  const db = await openOfflineDb();
-  if (!db) return "busy";
-  const tx = db.transaction(STORE_OUTBOX, "readwrite");
-  const store = tx.objectStore(STORE_OUTBOX);
-  const existing = (await idbReq(store.get(id))) as OfflineOutboxItem | undefined;
-  if (!existing || existing.userId !== own.userId) {
-    await idbTxDone(tx).catch(() => undefined);
+  own.status = "queued";
+  own.nextRetryAt = 0;
+  own.lastError = null;
+  const updated = await updateOutboxItemIfPresent(own);
+  if (!updated) {
     await refreshOfflineQueueState();
     toast.success("Bản ghi này đã được tự đồng bộ lên hệ thống trước đó");
     return "already-synced";
   }
-  existing.status = "queued";
-  existing.nextRetryAt = 0;
-  existing.lastError = null;
-  store.put(existing);
-  await idbTxDone(tx);
   broadcastOfflineOutboxChange(own.userId);
   await refreshOfflineQueueState();
   void triggerOfflineSyncNow(true);
@@ -1282,21 +1350,35 @@ async function prepareCompressedMediaSlots(
             : item.file.name;
       }
 
-      const sha256 = item.sha256 ?? (await computeBlobSha256Hex(compressedBlob));
+      let detachedBytes: ArrayBuffer;
+      try {
+        detachedBytes = await compressedBlob.arrayBuffer();
+      } catch {
+        throw new Error("Không đọc được tệp ảnh đính kèm trên thiết bị. Vui lòng chọn hoặc chụp lại ảnh.");
+      }
+      if (!detachedBytes || detachedBytes.byteLength === 0) {
+        throw new Error("Tệp ảnh đính kèm đang bị rỗng. Vui lòng chọn hoặc chụp lại ảnh.");
+      }
+
+      const resolvedMime =
+        compressedBlob.type || item.file?.type || (item.isVideo ? "video/mp4" : "image/webp");
+      const freshMemoryBlob = new Blob([detachedBytes], { type: resolvedMime });
+      const sha256 = item.sha256 ?? (await computeBlobSha256Hex(freshMemoryBlob));
 
       slots.push({
         slotKey: group.slotKey,
         purpose: group.purpose,
         fileName: finalName,
-        mimeType: compressedBlob.type || item.file?.type || (item.isVideo ? "video/mp4" : "image/webp"),
-        sizeBytes: compressedBlob.size,
+        mimeType: resolvedMime,
+        sizeBytes: detachedBytes.byteLength,
         isVideo: item.isVideo,
         durationSec: item.durationSec,
         posterDataUrl: item.posterDataUrl,
         sha256,
         captureSource: item.captureSource,
         capturedAtIso: item.capturedAtIso,
-        blob: compressedBlob,
+        bytes: detachedBytes,
+        blob: freshMemoryBlob,
         uploadedId: hasUploaded ? item.uploadedId : undefined,
         uploadedUrl: hasUploaded ? item.uploadedUrl : undefined,
       });
@@ -1334,10 +1416,32 @@ async function uploadSingleSlot(
   if (slot.uploadedId && slot.uploadedId > 0) {
     return { id: slot.uploadedId, url: slot.uploadedUrl ?? `/api/uploads/${slot.uploadedId}` };
   }
-  if (!slot.blob) {
-    throw new Error(`Không đọc được dữ liệu tệp "${slot.fileName}" đã lưu trên thiết bị.`);
+
+  let rawBuffer: ArrayBuffer | null =
+    slot.bytes instanceof ArrayBuffer && slot.bytes.byteLength > 0 ? slot.bytes : null;
+  if (!rawBuffer && slot.blob instanceof Blob && slot.blob.size > 0) {
+    try {
+      const ab = await slot.blob.arrayBuffer();
+      if (ab.byteLength > 0) {
+        rawBuffer = ab;
+        slot.bytes = ab;
+      }
+    } catch {
+      rawBuffer = null;
+    }
   }
-  const sha256 = slot.sha256 ?? (await computeBlobSha256Hex(slot.blob));
+  if (!rawBuffer || rawBuffer.byteLength === 0) {
+    throw new Error(
+      "Ảnh đính kèm từ phiên cũ không còn đọc được trên thiết bị. Vui lòng bấm Hủy bản chờ và ghi lại nhật ký mới.",
+    );
+  }
+
+  const mimeType = slot.mimeType || (slot.isVideo ? "video/mp4" : "image/webp");
+  const memoryBlob = new Blob([rawBuffer], { type: mimeType });
+  slot.blob = memoryBlob;
+  slot.sizeBytes = rawBuffer.byteLength;
+
+  const sha256 = slot.sha256 ?? (await computeBlobSha256Hex(memoryBlob));
   if (sha256) slot.sha256 = sha256;
 
   // Khi thử lại từ vùng sóng yếu hoặc tải nền bản nháp: hỏi trước bằng 80 byte GET xem máy chủ đã nhận tệp chưa
@@ -1355,7 +1459,7 @@ async function uploadSingleSlot(
   }
 
   const timeoutMs = slot.isVideo ? VIDEO_UPLOAD_TIMEOUT_MS : PHOTO_UPLOAD_TIMEOUT_MS;
-  const uploaded = await api.upload(slot.blob, slot.purpose, slot.fileName, {
+  const uploaded = await api.upload(memoryBlob, slot.purpose, slot.fileName, {
     signal: authScopedSignal(authSignal, timeoutMs),
     sha256,
   });
@@ -1514,6 +1618,7 @@ export async function submitFieldRecordWithOfflineQueue<TResponse = unknown>(
           const uploaded = await uploadSingleSlot(slot, fastInlineSignal, false);
           slot.uploadedId = uploaded.id;
           slot.uploadedUrl = uploaded.url;
+          slot.bytes = undefined;
           slot.blob = undefined;
           await updateOutboxItemIfPresent(item);
           done += 1;
@@ -1711,7 +1816,7 @@ async function runSyncLoopInternal(
       return false;
     });
     const draftsNeedingPreUpload = initialAllDrafts.filter((d) =>
-      d.mediaSlots.some((s) => !s.uploadedId && Boolean(s.blob)),
+      d.mediaSlots.some((s) => !s.uploadedId && Boolean(materializeOfflineSlotBlob(s))),
     );
     if (candidates.length === 0 && draftsNeedingPreUpload.length === 0) {
       earlyExitHandled = true;
@@ -1790,6 +1895,7 @@ async function runSyncLoopInternal(
           const uploaded = await uploadSingleSlot(slot, owner.signal, Boolean(slot.sha256));
           slot.uploadedId = uploaded.id;
           slot.uploadedUrl = uploaded.url;
+          slot.bytes = undefined;
           slot.blob = undefined;
           uploadedFiles += 1;
           madeSlotProgress = true;
@@ -1871,7 +1977,13 @@ async function runSyncLoopInternal(
           await updateOutboxItemIfPresent(item);
           break;
         }
-        if (isTransientNetworkError(err)) {
+        const isInterruptedUpload =
+          err instanceof ApiError &&
+          err.status === 400 &&
+          item.attempts < 4 &&
+          (err.message.includes("bị gián đoạn do mạng yếu") ||
+            err.message.includes("bị ngắt quãng giữa chừng do đường truyền yếu"));
+        if (isTransientNetworkError(err) || isInterruptedUpload) {
           // Nếu lượt này đã tải thêm được ít nhất 1 ảnh mới thì đặt lại bộ đếm backoff để các ảnh kế tiếp lên đều đặn.
           const nextAttempts = madeSlotProgress ? 0 : item.attempts + 1;
           const backoffMs = madeSlotProgress
@@ -1902,7 +2014,7 @@ async function runSyncLoopInternal(
     if (!isDeviceOfflineNow() && owner.isOwner()) {
       const freshDrafts = await listUserDraftsAll(uid);
       const pendingDrafts = freshDrafts.filter((d) =>
-        d.mediaSlots.some((s) => !s.uploadedId && Boolean(s.blob)),
+        d.mediaSlots.some((s) => !s.uploadedId && Boolean(materializeOfflineSlotBlob(s))),
       );
       if (pendingDrafts.length > 0) {
         const split = splitDrafts(freshDrafts);
@@ -1916,7 +2028,7 @@ async function runSyncLoopInternal(
           let draftChanged = false;
           for (const slot of draft.mediaSlots) {
             if (slot.uploadedId && slot.uploadedId > 0) continue;
-            if (!slot.blob) continue;
+            if (!materializeOfflineSlotBlob(slot)) continue;
             if (isDeviceOfflineNow() || !owner.isOwner()) break;
             try {
               const uploaded = await uploadSingleSlot(slot, owner.signal, true);
