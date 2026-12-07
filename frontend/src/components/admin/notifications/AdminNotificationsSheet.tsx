@@ -395,7 +395,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                   <span className="notif-detail-category" style={{ color: toneTextColor(selectedMeta.tone) }}>
                     <PublicIcon
                       src={selectedIcon.src}
-                      size={19}
+                      size={selectedIcon.detailSize ?? 19}
                       color={selectedIcon.color}
                       aria-hidden="true"
                     />
@@ -511,7 +511,10 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                                   }${isSecurityWarningNotification(item) ? " is-security" : ""}`}
                                 onClick={() => handleSelect(item)}
                               >
-                                <span className="admin-notif-lead-slot" aria-hidden="true">
+                                <span
+                                  className={`admin-notif-lead-slot${notifIcon.isIllustration ? " is-illustration" : ""}`}
+                                  aria-hidden="true"
+                                >
                                   <PublicIcon
                                     src={notifIcon.src}
                                     size={notifIcon.size ?? 22}

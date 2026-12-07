@@ -827,7 +827,7 @@ export function PortalNotificationsDrawerSheet({
             <span className="notif-detail-category" style={{ color: selectedCategory.color }}>
               <PublicIcon
                 src={selectedIcon.src}
-                size={19}
+                size={selectedIcon.detailSize ?? 19}
                 color={selectedIcon.color}
                 aria-hidden="true"
               />
@@ -935,7 +935,10 @@ export function PortalNotificationsDrawerSheet({
                             }
                           }}
                         >
-                          <span className="pt-notif-lead-slot" aria-hidden="true">
+                          <span
+                            className={`pt-notif-lead-slot${notifIcon.isIllustration ? " is-illustration" : ""}`}
+                            aria-hidden="true"
+                          >
                             <PublicIcon
                               src={notifIcon.src}
                               size={notifIcon.size ?? 22}

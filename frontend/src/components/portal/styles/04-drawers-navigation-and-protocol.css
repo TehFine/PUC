@@ -3369,8 +3369,29 @@
   align-self: center;
 }
 
+.pt-notif-lead-slot.is-illustration {
+  width: 42px;
+  height: 42px;
+}
+
+.pt-notif-lead-slot.is-illustration .pt-notif-lead-icon {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .pt-notif-lead-slot.is-illustration {
+    width: 38px;
+    height: 38px;
+  }
+}
+
 .pt-notif-item.is-read .pt-notif-lead-slot {
   opacity: 0.78;
+}
+
+.pt-notif-item.is-read .pt-notif-lead-slot.is-illustration {
+  opacity: 0.86;
 }
 
 .pt-notif-lead-icon {

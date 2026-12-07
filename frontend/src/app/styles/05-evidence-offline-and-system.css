@@ -2810,8 +2810,22 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   align-self: center;
 }
 
+.admin-notif-lead-slot.is-illustration {
+  width: 42px;
+  height: 42px;
+}
+
+.admin-notif-lead-slot.is-illustration .admin-notif-lead-icon {
+  width: 100%;
+  height: 100%;
+}
+
 .admin-notif-card.is-read .admin-notif-lead-slot {
   opacity: 0.78;
+}
+
+.admin-notif-card.is-read .admin-notif-lead-slot.is-illustration {
+  opacity: 0.86;
 }
 
 .admin-notif-lead-icon {
@@ -2895,6 +2909,11 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   .admin-notif-card.has-lead-icon {
     padding: 11px 13px;
     gap: 11px;
+  }
+
+  .admin-notif-lead-slot.is-illustration {
+    width: 38px;
+    height: 38px;
   }
 
   .admin-notif-card-title {
