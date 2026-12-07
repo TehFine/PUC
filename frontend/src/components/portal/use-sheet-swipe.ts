@@ -124,6 +124,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       unlockScroller();
       delete sheet.dataset.dragging;
       sheet.style.willChange = "auto";
+      sheet.style.backfaceVisibility = "visible";
+      sheet.style.setProperty("-webkit-backface-visibility", "visible");
       if (offset !== 0) {
         sheet.style.transition = "";
         sheet.style.transform = "";
@@ -145,6 +147,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       delete sheet.dataset.animating;
       sheet.dataset.dragging = "true";
       sheet.style.willChange = "transform";
+      sheet.style.backfaceVisibility = "hidden";
+      sheet.style.setProperty("-webkit-backface-visibility", "hidden");
       sheet.style.setProperty("animation", "none", "important");
       sheet.style.transition = "none";
       lockScroller();
@@ -156,6 +160,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       snapTimer = setTimeout(() => {
         delete sheet.dataset.dragging;
         sheet.style.willChange = "auto";
+        sheet.style.backfaceVisibility = "visible";
+        sheet.style.setProperty("-webkit-backface-visibility", "visible");
         sheet.style.transition = "";
         sheet.style.transform = "";
         snapTimer = null;
@@ -180,6 +186,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       } else {
         delete sheet.dataset.dragging;
         sheet.style.willChange = "auto";
+        sheet.style.backfaceVisibility = "visible";
+        sheet.style.setProperty("-webkit-backface-visibility", "visible");
         sheet.style.transition = "";
       }
       offset = 0;

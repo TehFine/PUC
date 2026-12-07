@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type RefObject } from "react";
+import { isKeyboardModalityActive } from "./popup-motion";
 
 const PICKER_INPUT_TYPES = new Set([
   "date",
@@ -25,18 +26,46 @@ const NON_TEXT_INPUT_TYPES = new Set([
 ]);
 
 /**
- * Kiểm tra phần tử có phải ô nhập liệu mở bàn phím ảo (input văn bản/số, textarea, select, contenteditable) hay không.
+ * Kiểm tra phần tử có phải ô nhập liệu mở bàn phím ảo (input văn bản/số/tìm kiếm, textarea, contenteditable) hay không.
+ * Lưu ý: `<select>` và `<input type="date" | "time" | ...>` mở bảng chọn gốc của hệ điều hành chứ không mở bàn phím gõ chữ,
+ * nên tách riêng qua `isNativePickerElement` để không bật nhầm trạng thái `data-kb-open` gây đổi nền hộp thoại.
  */
 export function isTextEntryElement(el: Element | null | undefined): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false;
   if (el.isContentEditable) return true;
   const tag = el.tagName;
-  if (tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (tag === "TEXTAREA") return true;
   if (tag === "INPUT") {
     const inputType = ((el as HTMLInputElement).type || "text").toLowerCase();
     return !NON_TEXT_INPUT_TYPES.has(inputType);
   }
   return false;
+}
+
+function isNativePickerElement(el: Element | null | undefined): el is HTMLElement {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.tagName === "SELECT") return true;
+  if (el.tagName === "INPUT") {
+    const inputType = ((el as HTMLInputElement).type || "").toLowerCase();
+    return PICKER_INPUT_TYPES.has(inputType);
+  }
+  return false;
+}
+
+function flushDialogSurfacePaint(panel: HTMLElement): void {
+  if (!panel.isConnected) return;
+  if (
+    panel.dataset.animating === "true" ||
+    panel.dataset.dragging === "true" ||
+    panel.dataset.closing === "true"
+  ) {
+    return;
+  }
+  panel.style.transform = "";
+  panel.style.willChange = "auto";
+  panel.style.backfaceVisibility = "visible";
+  panel.style.setProperty("-webkit-backface-visibility", "visible");
+  void panel.offsetHeight;
 }
 
 function isScrollableY(el: HTMLElement): boolean {
@@ -239,9 +268,13 @@ export function useDialogKeyboardViewport(
     if (!backdrop || !panel) return;
 
     const vv = window.visualViewport;
-    // Lưu chiều cao khung hình tối đa khi chưa bật bàn phím (chỉ làm mới khi xoay ngang/dọc màn hình),
-    // tuyệt đối không ghi đè bằng chiều cao lúc đang chuyển tiếp giữa 2 ô nhập liệu!
-    let maxViewportHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
+    // Theo dõi chiều cao chuẩn khi chưa mở bàn phím; tự động cập nhật lại khi không còn focus ô gõ chữ
+    // để việc thu phóng cửa sổ hoặc ẩn/hiện thanh địa chỉ không làm kẹt trạng thái bàn phím.
+    let baselineHeight = Math.max(
+      window.innerHeight,
+      document.documentElement.clientHeight,
+      vv ? vv.height : 0,
+    );
     let kbOpen = false;
     let focusTimers: number[] = [];
     let settleRaf = 0;
@@ -259,62 +292,64 @@ export function useDialogKeyboardViewport(
     };
 
     const clearViewportStyles = () => {
+      const hadKbAttr = kbOpen || backdrop.dataset.kbOpen === "true";
       kbOpen = false;
       delete backdrop.dataset.kbOpen;
       backdrop.style.removeProperty("--vv-height");
       backdrop.style.removeProperty("--vv-top");
       backdrop.style.removeProperty("--kb-full-height");
       backdrop.style.removeProperty("--kb-inset");
+      if (hadKbAttr) {
+        flushDialogSurfacePaint(panel);
+      }
     };
 
     const syncViewport = () => {
       if (isClosingRef?.current || panel.dataset.closing === "true") return;
       if (!vv || vv.scale > 1.02) {
-        if (kbOpen) clearViewportStyles();
+        if (kbOpen || backdrop.dataset.kbOpen === "true") clearViewportStyles();
         return;
       }
-
-      maxViewportHeight = Math.max(
-        maxViewportHeight,
-        window.innerHeight,
-        document.documentElement.clientHeight,
-        vv.height,
-      );
-      const kbInset = Math.max(0, Math.round(maxViewportHeight - vv.height));
 
       const active = document.activeElement;
       const focusedInside = isTextEntryElement(active) && panel.contains(active);
 
-      // Nếu trình duyệt di động tự dịch visualViewport.offsetTop lên để tránh bàn phím,
-      // hoặc chiều cao vùng nhìn thu hẹp > 80px khi đang đặt con trỏ trong biểu mẫu:
-      // giữ nguyên chiều cao toàn màn hình (--kb-full-height) để nút chân popup nằm yên ở đáy dưới bàn phím,
-      // đồng thời cấp đệm cuộn (--kb-inset) để mọi ô nhập đều kéo được lên trên bàn phím.
-      const heightDrop = Math.max(maxViewportHeight - vv.height, window.innerHeight - vv.height);
-      const viewportShifted = vv.offsetTop > 1 || heightDrop > 80;
+      if (!focusedInside && vv.offsetTop <= 1) {
+        baselineHeight = Math.max(
+          window.innerHeight,
+          document.documentElement.clientHeight,
+          vv.height,
+        );
+      } else {
+        baselineHeight = Math.max(
+          baselineHeight,
+          window.innerHeight,
+          document.documentElement.clientHeight,
+          vv.height,
+        );
+      }
+
+      const kbInset = Math.max(0, Math.round(baselineHeight - vv.height));
+      const heightDrop = Math.max(baselineHeight - vv.height, window.innerHeight - vv.height);
+      const viewportShifted = vv.offsetTop > 2 || heightDrop > 88;
       const nextKbOpen = focusedInside && viewportShifted;
-      kbOpen = nextKbOpen;
 
       if (nextKbOpen) {
+        kbOpen = true;
         backdrop.dataset.kbOpen = "true";
         backdrop.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
         backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
-        backdrop.style.setProperty("--kb-full-height", `${Math.round(maxViewportHeight)}px`);
+        backdrop.style.setProperty("--kb-full-height", `${Math.round(baselineHeight)}px`);
         backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
-      } else if (!focusedInside && heightDrop <= 80 && vv.offsetTop <= 1) {
+      } else {
         clearViewportStyles();
-      } else if (focusedInside) {
-        backdrop.dataset.kbOpen = "true";
-        backdrop.style.setProperty("--vv-height", `${Math.round(vv.height)}px`);
-        backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
-        backdrop.style.setProperty("--kb-full-height", `${Math.round(maxViewportHeight)}px`);
-        backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
       }
 
       if (focusedInside && isTextEntryElement(active)) {
         ensureFieldVisible(active, {
           boundary: panel,
           mode: "focus",
-          keyboardOpen: true,
+          keyboardOpen: nextKbOpen,
         });
       }
     };
@@ -399,15 +434,35 @@ export function useDialogKeyboardViewport(
 
     const onFocusOut = () => {
       clearFocusTimers();
-      focusTimers.push(
-        window.setTimeout(() => {
-          if (isClosingRef?.current) return;
-          const active = document.activeElement;
-          if (!isTextEntryElement(active) || !panel.contains(active)) {
-            clearViewportStyles();
+      const settleDelays = [80, 240, 420];
+      for (let i = 0; i < settleDelays.length; i++) {
+        focusTimers.push(
+          window.setTimeout(() => {
+            if (isClosingRef?.current) return;
+            const active = document.activeElement;
+            if (!isTextEntryElement(active) || !panel.contains(active)) {
+              clearViewportStyles();
+              flushDialogSurfacePaint(panel);
+            } else {
+              syncViewport();
+            }
+          }, settleDelays[i]),
+        );
+      }
+    };
+
+    const onPickerChange = (event: Event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!isNativePickerElement(target) || !panel.contains(target)) return;
+      if (!isKeyboardModalityActive()) {
+        window.requestAnimationFrame(() => {
+          if (document.activeElement === target && !isClosingRef?.current) {
+            target.blur();
           }
-        }, 90),
-      );
+          clearViewportStyles();
+          flushDialogSurfacePaint(panel);
+        });
+      }
     };
 
     const onInput = (event: Event) => {
@@ -423,9 +478,9 @@ export function useDialogKeyboardViewport(
     };
 
     const onOrientationChange = () => {
-      maxViewportHeight = 0;
+      baselineHeight = 0;
       window.setTimeout(() => {
-        maxViewportHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
+        baselineHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
         syncViewport();
       }, 180);
     };
@@ -434,6 +489,7 @@ export function useDialogKeyboardViewport(
     panel.addEventListener("touchend", onTouchEnd, { passive: true });
     panel.addEventListener("focusin", onFocusIn);
     panel.addEventListener("focusout", onFocusOut);
+    panel.addEventListener("change", onPickerChange);
     panel.addEventListener("input", onInput);
     vv?.addEventListener("resize", syncViewport);
     vv?.addEventListener("scroll", syncViewport);
@@ -445,6 +501,7 @@ export function useDialogKeyboardViewport(
       panel.removeEventListener("touchend", onTouchEnd);
       panel.removeEventListener("focusin", onFocusIn);
       panel.removeEventListener("focusout", onFocusOut);
+      panel.removeEventListener("change", onPickerChange);
       panel.removeEventListener("input", onInput);
       vv?.removeEventListener("resize", syncViewport);
       vv?.removeEventListener("scroll", syncViewport);

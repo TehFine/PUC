@@ -19,6 +19,7 @@ import {
   spawnExitCloneIfNeeded,
 } from "@/lib/popup-motion";
 import { lockRootScroll } from "@/lib/scroll-lock";
+import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { buildExcelXlsxBlob, triggerBlobDownload } from "@/utils/download";
 
 export interface BatchQrLot {
@@ -146,6 +147,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
     () => attachSmoothSheetSettle(sheetRef.current, backdropRef.current, isClosingRef),
     [],
   );
+
+  useDialogKeyboardViewport(backdropRef, sheetRef, isClosingRef);
 
   useSheetSwipe({
     sheetRef,
@@ -681,8 +684,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           border-top: none;
           box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
           overflow: hidden;
-          backface-visibility: hidden;
-          -webkit-backface-visibility: hidden;
+          color-scheme: light;
           animation: bqr-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
 
@@ -716,7 +718,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           z-index: 6;
           isolation: isolate;
           flex-shrink: 0;
-          background: transparent;
+          background: #eeeef2;
           border-bottom: none;
           touch-action: pinch-zoom;
         }
@@ -726,17 +728,14 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           position: absolute;
           left: 0;
           right: 0;
-          top: 0;
-          bottom: -22px;
-          z-index: -1;
+          top: 100%;
+          bottom: auto;
+          height: 10px;
+          z-index: 2;
           pointer-events: none;
           background: linear-gradient(
             180deg,
-            rgba(238, 238, 242, 0.9) 0%,
-            rgba(238, 238, 242, 0.79) 36%,
-            rgba(238, 238, 242, 0.62) 58%,
-            rgba(238, 238, 242, 0.34) 78%,
-            rgba(238, 238, 242, 0.11) 91%,
+            rgba(238, 238, 242, 0.92) 0%,
             rgba(238, 238, 242, 0) 100%
           );
         }
@@ -799,18 +798,20 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           transition: background-color 160ms ease, box-shadow 160ms ease;
         }
 
-        .batch-qr-close:hover {
-          background: #f7f7f5;
-          box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+        @media (hover: hover) and (pointer: fine) {
+          .batch-qr-close:hover {
+            background: #f7f7f5;
+            box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+          }
         }
 
         /* ─── Thân cuộn dọc ─── */
         .batch-qr-body {
           flex: 1;
           min-height: 0;
-          margin-top: -54px;
-          padding-top: 54px;
-          scroll-padding-top: 66px;
+          margin-top: 0;
+          padding-top: 4px;
+          scroll-padding-top: 16px;
           overflow-y: auto;
           overflow-x: hidden;
           -webkit-overflow-scrolling: touch;
@@ -912,8 +913,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           width: 100%;
           height: 38px;
           min-height: 38px;
-          background-color: #ffffff;
-          border: 1px solid #d4d4d2;
+          background-color: var(--bg-page, #eeeef2);
+          border: none;
           border-radius: 6px;
           padding: 0 12px;
           color: #121212;
@@ -923,7 +924,6 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           outline: none;
           box-sizing: border-box;
           font-variant-numeric: tabular-nums;
-          transition: border-color 160ms ease;
         }
 
         .bqr-select {
@@ -940,14 +940,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           background-size: 16px 16px;
         }
 
-        .bqr-select:hover,
-        .bqr-input:hover {
-          border-color: #9ca3af;
-        }
-
         .bqr-select:focus,
         .bqr-input:focus {
-          border-color: #14372f;
+          background-color: var(--bg-page, #eeeef2);
+          outline: none;
         }
 
         .bqr-btn {

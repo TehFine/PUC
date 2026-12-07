@@ -171,6 +171,8 @@ export function attachSmoothSheetSettle(
     panel.style.setProperty("animation", "none", "important");
     panel.style.transform = "";
     panel.style.willChange = "auto";
+    panel.style.backfaceVisibility = "visible";
+    panel.style.setProperty("-webkit-backface-visibility", "visible");
 
     if (backdrop) {
       backdrop.style.setProperty("animation", "none", "important");
@@ -221,6 +223,8 @@ export function animatePopupExit(
   delete panel.dataset.dragging;
   panel.dataset.closing = "true";
   panel.style.pointerEvents = "none";
+  panel.style.backfaceVisibility = "hidden";
+  panel.style.setProperty("-webkit-backface-visibility", "hidden");
   panel.style.setProperty("animation", "none", "important");
 
   if (panel.classList.contains("modal-confirm-sheet")) {
