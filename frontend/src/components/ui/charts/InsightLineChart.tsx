@@ -678,8 +678,8 @@ export default function InsightLineChart({
   const plotBottom = Math.floor(upperSvgHeight - (isMobile ? 25 : 27)) + 0.5;
   const plotHeight = Math.max(plotBottom - plotTop, 1);
 
-  const lowerSvgHeight = isMobile ? 96 : 106;
-  const barTop = 6.5;
+  const lowerSvgHeight = isMobile ? 114 : 124;
+  const barTop = 24.5;
   const barBottom = Math.floor(lowerSvgHeight - (isMobile ? 23 : 25)) + 0.5;
   const barPlotHeight = Math.max(barBottom - barTop, 1);
 
@@ -822,13 +822,27 @@ export default function InsightLineChart({
   const activeAxisLabel = formatShortAxisPointLabel(activeData, rangeKey);
   const formattedActiveHh = activeHouseholds.toLocaleString("vi-VN");
   const formattedActiveDecl = activeDeclarations.toLocaleString("vi-VN");
+  const upperHhReadoutText = `${formattedActiveHh} hộ`;
+  const lowerDeclReadoutText = `${formattedActiveDecl} lượt`;
 
-  const readoutHalfW = rangeKey === "1D" ? (isMobile ? 92 : 102) : isMobile ? 70 : 78;
-  const maxAnchorRight = Math.max(plotLeft + 40, width - 4);
-  const clampedReadoutX =
+  const dateReadoutHalfW = rangeKey === "1D" ? (isMobile ? 92 : 102) : isMobile ? 70 : 78;
+  const hhReadoutHalfW = Math.max(22, upperHhReadoutText.length * (isMobile ? 3.9 : 4.2) + 4);
+  const bleedPad = isMobile ? 8 : 14;
+  const clampedDateReadoutX =
     width > 0
-      ? Math.min(Math.max(activePoint.x, readoutHalfW + 2), Math.max(readoutHalfW + 2, maxAnchorRight - readoutHalfW))
+      ? Math.min(
+          Math.max(activePoint.x, dateReadoutHalfW - bleedPad),
+          Math.max(dateReadoutHalfW - bleedPad, width - dateReadoutHalfW + bleedPad),
+        )
       : activePoint.x;
+  const clampedHhReadoutX =
+    width > 0
+      ? Math.min(
+          Math.max(activePoint.x, hhReadoutHalfW - bleedPad),
+          Math.max(hhReadoutHalfW - bleedPad, width - hhReadoutHalfW + bleedPad),
+        )
+      : activePoint.x;
+  const clampedDeclReadoutX = clampAxisLabelX(activePoint.x, lowerDeclReadoutText, width, isMobile);
   const activeLabelCollisionGap = isMobile ? 46 : 54;
   const clampedActiveLabelX = clampAxisLabelX(activePoint.x, activeAxisLabel, width, isMobile);
 
@@ -937,9 +951,6 @@ export default function InsightLineChart({
     <div className="dash-fin-wrap">
       <header className="dash-insight-head">
         <div className="dash-insight-heading-group">
-          <h2 className="dash-insight-title">
-            {isInspecting ? `Số hộ khai báo (${crosshairDateText})` : "Số hộ khai báo"}
-          </h2>
           <div className="dash-insight-hh-hero" aria-live="polite">
             <strong className="dash-insight-hh-num">{formattedHeroHouseholds}</strong>
             <span className="dash-insight-hh-unit">HỘ</span>
@@ -948,17 +959,16 @@ export default function InsightLineChart({
         <span className="dash-impulse-meta">{upperSubDetail}</span>
       </header>
 
-      {/* Dải điều khiển phía trên lưới: bình thường hiện 6 mốc thời gian, khi trỏ/vuốt hiện ngày và cặp chỉ số Hộ - Lượt cùng trục tâm */}
+      {/* Dải điều khiển phía trên biểu đồ số hộ: bình thường hiện 6 mốc thời gian, khi trỏ/vuốt hiện ngày và số hộ màu xanh ngay trên vạch gióng */}
       <div className={`dash-fin-topstrip${isInspecting ? " is-inspecting" : ""}`}>
         {isInspecting && width > 0 ? (
           <div className="dash-fin-readout" aria-hidden="true">
-            <div className="dash-fin-readout-group" style={{ left: clampedReadoutX }}>
-              <span className="dash-fin-readout-date">{crosshairDateText}</span>
-              <span className="dash-fin-readout-pair">
-                <strong className="dash-fin-readout-hh">{formattedActiveHh} hộ</strong>
-                <strong className="dash-fin-readout-decl">{formattedActiveDecl} lượt</strong>
-              </span>
-            </div>
+            <span className="dash-fin-readout-date" style={{ left: clampedDateReadoutX }}>
+              {crosshairDateText}
+            </span>
+            <strong className="dash-fin-readout-hh" style={{ left: clampedHhReadoutX }}>
+              {upperHhReadoutText}
+            </strong>
           </div>
         ) : (
           <div className="dash-insight-range" role="group" aria-label="Khung thời gian biểu đồ">
@@ -1147,9 +1157,6 @@ export default function InsightLineChart({
       <div className="dash-impulse-panel">
         <div className="dash-impulse-head">
           <div className="dash-impulse-title-block">
-            <span className="dash-impulse-label">
-              {isInspecting ? `Số lượng khai báo (${crosshairDateText})` : "Số lượng khai báo"}
-            </span>
             <div className="dash-impulse-hero">
               <strong className="dash-impulse-num">{displayedImpulseNumber.toLocaleString("vi-VN")}</strong>
               <span className="dash-impulse-unit">LƯỢT</span>
@@ -1252,12 +1259,21 @@ export default function InsightLineChart({
                 );
               })}
 
-              {/* Trục gióng dọc đồng bộ 100% cùng tọa độ x_i từ biểu đồ số hộ bên trên xuyên xuống thanh số lượt */}
+              {/* Số lượt màu đỏ và trục gióng dọc đồng bộ đúng tâm x_i của biểu đồ xung bên dưới */}
               {isInspecting && (
                 <g className="dash-impulse-crosshair">
+                  <text
+                    x={clampedDeclReadoutX}
+                    y={isMobile ? 10 : 11}
+                    textAnchor="middle"
+                    dominantBaseline="central"
+                    className="dash-impulse-readout-decl"
+                  >
+                    {lowerDeclReadoutText}
+                  </text>
                   <line
                     x1={activePoint.x}
-                    y1={0}
+                    y1={isMobile ? 18.5 : 19.5}
                     x2={activePoint.x}
                     y2={barBaseY + 5.5}
                     stroke="#fa114f"

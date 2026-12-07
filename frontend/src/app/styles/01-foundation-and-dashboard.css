@@ -1553,17 +1553,6 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   min-width: 0;
 }
 
-.dash-insight-title {
-  margin: 0;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: #3f4650;
-  letter-spacing: -0.01em;
-  line-height: 1.25;
-  text-align: left;
-  min-width: 0;
-}
-
 .dash-insight-hh-hero {
   display: inline-flex;
   align-items: baseline;
@@ -1667,19 +1656,10 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   overflow: visible;
 }
 
-.dash-fin-readout-group {
-  position: absolute;
-  top: 2px;
-  bottom: 1px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  white-space: nowrap;
-}
-
 .dash-fin-readout-date {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
   font-family: var(--font-body-stack);
   font-size: 12px;
   font-weight: 500;
@@ -1689,26 +1669,25 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   font-variant-numeric: tabular-nums;
 }
 
-.dash-fin-readout-pair {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 10px;
+.dash-fin-readout-hh {
+  position: absolute;
+  bottom: 2px;
+  transform: translateX(-50%);
   font-family: var(--font-body-stack);
   font-size: 14px;
+  font-weight: 700;
   line-height: 1.2;
+  color: #0284c7;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 
-.dash-fin-readout-hh {
+.dash-impulse-readout-decl {
+  font-family: var(--font-body-stack);
+  font-size: 14px;
   font-weight: 700;
-  color: #0284c7;
-}
-
-.dash-fin-readout-decl {
-  font-weight: 700;
-  color: #e11d48;
+  fill: #e11d48;
+  font-variant-numeric: tabular-nums;
 }
 
 .dash-insight-stage,
@@ -1764,7 +1743,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   border-top: 1px solid #eceef1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 
@@ -1782,14 +1761,6 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-}
-
-.dash-impulse-label {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  color: #3f4650;
 }
 
 .dash-impulse-hero {
@@ -1861,11 +1832,6 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
     margin-bottom: 8px;
   }
 
-  .dash-insight-title,
-  .dash-impulse-label {
-    font-size: 13.5px;
-  }
-
   .dash-insight-hh-num,
   .dash-impulse-num {
     font-size: 23.5px;
@@ -1893,11 +1859,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   }
 
   .dash-fin-readout-date {
+    top: 2px;
     font-size: 11.5px;
   }
 
-  .dash-fin-readout-pair {
-    gap: 8px;
+  .dash-fin-readout-hh,
+  .dash-impulse-readout-decl {
     font-size: 13px;
   }
 
