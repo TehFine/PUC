@@ -1,11 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { buildContentSecurityPolicy } from "./lib/csp";
+import { hasPlausibleSessionCookies } from "./lib/route-validation";
+
+const NO_STORE_CACHE_CONTROL = "private, no-store, no-cache, max-age=0, must-revalidate";
+const NO_INDEX_ROBOTS_TAG = "noindex, nofollow, noarchive";
 
 /**
- * Cấp nonce CSP ngẫu nhiên cho mỗi request trang ở production để bỏ hẳn `'unsafe-inline'` khỏi `script-src`.
- * Next.js đọc nonce từ header request và tự gắn vào mọi script nội tuyến của framework; `app/layout.tsx` đọc `x-nonce`
- * để gắn đồng thời cả `nonce` lẫn mã băm SHA-256 cho script khởi tạo hiệu năng trên mọi trình duyệt.
- * Môi trường phát triển giữ CSP tĩnh trong `next.config.ts` (cần `'unsafe-eval'` cho Fast Refresh).
+ * Cấp nonce CSP ngẫu nhiên cho mỗi request trang ở production để bỏ hẳn `'unsafe-inline'` khỏi `script-src`,
+ * đồng thời ẩn mù hoàn toàn phân vùng `/admin` (trả trang 404 chuẩn, không phát gói mã JS quản trị) đối với
+ * mọi truy vấn không mang cookie phiên hợp lệ.
  */
 export function proxy(request: NextRequest) {
   const hostHeader = request.headers.get("host") ?? "";
@@ -17,9 +20,23 @@ export function proxy(request: NextRequest) {
     return new NextResponse("Không hỗ trợ nén thân yêu cầu HTTP.", { status: 415 });
   }
 
+  const pathname = request.nextUrl.pathname;
+  const isCloakedAdminPath =
+    (pathname === "/admin" || pathname.startsWith("/admin/")) &&
+    !hasPlausibleSessionCookies(request.cookies);
+
   if (process.env.NODE_ENV === "development") {
     const devHeaders = new Headers(request.headers);
     devHeaders.delete("x-nonce");
+    if (isCloakedAdminPath) {
+      const hiddenUrl = request.nextUrl.clone();
+      hiddenUrl.pathname = "/__404__";
+      hiddenUrl.search = "";
+      const res = NextResponse.rewrite(hiddenUrl, { status: 404, request: { headers: devHeaders } });
+      res.headers.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+      res.headers.set("X-Robots-Tag", NO_INDEX_ROBOTS_TAG);
+      return res;
+    }
     return NextResponse.next({ request: { headers: devHeaders } });
   }
 
@@ -38,6 +55,17 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
+
+  if (isCloakedAdminPath) {
+    const hiddenUrl = request.nextUrl.clone();
+    hiddenUrl.pathname = "/__404__";
+    hiddenUrl.search = "";
+    const res = NextResponse.rewrite(hiddenUrl, { status: 404, request: { headers: requestHeaders } });
+    res.headers.set("Content-Security-Policy", csp);
+    res.headers.set("Cache-Control", NO_STORE_CACHE_CONTROL);
+    res.headers.set("X-Robots-Tag", NO_INDEX_ROBOTS_TAG);
+    return res;
+  }
 
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);

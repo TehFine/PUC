@@ -100,6 +100,33 @@ const ALLOWED_PORTAL_KEYS: ReadonlySet<string> = new Set([
 
 const POSITIVE_INT_RE = /^[1-9]\d{0,14}$/;
 const SAFE_PLOT_CODE_RE = /^[A-Za-z0-9._-]{1,64}$/;
+const SESSION_HINT_COOKIE_RE = /^[1-9]\d{0,11}\.[1-9]\d{0,14}\.(\d{10,12})\.[A-Za-z0-9_-]{43}$/;
+const JWT_COOKIE_RE = /^[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{20,}$/;
+
+/**
+ * Kiểm tra tại tầng máy chủ Next.js xem trình duyệt có mang cookie phiên hợp lệ về cấu trúc và thời hạn
+ * (`htx_sid` hoặc `htx_access`) hay không, nhằm chặn đứng khách vãng lai và công cụ dò quét tải trang hoặc
+ * gói mã JS quản trị `/admin` khi chưa đăng nhập.
+ */
+export function hasPlausibleSessionCookies(cookies: {
+  get(name: string): { value: string } | undefined;
+}): boolean {
+  const sidVal = cookies.get("htx_sid")?.value ?? "";
+  if (sidVal.length >= 48 && sidVal.length <= 160) {
+    const match = SESSION_HINT_COOKIE_RE.exec(sidVal);
+    if (match) {
+      const expSec = Number(match[1]);
+      if (Number.isSafeInteger(expSec) && expSec * 1000 > Date.now()) {
+        return true;
+      }
+    }
+  }
+  const accessVal = cookies.get("htx_access")?.value ?? "";
+  if (accessVal.length >= 40 && accessVal.length <= 4096 && JWT_COOKIE_RE.test(accessVal)) {
+    return true;
+  }
+  return false;
+}
 
 type RawSearchRecord = Record<string, string | string[] | undefined>;
 

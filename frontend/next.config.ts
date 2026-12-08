@@ -67,23 +67,28 @@ const nextConfig: NextConfig = {
       key: "Referrer-Policy",
       value: "no-referrer",
     };
-    // Các đường dẫn /api/* được proxy sang backend (đã có helmet), nên chỉ áp cho trang giao diện.
+    const noIndexHeader = {
+      key: "X-Robots-Tag",
+      value: "noindex, nofollow, noarchive",
+    };
+    const privatePageHeaders = [noStoreHeader, noReferrerHeader, noIndexHeader];
+    // Các đường dẫn /api/* được proxy sang backend (đã có helmet và X-Robots-Tag), nên chỉ áp cho trang giao diện.
     return [
       { source: "/((?!api/).*)", headers: securityHeaders },
-      { source: "/admin", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/admin/:path*", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/portal", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/portal/:path*", headers: [noStoreHeader, noReferrerHeader] },
+      { source: "/admin", headers: privatePageHeaders },
+      { source: "/admin/:path*", headers: privatePageHeaders },
+      { source: "/portal", headers: privatePageHeaders },
+      { source: "/portal/:path*", headers: privatePageHeaders },
       { source: "/trace", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/trace/:path*", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/t/:path*", headers: [noStoreHeader, noReferrerHeader] },
-      // Trang đăng nhập, đăng ký và khôi phục mật khẩu không được lưu bộ đệm trình duyệt/CDN (biểu mẫu chứa thông tin xác thực/PII).
-      { source: "/login", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/login/:path*", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/register", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/register/:path*", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/forgot-password", headers: [noStoreHeader, noReferrerHeader] },
-      { source: "/forgot-password/:path*", headers: [noStoreHeader, noReferrerHeader] },
+      { source: "/trace/:path+", headers: privatePageHeaders },
+      { source: "/t/:path*", headers: privatePageHeaders },
+      // Trang đăng nhập, đăng ký và khôi phục mật khẩu không được lưu bộ đệm trình duyệt/CDN và không cho máy tìm kiếm lập chỉ mục.
+      { source: "/login", headers: privatePageHeaders },
+      { source: "/login/:path*", headers: privatePageHeaders },
+      { source: "/register", headers: privatePageHeaders },
+      { source: "/register/:path*", headers: privatePageHeaders },
+      { source: "/forgot-password", headers: privatePageHeaders },
+      { source: "/forgot-password/:path*", headers: privatePageHeaders },
       {
         source: "/sw.js",
         headers: [
