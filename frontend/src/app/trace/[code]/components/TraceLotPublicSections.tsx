@@ -18,7 +18,6 @@ import {
   localizeAddress,
   localizeAdminLocation,
   localizeCoopName,
-  localizeGrowingZoneName,
   localizeLotStatusLabel,
   localizeMarket,
   localizePackhouseName,
@@ -82,30 +81,36 @@ export function renderCommercialLotPartiesContent(params: {
       localizedCoopAddr.trim().toLowerCase() !== localizedAdminLoc.trim().toLowerCase(),
   );
 
+  const hasOriginMetaLines = Boolean(
+    hasDistinctLegalCoop ||
+      pub.producer.coopTaxCode ||
+      hasDistinctCoopAddr ||
+      pub.growingZone.validUntil,
+  );
+
   const originTextNode = (
     <div className="tr-doc-farmer-meta">
       <span className="tr-doc-party-kicker">{docCopy.originHeading}</span>
-      <strong className="tr-doc-party-name">
-        {localizeGrowingZoneName(pub.growingZone.name, lang)}
-      </strong>
-      <div className="tr-doc-party-lines">
-        {hasDistinctLegalCoop && (
-          <span>
-            {docCopy.producerEntityPrefix}: {localizedLegalCoop}
-          </span>
-        )}
-        {pub.producer.coopTaxCode && (
-          <span>
-            {docCopy.taxCodePrefix}: {pub.producer.coopTaxCode}
-          </span>
-        )}
-        {hasDistinctCoopAddr && <span>{localizedCoopAddr}</span>}
-        {pub.growingZone.validUntil && (
-          <span>
-            {docCopy.validUntilPrefix}: {formatTraceDate(pub.growingZone.validUntil, lang)}
-          </span>
-        )}
-      </div>
+      {hasOriginMetaLines && (
+        <div className="tr-doc-party-lines">
+          {hasDistinctLegalCoop && (
+            <span>
+              {docCopy.producerEntityPrefix}: {localizedLegalCoop}
+            </span>
+          )}
+          {pub.producer.coopTaxCode && (
+            <span>
+              {docCopy.taxCodePrefix}: {pub.producer.coopTaxCode}
+            </span>
+          )}
+          {hasDistinctCoopAddr && <span>{localizedCoopAddr}</span>}
+          {pub.growingZone.validUntil && (
+            <span>
+              {docCopy.validUntilPrefix}: {formatTraceDate(pub.growingZone.validUntil, lang)}
+            </span>
+          )}
+        </div>
+      )}
       <div className="tr-doc-party-code">
         {docCopy.zoneCodeLabel}: {displayPucCode}
         {pub.growingZone.additionalZoneCount > 0

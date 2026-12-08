@@ -2125,46 +2125,6 @@ export function localizePackhouseName(rawName: string, lang: TraceLang): string 
   return trimmed;
 }
 
-export function localizeGrowingZoneName(rawName: string, lang: TraceLang): string {
-  const trimmed = (rawName || "").trim();
-  if (!trimmed || lang === "vi") return trimmed;
-
-  const coopZoneMatch =
-    /^Vùng\s+trồng\s+sầu\s+riêng\s+liên\s+kết\s+(?:Hợp\s+tác\s+xã|HTX)(?:\s+Nông\s+nghiệp)?\s+(.+)$/i.exec(
-      trimmed,
-    );
-  if (coopZoneMatch) {
-    const proper = coopZoneMatch[1].trim();
-    return lang === "zh"
-      ? `${proper} 合作社联合榴莲种植区`
-      : `${proper} Cooperative Linked Durian Growing Zone`;
-  }
-
-  const communeZoneMatch =
-    /^Vùng\s+trồng\s+sầu\s+riêng(?:\s+xuất\s+khẩu)?\s+xã\s+(.+)$/i.exec(trimmed);
-  if (communeZoneMatch) {
-    const proper = communeZoneMatch[1].trim();
-    return lang === "zh" ? `${proper} 乡榴莲种植区` : `${proper} Commune Durian Growing Zone`;
-  }
-
-  const durianZoneMatch =
-    /^Vùng\s+trồng\s+sầu\s+riêng(?:\s+xuất\s+khẩu)?\s+(.+)$/i.exec(trimmed);
-  if (durianZoneMatch) {
-    const proper = durianZoneMatch[1].trim();
-    return lang === "zh" ? `${proper} 榴莲种植区` : `${proper} Durian Growing Zone`;
-  }
-
-  const genericZoneMatch = /^Vùng\s+trồng\s+(.+)$/i.exec(trimmed);
-  if (genericZoneMatch) {
-    const proper = genericZoneMatch[1].trim();
-    return lang === "zh" ? `${proper} 种植区` : `${proper} Growing Zone`;
-  }
-
-  return lang === "zh"
-    ? "Cư Né 合作社联合榴莲种植区"
-    : "Cư Né Cooperative Linked Durian Growing Zone";
-}
-
 export function localizeLabName(rawLab: string, lang: TraceLang): string {
   const trimmed = (rawLab || "").trim();
   if (!trimmed || lang === "vi") return trimmed;

@@ -4630,26 +4630,9 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-doc-party-col {
-  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
-}
-
-.tr-doc-parties > .tr-doc-party-col + .tr-doc-party-col::before {
-  content: "";
-  position: absolute;
-  left: -13px;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: #e2e2dc;
-  pointer-events: none;
-}
-
-.tr-doc-parties.has-portrait-card > .tr-doc-party-col + .tr-doc-party-col::before,
-.tr-doc-parties:has(.tr-doc-farmer-card) > .tr-doc-party-col + .tr-doc-party-col::before {
-  left: -11px;
 }
 
 .tr-doc-party-kicker {
@@ -4682,13 +4665,12 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-doc-party-lines:not(:last-child) {
-  margin-bottom: 11px;
+  margin-bottom: 8px;
 }
 
 .tr-doc-party-code {
   margin-top: auto;
-  padding-top: 11px;
-  border-top: 1px solid #e3e3dd;
+  padding-top: 2px;
   font-size: 12px;
   font-weight: 600;
   color: #18181b;

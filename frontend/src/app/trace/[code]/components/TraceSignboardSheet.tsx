@@ -29,7 +29,6 @@ import {
   getTraceQrAlt,
   localizeAdminLocation,
   localizeCoopName,
-  localizeGrowingZoneName,
   localizeLabName,
   localizeMarket,
   localizePackhouseName,
@@ -644,9 +643,6 @@ export function buildPreparedDossierSheetModel(params: {
 
         <div className="tr-doc-party-col">
           <span className="tr-doc-party-kicker">{plotCopy.zoneOversightHeading}</span>
-          <strong className="tr-doc-party-name">
-            {localizeGrowingZoneName(pub.growingZone.name, lang)}
-          </strong>
           <div className="tr-doc-party-lines">
             <span>{t.processPhyto.standardValue}</span>
             {pub.growingZone.validUntil && (
