@@ -113,6 +113,11 @@ export function formatGpsStatusLabel(gpsVerified: unknown): string {
   return gpsVerified === true ? "Đã khớp tọa độ GPS tại vườn" : "Chưa gắn tọa độ GPS";
 }
 
+export function formatVideoOnlyEvidenceNote(videoCount: number): string {
+  if (videoCount <= 1) return "Nông hộ đã quay video minh chứng";
+  return `Nông hộ đã quay ${videoCount} video minh chứng`;
+}
+
 export function summarizeMediaCounts(
   ids: number[],
   mimeMap: Map<number, string>,
@@ -129,8 +134,12 @@ export function summarizeMediaCounts(
     }
   }
   const parts: string[] = [];
-  if (imageIds.length > 0) parts.push(`${imageIds.length} ảnh thực địa`);
-  if (videoCount > 0) parts.push(`${videoCount} video`);
+  if (imageIds.length > 0) {
+    parts.push(`${imageIds.length} ảnh thực địa`);
+    if (videoCount > 0) parts.push(`kèm ${videoCount} video minh chứng`);
+  } else if (videoCount > 0) {
+    parts.push(formatVideoOnlyEvidenceNote(videoCount));
+  }
   if (gpsVerified) parts.push("GPS tại vườn");
   return {
     imageIds,

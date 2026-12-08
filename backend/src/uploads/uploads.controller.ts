@@ -88,10 +88,17 @@ const buildAttachmentEtag = (attachment: AttachmentRow, totalBytes: number): str
   return `"att-${digest}"`;
 };
 
-const applySafeFileHeaders = (res: Response, attachment: AttachmentRow, totalBytes: number, precomputedEtag?: string) => {
+const applySafeFileHeaders = (
+  res: Response,
+  attachment: AttachmentRow,
+  totalBytes: number,
+  precomputedEtag?: string,
+  forceDownload = false,
+) => {
   res.setHeader("Content-Type", attachment.mime_type);
   if (attachment.mime_type === "application/pdf") {
-    res.setHeader("Content-Disposition", 'attachment; filename="tai-lieu-ho-so.pdf"');
+    const disposition = forceDownload ? "attachment" : "inline";
+    res.setHeader("Content-Disposition", `${disposition}; filename="tai-lieu-ho-so.pdf"`);
   } else {
     res.setHeader("Content-Disposition", "inline");
   }
@@ -99,10 +106,17 @@ const applySafeFileHeaders = (res: Response, attachment: AttachmentRow, totalByt
   res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
   res.setHeader("Accept-Ranges", "bytes");
   res.setHeader("ETag", precomputedEtag ?? buildAttachmentEtag(attachment, totalBytes));
-  res.setHeader(
-    "Content-Security-Policy",
-    "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox",
-  );
+  if (attachment.mime_type === "application/pdf") {
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; object-src 'self'; frame-ancestors 'none'",
+    );
+  } else {
+    res.setHeader(
+      "Content-Security-Policy",
+      "default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'unsafe-inline'; sandbox",
+    );
+  }
 };
 
 function parseByteRange(rangeHeader: string | undefined, totalBytes: number): { start: number; end: number } | "invalid" | null {
@@ -136,11 +150,12 @@ async function streamAttachment(
   req: Request,
   res: Response,
 ): Promise<StreamableFile> {
+  const forceDownload = req.query.download === "1" || req.query.download === "true";
   const cachedDiskSize = uploads.getVerifiedDiskSize(attachment.id);
   if (cachedDiskSize !== undefined) {
     const cachedEtag = buildAttachmentEtag(attachment, cachedDiskSize);
     if (req.headers["if-none-match"] === cachedEtag) {
-      applySafeFileHeaders(res, attachment, cachedDiskSize, cachedEtag);
+      applySafeFileHeaders(res, attachment, cachedDiskSize, cachedEtag, forceDownload);
       res.status(304);
       return new StreamableFile(Buffer.alloc(0));
     }
@@ -150,7 +165,7 @@ async function streamAttachment(
   try {
     const total = opened.totalBytes;
     const etag = buildAttachmentEtag(attachment, total);
-    applySafeFileHeaders(res, attachment, total, etag);
+    applySafeFileHeaders(res, attachment, total, etag, forceDownload);
 
     if (req.headers["if-none-match"] === etag) {
       await opened.close();
@@ -214,7 +229,8 @@ export class UploadsController {
    * (tiết kiệm 99% băng thông khi thử lại từ vùng rẫy sóng 2G/3G chập chờn).
    */
   @Get("uploads/by-hash")
-  @Throttle(RateLimitTier.UPLOAD_WRITE)
+  @SkipThrottle({ burst: true })
+  @Throttle(RateLimitTier.MEDIA_READ)
   async checkByHash(
     @Query("purpose") purpose: string | undefined,
     @Query("sha256") sha256: string | undefined,

@@ -19,6 +19,7 @@ import {
   formatGpsStatusLabel,
   formatShortVerificationLabel,
   formatVerificationLabel,
+  formatVideoOnlyEvidenceNote,
   maskReportCccd,
   parseBoolParam,
   parseReportFilter,
@@ -46,6 +47,7 @@ import {
   type ReportHouseholdMeta,
   type ReportHouseholdPlotItem,
   type ReportType,
+  type ReportVideoOnlyEvidenceItem,
   TRAINING_REG_STATUS_VN,
   type UnifiedLogItem,
   VIOLATION_SEVERITY_VN,
@@ -158,6 +160,7 @@ export class ReportsService {
       householdMeta,
       coopMeta,
       evidencePhotos: built.evidencePhotos,
+      videoOnlyEvidences: built.videoOnlyEvidences ?? [],
       truncatedPhotoCount: built.truncatedPhotoCount,
       summaryStats: built.summaryStats,
     };
@@ -620,8 +623,10 @@ export class ReportsService {
         const mimeMap = await this.fetchAttachmentMimeMap(allIds);
 
         const evidencePhotos: ReportEvidencePhotoItem[] = [];
+        const videoOnlyEvidences: ReportVideoOnlyEvidenceItem[] = [];
         let truncatedPhotoCount = 0;
         let mcSeq = 0;
+        let vdSeq = 0;
         let verifiedCount = 0;
         let gpsVerifiedCount = 0;
         let totalFieldPhotos = 0;
@@ -635,6 +640,23 @@ export class ReportsService {
           const media = summarizeMediaCounts(perRowIds[idx], mimeMap, r.gps_verified === true);
           totalFieldPhotos += media.imageIds.length;
           totalVideos += media.videoCount;
+
+          if (filter.householdId && media.imageIds.length === 0 && media.videoCount > 0) {
+            vdSeq += 1;
+            videoOnlyEvidences.push({
+              refCode: `VD-${String(vdSeq).padStart(2, "0")}`,
+              videoCount: media.videoCount,
+              category: "field",
+              categoryLabel: "Video hiện trường canh tác",
+              date: formatDateVn(r.entry_on),
+              plotCode: String(r.plot_code || "-"),
+              activityTitle: String(r.activity || "Chăm sóc vườn"),
+              detailSummary: String(r.detail || ""),
+              gpsStatusLabel: formatGpsStatusLabel(r.gps_verified),
+              verificationLabel: formatVerificationLabel(r.verification_status, r.verified_by_name),
+              recorder: String(r.recorder || "Chủ hộ"),
+            });
+          }
 
           let evidenceCell = media.summaryText;
           if (filter.householdId && filter.includePhotos) {
@@ -664,8 +686,12 @@ export class ReportsService {
               }
             }
             const cellParts: string[] = [];
-            if (refCodes.length > 0) cellParts.push(refCodes.join(", "));
-            if (media.videoCount > 0) cellParts.push(`${media.videoCount} video`);
+            if (refCodes.length > 0) {
+              cellParts.push(refCodes.join(", "));
+              if (media.videoCount > 0) cellParts.push(`kèm ${media.videoCount} video minh chứng`);
+            } else if (media.videoCount > 0) {
+              cellParts.push(formatVideoOnlyEvidenceNote(media.videoCount));
+            }
             if (r.gps_verified === true) cellParts.push("GPS tại vườn");
             evidenceCell = cellParts.length > 0 ? cellParts.join(", ") : "Chưa đính kèm";
           }
@@ -700,6 +726,7 @@ export class ReportsService {
           rows: outRows,
           total: trueTotal,
           evidencePhotos,
+          videoOnlyEvidences,
           truncatedPhotoCount,
           summaryStats: {
             totalRecords: trueTotal,
@@ -763,8 +790,10 @@ export class ReportsService {
         const mimeMap = await this.fetchAttachmentMimeMap(allIds);
 
         const evidencePhotos: ReportEvidencePhotoItem[] = [];
+        const videoOnlyEvidences: ReportVideoOnlyEvidenceItem[] = [];
         let truncatedPhotoCount = 0;
         let mcSeq = 0;
+        let vdSeq = 0;
         let verifiedCount = 0;
         let gpsVerifiedCount = 0;
         let totalFieldPhotos = 0;
@@ -780,6 +809,23 @@ export class ReportsService {
           totalVideos += media.videoCount;
 
           const mrlLabel = MRL_STATUS_VN[String(r.mrl_status)] ?? String(r.mrl_status);
+          if (filter.householdId && media.imageIds.length === 0 && media.videoCount > 0) {
+            vdSeq += 1;
+            videoOnlyEvidences.push({
+              refCode: `VD-${String(vdSeq).padStart(2, "0")}`,
+              videoCount: media.videoCount,
+              category: "field",
+              categoryLabel: "Video hiện trường phun thuốc BVTV",
+              date: formatDateVn(r.sprayed_on),
+              plotCode: String(r.plot_code || "-"),
+              activityTitle: `Phun thuốc: ${String(r.pesticide_name || "")}`,
+              detailSummary: `Hoạt chất ${String(r.active_ingredient || "-")}, liều pha ${String(r.dose || "-")}, cách ly ${String(r.isolation_days ?? 0)} ngày (${mrlLabel})`,
+              gpsStatusLabel: formatGpsStatusLabel(r.gps_verified),
+              verificationLabel: formatVerificationLabel(r.verification_status, r.verified_by_name),
+              recorder: "Nông hộ / Cán bộ kỹ thuật",
+            });
+          }
+
           let evidenceCell = media.summaryText;
           if (filter.householdId && filter.includePhotos) {
             const refCodes: string[] = [];
@@ -808,8 +854,12 @@ export class ReportsService {
               }
             }
             const cellParts: string[] = [];
-            if (refCodes.length > 0) cellParts.push(refCodes.join(", "));
-            if (media.videoCount > 0) cellParts.push(`${media.videoCount} video`);
+            if (refCodes.length > 0) {
+              cellParts.push(refCodes.join(", "));
+              if (media.videoCount > 0) cellParts.push(`kèm ${media.videoCount} video minh chứng`);
+            } else if (media.videoCount > 0) {
+              cellParts.push(formatVideoOnlyEvidenceNote(media.videoCount));
+            }
             if (r.gps_verified === true) cellParts.push("GPS tại vườn");
             evidenceCell = cellParts.length > 0 ? cellParts.join(", ") : "Chưa đính kèm";
           }
@@ -850,6 +900,7 @@ export class ReportsService {
           rows: outRows,
           total: trueTotal,
           evidencePhotos,
+          videoOnlyEvidences,
           truncatedPhotoCount,
           summaryStats: {
             totalRecords: trueTotal,
@@ -957,11 +1008,31 @@ export class ReportsService {
         const mimeMap = await this.fetchAttachmentMimeMap(allIds);
 
         const evidencePhotos: ReportEvidencePhotoItem[] = [];
+        const videoOnlyEvidences: ReportVideoOnlyEvidenceItem[] = [];
         let truncatedPhotoCount = 0;
         let mcSeq = 0;
+        let vdSeq = 0;
 
         const outRows = rows.map((r, idx) => {
           const media = summarizeMediaCounts(perRowIds[idx], mimeMap, false);
+          if (filter.householdId && media.imageIds.length === 0 && media.videoCount > 0) {
+            vdSeq += 1;
+            videoOnlyEvidences.push({
+              refCode: `VD-${String(vdSeq).padStart(2, "0")}`,
+              videoCount: media.videoCount,
+              category: "violation_fix",
+              categoryLabel: "Video phản hồi khắc phục vi phạm",
+              date: formatDateVn(r.resolved_on ?? r.detected_on),
+              plotCode: String(r.plot_code || "-"),
+              activityTitle: String(r.title || "Khắc phục cảnh báo"),
+              detailSummary: String(r.farmer_response || r.resolution_notes || ""),
+              gpsStatusLabel: "Theo hồ sơ giám sát",
+              verificationLabel:
+                String(r.status) === "resolved" ? "HTX đã xác nhận khắc phục" : "Đang theo dõi xử lý",
+              recorder: String(r.household_label || "Hộ thành viên"),
+            });
+          }
+
           let evidenceCell = media.summaryText;
           if (filter.householdId && filter.includePhotos) {
             const refCodes: string[] = [];
@@ -991,8 +1062,12 @@ export class ReportsService {
               }
             }
             const cellParts: string[] = [];
-            if (refCodes.length > 0) cellParts.push(refCodes.join(", "));
-            if (media.videoCount > 0) cellParts.push(`${media.videoCount} video`);
+            if (refCodes.length > 0) {
+              cellParts.push(refCodes.join(", "));
+              if (media.videoCount > 0) cellParts.push(`kèm ${media.videoCount} video minh chứng`);
+            } else if (media.videoCount > 0) {
+              cellParts.push(formatVideoOnlyEvidenceNote(media.videoCount));
+            }
             evidenceCell = cellParts.length > 0 ? cellParts.join(", ") : "Chưa đính kèm";
           }
 
@@ -1028,6 +1103,7 @@ export class ReportsService {
           rows: outRows,
           total: trueTotal,
           evidencePhotos,
+          videoOnlyEvidences,
           truncatedPhotoCount,
         };
       }
@@ -1725,15 +1801,38 @@ export class ReportsService {
     }
 
     const evidencePhotos: ReportEvidencePhotoItem[] = [];
+    const videoOnlyEvidences: ReportVideoOnlyEvidenceItem[] = [];
     let truncatedPhotoCount = 0;
     let mcSeq = 0;
     let hdSeq = 0;
+    let vdSeq = 0;
 
     const outRows = limitedItems.map((item) => {
-      const fieldMedia = summarizeMediaCounts(item.fieldAttachmentIds, mimeMap, item.gpsVerified);
+      const fieldMedia = summarizeMediaCounts(item.fieldAttachmentIds, mimeMap, false);
       const invMedia = filter.includeInvoices
         ? summarizeMediaCounts(item.invoiceAttachmentIds, mimeMap, false)
         : { imageIds: [] as number[], videoCount: 0, summaryText: "" };
+
+      if (
+        fieldMedia.imageIds.length === 0 &&
+        invMedia.imageIds.length === 0 &&
+        fieldMedia.videoCount > 0
+      ) {
+        vdSeq += 1;
+        videoOnlyEvidences.push({
+          refCode: `VD-${String(vdSeq).padStart(2, "0")}`,
+          videoCount: fieldMedia.videoCount,
+          category: "field",
+          categoryLabel: item.photoCategoryLabel.replace(/^Ảnh\b/u, "Video"),
+          date: formatDateVn(item.isoDate),
+          plotCode: item.plotCode,
+          activityTitle: item.activityTitle,
+          detailSummary: item.detailSummary,
+          gpsStatusLabel: formatGpsStatusLabel(item.gpsVerified),
+          verificationLabel: item.verificationFullLabel,
+          recorder: item.recorder,
+        });
+      }
 
       let evidenceCell = fieldMedia.summaryText;
       if (filter.includePhotos) {
@@ -1789,9 +1888,13 @@ export class ReportsService {
           }
         }
         const cellParts: string[] = [];
-        if (refCodes.length > 0) cellParts.push(refCodes.join(", "));
-        if (fieldMedia.videoCount > 0) cellParts.push(`${fieldMedia.videoCount} video`);
-        evidenceCell = cellParts.length > 0 ? cellParts.join(", ") : "Chưa có ảnh";
+        if (refCodes.length > 0) {
+          cellParts.push(refCodes.join(", "));
+          if (fieldMedia.videoCount > 0) cellParts.push(`kèm ${fieldMedia.videoCount} video minh chứng`);
+        } else if (fieldMedia.videoCount > 0) {
+          cellParts.push(formatVideoOnlyEvidenceNote(fieldMedia.videoCount));
+        }
+        evidenceCell = cellParts.length > 0 ? cellParts.join(", ") : "Chưa đính kèm";
       }
 
       const verifyAndGpsText = item.gpsVerified
@@ -1824,6 +1927,7 @@ export class ReportsService {
       rows: outRows,
       total: trueTotal,
       evidencePhotos,
+      videoOnlyEvidences,
       truncatedPhotoCount,
       summaryStats: {
         totalRecords: unified.length,

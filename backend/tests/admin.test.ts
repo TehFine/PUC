@@ -1203,7 +1203,13 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
     });
     expect(labCreated.status).toBe(201);
     expect(labCreated.body.scanUrl).toMatch(/^\/api\/public\/files\/[A-Za-z0-9_-]{16,64}$/);
-    expect((await request(app).get(labCreated.body.scanUrl)).status).toBe(200);
+    const inlinePdfRes = await request(app).get(labCreated.body.scanUrl);
+    expect(inlinePdfRes.status).toBe(200);
+    expect(inlinePdfRes.headers["content-type"]).toContain("application/pdf");
+    expect(inlinePdfRes.headers["content-disposition"]).toContain("inline");
+    const downloadPdfRes = await request(app).get(`${labCreated.body.scanUrl}?download=1`);
+    expect(downloadPdfRes.status).toBe(200);
+    expect(downloadPdfRes.headers["content-disposition"]).toContain("attachment");
     expect((await request(app).get(`/api/public/files/${labUpload.body.id}`)).status).toBe(404);
 
     const lotCreated = await htx.post("/api/harvest").send({
@@ -2445,6 +2451,7 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
     let videoFieldId = 0;
     let imgInvoiceId = 0;
     let journalId = 0;
+    let videoOnlyJournalId = 0;
     let planId = 0;
     let milestoneId = 0;
 
@@ -2482,6 +2489,16 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
         [imgFieldId, videoFieldId],
       );
       journalId = Number(jRes.rows[0].id);
+
+      const jVideoOnlyRes = await db.query<{ id: number }>(
+        `INSERT INTO journal_entries
+           (household_id, entry_on, plot_code, activity, detail, recorder, has_photo, photo_id, photo_ids, gps_verified, verification_status)
+         VALUES
+           (1, '2026-05-14', 'KB-T1-01', 'Tưới nước nhỏ giọt', 'Quay video van tưới tại gốc', 'Chủ hộ', true, $1, ARRAY[$1::bigint], true, 'self_declared')
+         RETURNING id`,
+        [videoFieldId],
+      );
+      videoOnlyJournalId = Number(jVideoOnlyRes.rows[0].id);
 
       const pRes = await db.query<{ id: number }>(
         `INSERT INTO plot_care_plans (household_id, plot_code, season, current_milestone_code, status)
@@ -2538,7 +2555,29 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
       expect(photoIdsNoInv.filter((id) => id === imgFieldId)).toHaveLength(1);
       expect(photoIdsNoInv).not.toContain(videoFieldId);
       expect(photoIdsNoInv).not.toContain(imgInvoiceId);
-      expect(detailNoInv.body.summaryStats.videoCount).toBeGreaterThanOrEqual(1);
+      expect(detailNoInv.body.summaryStats.videoCount).toBeGreaterThanOrEqual(2);
+
+      // Ngày nông hộ chỉ tải video minh chứng (không có ảnh tĩnh): cột minh chứng ghi rõ "Nông hộ đã quay video minh chứng"
+      const videoOnlyRow = (detailNoInv.body.rows as string[][]).find(
+        (row) => row[0] === "14/05/2026" && String(row[3]).includes("Tưới nước nhỏ giọt"),
+      );
+      expect(videoOnlyRow).toBeDefined();
+      expect(videoOnlyRow?.[7]).toBe("Nông hộ đã quay video minh chứng");
+      expect(Array.isArray(detailNoInv.body.videoOnlyEvidences)).toBe(true);
+      expect(
+        (detailNoInv.body.videoOnlyEvidences as Array<{ date: string; videoCount: number }>).some(
+          (v) => v.date === "14/05/2026" && v.videoCount === 1,
+        ),
+      ).toBe(true);
+
+      const journalDetailRes = await htx.get(
+        "/api/reports/journal?format=json&export=1&householdId=1&includePhotos=1&from=2026-05-01&to=2026-05-31",
+      );
+      expect(journalDetailRes.status).toBe(200);
+      const journalVideoOnlyRow = (journalDetailRes.body.rows as string[][]).find(
+        (row) => row[0] === "14/05/2026" && row[5] === "Tưới nước nhỏ giọt",
+      );
+      expect(journalVideoOnlyRow?.[9]).toContain("Nông hộ đã quay video minh chứng");
 
       // 3. Cán bộ HTX bật includeInvoices=1 và audit=1 -> nhận cả ảnh hóa đơn HD-xx và CCCD đầy đủ
       const detailWithInv = await htx.get(
@@ -2600,6 +2639,12 @@ describe("báo cáo 2 chế độ và sổ nhật ký điện tử kèm phụ l�
     } finally {
       if (milestoneId) await db.query("DELETE FROM care_milestone_declarations WHERE id = $1", [milestoneId]);
       if (planId) await db.query("DELETE FROM plot_care_plans WHERE id = $1", [planId]);
+      if (videoOnlyJournalId) {
+        await db.query("DELETE FROM supply_chain_events WHERE source_table = 'journal_entries' AND source_id = $1", [
+          videoOnlyJournalId,
+        ]).catch(() => undefined);
+        await db.query("DELETE FROM journal_entries WHERE id = $1", [videoOnlyJournalId]);
+      }
       if (journalId) {
         await db.query("DELETE FROM supply_chain_events WHERE source_table = 'journal_entries' AND source_id = $1", [
           journalId,
