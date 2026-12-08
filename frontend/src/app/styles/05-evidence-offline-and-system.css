@@ -3751,7 +3751,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .modal.pt-sheet.broadcast-notice-modal .form-input {
-  border-radius: var(--r-sm) !important;
+  border-radius: var(--r-btn) !important;
   border: none !important;
   background-color: var(--bg-page, #eeeef2) !important;
   box-shadow: none !important;

@@ -686,7 +686,7 @@
   height: 32px;
   padding: 0 9px;
   border: 1px solid #d4d4d2;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn-sm);
   background: #ffffff;
   color: var(--ink);
   font-family: inherit;
@@ -949,7 +949,7 @@
   height: 36px;
   padding: 0 11px;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   background-color: var(--bg-input);
   color: var(--text-primary);
   font-family: inherit;
@@ -2068,7 +2068,7 @@
   height: 38px;
   padding: 0 12px 0 36px;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background-color: var(--bg-page, #eeeef2);
   background-image: url("/icons/search-muted.svg");
   background-repeat: no-repeat;

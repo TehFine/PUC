@@ -199,14 +199,20 @@ optgroup {
 }
 
 :where(.app-shell, .pt-app, .pt-sheet, .modal, .auth-root, .tr-root)
-  :where(button, [role="button"], input[type="button"], input[type="submit"], input[type="reset"]) {
+  :where(
+    button,
+    [role="button"],
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    select,
+    textarea
+  ) {
   border-radius: var(--r-btn);
 }
 
 input[type="file"]::file-selector-button,
 input[type="file"]::-webkit-file-upload-button {
   font-family: inherit;
-  border-radius: var(--r-inset);
+  border-radius: var(--r-btn-sm);
 }
 
 *,
@@ -2415,7 +2421,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   min-height: 38px;
   background-color: #ffffff;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   padding: 0 12px;
   color: #111827;
   font-size: 13.5px;
@@ -2544,7 +2550,7 @@ input[type="date"].filter-select {
   min-height: 44px;
   padding: 0 14px 0 40px;
   border: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background: #ffffff;
   color: #121212;
   font-family: inherit;
@@ -2644,7 +2650,7 @@ input[type="date"].filter-select {
   width: 38px;
   height: 38px;
   min-height: 38px;
-  border-radius: var(--r-btn-sm) !important;
+  border-radius: var(--r-btn) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
