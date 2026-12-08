@@ -127,7 +127,7 @@
     grid-template-columns: 38px minmax(0, 1fr) 38px;
     align-items: center;
     gap: 12px;
-    padding: 14px 24px 10px;
+    padding: 14px 24px;
     border-bottom: none;
     cursor: default;
   }
@@ -345,9 +345,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 8px 14px;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
   border: none;
   outline: none;
   border-radius: var(--r-btn);
@@ -355,7 +355,7 @@
   color: #14372f;
   box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm));
   font-family: var(--font-body-stack);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -433,10 +433,10 @@
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  height: 44px;
-  min-height: 44px;
+  height: 48px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 0 14px;
+  padding: 0 15px;
   border: none;
   outline: none;
   border-radius: var(--r-btn);
@@ -445,7 +445,7 @@
   box-shadow: var(--shadow-card);
   font: inherit;
   font-size: 15px;
-  line-height: 1.4;
+  line-height: 1.25;
   transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
@@ -475,7 +475,12 @@
   .pt-field input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   .pt-field select,
   .pt-field input[type="date"],
-  .pt-input-date,
+  .pt-input-date {
+    height: 48px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+
   .pt-pest-search-input,
   .pt-search {
     height: 46px;
@@ -501,9 +506,9 @@
   max-width: 100% !important;
   min-width: 0 !important;
   box-sizing: border-box !important;
-  height: 44px;
-  min-height: 44px;
-  padding: 0 14px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 15px;
   padding-block: 0 !important;
   border: none;
   outline: none;
@@ -615,16 +620,16 @@
 
 .pt-field-row {
   display: flex;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
 }
 
-@media (max-width: 480px) {
+@media (max-width: 540px) {
   .pt-field-row {
     flex-direction: column;
-    gap: 14px;
+    gap: 22px;
   }
 
   .pt-field-row>.pt-field {
@@ -826,8 +831,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     position: relative;
     z-index: 2;
     flex-shrink: 0;
@@ -858,11 +863,11 @@
 
   .pt-mobile-tab-name {
     margin: 0;
-    padding: 6px 10px;
+    padding: 4px 8px;
     font-family: var(--font-hero-sans), var(--font-inter), system-ui, -apple-system, sans-serif;
     font-size: 18.5px;
     font-weight: 700;
-    line-height: 1.45;
+    line-height: 1.25;
     color: #121212;
     letter-spacing: 0.005em;
     white-space: nowrap;
@@ -876,8 +881,8 @@
     display: flex !important;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     margin-left: auto;
     flex-shrink: 0;
     z-index: 2;
@@ -986,7 +991,7 @@
 }
 
 .pt-radial-sheet {
-  --radial-head-overlap: calc(58px + env(safe-area-inset-top, 0px));
+  --radial-head-overlap: calc(64px + env(safe-area-inset-top, 0px));
   width: 100%;
   max-width: 100%;
   height: 100%;
@@ -1017,11 +1022,11 @@
   z-index: 5;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
   background: transparent;
   flex-shrink: 0;
   user-select: none;
@@ -1065,8 +1070,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: none;
   outline: none;
@@ -1738,7 +1743,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 34px;
   padding: 6px 12px;
   border-radius: var(--r-btn-sm);
   background: var(--btn-surface-bg, var(--bg-page, #eeeef2));
@@ -2233,7 +2238,7 @@
 }
 
 .pt-mapmodal-popup-body {
-  padding: 0 0 14px;
+  padding: 0 0 12px;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -2485,8 +2490,8 @@
   }
 
   .pt-plot-reminder-card {
-    padding: 11px 13px;
-    gap: 11px;
+    padding: 12px 14px;
+    gap: 12px;
     border-radius: var(--r-lg);
   }
 
@@ -2554,8 +2559,9 @@
   }
 
   .pt-plot-qr-action-btn {
-    padding: 5px 9px;
-    font-size: 11px;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 11.5px;
     gap: 4px;
   }
 
@@ -2630,7 +2636,7 @@
   }
 
   .pt-mapmodal-popup-body {
-    padding: 0 0 12px;
+    padding: 0 0 2px;
     gap: 0;
   }
 
@@ -3192,8 +3198,9 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: stretch;
   width: 100%;
+  min-height: 42px;
   padding: 3px;
-  gap: 3px;
+  gap: 2px;
   background: #e2e4e3;
   border: none;
   outline: none;
@@ -3206,6 +3213,7 @@
   margin: 0 !important;
   min-height: 36px;
   height: 36px;
+  padding: 6px 14px;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn-sm) !important;
@@ -3241,11 +3249,12 @@
   font-weight: 700;
 }
 
-.pt-notif-toolbar .pt-btn,
+.pt-notif-action-group .pt-btn,
 .pt-notif-markall-btn {
   white-space: nowrap;
   flex-shrink: 0;
-  padding: 9px 16px;
+  min-height: 38px;
+  padding: 8px 14px;
   font-size: 13px;
   line-height: 1.25;
   border-radius: var(--r-btn);
@@ -3584,12 +3593,13 @@
     font-size: 12.5px;
   }
 
-  .pt-notif-toolbar .pt-btn,
+  .pt-notif-action-group .pt-btn,
   .pt-notif-markall-btn {
     width: 100%;
     min-width: 0;
+    min-height: 40px;
     justify-content: center;
-    padding: 9.5px 12px;
+    padding: 8px 12px;
     font-size: 13px;
     border-radius: var(--r-btn) !important;
   }
@@ -3597,8 +3607,8 @@
   .pt-notif-item,
   .pt-list>li.pt-notif-item,
   .pt-list>li.pt-notif-item:first-child {
-    padding: 11px 13px;
-    gap: 11px;
+    padding: 12px 14px;
+    gap: 12px;
   }
 
   .pt-notif-head {
@@ -3661,28 +3671,30 @@
 
   .pt-search-btn.is-mobile {
     display: inline-flex;
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
   }
 
   .pt-topbar-profile {
+    height: 40px;
     gap: 6px !important;
   }
 
   /* Cụm phải (tìm kiếm + menu) chứa 2 icon đen thuần không viền */
   .pt-topbar-nav {
     width: auto !important;
-    height: 38px;
+    height: 40px;
     gap: 6px;
     justify-content: flex-end;
   }
 
+  .pt-topbar-profile .pt-avatar-btn,
   .pt-topbar .pt-notif-btn,
   .pt-topbar .pt-search-btn.is-mobile,
   .pt-topbar-nav .pt-nav-btn {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     padding: 0;
     border-radius: var(--r-sm);
@@ -3747,7 +3759,7 @@
 
   /* Chừa đủ chỗ hai bên cho cụm chuông + avatar (trái) và tìm kiếm + menu (phải) */
   .pt-mobile-tab-title {
-    max-width: calc(100% - 196px);
+    max-width: calc(100% - 204px);
   }
 }
 
@@ -3832,7 +3844,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   }
 
   .pt-sheet.is-drawer.pt-search-sheet .pt-search-result {
-    padding: 12px 14px;
+    padding: 12px 16px;
     border-radius: var(--r-lg);
     background: #ffffff;
     border: none;
@@ -3867,7 +3879,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   padding: 0 14px;
   min-height: 46px;
   border-radius: var(--r-btn);
@@ -3919,8 +3931,9 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 .pt-search-clear-btn {
   display: inline-grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 36px;
+  height: 36px;
+  margin-right: -6px;
   padding: 0;
   border: none;
   border-radius: 50%;
@@ -3967,7 +3980,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 13px 14px 13px 16px;
+  padding: 13px 16px;
   border: none;
   border-radius: var(--r-lg);
   background: #f4f4f8;

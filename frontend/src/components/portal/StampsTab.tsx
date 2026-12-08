@@ -228,15 +228,22 @@ export default function StampsTab({ overview, plots = [] }: Props) {
         }
         .pt-harvest-rules-section .pt-schedule-header,
         .pt-harvest-lots-header {
-          padding: 0 2px 12px;
+          padding: 0 0 12px;
         }
         .pt-harvest-rules-section .pt-schedule-title,
         .pt-harvest-lots-header .pt-schedule-title {
-          font-size: 1.2rem;
-          font-weight: 700;
+          font-size: 1.35rem;
+          font-weight: 750;
+          line-height: 1.25;
           color: var(--ink);
           margin: 0;
-          letter-spacing: -0.015em;
+          letter-spacing: -0.02em;
+        }
+        @media (max-width: 640px) {
+          .pt-harvest-rules-section .pt-schedule-title,
+          .pt-harvest-lots-header .pt-schedule-title {
+            font-size: 1.25rem;
+          }
         }
         .pt-harvest-lots-count {
           display: inline-flex;

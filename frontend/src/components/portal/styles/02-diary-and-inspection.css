@@ -19,10 +19,11 @@
 }
 
 .pt-diary-header:has(.pt-diary-create-btn) {
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  margin-bottom: 2px;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 0;
 }
 
 .pt-diary-create-btn {
@@ -30,9 +31,9 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  align-self: flex-end;
+  align-self: center;
   margin-left: auto;
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 16px;
   border-radius: var(--r-btn);
   background: var(--btn-surface-bg, #ffffff);
@@ -81,7 +82,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 2px;
+  padding: 0;
 }
 
 .pt-diary-day-groups {
@@ -103,7 +104,7 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding: 0 2px;
+  padding: 0;
 }
 
 .pt-offline-section-sub {
@@ -127,19 +128,17 @@
 
 .pt-offline-card-head {
   display: flex;
-  align-items: center;
-  align-items: safe center;
-  justify-content: center;
-  text-align: center;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
   padding: 13px 16px;
 }
 
 .pt-offline-card-title-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  align-items: safe center;
-  text-align: center;
+  align-items: flex-start;
+  text-align: left;
   gap: 2px;
   min-inline-size: 0;
   flex: 1 1 auto;
@@ -148,7 +147,7 @@
 .pt-offline-card-title {
   margin: 0;
   inline-size: 100%;
-  text-align: center;
+  text-align: left;
   font-size: 14.5px;
   font-weight: 700;
   line-height: 1.35;
@@ -157,7 +156,7 @@
 
 .pt-offline-card-subcount {
   inline-size: 100%;
-  text-align: center;
+  text-align: left;
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.38;
@@ -379,7 +378,7 @@
   display: flex;
   align-items: baseline;
   justify-content: flex-start;
-  padding: 0 4px 7px;
+  padding: 0 2px 6px;
 }
 
 .pt-diary-day-label {
@@ -411,7 +410,7 @@
   content: "";
   position: absolute;
   top: 0;
-  left: 50px;
+  left: 52px;
   right: 0;
   height: 1px;
   background: rgba(60, 60, 67, 0.11);
@@ -422,13 +421,25 @@
   left: 66px;
 }
 
+.pt-diary-day-row>.pt-notif-lead-slot {
+  width: 42px;
+  height: 42px;
+}
+
+.pt-diary-day-card:has(.pt-notif-lead-slot)>li+li::before,
 .pt-diary-day-card:has(.pt-notif-lead-slot.is-illustration)>li+li::before {
   left: 72px;
 }
 
 @media (max-width: 640px) {
+  .pt-diary-day-row>.pt-notif-lead-slot {
+    width: 38px;
+    height: 38px;
+  }
+
+  .pt-diary-day-card:has(.pt-notif-lead-slot)>li+li::before,
   .pt-diary-day-card:has(.pt-notif-lead-slot.is-illustration)>li+li::before {
-    left: 68px;
+    left: 64px;
   }
 }
 
@@ -588,8 +599,8 @@
   }
 
   .pt-diary-create-btn {
-    min-height: 36px;
-    padding: 8px 14px;
+    min-height: 40px;
+    padding: 8px 16px;
     font-size: 13.5px;
   }
 
@@ -598,7 +609,7 @@
   }
 
   .pt-diary-day-head {
-    padding: 0 3px 6px;
+    padding: 0 2px 6px;
   }
 
   .pt-diary-day-label {
@@ -606,7 +617,7 @@
   }
 
   .pt-diary-day-card>li+li::before {
-    left: 46px;
+    left: 48px;
   }
 
   .pt-diary-day-card:has(.pt-diary-row-visual)>li+li::before {
@@ -1297,7 +1308,7 @@
   position: relative;
   width: 100%;
   margin: 4px 0 0;
-  padding: 4px 6px 8px;
+  padding: 4px 0 8px;
   box-sizing: border-box;
 }
 
@@ -1311,7 +1322,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 6px 12px;
+  padding: 0 0 12px;
 }
 
 .pt-schedule-title {
@@ -1539,11 +1550,11 @@
 
 @media (max-width: 640px) {
   .pt-schedule-section {
-    padding: 2px 2px 6px;
+    padding: 2px 0 6px;
   }
 
   .pt-schedule-header {
-    padding: 0 4px 10px;
+    padding: 0 0 10px;
   }
 
   .pt-schedule-title {
@@ -1581,7 +1592,7 @@
   position: relative;
   width: 100%;
   margin: 0;
-  padding: 4px 6px 12px;
+  padding: 4px 0 12px;
   background: transparent;
   border: none;
   box-shadow: none;
@@ -1741,7 +1752,7 @@
 
 @media (max-width: 640px) {
   .pt-vietgap-card {
-    padding: 12px 15px 13px;
+    padding: 13px 14px;
     border-radius: var(--r-lg);
   }
 
@@ -2000,7 +2011,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 15px 18px;
+  padding: 14px 16px;
   border-radius: 8px;
   background: #ffffff;
   border: none !important;
@@ -2009,6 +2020,12 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.18s ease, transform 0.15s ease;
+}
+
+@media (max-width: 640px) {
+  .pt-lab-test-row {
+    padding: 13px 14px;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

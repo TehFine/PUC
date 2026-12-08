@@ -192,7 +192,7 @@ body.pt-body {
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: 24px max(var(--pt-gutter, 16px), env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 16px), env(safe-area-inset-left, 0px));
+  padding: 24px max(var(--pt-gutter, 16px), env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 16px), env(safe-area-inset-left, 0px));
   box-sizing: border-box;
 }
 
@@ -276,8 +276,9 @@ body.pt-body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 3px;
-  padding: 9px 2px 8px;
+  padding: 8px 2px;
   border: 0;
   outline: none;
   border-radius: var(--r-btn-sm);
@@ -1747,7 +1748,7 @@ button.pt-profile-row.is-interactive:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 13px;
-  padding: 9px 12px 9px 16px;
+  padding: 9px 16px;
   margin: 0;
   background: #ffffff;
   color: #14372f;
@@ -1769,6 +1770,10 @@ button.pt-profile-row.is-interactive:disabled {
 }
 
 .pt-lang-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
   margin: 0;
   border: none;
   outline: none;
@@ -2124,6 +2129,12 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   padding-top: 2px;
 }
 
+.pt-avatar-crop-actions .pt-btn {
+  min-height: 42px;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
 .pt-avatar-crop-remove-btn {
   order: -1;
   margin-right: auto;
@@ -2235,6 +2246,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   .pt-avatar-crop-actions .pt-btn,
   .pt-avatar-crop-remove-btn {
     width: 100%;
+    min-height: 44px;
     margin-right: 0;
     justify-content: center;
   }
@@ -2273,13 +2285,13 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 @media (min-width: 1000px) {
   .pt-app {
     --pt-gutter: 32px;
-    padding-top: 68px;
+    padding-top: calc(68px + env(safe-area-inset-top, 0px));
     padding-bottom: 0;
   }
 
   .pt-topbar {
-    padding: 10px 0;
-    min-height: 68px;
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px;
+    min-height: calc(68px + env(safe-area-inset-top, 0px));
   }
 
   .pt-brand {
@@ -2294,6 +2306,13 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   .pt-topbar-profile {
     order: 3;
     display: flex;
+    gap: 8px;
+  }
+
+  .pt-topbar-profile .pt-avatar-btn,
+  .pt-topbar-profile .pt-avatar {
+    width: 40px;
+    height: 40px;
   }
 
   .pt-topbar-nav {
@@ -2328,6 +2347,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   .pt-tab {
     position: relative;
     flex-direction: row;
+    justify-content: center;
     gap: 0;
     min-height: 40px;
     padding: 8px 16px;
@@ -2534,7 +2554,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 15px 0 0;
+  padding: 16px 0 0;
   border-top: 1px solid var(--spec-line);
   background: transparent;
 }
@@ -2549,7 +2569,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn) !important;
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 16px !important;
   line-height: 1.2 !important;
   text-align: center;
@@ -2667,7 +2687,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-main {
-    padding: 20px max(var(--pt-gutter, 16px), env(safe-area-inset-right, 0px)) calc(76px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 16px), env(safe-area-inset-left, 0px));
+    padding: 20px max(var(--pt-gutter, 16px), env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 16px), env(safe-area-inset-left, 0px));
+  }
+
+  .pt-app:has(.pt-radial-launcher-wrap) .pt-main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 
   .pt-tabs {
@@ -2882,7 +2906,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-main {
-    padding: 18px var(--pt-gutter, 14px) calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 18px max(var(--pt-gutter, 14px), env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 14px), env(safe-area-inset-left, 0px));
   }
 
   .pt-hero-shell {

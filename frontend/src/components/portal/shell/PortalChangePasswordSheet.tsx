@@ -142,7 +142,9 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
         style={{
           display: "inline-flex",
           alignItems: "center",
-          gap: 7,
+          gap: 8,
+          minHeight: 40,
+          paddingInline: 2,
           fontSize: 13,
           color: "#475569",
           cursor: "pointer",
