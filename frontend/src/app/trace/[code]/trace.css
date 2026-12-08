@@ -1047,7 +1047,7 @@
   height: 48px;
   min-height: 48px;
   padding: 0 16px 0 44px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   border: 1px solid var(--tr-line-strong);
   background-color: var(--tr-surface-alt);
   background-image: url("/icons/search-muted.svg");
@@ -5944,7 +5944,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   width: 100%;
   padding: 8px 11px;
   border: 1px solid var(--tr-line-strong);
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background-color: #ffffff;
   color: var(--tr-ink);
   font-size: 13px;
