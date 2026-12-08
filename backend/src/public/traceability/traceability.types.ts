@@ -33,7 +33,7 @@ export const NEUTRAL_FARMER_ACTOR_LABEL = "Chủ hộ thành viên HTX";
 
 export const MAX_TRACE_STREAMS_PER_IP = 12;
 export const MAX_TOTAL_TRACE_STREAMS = 500;
-export const TRACE_SYNC_DEBOUNCE_MS = 120;
+export const TRACE_SYNC_DEBOUNCE_MS = 40;
 export const BG_REFRESH_VERIFIED_TTL_MS = 15 * 60_000;
 export const MAX_VERIFIED_BG_KEYS = 10_000;
 

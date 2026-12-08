@@ -54,7 +54,7 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   news_articles: ["news"],
 
   approvals: ["dashboard", "portal", "uploads", "trace"],
-  inspection_schedule: ["dashboard", "portal"],
+  inspection_schedule: ["dashboard", "portal", "trace"],
   inspection_minutes: ["dashboard", "portal", "uploads", "trace"],
   journal_entries: ["dashboard", "portal", "uploads", "trace"],
   violations: ["dashboard", "portal", "trace"],
@@ -72,7 +72,7 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   contracts: ["dashboard", "trace"],
   // Tránh vòng lặp SSE khi tăng bộ đếm access_count lúc đọc; thao tác cấp/duyệt/thu hồi chủ động gọi invalidateTags(["trace"]).
   field_audit_passes: [],
-  trace_access_requests: ["dashboard"],
+  trace_access_requests: ["dashboard", "trace"],
   member_deletion_requests: ["dashboard"],
   commune_endorsement_config: ["trace"],
   immutable_change_logs: ["trace"],

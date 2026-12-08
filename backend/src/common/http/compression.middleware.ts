@@ -47,7 +47,8 @@ export function apiCompressionMiddleware(req: Request, res: Response, next: Next
     req.path.startsWith("/api/auth") ||
     req.path.startsWith("/api/uploads") ||
     req.path.startsWith("/api/public/files") ||
-    req.path === "/api/notifications/stream"
+    req.path === "/api/notifications/stream" ||
+    req.path === "/api/public/trace-stream"
   ) {
     next();
     return;

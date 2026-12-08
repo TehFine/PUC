@@ -243,19 +243,26 @@ export class PublicController {
   @Throttle(RateLimitTier.PUBLIC_READ)
   @Get("trace-stream")
   streamTraceUpdates(@Ip() ip: string, @Req() req: Request, @Res() res: Response): void {
+    const flushStream = () => {
+      (res as Response & { flush?: () => void }).flush?.();
+    };
     res.status(200);
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-store, no-transform");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
+    res.setHeader("X-Content-Type-Options", "nosniff");
     res.flushHeaders?.();
-    res.write(": connected\n\n");
+    // Đệm mồi > 2 KB cho khung mở đầu để Cloudflare / HTTP/2 / proxy mạng di động chuyển ngay sang chế độ đẩy tức thì
+    res.write(`retry: 2000\n: connected ${" ".repeat(2048)}\n\n`);
+    flushStream();
 
     let closed = false;
     const heartbeat = setInterval(() => {
       if (closed || res.writableEnded || res.destroyed) return;
       res.write(": ping\n\n");
-    }, 25_000);
+      flushStream();
+    }, 20_000);
     heartbeat.unref?.();
 
     const unsubscribe = this.traceability.subscribeTraceStream(
@@ -263,6 +270,7 @@ export class PublicController {
       (event) => {
         if (closed || res.writableEnded || res.destroyed) return;
         res.write(`data: ${JSON.stringify(event)}\n\n`);
+        flushStream();
       },
       () => {
         if (!closed && !res.writableEnded && !res.destroyed) {
