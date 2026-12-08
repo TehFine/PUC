@@ -22,7 +22,7 @@ export class UpdateTraceConsentDto {
 /** `GET /api/portal/profile`, `POST /api/portal/profile/reveal-cccd`, `PATCH /api/portal/profile/avatar` & `PATCH /api/portal/profile/trace-consent`. */
 @Controller("portal")
 export class ProfileController {
-  constructor(private readonly service: ProfileService) {}
+  constructor(private readonly service: ProfileService) { }
 
   @Get("profile")
   @Authorize("portal", "read")
@@ -32,7 +32,7 @@ export class ProfileController {
 
   @Post("profile/reveal-cccd")
   @HttpCode(200)
-  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Throttle(RateLimitTier.ACCOUNT_PROFILE)
   @Authorize("portal", "read")
   revealCccd(
     @CurrentUser() user: AuthUser,

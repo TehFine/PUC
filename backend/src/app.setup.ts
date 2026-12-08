@@ -9,6 +9,7 @@ import { isSessionAgentCompatible, SecurityDefenseService } from "./auth/securit
 import { ACCESS_COOKIE, TokensService } from "./auth/tokens.service";
 import { apiCompressionMiddleware } from "./common/http/compression.middleware";
 import { createSecurityShieldMiddleware } from "./common/http/security-shield.middleware";
+import { formatRetryDurationVi } from "./common/throttler/rate-limit.policy";
 import type { AppConfig } from "./config/configuration";
 import { DatabaseService } from "./database/database.service";
 
@@ -260,7 +261,7 @@ export function configureApp(app: NestExpressApplication): void {
       if (retryAfterSeconds !== null) {
         res.setHeader("Retry-After", String(retryAfterSeconds));
         res.status(429).json({
-          error: "Thao tác nhập dữ liệu thửa đất quá nhanh. Vui lòng thử lại sau.",
+          error: `Thao tác nhập dữ liệu thửa đất quá nhanh. Vui lòng chờ ${formatRetryDurationVi(retryAfterSeconds)} để bấm lại.`,
           code: "RATE_LIMITED",
           retryAfterSeconds,
         });

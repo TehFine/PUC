@@ -6,6 +6,7 @@ import request from "supertest";
 import { AppModule } from "../src/app.module";
 import { configureApp } from "../src/app.setup";
 import { BoundedThrottlerStorage } from "../src/common/throttler/bounded-throttler.storage";
+import { formatRetryAfterMessage } from "../src/common/throttler/rate-limit.policy";
 import { TEST_PASSWORD } from "./constants";
 
 describe("BoundedThrottlerStorage (chống tràn bộ nhớ & chống xóa khóa đang bị phạt)", () => {
@@ -145,6 +146,35 @@ describe("Hệ thống Rate Limit đa tầng (burst, write, route & cô lập th
     const fifthScan = await admin.post("/api/care-protocol/scan").set("X-Forwarded-For", "203.0.113.88");
     expect(fifthScan.status).toBe(429);
     expect(fifthScan.body.code).toBe("RATE_LIMITED");
+  });
+
+  it("tách riêng hạn ngạch xem trước báo cáo và tự động đánh dấu đọc thông báo khỏi hạn ngạch thao tác chính, kèm số giây chờ chính xác", async () => {
+    expect(formatRetryAfterMessage(9)).toBe("Thao tác quá nhanh. Vui lòng chờ 9 giây để bấm lại.");
+    expect(formatRetryAfterMessage(75)).toBe("Thao tác quá nhanh. Vui lòng chờ 1 phút 15 giây để bấm lại.");
+
+    const htx = await loginFromIp("0912345678", "203.0.113.91");
+
+    // Chuyển mục tự động đánh dấu đã đọc theo lô (read-batch) vượt RATE_LIMIT_WRITE_MAX=5 vẫn không chiếm hạn ngạch ghi
+    for (let i = 0; i < 8; i += 1) {
+      const ackRes = await htx
+        .post("/api/notifications/read-batch")
+        .set("X-Forwarded-For", "203.0.113.91")
+        .send({ ids: [999999] });
+      expect(ackRes.status).toBe(200);
+    }
+
+    // Xem trước trực tiếp khổ A4 (preview=1) hơn 20 lần liên tiếp không chiếm hạn ngạch xuất báo cáo chính thức (20 lần/phút)
+    for (let i = 0; i < 22; i += 1) {
+      const previewRes = await htx
+        .get("/api/reports/journal?format=json&preview=1")
+        .set("X-Forwarded-For", "203.0.113.91");
+      expect(previewRes.status).toBe(200);
+    }
+
+    const realExportRes = await htx
+      .get("/api/reports/journal?format=json&export=1")
+      .set("X-Forwarded-For", "203.0.113.91");
+    expect(realExportRes.status).toBe(200);
   });
 });
 

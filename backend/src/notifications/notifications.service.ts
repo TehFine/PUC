@@ -730,8 +730,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       }
       if (!householdId) return;
 
-      // Gộp 3 bước đồng bộ thông báo vào 1 câu lệnh CTE để chỉ chiếm 1 kết nối từ pool
-      await this.db.query(
+      // Gộp các bước đồng bộ thông báo vào 1 câu lệnh CTE để chỉ chiếm 1 kết nối từ pool
+      const syncRes = await this.db.query<{ changed_cnt: number }>(
         `WITH ins_viol AS (
            INSERT INTO notifications (user_id, kind, title, body, link, created_at)
            SELECT
@@ -750,6 +750,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
                  AND (n.link = '/portal?tab=diary&violationId=' || v.id OR (n.kind = 'violation' AND strpos(n.title, v.title) > 0))
              )
            ORDER BY v.detected_on ASC, v.id ASC
+           RETURNING 1
          ),
          ins_sched AS (
            INSERT INTO notifications (user_id, kind, title, body, link, created_at)
@@ -769,6 +770,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
                  AND (n.link = '/portal?tab=inspection&scheduleId=' || i.id OR (n.kind = 'schedule' AND strpos(n.title, i.title) > 0))
              )
            ORDER BY i.scheduled_on ASC, i.id ASC
+           RETURNING 1
          ),
          del_sudden AS (
            -- Gỡ thông báo lịch đã đồng bộ trước đó nếu đợt kiểm tra đã chuyển sang đột xuất.
@@ -778,18 +780,31 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
              AND n.kind = 'schedule'
              AND n.link = '/portal?tab=inspection&scheduleId=' || i.id
              AND i.kind = 'sudden'
+           RETURNING 1
+         ),
+         upd_viol AS (
+           UPDATE notifications n
+           SET read_at = now()
+           WHERE n.user_id = $1
+             AND n.read_at IS NULL
+             AND n.link LIKE '/portal?tab=diary&violationId=%'
+             AND EXISTS (
+               SELECT 1 FROM violations v
+               WHERE '/portal?tab=diary&violationId=' || v.id = n.link AND v.status <> 'open'
+             )
+           RETURNING 1
          )
-         UPDATE notifications n
-         SET read_at = now()
-         WHERE n.user_id = $1
-           AND n.read_at IS NULL
-           AND n.link LIKE '/portal?tab=diary&violationId=%'
-           AND EXISTS (
-             SELECT 1 FROM violations v
-             WHERE '/portal?tab=diary&violationId=' || v.id = n.link AND v.status <> 'open'
-           )`,
+         SELECT (
+           (SELECT COUNT(*) FROM ins_viol) +
+           (SELECT COUNT(*) FROM ins_sched) +
+           (SELECT COUNT(*) FROM del_sudden) +
+           (SELECT COUNT(*) FROM upd_viol)
+         )::int AS changed_cnt`,
         [user.id, householdId],
       );
+      if ((syncRes.rows[0]?.changed_cnt ?? 0) > 0) {
+        this.db.cache?.deleteByPrefix(`portal:overview:u:${user.id}:`);
+      }
     } catch (error) {
       this.lastSyncedAt.delete(user.id);
       this.logger.error(
@@ -987,6 +1002,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   async markRead(userId: number, id: number) {
     this.lastSyncedAt.delete(userId);
     await this.db.query("UPDATE notifications SET read_at = now() WHERE id = $1 AND user_id = $2 AND read_at IS NULL", [id, userId]);
+    this.db.cache?.deleteByPrefix(`portal:overview:u:${userId}:`);
     this.emitToUser(userId, { type: "notifications-sync", readIds: [id] });
     return { ok: true };
   }
@@ -1008,6 +1024,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
        RETURNING id`,
       [userId, cleanIds],
     );
+    this.db.cache?.deleteByPrefix(`portal:overview:u:${userId}:`);
     const updatedIds = res.rows.map((r) => Number(r.id)).filter((n) => Number.isFinite(n) && n > 0);
     this.emitToUser(userId, {
       type: "notifications-sync",
@@ -1019,6 +1036,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   async markAllRead(userId: number) {
     this.lastSyncedAt.delete(userId);
     await this.db.query("UPDATE notifications SET read_at = now() WHERE user_id = $1 AND read_at IS NULL", [userId]);
+    this.db.cache?.deleteByPrefix(`portal:overview:u:${userId}:`);
     this.emitToUser(userId, { type: "notifications-sync", readAll: true });
     return { ok: true };
   }
@@ -1026,6 +1044,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
   async clearRead(userId: number) {
     this.lastSyncedAt.delete(userId);
     const res = await this.db.query("DELETE FROM notifications WHERE user_id = $1 AND read_at IS NOT NULL", [userId]);
+    this.db.cache?.deleteByPrefix(`portal:overview:u:${userId}:`);
     this.emitToUser(userId, { type: "notifications-sync" });
     return { ok: true, deleted: res.rowCount ?? 0 };
   }
@@ -1049,6 +1068,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       for (const row of inserted.rows) {
         const uid = Number(row.user_id);
         this.lastSyncedAt.delete(uid);
+        this.db.cache?.deleteByPrefix(`portal:overview:u:${uid}:`);
         this.emitToUser(uid, {
           type: "notification",
           item: {

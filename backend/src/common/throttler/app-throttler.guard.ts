@@ -87,7 +87,17 @@ export class AppThrottlerGuard extends ThrottlerGuard {
     if (name === "write") {
       return createHash("sha256").update(`global-write:${suffix}`).digest("hex");
     }
-    const routePrefix = `${context.getClass().name}:${context.getHandler().name}:${name}`;
+    const className = context.getClass().name;
+    const handlerName = context.getHandler().name;
+    let subBucket = "";
+    if (className === "ReportsController" && handlerName === "exportReport") {
+      const req = context.switchToHttp().getRequest<Request>();
+      const rawPreview = (req.query as Record<string, unknown> | undefined)?.preview;
+      if (rawPreview === "1" || rawPreview === "true") {
+        subBucket = ":preview";
+      }
+    }
+    const routePrefix = `${className}:${handlerName}${subBucket}:${name}`;
     return createHash("sha256").update(`${routePrefix}:${suffix}`).digest("hex");
   }
 

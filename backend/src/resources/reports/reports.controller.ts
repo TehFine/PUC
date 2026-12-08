@@ -1,9 +1,9 @@
-import { Controller, Get, Ip, Param, Query, Res } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
-import type { Response } from "express";
+import { Controller, type ExecutionContext, Get, Ip, Param, Query, Res } from "@nestjs/common";
+import { SkipThrottle, Throttle } from "@nestjs/throttler";
+import type { Request, Response } from "express";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
-import { RateLimitTier } from "../../common/throttler/rate-limit.policy";
+import { resolveRateLimit, THROTTLER_DEFAULT_TTL_MS } from "../../common/throttler/rate-limit.policy";
 import { parseBoolParam } from "./reports.helpers";
 import { ReportsService } from "./reports.service";
 
@@ -12,7 +12,19 @@ export class ReportsController {
   constructor(private readonly reports: ReportsService) {}
 
   @Get(":type")
-  @Throttle(RateLimitTier.REPORT_EXPORT)
+  @SkipThrottle({ burst: true })
+  @Throttle({
+    default: {
+      ttl: THROTTLER_DEFAULT_TTL_MS,
+      blockDuration: 0,
+      limit: (ctx: ExecutionContext) => {
+        const req = ctx.switchToHttp().getRequest<Request>();
+        const rawPreview = (req.query as Record<string, unknown> | undefined)?.preview;
+        const isPreview = rawPreview === "1" || rawPreview === "true";
+        return resolveRateLimit(isPreview ? 120 : 20);
+      },
+    },
+  })
   @Authorize("reports", "read")
   async exportReport(
     @Param("type") type: string,

@@ -84,6 +84,8 @@ export class NotificationsController {
 
   @Post("read-batch")
   @HttpCode(200)
+  @SkipThrottle({ burst: true, write: true })
+  @Throttle(RateLimitTier.NOTIFICATION_ACK)
   readBatch(@Body() dto: MarkNotificationsReadBatchDto, @CurrentUser() user: AuthUser) {
     return this.notifications.markReadBatch(user.id, dto.ids);
   }
@@ -101,6 +103,8 @@ export class NotificationsController {
 
   @Post(":id/read")
   @HttpCode(200)
+  @SkipThrottle({ burst: true, write: true })
+  @Throttle(RateLimitTier.NOTIFICATION_ACK)
   read(@Param("id", ParseRecordIdPipe) id: number, @CurrentUser() user: AuthUser) {
     return this.notifications.markRead(user.id, id);
   }

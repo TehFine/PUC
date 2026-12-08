@@ -30,7 +30,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly tokens: TokensService,
     private readonly securityDefense: SecurityDefenseService,
-  ) {}
+  ) { }
 
   @Public()
   @Throttle(RateLimitTier.AUTH_LOGIN)
@@ -130,19 +130,19 @@ export class AuthController {
     return this.auth.sessionOf(user);
   }
 
-  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Throttle(RateLimitTier.ACCOUNT_PROFILE)
   @Patch("profile")
   updateProfile(@CurrentUser() user: AuthUser, @Body() dto: UpdateProfileDto, @Ip() ip: string) {
     return this.auth.updateProfile(user, dto, ip);
   }
 
-  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Throttle(RateLimitTier.ACCOUNT_PROFILE)
   @Patch("profile/avatar")
   updateAvatar(@CurrentUser() user: AuthUser, @Body() dto: UpdateUserAvatarDto, @Ip() ip: string) {
     return this.auth.updateAvatar(user, dto.avatarId ?? null, ip);
   }
 
-  @Throttle(RateLimitTier.AUTH_SENSITIVE_ACCOUNT)
+  @Throttle(RateLimitTier.ACCOUNT_PROFILE)
   @Patch("profile/avatar-consent")
   updateAvatarConsent(@CurrentUser() user: AuthUser, @Body() dto: UpdateUserAvatarConsentDto, @Ip() ip: string) {
     return this.auth.updateAvatarConsent(user, dto.publicAvatarConsent, ip);

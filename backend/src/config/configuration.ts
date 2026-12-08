@@ -309,9 +309,9 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
     allowDevDemoLogin: !isProduction && env.ALLOW_DEV_DEMO_LOGIN === "true",
     uploads: { dir: env.UPLOAD_DIR, maxBytes: env.UPLOAD_MAX_MB * 1024 * 1024 },
     rateLimit: {
-      burstMax: env.RATE_LIMIT_BURST_MAX ?? 120,
-      defaultMax: env.RATE_LIMIT_DEFAULT_MAX ?? 240,
-      writeMax: env.RATE_LIMIT_WRITE_MAX ?? 60,
+      burstMax: env.RATE_LIMIT_BURST_MAX ?? 180,
+      defaultMax: env.RATE_LIMIT_DEFAULT_MAX ?? 360,
+      writeMax: env.RATE_LIMIT_WRITE_MAX ?? 90,
       maxKeys: env.RATE_LIMIT_MAX_KEYS ?? (isManagedProxyPlatform ? 5_000 : 25_000),
     },
     cache: {

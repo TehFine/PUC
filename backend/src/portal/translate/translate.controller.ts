@@ -1,5 +1,5 @@
 import { Body, Controller, HttpCode, Post } from "@nestjs/common";
-import { Throttle } from "@nestjs/throttler";
+import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import { ArrayMaxSize, IsArray, IsIn, IsString, MaxLength } from "class-validator";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
@@ -24,7 +24,8 @@ export class PortalTranslateController {
 
   @Post("translate")
   @HttpCode(200)
-  @Throttle(RateLimitTier.ACCOUNT_ISSUE)
+  @SkipThrottle({ burst: true, write: true })
+  @Throttle(RateLimitTier.PORTAL_TRANSLATE)
   @Authorize("portal", "read")
   translate(@Body() dto: TranslateBatchDto, @CurrentUser() user: AuthUser) {
     return this.service.translateBatch(dto.target, dto.texts, user.id);

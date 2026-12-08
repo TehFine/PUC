@@ -77,7 +77,9 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   commune_endorsement_config: ["trace"],
   immutable_change_logs: ["trace"],
 
-  notifications: ["portal"],
+  // Thông báo cá nhân được đồng bộ trực tiếp theo từng người nhận qua kênh SSE `notification` / `notifications-sync`
+  // và xóa riêng khóa `portal:overview:u:<id>:*` để thao tác đánh dấu đã đọc không phát sóng `data-sync: ["portal"]` tới toàn bộ nông hộ.
+  notifications: [],
   system_alerts: [],
   plot_care_plans: ["dashboard", "portal", "trace"],
   care_milestone_declarations: ["dashboard", "portal", "uploads", "trace"],
@@ -236,6 +238,18 @@ export class AppCacheService implements OnApplicationShutdown {
 
   delete(key: string): void {
     this.removeKeyInternal(key);
+  }
+
+  deleteByPrefix(prefix: string): number {
+    if (!prefix) return 0;
+    let removed = 0;
+    for (const key of Array.from(this.store.keys())) {
+      if (key.startsWith(prefix)) {
+        this.removeKeyInternal(key);
+        removed += 1;
+      }
+    }
+    return removed;
   }
 
   async getOrLoad<T>(

@@ -26,11 +26,13 @@ const SAFE_READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
             {
               name: "burst",
               ttl: THROTTLER_BURST_TTL_MS,
+              blockDuration: 0,
               limit: () => resolveRateLimit(rl.burstMax),
             },
             {
               name: "write",
               ttl: THROTTLER_WRITE_TTL_MS,
+              blockDuration: 0,
               limit: () => resolveRateLimit(rl.writeMax),
               skipIf: (ctx) => {
                 const req = ctx.switchToHttp().getRequest<Request>();
@@ -40,6 +42,7 @@ const SAFE_READ_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
             {
               name: "default",
               ttl: THROTTLER_DEFAULT_TTL_MS,
+              blockDuration: 0,
               limit: () => resolveRateLimit(rl.defaultMax),
             },
           ],
