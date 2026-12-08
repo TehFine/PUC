@@ -223,8 +223,8 @@
   padding: 0 14px;
   border: none;
   outline: none;
-  border-radius: var(--r-btn-sm);
-  background: var(--bg-page, #eeeef2);
+  border-radius: var(--r-btn);
+  background: var(--btn-surface-bg, #ffffff);
   color: var(--ink, #14372f);
   font-family: var(--font-display-stack);
   font-size: 13.5px;
@@ -232,9 +232,10 @@
   letter-spacing: -0.01em;
   line-height: 1.2;
   text-align: center;
+  text-box: trim-both cap alphabetic;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: var(--btn-surface-shadow, none);
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
@@ -244,13 +245,13 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hh-profile-action-btn:hover {
-    background: #e3e4ea;
+  .hh-profile-action-btn:hover:not(.is-primary) {
+    background: var(--btn-surface-hover, #e3e4ea);
   }
 }
 
-.hh-profile-action-btn:active {
-  background: #d8dae2;
+.hh-profile-action-btn:not(.is-primary):active {
+  background: var(--btn-surface-active, #dcdee6);
 }
 
 .hh-profile-action-btn.is-primary {
@@ -272,7 +273,7 @@
   background: #ffffff;
   border: 1px solid #e2e5e3;
   box-shadow: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
 }
 
 .hh-profile-inline-link {
@@ -448,7 +449,7 @@
 
 .admin-diary-note-box {
   padding: 10px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   border: none;
   outline: none;
   background: #ffffff;
@@ -764,27 +765,28 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .btn.sys-alert-tpl-btn {
   min-height: 38px;
   height: 38px;
-  padding: 0 15px;
+  padding: 0 14px;
   font-size: 13.5px;
   font-weight: 600;
+  text-align: center;
   color: #007aff !important;
-  background: var(--bg-page, #eeeef2) !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: var(--btn-surface-shadow, none) !important;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn.sys-alert-tpl-btn:hover:not(:disabled) {
-    background: #e3e4ea !important;
+    background: var(--btn-surface-hover, #e3e4ea) !important;
     color: #0062cc !important;
   }
 }
 
 .btn.sys-alert-tpl-btn:active:not(:disabled) {
-  background: #dcdee6 !important;
+  background: var(--btn-surface-active, #dcdee6) !important;
   color: #0055b3 !important;
 }
 
@@ -1507,7 +1509,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   min-height: 0 !important;
   max-height: calc(100vh - 40px) !important;
   max-height: calc(100dvh - 40px) !important;
-  border-radius: 8px !important;
+  border-radius: var(--r-lg) !important;
   border: none !important;
   outline: none !important;
   padding-bottom: 0 !important;
@@ -2031,7 +2033,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     padding-bottom: 0;
     margin: 0 !important;
     border: none !important;
-    border-radius: 8px 0 0 8px !important;
+    border-radius: var(--r-lg) 0 0 var(--r-lg) !important;
     overflow: hidden !important;
     background: var(--surface-sheet, #eeeef2) !important;
     box-shadow: -16px 0 48px rgba(15, 23, 42, 0.16), -1px 0 0 rgba(15, 23, 42, 0.06) !important;
@@ -2450,12 +2452,11 @@ select.form-input {
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  padding: 0 22px;
+  padding: 0 20px;
   border-radius: var(--r-btn);
   border: none !important;
   outline: none !important;
   background: #c81e1e !important;
-  box-shadow: var(--shadow-btn-danger) !important;
   color: #ffffff !important;
   font-family: var(--font-body-stack);
   font-variation-settings: normal;
@@ -2463,14 +2464,14 @@ select.form-input {
   font-weight: 600;
   letter-spacing: -0.01em;
   text-align: center;
+  text-box: trim-both cap alphabetic;
   cursor: pointer;
   box-shadow: none !important;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease;
 }
 
 .pt-btn.pt-2fa-setup-btn:hover:not(:disabled) {
   background: #991b1b !important;
-  border-color: #991b1b !important;
   color: #ffffff !important;
 }
 
@@ -2555,7 +2556,7 @@ select.form-input {
 .modal:not(.modal-confirm-sheet) .form-group.form-checkbox-group {
   background: #ffffff;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   padding: 14px 15px;
   box-shadow: var(--shadow-card-sm);
 }
@@ -2642,7 +2643,7 @@ select.form-input {
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
 }
 
@@ -2878,7 +2879,7 @@ code {
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: 8px !important;
+  border-radius: var(--r-lg) !important;
   box-shadow: var(--shadow-card) !important;
   border: none !important;
   outline: none !important;

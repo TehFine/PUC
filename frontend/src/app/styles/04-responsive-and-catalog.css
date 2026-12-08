@@ -550,7 +550,7 @@
     align-items: center;
     gap: 14px;
     padding: 13px 16px;
-    border-radius: var(--r-btn-lg);
+    border-radius: var(--r-lg);
     border: none;
     outline: none;
     background: #ffffff;
@@ -1379,6 +1379,8 @@
 
   .header-actions .btn>span:not(.pub-icon) {
     min-width: 0;
+    padding-block: 0.32em;
+    margin-block: -0.32em;
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -1404,7 +1406,7 @@
   .kpi-card.has-chart {
     --kpi-px: 10px;
     padding: 11px var(--kpi-px) 4px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     filter: none;
     box-shadow: var(--shadow-card);
   }
@@ -1583,7 +1585,7 @@
 
   .dash-bottom .alert-item {
     padding: 9px 12px;
-    border-radius: 6px;
+    border-radius: var(--r-md);
   }
 
   .dash-bottom .alert-item-body strong {
@@ -1626,7 +1628,7 @@
     gap: 8px;
     padding: 12px 14px;
     margin-bottom: 12px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .filter-bar>div {
@@ -1839,7 +1841,7 @@
     overflow: hidden;
     background: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     box-shadow: var(--shadow-card);
   }
 
@@ -2001,7 +2003,7 @@
     padding: 10px 12px;
     background: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     box-shadow: var(--shadow-card);
   }
 
@@ -2017,7 +2019,7 @@
     background: var(--bg-card);
     border: none;
     outline: none;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-lg);
     box-shadow: var(--shadow-card);
   }
 
@@ -2028,7 +2030,7 @@
     align-items: stretch;
     gap: 12px;
     padding: 14px 16px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-lg);
     border: none;
   }
 
@@ -2408,7 +2410,7 @@
   background: #fff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
   font-size: 13px;
   animation: slideUp 0.18s ease;
@@ -2544,7 +2546,7 @@
 
   :is(.kpi-card, .report-card, .variety-card, .schedule-card) {
     filter: none !important;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
     border: none;
     outline: none;
     box-shadow: var(--shadow-card);
@@ -2950,7 +2952,7 @@
   padding: 22px 24px;
   gap: 20px;
   align-items: flex-start;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   border: none;
   box-shadow: var(--shadow-card);
 }
@@ -3462,7 +3464,7 @@ html[data-perf="lite"] .zone-legend-item.is-active {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   background: #f7f9f8;
   border: none;
   font-variant-numeric: tabular-nums;
