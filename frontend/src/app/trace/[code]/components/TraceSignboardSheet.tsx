@@ -79,6 +79,7 @@ export function buildPreparedDossierSheetModel(params: {
   fallbackUnitSerial: string | null;
   lang: TraceLang;
   qrSrc: string;
+  printMode?: boolean;
   onPreviewMedia: (media: TracePreviewMediaState) => void;
   onOpenGisModal: (hh: TraceAuthorityHousehold, plot: TraceAuthorityPlot) => void;
 }): PreparedDossierSheetModel {
@@ -90,6 +91,7 @@ export function buildPreparedDossierSheetModel(params: {
     fallbackUnitSerial,
     lang,
     qrSrc,
+    printMode = false,
     onPreviewMedia,
     onOpenGisModal,
   } = params;
@@ -472,6 +474,7 @@ export function buildPreparedDossierSheetModel(params: {
         authData.immutableChangeLogs?.[0]?.id ?? 0,
       ].join(";")
       : "no-auth",
+    printMode ? "print" : "screen",
   ].join("|");
 
   const headerFullNode = (
@@ -1043,6 +1046,7 @@ export function buildPreparedDossierSheetModel(params: {
     showEntQuota,
     packingSpecRows,
     plotLinkByCode,
+    printMode,
     onPreviewMedia,
   });
 
@@ -1053,6 +1057,7 @@ export function buildPreparedDossierSheetModel(params: {
     hasSeparateFieldAuditSheet,
     authHouseholdPlots,
     authHhSlices,
+    printMode,
     onOpenGisModal,
     onPreviewMedia,
   });

@@ -32,7 +32,11 @@ import {
   TraceStatusAndTierBanners,
   TraceTopbar,
 } from "./components/TraceToolbarModals";
-import { PaginatedA4Dossier } from "./PaginatedA4Dossier";
+import {
+  PaginatedA4Dossier,
+  setDossierPrintMode,
+  useDossierPrintMode,
+} from "./PaginatedA4Dossier";
 import {
   AUDIT_PASS_SESSION_KEY,
   TRACE_BG_MIN_GAP_MS,
@@ -973,10 +977,34 @@ export default function TraceView() {
       setExportingPdf(false);
     }
 
+    setDossierPrintMode(true);
+    await new Promise<void>((resolve) =>
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())),
+    );
+    const printImgs = Array.from(
+      document.querySelectorAll<HTMLImageElement>(".tr-doc-sheet img.tr-doc-print-photo-img"),
+    );
+    if (printImgs.length > 0) {
+      await Promise.race([
+        Promise.allSettled(
+          printImgs.map((img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise<void>((res) => {
+                  img.addEventListener("load", () => res(), { once: true });
+                  img.addEventListener("error", () => res(), { once: true });
+                }),
+          ),
+        ),
+        new Promise<void>((res) => window.setTimeout(res, 2500)),
+      ]);
+    }
+
     const prevTitle = document.title;
     document.title = fileName;
     const restore = () => {
       document.title = prevTitle;
+      setDossierPrintMode(false);
       window.removeEventListener("afterprint", restore);
     };
     window.addEventListener("afterprint", restore);
@@ -1038,6 +1066,8 @@ export default function TraceView() {
     router.replace(loginWithNextHref);
   };
 
+  const printMode = useDossierPrintMode();
+
   const dossierSheetModel =
     data && pub && ac
       ? buildPreparedDossierSheetModel({
@@ -1048,6 +1078,7 @@ export default function TraceView() {
           fallbackUnitSerial,
           lang,
           qrSrc,
+          printMode,
           onPreviewMedia: setTracePreviewMedia,
           onOpenGisModal: openAuthorityPlotGis,
         })

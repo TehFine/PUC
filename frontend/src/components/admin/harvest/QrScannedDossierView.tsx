@@ -2,7 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { PaginatedA4Dossier } from "@/app/trace/[code]/PaginatedA4Dossier";
+import {
+  PaginatedA4Dossier,
+  useDossierPrintMode,
+} from "@/app/trace/[code]/PaginatedA4Dossier";
 import { buildPreparedDossierSheetModel } from "@/app/trace/[code]/components/TraceSignboardSheet";
 import { TraceOverlayModals } from "@/app/trace/[code]/components/TraceToolbarModals";
 import {
@@ -57,6 +60,8 @@ export default function QrScannedDossierView({
     [],
   );
 
+  const printMode = useDossierPrintMode();
+
   const dossierSheetModel = useMemo(() => {
     if (!result.publicData || !result.accessControl) return null;
     const effectiveCode = scannedToken || result.publicData.lotIdentity.scannedCode || "";
@@ -76,10 +81,11 @@ export default function QrScannedDossierView({
       fallbackUnitSerial,
       lang: "vi",
       qrSrc,
+      printMode,
       onPreviewMedia: setTracePreviewMedia,
       onOpenGisModal: openAuthorityPlotGis,
     });
-  }, [openAuthorityPlotGis, qrSrc, result, scannedToken]);
+  }, [openAuthorityPlotGis, printMode, qrSrc, result, scannedToken]);
 
   if (!dossierSheetModel) return null;
 

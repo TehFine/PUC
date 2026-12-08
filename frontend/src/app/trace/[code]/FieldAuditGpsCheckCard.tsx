@@ -8,8 +8,16 @@ import { isSafeMediaUrl, isSafeTraceCode } from "@/utils/url-safety";
 import {
   PaginatedA4Dossier,
   splitCoopHeaderLines,
+  useDossierPrintMode,
   type A4DossierSectionItem,
 } from "./PaginatedA4Dossier";
+import {
+  buildDailyPrintEvidenceSection,
+  formatTraceDiaryMediaBtnLabel,
+  formatTraceDiaryMediaPrintSummary,
+  getTraceMediaColHeader,
+  isTraceVideoMediaUrl,
+} from "./components/TraceDailyPrintEvidence";
 import {
   TRACE_UI_COPY,
   formatTraceNumber,
@@ -331,15 +339,8 @@ const AUDIT_A4_COPY: Record<
     colResult: "KẾT LUẬN",
     partSuffixFmt: (c, t) => `, PHẦN ${c}/${t}`,
     insideParcelText: "Trong ranh thửa",
-    viewMediaFmt: (photoCount, videoCount) => {
-      if (videoCount > 0 && photoCount === 0) {
-        return videoCount > 1 ? `Xem ${videoCount} video` : "Xem video thực địa";
-      }
-      if (photoCount > 0 && videoCount === 0) {
-        return photoCount > 1 ? `Xem ${photoCount} ảnh` : "Xem ảnh thực địa";
-      }
-      return `Xem ${photoCount} ảnh, ${videoCount} video`;
-    },
+    viewMediaFmt: (photoCount, videoCount) =>
+      formatTraceDiaryMediaBtnLabel(photoCount, videoCount, "vi"),
     minutePassText: "Đạt yêu cầu",
     footerLeft: "Hồ sơ kiểm tra thực địa tại vườn - Bảo mật thông tin cá nhân nông hộ",
     continuedLabel: "Xem tiếp trang sau",
@@ -370,15 +371,8 @@ const AUDIT_A4_COPY: Record<
     colResult: "RESULT",
     partSuffixFmt: (c, t) => `, PART ${c}/${t}`,
     insideParcelText: "Inside parcel",
-    viewMediaFmt: (photoCount, videoCount) => {
-      if (videoCount > 0 && photoCount === 0) {
-        return videoCount > 1 ? `View ${videoCount} videos` : "Field video";
-      }
-      if (photoCount > 0 && videoCount === 0) {
-        return photoCount > 1 ? `View ${photoCount} photos` : "Field photo";
-      }
-      return `View ${photoCount} photo${photoCount > 1 ? "s" : ""}, ${videoCount} video${videoCount > 1 ? "s" : ""}`;
-    },
+    viewMediaFmt: (photoCount, videoCount) =>
+      formatTraceDiaryMediaBtnLabel(photoCount, videoCount, "en"),
     minutePassText: "Passed",
     footerLeft: "On-site orchard field audit sheet - Grower personal data protected",
     continuedLabel: "Continued on next page",
@@ -409,15 +403,8 @@ const AUDIT_A4_COPY: Record<
     colResult: "结论",
     partSuffixFmt: (c, t) => `，第 ${c}/${t} 部分`,
     insideParcelText: "位于地块内",
-    viewMediaFmt: (photoCount, videoCount) => {
-      if (videoCount > 0 && photoCount === 0) {
-        return videoCount > 1 ? `查看 ${videoCount} 段视频` : "现场视频";
-      }
-      if (photoCount > 0 && videoCount === 0) {
-        return photoCount > 1 ? `查看 ${photoCount} 张照片` : "现场照片";
-      }
-      return `查看 ${photoCount} 张照片、${videoCount} 段视频`;
-    },
+    viewMediaFmt: (photoCount, videoCount) =>
+      formatTraceDiaryMediaBtnLabel(photoCount, videoCount, "zh"),
     minutePassText: "核查合格",
     footerLeft: "果园实地核验专页 - 农户个人隐私受保护",
     continuedLabel: "续见下页",
@@ -437,6 +424,7 @@ export default function FieldAuditGpsCheckCard({
   const f = t.fieldAudit;
   const acopy = AUDIT_A4_COPY[lang];
   const { plotProfile, quota, phiSafety } = data;
+  const printMode = useDossierPrintMode();
 
   const [auditPreviewMedia, setAuditPreviewMedia] = useState<{
     urls: string[];
@@ -576,6 +564,7 @@ export default function FieldAuditGpsCheckCard({
     data.sealedLedger[0]?.recordHash || data.sealedLedger[0]?.entryOn || "",
     data.inspectionHistory.length,
     data.inspectionHistory[0]?.code || "",
+    printMode ? "print" : "screen",
   ].join("|");
 
   const headerFullNode = (
@@ -988,86 +977,112 @@ export default function FieldAuditGpsCheckCard({
       ]
       : []),
     ...(data.sealedLedger.length > 0
-      ? [
-        {
-          key: "audit-ledger",
-          kind: "table",
-          table: {
-            sectionClassName: "tr-doc-ledger tr-doc-ext-block",
-            title: f.sealedDiaryTitle.toUpperCase(),
-            partTitleFmt: (part, total) =>
-              `${f.sealedDiaryTitle.toUpperCase()}${acopy.partSuffixFmt(part, total)}`,
-            tableClassName: "tr-doc-table is-audit-ledger",
-            thead: (
-              <tr>
-                <th className="col-no">{acopy.colNo}</th>
-                <th className="col-date">{acopy.colDate}</th>
-                <th className="col-act">{acopy.colActivity}</th>
-                <th className="col-status">{acopy.colStatus}</th>
-              </tr>
-            ),
-            rows: data.sealedLedger.map((entry, idx) => {
-              const rowNo = idx + 1;
-              const mediaUrls = extractMediaUrls(entry.photoUrls, entry.photoUrl);
-              const cleanDetail = sanitizeAuditDetail(entry.detail);
-              return {
-                key: `${entry.entryOn}-${rowNo}`,
-                node: (
-                  <tr>
-                    <td className="col-no">{String(rowNo).padStart(2, "0")}.</td>
-                    <td className="col-date is-tabular">{formatDate(entry.entryOn, lang)}</td>
-                    <td className="col-act">
-                      <strong className="tr-doc-item-title">{entry.activity}</strong>
-                      {cleanDetail && (
-                        <span className="tr-doc-item-sub is-tabular">{cleanDetail}</span>
-                      )}
-                      {mediaUrls.length > 0 && (() => {
-                        const videoCount = mediaUrls.filter((u) =>
-                          /\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u),
-                        ).length;
-                        const photoCount = mediaUrls.length - videoCount;
-                        return (
-                          <button
-                            type="button"
-                            className="tr-doc-sub-btn no-print"
-                            onClick={() =>
-                              setAuditPreviewMedia({
-                                urls: mediaUrls,
-                                title: plotProfile.ownerLabel || plotProfile.plotCode,
-                                subtitle: `${formatDate(entry.entryOn, lang)}, ${entry.activity}`,
-                              })
-                            }
-                          >
-                            {acopy.viewMediaFmt(photoCount, videoCount)}
-                          </button>
-                        );
-                      })()}
-                    </td>
-                    <td
-                      className={`col-status ${entry.isLateEntry || entry.trustLevel === 3 ? "is-warn" : "is-ok"
+      ? (() => {
+          const ledgerSection: A4DossierSectionItem = {
+            key: "audit-ledger",
+            kind: "table",
+            table: {
+              sectionClassName: "tr-doc-ledger tr-doc-ext-block",
+              title: f.sealedDiaryTitle.toUpperCase(),
+              partTitleFmt: (part, total) =>
+                `${f.sealedDiaryTitle.toUpperCase()}${acopy.partSuffixFmt(part, total)}`,
+              tableClassName: "tr-doc-table is-audit-ledger",
+              thead: (
+                <tr>
+                  <th className="col-no">{acopy.colNo}</th>
+                  <th className="col-date">{acopy.colDate}</th>
+                  <th className="col-act">{acopy.colActivity}</th>
+                  <th className="col-status">{acopy.colStatus}</th>
+                  <th className="col-media">{getTraceMediaColHeader(lang)}</th>
+                </tr>
+              ),
+              rows: data.sealedLedger.map((entry, idx) => {
+                const rowNo = idx + 1;
+                const mediaUrls = extractMediaUrls(entry.photoUrls, entry.photoUrl);
+                const videoCount = mediaUrls.filter((u) => isTraceVideoMediaUrl(u)).length;
+                const photoCount = mediaUrls.length - videoCount;
+                const cleanDetail = sanitizeAuditDetail(entry.detail);
+                return {
+                  key: `${entry.entryOn}-${rowNo}`,
+                  node: (
+                    <tr>
+                      <td className="col-no">{String(rowNo).padStart(2, "0")}.</td>
+                      <td className="col-date is-tabular">{formatDate(entry.entryOn, lang)}</td>
+                      <td className="col-act">
+                        <strong className="tr-doc-item-title">{entry.activity}</strong>
+                        {cleanDetail && (
+                          <span className="tr-doc-item-sub is-tabular">{cleanDetail}</span>
+                        )}
+                      </td>
+                      <td
+                        className={`col-status ${
+                          entry.isLateEntry || entry.trustLevel === 3 ? "is-warn" : "is-ok"
                         }`}
-                    >
-                      <span>{entry.isLateEntry ? f.lateTag : f.onTimeTag}</span>
-                      {entry.signboardQrVerified && (
-                        <span className="tr-doc-status-sub">
-                          {lang === "zh"
-                            ? "地块码核对一致"
-                            : lang === "en"
-                              ? "Plot QR matched"
-                              : "Khớp QR thửa"}
-                        </span>
-                      )}
-                      {entry.gpsVerified && (
-                        <span className="tr-doc-status-sub">{f.gpsVerifiedTag}</span>
-                      )}
-                    </td>
-                  </tr>
-                ),
-              };
-            }),
-          },
-        } satisfies A4DossierSectionItem,
-      ]
+                      >
+                        <span>{entry.isLateEntry ? f.lateTag : f.onTimeTag}</span>
+                        {entry.signboardQrVerified && (
+                          <span className="tr-doc-status-sub">
+                            {lang === "zh"
+                              ? "地块码核对一致"
+                              : lang === "en"
+                                ? "Plot QR matched"
+                                : "Khớp QR thửa"}
+                          </span>
+                        )}
+                        {entry.gpsVerified && (
+                          <span className="tr-doc-status-sub">{f.gpsVerifiedTag}</span>
+                        )}
+                      </td>
+                      <td className="col-media">
+                        {mediaUrls.length > 0 ? (
+                          printMode ? (
+                            <span className="tr-doc-media-print-val is-tabular">
+                              {formatTraceDiaryMediaPrintSummary(photoCount, videoCount, lang)}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="tr-doc-media-btn no-print"
+                              onClick={() =>
+                                setAuditPreviewMedia({
+                                  urls: mediaUrls,
+                                  title: plotProfile.ownerLabel || plotProfile.plotCode,
+                                  subtitle: `${formatDate(entry.entryOn, lang)}, ${entry.activity}`,
+                                })
+                              }
+                            >
+                              {formatTraceDiaryMediaBtnLabel(photoCount, videoCount, lang)}
+                            </button>
+                          )
+                        ) : (
+                          <span className="tr-doc-media-empty">-</span>
+                        )}
+                      </td>
+                    </tr>
+                  ),
+                };
+              }),
+            },
+          };
+
+          const out: A4DossierSectionItem[] = [ledgerSection];
+          if (printMode) {
+            const dailyMediaSec = buildDailyPrintEvidenceSection({
+              sectionKey: "audit-ledger-print-photos",
+              lang,
+              entries: data.sealedLedger.map((entry) => ({
+                entryOn: entry.entryOn,
+                dateLabel: formatDate(entry.entryOn, lang),
+                activityTitle: entry.activity,
+                mediaUrls: extractMediaUrls(entry.photoUrls, entry.photoUrl),
+              })),
+            });
+            if (dailyMediaSec) {
+              out.push(dailyMediaSec);
+            }
+          }
+          return out;
+        })()
       : []),
     ...(data.inspectionHistory.length > 0
       ? [

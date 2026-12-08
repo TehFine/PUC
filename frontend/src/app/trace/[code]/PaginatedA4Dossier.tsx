@@ -1,7 +1,72 @@
 "use client";
 
-import { Fragment, memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  memo,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { flushSync } from "react-dom";
 import type { TraceLang } from "./trace-i18n";
+
+let dossierPrintModeActive = false;
+let globalPrintListenersAttached = false;
+const dossierPrintModeListeners = new Set<() => void>();
+
+function ensureGlobalPrintModeListeners(): void {
+  if (globalPrintListenersAttached || typeof window === "undefined") return;
+  globalPrintListenersAttached = true;
+  window.addEventListener("beforeprint", () => {
+    setDossierPrintMode(true);
+  });
+  window.addEventListener("afterprint", () => {
+    setDossierPrintMode(false);
+  });
+}
+
+function subscribeDossierPrintMode(listener: () => void): () => void {
+  ensureGlobalPrintModeListeners();
+  dossierPrintModeListeners.add(listener);
+  return () => {
+    dossierPrintModeListeners.delete(listener);
+  };
+}
+
+function getDossierPrintModeSnapshot(): boolean {
+  return dossierPrintModeActive;
+}
+
+function getDossierPrintModeServerSnapshot(): boolean {
+  return false;
+}
+
+export function setDossierPrintMode(next: boolean): void {
+  ensureGlobalPrintModeListeners();
+  if (dossierPrintModeActive === next) return;
+  dossierPrintModeActive = next;
+  if (typeof window !== "undefined") {
+    try {
+      flushSync(() => {
+        dossierPrintModeListeners.forEach((fn) => fn());
+      });
+      return;
+    } catch {
+      // Đang ở giữa chu kỳ render: thông báo bình thường ngay sau đó
+    }
+  }
+  dossierPrintModeListeners.forEach((fn) => fn());
+}
+
+export function useDossierPrintMode(): boolean {
+  return useSyncExternalStore(
+    subscribeDossierPrintMode,
+    getDossierPrintModeSnapshot,
+    getDossierPrintModeServerSnapshot,
+  );
+}
 
 const A4_SHEET_WIDTH_PX = 820;
 const A4_SHEET_HEIGHT_PX = 1160; // Chuẩn tỷ lệ ISO A4 210 : 297 (820 * 297 / 210 ≈ 1160)

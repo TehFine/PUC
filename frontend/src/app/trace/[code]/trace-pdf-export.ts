@@ -1,5 +1,6 @@
 import { isLowEndDevice } from "@/lib/network";
 import { sanitizeDownloadFilename, triggerBlobDownload } from "@/utils/download";
+import { setDossierPrintMode } from "./PaginatedA4Dossier";
 
 const A4_WIDTH_PX = 820;
 const A4_HEIGHT_PX = 1160;
@@ -672,35 +673,45 @@ export async function exportTraceDossierToA4Pdf(
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1000))]);
   }
 
-  const queryRoot = scopeRoot ?? document.querySelector(".tr-main") ?? document;
-  const sheetNodes = Array.from(
-    queryRoot.querySelectorAll<HTMLElement>(".tr-doc-a4-page-frame > .tr-doc-sheet"),
-  );
-  if (sheetNodes.length === 0) {
-    return { status: "failed" };
-  }
-
-  const [fontCss, docCss] = await Promise.all([
-    collectEmbeddedFontCss(),
-    Promise.resolve(collectSafeDocumentCss()),
-  ]);
-  const combinedCss = `${fontCss}\n${docCss}`;
-  const scale = isLowEndDevice() ? 1.6 : 2;
-  const webKit = isWebKitEngine();
-
-  const renderedPages: RenderedPdfPage[] = [];
-  for (let i = 0; i < sheetNodes.length; i += 1) {
-    if (i > 0) {
-      await new Promise((r) => setTimeout(r, 0));
-    }
-    const rendered = await rasterizeSheetToA4Page(
-      sheetNodes[i]!,
-      combinedCss,
-      langAttr,
-      scale,
-      webKit,
+  setDossierPrintMode(true);
+  let renderedPages: RenderedPdfPage[] = [];
+  try {
+    await new Promise<void>((resolve) =>
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())),
     );
-    renderedPages.push(rendered);
+
+    const queryRoot = scopeRoot ?? document.querySelector(".tr-main") ?? document;
+    const sheetNodes = Array.from(
+      queryRoot.querySelectorAll<HTMLElement>(".tr-doc-a4-page-frame > .tr-doc-sheet"),
+    );
+    if (sheetNodes.length === 0) {
+      return { status: "failed" };
+    }
+
+    const [fontCss, docCss] = await Promise.all([
+      collectEmbeddedFontCss(),
+      Promise.resolve(collectSafeDocumentCss()),
+    ]);
+    const combinedCss = `${fontCss}\n${docCss}`;
+    const scale = isLowEndDevice() ? 1.6 : 2;
+    const webKit = isWebKitEngine();
+
+    renderedPages = [];
+    for (let i = 0; i < sheetNodes.length; i += 1) {
+      if (i > 0) {
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      const rendered = await rasterizeSheetToA4Page(
+        sheetNodes[i]!,
+        combinedCss,
+        langAttr,
+        scale,
+        webKit,
+      );
+      renderedPages.push(rendered);
+    }
+  } finally {
+    setDossierPrintMode(false);
   }
 
   const pdfBlob = buildMultiPageA4PdfBlob(renderedPages);

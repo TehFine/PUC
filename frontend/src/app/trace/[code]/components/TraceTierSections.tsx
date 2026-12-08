@@ -5,6 +5,12 @@ import { isSafeExternalHttpsUrl, isSafeMediaUrl, isSafeTraceCode } from "@/utils
 import type { A4DossierSectionItem } from "../PaginatedA4Dossier";
 import { DOSSIER_SHEET_COPY, HOUSEHOLD_COMMUNE_COPY } from "../trace-dossier-copy";
 import {
+  buildDailyPrintEvidenceSection,
+  formatTraceDiaryMediaBtnLabel,
+  formatTraceDiaryMediaPrintSummary,
+  getTraceMediaColHeader,
+} from "./TraceDailyPrintEvidence";
+import {
   countTraceMediaKinds,
   extractSafeMediaUrls,
   formatCompactDiaryEntry,
@@ -45,6 +51,7 @@ export function buildEnterpriseTierSections(params: {
   showEntQuota: boolean;
   packingSpecRows: PackingSpecRow[];
   plotLinkByCode: Map<string, PlotLinkEntry>;
+  printMode?: boolean;
   onPreviewMedia: (media: TracePreviewMediaState) => void;
 }): A4DossierSectionItem[] {
   const {
@@ -59,6 +66,7 @@ export function buildEnterpriseTierSections(params: {
     showEntQuota,
     packingSpecRows,
     plotLinkByCode,
+    printMode = false,
     onPreviewMedia,
   } = params;
 
@@ -346,6 +354,7 @@ export function buildEnterpriseTierSections(params: {
             <th className="col-hh-plot">{extCopy.colHhPlot}</th>
             <th className="col-act">{extCopy.colDiaryActivity}</th>
             <th className="col-status">{extCopy.colStatus}</th>
+            <th className="col-media">{getTraceMediaColHeader(lang)}</th>
           </tr>
         ),
         rows: entData.evidenceLogs.map((d, idx) => {
@@ -413,24 +422,6 @@ export function buildEnterpriseTierSections(params: {
                   {compact.subtitle && (
                     <span className="tr-doc-item-sub is-tabular">{compact.subtitle}</span>
                   )}
-                  {mediaUrls.length > 0 && (() => {
-                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
-                    return (
-                      <button
-                        type="button"
-                        className="tr-doc-sub-btn no-print"
-                        onClick={() =>
-                          onPreviewMedia({
-                            urls: mediaUrls,
-                            title: d.householdName || hhCommuneCopy.tier2EvidenceTitle,
-                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
-                          })
-                        }
-                      >
-                        {hhCommuneCopy.viewMediaFmt(photoCount, videoCount)}
-                      </button>
-                    );
-                  })()}
                 </td>
                 <td className={`col-status ${statusTone}`}>
                   <span>{statusText}</span>
@@ -447,12 +438,60 @@ export function buildEnterpriseTierSections(params: {
                   )}
                   {d.gpsVerified && <span className="tr-doc-status-sub">{extCopy.gpsShort}</span>}
                 </td>
+                <td className="col-media">
+                  {mediaUrls.length > 0 ? (() => {
+                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
+                    if (printMode) {
+                      return (
+                        <span className="tr-doc-media-print-val is-tabular">
+                          {formatTraceDiaryMediaPrintSummary(photoCount, videoCount, lang)}
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        type="button"
+                        className="tr-doc-media-btn no-print"
+                        onClick={() =>
+                          onPreviewMedia({
+                            urls: mediaUrls,
+                            title: d.householdName || hhCommuneCopy.tier2EvidenceTitle,
+                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
+                          })
+                        }
+                      >
+                        {formatTraceDiaryMediaBtnLabel(photoCount, videoCount, lang)}
+                      </button>
+                    );
+                  })() : (
+                    <span className="tr-doc-media-empty">-</span>
+                  )}
+                </td>
               </tr>
             ),
           };
         }),
       },
     });
+
+    if (printMode) {
+      const entPrintMediaSec = buildDailyPrintEvidenceSection({
+        sectionKey: "ent-diaries-print-photos",
+        lang,
+        entries: entData.evidenceLogs.map((d) => ({
+          entryOn: d.entryOn,
+          dateLabel: formatTraceDate(d.entryOn, lang),
+          activityTitle: formatCompactDiaryEntry(d.activity, d.detail, lang).title,
+          actorOrPlotLabel: d.plotCode
+            ? `${d.householdName ? `${d.householdName}, ` : ""}${extCopy.plotRefFmt(d.plotCode)}`
+            : d.householdName || null,
+          mediaUrls: extractSafeMediaUrls(d.photoUrls, d.photoUrl),
+        })),
+      });
+      if (entPrintMediaSec) {
+        sections.push(entPrintMediaSec);
+      }
+    }
   }
 
   return sections;
@@ -465,6 +504,7 @@ export function buildAuthorityTierSections(params: {
   hasSeparateFieldAuditSheet: boolean;
   authHouseholdPlots: AuthPlotLookupEntry[];
   authHhSlices: AuthHhSlice[];
+  printMode?: boolean;
   onOpenGisModal: (hh: TraceAuthorityHousehold, plot: TraceAuthorityPlot) => void;
   onPreviewMedia: (media: TracePreviewMediaState) => void;
 }): A4DossierSectionItem[] {
@@ -475,6 +515,7 @@ export function buildAuthorityTierSections(params: {
     hasSeparateFieldAuditSheet,
     authHouseholdPlots,
     authHhSlices,
+    printMode = false,
     onOpenGisModal,
     onPreviewMedia,
   } = params;
@@ -694,6 +735,7 @@ export function buildAuthorityTierSections(params: {
             <th className="col-hh-plot">{extCopy.colHhPlot}</th>
             <th className="col-act">{extCopy.colDiaryActivity}</th>
             <th className="col-status">{extCopy.colStatus}</th>
+            <th className="col-media">{getTraceMediaColHeader(lang)}</th>
           </tr>
         ),
         rows: authData.cultivationDiaries.map((d, idx) => {
@@ -755,24 +797,6 @@ export function buildAuthorityTierSections(params: {
                   {compact.subtitle && (
                     <span className="tr-doc-item-sub is-tabular">{compact.subtitle}</span>
                   )}
-                  {mediaUrls.length > 0 && (() => {
-                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
-                    return (
-                      <button
-                        type="button"
-                        className="tr-doc-sub-btn no-print"
-                        onClick={() =>
-                          onPreviewMedia({
-                            urls: mediaUrls,
-                            title: d.householdName || extCopy.diariesTitle,
-                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
-                          })
-                        }
-                      >
-                        {hhCommuneCopy.viewMediaFmt(photoCount, videoCount)}
-                      </button>
-                    );
-                  })()}
                 </td>
                 <td className={`col-status ${statusTone}`}>
                   <span>{statusText}</span>
@@ -789,12 +813,62 @@ export function buildAuthorityTierSections(params: {
                   )}
                   {d.gpsVerified && <span className="tr-doc-status-sub">{extCopy.gpsShort}</span>}
                 </td>
+                <td className="col-media">
+                  {mediaUrls.length > 0 ? (() => {
+                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
+                    if (printMode) {
+                      return (
+                        <span className="tr-doc-media-print-val is-tabular">
+                          {formatTraceDiaryMediaPrintSummary(photoCount, videoCount, lang)}
+                        </span>
+                      );
+                    }
+                    return (
+                      <button
+                        type="button"
+                        className="tr-doc-media-btn no-print"
+                        onClick={() =>
+                          onPreviewMedia({
+                            urls: mediaUrls,
+                            title: d.householdName || extCopy.diariesTitle,
+                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
+                          })
+                        }
+                      >
+                        {formatTraceDiaryMediaBtnLabel(photoCount, videoCount, lang)}
+                      </button>
+                    );
+                  })() : (
+                    <span className="tr-doc-media-empty">-</span>
+                  )}
+                </td>
               </tr>
             ),
           };
         }),
       },
     });
+
+    if (printMode) {
+      const authPrintMediaSec = buildDailyPrintEvidenceSection({
+        sectionKey: "auth-diaries-print-photos",
+        lang,
+        entries: authData.cultivationDiaries.map((d) => ({
+          entryOn: d.entryOn,
+          dateLabel: formatTraceDate(d.entryOn, lang),
+          activityTitle: formatCompactDiaryEntry(d.activity, d.detail, lang).title,
+          actorOrPlotLabel: d.plotCode
+            ? `${!isHouseholdDossier && d.householdName ? `${d.householdName}, ` : ""}${extCopy.plotRefFmt(d.plotCode)}`
+            : !isHouseholdDossier
+              ? d.householdName || null
+              : null,
+          mediaUrls: extractSafeMediaUrls(d.photoUrls, d.photoUrl),
+        })),
+      });
+      if (authPrintMediaSec) {
+        sections.push(authPrintMediaSec);
+      }
+    }
   }
 
   if (!hasSeparateFieldAuditSheet && authData.inspectionMinutes.length > 0) {
