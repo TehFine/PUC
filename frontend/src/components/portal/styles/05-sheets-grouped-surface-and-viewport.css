@@ -425,7 +425,7 @@
 
 .cp-choice-btn {
   padding: 6px 11px;
-  border-radius: var(--r-btn-sm);
+  border-radius: var(--r-btn);
   font-size: 12.5px;
   font-weight: 600;
   border: none;
@@ -1182,7 +1182,7 @@ body.pt-body .pt-input-date {
   height: 48px;
   min-height: 48px;
   padding-inline: 15px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
 }
 
 html:has(.pt-app) .pt-field select,
@@ -1194,7 +1194,7 @@ html:has(.pt-app) .pt-field textarea,
 body.pt-body .pt-field textarea {
   min-height: 98px;
   padding: 12px 15px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
 }
 
 html:has(.pt-app) .pt-journal-gps-card,
@@ -1497,7 +1497,7 @@ body.pt-body .pt-form-actions .pt-btn {
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   box-shadow: var(--shadow-card);
   display: flex;
   align-items: center;
@@ -1612,7 +1612,7 @@ body.pt-body .pt-form-actions .pt-btn {
   font-weight: 600;
   color: #14372f;
   padding: 5px 10px;
-  border-radius: var(--r-inset);
+  border-radius: var(--r-btn-sm);
   border: none;
   background: var(--bg-page, #eeeef2);
 }
@@ -1707,7 +1707,7 @@ body.pt-body .pt-form-actions .pt-btn {
   width: 100%;
   height: 42px;
   padding: 0 36px 0 36px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   border: none;
   outline: none;
   background: #ffffff;

@@ -439,7 +439,7 @@
   padding: 0 14px;
   border: none;
   outline: none;
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   background: #ffffff;
   color: var(--ink);
   box-shadow: var(--shadow-card);
@@ -459,7 +459,7 @@
   padding: 10px 14px;
   border: none;
   outline: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background: #ffffff;
   color: var(--ink);
   box-shadow: var(--shadow-card);
@@ -507,7 +507,7 @@
   padding-block: 0 !important;
   border: none;
   outline: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background-color: #ffffff;
   box-shadow: var(--shadow-card);
   color: var(--ink);
@@ -3817,7 +3817,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 
   .pt-sheet.is-drawer.pt-search-sheet .pt-search-field {
     min-height: 44px;
-    border-radius: var(--r-sm);
+    border-radius: var(--r-btn);
     background: #ffffff;
     border: none;
     outline: none;
@@ -3870,7 +3870,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   gap: 10px;
   padding: 0 14px;
   min-height: 46px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background: #ffffff;
   color: #2c2c2e;
   border: none;

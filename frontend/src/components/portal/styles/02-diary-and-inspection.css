@@ -909,7 +909,7 @@
   padding: 20px 16px;
   background: #f8fafc;
   border: 1px dashed rgba(15, 23, 42, 0.22);
-  border-radius: 6px;
+  border-radius: var(--r-btn);
   cursor: pointer;
   text-align: center;
   transition: background-color 0.16s ease, border-color 0.16s ease;

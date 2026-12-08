@@ -69,7 +69,7 @@
   height: 44px;
   min-height: 44px;
   padding: 0 40px 0 40px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   border: none;
   background: #ffffff;
   color: #111827;
@@ -1876,7 +1876,7 @@
   padding: 0 14px 0 40px;
   border: none;
   outline: none;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-btn);
   background-color: #ffffff;
   background-image: url("/icons/search-dark.svg");
   background-repeat: no-repeat;
