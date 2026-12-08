@@ -826,7 +826,7 @@ body::-webkit-scrollbar,
 
 /* ─── CONTENT ─────────────────────────────────── */
 .content-area {
-  padding: 42px max(clamp(14px, 1.8vw, 28px), env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(clamp(14px, 1.8vw, 28px), env(safe-area-inset-left, 0px));
+  padding: 42px max(32px, env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(32px, env(safe-area-inset-left, 0px));
   width: 100%;
   max-width: none;
   margin-inline: 0;
@@ -1503,7 +1503,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   outline: none;
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-card);
-  padding: 20px 14px 14px;
+  padding: 18px 20px 16px;
 }
 
 .chart-title {
@@ -1512,7 +1512,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   color: var(--text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  padding: 0 10px 14px;
+  padding: 0 0 14px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -1524,11 +1524,11 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .dash-chart-head .chart-title {
-  padding: 0 4px;
+  padding: 0;
   margin: 0;
 }
 
@@ -2716,6 +2716,16 @@ input[type="date"].filter-select {
   gap: 8px;
 }
 
+.puc-sfb:not(.is-compact) .puc-sfb-trailing > .btn {
+  height: 44px;
+  min-height: 44px;
+}
+
+.puc-sfb.is-compact .puc-sfb-trailing > .btn {
+  height: 38px;
+  min-height: 38px;
+}
+
 .puc-sfb-modal-fields {
   display: flex;
   flex-direction: column;
@@ -2759,6 +2769,8 @@ input[type="date"].filter-select {
 
   .puc-sfb-trailing > .btn {
     width: 100%;
+    height: 44px;
+    min-height: 44px;
   }
 }
 
@@ -2788,7 +2800,7 @@ input[type="date"].filter-select {
   justify-content: center;
   gap: 2px;
   min-width: 0;
-  padding: 13px 16px 13px 18px;
+  padding: 14px 18px 14px 20px;
 }
 
 .news-summary-label {
@@ -2812,7 +2824,7 @@ input[type="date"].filter-select {
   justify-content: center;
   gap: 5px;
   min-width: max-content;
-  padding: 13px 18px;
+  padding: 14px 20px;
   border-left: 1px solid #e5e7eb;
   font-family: var(--font-num-stack);
   font-variant-numeric: tabular-nums;
@@ -2850,7 +2862,7 @@ input[type="date"].filter-select {
   }
 
   .news-summary-meta {
-    padding: 12px 14px 12px 16px;
+    padding: 12px 14px;
   }
 
   .news-summary-val {
@@ -2967,6 +2979,23 @@ input[type="date"].filter-select {
   white-space: nowrap;
 }
 
+.table-wrap tbody td .filter-select {
+  height: 32px;
+  min-height: 32px;
+  padding-block: 0;
+  font-size: 13px;
+}
+
+@media (min-width: 641px) {
+  .table-wrap :is(th, td):first-child {
+    padding-left: 20px;
+  }
+
+  .table-wrap :is(th, td):last-child {
+    padding-right: 20px;
+  }
+}
+
 .table-wrap tbody tr:last-child td {
   border-bottom: none;
 }
@@ -2986,7 +3015,7 @@ input[type="date"].filter-select {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 12px 20px;
   border-top: 1px solid var(--border);
   font-size: 12.5px;
   color: var(--text-muted);

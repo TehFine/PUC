@@ -775,7 +775,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         }
 
         .batch-qr-header {
-          padding: 14px 16px 6px;
+          padding: 12px 16px;
           display: grid;
           grid-template-columns: 36px minmax(0, 1fr) 36px;
           align-items: center;
@@ -785,7 +785,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         @media screen and (min-width: 760px) {
           .batch-qr-header {
-            padding: 16px 24px 7px;
+            padding: 14px 24px;
           }
         }
 
@@ -813,8 +813,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-close {
           grid-column: 3;
           justify-self: end;
-          width: 34px;
-          height: 34px;
+          width: 36px;
+          height: 36px;
           padding: 0;
           border-radius: 6px;
           border: none;
@@ -858,7 +858,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         /* ─── Thanh chuyển chế độ và nút thao tác ─── */
         .batch-qr-toolbar {
-          margin: 20px 16px 0;
+          margin: 14px 16px 12px;
           padding: 12px 16px;
           border: none;
           border-radius: 8px;
@@ -872,7 +872,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         @media screen and (min-width: 760px) {
           .batch-qr-toolbar {
-            margin: 20px 24px 0;
+            margin: 16px 24px 14px;
             padding: 14px 20px;
           }
         }

@@ -237,6 +237,8 @@
   z-index: 640;
   isolation: isolate;
   display: flex;
+  align-items: center;
+  height: 40px;
   gap: 2px;
   padding: 3px;
   background: transparent !important;
@@ -291,7 +293,7 @@
 
 .plotmap-panel-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   padding: 14px 16px;
@@ -946,14 +948,15 @@
 .map-field input,
 .map-field select {
   width: 100%;
-  height: 36px;
-  padding: 0 11px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
   border: none;
   border-radius: var(--r-btn);
   background-color: var(--bg-input);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 12.5px;
   outline: none;
   box-sizing: border-box;
 }
@@ -991,6 +994,8 @@
 
 .plotmap-actions>.btn {
   width: 100%;
+  height: 36px;
+  min-height: 36px;
   justify-content: center;
 }
 
@@ -1098,7 +1103,7 @@
 
 .pp-topbar {
   flex-shrink: 0;
-  padding: 14px 16px;
+  padding: 13px 16px;
   background: rgba(255, 255, 255, 0.36);
   border-bottom: 1px solid rgba(20, 55, 47, 0.08);
 }
@@ -1129,8 +1134,8 @@
   grid-column: 3;
   justify-self: end;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   display: grid;
   place-items: center;
@@ -1154,7 +1159,7 @@
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding: 12px 14px;
+  padding: 12px 16px;
   background: transparent;
   display: flex;
   flex-direction: column;
@@ -1353,7 +1358,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
-  padding: 12px 14px;
+  padding: 12px 16px;
   background: rgba(255, 255, 255, 0.42);
   border-top: 1px solid rgba(20, 55, 47, 0.08);
 }
@@ -1450,12 +1455,12 @@
   }
 
   .pp-close {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
 
   .pp-body {
-    padding: 8px 12px 10px;
+    padding: 8px 14px 10px;
     gap: 7px;
   }
 
@@ -1512,7 +1517,7 @@
   }
 
   .plotmap-popup .pp-actions {
-    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
     border-top: 1px solid rgba(20, 55, 47, 0.08);
   }
 
@@ -1660,7 +1665,11 @@
 .map-zoom-badge {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  height: 34px;
+  min-height: 34px;
   padding: 0 9px;
+  box-sizing: border-box;
   font-size: 11.5px;
   font-weight: 700;
   font-family: var(--font-num-stack);

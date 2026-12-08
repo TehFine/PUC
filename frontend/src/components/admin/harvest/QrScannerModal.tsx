@@ -867,7 +867,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         )}
 
         {loading && (
-          <div className="qr-scanner-feedback" style={{ padding: "14px 10px", display: "grid", gap: 12 }}>
+          <div className="qr-scanner-feedback" style={{ padding: "14px 18px", display: "grid", gap: 12 }}>
             <div style={{ textAlign: "center" }}>
               <IosLoadingRow
                 size={20}

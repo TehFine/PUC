@@ -292,7 +292,7 @@ export function TwoFactorSecuritySheet({
         )}
 
         {!enabled && setupData && (
-          <form autoComplete="off" data-form-type="other" onSubmit={(e) => void handleEnable(e)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <form autoComplete="off" data-form-type="other" onSubmit={(e) => void handleEnable(e)} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <div
               style={{
                 textAlign: "center",
@@ -407,7 +407,7 @@ export function TwoFactorSecuritySheet({
         )}
 
         {enabled && !backupCodes && (
-          <form autoComplete="off" data-form-type="other" onSubmit={(e) => void handleDisable(e)} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <form autoComplete="off" data-form-type="other" onSubmit={(e) => void handleDisable(e)} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             <Field label="Mật khẩu hiện tại" htmlFor="um-2fa-disable-pw">
               <input
                 id="um-2fa-disable-pw"
@@ -658,7 +658,7 @@ export function ActiveSessionsSheet({
       onClose={onClose}
       className="pt-password-sheet"
     >
-      <div className="pt-form" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div className="pt-form" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <p className="pt-hint" style={{ margin: 0 }}>
           Danh sách thiết bị đang đăng nhập tài khoản của bạn. Hãy xóa phiên nếu thấy thiết bị lạ hoặc quên đăng xuất.
         </p>

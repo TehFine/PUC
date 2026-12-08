@@ -25,39 +25,39 @@ const TEMPLATES: {
   title: string;
   message: string;
 }[] = [
-  {
-    label: "Nhắc ghi nhật ký",
-    severity: "info",
-    audience: "farmer",
-    title: "Đề nghị cập nhật đầy đủ nhật ký canh tác và phun thuốc",
-    message:
-      "Đề nghị các hộ kiểm tra và cập nhật đầy đủ các đợt bón phân, tưới nước, phun thuốc BVTV trong tuần lên sổ nhật ký điện tử.",
-  },
-  {
-    label: "Lịch họp xã viên",
-    severity: "info",
-    audience: "farmer",
-    title: "Thông báo lịch họp toàn thể hộ thành viên HTX",
-    message:
-      "Mời đại diện các hộ vùng trồng tham dự buổi họp triển khai kế hoạch mùa vụ và phổ biến quy trình canh tác mới tại văn phòng HTX.",
-  },
-  {
-    label: "Bảo trì định kỳ",
-    severity: "warning",
-    audience: "all",
-    title: "Hệ thống bảo trì ngắn trong 15 phút",
-    message:
-      "Vui lòng lưu lại nội dung đang nhập và quay lại sau ít phút.",
-  },
-  {
-    label: "Tạm ngưng cấp tem mới",
-    severity: "critical",
-    audience: "farmer",
-    title: "Tạm ngưng cấp mã tem mới để rà soát",
-    message:
-      "Hộ cần xuất lô gấp vui lòng gọi hỗ trợ HTX theo số bên dưới.",
-  },
-];
+    {
+      label: "Nhắc ghi nhật ký",
+      severity: "info",
+      audience: "farmer",
+      title: "Đề nghị cập nhật đầy đủ nhật ký canh tác và phun thuốc",
+      message:
+        "Đề nghị các hộ kiểm tra và cập nhật đầy đủ các đợt bón phân, tưới nước, phun thuốc BVTV trong tuần lên sổ nhật ký điện tử.",
+    },
+    {
+      label: "Lịch họp xã viên",
+      severity: "info",
+      audience: "farmer",
+      title: "Thông báo lịch họp toàn thể hộ thành viên HTX",
+      message:
+        "Mời đại diện các hộ vùng trồng tham dự buổi họp triển khai kế hoạch mùa vụ và phổ biến quy trình canh tác mới tại văn phòng HTX.",
+    },
+    {
+      label: "Bảo trì định kỳ",
+      severity: "warning",
+      audience: "all",
+      title: "Hệ thống bảo trì ngắn trong 15 phút",
+      message:
+        "Vui lòng lưu lại nội dung đang nhập và quay lại sau ít phút.",
+    },
+    {
+      label: "Tạm ngưng cấp tem mới",
+      severity: "critical",
+      audience: "farmer",
+      title: "Tạm ngưng cấp mã tem mới để rà soát",
+      message:
+        "Hộ cần xuất lô gấp vui lòng gọi hỗ trợ HTX theo số bên dưới.",
+    },
+  ];
 
 const AUDIENCE_LABELS: Record<SystemAlertAudience, string> = {
   all: "Toàn bộ người dùng",
@@ -267,100 +267,98 @@ export default function SystemAlertsTab() {
     <div style={{ display: "grid", gap: 18 }}>
       {/* Biểu mẫu soạn và phát thông báo đặt ngay trên đầu cho Trưởng HTX, Phó HTX và Quản trị viên */}
       {canCreateAlert && (
-      <form className="card" autoComplete="off" onSubmit={handleSubmit} style={{ padding: "20px", display: "grid", gap: 14 }}>
-        <div className="sys-alert-compose-head">
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#14372f" }}>
-            Soạn thông báo
-          </h3>
-          <div className="sys-alert-tpl-list">
-            {TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.label}
-                type="button"
-                className="btn sys-alert-tpl-btn"
-                onClick={() => {
-                  setSeverity(tpl.severity);
-                  setAudience(tpl.audience);
-                  setTitle(tpl.title);
-                  setMessage(tpl.message);
-                }}
+        <form className="card" autoComplete="off" onSubmit={handleSubmit} style={{ padding: "20px", display: "grid", gap: 14 }}>
+          <div className="sys-alert-compose-head">
+            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 600, color: "#14372f" }}>
+              Soạn thông báo
+            </h3>
+            <div className="sys-alert-tpl-list">
+              {TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  className="btn sys-alert-tpl-btn"
+                  onClick={() => {
+                    setSeverity(tpl.severity);
+                    setAudience(tpl.audience);
+                    setTitle(tpl.title);
+                    setMessage(tpl.message);
+                  }}
+                >
+                  Mẫu: {tpl.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+            <div>
+              <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
+                Loại thông báo
+              </label>
+              <select
+                className="form-input"
+                value={severity}
+                onChange={(e) => setSeverity(e.target.value as SystemAlertSeverity)}
               >
-                Mẫu: {tpl.label}
-              </button>
-            ))}
-          </div>
-        </div>
+                <option value="info">Thông báo Ban điều hành gửi nông hộ / cập nhật</option>
+                <option value="warning">Cảnh báo, bảo trì kỹ thuật</option>
+                <option value="critical">Khẩn cấp, sự cố hệ thống</option>
+              </select>
+            </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+            <div>
+              <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
+                Đối tượng nhận thông báo
+              </label>
+              <select
+                className="form-input"
+                value={audience}
+                onChange={(e) => setAudience(e.target.value as SystemAlertAudience)}
+              >
+                <option value="farmer">Toàn thể nông hộ (đồng gửi Trưởng HTX và Phó HTX)</option>
+                <option value="all">Toàn bộ người dùng (Hộ nông dân và Cán bộ)</option>
+                <option value="staff">Chỉ cán bộ quản trị HTX</option>
+              </select>
+            </div>
+          </div>
+
           <div>
             <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-              Loại thông báo
+              Tiêu đề ngắn gọn
             </label>
-            <select
-              className="filter-select"
-              style={{ width: "100%" }}
-              value={severity}
-              onChange={(e) => setSeverity(e.target.value as SystemAlertSeverity)}
-            >
-              <option value="info">Thông báo Ban điều hành gửi nông hộ / cập nhật</option>
-              <option value="warning">Cảnh báo, bảo trì kỹ thuật</option>
-              <option value="critical">Khẩn cấp, sự cố hệ thống</option>
-            </select>
+            <input
+              type="text"
+              className="form-input"
+              maxLength={160}
+              placeholder="Ví dụ: Thông báo lịch họp xã viên hoặc hướng dẫn chăm sóc vụ mới"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              required
+            />
           </div>
 
           <div>
             <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-              Đối tượng nhận thông báo
+              Nội dung chi tiết gửi tới người dùng
             </label>
-            <select
-              className="filter-select"
-              style={{ width: "100%" }}
-              value={audience}
-              onChange={(e) => setAudience(e.target.value as SystemAlertAudience)}
-            >
-              <option value="farmer">Toàn thể nông hộ (đồng gửi Trưởng HTX và Phó HTX)</option>
-              <option value="all">Toàn bộ người dùng (Hộ nông dân và Cán bộ)</option>
-              <option value="staff">Chỉ cán bộ quản trị HTX</option>
-            </select>
+            <textarea
+              className="form-input"
+              rows={3}
+              maxLength={600}
+              placeholder="Nhập nội dung chi tiết gửi đến tất cả các hộ thành viên…"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              required
+            />
           </div>
-        </div>
 
-        <div>
-          <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-            Tiêu đề ngắn gọn
-          </label>
-          <input
-            type="text"
-            className="form-input"
-            maxLength={160}
-            placeholder="Ví dụ: Thông báo lịch họp xã viên hoặc hướng dẫn chăm sóc vụ mới"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
-
-        <div>
-          <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-            Nội dung chi tiết gửi tới người dùng
-          </label>
-          <textarea
-            className="form-input"
-            rows={3}
-            maxLength={600}
-            placeholder="Nhập nội dung chi tiết gửi đến tất cả các hộ thành viên…"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            required
-          />
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
-          <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? "Đang phát thông báo…" : "Gửi thông báo ngay"}
-          </button>
-        </div>
-      </form>
+          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+            <button type="submit" className="btn btn-primary" disabled={submitting}>
+              {submitting ? "Đang phát thông báo…" : "Gửi thông báo ngay"}
+            </button>
+          </div>
+        </form>
       )}
 
       {/* Cảnh báo / thông báo đang bật (nếu có) */}
