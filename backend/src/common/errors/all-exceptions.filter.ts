@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger, Optional } from "@nestjs/common";
 import { ThrottlerException } from "@nestjs/throttler";
-import type { Response } from "express";
+import type { Request, Response } from "express";
+import { SecurityDefenseService } from "../../auth/security-defense.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { RateLimitException } from "../throttler/rate-limit.policy";
 import { AppException, ValidationException } from "./app.exception";
@@ -51,14 +52,49 @@ export class AllExceptionsFilter implements ExceptionFilter {
   private recentInternalErrors: number[] = [];
   private lastInternalAlertAt = 0;
 
-  constructor(@Optional() private readonly notifications?: NotificationsService) { }
+  constructor(
+    @Optional() private readonly notifications?: NotificationsService,
+    @Optional() private readonly defense?: SecurityDefenseService,
+  ) { }
 
-  catch(exception: unknown, host: ArgumentsHost): void {
-    const response = host.switchToHttp().getResponse<Response>();
+  async catch(exception: unknown, host: ArgumentsHost): Promise<void> {
+    const http = host.switchToHttp();
+    const response = http.getResponse<Response>();
     if (response.headersSent) {
       if (!response.writableEnded) response.end();
       return;
     }
+
+    if (
+      this.defense &&
+      exception instanceof HttpException &&
+      !(exception instanceof AppException) &&
+      exception.getStatus() === 404
+    ) {
+      const request = http.getRequest<Request>();
+      const hasSession = this.defense.hasAuthenticSession(
+        request?.cookies as Record<string, unknown> | undefined,
+      );
+      if (!hasSession) {
+        const rawUrl = request?.originalUrl || request?.url || "/";
+        const probe = await this.defense.recordReconProbe({
+          ip: request?.ip,
+          userAgent: typeof request?.get === "function" ? request.get("user-agent") : undefined,
+          path: rawUrl,
+        });
+        if (probe.lockedDown) {
+          response.setHeader("Cache-Control", "no-store");
+          response.setHeader("Retry-After", String(probe.retryAfterSec));
+          response.status(429).json({
+            error:
+              "Thiết bị tạm thời bị khóa truy cập 15 phút do phát hiện hành vi dò quét đường dẫn hệ thống trái phép.",
+            code: "SECURITY_QUARANTINED",
+          });
+          return;
+        }
+      }
+    }
+
     const { status, body } = this.toResponse(exception);
     if (status >= 500) {
       this.recordInternalError();

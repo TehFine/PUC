@@ -25,8 +25,16 @@ interface QuarantineRecord {
   reason: string;
 }
 
+interface ReconBucket {
+  paths: Set<string>;
+  windowStart: number;
+  updatedAt: number;
+}
+
 const STRIKE_WINDOW_MS = 60_000;
 const STRIKE_THRESHOLD = 6; // Ví dụ: 3 lần sửa gói tin PAYLOAD_TAMPERED / INVALID_SIGNATURE (3 x 2 = 6) hoặc 6 lần phát lại gói tin trong 60 giây
+const RECON_WINDOW_MS = 30_000;
+const RECON_DISTINCT_PATH_THRESHOLD = 20; // Dò quét từ 20 đường dẫn khác nhau trong 30 giây sẽ tự động khóa thiết bị 15 phút
 const QUARANTINE_TTL_MS = 15 * 60_000; // Khóa tạm thiết bị vi phạm trong 15 phút
 const ALERT_COOLDOWN_MS = 5 * 60_000; // Chống dội thông báo trùng lặp trong 5 phút
 const DEVTOOLS_ALERT_COOLDOWN_MS = 60_000; // Chống dội thông báo F12 liên tiếp trong 60 giây trên cùng phiên
@@ -133,6 +141,7 @@ function weightForStrike(code: IntegrityStrikeCode): number {
 export class SecurityDefenseService {
   private readonly logger = new Logger(SecurityDefenseService.name);
   private readonly strikes = new Map<string, StrikeBucket>();
+  private readonly reconBuckets = new Map<string, ReconBucket>();
   private readonly quarantinedClients = new Map<string, QuarantineRecord>();
   private readonly lastAlertAt = new Map<string, number>();
 
@@ -145,8 +154,13 @@ export class SecurityDefenseService {
 
   clearState(): void {
     this.strikes.clear();
+    this.reconBuckets.clear();
     this.quarantinedClients.clear();
     this.lastAlertAt.clear();
+  }
+
+  hasAuthenticSession(cookies: Record<string, unknown> | undefined): boolean {
+    return this.tokens.hasAuthenticSessionPresence(cookies);
   }
 
   private clientKeyOf(ip: string | undefined, rawUa: string | undefined): string {
@@ -166,13 +180,37 @@ export class SecurityDefenseService {
       }
     }
 
+    if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
+      for (const [k, v] of this.reconBuckets) {
+        if (now - v.updatedAt > RECON_WINDOW_MS) {
+          this.reconBuckets.delete(k);
+        }
+      }
+      if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
+        const oldest = this.reconBuckets.keys().next().value;
+        if (oldest !== undefined) this.reconBuckets.delete(oldest);
+      }
+    }
+
     if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
       for (const [k, v] of this.quarantinedClients) {
         if (v.until <= now) {
           this.quarantinedClients.delete(k);
         }
       }
-      if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
+      if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
+      for (const [k, v] of this.reconBuckets) {
+        if (now - v.updatedAt > RECON_WINDOW_MS) {
+          this.reconBuckets.delete(k);
+        }
+      }
+      if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
+        const oldest = this.reconBuckets.keys().next().value;
+        if (oldest !== undefined) this.reconBuckets.delete(oldest);
+      }
+    }
+
+    if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
         const oldest = this.quarantinedClients.keys().next().value;
         if (oldest !== undefined) this.quarantinedClients.delete(oldest);
       }
@@ -202,6 +240,89 @@ export class SecurityDefenseService {
     };
     this.strikes.set(key, next);
     return next;
+  }
+
+  private bumpReconBucket(key: string, normPath: string, now: number): ReconBucket {
+    const prev = this.reconBuckets.get(key);
+    if (!prev || now - prev.windowStart > RECON_WINDOW_MS) {
+      const fresh: ReconBucket = {
+        paths: new Set([normPath]),
+        windowStart: now,
+        updatedAt: now,
+      };
+      this.reconBuckets.set(key, fresh);
+      return fresh;
+    }
+    if (prev.paths.size < RECON_DISTINCT_PATH_THRESHOLD * 2) {
+      prev.paths.add(normPath);
+    }
+    prev.updatedAt = now;
+    return prev;
+  }
+
+  /**
+   * Ghi nhận hành vi dò quét danh mục đường dẫn nội bộ hoặc tệp cấu hình từ khách chưa đăng nhập
+   * (ngay cả khi công cụ Kali Linux như `ffuf`, `gobuster`, `dirsearch` giả mạo `User-Agent` trình duyệt).
+   * Khi vượt ngưỡng số lượng đường dẫn khác nhau trong 30 giây: tự động khóa tạm thiết bị/IP trong 15 phút,
+   * lưu vết kiểm toán và gửi cảnh báo thời gian thực cho Quản trị viên.
+   */
+  async recordReconProbe(params: {
+    ip?: string;
+    userAgent?: string;
+    path: string;
+  }): Promise<{ lockedDown: boolean; retryAfterSec: number }> {
+    const now = Date.now();
+    this.pruneMaps(now);
+
+    const normPath =
+      ((params.path || "/").split(/[?#]/)[0] || "/")
+        .trim()
+        .toLowerCase()
+        .replace(/\/+$/, "")
+        .slice(0, 160) || "/";
+
+    const cleanIp = normalizeIp(params.ip);
+    const clientKey = this.clientKeyOf(params.ip, params.userAgent);
+    const scopedClientKey = `anon:${clientKey}`;
+    const clientBucket = this.bumpReconBucket(`cli:${scopedClientKey}`, normPath, now);
+    const ipBucket = this.bumpReconBucket(`ip:${cleanIp}`, normPath, now);
+
+    const ipTriggered = ipBucket.paths.size >= RECON_DISTINCT_PATH_THRESHOLD * 2;
+    if (clientBucket.paths.size < RECON_DISTINCT_PATH_THRESHOLD && !ipTriggered) {
+      return { lockedDown: false, retryAfterSec: 0 };
+    }
+
+    const until = now + QUARANTINE_TTL_MS;
+    this.quarantinedClients.set(scopedClientKey, { until, reason: "RECON_SCAN_DETECTED" });
+    this.reconBuckets.delete(`cli:${scopedClientKey}`);
+    if (ipTriggered) {
+      this.quarantinedClients.set(`ip:${cleanIp}`, { until, reason: "RECON_SCAN_DETECTED" });
+      this.reconBuckets.delete(`ip:${cleanIp}`);
+    }
+
+    const alertKey = `recon:ip:${cleanIp}`;
+    if (this.canEmitAlert(alertKey, now)) {
+      const agentFp = computeSessionAgentFingerprint(params.userAgent);
+      await this.audit.write(
+        { ip: params.ip },
+        {
+          action: "Chặn dò quét đường dẫn hệ thống",
+          object: "Thiết bị chưa đăng nhập",
+          detail: `Tạm khóa thiết bị 15 phút do phát hiện dò quét hàng loạt đường dẫn nội bộ hoặc cấu hình máy chủ từ IP ${cleanIp} (${agentFp}).`,
+        },
+      );
+      await this.notifications.notifyRoles(["admin", "htx_head"], {
+        kind: "system",
+        title: "Cảnh báo bảo mật: Chặn hành vi dò quét đường dẫn hệ thống",
+        body: `Một thiết bị tại IP ${cleanIp} vừa bị khóa tạm 15 phút do liên tục dò quét hàng loạt đường dẫn nội bộ và cấu hình máy chủ.`,
+        link: "/admin?section=system&sub=audit",
+      });
+    }
+
+    return {
+      lockedDown: true,
+      retryAfterSec: Math.ceil(QUARANTINE_TTL_MS / 1000),
+    };
   }
 
   private canEmitAlert(alertKey: string, now: number): boolean {

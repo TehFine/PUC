@@ -18,11 +18,12 @@ export function createSecurityShieldMiddleware(defense?: SecurityDefenseService 
     const rawUa = req.headers["user-agent"];
     const ua = Array.isArray(rawUa) ? rawUa.join(" ") : rawUa || "";
 
+    const hasAuthenticSession = defense
+      ? defense.hasAuthenticSession(req.cookies as Record<string, unknown> | undefined)
+      : false;
+
     if (defense) {
-      const rawCookie = req.headers.cookie;
-      const cookieStr = Array.isArray(rawCookie) ? rawCookie.join("; ") : rawCookie || "";
-      const hasAuthCookie = /(?:^|;\s*)htx_access=[^;\s]{16,}/.test(cookieStr);
-      const retrySec = defense.getQuarantineRemainingSec(req.ip, ua, hasAuthCookie);
+      const retrySec = defense.getQuarantineRemainingSec(req.ip, ua, hasAuthenticSession);
       if (retrySec > 0) {
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Retry-After", String(retrySec));
@@ -91,6 +92,35 @@ export function createSecurityShieldMiddleware(defense?: SecurityDefenseService 
 
     if (RECON_PROBE_PATH_RE.test(decodedPath) || decodedPath.includes("\0") || decodedPath.includes("..")) {
       res.setHeader("Cache-Control", "no-store");
+      if (defense && !hasAuthenticSession) {
+        void defense
+          .recordReconProbe({ ip: req.ip, userAgent: ua, path: decodedPath })
+          .then((probe) => {
+            if (res.headersSent) return;
+            if (probe.lockedDown) {
+              res.setHeader("Retry-After", String(probe.retryAfterSec));
+              res.status(429).json({
+                error:
+                  "Thiết bị tạm thời bị khóa truy cập 15 phút do phát hiện hành vi dò quét đường dẫn hệ thống trái phép.",
+                code: "SECURITY_QUARANTINED",
+              });
+              return;
+            }
+            res.status(404).json({
+              error: "Không tìm thấy đường dẫn.",
+              code: "NOT_FOUND",
+            });
+          })
+          .catch(() => {
+            if (!res.headersSent) {
+              res.status(404).json({
+                error: "Không tìm thấy đường dẫn.",
+                code: "NOT_FOUND",
+              });
+            }
+          });
+        return;
+      }
       res.status(404).json({
         error: "Không tìm thấy đường dẫn.",
         code: "NOT_FOUND",
