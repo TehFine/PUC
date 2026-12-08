@@ -3,11 +3,28 @@
 import { ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { TraceData } from "@/app/trace/[code]/trace-types";
+import {
+  TRACE_BG_MIN_GAP_MS,
+  TRACE_BG_POLL_INTERVAL_MS,
+  buildStableTraceSignature,
+  buildTracePrintFilename,
+  resolveActiveTraceKind,
+  resolveFallbackUnitSerial,
+} from "@/app/trace/[code]/trace-dossier-helpers";
+import { resolveInitialTraceKind } from "@/app/trace/[code]/trace-i18n";
 import { ALLOWED_IMAGE_MIMES } from "@/components/portal/shared/media";
 import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
 import { Modal } from "@/components/ui/Modal";
-import { api, errorMessage } from "@/lib/api-client";
+import { toast } from "@/components/ui/Toast";
+import {
+  DATA_MUTATED_EVENT,
+  DATA_SYNC_CHANNEL,
+  TRACE_MUTATED_STORAGE_KEY,
+  TRACE_SYNC_CHANNEL,
+  api,
+  errorMessage,
+} from "@/lib/api-client";
 import { isSafeTraceCode, safeDecodeURIComponent } from "@/utils/url-safety";
 
 const QrScannedDossierView = dynamic(() => import("./QrScannedDossierView"), {
@@ -95,6 +112,10 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   const [scannedToken, setScannedToken] = useState<string | null>(null);
   const [result, setResult] = useState<TraceData | null>(null);
   const [qrSrc, setQrSrc] = useState<string>("");
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const dossierHostRef = useRef<HTMLDivElement | null>(null);
+  const lastStableSigRef = useRef<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -153,6 +174,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
           token,
           res.publicData?.lotIdentity?.qrToken ?? res.plotSignboard?.qrToken ?? null,
         );
+        lastStableSigRef.current = buildStableTraceSignature(res);
         setQrSrc(nextQrSrc);
         setResult(res);
       } catch (err) {
@@ -433,12 +455,207 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
   };
 
   const handleResetScan = () => {
+    lastStableSigRef.current = null;
     setResult(null);
     setQrSrc("");
     setLookupError(null);
     setCameraError(null);
     setCameraReady(false);
     setScannedToken(null);
+  };
+
+  const hasScannedResult = result !== null;
+
+  // Đồng bộ thời gian thực cho hồ sơ đang mở trong màn hình Quét mã QR
+  useEffect(() => {
+    if (!scannedToken || !hasScannedResult || loading) return;
+    let disposed = false;
+    let inflight = false;
+    let pendingRefresh = false;
+    let lastAt = 0;
+    let sseReconnectTimer: number | null = null;
+    let es: EventSource | null = null;
+
+    const refreshLiveDossier = async (forceTimestamp = false, bypassGap = false) => {
+      if (disposed || typeof window === "undefined") return;
+      if (document.visibilityState === "hidden") {
+        pendingRefresh = true;
+        return;
+      }
+      if (inflight) {
+        pendingRefresh = true;
+        return;
+      }
+      const now = Date.now();
+      if (!bypassGap && !pendingRefresh && now - lastAt < TRACE_BG_MIN_GAP_MS) {
+        return;
+      }
+      inflight = true;
+      pendingRefresh = false;
+      lastAt = now;
+      try {
+        const fresh = await api.get<TraceData>(
+          `/trace/${encodeURIComponent(scannedToken)}?bg=1&_rt=${now}`,
+        );
+        if (disposed || !fresh) return;
+        const nextSig = buildStableTraceSignature(fresh);
+        if (forceTimestamp || lastStableSigRef.current !== nextSig) {
+          lastStableSigRef.current = nextSig;
+          setResult(fresh);
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời khi làm mới ngầm
+      } finally {
+        inflight = false;
+        if (!disposed && pendingRefresh && document.visibilityState === "visible") {
+          pendingRefresh = false;
+          void refreshLiveDossier(true, true);
+        }
+      }
+    };
+
+    const connectSse = () => {
+      if (disposed || typeof window === "undefined" || !("EventSource" in window)) return;
+      if (es && es.readyState !== EventSource.CLOSED) return;
+      try {
+        es?.close();
+      } catch {
+        // ignore
+      }
+      try {
+        const stream = new EventSource("/api/public/trace-stream");
+        stream.onmessage = () => {
+          void refreshLiveDossier(true, true);
+        };
+        stream.onerror = () => {
+          if (disposed) return;
+          if (stream.readyState === EventSource.CLOSED) {
+            es = null;
+            if (sseReconnectTimer === null) {
+              sseReconnectTimer = window.setTimeout(() => {
+                sseReconnectTimer = null;
+                connectSse();
+              }, 1_500);
+            }
+          }
+        };
+        es = stream;
+      } catch {
+        es = null;
+      }
+    };
+
+    connectSse();
+
+    let traceBc: BroadcastChannel | null = null;
+    let dataBc: BroadcastChannel | null = null;
+    if (typeof window !== "undefined" && "BroadcastChannel" in window) {
+      try {
+        traceBc = new BroadcastChannel(TRACE_SYNC_CHANNEL);
+        traceBc.onmessage = () => void refreshLiveDossier(true, true);
+      } catch {
+        traceBc = null;
+      }
+      try {
+        dataBc = new BroadcastChannel(DATA_SYNC_CHANNEL);
+        dataBc.onmessage = () => void refreshLiveDossier(true, true);
+      } catch {
+        dataBc = null;
+      }
+    }
+
+    const onMutated = () => void refreshLiveDossier(true, true);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === TRACE_MUTATED_STORAGE_KEY) {
+        void refreshLiveDossier(true, true);
+      }
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        connectSse();
+        void refreshLiveDossier(true, true);
+      }
+    };
+
+    window.addEventListener(DATA_MUTATED_EVENT, onMutated);
+    window.addEventListener("storage", onStorage);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    window.addEventListener("online", onVisible);
+
+    const pollTimer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        connectSse();
+        void refreshLiveDossier(false);
+      }
+    }, TRACE_BG_POLL_INTERVAL_MS);
+
+    return () => {
+      disposed = true;
+      if (sseReconnectTimer !== null) window.clearTimeout(sseReconnectTimer);
+      es?.close();
+      traceBc?.close();
+      dataBc?.close();
+      window.clearInterval(pollTimer);
+      window.removeEventListener(DATA_MUTATED_EVENT, onMutated);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+      window.removeEventListener("online", onVisible);
+    };
+  }, [scannedToken, hasScannedResult, loading]);
+
+  const handleExportScannedPdf = async () => {
+    if (!result?.publicData || exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      let activeData = result;
+      if (scannedToken) {
+        try {
+          const fresh = await api.get<TraceData>(
+            `/trace/${encodeURIComponent(scannedToken)}?bg=1&_rt=${Date.now()}`,
+          );
+          if (fresh?.publicData) {
+            lastStableSigRef.current = buildStableTraceSignature(fresh);
+            setResult(fresh);
+            activeData = fresh;
+            await new Promise<void>((resolve) =>
+              window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())),
+            );
+          }
+        } catch {
+          // Tiếp tục xuất từ dữ liệu đang mở nếu mạng tạm thời gián đoạn
+        }
+      }
+      const effectiveCode = scannedToken || activeData.publicData?.lotIdentity.scannedCode || "";
+      const activeKind = resolveActiveTraceKind(
+        activeData,
+        activeData.publicData,
+        resolveInitialTraceKind(effectiveCode),
+        effectiveCode,
+      );
+      const fileName = buildTracePrintFilename({
+        activeKind,
+        code: effectiveCode,
+        data: activeData,
+        pub: activeData.publicData,
+        fallbackUnitSerial: resolveFallbackUnitSerial(activeData, activeData.publicData),
+      });
+      const pdfMod = await import("@/app/trace/[code]/trace-pdf-export");
+      const res = await pdfMod.exportTraceDossierToA4Pdf(fileName, "vi", dossierHostRef.current);
+      if (res.status === "needs_user_tap") {
+        await pdfMod.savePreparedTracePdfBlob(res.blob, res.fileName);
+        toast.success("Đã xuất tệp PDF khổ A4");
+      } else if (res.status === "downloaded" || res.status === "shared") {
+        toast.success("Đã xuất tệp PDF khổ A4");
+      } else {
+        toast.error("Không thể kết xuất tệp PDF lúc này");
+      }
+    } catch {
+      toast.error("Không thể kết xuất tệp PDF lúc này");
+    } finally {
+      setExportingPdf(false);
+    }
   };
 
   const effectiveCameraError =
@@ -473,9 +690,19 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         footer={
           <>
             {result && (
-              <button type="button" className="btn btn-outline" onClick={handleResetScan}>
-                <span>Quét tiếp</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  disabled={exportingPdf}
+                  onClick={() => void handleExportScannedPdf()}
+                >
+                  <span>{exportingPdf ? "Đang xuất PDF…" : "Xuất PDF"}</span>
+                </button>
+                <button type="button" className="btn btn-outline" onClick={handleResetScan}>
+                  <span>Quét tiếp</span>
+                </button>
+              </>
             )}
             <button
               type="button"
@@ -663,11 +890,13 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         )}
 
         {result && (
-          <QrScannedDossierView
-            result={result}
-            scannedToken={scannedToken}
-            qrSrc={qrSrc}
-          />
+          <div ref={dossierHostRef}>
+            <QrScannedDossierView
+              result={result}
+              scannedToken={scannedToken}
+              qrSrc={qrSrc}
+            />
+          </div>
         )}
       </Modal>
     </>

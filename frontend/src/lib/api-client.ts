@@ -23,6 +23,8 @@ export const AUTH_LOGOUT_EVENT = "auth:logout";
 /** Sự kiện & kênh đồng bộ phát ra khi dữ liệu nghiệp vụ trên hệ thống vừa thay đổi (POST/PATCH/PUT/DELETE). */
 export const DATA_MUTATED_EVENT = "puc:data-mutated";
 export const DATA_SYNC_CHANNEL = "puc-data-sync";
+export const TRACE_SYNC_CHANNEL = "puc-trace-realtime";
+export const TRACE_MUTATED_STORAGE_KEY = "puc:trace:mutated_at";
 
 const SERVER_CLOCK_OFFSET_KEY = "puc:server-clock-offset:v1";
 let serverClockOffsetMs: number | null = null;
@@ -81,11 +83,26 @@ function getSyncChannel(): BroadcastChannel | null {
 export function notifyDataMutated(): void {
   clearMemoryEtagCache();
   if (typeof window === "undefined") return;
+  const now = Date.now();
   window.dispatchEvent(new Event(DATA_MUTATED_EVENT));
   try {
-    getSyncChannel()?.postMessage({ type: DATA_MUTATED_EVENT, at: Date.now() });
+    getSyncChannel()?.postMessage({ type: DATA_MUTATED_EVENT, at: now });
   } catch {
     // Bỏ qua nếu trình duyệt chặn BroadcastChannel.
+  }
+  try {
+    if (typeof BroadcastChannel !== "undefined") {
+      const traceBc = new BroadcastChannel(TRACE_SYNC_CHANNEL);
+      traceBc.postMessage({ type: "trace-mutated", at: now });
+      traceBc.close();
+    }
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn BroadcastChannel.
+  }
+  try {
+    window.localStorage.setItem(TRACE_MUTATED_STORAGE_KEY, String(now));
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn localStorage.
   }
 }
 

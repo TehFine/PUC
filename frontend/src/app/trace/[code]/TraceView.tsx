@@ -8,6 +8,10 @@ import { toast } from "@/components/ui/Toast";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
+  DATA_MUTATED_EVENT,
+  DATA_SYNC_CHANNEL,
+  TRACE_MUTATED_STORAGE_KEY,
+  TRACE_SYNC_CHANNEL,
   refreshSession,
   syncServerClockFromHeader,
 } from "@/lib/api-client";
@@ -172,6 +176,7 @@ export default function TraceView() {
   const savePdfFnRef = useRef<
     ((pdfBlob: Blob, rawFileName: string) => Promise<"downloaded" | "shared">) | null
   >(null);
+  const refreshBeforeExportRef = useRef<(() => Promise<boolean>) | null>(null);
   const [qrSrc, setQrSrc] = useState<string>("");
   const [gisModalPlot, setGisModalPlot] = useState<GisModalPlotTarget | null>(null);
 
@@ -317,7 +322,8 @@ export default function TraceView() {
     setGisModalPlot(null);
   }
 
-  const rawQrToken = data?.publicData?.lotIdentity?.qrToken || null;
+  const rawQrToken =
+    data?.publicData?.lotIdentity?.qrToken || data?.plotSignboard?.qrToken || null;
   const resolvedQrToken =
     rawQrToken && !/^\.+$/.test(rawQrToken) && isSafeTraceCode(rawQrToken) ? rawQrToken : null;
 
@@ -541,7 +547,7 @@ export default function TraceView() {
     };
   }, [code, selectedView, auditPass, suppressTempGrant, preferAuthenticatedEndpoint, reloadNonce]);
 
-  // Đồng bộ ngầm thời gian thực (SSE + BroadcastChannel liên tab + khi quay lại tab / có mạng + kiểm tra định kỳ an toàn)
+  // Đồng bộ ngầm thời gian thực (SSE tự nối lại + BroadcastChannel liên tab + khi quay lại tab / có mạng + kiểm tra định kỳ nhanh)
   useEffect(() => {
     if (!code || loading) return;
     let disposed = false;
@@ -549,6 +555,65 @@ export default function TraceView() {
     let lastRefreshAt = 0;
     let pendingRealtimeRefresh = false;
     let followupTimer: number | null = null;
+    let sseReconnectTimer: number | null = null;
+    let eventSource: EventSource | null = null;
+
+    const applyFreshPayload = (
+      nextPayload: TraceData,
+      forceApplyTimestamp: boolean,
+    ): boolean => {
+      if (
+        auditPass &&
+        !nextPayload.accessControl?.fieldAuditPass?.active &&
+        !nextPayload.accessControl?.temporaryGrant?.active
+      ) {
+        try {
+          window.sessionStorage.removeItem(AUDIT_PASS_SESSION_KEY);
+        } catch {
+          // Bỏ qua nếu không xóa được sessionStorage
+        }
+        setAuditPass(null);
+      }
+      const nextSig = buildStableTraceSignature(nextPayload);
+      const prevSig = lastStableSigRef.current;
+      const changed = forceApplyTimestamp || prevSig === null || prevSig !== nextSig;
+      lastStableSigRef.current = nextSig;
+      if (changed) {
+        setData(nextPayload);
+      }
+      setErrorKind(null);
+      return changed;
+    };
+
+    const refreshBeforeExport = async (): Promise<boolean> => {
+      if (disposed || typeof window === "undefined") return false;
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 1_400);
+      try {
+        const qs = new URLSearchParams();
+        if (selectedView) qs.set("view", selectedView);
+        if (suppressTempGrant) qs.set("noGrant", "1");
+        qs.set("bg", "1");
+        qs.set("_rt", String(Date.now()));
+        const res = await fetchTraceEndpointWithRefresh({
+          encodedCode: encodeURIComponent(code),
+          querySuffix: `?${qs.toString()}`,
+          preferAuth: isAuthenticatedRef.current,
+          headers: auditPass ? { "x-audit-pass": auditPass } : undefined,
+          signal: controller.signal,
+        });
+        if (!res.ok) return false;
+        const fresh = (await res.json()) as TraceData;
+        if (disposed || !fresh) return false;
+        lastRefreshAt = Date.now();
+        return applyFreshPayload(fresh, true);
+      } catch {
+        return false;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    };
+    refreshBeforeExportRef.current = refreshBeforeExport;
 
     const refreshSilently = (forceApplyTimestamp = false, bypassThrottle = false) => {
       if (disposed || typeof window === "undefined") return;
@@ -567,7 +632,7 @@ export default function TraceView() {
       }
       if (!bypassThrottle && !pendingRealtimeRefresh && now - lastRefreshAt < TRACE_BG_MIN_GAP_MS) {
         if (forceApplyTimestamp && followupTimer === null) {
-          const waitMs = Math.max(80, TRACE_BG_MIN_GAP_MS - (now - lastRefreshAt));
+          const waitMs = Math.max(60, TRACE_BG_MIN_GAP_MS - (now - lastRefreshAt));
           followupTimer = window.setTimeout(() => {
             followupTimer = null;
             refreshSilently(true, true);
@@ -628,31 +693,7 @@ export default function TraceView() {
         })
         .then((nextPayload) => {
           if (disposed || !nextPayload) return;
-          if (
-            auditPass &&
-            !nextPayload.accessControl?.fieldAuditPass?.active &&
-            !nextPayload.accessControl?.temporaryGrant?.active
-          ) {
-            try {
-              window.sessionStorage.removeItem(AUDIT_PASS_SESSION_KEY);
-            } catch {
-              // Bỏ qua nếu không xóa được sessionStorage
-            }
-            setAuditPass(null);
-          }
-          const nextSig = buildStableTraceSignature(nextPayload);
-          setData((prev) => {
-            if (!forceApplyTimestamp && prev) {
-              const prevSig = lastStableSigRef.current ?? buildStableTraceSignature(prev);
-              lastStableSigRef.current = prevSig;
-              if (prevSig === nextSig) {
-                return prev;
-              }
-            }
-            lastStableSigRef.current = nextSig;
-            return nextPayload;
-          });
-          setErrorKind(null);
+          applyFreshPayload(nextPayload, forceApplyTimestamp);
         })
         .catch(() => {
           // Làm mới ngầm: tuyệt đối không làm gián đoạn màn hình đang xem nếu mạng chập chờn
@@ -669,66 +710,122 @@ export default function TraceView() {
         });
     };
 
-    let eventSource: EventSource | null = null;
-    if (typeof window !== "undefined" && "EventSource" in window) {
+    const connectEventSource = () => {
+      if (disposed || typeof window === "undefined" || !("EventSource" in window)) return;
+      if (eventSource && eventSource.readyState !== EventSource.CLOSED) return;
       try {
-        eventSource = new EventSource("/api/public/trace-stream");
-        eventSource.onmessage = () => {
+        eventSource?.close();
+      } catch {
+        // ignore
+      }
+      try {
+        const es = new EventSource("/api/public/trace-stream");
+        es.onmessage = () => {
           refreshSilently(true, true);
         };
+        es.onerror = () => {
+          if (disposed) return;
+          if (es.readyState === EventSource.CLOSED) {
+            eventSource = null;
+            if (sseReconnectTimer === null) {
+              sseReconnectTimer = window.setTimeout(() => {
+                sseReconnectTimer = null;
+                connectEventSource();
+              }, 1_500);
+            }
+          }
+        };
+        eventSource = es;
       } catch {
         eventSource = null;
       }
-    }
+    };
 
-    let broadcastChannel: BroadcastChannel | null = null;
+    connectEventSource();
+
+    let traceChannel: BroadcastChannel | null = null;
+    let dataSyncChannel: BroadcastChannel | null = null;
     if (typeof window !== "undefined" && "BroadcastChannel" in window) {
       try {
-        broadcastChannel = new BroadcastChannel("puc-trace-realtime");
-        broadcastChannel.onmessage = () => {
+        traceChannel = new BroadcastChannel(TRACE_SYNC_CHANNEL);
+        traceChannel.onmessage = () => {
           refreshSilently(true, true);
         };
       } catch {
-        broadcastChannel = null;
+        traceChannel = null;
+      }
+      try {
+        dataSyncChannel = new BroadcastChannel(DATA_SYNC_CHANNEL);
+        dataSyncChannel.onmessage = () => {
+          refreshSilently(true, true);
+        };
+      } catch {
+        dataSyncChannel = null;
       }
     }
 
+    const handleLocalMutation = () => {
+      refreshSilently(true, true);
+    };
+
     const handleStorageSignal = (e: StorageEvent) => {
-      if (e.key === "puc:trace:mutated_at") {
+      if (e.key === TRACE_MUTATED_STORAGE_KEY) {
         refreshSilently(true, true);
       }
     };
 
     const handleVisibilityOrFocus = () => {
       if (document.visibilityState === "visible") {
-        refreshSilently(pendingRealtimeRefresh, pendingRealtimeRefresh);
+        connectEventSource();
+        refreshSilently(true, true);
       }
     };
-    const handleOnline = () => refreshSilently(false, true);
 
+    const handlePageShow = () => {
+      connectEventSource();
+      refreshSilently(true, true);
+    };
+
+    const handleOnline = () => {
+      connectEventSource();
+      refreshSilently(true, true);
+    };
+
+    window.addEventListener(DATA_MUTATED_EVENT, handleLocalMutation);
     window.addEventListener("storage", handleStorageSignal);
     document.addEventListener("visibilitychange", handleVisibilityOrFocus);
     window.addEventListener("focus", handleVisibilityOrFocus);
+    window.addEventListener("pageshow", handlePageShow);
     window.addEventListener("online", handleOnline);
 
     const pollTimer = window.setInterval(() => {
       if (document.visibilityState === "visible") {
+        connectEventSource();
         refreshSilently(false);
       }
     }, TRACE_BG_POLL_INTERVAL_MS);
 
     return () => {
       disposed = true;
+      if (refreshBeforeExportRef.current === refreshBeforeExport) {
+        refreshBeforeExportRef.current = null;
+      }
       if (followupTimer !== null) {
         window.clearTimeout(followupTimer);
       }
+      if (sseReconnectTimer !== null) {
+        window.clearTimeout(sseReconnectTimer);
+      }
       inflightController?.abort();
       eventSource?.close();
-      broadcastChannel?.close();
+      traceChannel?.close();
+      dataSyncChannel?.close();
       window.clearInterval(pollTimer);
+      window.removeEventListener(DATA_MUTATED_EVENT, handleLocalMutation);
       window.removeEventListener("storage", handleStorageSignal);
       document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
       window.removeEventListener("focus", handleVisibilityOrFocus);
+      window.removeEventListener("pageshow", handlePageShow);
       window.removeEventListener("online", handleOnline);
     };
   }, [code, loading, selectedView, auditPass, suppressTempGrant]);
@@ -842,7 +939,15 @@ export default function TraceView() {
     });
     setExportingPdf(true);
     try {
-      const pdfMod = await import("./trace-pdf-export");
+      const [pdfMod, didRefreshDom] = await Promise.all([
+        import("./trace-pdf-export"),
+        refreshBeforeExportRef.current ? refreshBeforeExportRef.current() : Promise.resolve(false),
+      ]);
+      if (didRefreshDom) {
+        await new Promise<void>((resolve) =>
+          window.requestAnimationFrame(() => window.requestAnimationFrame(() => resolve())),
+        );
+      }
       savePdfFnRef.current = pdfMod.savePreparedTracePdfBlob;
       const result = await pdfMod.exportTraceDossierToA4Pdf(
         fileName,

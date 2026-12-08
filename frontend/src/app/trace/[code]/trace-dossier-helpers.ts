@@ -34,8 +34,8 @@ import type {
 } from "./trace-types";
 
 export const AUDIT_PASS_SESSION_KEY = "puc_audit_pass";
-export const TRACE_BG_POLL_INTERVAL_MS = 20_000;
-export const TRACE_BG_MIN_GAP_MS = 1_500;
+export const TRACE_BG_POLL_INTERVAL_MS = 6_000;
+export const TRACE_BG_MIN_GAP_MS = 400;
 
 export function extractSafeMediaUrls(
   urls?: string[] | null,
