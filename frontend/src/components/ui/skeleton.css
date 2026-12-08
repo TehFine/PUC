@@ -367,6 +367,10 @@ img[data-nimg="fill"] {
   color: #b91c1c;
 }
 
+html:has(.lp) .puc-toast {
+  border-radius: 0 !important;
+}
+
 .puc-toast:focus,
 .puc-toast:focus-visible,
 .puc-toast:active {

@@ -40,6 +40,12 @@
   --bg-hover: rgba(20, 55, 47, 0.05);
   --bg-input: #f3f7ee;
 
+  /* Tương phản tự động cho nút bấm: trên nền trang (#eeeef2) nút màu trắng; trên thẻ khác màu nền nút mang màu nền trang */
+  --btn-surface-bg: #ffffff;
+  --btn-surface-hover: #f7f8fa;
+  --btn-surface-active: #eef0f4;
+  --btn-surface-shadow: var(--shadow-card-sm);
+
   /* Text */
   --text-primary: #14372f;
   --text-secondary: #5f6d66;
@@ -52,13 +58,13 @@
   --border-strong: rgba(20, 55, 47, 0.14);
 
   /* Radius */
-  --r-inset: 5px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 8px;
-  --r-btn-sm: 10px;
-  --r-btn: 13px;
-  --r-btn-lg: 15px;
+  --r-inset: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-btn-sm: 7px;
+  --r-btn: 9px;
+  --r-btn-lg: 10px;
 
   /* Shadow — Đổ bóng viền tiếp xúc siêu nhẹ đồng bộ chuẩn iOS Grouped Panel */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.035), 0 2px 6px rgba(15, 23, 42, 0.022);
@@ -572,7 +578,7 @@ body::-webkit-scrollbar,
   background: #fff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -867,10 +873,10 @@ body::-webkit-scrollbar,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 8px;
   height: 38px;
   min-height: 38px;
-  padding: 0 16px;
+  padding: 0 14px;
   border-radius: var(--r-btn);
   border: none !important;
   outline: none !important;
@@ -879,11 +885,21 @@ body::-webkit-scrollbar,
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   cursor: pointer;
   box-sizing: border-box;
   transition: background-color 0.16s ease, opacity 0.16s ease;
   white-space: nowrap;
   line-height: 1.2;
+}
+
+.btn > span:not(.pub-icon) {
+  text-box: trim-both cap alphabetic;
+}
+
+.btn > :is(svg, .pub-icon) {
+  flex-shrink: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -909,12 +925,12 @@ body::-webkit-scrollbar,
 }
 
 .btn-primary {
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   border: none !important;
   outline: none !important;
   color: #007aff !important;
   border-radius: var(--r-btn) !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 .header-actions .btn,
@@ -924,37 +940,45 @@ body::-webkit-scrollbar,
 
 @media (hover: hover) and (pointer: fine) {
   .btn-primary:hover:not(:disabled) {
-    background: #f8fafc !important;
+    background: var(--btn-surface-hover, #f7f8fa) !important;
     color: #0066d6 !important;
-    box-shadow: var(--shadow-btn-hover) !important;
+    box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover)) !important;
   }
 }
 
+.btn-primary:active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4) !important;
+}
+
 .btn-outline {
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
   color: #007aff !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-outline:hover:not(:disabled) {
-    background: #f8fafc !important;
+    background: var(--btn-surface-hover, #f7f8fa) !important;
     color: #0066d6 !important;
-    box-shadow: var(--shadow-btn-hover) !important;
+    box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover)) !important;
   }
 }
 
+.btn-outline:active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4) !important;
+}
+
 .btn.btn-filter-toggle {
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   border: none !important;
   outline: none !important;
   color: #5f6d66 !important;
   font-weight: 600 !important;
   border-radius: var(--r-btn) !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card)) !important;
   transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
 }
 
@@ -965,10 +989,14 @@ body::-webkit-scrollbar,
 
 @media (hover: hover) and (pointer: fine) {
   .btn.btn-filter-toggle:hover:not(:disabled):not(.is-active) {
-    background: #f8fafc !important;
+    background: var(--btn-surface-hover, #f7f8fa) !important;
     color: #14372f !important;
-    box-shadow: var(--shadow-card) !important;
+    box-shadow: var(--btn-surface-shadow, var(--shadow-card)) !important;
   }
+}
+
+.btn.btn-filter-toggle:not(.is-active):active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4) !important;
 }
 
 .btn.btn-filter-toggle.is-active {
@@ -988,8 +1016,8 @@ body::-webkit-scrollbar,
   }
 }
 
-html[data-perf="lite"] .btn.btn-filter-toggle {
-  box-shadow: var(--shadow-card-sm) !important;
+html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 .btn-sm {
@@ -1001,7 +1029,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   font-weight: 600;
   letter-spacing: -0.01em;
   border-radius: var(--r-btn-sm);
-  gap: 5px;
+  gap: 6px;
 }
 
 .btn-danger {
@@ -1026,20 +1054,24 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
 }
 
 .btn-confirm-cancel {
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn) !important;
   color: #121212 !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-confirm-cancel:hover:not(:disabled) {
-    background: #f7f7f5 !important;
+    background: var(--btn-surface-hover, #f7f8fa) !important;
     color: #121212 !important;
-    box-shadow: var(--shadow-btn-hover) !important;
+    box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover)) !important;
   }
+}
+
+.btn-confirm-cancel:active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4) !important;
 }
 
 .btn-confirm-primary {
@@ -1059,16 +1091,22 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   }
 }
 
-/* ─── NÚT NỀN TRẮNG KHI ĐẶT TRONG THẺ PANEL TRẮNG DÙNG MÀU NỀN TRANG (--bg-page) ─── */
+/* ─── QUY TẮC ĐẢO MÀU NÚT BẤM THEO BỀ MẶT THẺ (KẾ THỪA BIẾN BỀ MẶT TỰ ĐỘNG MỌI CẤP LỒNG NHAU) ───
+ * 1. Thẻ / khối có màu nền khác với nền trang (#eeeef2) -> nút mang màu nền trang (--bg-page).
+ * 2. Bề mặt trang hoặc khối/sheet đã mang màu nền trang (#eeeef2) -> nút mang màu trắng (#ffffff).
+ */
 :is(
   .card,
   .table-wrap,
+  .filter-bar,
+  .news-summary-card,
   .chart-card,
   .kpi-card,
   .stat-card,
   .dash-insight-card,
   .dash-bento-card,
   .report-card,
+  .report-photo-options,
   .schedule-card,
   .standard-item,
   .violation-item,
@@ -1076,16 +1114,21 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   .variety-card,
   .role-card,
   .catalog-card,
-  .pt-pest-card,
+  .user-menu-panel,
   .admin-detail-list-card,
+  .admin-diary-note-box,
   .admin-notif-card,
   .admin-notif-dropdown,
   .offline-queue-card,
   .offline-sync-bar,
+  .media-bottom-sheet,
+  .trace-req-filter-bar,
   .trace-req-list-card,
   .trace-req-detail-card,
   .trace-req-form-card,
   .cp-admin-milestone-card,
+  .cp-admin-photo-box,
+  .cp-admin-summary-grid,
   .audit-log-filter-bar,
   .audit-log-detail-card,
   .session-device-card,
@@ -1093,141 +1136,115 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   .hh-import-file-box,
   .hh-import-result,
   .hh-acc-slip,
-  .hh-profile-sheet .modal-body,
-  .broadcast-notice-modal .modal-body
-)
-  :is(
-    .btn-primary,
-    .btn-outline,
-    .btn.sys-alert-tpl-btn,
-    .hh-acc-gen-btn,
-    .btn.btn-filter-toggle:not(.is-active)
-  ):not(.dash-bento-footer-btn) {
-  background: var(--bg-page, #eeeef2) !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :is(
-    .card,
-    .table-wrap,
-    .chart-card,
-    .kpi-card,
-    .stat-card,
-    .dash-insight-card,
-    .dash-bento-card,
-    .report-card,
-    .schedule-card,
-    .standard-item,
-    .violation-item,
-    .training-card,
-    .variety-card,
-    .role-card,
-    .catalog-card,
-    .pt-pest-card,
-    .admin-detail-list-card,
-    .admin-notif-card,
-    .admin-notif-dropdown,
-    .offline-queue-card,
-    .offline-sync-bar,
-    .trace-req-list-card,
-    .trace-req-detail-card,
-    .trace-req-form-card,
-    .cp-admin-milestone-card,
-    .audit-log-filter-bar,
-    .audit-log-detail-card,
-    .session-device-card,
-    .zone-legend-card,
-    .hh-import-file-box,
-    .hh-import-result,
-    .hh-acc-slip,
-    .hh-profile-sheet .modal-body,
-    .broadcast-notice-modal .modal-body
-  )
-    :is(
-      .btn-primary,
-      .btn-outline,
-      .btn.sys-alert-tpl-btn,
-      .hh-acc-gen-btn,
-      .btn.btn-filter-toggle:not(.is-active)
-    ):not(.dash-bento-footer-btn):hover:not(:disabled) {
-    background: #e3e4ea !important;
-    border-color: transparent !important;
-    box-shadow: none !important;
-  }
+  .pt-multi-media-card,
+  .pt-protocol-guarantee-card,
+  .plotmap-inline-alert,
+  .form-group.form-checkbox-group,
+  .modal.modal-confirm-sheet,
+  .modal.hh-profile-sheet .modal-body,
+  .modal.hh-profile-sheet .pt-sheet-body,
+  .modal.broadcast-notice-modal,
+  .modal.broadcast-notice-modal .modal-body,
+  .pt-card,
+  .pt-card-head,
+  .pt-widget-topbar,
+  .pt-widget-sheet,
+  .pt-notif-item,
+  .pt-detail-card,
+  .pt-detail-cell,
+  .pt-detail-content-box,
+  .pt-detail-gps-box,
+  .pt-diary-card,
+  .pt-diary-day-card,
+  .pt-journal-gps-card,
+  .pt-viol-box-response,
+  .pt-lab-modal-hero,
+  .pt-lot-card,
+  .pt-stamp-card,
+  .pt-stamp-stat-card,
+  .pt-asset-card,
+  .pt-asset-qr-box,
+  .pt-ticket-card,
+  .pt-ticket-entity-box,
+  .pt-profile-action-card,
+  .pt-offline-card,
+  .pt-offline-sheet-list,
+  .pt-pest-card,
+  .pt-pesticide-modal-hero,
+  .pt-training-clean-card,
+  .pt-training-modules,
+  .pt-training-progress-box,
+  .pt-variety-card,
+  .pt-variety-spec,
+  .pt-support-box,
+  .pt-plot-reminder-card,
+  .pt-mapmodal-floating-popup,
+  .pt-search-result,
+  .pt-senpro-box,
+  .pt-protocol-pillar,
+  .pt-vpicker-card,
+  .pt-pwa-guide-card,
+  .cp-card,
+  .cp-banner,
+  .cp-current-card,
+  .cp-next-box,
+  .cp-milestone-card,
+  .cp-task-card,
+  .cp-zone-card,
+  .cp-optional-wrap,
+  .cp-gps-box,
+  .cp-progress-box,
+  .cp-spec-cell,
+  [data-surface="card"]
+) {
+  --btn-surface-bg: var(--bg-page, #eeeef2);
+  --btn-surface-hover: #e3e4ea;
+  --btn-surface-active: #dcdee6;
+  --btn-surface-shadow: none;
 }
 
 :is(
-  .card,
-  .table-wrap,
-  .chart-card,
-  .kpi-card,
-  .stat-card,
-  .dash-insight-card,
-  .dash-bento-card,
-  .report-card,
-  .schedule-card,
-  .standard-item,
-  .violation-item,
-  .training-card,
-  .variety-card,
-  .role-card,
-  .catalog-card,
-  .pt-pest-card,
-  .admin-detail-list-card,
-  .admin-notif-card,
-  .admin-notif-dropdown,
-  .offline-queue-card,
-  .offline-sync-bar,
-  .trace-req-list-card,
-  .trace-req-detail-card,
-  .trace-req-form-card,
-  .cp-admin-milestone-card,
-  .audit-log-filter-bar,
-  .audit-log-detail-card,
-  .session-device-card,
-  .zone-legend-card,
-  .hh-import-file-box,
-  .hh-import-result,
-  .hh-acc-slip,
-  .hh-profile-sheet .modal-body,
-  .broadcast-notice-modal .modal-body
-)
-  :is(
-    .btn-primary,
-    .btn-outline,
-    .btn.sys-alert-tpl-btn,
-    .hh-acc-gen-btn,
-    .btn.btn-filter-toggle:not(.is-active)
-  ):not(.dash-bento-footer-btn):active:not(:disabled) {
-  background: #dcdee6 !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
+  .app-shell,
+  .pt-app,
+  .pt-radial-sheet,
+  .pt-pesticide-showcase-wrap,
+  .modal:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal),
+  .modal:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal) > .modal-body,
+  .modal:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal) > .pt-sheet-body,
+  .modal:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal) > .modal-footer:has(> div),
+  .modal.pt-sheet.qr-scanner-modal.has-dossier-result > .modal-body.pt-sheet-body,
+  .qr-scanner-modal.is-camera-stage .qr-scanner-controls,
+  .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-controls,
+  .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal),
+  .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal) > .pt-sheet-body,
+  .pt-sheet:not(.modal-confirm-sheet):not(.pt-diary-form-sheet) > .pt-sheet-footer,
+  .pt-sheet.pt-profile-sheet,
+  .pt-sheet.pt-profile-sheet > .pt-sheet-body,
+  [data-surface="page"]
+) {
+  --btn-surface-bg: #ffffff;
+  --btn-surface-hover: #f7f8fa;
+  --btn-surface-active: #eef0f4;
+  --btn-surface-shadow: var(--shadow-card-sm);
 }
 
-:is(.card, .table-wrap) .puc-sfb-input,
-:is(.card, .table-wrap) .puc-sfb-filter-btn:not(.is-active) {
+:is(.card, .table-wrap, .filter-bar, .trace-req-filter-bar, .audit-log-filter-bar) .puc-sfb-input {
   background: var(--bg-page, #eeeef2) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
-:is(.card, .table-wrap) .puc-sfb-input:focus {
+:is(.card, .table-wrap, .filter-bar, .trace-req-filter-bar, .audit-log-filter-bar) .puc-sfb-input:focus {
   background: var(--bg-page, #eeeef2) !important;
   border: none !important;
   box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.card, .table-wrap) .puc-sfb-input:hover:not(:focus) {
+  :is(.card, .table-wrap, .filter-bar, .trace-req-filter-bar, .audit-log-filter-bar) .puc-sfb-input:hover:not(:focus) {
     background: var(--bg-page, #eeeef2) !important;
     border: none !important;
     box-shadow: none !important;
-  }
-
-  :is(.card, .table-wrap) .puc-sfb-filter-btn:not(.is-active):hover {
-    background: #e3e4ea !important;
   }
 }
 
@@ -1320,7 +1337,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   display: flex;
   flex-direction: column;
   background: #ffffff;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   filter: none;
   border: none;
   outline: none;
@@ -1349,7 +1366,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   margin: 6px calc(var(--kpi-px, 20px) * -1) 0;
   margin-top: auto;
   padding-top: 6px;
-  border-radius: 0 0 5px 5px;
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
 }
 
 .kpi-chart.is-soft {
@@ -1657,6 +1674,9 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
 }
 
 .dash-insight-range-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   border: none;
   outline: none;
@@ -1665,9 +1685,11 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   font-family: var(--font-body-stack);
   font-size: 13px;
   font-weight: 500;
-  line-height: 1;
+  line-height: 1.2;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   padding: 7px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-btn-sm);
   cursor: pointer;
   box-shadow: none;
   white-space: nowrap;
@@ -1675,13 +1697,10 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   transition: background-color 140ms ease, color 140ms ease;
 }
 
-.dash-insight-range-btn:focus {
-  outline: none;
-}
-
+.dash-insight-range-btn:focus,
 .dash-insight-range-btn:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.35);
+  box-shadow: none;
 }
 
 .dash-insight-range-btn:hover:not(.is-active) {
@@ -2274,7 +2293,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle {
   align-items: flex-start;
   gap: 10px;
   padding: 11px 14px;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-md);
   background: var(--mist);
 }
 
@@ -2610,9 +2629,9 @@ input[type="date"].filter-select {
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   color: #14372f !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card)) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2630,8 +2649,12 @@ input[type="date"].filter-select {
 
 @media (hover: hover) and (pointer: fine) {
   .puc-sfb-filter-btn:hover:not(.is-active) {
-    background: #fafafa !important;
+    background: var(--btn-surface-hover, #f7f8fa) !important;
   }
+}
+
+.puc-sfb-filter-btn:not(.is-active):active {
+  background: var(--btn-surface-active, #eef0f4) !important;
 }
 
 .puc-sfb-filter-btn.is-active {
@@ -2957,43 +2980,43 @@ input[type="date"].filter-select {
 }
 
 .pg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 32px;
   height: 32px;
   padding: 0 10px;
   border-radius: var(--r-btn-sm);
   border: none;
   outline: none;
-  background: #ffffff;
+  background: var(--btn-surface-bg, #ffffff);
   color: var(--text-secondary);
   font-size: 12.5px;
   font-family: inherit;
+  line-height: 1.2;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  box-shadow: var(--shadow-card-sm);
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm));
   transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
 }
 
-.pg-btn:hover {
-  background: #f8fafc;
+.pg-btn:hover:not(.active):not(:disabled) {
+  background: var(--btn-surface-hover, #f7f8fa);
   color: var(--ink);
-  box-shadow: var(--shadow-btn-hover);
+  box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover));
+}
+
+.pg-btn:not(.active):active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4);
 }
 
 .pg-btn.active {
   background: var(--ink);
-  border-color: var(--ink);
   color: #fff;
   font-weight: 600;
-}
-
-:is(.card, .table-wrap) .pg-btn:not(.active) {
-  background: var(--bg-page, #eeeef2);
-  box-shadow: none;
-}
-
-:is(.card, .table-wrap) .pg-btn:not(.active):hover:not(:disabled) {
-  background: #e3e4ea;
-  box-shadow: none;
+  box-shadow: var(--shadow-card-sm);
 }
 
 /* ─── BADGES ──────────────────────────────────── */
