@@ -2565,6 +2565,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 }
 
+.pt-widget-topbar-btn.is-primary.pt-hero-diary-btn:active {
+  background: var(--btn-surface-active, #dcdee6) !important;
+  box-shadow: var(--btn-surface-shadow, none) !important;
+}
+
 /* ── Thao tác nhanh (3 nút dạng thẻ ngang trên Desktop) ── */
 .pt-quick {
   display: grid;
