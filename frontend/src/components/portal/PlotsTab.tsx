@@ -140,7 +140,7 @@ export default function PlotsTab() {
                       title={`Xem và in biển cắm vườn cho thửa ${plot.code}`}
                       aria-label={`Biển cắm vườn ${plot.code}`}
                     >
-                      <QrCode size={18} strokeWidth={2.2} aria-hidden="true" />
+                      <QrCode size={15} aria-hidden="true" />
                       <span className="pt-plot-qr-action-label">Biển QR</span>
                     </button>
                   </div>

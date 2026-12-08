@@ -2354,7 +2354,7 @@
   white-space: nowrap;
 }
 
-.pt-mapmodal-popup-action-btn>span {
+.pt-mapmodal-popup-action-btn>span:not(.pub-icon) {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

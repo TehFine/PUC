@@ -960,7 +960,7 @@ export default function PlotMapModal({
                       onClick={() => onOpenSignboard(plot)}
                       title="Xem và in biển cắm vườn"
                     >
-                      <QrCode size={15} strokeWidth={2.2} />
+                      <QrCode size={14} aria-hidden="true" />
                       <span>Biển cắm vườn</span>
                     </button>
                   )}
