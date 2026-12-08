@@ -194,7 +194,7 @@ export default function Dashboard() {
   const canViewHarvestCard = canReadHarvest || canReadTesting;
   const canViewScheduleCard = canReadSchedule || canReadApprovals || canReadRegistrations;
 
-  const [rangeKey, setRangeKey] = useState<InsightRangeKey>("6M");
+  const [rangeKey, setRangeKey] = useState<InsightRangeKey>("1M");
   const { data: summary, loading, error, refresh } = useApi<DashboardSummary>("/dashboard/summary");
 
   // Đồng bộ tức thì khi có sự kiện thay đổi số đếm quản trị (ngoài luồng SSE data-sync tự động)
@@ -245,7 +245,7 @@ export default function Dashboard() {
   const smoothHarvestTons = useSmoothNumber(harvestTons, 1);
 
   const activeRangeLabel = useMemo(
-    () => ACTIVITY_RANGES.find((r) => r.key === rangeKey)?.label ?? "6 tháng",
+    () => ACTIVITY_RANGES.find((r) => r.key === rangeKey)?.label ?? "1 tháng",
     [rangeKey],
   );
 
