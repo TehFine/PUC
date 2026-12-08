@@ -468,7 +468,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 11px 13px;
-  border-radius: 6px;
+  border-radius: var(--r-lg);
   background: #ffffff;
   border: none;
   box-shadow: var(--shadow-card-sm);
@@ -476,7 +476,7 @@
 
 .cp-alert-box {
   padding: 11px 13px;
-  border-radius: 6px;
+  border-radius: var(--r-lg);
   background: #fff6f4;
   border: none;
   box-shadow: var(--shadow-card-sm);
@@ -763,7 +763,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.bro
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 4px 20px 18px;
   box-shadow: var(--shadow-card, 0 1px 2px rgba(0, 0, 0, 0.035), 0 2px 6px rgba(15, 23, 42, 0.022));
 }
@@ -775,14 +775,14 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.bro
 @media (max-width: 640px) {
   .pt-app .pt-hero-shell {
     padding: 4px 16px 16px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 }
 
 @media (max-width: 380px) {
   .pt-app .pt-hero-shell {
     padding: 4px 14px 14px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 }
 
@@ -971,7 +971,7 @@ html:has(.pt-app) .pt-support-box {
   background: #ffffff !important;
   border: none !important;
   outline: none !important;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card) !important;
 }
 
@@ -981,7 +981,7 @@ html:has(.pt-app) .pt-list>li.pt-notif-item:first-child {
   background: #ffffff !important;
   border: none !important;
   outline: none !important;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card-sm) !important;
 }
 
@@ -1019,7 +1019,7 @@ html:has(.pt-app) .pt-training-detail-section>.pt-training-modules {
   background: #ffffff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 2px 16px;
   box-shadow: var(--shadow-card);
 }
@@ -1031,51 +1031,72 @@ html:has(.pt-app) .pt-attach-add {
   border: 1px dashed rgba(60, 60, 67, 0.22);
 }
 
-/* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, ...) đổ bóng nhẹ không vòng outline */
-html:has(.app-shell) .pt-sheet .pt-btn-primary,
+/* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, .pt-notif-markall-btn, ...) tự đảo màu theo biến bề mặt --btn-surface-* */
+html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
 html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger),
-html:has(.pt-app) .pt-btn-primary,
+html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost,
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
+html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
 html:has(.pt-app) .pt-drawer-cta:not(.is-danger),
+html:has(.pt-app) .pt-drawer-cta-ghost,
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger),
 html:has(.pt-app) .pt-ticket-open-btn,
-body.pt-body .pt-btn-primary,
+html:has(.pt-app) .pt-notif-markall-btn,
+body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
 body.pt-body .pt-drawer-cta:not(.is-danger),
-body.pt-body .pt-ticket-open-btn {
-  background: #ffffff !important;
+body.pt-body .pt-drawer-cta-ghost,
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger),
+body.pt-body .pt-ticket-open-btn,
+body.pt-body .pt-notif-markall-btn {
+  background: var(--btn-surface-bg, #ffffff) !important;
   color: #14372f !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
   font-weight: 600 !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  html:has(.app-shell) .pt-sheet .pt-btn-primary:hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
   html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-  html:has(.pt-app) .pt-btn-primary:hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
   html:has(.pt-app) .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
   html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
-  body.pt-body .pt-btn-primary:hover:not(:disabled),
+  html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
+  body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
   body.pt-body .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-  body.pt-body .pt-ticket-open-btn:hover:not(:disabled) {
-    background: #fafafa !important;
+  body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled),
+  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  body.pt-body .pt-ticket-open-btn:hover:not(:disabled),
+  body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
+    background: var(--btn-surface-hover, #f7f8fa) !important;
     color: #0f2c25 !important;
-    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
+    box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover, var(--shadow-card-sm))) !important;
   }
 }
 
-html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
-html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger),
-html:has(.pt-app) .pt-drawer-cta-ghost,
-body.pt-body .pt-btn-ghost:not(.pt-btn-danger),
-body.pt-body .pt-drawer-cta-ghost {
-  background: #ffffff !important;
-  color: #14372f !important;
-  border: none !important;
-  border-radius: var(--r-btn) !important;
-  outline: none !important;
-  font-weight: 600 !important;
-  box-shadow: var(--shadow-card-sm) !important;
+html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
+html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+html:has(.pt-app) .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+html:has(.pt-app) .pt-drawer-cta-ghost:active:not(:disabled),
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
+html:has(.pt-app) .pt-ticket-open-btn:active:not(:disabled),
+html:has(.pt-app) .pt-notif-markall-btn:active:not(:disabled),
+body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+body.pt-body .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+body.pt-body .pt-drawer-cta-ghost:active:not(:disabled),
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
+body.pt-body .pt-ticket-open-btn:active:not(:disabled),
+body.pt-body .pt-notif-markall-btn:active:not(:disabled) {
+  background: var(--btn-surface-active, #eef0f4) !important;
 }
 
 html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active,
@@ -1114,81 +1135,9 @@ body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active) {
   }
 }
 
-html:has(.pt-app) .pt-notif-markall-btn,
-body.pt-body .pt-notif-markall-btn {
-  background: #ffffff !important;
-  color: #14372f !important;
-  border: none !important;
-  border-radius: var(--r-btn) !important;
-  outline: none !important;
-  font-weight: 600 !important;
-  box-shadow: var(--shadow-card-sm) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
-  body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
-    background: #fafafa !important;
-    color: #0f2c25 !important;
-    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
-  }
-}
-
-/* Nút trắng nằm bên trong thẻ panel trắng (.pt-card, .pt-notif-item, .offline-queue-card, ...) chuyển sang nền trang (--bg-page) */
-:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
-  .pt-widget-sheet,
-  .pt-notif-item,
-  .pt-detail-card,
-  .pt-detail-cell,
-  .pt-diary-card,
-  .pt-lot-card,
-  .pt-stamp-card,
-  .pt-training-modules,
-  .offline-queue-card,
-  .pt-offline-card,
-  .pt-offline-sheet-list) :is(.pt-btn-primary,
-  .pt-btn-ghost:not(.pt-btn-danger),
-  .pt-drawer-cta:not(.is-danger),
-  .pt-drawer-cta-ghost) {
-  background: var(--bg-page, #eeeef2) !important;
-  box-shadow: none !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  :is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-card,
-    .pt-widget-sheet,
-    .pt-notif-item,
-    .pt-detail-card,
-    .pt-detail-cell,
-    .pt-diary-card,
-    .pt-lot-card,
-    .pt-stamp-card,
-    .pt-training-modules,
-    .offline-queue-card,
-    .pt-offline-card,
-    .pt-offline-sheet-list) :is(.pt-btn-primary,
-    .pt-btn-ghost:not(.pt-btn-danger),
-    .pt-drawer-cta:not(.is-danger),
-    .pt-drawer-cta-ghost):hover:not(:disabled) {
-    background: #e3e4ea !important;
-    box-shadow: none !important;
-  }
-}
-
 html[data-perf="lite"] .pt-notif-markall-btn,
 html[data-perf="lite"] .pt-drawer-cta:not(.is-danger) {
-  box-shadow: var(--shadow-card-sm) !important;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
-  html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
-  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
-  body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled) {
-    background: #fafafa !important;
-    color: #0f2c25 !important;
-    box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm)) !important;
-  }
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 /* 5. Nhịp khoảng cách thoáng đãng trong biểu mẫu Ghi nhật ký canh tác & các form Sheet */
@@ -1682,7 +1631,7 @@ body.pt-body .pt-form-actions .pt-btn {
   min-height: 0 !important;
   max-height: min(540px, calc(100vh - 28px)) !important;
   max-height: min(540px, calc(100dvh - 28px)) !important;
-  border-radius: 8px 8px 0 0 !important;
+  border-radius: var(--r-lg) var(--r-lg) 0 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-left: none !important;
   border-right: none !important;
@@ -1706,7 +1655,7 @@ body.pt-body .pt-form-actions .pt-btn {
     max-width: clamp(520px, 50vw, 92vw) !important;
     max-height: min(540px, calc(100vh - 40px)) !important;
     max-height: min(540px, calc(100dvh - 40px)) !important;
-    border-radius: 8px 8px 0 0 !important;
+    border-radius: var(--r-lg) var(--r-lg) 0 0 !important;
     border-top: 1px solid rgba(20, 55, 47, 0.16) !important;
     border-left: 1px solid rgba(20, 55, 47, 0.16) !important;
     border-right: 1px solid rgba(20, 55, 47, 0.16) !important;
@@ -2337,31 +2286,36 @@ html[data-perf="lite"] .pt-diary-task-label {
 }
 
 .pt-pwa-guide-dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 30px;
   padding: 4px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-btn-sm);
   border: none;
   outline: none;
-  background: #f1f3f5;
+  background: var(--btn-surface-bg, var(--bg-page, #eeeef2));
   color: #14372f;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: none;
+  box-shadow: var(--btn-surface-shadow, none);
   transition: background-color 0.15s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-pwa-guide-dismiss:hover {
-    background: #e5e9ec;
+    background: var(--btn-surface-hover, #e3e4ea);
   }
 }
 
 .pt-pwa-guide-dismiss:active {
-  background: #dce1e5;
+  background: var(--btn-surface-active, #dcdee6);
 }
 
 .pt-pwa-guide-dismiss:focus,

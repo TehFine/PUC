@@ -565,7 +565,7 @@ body.pt-body {
   width: 122px;
   height: 122px;
   background: #ffffff;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   padding: 6px;
   box-sizing: border-box;
   display: flex;
@@ -717,7 +717,7 @@ body.pt-body {
     width: 82px;
     height: 82px;
     padding: 3px;
-    border-radius: 8px;
+    border-radius: var(--r-md);
     flex-shrink: 0;
   }
 }
@@ -749,7 +749,7 @@ body.pt-body {
   position: relative;
   width: 100%;
   background: #ffffff;
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
   border: 1px solid rgba(15, 23, 42, 0.08);
   border-bottom: none;
   box-shadow:
@@ -865,7 +865,7 @@ body.pt-body {
   gap: 12px;
   background: #f8fafc;
   border: 1px solid rgba(15, 23, 42, 0.07);
-  border-radius: 6px;
+  border-radius: var(--r-md);
   padding: 10px 14px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
@@ -1073,15 +1073,15 @@ body.pt-body {
   box-sizing: border-box;
   border: none !important;
   outline: none !important;
-  background: #dfe9f8 !important;
-  color: #0084ff !important;
-  box-shadow: none !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
+  color: #14372f !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
 }
 
 .pt-ticket-open-btn:hover {
-  background: #d0dff5 !important;
-  color: #006ee6 !important;
-  box-shadow: none !important;
+  background: var(--btn-surface-hover, #f7f8fa) !important;
+  color: #0f2c25 !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-btn-hover, var(--shadow-card-sm))) !important;
 }
 
 /* Nút Avatar hình tròn duy nhất */
@@ -1549,7 +1549,7 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
 .pt-profile-action-card {
   background: #ffffff;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: var(--shadow-card-sm);
   display: flex;
   flex-direction: column;
@@ -1838,7 +1838,7 @@ button.pt-profile-row.is-interactive:disabled {
   justify-content: center;
   gap: 8px;
   padding: 0 18px;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-btn-lg);
   border: none;
   outline: none;
   background: #b91c1c;
@@ -1847,21 +1847,22 @@ button.pt-profile-row.is-interactive:disabled {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
   cursor: pointer;
   box-shadow: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  transition: background-color 0.16s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .pt-profile-logout-btn:hover {
   background: #991b1b;
-  border-color: #991b1b;
   box-shadow: none;
 }
 
 .pt-profile-logout-btn:active {
   background: #7f1d1d;
-  border-color: #7f1d1d;
 }
 
 /* ── Popup căn chỉnh khung ảnh đại diện trước khi tải lên ── */
@@ -2089,28 +2090,28 @@ button.pt-profile-row.is-interactive:disabled {
 
 html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost,
 .pt-avatar-crop-actions .pt-btn.pt-btn-ghost {
-  background: #ffffff !important;
+  background: var(--btn-surface-bg, #ffffff) !important;
   color: #14372f !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
   outline: none !important;
 }
 
 html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:hover:not(:disabled),
 .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:hover:not(:disabled) {
-  background: #f8faf9 !important;
+  background: var(--btn-surface-hover, #f7f8fa) !important;
   color: #0f2c25 !important;
   border: none !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card)) !important;
   outline: none !important;
 }
 
 html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:active:not(:disabled),
 .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:active:not(:disabled) {
-  background: #f1f4f2 !important;
+  background: var(--btn-surface-active, #eef0f4) !important;
   border: none !important;
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm)) !important;
   outline: none !important;
 }
 
@@ -2543,20 +2544,24 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   font-family: var(--font-body-stack);
   font-size: 13.5px;
   font-weight: 600 !important;
-  background: var(--bg-page, #eeeef2) !important;
+  background: var(--btn-surface-bg, var(--bg-page, #eeeef2)) !important;
   color: #14372f !important;
   border: none !important;
+  outline: none !important;
   border-radius: var(--r-btn) !important;
-  padding: 9px 18px !important;
+  min-height: 38px;
+  padding: 8px 16px !important;
   line-height: 1.2 !important;
-  box-shadow: none !important;
+  text-align: center;
+  text-box: trim-both cap alphabetic;
+  box-shadow: var(--btn-surface-shadow, none) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-widget-topbar-btn.is-primary.pt-hero-diary-btn:hover {
-    background: #e3e4ea !important;
+    background: var(--btn-surface-hover, #e3e4ea) !important;
     color: #0f2c25 !important;
-    box-shadow: none !important;
+    box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }
 
@@ -2575,7 +2580,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   padding: 16px 18px;
   border: none;
   outline: none;
-  border-radius: var(--r-btn-lg);
+  border-radius: var(--r-lg);
   background: #fff;
   box-shadow: var(--shadow-card-sm);
   color: var(--ink);
@@ -2706,7 +2711,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 
   .pt-chart.is-bleed {
     margin: 0 -16px -16px;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
   }
 
   .pt-card-head {
@@ -2743,7 +2748,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-widget-sheet {
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
     padding: 16px;
   }
 
@@ -2914,7 +2919,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 
   .pt-chart.is-bleed {
     margin: 0 -14px -14px;
-    border-radius: 0 0 8px 8px;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
   }
 }
 
@@ -3190,7 +3195,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-widget-topbar-btn {
-  background: var(--bg-page, #eeeef2);
+  background: var(--btn-surface-bg, var(--bg-page, #eeeef2));
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
@@ -3201,10 +3206,11 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   font-weight: 600;
   color: #14372f;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: var(--btn-surface-shadow, none);
   transition: background-color 0.16s ease, color 0.16s ease;
   line-height: 1.2;
   text-align: center;
+  text-box: trim-both cap alphabetic;
   white-space: nowrap;
   flex-shrink: 0;
   display: inline-flex;
@@ -3213,9 +3219,9 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-widget-topbar-btn:hover {
-  background: #e3e4ea;
+  background: var(--btn-surface-hover, #e3e4ea);
   color: #0f2d26;
-  box-shadow: none;
+  box-shadow: var(--btn-surface-shadow, none);
 }
 
 .pt-widget-topbar-btn:active {
