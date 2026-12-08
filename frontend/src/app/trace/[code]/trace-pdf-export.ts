@@ -422,15 +422,20 @@ async function rasterizeSheetToA4Page(
   const outH = Math.round(A4_HEIGHT_PX * scale);
 
   const clone = sheetEl.cloneNode(true) as HTMLElement;
+  clone.style.removeProperty("transform");
+  clone.style.setProperty("--a4-scale", "1");
   clone.querySelectorAll(".no-print, script, iframe, video, audio").forEach((node) => node.remove());
   await inlineCloneMediaToDataUris(sheetEl, clone);
 
+  // Giữ khung SVG và <foreignObject> ở đúng kích thước logic 1:1 (820 x 1160, không lệch viewBox)
+  // để tránh lỗi RenderSVGForeignObject trên iOS Safari / WebKit bỏ qua tỷ lệ phóng viewBox (chỉ vẽ 50% góc trái trên),
+  // sau đó phóng nét lên độ phân giải cao (outW x outH) trực tiếp trên ngữ cảnh 2D của <canvas>.
   const svgNS = "http://www.w3.org/2000/svg";
   const xhtmlNS = "http://www.w3.org/1999/xhtml";
   const svg = document.createElementNS(svgNS, "svg");
   svg.setAttribute("xmlns", svgNS);
-  svg.setAttribute("width", String(outW));
-  svg.setAttribute("height", String(outH));
+  svg.setAttribute("width", String(A4_WIDTH_PX));
+  svg.setAttribute("height", String(A4_HEIGHT_PX));
   svg.setAttribute("viewBox", `0 0 ${A4_WIDTH_PX} ${A4_HEIGHT_PX}`);
 
   const styleEl = document.createElementNS(svgNS, "style");
@@ -439,6 +444,7 @@ async function rasterizeSheetToA4Page(
     .tr-pdf-export-host *,
     .tr-pdf-export-host *::before,
     .tr-pdf-export-host *::after {
+      box-sizing: border-box !important;
       animation: none !important;
       transition: none !important;
       content-visibility: visible !important;
@@ -447,15 +453,24 @@ async function rasterizeSheetToA4Page(
       text-size-adjust: none !important;
     }
     .tr-pdf-export-host.tr-root {
+      --a4-scale: 1 !important;
+      position: relative !important;
+      top: 0 !important;
+      left: 0 !important;
       min-height: ${A4_HEIGHT_PX}px !important;
       height: ${A4_HEIGHT_PX}px !important;
+      max-height: ${A4_HEIGHT_PX}px !important;
+      min-width: ${A4_WIDTH_PX}px !important;
       width: ${A4_WIDTH_PX}px !important;
+      max-width: ${A4_WIDTH_PX}px !important;
       margin: 0 !important;
       padding: 0 !important;
+      transform: none !important;
       background: #ffffff !important;
       overflow: hidden !important;
     }
     .tr-pdf-export-host .tr-doc-sheet {
+      --a4-scale: 1 !important;
       position: relative !important;
       top: 0 !important;
       left: 0 !important;
@@ -501,17 +516,20 @@ async function rasterizeSheetToA4Page(
     const ctx = canvas.getContext("2d", { alpha: false });
     if (!ctx) throw new Error("Canvas 2D unavailable");
 
-    // Trên Safari/WebKit, lượt vẽ đầu tiên kích hoạt bộ giải mã phông chữ và ảnh lồng trong foreignObject
+    // Trên Safari/WebKit, lượt vẽ mồi kích hoạt bộ giải mã phông chữ và ảnh lồng trong foreignObject
     if (needsWebKitWarmup) {
       ctx.drawImage(img, 0, 0, 8, 8);
-      await new Promise((r) => setTimeout(r, 36));
+      await new Promise((r) => setTimeout(r, 44));
     }
 
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, outW, outH);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(img, 0, 0, outW, outH);
+    ctx.save();
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, A4_WIDTH_PX, A4_HEIGHT_PX);
+    ctx.restore();
 
     const jpegBlob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob(resolve, "image/jpeg", 0.92),
@@ -644,6 +662,7 @@ export async function savePreparedTracePdfBlob(
 export async function exportTraceDossierToA4Pdf(
   fileNameBase: string,
   langAttr = "vi",
+  scopeRoot?: ParentNode | null,
 ): Promise<TracePdfExportResult> {
   if (typeof document === "undefined" || typeof window === "undefined") {
     return { status: "failed" };
@@ -653,8 +672,9 @@ export async function exportTraceDossierToA4Pdf(
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1000))]);
   }
 
+  const queryRoot = scopeRoot ?? document.querySelector(".tr-main") ?? document;
   const sheetNodes = Array.from(
-    document.querySelectorAll<HTMLElement>(".tr-main .tr-doc-a4-page-frame > .tr-doc-sheet"),
+    queryRoot.querySelectorAll<HTMLElement>(".tr-doc-a4-page-frame > .tr-doc-sheet"),
   );
   if (sheetNodes.length === 0) {
     return { status: "failed" };
@@ -678,7 +698,7 @@ export async function exportTraceDossierToA4Pdf(
       combinedCss,
       langAttr,
       scale,
-      webKit && i === 0,
+      webKit,
     );
     renderedPages.push(rendered);
   }

@@ -5465,6 +5465,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   }
 
   .tr-doc-a4-deck {
+    --a4-scale: 1 !important;
     width: 210mm !important;
     max-width: 210mm !important;
     margin: 0 auto !important;
