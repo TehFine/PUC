@@ -2,7 +2,7 @@ import { CanActivate, ExecutionContext, Injectable, Optional } from "@nestjs/com
 import { Reflector } from "@nestjs/core";
 import type { Response } from "express";
 import { AppCacheService } from "../../common/cache/app-cache.service";
-import { AppException, unauthorized } from "../../common/errors/app.exception";
+import { AppException, notFound, unauthorized } from "../../common/errors/app.exception";
 import { publicAttachmentUrlSql } from "../../common/sql/rows";
 import { hasPublicColumn } from "../../common/sql/schema-cache";
 import {
@@ -39,6 +39,18 @@ interface UserSessionSnapshot {
 }
 
 const AUTH_SESSION_CACHE_TTL_MS = 15_000;
+
+function isExplicitAuthEntryPath(rawUrl: string | undefined): boolean {
+  const cleanPath = ((rawUrl || "").split("?")[0] || "/").toLowerCase();
+  return (
+    cleanPath === "/api/auth" ||
+    cleanPath.startsWith("/api/auth/") ||
+    cleanPath === "/api/public" ||
+    cleanPath.startsWith("/api/public/") ||
+    cleanPath === "/api/trace" ||
+    cleanPath.startsWith("/api/trace/")
+  );
+}
 
 /**
  * Yêu cầu đăng nhập cho mọi route trừ route gắn @Public().
@@ -132,6 +144,26 @@ export class JwtAuthGuard implements CanActivate {
     }
     if (!verified || !verified.sessionId) {
       if (isPublic || isOptionalAuth) return true;
+      const rawUrl = request.originalUrl || request.url || "/";
+      const hasSessionPresence = this.tokens.hasAuthenticSessionPresence(
+        request.cookies as Record<string, unknown> | undefined,
+      );
+      if (!hasSessionPresence && !isExplicitAuthEntryPath(rawUrl)) {
+        const probe = await this.defense.recordReconProbe({
+          ip: request.ip,
+          userAgent: request.get("user-agent"),
+          path: rawUrl,
+        });
+        if (probe.lockedDown) {
+          response.setHeader("Retry-After", String(probe.retryAfterSec));
+          throw new AppException(
+            429,
+            "Thiết bị tạm thời bị khóa truy cập 15 phút do phát hiện hành vi dò quét đường dẫn hệ thống trái phép.",
+            "SECURITY_QUARANTINED",
+          );
+        }
+        throw notFound("Không tìm thấy đường dẫn.");
+      }
       throw unauthorized();
     }
 

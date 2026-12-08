@@ -56,9 +56,9 @@ describe("health", () => {
 });
 
 describe("xác thực", () => {
-  it("từ chối truy cập khi chưa đăng nhập", async () => {
-    expect((await request(app).get("/api/households")).status).toBe(401);
-    expect((await request(app).get("/api/plots")).status).toBe(401);
+  it("từ chối truy cập khi chưa đăng nhập (ẩn mù 404 trên API nội bộ, giữ 401 tại /api/auth/me)", async () => {
+    expect((await request(app).get("/api/households")).status).toBe(404);
+    expect((await request(app).get("/api/plots")).status).toBe(404);
     expect((await request(app).get("/api/auth/me")).status).toBe(401);
   });
 
@@ -79,6 +79,7 @@ describe("xác thực", () => {
     const cookies = (res.headers["set-cookie"] as unknown as string[]).join(";");
     expect(cookies).toMatch(/htx_access=.*HttpOnly/i);
     expect(cookies).toMatch(/htx_refresh=.*HttpOnly/i);
+    expect(cookies).toMatch(/htx_sid=.*HttpOnly/i);
     expect(cookies).toMatch(/SameSite=Lax/i);
   });
 
@@ -379,7 +380,7 @@ describe("lỗi chung và thửa đất", () => {
 
 describe("cổng hộ dân (/api/portal)", () => {
   it("chỉ tài khoản nông dân được dùng; cán bộ và khách bị từ chối", async () => {
-    expect((await request(app).get("/api/portal/overview")).status).toBe(401);
+    expect((await request(app).get("/api/portal/overview")).status).toBe(404);
     const admin = await loggedIn(USERS.admin);
     expect((await admin.get("/api/portal/overview")).status).toBe(403);
     const htx = await loggedIn(USERS.htx);
@@ -572,7 +573,7 @@ describe("đăng ký tài khoản hộ dân (/api/auth/register)", () => {
   });
 
   it("chỉ quản trị viên và cán bộ HTX xem được danh sách chờ duyệt", async () => {
-    expect((await request(app).get("/api/registrations")).status).toBe(401);
+    expect((await request(app).get("/api/registrations")).status).toBe(404);
     for (const username of [USERS.farmerAn, USERS.inspector, USERS.villageOfficer]) {
       const agent = await loggedIn(username);
       expect((await agent.get("/api/registrations")).status).toBe(403);

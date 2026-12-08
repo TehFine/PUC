@@ -910,4 +910,171 @@ describe("8. Cô lập thông báo bảo mật và token của nông hộ: chỉ
   });
 });
 
+describe("9. Ẩn mù API nội bộ (Stealth 404), chữ ký dấu hiệu phiên htx_sid và tự động khóa IP dò quét Kali Linux", () => {
+  it("ẩn mù hoàn toàn API nội bộ thành 404 giống hệt đường dẫn không tồn tại kể cả khi kẻ tấn công giả mạo cookie, nhưng vẫn giữ 401 cho phiên thật hết hạn để tự làm mới ngầm", async () => {
+    defense.clearState();
+    const browserUa = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36";
+
+    const fakeRouteRes = await request(app)
+      .get("/api/nonexistent-kali-probe-route")
+      .set("User-Agent", browserUa);
+    expect(fakeRouteRes.status).toBe(404);
+    expect(fakeRouteRes.body).toEqual({
+      error: "Không tìm thấy đường dẫn.",
+      code: "NOT_FOUND",
+    });
+
+    // 1. Không có cookie hoặc giả mạo đủ loại cookie (htx_sid, htx_access, htx_csrf): mọi API nội bộ đều trả 404 đồng nhất
+    const forgedCookies = [
+      "",
+      "htx_sid=1",
+      "htx_sid=1.1.9999999999.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "htx_access=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwic2lkIjoxfQ.forged_signature_value; htx_csrf=deadbeef",
+    ];
+    const realInternalPaths = [
+      "/api/accounts",
+      "/api/system-alerts",
+      "/api/deletion-requests",
+      "/api/audit-log",
+    ];
+
+    for (const forged of forgedCookies) {
+      for (const internalPath of realInternalPaths) {
+        const req = request(app).get(internalPath).set("User-Agent", browserUa);
+        if (forged) req.set("Cookie", forged);
+        const res = await req;
+        expect(res.status).toBe(404);
+        expect(res.body).toEqual(fakeRouteRes.body);
+      }
+    }
+
+    // Reset bộ đếm thăm dò trước khi kiểm tra luồng phiên hợp lệ và cổng /admin
+    defense.clearState();
+
+    // 2. Khi người dùng đăng nhập thật: máy chủ cấp htx_sid có chữ ký HMAC; nếu htx_access (15 phút) hết hạn chỉ còn htx_sid (7 ngày),
+    // API nội bộ vẫn trả 401 UNAUTHORIZED để trình duyệt tự gọi /api/auth/refresh mà không làm gián đoạn công việc
+    const loginRes = await request(app)
+      .post("/api/auth/login")
+      .set("User-Agent", browserUa)
+      .send({ username: ADMIN_USERNAME, password: TEST_PASSWORD });
+    expect(loginRes.status).toBe(200);
+    const setCookies = loginRes.headers["set-cookie"] as unknown as string[];
+    const sidHint = extractCookieValue(setCookies, "htx_sid");
+    expect(sidHint).toBeTruthy();
+
+    const expiredAccessWithValidHint = await request(app)
+      .get("/api/accounts")
+      .set("User-Agent", browserUa)
+      .set("Cookie", `htx_sid=${encodeURIComponent(sidHint!)}`);
+    expect(expiredAccessWithValidHint.status).toBe(401);
+    expect(expiredAccessWithValidHint.body.code).toBe("UNAUTHORIZED");
+
+    // 3. Kiểm tra hàm gác cổng máy chủ Next.js (`hasPlausibleSessionCookies`) cho trang `/admin`
+    const routeValidationPath = path.resolve(__dirname, "../../frontend/src/lib/route-validation.ts");
+    const routeValidationTranspiled = ts.transpileModule(fs.readFileSync(routeValidationPath, "utf8"), {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    });
+    const rvExports = {} as {
+      hasPlausibleSessionCookies: (c: { get(name: string): { value: string } | undefined }) => boolean;
+    };
+    vm.runInNewContext(
+      routeValidationTranspiled.outputText,
+      { exports: rvExports, module: { exports: rvExports }, URLSearchParams, Object, Array, Map, Set, Number, Date },
+      { filename: "route-validation.ts" },
+    );
+
+    const makeCookieStore = (map: Record<string, string>) => ({
+      get: (name: string) => (map[name] !== undefined ? { value: map[name] } : undefined),
+    });
+
+    expect(rvExports.hasPlausibleSessionCookies(makeCookieStore({}))).toBe(false);
+    expect(rvExports.hasPlausibleSessionCookies(makeCookieStore({ htx_sid: "1" }))).toBe(false);
+    expect(
+      rvExports.hasPlausibleSessionCookies(
+        makeCookieStore({ htx_sid: "1.1.1000000000.AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" }),
+      ),
+    ).toBe(false);
+    expect(rvExports.hasPlausibleSessionCookies(makeCookieStore({ htx_sid: sidHint! }))).toBe(true);
+  });
+
+  it("tự động khóa cách ly 15 phút (429 SECURITY_QUARANTINED) và cảnh báo Quản trị viên khi công cụ Kali giả mạo User-Agent trình duyệt để dò quét hàng loạt đường dẫn", async () => {
+    defense.clearState();
+    const adminRes = await db.query<{ id: number }>("SELECT id FROM users WHERE username = $1", [ADMIN_USERNAME]);
+    const adminId = Number(adminRes.rows[0]!.id);
+    const liveAlerts: RealtimeStreamEvent[] = [];
+    const unsubscribe = notifications.subscribeUserStream(adminId, "admin", (ev) => {
+      liveAlerts.push(ev);
+    });
+
+    const spoofedKaliChromeUa =
+      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/132.0.0.0 Safari/537.36";
+
+    try {
+      // Kẻ tấn công chạy ffuf / gobuster / dirsearch với User-Agent giả mạo Chrome, quét 19 đường dẫn đầu tiên đều chỉ nhận 404 mù
+      const wordlistPaths = [
+        "/.env.backup",
+        "/.git/HEAD",
+        "/swagger-ui",
+        "/api/openapi.yaml",
+        "/api/accounts",
+        "/api/households",
+        "/api/system-alerts",
+        "/api/audit-log",
+        "/api/deletion-requests",
+        "/api/kali-admin",
+        "/api/kali-users",
+        "/api/kali-config",
+        "/api/kali-backup",
+        "/api/kali-debug-v1",
+        "/api/kali-secret",
+        "/api/kali-tokens",
+        "/api/kali-export",
+        "/api/kali-db",
+        "/api/kali-internal",
+      ];
+
+      for (const probePath of wordlistPaths) {
+        const res = await request(app).get(probePath).set("User-Agent", spoofedKaliChromeUa);
+        expect(res.status).toBe(404);
+        expect(res.body.code).toBe("NOT_FOUND");
+      }
+
+      // Đường dẫn thứ 20 trong cửa sổ 30 giây kích hoạt khóa cách ly tự động 15 phút
+      const triggerRes = await request(app)
+        .get("/api/kali-20th-probe")
+        .set("User-Agent", spoofedKaliChromeUa);
+      expect(triggerRes.status).toBe(429);
+      expect(triggerRes.body.code).toBe("SECURITY_QUARANTINED");
+      expect(Number(triggerRes.headers["retry-after"])).toBeGreaterThan(0);
+
+      // Mọi truy vấn tiếp theo từ công cụ này (kể cả vào API công khai) đều bị chặn ngay tại tầng HTTP Shield
+      const blockedFollowup = await request(app)
+        .get("/api/public/overview")
+        .set("User-Agent", spoofedKaliChromeUa);
+      expect(blockedFollowup.status).toBe(429);
+      expect(blockedFollowup.body.code).toBe("SECURITY_QUARANTINED");
+
+      // Kiểm tra cảnh báo thời gian thực SSE tới Quản trị viên và Nhật ký kiểm toán
+      expect(
+        liveAlerts.some(
+          (ev) =>
+            ev.type === "notification" &&
+            ev.item.title.includes("Chặn hành vi dò quét đường dẫn hệ thống"),
+        ),
+      ).toBe(true);
+
+      const auditRes = await db.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt
+         FROM audit_logs
+         WHERE action = 'Chặn dò quét đường dẫn hệ thống'`,
+      );
+      expect(Number(auditRes.rows[0]?.cnt ?? 0)).toBeGreaterThan(0);
+    } finally {
+      unsubscribe();
+      defense.clearState();
+    }
+  });
+});
+
+
 
