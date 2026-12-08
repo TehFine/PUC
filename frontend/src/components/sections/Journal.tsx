@@ -43,7 +43,12 @@ import {
   ViolationFormModal,
   ViolationResolveModal,
 } from "@/components/admin/journal/ViolationModals";
-import { extractSafeMediaUrls, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
+import {
+  extractSafeMediaUrls,
+  formatMediaPreviewButtonLabel,
+  formatMediaSubjectNoun,
+  MediaBottomSheet,
+} from "@/components/ui/MediaBottomSheet";
 import { formatDate, formatTime } from "@/utils/format";
 import type { DashboardSummary } from "@/types/dashboard";
 import type { JournalRow, SprayRow, ViolationRow } from "@/types/journal";
@@ -660,11 +665,11 @@ export default function Journal() {
                                     setPreviewMedia({
                                       urls: respUrls,
                                       title: v.householdLabel,
-                                      subtitle: `Ảnh giải trình ngày ${formatDate(v.detectedOn)}`,
+                                      subtitle: `${formatMediaSubjectNoun(respUrls)} giải trình ngày ${formatDate(v.detectedOn)}`,
                                     })
                                   }
                                 >
-                                  {respUrls.length > 1 ? `Xem ảnh (${respUrls.length})` : "Xem ảnh"}
+                                  {formatMediaPreviewButtonLabel(respUrls)}
                                 </button>
                               );
                             })()}

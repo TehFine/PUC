@@ -5,7 +5,7 @@ import FormModal from "@/components/admin/catalog/FormModal";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { toNumber, toText } from "@/components/admin/catalog/form-utils";
 import { FormGrid, NumberField, SelectField, TextAreaField, TextField } from "@/components/ui/form/fields";
-import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
+import { formatMediaPreviewButtonLabel, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { useApi, useApiList, useMutation } from "@/hooks/use-api";
@@ -160,7 +160,7 @@ export function StampListModal({
                         className="btn btn-outline btn-sm"
                         onClick={() => setPreviewStamp(s)}
                       >
-                        Xem ảnh
+                        {formatMediaPreviewButtonLabel([s.photoUrl])}
                       </button>
                     ) : (
                       "-"

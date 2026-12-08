@@ -29,7 +29,7 @@ const FLAG_LABELS_VI: Record<string, string> = {
   outside_plot: "Tọa độ GPS nằm ngoài ranh giới thửa đăng ký",
   clock_skew: "Đồng hồ thiết bị lệch so với mốc giờ máy chủ",
   invalid_signboard_qr: "Mã biển QR không khớp thửa đất đã chọn",
-  gallery_upload: "Ảnh chọn từ thư viện máy",
+  gallery_upload: "Tệp chọn từ thư viện máy",
 };
 
 /**

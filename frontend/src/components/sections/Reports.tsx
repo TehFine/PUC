@@ -11,6 +11,7 @@ import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { useLiveDataSyncTick } from "@/lib/realtime-notifications";
 import type { HouseholdDto } from "@/types/api";
 import type { VillageRecord } from "@/types/catalog";
@@ -140,6 +141,8 @@ export default function Reports() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewData, setPreviewData] = useState<ReportDataPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const { remainingSeconds: cooldownSeconds } = useLiveCountdownText(error);
+  const isCoolingDown = !downloading && cooldownSeconds > 0;
 
   const filteredHouseholds = useMemo(() => {
     if (!villageId) return households.rows;
@@ -212,26 +215,29 @@ export default function Reports() {
     params.set("format", "json");
     params.set("preview", "1");
 
-    api
-      .get<ReportDataPayload>(`/reports/${selectedReport.type}?${params.toString()}`)
-      .then((res) => {
-        if (active) {
-          setPreviewData(res);
-          setError(null);
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          setPreviewData((prev) => prev ?? null);
-          setError(errorMessage(err, "Không tải được dữ liệu báo cáo."));
-        }
-      })
-      .finally(() => {
-        if (active) setPreviewLoading(false);
-      });
+    const debounceTimer = window.setTimeout(() => {
+      api
+        .get<ReportDataPayload>(`/reports/${selectedReport.type}?${params.toString()}`)
+        .then((res) => {
+          if (active) {
+            setPreviewData(res);
+            setError(null);
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            setPreviewData((prev) => prev ?? null);
+            setError(errorMessage(err, "Không tải được dữ liệu báo cáo."));
+          }
+        })
+        .finally(() => {
+          if (active) setPreviewLoading(false);
+        });
+    }, 150);
 
     return () => {
       active = false;
+      window.clearTimeout(debounceTimer);
     };
   }, [selectedReport, from, to, villageId, effectiveHouseholdId, dateRangeError, liveSyncTick]);
 
@@ -286,7 +292,11 @@ export default function Reports() {
           (done, total) => setPhotoProgress({ done, total }),
           fetchExportPayload,
         );
-        const photoNote = totalPhotos > 0 ? `, kèm ${totalPhotos} ảnh minh chứng` : "";
+        const totalVideoOnly = data.videoOnlyEvidences?.length ?? 0;
+        const appendixParts: string[] = [];
+        if (totalPhotos > 0) appendixParts.push(`${totalPhotos} ảnh minh chứng`);
+        if (totalVideoOnly > 0) appendixParts.push(`${totalVideoOnly} mục video minh chứng`);
+        const photoNote = appendixParts.length > 0 ? `, kèm ${appendixParts.join(" và ")}` : "";
         toast.success(
           `Đã mở bản in PDF khổ A4 "${report.title}" (${formatVn(data.total, 0)} bản ghi${photoNote}).`,
         );
@@ -403,10 +413,11 @@ export default function Reports() {
               <button
                 type="button"
                 className="btn btn-primary"
-                disabled={downloading || (previewLoading && !previewData)}
+                disabled={downloading || isCoolingDown || (previewLoading && !previewData)}
+                style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
                 onClick={() => void handleExport(selectedReport, format)}
               >
-                {exportButtonLabel()}
+                {isCoolingDown ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}` : exportButtonLabel()}
               </button>
             </>
           }
@@ -469,7 +480,7 @@ export default function Reports() {
                       onChange={(e) => setIncludePhotos(e.target.checked)}
                     />
                     <span>
-                      Đính kèm phụ lục hình ảnh minh chứng thực địa (Phần II tự động cắt trang trên khổ A4 dọc)
+                      Đính kèm phụ lục minh chứng thực địa (hình ảnh và ghi nhận video trên khổ A4 dọc)
                     </span>
                   </label>
                   {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (

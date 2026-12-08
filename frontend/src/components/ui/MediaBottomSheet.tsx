@@ -21,8 +21,67 @@ import {
 import { lockRootScroll } from "@/lib/scroll-lock";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
-function isVideoUrl(url: string): boolean {
+export function isVideoMediaUrl(url: string): boolean {
   return /\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(url);
+}
+
+function isVideoUrl(url: string): boolean {
+  return isVideoMediaUrl(url);
+}
+
+export function classifyMediaUrls(
+  urls?: ReadonlyArray<string | null | undefined> | null,
+  fallbackUrl?: string | null,
+): {
+  urls: string[];
+  photoCount: number;
+  videoCount: number;
+  allVideo: boolean;
+  allPhoto: boolean;
+  hasBoth: boolean;
+} {
+  const safe = extractSafeMediaUrls(urls, fallbackUrl);
+  let videoCount = 0;
+  for (const u of safe) {
+    if (isVideoMediaUrl(u)) videoCount += 1;
+  }
+  const photoCount = safe.length - videoCount;
+  return {
+    urls: safe,
+    photoCount,
+    videoCount,
+    allVideo: videoCount > 0 && photoCount === 0,
+    allPhoto: photoCount > 0 && videoCount === 0,
+    hasBoth: photoCount > 0 && videoCount > 0,
+  };
+}
+
+export function formatMediaPreviewButtonLabel(
+  urls?: ReadonlyArray<string | null | undefined> | null,
+  fallbackUrl?: string | null,
+): string {
+  const { urls: safe, photoCount, videoCount, allVideo, allPhoto } = classifyMediaUrls(
+    urls,
+    fallbackUrl,
+  );
+  if (safe.length === 0) return "Xem minh chứng";
+  if (allVideo) {
+    return videoCount > 1 ? `Xem video (${videoCount})` : "Xem video";
+  }
+  if (allPhoto) {
+    return photoCount > 1 ? `Xem ảnh (${photoCount})` : "Xem ảnh";
+  }
+  return `Xem ảnh, video (${safe.length})`;
+}
+
+export function formatMediaSubjectNoun(
+  urls?: ReadonlyArray<string | null | undefined> | null,
+  fallbackUrl?: string | null,
+): string {
+  const { allVideo, allPhoto } = classifyMediaUrls(urls, fallbackUrl);
+  if (allVideo) return "Video";
+  if (allPhoto) return "Ảnh";
+  return "Ảnh, video";
 }
 
 export function extractSafeMediaUrls(

@@ -9,6 +9,7 @@ import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { isCoopStaffRole } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { useLiveDataSyncTick } from "@/lib/realtime-notifications";
 import { todayIso } from "@/components/admin/shared/form-utils";
 import { StoredMediaGallery } from "@/components/portal/shared/controls";
@@ -371,20 +372,23 @@ export function HouseholdLogbookExportModal({
     if (effectiveTo) params.set("to", effectiveTo);
     if (householdId) params.set("householdId", householdId);
 
-    api
-      .get<ReportDataPayload>(`/reports/household-logbook?${params.toString()}`)
-      .then((res) => {
-        if (active) setPreviewData(res);
-      })
-      .catch(() => {
-        if (active) setPreviewData((prev) => prev ?? null);
-      })
-      .finally(() => {
-        if (active) setPreviewLoading(false);
-      });
+    const debounceTimer = window.setTimeout(() => {
+      api
+        .get<ReportDataPayload>(`/reports/household-logbook?${params.toString()}`)
+        .then((res) => {
+          if (active) setPreviewData(res);
+        })
+        .catch(() => {
+          if (active) setPreviewData((prev) => prev ?? null);
+        })
+        .finally(() => {
+          if (active) setPreviewLoading(false);
+        });
+    }, 150);
 
     return () => {
       active = false;
+      window.clearTimeout(debounceTimer);
     };
   }, [householdId, effectiveFrom, effectiveTo, dateRangeError, liveSyncTick]);
 
@@ -469,12 +473,17 @@ export function HouseholdLogbookExportModal({
     }
   };
 
+  const { remainingSeconds: cooldownSeconds } = useLiveCountdownText(error);
+  const isCoolingDown = busyMode === null && cooldownSeconds > 0;
+
   const pdfBtnLabel =
     busyMode === "PDF"
       ? photoProgress && photoProgress.total > 0
         ? `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})...`
         : "Đang tạo PDF..."
-      : "Xuất PDF khổ A4";
+      : isCoolingDown
+        ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
+        : "Xuất PDF khổ A4";
 
   return (
     <Modal
@@ -490,15 +499,21 @@ export function HouseholdLogbookExportModal({
             type="button"
             className="btn btn-outline"
             onClick={() => void handleExport("EXCEL")}
-            disabled={busyMode !== null}
+            disabled={busyMode !== null || isCoolingDown}
+            style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
-            {busyMode === "EXCEL" ? "Đang xuất..." : "Xuất Excel"}
+            {busyMode === "EXCEL"
+              ? "Đang xuất..."
+              : isCoolingDown
+                ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
+                : "Xuất Excel"}
           </button>
           <button
             type="button"
             className="btn btn-primary"
             onClick={() => void handleExport("PDF")}
-            disabled={busyMode !== null}
+            disabled={busyMode !== null || isCoolingDown}
+            style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
             {pdfBtnLabel}
           </button>
@@ -663,7 +678,7 @@ export function HouseholdLogbookExportModal({
                 disabled={busyMode !== null}
               />
               <span>
-                Đính kèm phụ lục ảnh minh chứng trên khổ A4
+                Đính kèm phụ lục minh chứng thực địa (ảnh và ghi nhận video) trên khổ A4
               </span>
             </label>
             {canExportAudit && includePhotos && (

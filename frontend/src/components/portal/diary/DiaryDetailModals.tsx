@@ -8,6 +8,7 @@ import { PublicIcon } from "@/components/ui/PublicIcon";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
+import { formatMediaSubjectNoun } from "@/components/ui/MediaBottomSheet";
 import { ConfirmButton, InlineError, StoredMediaGallery } from "../shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "../shared/FieldEvidenceCapture";
 import { useSheetClose } from "../ui";
@@ -198,7 +199,7 @@ export function JournalDetailModal({
           />
         ) : (
           <div className="pt-detail-no-photo">
-            <span>Bản ghi này không có tệp ảnh đính kèm trên máy chủ.</span>
+            <span>Bản ghi này không có hình ảnh hoặc video đính kèm trên máy chủ.</span>
           </div>
         )}
       </div>
@@ -426,7 +427,7 @@ export function SprayDetailModal({
             urls={record.photoUrls}
             fallbackUrl={record.photoUrl}
             altPrefix={`Hiện trường phun thuốc ${record.pesticide}`}
-            caption={`Ảnh hiện trường phun thuốc ngày ${formatDate(record.sprayedOn)}`}
+            caption={`${formatMediaSubjectNoun(record.photoUrls, record.photoUrl)} hiện trường phun thuốc ngày ${formatDate(record.sprayedOn)}`}
           />
         </div>
       )}

@@ -299,7 +299,7 @@ const AUDIT_A4_COPY: Record<
     colResult: string;
     partSuffixFmt: (cur: number, total: number) => string;
     insideParcelText: string;
-    viewPhotosFmt: (count: number) => string;
+    viewMediaFmt: (photoCount: number, videoCount: number) => string;
     minutePassText: string;
     footerLeft: string;
     continuedLabel: string;
@@ -331,7 +331,15 @@ const AUDIT_A4_COPY: Record<
     colResult: "KẾT LUẬN",
     partSuffixFmt: (c, t) => `, PHẦN ${c}/${t}`,
     insideParcelText: "Trong ranh thửa",
-    viewPhotosFmt: (n) => (n > 1 ? `Xem ${n} ảnh` : "Xem ảnh thực địa"),
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `Xem ${videoCount} video` : "Xem video thực địa";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `Xem ${photoCount} ảnh` : "Xem ảnh thực địa";
+      }
+      return `Xem ${photoCount} ảnh, ${videoCount} video`;
+    },
     minutePassText: "Đạt yêu cầu",
     footerLeft: "Hồ sơ kiểm tra thực địa tại vườn - Bảo mật thông tin cá nhân nông hộ",
     continuedLabel: "Xem tiếp trang sau",
@@ -362,7 +370,15 @@ const AUDIT_A4_COPY: Record<
     colResult: "RESULT",
     partSuffixFmt: (c, t) => `, PART ${c}/${t}`,
     insideParcelText: "Inside parcel",
-    viewPhotosFmt: (n) => (n > 1 ? `View ${n} photos` : "Field photo"),
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `View ${videoCount} videos` : "Field video";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `View ${photoCount} photos` : "Field photo";
+      }
+      return `View ${photoCount} photo${photoCount > 1 ? "s" : ""}, ${videoCount} video${videoCount > 1 ? "s" : ""}`;
+    },
     minutePassText: "Passed",
     footerLeft: "On-site orchard field audit sheet - Grower personal data protected",
     continuedLabel: "Continued on next page",
@@ -393,7 +409,15 @@ const AUDIT_A4_COPY: Record<
     colResult: "结论",
     partSuffixFmt: (c, t) => `，第 ${c}/${t} 部分`,
     insideParcelText: "位于地块内",
-    viewPhotosFmt: (n) => (n > 1 ? `查看 ${n} 张照片` : "现场照片"),
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `查看 ${videoCount} 段视频` : "现场视频";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `查看 ${photoCount} 张照片` : "现场照片";
+      }
+      return `查看 ${photoCount} 张照片、${videoCount} 段视频`;
+    },
     minutePassText: "核查合格",
     footerLeft: "果园实地核验专页 - 农户个人隐私受保护",
     continuedLabel: "续见下页",
@@ -482,9 +506,9 @@ export default function FieldAuditGpsCheckCard({
 
     const vertices = rings[0]
       ? rings[0].slice(0, -1).map(([lng, lat]) => {
-          const [x, y] = project(lng, lat);
-          return { x, y, lng, lat };
-        })
+        const [x, y] = project(lng, lat);
+        return { x, y, lng, lat };
+      })
       : [];
 
     const cLng = plotProfile.centerLng ?? midLng;
@@ -706,8 +730,8 @@ export default function FieldAuditGpsCheckCard({
             {(svgProjection.vertices.length <= 64
               ? svgProjection.vertices
               : svgProjection.vertices.filter(
-                  (_, i) => i % Math.ceil(svgProjection.vertices.length / 64) === 0,
-                )
+                (_, i) => i % Math.ceil(svgProjection.vertices.length / 64) === 0,
+              )
             ).map((v, idx) => (
               <rect
                 key={idx}
@@ -997,26 +1021,31 @@ export default function FieldAuditGpsCheckCard({
                       {cleanDetail && (
                         <span className="tr-doc-item-sub is-tabular">{cleanDetail}</span>
                       )}
-                      {mediaUrls.length > 0 && (
-                        <button
-                          type="button"
-                          className="tr-doc-sub-btn no-print"
-                          onClick={() =>
-                            setAuditPreviewMedia({
-                              urls: mediaUrls,
-                              title: plotProfile.ownerLabel || plotProfile.plotCode,
-                              subtitle: `${formatDate(entry.entryOn, lang)}, ${entry.activity}`,
-                            })
-                          }
-                        >
-                          {acopy.viewPhotosFmt(mediaUrls.length)}
-                        </button>
-                      )}
+                      {mediaUrls.length > 0 && (() => {
+                        const videoCount = mediaUrls.filter((u) =>
+                          /\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u),
+                        ).length;
+                        const photoCount = mediaUrls.length - videoCount;
+                        return (
+                          <button
+                            type="button"
+                            className="tr-doc-sub-btn no-print"
+                            onClick={() =>
+                              setAuditPreviewMedia({
+                                urls: mediaUrls,
+                                title: plotProfile.ownerLabel || plotProfile.plotCode,
+                                subtitle: `${formatDate(entry.entryOn, lang)}, ${entry.activity}`,
+                              })
+                            }
+                          >
+                            {acopy.viewMediaFmt(photoCount, videoCount)}
+                          </button>
+                        );
+                      })()}
                     </td>
                     <td
-                      className={`col-status ${
-                        entry.isLateEntry || entry.trustLevel === 3 ? "is-warn" : "is-ok"
-                      }`}
+                      className={`col-status ${entry.isLateEntry || entry.trustLevel === 3 ? "is-warn" : "is-ok"
+                        }`}
                     >
                       <span>{entry.isLateEntry ? f.lateTag : f.onTimeTag}</span>
                       {entry.signboardQrVerified && (
@@ -1074,21 +1103,27 @@ export default function FieldAuditGpsCheckCard({
                     <td className="col-inspector">
                       <strong className="tr-doc-item-title">{m.officer}</strong>
                       {m.location && <span className="tr-doc-item-sub">{m.location}</span>}
-                      {mediaUrls.length > 0 && (
-                        <button
-                          type="button"
-                          className="tr-doc-sub-btn no-print"
-                          onClick={() =>
-                            setAuditPreviewMedia({
-                              urls: mediaUrls,
-                              title: m.code,
-                              subtitle: m.location || undefined,
-                            })
-                          }
-                        >
-                          {acopy.viewPhotosFmt(mediaUrls.length)}
-                        </button>
-                      )}
+                      {mediaUrls.length > 0 && (() => {
+                        const videoCount = mediaUrls.filter((u) =>
+                          /\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u),
+                        ).length;
+                        const photoCount = mediaUrls.length - videoCount;
+                        return (
+                          <button
+                            type="button"
+                            className="tr-doc-sub-btn no-print"
+                            onClick={() =>
+                              setAuditPreviewMedia({
+                                urls: mediaUrls,
+                                title: m.code,
+                                subtitle: m.location || undefined,
+                              })
+                            }
+                          >
+                            {acopy.viewMediaFmt(photoCount, videoCount)}
+                          </button>
+                        );
+                      })()}
                     </td>
                     <td className={`col-status ${isFail ? "is-danger" : "is-ok"}`}>
                       <span>{m.result === "pass" ? acopy.minutePassText : m.result}</span>

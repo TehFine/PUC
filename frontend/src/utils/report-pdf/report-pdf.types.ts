@@ -55,6 +55,20 @@ export interface ReportEvidencePhotoItem {
   recorder: string;
 }
 
+export interface ReportVideoOnlyEvidenceItem {
+  refCode: string;
+  videoCount: number;
+  category: "field" | "violation_fix";
+  categoryLabel: string;
+  date: string;
+  plotCode: string;
+  activityTitle: string;
+  detailSummary: string;
+  gpsStatusLabel: string;
+  verificationLabel: string;
+  recorder: string;
+}
+
 export interface ReportSummaryStats {
   totalRecords: number;
   verifiedCount: number;
@@ -84,6 +98,7 @@ export interface ReportDataPayload {
   householdMeta?: ReportHouseholdMeta | null;
   coopMeta?: ReportCoopMeta;
   evidencePhotos?: ReportEvidencePhotoItem[];
+  videoOnlyEvidences?: ReportVideoOnlyEvidenceItem[];
   truncatedPhotoCount?: number;
   summaryStats?: ReportSummaryStats;
 }

@@ -27,6 +27,7 @@ import type {
   PrintableReportDocSpec,
   PrintableReportRenderOptions,
   ReportDataPayload,
+  ReportVideoOnlyEvidenceItem,
 } from "./report-pdf.types";
 
 function buildPhotoAppendixCardHtml(photo: PreparedPhoto): string {
@@ -64,6 +65,78 @@ function buildPhotoPairsHtml(photos: PreparedPhoto[]): string {
         `<div class="a4-photo-pair" data-photo-pair="1">${pair.map(buildPhotoAppendixCardHtml).join("")}</div>`,
     )
     .join("");
+}
+
+function buildTabularVideoOnlySectionHtml(
+  items: ReportVideoOnlyEvidenceItem[],
+  hasPhotoAppendix: boolean,
+  subIdx: string,
+): string {
+  const baseTitle = hasPhotoAppendix
+    ? `${subIdx} Danh mục mục nông hộ quay video minh chứng`
+    : "Phần II. Phụ lục xác nhận video minh chứng thực địa";
+  const contTitle = `${baseTitle} (tiếp theo)`;
+
+  const rowsHtml = items
+    .map((v, idx) => {
+      const isVerified =
+        v.verificationLabel.startsWith("HTX") || v.verificationLabel.startsWith("Đạt");
+      const verifyClass = isVerified ? "status-verified" : "status-declared";
+      const detailLine = v.detailSummary ? truncateText(v.detailSummary, 140) : "";
+      const noteText =
+        v.videoCount > 1
+          ? `Nông hộ đã quay ${v.videoCount} video minh chứng`
+          : "Nông hộ đã quay video minh chứng";
+      return `<tr>
+        <td class="col-stt">${idx + 1}</td>
+        <td class="num">${escapeHtml(v.date || "-")}</td>
+        <td class="num">${escapeHtml(v.plotCode || "-")}</td>
+        <td>
+          <strong>${escapeHtml(v.activityTitle)}</strong>
+          ${detailLine ? `<div class="video-sub-note">${escapeHtml(detailLine)}</div>` : ""}
+        </td>
+        <td>
+          <span class="${verifyClass}">${escapeHtml(v.verificationLabel)}</span>
+          <div class="video-sub-note">${escapeHtml(v.gpsStatusLabel)}</div>
+        </td>
+        <td>
+          <strong class="video-proof-note">${escapeHtml(noteText)}</strong>
+          <div class="video-sub-note">Video lưu trên hồ sơ số</div>
+        </td>
+      </tr>`;
+    })
+    .join("");
+
+  return `<section class="tab-ledger-sec" data-sec="table">
+    <div class="part-heading-bar" data-sec-strip="1" data-cont-title="${escapeHtml(contTitle)}">
+      <h2 class="part-heading" data-strip-title="1">${escapeHtml(baseTitle)}</h2>
+      <span class="part-sub">${items.length} mục video minh chứng</span>
+    </div>
+    <table class="data-table is-regular">
+      <colgroup>
+        <col style="width:4.5%" />
+        <col style="width:12.5%" />
+        <col style="width:11%" />
+        <col style="width:33%" />
+        <col style="width:18%" />
+        <col style="width:21%" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th class="col-stt">STT</th>
+          <th>Ngày ghi nhận</th>
+          <th>Mã thửa</th>
+          <th>Nội dung thực hiện</th>
+          <th>Định vị và đối soát</th>
+          <th>Ghi nhận minh chứng</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  </section>
+  <section data-sec="block">
+    <p class="appendix-note">Ghi chú: Tệp video minh chứng không thể in thành hình ảnh tĩnh trên báo cáo giấy; video gốc được lưu trữ nguyên vẹn trên hệ thống điện tử để tra cứu đối chiếu trực tiếp.</p>
+  </section>`;
 }
 
 export function buildTabularManagementReportHtml(
@@ -116,13 +189,13 @@ export function buildTabularManagementReportHtml(
     pdfTable.rows.length === 0
       ? `<tr><td colspan="${pdfTable.headers.length + 1}" class="empty-cell">Chưa có dữ liệu phù hợp trong khoảng thời gian đã chọn.</td></tr>`
       : pdfTable.rows
-          .map(
-            (row, idx) =>
-              `<tr><td class="col-stt">${idx + 1}</td>${row
-                .map((cell) => `<td>${renderCellHtml(cell, origin)}</td>`)
-                .join("")}</tr>`,
-          )
-          .join("");
+        .map(
+          (row, idx) =>
+            `<tr><td class="col-stt">${idx + 1}</td>${row
+              .map((cell) => `<td>${renderCellHtml(cell, origin)}</td>`)
+              .join("")}</tr>`,
+        )
+        .join("");
 
   const stats = data.summaryStats;
   const statsStripHtml = stats
@@ -144,17 +217,16 @@ export function buildTabularManagementReportHtml(
           <strong class="stat-val">${stats.gpsVerifiedCount}</strong>
         </div>
         <div class="stat-cell">
-          <span class="stat-label">Ảnh hiện trường</span>
-          <strong class="stat-val">${stats.fieldPhotoCount}${stats.videoCount > 0 ? ` (${stats.videoCount} video)` : ""}</strong>
+          <span class="stat-label">${stats.fieldPhotoCount === 0 && stats.videoCount > 0 ? "Minh chứng thực địa" : "Ảnh hiện trường"}</span>
+          <strong class="stat-val">${stats.fieldPhotoCount === 0 && stats.videoCount > 0 ? `${stats.videoCount} video` : `${stats.fieldPhotoCount}${stats.videoCount > 0 ? ` (${stats.videoCount} video)` : ""}`}</strong>
         </div>
-        ${
-          stats.invoicePhotoCount > 0
-            ? `<div class="stat-cell">
+        ${stats.invoicePhotoCount > 0
+      ? `<div class="stat-cell">
                  <span class="stat-label">Chứng từ vật tư</span>
                  <strong class="stat-val">${stats.invoicePhotoCount}</strong>
                </div>`
-            : ""
-        }
+      : ""
+    }
       </section>`
     : coop && !hh
       ? `<section class="stats-strip" data-sec="block">
@@ -184,11 +256,11 @@ export function buildTabularManagementReportHtml(
     const plotsLine =
       hh.plots.length > 0
         ? hh.plots
-            .map(
-              (p) =>
-                `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
-            )
-            .join("; ")
+          .map(
+            (p) =>
+              `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
+          )
+          .join("; ")
         : `Tổng ${hh.plotCount} thửa (${hh.areaHa} ha)`;
 
     householdProfileHtml = `<section class="hh-dossier-box" data-sec="block">
@@ -208,11 +280,10 @@ export function buildTabularManagementReportHtml(
         </div>
       </div>
       <div class="hh-dossier-qr">
-        ${
-          qrDataUrl
-            ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="hh-qr-img" />`
-            : `<div class="hh-qr-placeholder">QR HỒ SƠ SỐ</div>`
-        }
+        ${qrDataUrl
+        ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="hh-qr-img" />`
+        : `<div class="hh-qr-placeholder">QR HỒ SƠ SỐ</div>`
+      }
         <div class="hh-qr-caption">Hồ sơ truy xuất trực tuyến</div>
         <a href="${escapeHtml(fullTraceUrl)}" target="_blank" rel="noopener noreferrer" class="hh-qr-path">${escapeHtml(hh.code)}</a>
       </div>
@@ -222,8 +293,11 @@ export function buildTabularManagementReportHtml(
   const fieldPhotos = preparedPhotos.filter((p) => p.category !== "invoice");
   const invoicePhotos = preparedPhotos.filter((p) => p.category === "invoice");
   const hasPhotoAppendix = fieldPhotos.length > 0 || invoicePhotos.length > 0;
+  const videoOnlyItems = isHouseholdDetail ? (data.videoOnlyEvidences ?? []) : [];
+  const hasVideoOnlyAppendix = videoOnlyItems.length > 0;
+  const hasAnyAppendix = hasPhotoAppendix || hasVideoOnlyAppendix;
 
-  const tableSectionTitle = hasPhotoAppendix
+  const tableSectionTitle = hasAnyAppendix
     ? "Phần I. Bảng kê hồ sơ theo trình tự thời gian"
     : "Bảng kê dữ liệu chi tiết";
   const tableContTitle = `${tableSectionTitle} (tiếp theo)`;
@@ -277,15 +351,25 @@ export function buildTabularManagementReportHtml(
       );
     }
   }
+  if (hasVideoOnlyAppendix) {
+    const subIdx =
+      fieldPhotos.length > 0 && invoicePhotos.length > 0
+        ? "3."
+        : fieldPhotos.length > 0 || invoicePhotos.length > 0
+          ? "2."
+          : "1.";
+    appendixSectionsHtml.push(
+      buildTabularVideoOnlySectionHtml(videoOnlyItems, hasPhotoAppendix, subIdx),
+    );
+  }
 
   const summaryBlockHtml = `<section class="doc-summary-block" data-sec="block">
-    <div class="doc-summary">Tổng số bản ghi thực tế: ${Number(data.total) || 0}${
-      hasPhotoAppendix ? `, tổng số hình ảnh phụ lục: ${preparedPhotos.length}` : ""
+    <div class="doc-summary">Tổng số bản ghi thực tế: ${Number(data.total) || 0}${hasPhotoAppendix ? `, tổng số hình ảnh phụ lục: ${preparedPhotos.length}` : ""
+    }${hasVideoOnlyAppendix ? `, mục nông hộ quay video minh chứng: ${videoOnlyItems.length}` : ""
     }</div>
-    ${
-      !isHouseholdDetail
-        ? `<p class="summary-mode-note">Ghi chú: Dữ liệu báo cáo được trích xuất trực tiếp từ cơ sở dữ liệu thời gian thực của Hợp tác xã trên chuẩn khổ giấy A4 dọc.</p>`
-        : ""
+    ${!isHouseholdDetail
+      ? `<p class="summary-mode-note">Ghi chú: Dữ liệu báo cáo được trích xuất trực tiếp từ cơ sở dữ liệu thời gian thực của Hợp tác xã trên chuẩn khổ giấy A4 dọc.</p>`
+      : ""
     }
   </section>`;
 
@@ -315,11 +399,10 @@ export function buildTabularManagementReportHtml(
     ? ""
     : `<div class="print-toolbar no-print">
     <div class="print-toolbar-info">
-      <span>${
-        isHouseholdDetail
-          ? `Hồ sơ chi tiết nông hộ ${escapeHtml(hh?.code || "")} (${Number(data.total) || 0} bản ghi${hasPhotoAppendix ? `, kèm ${preparedPhotos.length} ảnh` : ""})`
-          : `${escapeHtml(report.title)} (${Number(data.total) || 0} bản ghi)`
-      }</span>
+      <span>${isHouseholdDetail
+      ? `Hồ sơ chi tiết nông hộ ${escapeHtml(hh?.code || "")} (${Number(data.total) || 0} bản ghi${hasPhotoAppendix ? `, kèm ${preparedPhotos.length} ảnh` : ""}${hasVideoOnlyAppendix ? `, ${videoOnlyItems.length} mục video minh chứng` : ""})`
+      : `${escapeHtml(report.title)} (${Number(data.total) || 0} bản ghi)`
+    }</span>
       <span id="report-page-count-badge" class="print-page-pill">Đang dàn trang A4...</span>
       <span id="report-live-notice" class="print-live-notice">Có dữ liệu mới vừa cập nhật</span>
     </div>
@@ -717,6 +800,16 @@ export function buildTabularManagementReportHtml(
       color: #9a6712;
       font-weight: 600;
     }
+    .video-proof-note {
+      color: #14372f;
+      font-weight: 700;
+    }
+    .video-sub-note {
+      margin-top: 2px;
+      font-size: 9.6px;
+      color: #5f6d66;
+      line-height: 1.35;
+    }
     .doc-signatures {
       display: flex;
       justify-content: space-between;
@@ -770,11 +863,10 @@ export function buildTabularManagementReportHtml(
       <div class="doc-title-wrap">
         <h1 class="doc-title">${escapeHtml(report.docTitle)}</h1>
         <div class="doc-meta">
-          ${
-            hh
-              ? `<strong>Hộ thành viên:</strong> ${escapeHtml(hh.name)} (${escapeHtml(hh.code)}), <strong>Kỳ trích xuất:</strong> ${escapeHtml(dateRangeLabel)}`
-              : `<strong>Phạm vi địa bàn:</strong> ${escapeHtml(normalizeReportAdminText(meta.villageName || "Tất cả thôn / tổ"))}, <strong>Kỳ báo cáo:</strong> ${escapeHtml(dateRangeLabel)}`
-          }
+          ${hh
+      ? `<strong>Hộ thành viên:</strong> ${escapeHtml(hh.name)} (${escapeHtml(hh.code)}), <strong>Kỳ trích xuất:</strong> ${escapeHtml(dateRangeLabel)}`
+      : `<strong>Phạm vi địa bàn:</strong> ${escapeHtml(normalizeReportAdminText(meta.villageName || "Tất cả thôn / tổ"))}, <strong>Kỳ báo cáo:</strong> ${escapeHtml(dateRangeLabel)}`
+    }
         </div>
         <div class="doc-meta">${escapeHtml(report.desc)}</div>
       </div>

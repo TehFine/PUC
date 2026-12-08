@@ -55,6 +55,22 @@ export function extractSafeMediaUrls(
   return out;
 }
 
+export function countTraceMediaKinds(urls: ReadonlyArray<string>): {
+  photoCount: number;
+  videoCount: number;
+} {
+  let videoCount = 0;
+  for (const u of urls) {
+    if (/\.(mp4|webm|mov|m4v|3gp)(\?|$)/i.test(u)) {
+      videoCount += 1;
+    }
+  }
+  return {
+    photoCount: urls.length - videoCount,
+    videoCount,
+  };
+}
+
 export function computeFarmerMonogram(displayName: string, isAnonymized: boolean): string {
   if (isAnonymized) return "HTX";
   const words = displayName

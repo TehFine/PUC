@@ -854,7 +854,7 @@ export const HOUSEHOLD_COMMUNE_COPY: Record<
     lotDelivered: string;
     lotSampling: string;
     tier2EvidenceTitle: string;
-    viewPhotosFmt: (count: number) => string;
+    viewMediaFmt: (photoCount: number, videoCount: number) => string;
     hhLookupHintFmt: (code: string) => string;
     colPackingItem: string;
     colPackingValue: string;
@@ -893,8 +893,16 @@ export const HOUSEHOLD_COMMUNE_COPY: Record<
     lotInTransit: "Đang vận chuyển",
     lotDelivered: "Đã bàn giao",
     lotSampling: "Đang kiểm định",
-    tier2EvidenceTitle: "NHẬT KÝ VÀ HÌNH ẢNH MINH CHỨNG CANH TÁC",
-    viewPhotosFmt: (count) => (count > 1 ? `Xem ${count} ảnh` : "Xem ảnh"),
+    tier2EvidenceTitle: "NHẬT KÝ VÀ MINH CHỨNG HIỆN TRƯỜNG CANH TÁC",
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `Xem ${videoCount} video` : "Xem video";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `Xem ${photoCount} ảnh` : "Xem ảnh";
+      }
+      return `Xem ${photoCount} ảnh, ${videoCount} video`;
+    },
     hhLookupHintFmt: (c) => `Mã hộ: ${c}`,
     colPackingItem: "HẠNG MỤC",
     colPackingValue: "THÔNG SỐ GHI NHẬN",
@@ -933,8 +941,16 @@ export const HOUSEHOLD_COMMUNE_COPY: Record<
     lotInTransit: "In Transit",
     lotDelivered: "Delivered",
     lotSampling: "Sampling",
-    tier2EvidenceTitle: "CULTIVATION LOG & FIELD PHOTO EVIDENCE",
-    viewPhotosFmt: (count) => (count > 1 ? `View ${count} photos` : "View photo"),
+    tier2EvidenceTitle: "CULTIVATION LOG & FIELD EVIDENCE",
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `View ${videoCount} videos` : "View video";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `View ${photoCount} photos` : "View photo";
+      }
+      return `View ${photoCount} photo${photoCount > 1 ? "s" : ""}, ${videoCount} video${videoCount > 1 ? "s" : ""}`;
+    },
     hhLookupHintFmt: (c) => `Grower ID: ${c}`,
     colPackingItem: "SPECIFICATION",
     colPackingValue: "RECORDED VALUE",
@@ -972,8 +988,16 @@ export const HOUSEHOLD_COMMUNE_COPY: Record<
     lotInTransit: "运输中",
     lotDelivered: "已交付",
     lotSampling: "抽检中",
-    tier2EvidenceTitle: "果园农事记录与现场照片凭证",
-    viewPhotosFmt: (count) => (count > 1 ? `查看 ${count} 张照片` : "查看照片"),
+    tier2EvidenceTitle: "果园农事记录与现场影像凭证",
+    viewMediaFmt: (photoCount, videoCount) => {
+      if (videoCount > 0 && photoCount === 0) {
+        return videoCount > 1 ? `查看 ${videoCount} 段视频` : "查看视频";
+      }
+      if (photoCount > 0 && videoCount === 0) {
+        return photoCount > 1 ? `查看 ${photoCount} 张照片` : "查看照片";
+      }
+      return `查看 ${photoCount} 张照片、${videoCount} 段视频`;
+    },
     hhLookupHintFmt: (c) => `户号：${c}`,
     colPackingItem: "技术项目",
     colPackingValue: "实测与登记参数",

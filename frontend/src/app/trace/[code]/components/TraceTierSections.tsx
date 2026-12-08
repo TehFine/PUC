@@ -5,6 +5,7 @@ import { isSafeExternalHttpsUrl, isSafeMediaUrl, isSafeTraceCode } from "@/utils
 import type { A4DossierSectionItem } from "../PaginatedA4Dossier";
 import { DOSSIER_SHEET_COPY, HOUSEHOLD_COMMUNE_COPY } from "../trace-dossier-copy";
 import {
+  countTraceMediaKinds,
   extractSafeMediaUrls,
   formatCompactDiaryEntry,
   formatImmutableDiffLines,
@@ -412,21 +413,24 @@ export function buildEnterpriseTierSections(params: {
                   {compact.subtitle && (
                     <span className="tr-doc-item-sub is-tabular">{compact.subtitle}</span>
                   )}
-                  {mediaUrls.length > 0 && (
-                    <button
-                      type="button"
-                      className="tr-doc-sub-btn no-print"
-                      onClick={() =>
-                        onPreviewMedia({
-                          urls: mediaUrls,
-                          title: d.householdName || hhCommuneCopy.tier2EvidenceTitle,
-                          subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
-                        })
-                      }
-                    >
-                      {hhCommuneCopy.viewPhotosFmt(mediaUrls.length)}
-                    </button>
-                  )}
+                  {mediaUrls.length > 0 && (() => {
+                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
+                    return (
+                      <button
+                        type="button"
+                        className="tr-doc-sub-btn no-print"
+                        onClick={() =>
+                          onPreviewMedia({
+                            urls: mediaUrls,
+                            title: d.householdName || hhCommuneCopy.tier2EvidenceTitle,
+                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
+                          })
+                        }
+                      >
+                        {hhCommuneCopy.viewMediaFmt(photoCount, videoCount)}
+                      </button>
+                    );
+                  })()}
                 </td>
                 <td className={`col-status ${statusTone}`}>
                   <span>{statusText}</span>
@@ -751,21 +755,24 @@ export function buildAuthorityTierSections(params: {
                   {compact.subtitle && (
                     <span className="tr-doc-item-sub is-tabular">{compact.subtitle}</span>
                   )}
-                  {mediaUrls.length > 0 && (
-                    <button
-                      type="button"
-                      className="tr-doc-sub-btn no-print"
-                      onClick={() =>
-                        onPreviewMedia({
-                          urls: mediaUrls,
-                          title: d.householdName || extCopy.diariesTitle,
-                          subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
-                        })
-                      }
-                    >
-                      {hhCommuneCopy.viewPhotosFmt(mediaUrls.length)}
-                    </button>
-                  )}
+                  {mediaUrls.length > 0 && (() => {
+                    const { photoCount, videoCount } = countTraceMediaKinds(mediaUrls);
+                    return (
+                      <button
+                        type="button"
+                        className="tr-doc-sub-btn no-print"
+                        onClick={() =>
+                          onPreviewMedia({
+                            urls: mediaUrls,
+                            title: d.householdName || extCopy.diariesTitle,
+                            subtitle: `${formatTraceDate(d.entryOn, lang)}, ${compact.title}`,
+                          })
+                        }
+                      >
+                        {hhCommuneCopy.viewMediaFmt(photoCount, videoCount)}
+                      </button>
+                    );
+                  })()}
                 </td>
                 <td className={`col-status ${statusTone}`}>
                   <span>{statusText}</span>
@@ -828,21 +835,24 @@ export function buildAuthorityTierSections(params: {
                   {locParts.length > 0 && (
                     <span className="tr-doc-item-sub">{locParts.join(", ")}</span>
                   )}
-                  {minuteMediaUrls.length > 0 && (
-                    <button
-                      type="button"
-                      className="tr-doc-sub-btn no-print"
-                      onClick={() =>
-                        onPreviewMedia({
-                          urls: minuteMediaUrls,
-                          title: m.code,
-                          subtitle: m.location || undefined,
-                        })
-                      }
-                    >
-                      {hhCommuneCopy.viewPhotosFmt(minuteMediaUrls.length)}
-                    </button>
-                  )}
+                  {minuteMediaUrls.length > 0 && (() => {
+                    const { photoCount, videoCount } = countTraceMediaKinds(minuteMediaUrls);
+                    return (
+                      <button
+                        type="button"
+                        className="tr-doc-sub-btn no-print"
+                        onClick={() =>
+                          onPreviewMedia({
+                            urls: minuteMediaUrls,
+                            title: m.code,
+                            subtitle: m.location || undefined,
+                          })
+                        }
+                      >
+                        {hhCommuneCopy.viewMediaFmt(photoCount, videoCount)}
+                      </button>
+                    );
+                  })()}
                 </td>
                 <td className="col-plot-ref is-tabular">{m.plotCode || "-"}</td>
                 <td className={`col-status ${isFail ? "is-danger" : "is-ok"}`}>

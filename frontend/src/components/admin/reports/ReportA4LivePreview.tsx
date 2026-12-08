@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { SkeletonDocumentA4, SkeletonRows } from "@/components/ui/Skeleton";
 import {
   buildPrintableReportHtml,
   type PrintableReportContextMeta,
@@ -191,8 +192,11 @@ export function ReportA4LivePreview({
                   Tệp thực địa
                 </div>
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
-                  {formatVn(stats.fieldPhotoCount, 0)} ảnh
-                  {stats.videoCount > 0 ? `, ${formatVn(stats.videoCount, 0)} video` : ""}
+                  {stats.fieldPhotoCount === 0 && stats.videoCount > 0
+                    ? `${formatVn(stats.videoCount, 0)} video`
+                    : `${formatVn(stats.fieldPhotoCount, 0)} ảnh${
+                        stats.videoCount > 0 ? `, ${formatVn(stats.videoCount, 0)} video` : ""
+                      }`}
                 </strong>
               </div>
             </>
@@ -236,16 +240,13 @@ export function ReportA4LivePreview({
       )}
 
       {loading && !previewData ? (
-        <div
-          style={{
-            padding: 20,
-            textAlign: "center",
-            fontSize: 12.5,
-            color: "var(--text-muted)",
-          }}
-        >
-          Đang tổng hợp dữ liệu thực tế và dàn trang A4...
-        </div>
+        viewMode === "table" ? (
+          <div style={{ padding: "14px 16px" }}>
+            <SkeletonRows count={5} label="Đang tổng hợp dữ liệu báo cáo thực tế…" />
+          </div>
+        ) : (
+          <SkeletonDocumentA4 label="Đang tổng hợp dữ liệu thực tế và dàn trang A4…" rows={5} />
+        )
       ) : !previewData || previewData.rows.length === 0 ? (
         viewMode === "a4" && previewData ? (
           <iframe

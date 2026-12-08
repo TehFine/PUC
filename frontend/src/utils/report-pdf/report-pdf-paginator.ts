@@ -64,7 +64,8 @@ function estimateColumnWeight(headerText: string): number {
   }
   if (h.includes("ngày") || h.includes("thời gian")) return 66;
   if (h === "mã thửa" || h === "người ghi" || h.includes("trạng thái")) return 62;
-  if (h === "thôn / tổ" || h === "điện thoại" || h === "mã minh chứng") return 68;
+  if (h === "thôn / tổ" || h === "điện thoại") return 68;
+  if (h === "mã minh chứng") return 96;
   if (h === "cccd" || h === "mã mẫu" || h.includes("nhật ký chăm sóc") || h.includes("nhật ký bvtv")) {
     return 68;
   }

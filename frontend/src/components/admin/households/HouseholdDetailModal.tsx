@@ -4,7 +4,12 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { getHouseholdInitials } from "@/components/admin/shared/HouseholdAvatar";
-import { extractSafeMediaUrls, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
+import {
+  extractSafeMediaUrls,
+  formatMediaPreviewButtonLabel,
+  formatMediaSubjectNoun,
+  MediaBottomSheet,
+} from "@/components/ui/MediaBottomSheet";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
@@ -360,7 +365,7 @@ export default function HouseholdDetailModal({
                 <th>Công việc</th>
                 <th>Chi tiết</th>
                 <th>Người ghi</th>
-                <th>Hình ảnh</th>
+                <th>Minh chứng</th>
               </tr>
             </thead>
             <tbody>
@@ -403,12 +408,12 @@ export default function HouseholdDetailModal({
                               })
                             }
                           >
-                            {rowUrls.length > 1 ? `Xem ảnh (${rowUrls.length})` : "Xem ảnh"}
+                            {formatMediaPreviewButtonLabel(rowUrls)}
                           </button>
                         );
                       }
                       if (j.hasPhoto) {
-                        return <span className="badge badge-blue">Có ảnh</span>;
+                        return <span className="badge badge-blue">Có minh chứng</span>;
                       }
                       return <span style={{ color: "var(--text-muted)" }}>-</span>;
                     })()}
@@ -468,11 +473,11 @@ export default function HouseholdDetailModal({
                                 setPreviewMedia({
                                   urls: respUrls,
                                   title: household.name,
-                                  subtitle: `Ảnh giải trình ngày ${formatDate(v.detectedOn)}`,
+                                  subtitle: `${formatMediaSubjectNoun(respUrls)} giải trình ngày ${formatDate(v.detectedOn)}`,
                                 })
                               }
                             >
-                              {respUrls.length > 1 ? `Xem ảnh (${respUrls.length})` : "Xem ảnh"}
+                              {formatMediaPreviewButtonLabel(respUrls)}
                             </button>
                           </div>
                         );

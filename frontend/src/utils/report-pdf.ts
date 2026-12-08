@@ -10,6 +10,7 @@ export type {
   ReportHouseholdMeta,
   ReportHouseholdPlotItem,
   ReportSummaryStats,
+  ReportVideoOnlyEvidenceItem,
 } from "./report-pdf/report-pdf.types";
 
 export { openPrintProgressWindow } from "./report-pdf/report-pdf-media";
