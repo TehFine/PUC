@@ -2,6 +2,7 @@
 
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { SkeletonCards } from "@/components/ui/Skeleton";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
 /** Hộp trạng thái cho vùng không phải bảng (lưới thẻ, danh sách): đang tải (Apple spinner + skeleton) / lỗi / trống. */
 export default function BlockState({
@@ -19,13 +20,33 @@ export default function BlockState({
   variant?: EmptyArtVariant;
   onRetry?: () => void;
 }) {
-  if (error) {
+  const { displayMessage, remainingSeconds } = useLiveCountdownText(error);
+  if (displayMessage) {
+    const isCoolingDown = remainingSeconds > 0;
     return (
-      <div className="card empty-state" role="alert" style={{ color: "#b73c20" }}>
-        {error}{" "}
+      <div
+        className="card empty-state"
+        role="alert"
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 10,
+          color: "#b73c20",
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        <div>{displayMessage}</div>
         {onRetry && (
-          <button type="button" className="btn btn-outline btn-sm" onClick={onRetry} style={{ marginLeft: 8 }}>
-            Thử lại
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={onRetry}
+            disabled={isCoolingDown}
+            style={{ fontVariantNumeric: "tabular-nums" }}
+          >
+            {isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}
           </button>
         )}
       </div>

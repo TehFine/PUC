@@ -5,6 +5,7 @@ import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import { useApi } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
@@ -513,11 +514,24 @@ export default function SystemAlertsTab() {
           </thead>
           <tbody>
             {loading && (
-              <tr>
-                <td colSpan={7} style={{ textAlign: "center", padding: 24 }}>
-                  <IosLoadingRow label="Đang tải lịch sử thông báo khẩn…" size={20} />
-                </td>
-              </tr>
+              <>
+                <tr>
+                  <td colSpan={7} style={{ padding: "12px 14px 6px", borderBottom: "none" }}>
+                    <IosLoadingRow label="Đang tải lịch sử thông báo khẩn…" size={17} />
+                  </td>
+                </tr>
+                {Array.from({ length: 3 }, (_, rIdx) => (
+                  <tr key={`alert-sk-${rIdx}`} aria-hidden="true">
+                    <td><Skeleton h={13} w={92} r={5} /></td>
+                    <td><Skeleton h={20} w={68} r={5} /></td>
+                    <td><Skeleton h={13} w="72%" r={5} /></td>
+                    <td><Skeleton h={13} w="86%" r={5} /></td>
+                    <td><Skeleton h={13} w="64%" r={5} /></td>
+                    <td><Skeleton h={20} w={74} r={5} /></td>
+                    <td><Skeleton h={26} w={64} r={5} /></td>
+                  </tr>
+                ))}
+              </>
             )}
             {!loading && error && (
               <tr>

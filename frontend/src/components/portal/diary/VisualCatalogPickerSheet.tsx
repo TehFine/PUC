@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Search } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { resolveCatalogWebpSrc } from "@/lib/network";
 import { EmptyState, Sheet, useSheetClose } from "../ui";
 
@@ -109,8 +110,37 @@ function VisualCatalogPickerBody({
       </div>
 
       {loading && options.length === 0 ? (
-        <div className="pt-vpicker-empty">
-          <IosLoadingRow label="Đang tải danh mục hình ảnh…" size={20} vertical />
+        <div className="pt-vpicker-empty" style={{ display: "grid", gap: 14, width: "100%" }}>
+          <div style={{ textAlign: "center" }}>
+            <IosLoadingRow label="Đang tải danh mục hình ảnh…" size={18} />
+          </div>
+          <div
+            aria-hidden="true"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+              gap: 10,
+              width: "100%",
+            }}
+          >
+            {Array.from({ length: 3 }, (_, idx) => (
+              <div
+                key={idx}
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  background: "#ffffff",
+                  border: "1px solid rgba(20, 55, 47, 0.08)",
+                  display: "grid",
+                  gap: 8,
+                }}
+              >
+                <Skeleton h={84} r={6} />
+                <Skeleton h={12} w="82%" r={4} />
+                <Skeleton h={10} w="56%" r={4} />
+              </div>
+            ))}
+          </div>
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState icon="search" variant="catalogLens" compact>

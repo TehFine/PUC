@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import { useIsDesktopViewport } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
@@ -484,8 +485,41 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             </div>
 
             {loading ? (
-              <div className="batch-qr-loading no-print">
-                <IosLoadingRow label="Đang tải danh sách tem…" size={24} vertical />
+              <div className="batch-qr-loading no-print" style={{ display: "grid", gap: 14, width: "100%" }}>
+                <div style={{ textAlign: "center" }}>
+                  <IosLoadingRow label="Đang tải danh sách tem…" size={20} />
+                </div>
+                <div
+                  aria-hidden="true"
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                    gap: 12,
+                    width: "100%",
+                  }}
+                >
+                  {Array.from({ length: 4 }, (_, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        padding: 12,
+                        borderRadius: 6,
+                        background: "#ffffff",
+                        border: "1px solid #e2e5e3",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 12,
+                      }}
+                    >
+                      <Skeleton w={64} h={64} r={4} />
+                      <div style={{ flex: 1, display: "grid", gap: 8 }}>
+                        <Skeleton h={13} w="78%" r={4} />
+                        <Skeleton h={11} w="56%" r={4} />
+                        <Skeleton h={10} w="90%" r={4} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : filteredItems.length === 0 ? (
               <div className="batch-qr-empty no-print">

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
@@ -200,8 +201,12 @@ export default function ApprovalDetailModal({
           Tệp đính kèm ({attachments.length || record.docsCount || 0})
         </div>
         {loading && (
-          <div style={{ padding: "8px 0" }}>
-            <IosLoadingRow label="Đang tải danh sách tệp đính kèm…" size={17} />
+          <div style={{ padding: "6px 0", display: "grid", gap: 10 }}>
+            <IosLoadingRow label="Đang tải danh sách tệp đính kèm…" size={16} />
+            <div aria-hidden="true" style={{ display: "grid", gap: 8 }}>
+              <Skeleton h={46} r={6} />
+              <Skeleton h={46} r={6} />
+            </div>
           </div>
         )}
         {error && <FormError message={error} />}

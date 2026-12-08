@@ -15,6 +15,7 @@ import { resolveInitialTraceKind } from "@/app/trace/[code]/trace-i18n";
 import { ALLOWED_IMAGE_MIMES } from "@/components/portal/shared/media";
 import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
+import { SkeletonCard, SkeletonStats } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -866,16 +867,19 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         )}
 
         {loading && (
-          <div className="qr-scanner-feedback" style={{ padding: "18px 12px", textAlign: "center" }}>
-            <IosLoadingRow
-              size={22}
-              vertical
-              label={
-                <>
-                  Đang tải hồ sơ truy xuất cho mã <strong>{scannedToken}</strong>…
-                </>
-              }
-            />
+          <div className="qr-scanner-feedback" style={{ padding: "14px 10px", display: "grid", gap: 12 }}>
+            <div style={{ textAlign: "center" }}>
+              <IosLoadingRow
+                size={20}
+                label={
+                  <>
+                    Đang tải hồ sơ truy xuất cho mã <strong>{scannedToken}</strong>…
+                  </>
+                }
+              />
+            </div>
+            <SkeletonStats count={2} showSpinner={false} />
+            <SkeletonCard avatar lines={3} />
           </div>
         )}
 

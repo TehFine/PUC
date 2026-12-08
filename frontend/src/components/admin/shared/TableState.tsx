@@ -1,8 +1,10 @@
 "use client";
 
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
+import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadingToastBridge } from "@/components/ui/Toast";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
 /**
  * Dòng trạng thái cho bảng: đang tải (dòng skeleton giữ khung, thông báo nằm ở Toast) / lỗi / trống.
@@ -25,16 +27,37 @@ export default function TableState({
   variant?: EmptyArtVariant;
   onRetry?: () => void;
 }) {
-  if (error) {
+  const { displayMessage, remainingSeconds } = useLiveCountdownText(error);
+  if (displayMessage) {
+    const isCoolingDown = remainingSeconds > 0;
     return (
       <tr>
-        <td colSpan={colSpan} className="empty-state" role="alert" style={{ color: "#b73c20" }}>
-          {error}{" "}
-          {onRetry && (
-            <button type="button" className="btn btn-outline btn-sm" onClick={onRetry} style={{ marginLeft: 8 }}>
-              Thử lại
-            </button>
-          )}
+        <td colSpan={colSpan} className="empty-state">
+          <div
+            role="alert"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: 10,
+              color: "#b73c20",
+              fontVariantNumeric: "tabular-nums",
+            }}
+          >
+            <div>{displayMessage}</div>
+            {onRetry && (
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={onRetry}
+                disabled={isCoolingDown}
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
+                {isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}
+              </button>
+            )}
+          </div>
         </td>
       </tr>
     );
@@ -44,6 +67,11 @@ export default function TableState({
     return (
       <>
         <LoadingToastBridge label="Đang tải dữ liệu…" />
+        <tr>
+          <td colSpan={colSpan} style={{ padding: "12px 14px 6px", borderBottom: "none" }}>
+            <IosLoadingRow label="Đang tải dữ liệu…" size={16} />
+          </td>
+        </tr>
         {Array.from({ length: 4 }, (_, rowIdx) => (
           <tr key={`sk-${rowIdx}`} aria-hidden="true">
             {Array.from({ length: colSpan }, (__, colIdx) => (
