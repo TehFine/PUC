@@ -141,7 +141,10 @@ export function renderCommercialLotPartiesContent(params: {
   );
 
   return (
-    <section className="tr-doc-parties" aria-label={t.zone.title}>
+    <section
+      className={`tr-doc-parties${safeLotProductImageUrl ? " has-portrait-card" : ""}`}
+      aria-label={t.zone.title}
+    >
       <div className="tr-doc-party-col">
         {safeLotProductImageUrl ? (
           <div className="tr-doc-farmer-card">

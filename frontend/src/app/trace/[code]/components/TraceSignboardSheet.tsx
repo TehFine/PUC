@@ -401,6 +401,7 @@ export function buildPreparedDossierSheetModel(params: {
     lang,
     ac.viewerTier,
     hasSeparateFieldAuditSheet ? "split-audit-a4" : "single-deck",
+    "parties-v2",
     isOrchardOrHousehold
       ? orchardSteps.map((s) => `${s.stepNo}:${s.detail.length}:${s.statusLabel}`).join(",")
       : visibleLotTimelineSteps
@@ -550,7 +551,7 @@ export function buildPreparedDossierSheetModel(params: {
   const partiesSection: A4DossierSectionItem = {
     key: "parties",
     content: isOrchardOrHousehold ? (
-      <section className="tr-doc-parties" aria-label={t.zone.title}>
+      <section className="tr-doc-parties has-portrait-card" aria-label={t.zone.title}>
         <div className="tr-doc-party-col">
           <div className="tr-doc-farmer-card">
             <div className="tr-doc-farmer-avatar-frame">

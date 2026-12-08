@@ -4603,46 +4603,80 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-doc-parties {
   margin: 0;
   background: #f4f4f2;
-  padding: 20px 26px;
+  padding: 20px 24px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  gap: 26px;
+  align-items: stretch;
+}
+
+.tr-doc-parties.has-portrait-card,
+.tr-doc-parties:has(.tr-doc-farmer-card) {
+  padding: 22px 20px;
+  grid-template-columns: minmax(0, 1.46fr) minmax(0, 1fr);
+  gap: 22px;
 }
 
 .tr-doc-party-col {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+.tr-doc-parties > .tr-doc-party-col + .tr-doc-party-col::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #e2e2dc;
+  pointer-events: none;
+}
+
+.tr-doc-parties.has-portrait-card > .tr-doc-party-col + .tr-doc-party-col::before,
+.tr-doc-parties:has(.tr-doc-farmer-card) > .tr-doc-party-col + .tr-doc-party-col::before {
+  left: -11px;
 }
 
 .tr-doc-party-kicker {
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.055em;
   color: #121212;
-  margin-bottom: 8px;
+  line-height: 1.25;
+  margin-bottom: 6px;
 }
 
 .tr-doc-party-name {
-  font-size: 13.5px;
+  font-size: 13.75px;
   font-weight: 700;
   color: #121212;
-  line-height: 1.35;
-  margin-bottom: 6px;
+  line-height: 1.32;
+  margin-bottom: 7px;
+  text-wrap: balance;
 }
 
 .tr-doc-party-lines {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 4.5px;
   font-size: 12px;
   color: #575752;
-  line-height: 1.52;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.tr-doc-party-lines:not(:last-child) {
+  margin-bottom: 11px;
 }
 
 .tr-doc-party-code {
-  margin-top: 11px;
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid #e3e3dd;
   font-size: 12px;
   font-weight: 600;
   color: #18181b;
@@ -4725,18 +4759,23 @@ html[data-perf="lite"] .tr-req-modal-close {
 /* Thẻ chân dung nông hộ trên tờ A4 (Bảng cắm vườn & Hồ sơ Nông hộ) */
 .tr-doc-farmer-card {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-columns: 120px minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 152px;
 }
 
 .tr-doc-farmer-avatar-frame {
-  width: 74px;
-  height: 94px;
-  border: 1px solid #cfcfc9;
+  width: 120px;
+  min-height: 152px;
+  height: 100%;
+  max-height: 176px;
+  align-self: center;
+  border: 1px solid #c9c9c3;
   border-radius: 0;
   background: #ffffff;
-  padding: 3px;
+  padding: 4px;
   flex-shrink: 0;
   display: flex;
   align-items: stretch;
@@ -4760,6 +4799,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
 }
 
@@ -4767,42 +4807,48 @@ html[data-perf="lite"] .tr-req-modal-close {
   width: 100%;
   height: 100%;
   background: repeating-linear-gradient(-45deg,
-      #f3f3f0,
-      #f3f3f0 2.5px,
+      #f2f2ee,
+      #f2f2ee 2.5px,
       #ffffff 2.5px,
-      #ffffff 6px);
-  border: 1px solid #ecece8;
+      #ffffff 6.5px);
+  border: 1px solid #e7e7e2;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 4px;
+  gap: 6px;
+  padding: 8px;
   text-align: center;
 }
 
 .tr-doc-farmer-monogram {
-  font-size: 16px;
+  font-size: 24px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: #18181b;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .tr-doc-farmer-monogram-sub {
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #6b6b66;
-  line-height: 1.15;
+  letter-spacing: 0.07em;
+  color: #63635e;
+  line-height: 1.2;
 }
 
 .tr-doc-farmer-meta {
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
+  flex: 1 1 auto;
   min-width: 0;
+}
+
+.tr-doc-farmer-meta > .tr-doc-party-lines + .tr-doc-party-code {
+  margin-top: auto;
 }
 
 .tr-doc-code-link {
