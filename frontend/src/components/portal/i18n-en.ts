@@ -778,6 +778,9 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Đang lưu…": "Saving…",
   "Có ảnh hiện trường": "Field photo attached",
   "Bản ghi này không có tệp ảnh đính kèm trên máy chủ.": "No photo attached on server for this entry.",
+  "Bản ghi này không có hình ảnh hoặc video đính kèm trên máy chủ.":
+    "No photo or video attached on server for this entry.",
+  "Tệp chọn từ thư viện máy": "Selected from device gallery",
   "Thửa canh tác": "Plot",
   "Người ghi chép": "Recorded by",
   "Cán bộ HTX": "Coop Staff",
@@ -1455,6 +1458,16 @@ const PATTERN_EN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
   [/^([\d.,]+\s*[–-]\s*[\d.,]+)\s*kg\/trái$/i, (_, r) => `${r} kg/fruit`],
   [/^([\d.,]+\s*[–-]\s*[\d.,]+)\s*tấn\/ha$/i, (_, r) => `${r} tons/ha`],
   [/^(\d+\s*[–-]\s*\d+)\s*ngày\s*\(Từ xả nhụy\)$/i, (_, r) => `${r} days (post-anthesis)`],
+  [/^Thao tác quá nhanh\.\s*Vui lòng (?:chờ|thử lại sau)\s+(\d+)\s*phút\s+(\d+)\s*giây(?:\s*để bấm lại)?\.?$/i, (_, m, s) =>
+    `Action too frequent. Please wait ${m}m ${s}s before trying again.`],
+  [/^Thao tác quá nhanh\.\s*Vui lòng (?:chờ|thử lại sau)\s+(\d+)\s*giây(?:\s*để bấm lại)?\.?$/i, (_, s) =>
+    `Action too frequent. Please wait ${s}s before trying again.`],
+  [/^Đã hết thời gian chờ,\s*bạn có thể bấm thao tác lại\.?$/i, () =>
+    `Cooldown complete, you can try again now`],
+  [/^Chờ\s+(\d+)\s*phút\s+(\d+)\s*giây$/i, (_, m, s) => `Wait ${m}m ${s}s`],
+  [/^Chờ\s+(\d+)\s*giây$/i, (_, s) => `Wait ${s}s`],
+  [/^Thử lại sau\s+(\d+)\s*phút\s+(\d+)\s*giây$/i, (_, m, s) => `Retry in ${m}m ${s}s`],
+  [/^Thử lại sau\s+(\d+)\s*giây$/i, (_, s) => `Retry in ${s}s`],
 ];
 
 const COMPOSITIONAL_EN_PHRASES: Array<[string, string]> = [

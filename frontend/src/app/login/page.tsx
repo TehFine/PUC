@@ -15,6 +15,7 @@ import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
 import { PUC_URL_SYNC_EVENT, useBackLayer } from "@/lib/back-navigation";
 import { PublicIcon } from "@/components/ui/PublicIcon";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { homePathFor } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
 import type { MfaChallengeResponse } from "@/types/api";
@@ -106,6 +107,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { remainingSeconds: cooldownSeconds } = useLiveCountdownText(error);
   const [submitting, setSubmitting] = useState(false);
   const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [otpSubmitting, setOtpSubmitting] = useState(false);
@@ -489,13 +491,16 @@ export default function LoginPage() {
             id="login-verify-otp"
             type="submit"
             className={`auth-submit${otpSubmitting || isRedirectingAuth ? " is-busy" : ""}`}
-            disabled={isBusy || otpCode.trim().length < 6}
+            disabled={isBusy || cooldownSeconds > 0 || otpCode.trim().length < 6}
+            style={cooldownSeconds > 0 ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
             {otpSubmitting || isRedirectingAuth ? (
               <>
                 <IosSpinner size={17} />
                 <span>{isRedirectingAuth ? "Đang mở hồ sơ…" : "Đang kiểm tra mã OTP…"}</span>
               </>
+            ) : cooldownSeconds > 0 ? (
+              <span>Chờ {formatShortCountdownVi(cooldownSeconds)}</span>
             ) : (
               <span>Xác nhận mã OTP</span>
             )}
@@ -574,7 +579,8 @@ export default function LoginPage() {
             id="login-submit"
             type="submit"
             className={`auth-submit${submitting || (isRedirectingAuth && !googleSubmitting) ? " is-busy" : ""}`}
-            disabled={isBusy || !username.trim() || !password}
+            disabled={isBusy || cooldownSeconds > 0 || !username.trim() || !password}
+            style={cooldownSeconds > 0 ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
             {submitting || (isRedirectingAuth && !googleSubmitting) ? (
               <>
@@ -583,6 +589,8 @@ export default function LoginPage() {
                   {isRedirectingAuth ? "Đang mở hệ thống…" : "Đang xác thực tài khoản…"}
                 </span>
               </>
+            ) : cooldownSeconds > 0 ? (
+              <span>Chờ {formatShortCountdownVi(cooldownSeconds)}</span>
             ) : (
               <span>Đăng nhập</span>
             )}

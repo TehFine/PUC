@@ -18,6 +18,7 @@ import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import {
   animatePopupExit,
   attachSmoothSheetSettle,
@@ -308,6 +309,9 @@ export function ConfirmDialog({
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const { remainingSeconds } = useLiveCountdownText(error);
+  const isCoolingDown = !pending && remainingSeconds > 0;
+
   return (
     <Modal
       title={title}
@@ -330,10 +334,17 @@ export function ConfirmDialog({
             type="button"
             className={`btn ${danger ? "btn-danger" : "btn-confirm-primary"}`}
             onClick={onConfirm}
-            disabled={pending}
+            disabled={pending || isCoolingDown}
+            style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
             {pending && <IosSpinner size={15} />}
-            <span>{pending ? "Đang xử lý…" : confirmLabel}</span>
+            <span>
+              {pending
+                ? "Đang xử lý…"
+                : isCoolingDown
+                  ? `Chờ ${formatShortCountdownVi(remainingSeconds)}`
+                  : confirmLabel}
+            </span>
           </button>
         </>
       }
@@ -346,10 +357,15 @@ export function ConfirmDialog({
 }
 
 export function FormError({ message }: { message?: string | null }) {
-  if (!message) return null;
+  const { displayMessage } = useLiveCountdownText(message);
+  if (!displayMessage) return null;
   return (
-    <div role="alert" className="form-error pt-form-error" style={{ marginTop: 12 }}>
-      {message}
+    <div
+      role="alert"
+      className="form-error pt-form-error"
+      style={{ marginTop: 12, fontVariantNumeric: "tabular-nums" }}
+    >
+      {displayMessage}
     </div>
   );
 }

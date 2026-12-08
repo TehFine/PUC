@@ -664,6 +664,8 @@ const EXACT_MAP: Record<string, string> = {
   "Đang lưu…": "正在保存…",
   "Có ảnh hiện trường": "含现场照片",
   "Bản ghi này không có tệp ảnh đính kèm trên máy chủ.": "此记录在服务器上无附加照片文件。",
+  "Bản ghi này không có hình ảnh hoặc video đính kèm trên máy chủ.": "此记录在服务器上无附加照片或视频文件。",
+  "Tệp chọn từ thư viện máy": "从设备相册选取文件",
   "Thửa canh tác": "作业地块",
   "Người ghi chép": "记录人",
   "Cán bộ HTX": "合作社干部",
@@ -2101,6 +2103,16 @@ const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
   [/^(.+),\s*lưu máy$/i, (_, sz) => `${sz}，保存在本机`],
   [/^Xóa tệp\s+(.+)$/i, (_, name) => `移除文件 ${name}`],
   [/^([\d.,]+)\s*kg\s*\/\s*vụ$/i, (_, n) => `${n} 公斤 / 产季`],
+  [/^Thao tác quá nhanh\.\s*Vui lòng (?:chờ|thử lại sau)\s+(\d+)\s*phút\s+(\d+)\s*giây(?:\s*để bấm lại)?\.?$/i, (_, m, s) =>
+    `操作过快，请等待 ${m} 分 ${s} 秒后再试。`],
+  [/^Thao tác quá nhanh\.\s*Vui lòng (?:chờ|thử lại sau)\s+(\d+)\s*giây(?:\s*để bấm lại)?\.?$/i, (_, s) =>
+    `操作过快，请等待 ${s} 秒后再试。`],
+  [/^Đã hết thời gian chờ,\s*bạn có thể bấm thao tác lại\.?$/i, () =>
+    `等待时间已结束，现在可以重新操作`],
+  [/^Chờ\s+(\d+)\s*phút\s+(\d+)\s*giây$/i, (_, m, s) => `请等待 ${m}分${s}秒`],
+  [/^Chờ\s+(\d+)\s*giây$/i, (_, s) => `请等待 ${s} 秒`],
+  [/^Thử lại sau\s+(\d+)\s*phút\s+(\d+)\s*giây$/i, (_, m, s) => `${m}分${s}秒后重试`],
+  [/^Thử lại sau\s+(\d+)\s*giây$/i, (_, s) => `${s} 秒后重试`],
 ];
 
 // ─── TỪ ĐIỂN GHÉP CỤM NÔNG NGHIỆP & ĐĂNG KÝ VÀO BỘ DỊCH ĐA NGÔN NGỮ CHUNG (i18n-engine) ───

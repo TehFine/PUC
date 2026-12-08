@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { PortalTabId } from "@/components/portal/PortalApp";
 import {
@@ -225,11 +224,8 @@ export async function markNotificationsReadBatch(
       await api.post("/notifications/read-batch", { ids: cleanIds });
     }
     if (options?.syncPortalOverview) {
-      invalidateQueries(NOTIFICATIONS_PATH, portalPath("overview"));
-    } else {
-      invalidateQueries(NOTIFICATIONS_PATH);
+      invalidateQueries(portalPath("overview"));
     }
-    notifyCountsChanged();
   } catch {
     invalidateQueries(NOTIFICATIONS_PATH);
   } finally {

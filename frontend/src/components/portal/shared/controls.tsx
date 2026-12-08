@@ -3,6 +3,11 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { AppleSpinner } from "@/components/ui/Skeleton";
+import {
+  formatShortCountdownVi,
+  useActiveWriteCooldownSeconds,
+  useLiveCountdownText,
+} from "@/lib/rate-limit-cooldown";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
 export { isSafeMediaUrl };
@@ -19,30 +24,52 @@ export { isVideoMediaUrl, StoredMediaGallery } from "./stored-media-gallery";
 
 /* ──────────────────────────── Nút có trạng thái đang xử lý & thông báo nội tuyến ──────────────────────────── */
 
-/** Nút bấm tự khóa và hiện vòng xoay khi `busy`. */
+/** Nút bấm tự khóa và hiện vòng xoay khi `busy`, đồng thời hiển thị giây đếm ngược khi đang trong thời gian chờ chống bấm liên tục. */
 export function BusyButton({
   busy = false,
   busyLabel,
+  cooldownSeconds,
   children,
   className = "pt-btn pt-btn-primary",
   disabled,
+  style,
   type = "button",
   ...rest
-}: ButtonHTMLAttributes<HTMLButtonElement> & { busy?: boolean; busyLabel?: ReactNode }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  busy?: boolean;
+  busyLabel?: ReactNode;
+  cooldownSeconds?: number;
+}) {
+  const activeWriteCooldown = useActiveWriteCooldownSeconds();
+  const effectiveCooldown = Math.max(cooldownSeconds ?? 0, activeWriteCooldown);
+  const isCoolingDown = !busy && effectiveCooldown > 0;
+
   return (
-    <button {...rest} type={type} className={className} disabled={busy || disabled} aria-busy={busy || undefined}>
+    <button
+      {...rest}
+      type={type}
+      className={className}
+      disabled={busy || isCoolingDown || disabled}
+      aria-busy={busy || undefined}
+      style={isCoolingDown ? { fontVariantNumeric: "tabular-nums", ...style } : style}
+    >
       {busy && <AppleSpinner size={15} />}
-      {busy && busyLabel ? busyLabel : children}
+      {busy && busyLabel
+        ? busyLabel
+        : isCoolingDown
+          ? `Chờ ${formatShortCountdownVi(effectiveCooldown)}`
+          : children}
     </button>
   );
 }
 
-/** Lỗi nội tuyến dưới form (dùng class sẵn có của cổng hộ dân). */
+/** Lỗi nội tuyến dưới form (dùng class sẵn có của cổng hộ dân, tự đếm ngược giây khi là thông báo giới hạn thao tác). */
 export function InlineError({ message }: { message: string | null | undefined }) {
-  if (!message) return null;
+  const { displayMessage } = useLiveCountdownText(message);
+  if (!displayMessage) return null;
   return (
-    <p className="pt-form-error" role="alert">
-      {message}
+    <p className="pt-form-error" role="alert" style={{ fontVariantNumeric: "tabular-nums" }}>
+      {displayMessage}
     </p>
   );
 }

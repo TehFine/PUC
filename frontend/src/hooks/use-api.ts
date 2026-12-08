@@ -18,6 +18,7 @@ import {
   loadOfflineReadSnapshot,
   saveOfflineReadSnapshot,
 } from "@/lib/offline-sync";
+import { useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import type { ListResponse } from "@/types/api";
 
 interface CacheEntry {
@@ -289,6 +290,20 @@ export function useApi<T>(path: string | null) {
       if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) {
         return;
       }
+      if (err instanceof ApiError && err.status === 429 && typeof window !== "undefined") {
+        const waitMs = Math.min(30_000, Math.max(1_000, (err.retryAfterSeconds ?? 3) * 1_000)) + 250;
+        window.setTimeout(() => {
+          if (latest.current !== current || scopedApiKey(current) !== currentKey) return;
+          void fetchDeduped<T>(current, true)
+            .then((retryRes) => {
+              if (latest.current === current && scopedApiKey(current) === currentKey) {
+                setData(retryRes);
+                setError(null);
+              }
+            })
+            .catch(() => undefined);
+        }, waitMs);
+      }
       if (latest.current === current && !cached) {
         setData(null);
         setError(errorMessage(err, "Không tải được dữ liệu."));
@@ -412,6 +427,8 @@ export function useApiList<T, TExtra extends object = Record<string, unknown>>(
 export function useMutation<TArgs extends unknown[], TResult>(action: (...args: TArgs) => Promise<TResult>) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { remainingSeconds: cooldownSeconds } = useLiveCountdownText(error);
+  const cooldownRef = useRef(0);
   const busy = useRef(false);
   const actionRef = useRef(action);
 
@@ -419,8 +436,12 @@ export function useMutation<TArgs extends unknown[], TResult>(action: (...args: 
     actionRef.current = action;
   }, [action]);
 
+  useEffect(() => {
+    cooldownRef.current = cooldownSeconds;
+  }, [cooldownSeconds]);
+
   const run = useCallback(async (...args: TArgs): Promise<TResult | undefined> => {
-    if (busy.current) return undefined;
+    if (busy.current || cooldownRef.current > 0) return undefined;
     busy.current = true;
     setPending(true);
     setError(null);
@@ -437,5 +458,5 @@ export function useMutation<TArgs extends unknown[], TResult>(action: (...args: 
     }
   }, []);
 
-  return { run, pending, error, setError };
+  return { run, pending, error, setError, cooldownSeconds };
 }

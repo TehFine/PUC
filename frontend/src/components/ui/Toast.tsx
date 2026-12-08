@@ -9,6 +9,12 @@ import {
 } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
 import { PublicIcon } from "@/components/ui/PublicIcon";
+import {
+  extractCooldownFromText,
+  onRateLimitHit,
+  type ParsedCooldownMessage,
+  renderParsedCooldownText,
+} from "@/lib/rate-limit-cooldown";
 import "./skeleton.css";
 
 export type ToastTone = "success" | "error" | "info" | "exit" | "loading" | "offline";
@@ -21,6 +27,8 @@ interface QueuedToast {
   createdAt: number;
   iconSrc?: string;
   iconColor?: string;
+  countdownParsed?: ParsedCooldownMessage;
+  countdownUntilMs?: number;
 }
 
 interface ToastItem extends QueuedToast {
@@ -396,13 +404,57 @@ function push(
   tone: ToastTone,
   rawMessage: string,
   ttl: number,
-  options?: { iconSrc?: string; iconColor?: string },
+  options?: { iconSrc?: string; iconColor?: string; untilMs?: number },
 ) {
   if (typeof window === "undefined") return;
   const message = normalizeToastText(rawMessage);
   if (!message) return;
 
   const now = Date.now();
+  const parsedCooldown = extractCooldownFromText(message);
+  const isRateLimitCountdown = Boolean(parsedCooldown?.isRateLimit);
+  const resolvedUntilMs =
+    isRateLimitCountdown && parsedCooldown
+      ? Math.max(options?.untilMs ?? 0, now + parsedCooldown.initialSeconds * 1_000)
+      : undefined;
+  const effectiveTtl =
+    isRateLimitCountdown && parsedCooldown && resolvedUntilMs
+      ? parsedCooldown.initialSeconds <= 30
+        ? Math.max(ttl, resolvedUntilMs - now + 1_300)
+        : Math.max(ttl, 9_500)
+      : ttl;
+
+  // Nếu đang hiển thị thông báo đếm ngược giới hạn thao tác, cập nhật trực tiếp tại chỗ thay vì xếp chồng nhiều thông báo
+  if (
+    isRateLimitCountdown &&
+    parsedCooldown &&
+    resolvedUntilMs &&
+    currentItem &&
+    !currentItem.leaving &&
+    currentItem.countdownUntilMs !== undefined
+  ) {
+    pendingQueue = pendingQueue.filter((q) => q.countdownUntilMs === undefined);
+    currentItem = {
+      ...currentItem,
+      tone,
+      message,
+      ttl: effectiveTtl,
+      createdAt: now,
+      shownAt: now,
+      iconSrc: options?.iconSrc ?? currentItem.iconSrc,
+      iconColor: options?.iconColor ?? currentItem.iconColor,
+      countdownParsed: parsedCooldown,
+      countdownUntilMs: Math.max(currentItem.countdownUntilMs, resolvedUntilMs),
+    };
+    accumulatedPauseMs = 0;
+    if (isCurrentPaused) {
+      pauseStartedAt = now;
+    }
+    rebuildSnapshotAndEmit();
+    scheduleCurrentAutoDismiss();
+    return;
+  }
+
   if (
     currentItem &&
     !currentItem.leaving &&
@@ -412,7 +464,9 @@ function push(
   ) {
     return;
   }
-  if (pendingQueue.some((q) => q.tone === tone && q.message === message)) {
+  if (isRateLimitCountdown) {
+    pendingQueue = pendingQueue.filter((q) => q.countdownUntilMs === undefined);
+  } else if (pendingQueue.some((q) => q.tone === tone && q.message === message)) {
     return;
   }
 
@@ -420,10 +474,12 @@ function push(
     id: nextId++,
     tone,
     message,
-    ttl,
+    ttl: effectiveTtl,
     createdAt: now,
     iconSrc: options?.iconSrc,
     iconColor: options?.iconColor,
+    countdownParsed: isRateLimitCountdown && parsedCooldown ? parsedCooldown : undefined,
+    countdownUntilMs: resolvedUntilMs,
   };
 
   // Nếu đang trống hoàn toàn thì hiển thị ngay (dọn thẻ loading tạm nếu đang hiện để không chồng 2 thẻ)
@@ -489,6 +545,8 @@ function ToastCard({ item }: { item: ToastItem }) {
   const [isDragging, setIsDragging] = useState(false);
   const [isSnapping, setIsSnapping] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [tickNowMs, setTickNowMs] = useState<number>(() => Date.now());
 
   const isDraggingRef = useRef(false);
   const dragOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -497,7 +555,20 @@ function ToastCard({ item }: { item: ToastItem }) {
   );
   const snapTimerRef = useRef<number | undefined>(undefined);
 
-  const userInteracting = isDragging || isHovered;
+  const userInteracting = isDragging || isHovered || isFocused;
+
+  useEffect(() => {
+    if (!item.countdownUntilMs || !item.countdownParsed) return;
+    const until = item.countdownUntilMs;
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setTickNowMs(current);
+      if (current >= until + 1_500) {
+        window.clearInterval(timer);
+      }
+    }, 1_000);
+    return () => window.clearInterval(timer);
+  }, [item.countdownUntilMs, item.countdownParsed]);
 
   useEffect(() => {
     if (item.id <= 0) return;
@@ -648,29 +719,47 @@ function ToastCard({ item }: { item: ToastItem }) {
         }
         : undefined;
 
-  const isSpinner = item.tone === "loading" || item.tone === "offline";
+  const hasCountdown = Boolean(item.countdownParsed && item.countdownUntilMs);
+  const remainingCooldownSec =
+    hasCountdown && item.countdownUntilMs
+      ? Math.max(0, Math.ceil((item.countdownUntilMs - tickNowMs) / 1_000))
+      : 0;
+  const countdownFinished = hasCountdown && remainingCooldownSec <= 0;
+  const effectiveTone: ToastTone = countdownFinished ? "success" : item.tone;
+  const displayMessage =
+    hasCountdown && item.countdownParsed
+      ? remainingCooldownSec > 0
+        ? renderParsedCooldownText(item.countdownParsed, remainingCooldownSec)
+        : "Đã hết thời gian chờ, bạn có thể bấm thao tác lại"
+      : item.message;
+
+  const isSpinner = effectiveTone === "loading" || effectiveTone === "offline";
   const iconColor =
-    item.iconColor ??
-    (item.tone === "error" || item.tone === "offline"
-      ? "#b91c1c"
-      : item.tone === "info" || item.tone === "loading" || item.tone === "exit"
-        ? "#14372f"
-        : "#15803d");
+    countdownFinished
+      ? "#15803d"
+      : item.iconColor ??
+        (effectiveTone === "error" || effectiveTone === "offline"
+          ? "#b91c1c"
+          : effectiveTone === "info" || effectiveTone === "loading" || effectiveTone === "exit"
+            ? "#14372f"
+            : "#15803d");
   const iconSrc =
-    item.iconSrc ??
-    (item.tone === "error"
-      ? "/icons/alert-triangle.svg"
-      : item.tone === "exit"
-        ? "/logout.png"
-        : "/accept.png");
+    countdownFinished
+      ? "/accept.png"
+      : item.iconSrc ??
+        (effectiveTone === "error"
+          ? "/icons/alert-triangle.svg"
+          : effectiveTone === "exit"
+            ? "/logout.png"
+            : "/accept.png");
 
   return (
     <div
-      role={item.tone === "error" || item.tone === "offline" ? "alert" : "status"}
+      role={effectiveTone === "error" || effectiveTone === "offline" ? "alert" : "status"}
       tabIndex={0}
       aria-label={`${item.message}. Bấm hoặc kéo để đóng.`}
       title="Bấm hoặc kéo để đóng"
-      className={`puc-toast is-${item.tone}${item.leaving ? " is-leaving" : ""}${
+      className={`puc-toast is-${effectiveTone}${item.leaving ? " is-leaving" : ""}${
         item.quickExit ? " is-leaving-fast" : ""
       }${isDragging ? " is-dragging" : ""}${isSnapping ? " is-snapping" : ""}`}
       style={inlineGestureStyle}
@@ -680,6 +769,8 @@ function ToastCard({ item }: { item: ToastItem }) {
       onPointerCancel={(e) => finishGesture(e, true)}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={() => setIsFocused(false)}
       onKeyDown={handleKeyDown}
     >
       <span className="puc-toast-icon" aria-hidden="true">
@@ -689,7 +780,7 @@ function ToastCard({ item }: { item: ToastItem }) {
           <PublicIcon src={iconSrc} color={iconColor} />
         )}
       </span>
-      <span className="puc-toast-text">{item.message}</span>
+      <span className="puc-toast-text">{displayMessage}</span>
     </div>
   );
 }
@@ -705,14 +796,22 @@ const getServerSnapshot = () => EMPTY_TOASTS;
 
 /** Đặt một lần ở layout gốc. */
 export function Toaster() {
+  useEffect(() => {
+    return onRateLimitHit((payload) => {
+      push("error", payload.message, 4800, { untilMs: payload.untilMs });
+    });
+  }, []);
+
   const list = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   if (list.length === 0) return null;
 
   return (
     <div
+      role="region"
+      aria-label="Thông báo hệ thống"
       className="puc-toast-dock"
       aria-live="polite"
-      aria-relevant="additions text"
+      aria-relevant="additions"
     >
       {list.map((item) => (
         <ToastCard key={item.id} item={item} />

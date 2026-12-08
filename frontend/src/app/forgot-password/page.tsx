@@ -14,6 +14,7 @@ import {
 import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError } from "@/lib/api-client";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { homePathFor } from "@/lib/routes";
 
 type RecoveryMode = "cccd" | "request";
@@ -36,6 +37,7 @@ function ForgotPasswordContent() {
   }));
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { remainingSeconds: cooldownSeconds } = useLiveCountdownText(error);
   const [submitting, setSubmitting] = useState(false);
   const [doneMode, setDoneMode] = useState<RecoveryMode | null>(null);
 
@@ -362,7 +364,8 @@ function ForgotPasswordContent() {
           id="forgot-submit"
           type="submit"
           className={`auth-submit${submitting ? " is-busy" : ""}`}
-          disabled={submitting}
+          disabled={submitting || cooldownSeconds > 0}
+          style={cooldownSeconds > 0 ? { fontVariantNumeric: "tabular-nums" } : undefined}
         >
           {submitting ? (
             <>
@@ -371,6 +374,8 @@ function ForgotPasswordContent() {
                 {mode === "cccd" ? "Đang xác minh…" : "Đang gửi yêu cầu…"}
               </span>
             </>
+          ) : cooldownSeconds > 0 ? (
+            <span>Chờ {formatShortCountdownVi(cooldownSeconds)}</span>
           ) : (
             <span>{mode === "cccd" ? "Đặt lại mật khẩu" : "Gửi yêu cầu"}</span>
           )}

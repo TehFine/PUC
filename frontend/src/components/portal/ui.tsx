@@ -9,6 +9,7 @@ import { SkeletonCards, SkeletonRows, SkeletonStats } from "@/components/ui/Skel
 import type { Tone } from "@/lib/portal-labels";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
+import { useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import {
   animatePopupExit,
   attachSmoothSheetSettle,
@@ -79,12 +80,19 @@ export function EmptyState({
 
 /** Hiển thị trạng thái tải (skeleton) / lỗi; trả về null khi đã có dữ liệu để nơi gọi tự vẽ nội dung. */
 export function StateBlock({ loading, error, variant = "cards" }: { loading: boolean; error: string | null; variant?: "cards" | "rows" | "stats" }) {
+  const { displayMessage } = useLiveCountdownText(error);
   if (loading) {
     if (variant === "rows") return <SkeletonRows count={4} />;
     if (variant === "stats") return <SkeletonStats />;
     return <SkeletonCards count={2} />;
   }
-  if (error) return <div className="pt-state pt-state-error" role="alert">{error}</div>;
+  if (displayMessage) {
+    return (
+      <div className="pt-state pt-state-error" role="alert" style={{ fontVariantNumeric: "tabular-nums" }}>
+        {displayMessage}
+      </div>
+    );
+  }
   return null;
 }
 

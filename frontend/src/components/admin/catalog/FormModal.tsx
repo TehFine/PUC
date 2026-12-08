@@ -2,6 +2,7 @@
 
 import { useId, type FormEvent, type ReactNode } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
 /**
  * Hộp thoại biểu mẫu chuẩn: nội dung là <form>, chân hộp thoại có nút Hủy / Lưu (nút Lưu hiện trạng thái đang lưu).
@@ -29,9 +30,11 @@ export default function FormModal({
   children: ReactNode;
 }) {
   const formId = useId();
+  const { remainingSeconds } = useLiveCountdownText(error);
+  const isCoolingDown = !pending && remainingSeconds > 0;
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!pending) onSubmit();
+    if (!pending && !isCoolingDown) onSubmit();
   };
 
   return (
@@ -50,8 +53,18 @@ export default function FormModal({
             Hủy
           </ModalDismissButton>
           {extraActions}
-          <button type="submit" form={formId} className="btn btn-primary" disabled={pending}>
-            {pending ? "Đang lưu…" : submitLabel}
+          <button
+            type="submit"
+            form={formId}
+            className="btn btn-primary"
+            disabled={pending || isCoolingDown}
+            style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
+          >
+            {pending
+              ? "Đang lưu…"
+              : isCoolingDown
+                ? `Chờ ${formatShortCountdownVi(remainingSeconds)}`
+                : submitLabel}
           </button>
         </>
       }

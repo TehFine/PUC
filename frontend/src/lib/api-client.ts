@@ -1,4 +1,9 @@
 import { getNetworkQualitySnapshot, reportRequestTime } from "@/lib/network";
+import {
+  extractCooldownFromText,
+  formatCountdownVi,
+  recordRateLimitCooldown,
+} from "@/lib/rate-limit-cooldown";
 import { buildSignedSecurityHeaders } from "@/lib/request-security";
 import { reportServerFailure, reportServerHealthy } from "@/lib/system-alert";
 
@@ -379,22 +384,44 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
       reportServerHealthy();
     }
     const headerRetry = Number(response.headers.get("Retry-After") ?? "");
+    const parsedFromBodyMsg = body?.error ? extractCooldownFromText(body.error)?.initialSeconds : undefined;
     const retryAfterSeconds =
       typeof body?.retryAfterSeconds === "number" && body.retryAfterSeconds > 0
-        ? body.retryAfterSeconds
+        ? Math.ceil(body.retryAfterSeconds)
         : Number.isFinite(headerRetry) && headerRetry > 0
           ? Math.ceil(headerRetry)
-          : undefined;
+          : parsedFromBodyMsg;
     const fallbackError =
       response.status === 429
         ? retryAfterSeconds
-          ? `Thao tác quá nhanh. Vui lòng thử lại sau ${retryAfterSeconds} giây.`
+          ? `Thao tác quá nhanh. Vui lòng chờ ${formatCountdownVi(retryAfterSeconds)} để bấm lại.`
           : "Thao tác quá nhanh. Vui lòng thử lại sau."
         : "Không xử lý được yêu cầu.";
-    throw new ApiError(body?.error ?? fallbackError, response.status, body?.code, body?.details, retryAfterSeconds);
+    const resolvedMessage =
+      response.status === 429 &&
+        retryAfterSeconds &&
+        body?.error &&
+        !extractCooldownFromText(body.error)
+        ? `${body.error.replace(/\.+$/, "")}. Vui lòng chờ ${formatCountdownVi(retryAfterSeconds)} để bấm lại.`
+        : (body?.error ?? fallbackError);
+    if (response.status === 429 && retryAfterSeconds && retryAfterSeconds > 0) {
+      recordRateLimitCooldown({
+        method,
+        path,
+        retryAfterSeconds,
+        message: resolvedMessage,
+        notifyToast: !isAuthPath(path),
+      });
+    }
+    throw new ApiError(resolvedMessage, response.status, body?.code, body?.details, retryAfterSeconds);
   }
   reportServerHealthy();
-  if (isMutating && !isAuthPath(path) && path !== "/auth/security-event") {
+  const isSilentAuxiliaryPost =
+    path === "/auth/security-event" ||
+    path === "/portal/translate" ||
+    path === "/notifications" ||
+    path.startsWith("/notifications/");
+  if (isMutating && !isAuthPath(path) && !isSilentAuxiliaryPost) {
     notifyDataMutated();
   }
   if (response.status === 204) return undefined as T;

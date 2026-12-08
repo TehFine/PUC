@@ -361,6 +361,14 @@ export function useSharedQuery<T>(key: string | null) {
         if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) {
           return;
         }
+        if (err instanceof ApiError && err.status === 429 && typeof window !== "undefined") {
+          const waitMs = Math.min(30_000, Math.max(1_000, (err.retryAfterSeconds ?? 3) * 1_000)) + 250;
+          window.setTimeout(() => {
+            if (scopedPortalKey(key) === expectedCacheKey) {
+              invalidateQueries(key);
+            }
+          }, waitMs);
+        }
         // Giữ dữ liệu cũ nếu đã có; chỉ báo lỗi khi chưa có gì để hiển thị.
         if (!cache.has(expectedCacheKey)) setError(errorMessage(err, "Không tải được dữ liệu."));
       } finally {
@@ -403,6 +411,14 @@ export function useSharedQuery<T>(key: string | null) {
         .catch((err) => {
           if (!active) return;
           if (err instanceof ApiError && err.status === 401 && getAuthScopeUserId() === null) return;
+          if (err instanceof ApiError && err.status === 429 && typeof window !== "undefined") {
+            const waitMs = Math.min(30_000, Math.max(1_000, (err.retryAfterSeconds ?? 3) * 1_000)) + 250;
+            window.setTimeout(() => {
+              if (active && scopedPortalKey(key) === cacheKey) {
+                void load(true);
+              }
+            }, waitMs);
+          }
           if (!cache.has(cacheKey)) setError(errorMessage(err, "Không tải được dữ liệu."));
         })
         .finally(() => {

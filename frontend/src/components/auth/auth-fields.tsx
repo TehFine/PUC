@@ -76,11 +76,16 @@ export function ShowPasswordCheck({
   );
 }
 
-/** Thông báo lỗi viền mảnh tinh gọn chuẩn kiến trúc. */
+import { useLiveCountdownText } from "@/lib/rate-limit-cooldown";
+
+/** Thông báo lỗi viền mảnh tinh gọn chuẩn kiến trúc (tự đếm ngược giây khi là giới hạn thao tác). */
 export function AuthError({ children }: { children: ReactNode }) {
+  const textChild = typeof children === "string" ? children : null;
+  const { displayMessage } = useLiveCountdownText(textChild);
+  if (textChild !== null && !displayMessage) return null;
   return (
-    <p className="auth-error" role="alert">
-      {children}
+    <p className="auth-error" role="alert" style={{ fontVariantNumeric: "tabular-nums" }}>
+      {textChild !== null ? displayMessage : children}
     </p>
   );
 }
