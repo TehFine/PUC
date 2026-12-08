@@ -3501,14 +3501,14 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   html:root:has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
   ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
   )),
   html:root:has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
   ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
   )) body {
     background: #ffffff !important;
     background-color: #ffffff !important;
@@ -3518,8 +3518,8 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   html:root:has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing)
   ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
   )) :is(.app-shell, .app-header::before, .pt-app, .pt-topbar, .pt-topbar::before) {
     background: #ffffff !important;
     background-color: #ffffff !important;
@@ -3968,22 +3968,24 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ── Khung camera quét mã QR gọn chiều dọc, tràn ngang tức thì trên di động và Laptop ── */
+/* ── Khung camera quét mã QR toàn màn hình trên di động và tràn dọc ngăn kéo trên Laptop ── */
 @media screen and (max-width: 759px) {
-  html body .modal-overlay.pt-sheet-backdrop:has(>.qr-scanner-modal:not(.has-dossier-result)) {
-    align-items: flex-end !important;
+  html body .modal-overlay.pt-sheet-backdrop:has(>.qr-scanner-modal) {
+    align-items: stretch !important;
+    padding: 0 !important;
   }
 
-  html body .modal.pt-sheet.qr-scanner-modal:not(.has-dossier-result) {
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: calc(100vh - 16px - env(safe-area-inset-top, 0px)) !important;
-    max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px)) !important;
-    border-radius: var(--r-lg) var(--r-lg) 0 0 !important;
+  html body .modal.pt-sheet.qr-scanner-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: 100% !important;
+    border-radius: 0 !important;
   }
 
-  html body .modal.pt-sheet.qr-scanner-modal:not(.has-dossier-result)>.modal-topbar>.modal-header {
-    padding: 14px 18px 12px !important;
+  html body .modal.pt-sheet.qr-scanner-modal>.modal-topbar>.modal-header {
+    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px !important;
   }
 }
 
@@ -4006,13 +4008,31 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   overflow: hidden !important;
 }
 
+html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-fallback)>.modal-body.pt-sheet-body {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.qr-scanner-fallback {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--shadow-card-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .qr-scanner-stage {
   position: relative;
   width: 100%;
-  flex: 0 0 auto;
-  height: clamp(268px, 38vh, 316px);
-  height: clamp(268px, 38dvh, 316px);
-  min-height: 0;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 200px;
   border-radius: 0;
   overflow: hidden;
   background: #0b1220;
@@ -4058,28 +4078,30 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   top: 50%;
   left: 50%;
   z-index: 3;
-  width: min(180px, 50vw);
-  height: min(180px, 50vw);
-  transform: translate(-50%, calc(-50% - 12px));
+  width: min(224px, 60vw);
+  height: min(224px, 60vw);
+  transform: translate(-50%, calc(-50% - 14px));
   border: 2px solid rgba(74, 222, 128, 0.92);
-  border-radius: 8px;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.34);
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.36);
   pointer-events: none;
 }
 
 .qr-scanner-caption {
   position: absolute;
-  bottom: 10px;
+  bottom: 16px;
   left: 16px;
   right: 16px;
   z-index: 4;
+  max-width: 360px;
+  margin-inline: auto;
   text-align: center;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: #f8fafc;
   background: rgba(15, 23, 42, 0.74);
-  padding: 6px 12px;
-  border-radius: 6px;
+  padding: 7px 14px;
+  border-radius: var(--r-btn);
   pointer-events: none;
 }
 
@@ -4088,6 +4110,7 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-top: 14px;
+  flex-shrink: 0;
 }
 
 .qr-scanner-modal.is-camera-stage .qr-scanner-controls,
@@ -4098,6 +4121,10 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
   background: var(--surface-sheet, #eeeef2);
 }
 
+.qr-scanner-feedback {
+  flex-shrink: 0;
+}
+
 .qr-scanner-modal.is-camera-stage .qr-scanner-feedback,
 .qr-scanner-modal:has(.qr-scanner-stage) .qr-scanner-feedback {
   padding: 0 18px 14px;
@@ -4105,14 +4132,14 @@ html body .modal.pt-sheet.qr-scanner-modal:has(.qr-scanner-stage)>.modal-body.pt
 
 @media screen and (min-width: 760px) {
   .qr-scanner-stage {
-    flex: 0 0 auto;
-    height: clamp(290px, 40vh, 344px);
-    height: clamp(290px, 40dvh, 344px);
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 260px;
   }
 
   .qr-scanner-reticle {
-    width: 188px;
-    height: 188px;
+    width: 236px;
+    height: 236px;
   }
 
   .qr-scanner-modal.is-camera-stage .qr-scanner-controls,

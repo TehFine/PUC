@@ -494,20 +494,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
           <>
             {mode === "camera" ? (
               effectiveCameraError ? (
-                <div
-                  style={{
-                    position: "relative",
-                    borderRadius: 8,
-                    overflow: "hidden",
-                    background: "#ffffff",
-                    border: "none",
-                    boxShadow: "var(--shadow-card-sm)",
-                    minHeight: 240,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
+                <div className="qr-scanner-fallback">
                   <div
                     style={{
                       padding: "22px 20px 24px",
@@ -586,11 +573,14 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
               )
             ) : (
               <form
+                autoComplete="off"
                 onSubmit={handleManualSubmit}
                 style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 8, alignItems: "stretch" }}
               >
                 <input
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   className="filter-input"
                   style={{ width: "100%", minWidth: 0, minHeight: 42 }}
                   placeholder="Dán đường dẫn QR hoặc nhập mã lô (VD: LH-2024-038)"

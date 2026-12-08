@@ -2334,14 +2334,14 @@ html[data-perf="lite"] .pt-diary-task-label {
   html:root:has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
   ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
   )),
   html:root:has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
   ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet, > .qr-scanner-modal:not(.has-dossier-result))),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing):not(:has(> .qr-scanner-modal:not(.has-dossier-result)))
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
+    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
   )) body {
     background: #ffffff !important;
     background-color: #ffffff !important;

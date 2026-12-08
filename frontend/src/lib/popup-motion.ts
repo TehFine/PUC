@@ -38,12 +38,6 @@ export function syncViewportTopSurfaceColor(): void {
       if (!panel) continue;
       if (panel.classList.contains("is-closing") || panel.dataset.closing === "true") continue;
       if (panel.matches(PARTIAL_MOBILE_SHEET_SELECTOR)) continue;
-      if (
-        panel.classList.contains("qr-scanner-modal") &&
-        !panel.classList.contains("has-dossier-result")
-      ) {
-        continue;
-      }
 
       activeSheetDragging = panel.dataset.dragging === "true";
       if (panel.matches(".hh-profile-sheet, .broadcast-notice-modal, .sw-side-drawer")) {
