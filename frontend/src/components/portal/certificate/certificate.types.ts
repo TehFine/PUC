@@ -25,8 +25,11 @@ export interface LabTestCertificateItem {
   reportHash?: string | null;
 }
 
+export type CertificateViewMode = "both" | "system" | "original";
+
 export interface LabTestCertificateModalProps {
   test: LabTestCertificateItem;
+  initialViewMode?: CertificateViewMode;
   onClose: () => void;
 }
 

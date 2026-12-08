@@ -62,6 +62,7 @@ export default function Testing() {
   const [page, setPage] = usePersistedState("admin:testing:page", 1);
 
   const [deleting, setDeleting] = useState<LabTestRecord | null>(null);
+  const [selectedViewMode, setSelectedViewMode] = useState<"both" | "original">("both");
   const [chartsReady, setChartsReady] = useState(false);
 
   useEffect(() => {
@@ -418,20 +419,24 @@ export default function Testing() {
                             <button
                               type="button"
                               className="btn btn-outline btn-sm"
-                              onClick={() => setSelectedTest(t)}
+                              onClick={() => {
+                                setSelectedViewMode("both");
+                                setSelectedTest(t);
+                              }}
                             >
                               Xem phiếu
                             </button>
                             {isSafeMediaUrl(t.scanUrl) && (
-                              <a
-                                href={t.scanUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                              <button
+                                type="button"
                                 className="btn btn-outline btn-sm"
-                                style={{ textDecoration: "none" }}
+                                onClick={() => {
+                                  setSelectedViewMode("original");
+                                  setSelectedTest(t);
+                                }}
                               >
-                                Bản scan
-                              </a>
+                                Bản PDF gốc
+                              </button>
                             )}
                             {canUpdate && (
                               <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(t)}>
@@ -456,7 +461,13 @@ export default function Testing() {
         </>
       )}
 
-      {selectedTest && <LabTestCertificateModal test={selectedTest} onClose={() => setSelectedTest(null)} />}
+      {selectedTest && (
+        <LabTestCertificateModal
+          test={selectedTest}
+          initialViewMode={selectedViewMode}
+          onClose={() => setSelectedTest(null)}
+        />
+      )}
 
       {editing && (
         <LabTestFormModal

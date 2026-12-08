@@ -32,6 +32,7 @@ coverage/
 .next/
 .next-dev/
 out/
+frontend/public/pdf.worker.min.js
 *.tsbuildinfo
 next-env.d.ts
 __pycache__/

@@ -61,6 +61,62 @@ export function jpegBytesToA4PdfBlob(
   return new Blob(chunks, { type: "application/pdf" });
 }
 
+/**
+ * Chuẩn hóa tệp ảnh chụp bản scan phiếu kiểm nghiệm (JPG, PNG, WEBP) thành tệp PDF 1.4 chuẩn khổ A4 dọc,
+ * căn giữa có lề trang trắng sạch mà không cắt mất chữ ký hay con dấu phòng Lab.
+ */
+export async function convertImageBlobToA4PdfBlob(imageBlob: Blob): Promise<Blob> {
+  const a4W = 1240;
+  const a4H = 1754;
+  const margin = 36;
+  const objectUrl = URL.createObjectURL(imageBlob);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.decoding = "async";
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Không đọc được tệp ảnh scan."));
+      el.src = objectUrl;
+    });
+    const srcW = img.naturalWidth || img.width;
+    const srcH = img.naturalHeight || img.height;
+    if (!srcW || !srcH) {
+      throw new Error("Kích thước ảnh scan không hợp lệ.");
+    }
+
+    const canvas = document.createElement("canvas");
+    canvas.width = a4W;
+    canvas.height = a4H;
+    try {
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (!ctx) throw new Error("Không khởi tạo được khung vẽ PDF A4.");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, a4W, a4H);
+
+      const maxBoxW = a4W - margin * 2;
+      const maxBoxH = a4H - margin * 2;
+      const fitScale = Math.min(maxBoxW / srcW, maxBoxH / srcH);
+      const drawW = Math.max(1, Math.round(srcW * fitScale));
+      const drawH = Math.max(1, Math.round(srcH * fitScale));
+      const drawX = Math.round((a4W - drawW) / 2);
+      const drawY = Math.round((a4H - drawH) / 2);
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      const jpegBlob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, "image/jpeg", 0.88),
+      );
+      if (!jpegBlob) throw new Error("Không mã hóa được trang PDF A4.");
+      const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+      return jpegBytesToA4PdfBlob(jpegBytes, a4W, a4H);
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
 /** Thu thập quy tắc CSS an toàn cho foreignObject (bỏ @import / @font-face ngoài để không làm bẩn Canvas). */
 export function collectEmbeddedCssForSvg(): string {
   const chunks: string[] = [

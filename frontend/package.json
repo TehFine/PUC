@@ -7,9 +7,9 @@
   },
   "scripts": {
     "icons:generate": "node scripts/generate-inline-icons.mjs",
-    "predev": "node scripts/generate-inline-icons.mjs",
+    "predev": "node scripts/generate-inline-icons.mjs && node scripts/sync-pdf-worker.mjs",
     "dev": "next dev",
-    "prebuild": "node scripts/generate-inline-icons.mjs",
+    "prebuild": "node scripts/generate-inline-icons.mjs && node scripts/sync-pdf-worker.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
@@ -22,6 +22,7 @@
     "leaflet": "^1.9.4",
     "lucide-react": "^1.61.0",
     "next": "16.4.6",
+    "pdfjs-dist": "^6.5.438",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0",

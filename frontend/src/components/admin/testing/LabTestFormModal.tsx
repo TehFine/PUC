@@ -9,6 +9,7 @@ import { api, errorMessage } from "@/lib/api-client";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
 import { LAB_RESULT, optionsOf } from "@/components/admin/shared/labels";
+import { convertImageBlobToA4PdfBlob } from "@/components/portal/certificate/certificate-pdf-export";
 import { ALLOWED_IMAGE_MIMES, uploadOptimizedFile } from "@/components/portal/shared/media";
 import type { LabRecordStatus, LabResult, LabTestRecord } from "@/types/testing";
 import { isSafeMediaUrl } from "@/utils/url-safety";
@@ -64,23 +65,40 @@ export default function LabTestFormModal({
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || uploadingScan) return;
-    if (file.type !== "application/pdf" && !ALLOWED_IMAGE_MIMES.has(file.type)) {
+    const isPdf = file.type === "application/pdf" || (!file.type && /\.pdf$/i.test(file.name));
+    if (!isPdf && !ALLOWED_IMAGE_MIMES.has(file.type)) {
       setUploadError("Chỉ nhận tệp PDF hoặc ảnh JPG, PNG, WEBP.");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      setUploadError("Tệp scan phiếu kiểm nghiệm không được vượt quá 10 MB.");
+      setUploadError("Tệp kết quả kiểm nghiệm không được vượt quá 10 MB.");
       return;
     }
     setUploadingScan(true);
     setUploadError(null);
     try {
-      const uploaded = await uploadOptimizedFile(file, "lab");
+      let uploadTarget: File = file;
+      if (!isPdf) {
+        const pdfBlob = await convertImageBlobToA4PdfBlob(file);
+        const cleanStem =
+          (file.name || "phieu-kiem-nghiem")
+            .replace(/\.[a-z0-9]+$/i, "")
+            .replace(/[^A-Za-z0-9_-]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "phieu-kiem-nghiem";
+        uploadTarget = new File([pdfBlob], `${cleanStem}-a4.pdf`, {
+          type: "application/pdf",
+        });
+      }
+      const uploaded = await uploadOptimizedFile(uploadTarget, "lab");
       setScanAttachmentId(uploaded.id);
       setScanUrl(uploaded.url);
-      toast.success("Đã tải lên bản scan giấy kiểm nghiệm.");
+      toast.success(
+        isPdf
+          ? "Đã tải lên tệp PDF kết quả kiểm nghiệm gốc."
+          : "Đã chuẩn hóa ảnh scan sang định dạng PDF khổ A4 và tải lên.",
+      );
     } catch (err) {
-      setUploadError(errorMessage(err, "Không thể tải tệp scan lên máy chủ."));
+      setUploadError(errorMessage(err, "Không thể tải tệp kết quả kiểm nghiệm lên máy chủ."));
     } finally {
       setUploadingScan(false);
     }
@@ -265,7 +283,7 @@ export default function LabTestFormModal({
         />
 
         <div className="form-group">
-          <label>Bản scan phiếu gốc (PDF, JPG, PNG)</label>
+          <label>Tệp kết quả kiểm nghiệm gốc (PDF hoặc ảnh scan tự chuyển sang PDF A4)</label>
           <input
             ref={scanInputRef}
             type="file"
@@ -309,7 +327,7 @@ export default function LabTestFormModal({
                     textDecoration: "none",
                   }}
                 >
-                  Xem tệp
+                  Xem bản PDF
                 </a>
               )}
               <button

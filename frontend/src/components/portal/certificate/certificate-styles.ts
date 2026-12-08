@@ -39,12 +39,50 @@ export const CERTIFICATE_MODAL_CSS = `
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 16px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 10px 14px;
   background: #1e293b;
   color: #ffffff;
   border-radius: 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.cert-view-mode-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.cert-view-mode-switch::-webkit-scrollbar {
+  display: none;
+}
+.cert-view-mode-btn {
+  height: 30px;
+  padding: 0 11px;
+  border: none;
+  outline: none;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.cert-view-mode-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+}
+.cert-view-mode-btn.is-active {
+  background: #ffffff;
+  color: #0f172a;
 }
 .cert-toolbar-left {
   display: flex;
@@ -823,6 +861,22 @@ html[data-perf="lite"] .cert-m-red-stamp {
   .cert-paper * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+  }
+  .cert-scan-deck {
+    max-width: none !important;
+    margin: 0 !important;
+    gap: 0 !important;
+  }
+  .cert-scan-page-block {
+    break-before: page !important;
+    page-break-before: always !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    margin: 0 !important;
+  }
+  .cert-scan-a4-sheet {
+    border: none !important;
+    box-shadow: none !important;
   }
 }
 `;

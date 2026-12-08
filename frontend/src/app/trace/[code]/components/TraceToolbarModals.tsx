@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
@@ -53,6 +53,11 @@ const PlotMapModal = dynamic(() => import("@/components/portal/PlotMapModal"), {
 const FieldAuditGpsCheckCard = dynamic(() => import("../FieldAuditGpsCheckCard"), {
   ssr: false,
 });
+const LabScanPdfPages = dynamic(
+  () =>
+    import("@/components/portal/certificate/LabScanPdfPages").then((m) => m.LabScanPdfPages),
+  { ssr: false },
+);
 
 export function TraceTopbar({ lang }: { lang: TraceLang }) {
   const t = TRACE_UI_COPY[lang];
@@ -687,6 +692,7 @@ export function TraceExternalToolsSection({
   const t = TRACE_UI_COPY[lang];
   const docCopy = DOSSIER_SHEET_COPY[lang];
   const communeContrib = data.communeLotContributions ?? null;
+  const [showLabScanPdf, setShowLabScanPdf] = useState(false);
 
   const mapToggleLabel =
     authorizedMapParcels.length > 0
@@ -751,20 +757,36 @@ export function TraceExternalToolsSection({
         </div>
       )}
 
+      {showLabScanPdf && firstLab && isSafeMediaUrl(firstLab.scanUrl) && (
+        <div className="tr-doc-external-map no-print" style={{ marginBottom: 14 }}>
+          <LabScanPdfPages
+            scanUrl={firstLab.scanUrl}
+            safeCode={(firstLab.code || "lab").replace(/[^a-zA-Z0-9-_]+/g, "-")}
+            labName={firstLab.lab}
+            lang={lang}
+          />
+        </div>
+      )}
+
       <div className="tr-doc-external-bar no-print">
         <div className="tr-doc-ext-group">
           <button type="button" className="tr-doc-act-btn" onClick={onToggleZoneMap}>
             {mapToggleLabel}
           </button>
           {firstLab && isSafeMediaUrl(firstLab.scanUrl) && (
-            <a
-              href={firstLab.scanUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="tr-doc-act-btn"
+              onClick={() => setShowLabScanPdf((prev) => !prev)}
             >
-              {docCopy.viewLabScanLabel}
-            </a>
+              {showLabScanPdf
+                ? lang === "zh"
+                  ? "收起原始 PDF 报告"
+                  : lang === "en"
+                    ? "Hide lab PDF report"
+                    : "Thu gọn bản PDF Lab"
+                : docCopy.viewLabScanLabel}
+            </button>
           )}
           {firstLab &&
             !isSafeMediaUrl(firstLab.scanUrl) &&

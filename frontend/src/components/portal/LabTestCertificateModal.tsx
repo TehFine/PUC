@@ -18,10 +18,12 @@ import { CertificateMobileA4Stack } from "./certificate/CertificateMobileA4Stack
 import { exportCertPaperToPdf } from "./certificate/certificate-pdf-export";
 import { CERTIFICATE_MODAL_CSS } from "./certificate/certificate-styles";
 import {
+  type CertificateViewMode,
   evaluateCertificateData,
   type LabTestCertificateItem,
   type LabTestCertificateModalProps,
 } from "./certificate/certificate.types";
+import { LabScanPdfPages } from "./certificate/LabScanPdfPages";
 import { useIsDesktopViewport } from "./ui";
 import { useSheetSwipe } from "./use-sheet-swipe";
 
@@ -29,6 +31,7 @@ export type { LabTestCertificateItem, LabTestCertificateModalProps };
 
 export default function LabTestCertificateModal({
   test,
+  initialViewMode = "both",
   onClose,
 }: LabTestCertificateModalProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
@@ -36,6 +39,7 @@ export default function LabTestCertificateModal({
   const backdropRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
+  const scanSectionRef = useRef<HTMLDivElement>(null);
   const backdropDownRef = useRef<boolean>(false);
   const closingRef = useRef<boolean>(false);
   const onCloseRef = useRef(onClose);
@@ -93,6 +97,25 @@ export default function LabTestCertificateModal({
     safeCode,
     watermarkCenterText,
   } = evalData;
+
+  const [viewMode, setViewMode] = useState<CertificateViewMode>(() =>
+    safeScanUrl ? initialViewMode : "system",
+  );
+  const effectiveViewMode: CertificateViewMode = safeScanUrl ? viewMode : "system";
+  const showSystemA4 = effectiveViewMode === "both" || effectiveViewMode === "system";
+  const showOriginalPdf = Boolean(safeScanUrl) && (effectiveViewMode === "both" || effectiveViewMode === "original");
+
+  const scrollToOriginalPdf = useCallback(() => {
+    if (!safeScanUrl) return;
+    if (viewMode === "system") {
+      setViewMode("both");
+      window.setTimeout(() => {
+        scanSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+      return;
+    }
+    scanSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [safeScanUrl, viewMode]);
 
   // Tạo URL QR Code truy xuất hồ sơ kiểm nghiệm gốc (lazy-load thư viện qrcode)
   useEffect(() => {
@@ -153,7 +176,7 @@ export default function LabTestCertificateModal({
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", scheduleMeasure);
     };
-  }, [isDesktop]);
+  }, [isDesktop, showSystemA4]);
 
   useBackLayer(true, handleClose);
 
@@ -217,17 +240,47 @@ export default function LabTestCertificateModal({
       <div ref={containerRef} className="cert-modal-container">
         {/* THANH ĐIỀU KHIỂN THAO TÁC NGOÀI TỜ GIẤY (NO-PRINT) */}
         <div ref={toolbarRef} className="cert-toolbar no-print">
+          {safeScanUrl ? (
+            <div className="cert-view-mode-switch" role="group" aria-label="Chế độ hiển thị phiếu kiểm nghiệm">
+              <button
+                type="button"
+                className={`cert-view-mode-btn ${effectiveViewMode === "both" ? "is-active" : ""}`}
+                onClick={() => setViewMode("both")}
+              >
+                Song song 2 bản
+              </button>
+              <button
+                type="button"
+                className={`cert-view-mode-btn ${effectiveViewMode === "system" ? "is-active" : ""}`}
+                onClick={() => setViewMode("system")}
+              >
+                Phiếu A4 hệ thống
+              </button>
+              <button
+                type="button"
+                className={`cert-view-mode-btn ${effectiveViewMode === "original" ? "is-active" : ""}`}
+                onClick={() => setViewMode("original")}
+              >
+                Bản PDF gốc
+              </button>
+            </div>
+          ) : (
+            <div className="cert-toolbar-left" />
+          )}
+
           <div className="cert-toolbar-right">
-            <button
-              type="button"
-              className="cert-btn-action"
-              onClick={() => void handleDownloadPdf()}
-              disabled={downloading}
-              title="Tải file PDF phiếu kiểm nghiệm khổ A4 về máy"
-            >
-              <Download size={15} />
-              <span>{downloading ? "Đang tải…" : "Tải PDF"}</span>
-            </button>
+            {showSystemA4 && (
+              <button
+                type="button"
+                className="cert-btn-action"
+                onClick={() => void handleDownloadPdf()}
+                disabled={downloading}
+                title="Tải file PDF phiếu trích xuất khổ A4 về máy"
+              >
+                <Download size={15} />
+                <span>{downloading ? "Đang tải…" : "Tải PDF phiếu A4"}</span>
+              </button>
+            )}
             <button
               type="button"
               className="cert-btn-print"
@@ -238,20 +291,20 @@ export default function LabTestCertificateModal({
               <Printer size={15} />
               <span className="cert-btn-print-label">In</span>
             </button>
+            <button
+              type="button"
+              className="cert-btn-close"
+              onClick={handleClose}
+              title="Đóng (Esc)"
+              aria-label="Đóng"
+            >
+              <CloseCircleIcon size={26} />
+            </button>
           </div>
-
-          <button
-            type="button"
-            className="cert-btn-close"
-            onClick={handleClose}
-            title="Đóng (Esc)"
-            aria-label="Đóng"
-          >
-            <CloseCircleIcon size={26} />
-          </button>
         </div>
 
         {/* 1. BẢN DESKTOP & PRINT: 1 TỜ GIẤY A4 CHUẨN PHẲNG (790 x 1117) */}
+        {showSystemA4 && (
         <div className="cert-paper-shadow-wrap cert-desktop-only">
           <div ref={paperRef} className="cert-paper">
             <div className="cert-watermark" aria-hidden="true">
@@ -539,14 +592,20 @@ export default function LabTestCertificateModal({
                 {safeScanUrl ? (
                   <>
                     {" "}(
-                    <a
-                      href={safeScanUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="cert-verify-inline-link"
+                    <button
+                      type="button"
+                      onClick={scrollToOriginalPdf}
+                      className="cert-verify-inline-link no-print"
+                      style={{
+                        border: "none",
+                        background: "none",
+                        padding: 0,
+                        font: "inherit",
+                        cursor: "pointer",
+                      }}
                     >
-                      mở bản scan PDF đính kèm
-                    </a>
+                      xem bản PDF gốc đính kèm bên dưới
+                    </button>
                     ).
                   </>
                 ) : (
@@ -569,16 +628,29 @@ export default function LabTestCertificateModal({
             </div>
           </div>
         </div>
+        )}
 
         {/* 2. BẢN MOBILE (< 760PX): 2 TỜ GIẤY CHUẨN TỶ LỆ A4 (210 : 297) LIỀN MẠCH */}
-        {!isDesktop && (
+        {!isDesktop && showSystemA4 && (
           <CertificateMobileA4Stack
             mobileStackRef={mobileStackRef}
             sheetScale={sheetScale}
             test={test}
             evalData={evalData}
             qrDataUrl={qrDataUrl}
+            onFocusOriginalPdf={safeScanUrl ? scrollToOriginalPdf : undefined}
           />
+        )}
+
+        {/* 3. BẢN PDF KẾT QUẢ GỐC ĐÍNH KÈM HIỂN THỊ TRỰC TIẾP TRÊN GIAO DIỆN */}
+        {showOriginalPdf && safeScanUrl && (
+          <div ref={scanSectionRef}>
+            <LabScanPdfPages
+              scanUrl={safeScanUrl}
+              safeCode={safeCode}
+              labName={test.lab}
+            />
+          </div>
         )}
       </div>
 

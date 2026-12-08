@@ -11,6 +11,7 @@ interface CertificateMobileA4StackProps {
   test: LabTestCertificateItem;
   evalData: EvaluatedCertificateData;
   qrDataUrl: string;
+  onFocusOriginalPdf?: () => void;
 }
 
 export function CertificateMobileA4Stack({
@@ -19,6 +20,7 @@ export function CertificateMobileA4Stack({
   test,
   evalData,
   qrDataUrl,
+  onFocusOriginalPdf,
 }: CertificateMobileA4StackProps) {
   const {
     isPass,
@@ -33,6 +35,7 @@ export function CertificateMobileA4Stack({
     pucCodeDisplay,
     hasRealPuc,
     cultivationAddress,
+    safeScanUrl,
     year,
     watermarkCenterText,
   } = evalData;
@@ -388,7 +391,29 @@ export function CertificateMobileA4Stack({
             <div className="cert-verify-summary-note">
               Tài liệu này là bản trích xuất dữ liệu hệ thống của HTX Nông nghiệp Cư Né, không thay
               thế chữ ký và con dấu pháp nhân trên phiếu kết quả gốc. Vui lòng đối chiếu trực tiếp
-              bản scan PDF gốc của phòng thử nghiệm ISO/IEC 17025 khi làm thủ tục kiểm dịch.
+              bản PDF gốc của phòng thử nghiệm ISO/IEC 17025 khi làm thủ tục kiểm dịch
+              {safeScanUrl && onFocusOriginalPdf ? (
+                <>
+                  {" "}(
+                  <button
+                    type="button"
+                    onClick={onFocusOriginalPdf}
+                    className="cert-verify-inline-link"
+                    style={{
+                      border: "none",
+                      background: "none",
+                      padding: 0,
+                      font: "inherit",
+                      cursor: "pointer",
+                    }}
+                  >
+                    xem bản PDF gốc đính kèm bên dưới
+                  </button>
+                  ).
+                </>
+              ) : (
+                "."
+              )}
             </div>
           </div>
 
