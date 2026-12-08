@@ -748,7 +748,6 @@ export function TraceExternalToolsSection({
             radiusMeters={pub.growingZone.coarseMap.radiusMeters}
             zoom={pub.growingZone.coarseMap.zoom}
             label={pub.growingZone.coarseMap.label}
-            privacyNote={pub.growingZone.coarseMap.privacyNote}
             pucCode={pub.growingZone.pucCode}
             adminLocation={localizeAdminLocation(pub.growingZone.adminLocation, lang)}
             lang={lang}

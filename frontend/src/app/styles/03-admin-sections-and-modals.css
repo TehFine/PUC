@@ -2858,10 +2858,11 @@ code {
   }
 }
 
-/* Leaflet – khử xung đột transition CSS trên mảnh bản đồ để không bao giờ nháy mảng tối khi thu phóng */
+/* Leaflet - khử đường kẻ trắng hạ điểm ảnh trên Mobile (`mix-blend-mode: plus-lighter` & nền `#ddd` của Leaflet 1.9) và chống nháy mảng tối khi thu phóng */
 .leaflet-container {
-  font-family: var(--font-inter), sans-serif !important;
-  background-color: #15221c;
+  font-family: var(--font-bai-jamjuree), "Bai Jamjuree", sans-serif !important;
+  background: #15221c !important;
+  background-color: #15221c !important;
 }
 
 .leaflet-tile-container {
@@ -2870,8 +2871,12 @@ code {
   -webkit-backface-visibility: hidden;
 }
 
+.leaflet-container img.leaflet-tile,
 .leaflet-tile,
 .leaflet-fade-anim .leaflet-tile {
+  mix-blend-mode: normal !important;
+  outline: none !important;
+  border: none !important;
   transition: none !important;
   will-change: auto !important;
   backface-visibility: hidden;
@@ -2879,18 +2884,19 @@ code {
 }
 
 .leaflet-popup-content-wrapper {
-  border-radius: var(--r-lg) !important;
-  box-shadow: var(--shadow-card) !important;
-  border: none !important;
+  border-radius: 6px !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18) !important;
+  border: 1px solid rgba(20, 55, 47, 0.12) !important;
   outline: none !important;
   padding: 0 !important;
 }
 
 .leaflet-popup-content {
-  margin: 13px 16px !important;
+  margin: 12px 14px !important;
   font-size: 12.5px !important;
-  line-height: 1.5 !important;
-  width: auto !important;
+  line-height: 1.48 !important;
+  width: max-content !important;
+  max-width: min(268px, calc(100vw - 56px)) !important;
 }
 
 .leaflet-popup-tip {

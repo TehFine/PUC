@@ -39,7 +39,6 @@ export interface CoarseZoneOverviewMapProps {
   radiusMeters: number;
   zoom?: number;
   label: string;
-  privacyNote?: string;
   pucCode: string;
   adminLocation?: string;
   lang?: TraceLang;
@@ -244,13 +243,8 @@ export default function CoarseZoneOverviewMap({
         ? "Reset View"
         : "Về tâm vùng";
 
-  const footerNote = hasParcelBoundaries
-    ? lang === "zh"
-      ? "三级监管权限下直接显示农户地块真实卫星边界；点击地块可查看核定信息。"
-      : lang === "en"
-        ? "Live satellite imagery showing exact parcel boundaries under Tier-3 authority access; click a parcel to inspect details."
-        : "Ảnh vệ tinh thực địa hiển thị trực tiếp ranh giới thửa đất của hộ theo quyền tra cứu Cấp 3; bấm vào từng thửa để xem thông số chi tiết."
-    : t.coarsePrivacyNote;
+  const showSubMetaOnChip = validParcels.length <= 3;
+  const enableParcelPopup = hasParcelBoundaries && !showSubMetaOnChip;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -295,7 +289,6 @@ export default function CoarseZoneOverviewMap({
 
       if (hasParcelBoundaries) {
         const combinedBounds = L.latLngBounds([]);
-        const showSubMetaOnChip = validParcels.length <= 3;
         const showChipOnMap = validParcels.length <= 18;
 
         const buildPopupHtml = (p: AuthorizedTraceParcel) => {
@@ -305,10 +298,10 @@ export default function CoarseZoneOverviewMap({
           const varLbl = lang === "zh" ? "品种" : lang === "en" ? "Variety" : "Giống";
           const rows: string[] = [];
           if (p.householdName) {
-            rows.push(`<div><span>${ownerLbl}:</span> <strong>${escapeHtml(p.householdName)}</strong></div>`);
+            rows.push(`<div class="tr-parcel-popup-row"><span>${ownerLbl}</span><strong>${escapeHtml(p.householdName)}</strong></div>`);
           }
           if (p.areaHa !== null && p.areaHa !== undefined && p.areaHa > 0) {
-            rows.push(`<div><span>${areaLbl}:</span> <strong>${escapeHtml(String(p.areaHa))} ha</strong></div>`);
+            rows.push(`<div class="tr-parcel-popup-row"><span>${areaLbl}</span><strong>${escapeHtml(String(p.areaHa))} ha</strong></div>`);
           }
           if (p.sheetNo || p.parcelNo) {
             const cadVal =
@@ -316,21 +309,21 @@ export default function CoarseZoneOverviewMap({
                 ? `第 ${p.sheetNo || "-"} 图 / 第 ${p.parcelNo || "-"} 号`
                 : lang === "en"
                   ? `Sheet ${p.sheetNo || "-"} / Parcel ${p.parcelNo || "-"}`
-                  : `Tờ ${p.sheetNo || "-"} / Thửa ${p.parcelNo || "-"}`;
-            rows.push(`<div><span>${cadLbl}:</span> <strong>${escapeHtml(cadVal)}</strong></div>`);
+                  : `Tờ ${p.sheetNo || "-"}, Thửa ${p.parcelNo || "-"}`;
+            rows.push(`<div class="tr-parcel-popup-row"><span>${cadLbl}</span><strong>${escapeHtml(cadVal)}</strong></div>`);
           }
           if (p.variety) {
-            rows.push(`<div><span>${varLbl}:</span> <strong>${escapeHtml(p.variety)}</strong></div>`);
+            rows.push(`<div class="tr-parcel-popup-row"><span>${varLbl}</span><strong>${escapeHtml(p.variety)}</strong></div>`);
           }
           return `<div class="tr-parcel-popup">
             <div class="tr-parcel-popup-code">${escapeHtml(p.plotCode)}</div>
-            ${rows.join("")}
+            <div class="tr-parcel-popup-rows">${rows.join("")}</div>
           </div>`;
         };
 
         for (const p of validParcels) {
           const { stroke, fill } = resolveParcelColors(p.status);
-          const popupHtml = buildPopupHtml(p);
+          const popupHtml = enableParcelPopup ? buildPopupHtml(p) : null;
           let labelPoint: Leaflet.LatLng | null = null;
           let drewPolygon = false;
 
@@ -338,6 +331,7 @@ export default function CoarseZoneOverviewMap({
             try {
               const parsed = JSON.parse(p.geometryJson) as GeoJsonObject;
               const geoLayer = L.geoJSON(parsed, {
+                interactive: enableParcelPopup,
                 style: () => ({
                   color: stroke,
                   weight: 2.6,
@@ -348,7 +342,12 @@ export default function CoarseZoneOverviewMap({
               });
               const layerBounds = geoLayer.getBounds();
               if (layerBounds.isValid()) {
-                geoLayer.bindPopup(popupHtml, { maxWidth: 280 });
+                if (popupHtml) {
+                  geoLayer.bindPopup(popupHtml, {
+                    className: "pt-balanced-popup",
+                    maxWidth: 268,
+                  });
+                }
                 geoLayer.addTo(map);
                 combinedBounds.extend(layerBounds);
                 labelPoint = layerBounds.getCenter();
@@ -375,8 +374,14 @@ export default function CoarseZoneOverviewMap({
               weight: 2.5,
               fillColor: fill,
               fillOpacity: 0.42,
+              interactive: enableParcelPopup,
             });
-            marker.bindPopup(popupHtml, { maxWidth: 280 });
+            if (popupHtml) {
+              marker.bindPopup(popupHtml, {
+                className: "pt-balanced-popup",
+                maxWidth: 268,
+              });
+            }
             marker.addTo(map);
             combinedBounds.extend(pt);
             labelPoint = pt;
@@ -397,6 +402,7 @@ export default function CoarseZoneOverviewMap({
             const chipIcon = L.divIcon({
               className: "tr-sat-plaque-icon tr-parcel-chip-icon",
               iconSize: [0, 0],
+              iconAnchor: [0, 0],
               html: `<div class="tr-sat-plaque-card is-parcel-chip">
                 <strong class="tr-sat-plaque-code">${escapeHtml(p.plotCode)}</strong>
                 ${subHtml}
@@ -534,8 +540,6 @@ export default function CoarseZoneOverviewMap({
         role="region"
         aria-label={headerTitle || label}
       />
-
-      <p className="tr-coarse-map-note">{footerNote}</p>
     </div>
   );
 }

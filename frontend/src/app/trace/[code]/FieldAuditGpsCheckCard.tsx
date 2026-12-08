@@ -678,8 +678,8 @@ export default function FieldAuditGpsCheckCard({
                 href={tile.url}
                 x={tile.x}
                 y={tile.y}
-                width={tile.size}
-                height={tile.size}
+                width={tile.size + 1}
+                height={tile.size + 1}
                 preserveAspectRatio="none"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";
@@ -693,8 +693,8 @@ export default function FieldAuditGpsCheckCard({
                 href={tile.url}
                 x={tile.x}
                 y={tile.y}
-                width={tile.size}
-                height={tile.size}
+                width={tile.size + 1}
+                height={tile.size + 1}
                 preserveAspectRatio="none"
                 onError={(e) => {
                   e.currentTarget.style.display = "none";

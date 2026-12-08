@@ -623,7 +623,6 @@ export interface TraceUiCopy {
     coarseRadiusLabel: string;
     coarseCompassNorth: string;
     coarseCenterTag: string;
-    coarsePrivacyNote: string;
   };
   producerPackhouse: {
     title: string;
@@ -872,8 +871,6 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       coarseRadiusLabel: "Phạm vi vùng trồng khoảng 2.5 km",
       coarseCompassNorth: "B",
       coarseCenterTag: "Khu vực trung tâm vùng trồng",
-      coarsePrivacyNote:
-        "Ảnh vệ tinh thực địa khu vực vùng trồng đã đăng ký; không hiển thị ranh giới từng thửa đất cá nhân nhằm bảo mật thông tin nông hộ.",
     },
     producerPackhouse: {
       title: "Đơn vị sản xuất & Cơ sở đóng gói",
@@ -1146,8 +1143,6 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       coarseRadiusLabel: "General zone scope approx. 2.5 km",
       coarseCompassNorth: "N",
       coarseCenterTag: "Growing zone center",
-      coarsePrivacyNote:
-        "Live satellite imagery of the registered growing zone area; individual household plot boundaries remain private.",
     },
     producerPackhouse: {
       title: "Producer & Registered Packhouse",
@@ -1419,8 +1414,6 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       coarseRadiusLabel: "产区概览范围约 2.5 公里",
       coarseCompassNorth: "北",
       coarseCenterTag: "种植区中心位置",
-      coarsePrivacyNote:
-        "展示注册种植区实景卫星影像范围，不公开农户个人果园边界以保护农户隐私。",
     },
     producerPackhouse: {
       title: "生产合作社与注册包装厂",

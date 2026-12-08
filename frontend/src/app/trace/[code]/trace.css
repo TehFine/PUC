@@ -3042,9 +3042,10 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-coarse-map-canvas,
 .tr-coarse-map-placeholder {
   width: 100%;
-  height: clamp(420px, 60vh, 680px);
-  height: clamp(420px, 60dvh, 680px);
-  background: #14261c;
+  height: clamp(380px, 52vh, 520px);
+  height: clamp(380px, 52dvh, 520px);
+  background: #14261c !important;
+  background-color: #14261c !important;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -3078,11 +3079,6 @@ html[data-perf="lite"] .tr-req-modal-close {
   min-height: 0 !important;
 }
 
-.tr-coarse-map-block:is(.is-fullscreen, :fullscreen, :-webkit-full-screen) .tr-coarse-map-note {
-  flex-shrink: 0;
-  padding: 8px max(14px, env(safe-area-inset-right, 14px)) max(10px, env(safe-area-inset-bottom, 10px)) max(14px, env(safe-area-inset-left, 14px));
-}
-
 .tr-coarse-map-canvas:focus,
 .tr-coarse-map-canvas:focus-visible,
 .tr-coarse-map-canvas.leaflet-container:focus,
@@ -3097,6 +3093,10 @@ html[data-perf="lite"] .tr-req-modal-close {
   z-index: 1;
   overflow: hidden;
   border-radius: 0;
+}
+
+.tr-coarse-map-canvas.is-satellite-live img.leaflet-tile {
+  mix-blend-mode: normal !important;
 }
 
 .tr-coarse-map-canvas.is-satellite-live .leaflet-control-zoom {
@@ -3126,11 +3126,11 @@ html[data-perf="lite"] .tr-req-modal-close {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   background: rgba(255, 255, 255, 0.96);
-  border: none;
-  border-radius: var(--r-lg);
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.22);
+  border: 1px solid rgba(20, 55, 47, 0.14);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -3138,14 +3138,18 @@ html[data-perf="lite"] .tr-req-modal-close {
 
 .tr-parcel-chip-icon .tr-sat-plaque-card.is-parcel-chip {
   position: absolute;
+  left: 0;
+  top: 0;
   transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: min(244px, 78vw);
   padding: 4px 9px;
 }
 
 .tr-parcel-popup {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  padding: 12px 14px 13px;
+  min-width: 204px;
+  max-width: min(264px, calc(100vw - 56px));
   font-family: var(--font-bai-jamjuree), "Bai Jamjuree", Arial, Helvetica, sans-serif;
   font-size: 12px;
   line-height: 1.45;
@@ -3154,14 +3158,38 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-parcel-popup-code {
-  font-size: 13px;
+  padding-right: 28px;
+  padding-bottom: 6px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid rgba(20, 55, 47, 0.1);
+  font-size: 13.5px;
   font-weight: 700;
   color: #14372f;
-  margin-bottom: 1px;
+  line-height: 1.3;
 }
 
-.tr-parcel-popup span {
+.tr-parcel-popup-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tr-parcel-popup-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tr-parcel-popup-row span {
   color: #5f6d66;
+  flex-shrink: 0;
+}
+
+.tr-parcel-popup-row strong {
+  color: #121212;
+  font-weight: 600;
+  text-align: right;
 }
 
 .tr-sat-plaque-code {
@@ -3205,16 +3233,6 @@ html[data-perf="lite"] .tr-req-modal-close {
   color: var(--tr-muted);
   margin-top: 0;
   border: none;
-}
-
-.tr-coarse-map-note {
-  margin: 0;
-  padding: 10px 14px;
-  border-top: none;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--tr-muted);
-  background: #ffffff;
 }
 
 .tr-coarse-pin-wrap {
@@ -4377,16 +4395,10 @@ html[data-perf="lite"] .tr-req-modal-close {
 .tr-main>.tr-pass-banner,
 .tr-main>.tr-doc-a4-deck,
 .tr-main>.tr-doc-external-bar,
-.tr-main>.tr-doc-external-audit {
-  width: 100%;
-  max-width: 820px;
-  min-width: 0;
-  margin-inline: auto;
-}
-
+.tr-main>.tr-doc-external-audit,
 .tr-main>.tr-doc-external-map {
   width: 100%;
-  max-width: 100%;
+  max-width: 820px;
   min-width: 0;
   margin-inline: auto;
 }

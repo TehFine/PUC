@@ -646,8 +646,10 @@ interface TileLayerWithInternals {
   _loading?: boolean;
   _fadeFrame?: number;
   options: Leaflet.TileLayerOptions;
+  getTileSize(): Leaflet.Point;
   getTileUrl(coords: Leaflet.Coords): string;
   createTile(coords: Leaflet.Coords, done: Leaflet.DoneCallback): HTMLElement;
+  _initTile?: (tile: HTMLElement) => void;
   _onMoveEnd?: () => void;
   _pruneTiles?: () => void;
   _removeTile?: (key: string) => void;
@@ -675,10 +677,27 @@ const EMPTY_IMAGE_URL =
 function enhanceSeamlessTileLayer(
   L: typeof import("leaflet"),
   layer: Leaflet.TileLayer,
+  options?: { isOverlay?: boolean },
 ): Leaflet.TileLayer {
   const internal = layer as unknown as TileLayerWithInternals;
+  const origInitTile = internal._initTile?.bind(layer);
   const origOnMoveEnd = internal._onMoveEnd?.bind(layer);
   const origTileReady = internal._tileReady?.bind(layer);
+
+  if (origInitTile && !options?.isOverlay) {
+    internal._initTile = function initSeamlessOpaqueTile(
+      this: TileLayerWithInternals,
+      tile: HTMLElement,
+    ) {
+      origInitTile(tile);
+      const size = this.getTileSize();
+      // Bù tràn lề hạ điểm ảnh (+1.25px) cho mảnh nền đục (vệ tinh / địa hình / nền tối), kết hợp
+      // tắt `mix-blend-mode: plus-lighter` của Leaflet 1.9 để triệt tiêu hoàn toàn đường kẻ trắng
+      // trên màn hình Mobile DPR lẻ và trong khung hồ sơ A4 thu nhỏ bằng CSS transform: scale(...).
+      tile.style.width = `${size.x + 1.25}px`;
+      tile.style.height = `${size.y + 1.25}px`;
+    };
+  }
 
   internal.createTile = function createDecodedTile(
     this: TileLayerWithInternals,
@@ -1014,6 +1033,7 @@ export function createLatestSatelliteLayer(
       ...tileOpts,
       zIndex: 5,
     }),
+    { isOverlay: true },
   );
 
   return L.layerGroup([esriImagery, vnHybridLabels]);
@@ -1089,6 +1109,7 @@ export function createBaseLayers(L: typeof import("leaflet")): BaseLayers {
         zIndex: 5,
       },
     ),
+    { isOverlay: true },
   );
 
   // 2. Bản đồ địa hình và giao thông chi tiết tiếng Việt (512x512)
