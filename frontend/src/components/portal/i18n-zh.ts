@@ -341,6 +341,7 @@ const EXACT_MAP: Record<string, string> = {
   "Phun thuốc BVTV": "喷施植保农药",
   "Làm đất & Cải tạo đất": "整地与土壤改良",
   "Xử lý ra hoa & Nuôi đọt": "促花处理与新梢培育",
+  "Thụ phấn": "授粉",
   "Thụ phấn bổ sung": "人工辅助授粉",
   "Tỉa cành & Tỉa quả non": "修剪枝条与疏果",
   "Bao trái sầu riêng": "榴莲套袋护果",

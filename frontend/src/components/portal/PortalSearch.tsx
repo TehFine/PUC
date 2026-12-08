@@ -51,7 +51,7 @@ const ENTRIES: SearchEntry[] = [
     id: "journal-add",
     title: "Ghi nhật ký canh tác",
     where: "Nhật ký",
-    keywords: "ghi nhat ky canh tac cong viec bon phan tuoi nuoc lam co cat tia cham soc vuon chup anh them moi",
+    keywords: "ghi nhat ky canh tac cong viec bon phan tuoi nuoc thu phan lam co cat tia cham soc vuon chup anh them moi",
     target: { kind: "tab", tab: "diary", action: "journal-add" },
     popular: true,
   },

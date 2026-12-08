@@ -50,7 +50,7 @@ export const JOURNAL_ACTIVITIES = [
   "Phun thuốc BVTV",
   "Làm đất & Cải tạo đất",
   "Xử lý ra hoa & Nuôi đọt",
-  "Thụ phấn bổ sung",
+  "Thụ phấn",
   "Tỉa cành & Tỉa quả non",
   "Bao trái sầu riêng",
   "Cắt cỏ & Dọn vườn",

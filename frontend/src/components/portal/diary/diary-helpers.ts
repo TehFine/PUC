@@ -12,7 +12,7 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
   "Phun thuốc BVTV": "/pest-control.png",
   "Làm đất & Cải tạo đất": "/gardening-tools.png",
   "Xử lý ra hoa & Nuôi đọt": "/flowerTakeCare.png",
-  "Thụ phấn bổ sung": "/nectar.png",
+  "Thụ phấn": "/nectar.png",
   "Tỉa cành & Tỉa quả non": "/pruning-shears.png",
   "Bao trái sầu riêng": "/packaging.png",
   "Cắt cỏ & Dọn vườn": "/lawnmower.png",
@@ -32,7 +32,7 @@ export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
   "Phun thuốc BVTV": "/activities/binhxit.webp?v=5",
   "Làm đất & Cải tạo đất": "/activities/quocxoi.webp?v=5",
   "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.webp?v=5",
-  "Thụ phấn bổ sung": "/activities/quetphan.webp?v=5",
+  "Thụ phấn": "/activities/quetphan.webp?v=5",
   "Tỉa cành & Tỉa quả non": "/activities/keoquanon.webp?v=5",
   "Bao trái sầu riêng": "/activities/cotqua.webp?v=5",
   "Cắt cỏ & Dọn vườn": "/activities/catco.webp?v=5",
@@ -60,7 +60,7 @@ const ACTIVITY_KEYWORD_RULES: ReadonlyArray<{ canonical: string; keywords: reado
   { canonical: FERTILIZE_ACTIVITY_NAME, keywords: ["bón phân"] },
   { canonical: "Làm đất & Cải tạo đất", keywords: ["làm đất", "cải tạo đất"] },
   { canonical: "Xử lý ra hoa & Nuôi đọt", keywords: ["ra hoa", "nuôi đọt"] },
-  { canonical: "Thụ phấn bổ sung", keywords: ["thụ phấn"] },
+  { canonical: "Thụ phấn", keywords: ["thụ phấn"] },
   { canonical: "Tỉa cành & Tỉa quả non", keywords: ["tỉa"] },
   { canonical: "Bao trái sầu riêng", keywords: ["bao trái", "cột quả", "cột trái"] },
   { canonical: "Cắt cỏ & Dọn vườn", keywords: ["cắt cỏ", "dọn vườn", "làm cỏ"] },
@@ -280,23 +280,27 @@ export function getSprayPhiStatus(record: Pick<PortalSprayRecord, "sprayedOn" | 
   return { safeDateIso, remainingPhiDays, inIsolation };
 }
 
+function normalizeLegacyDiaryActivityLabel(label: string): string {
+  return label === "Thụ phấn bổ sung" ? "Thụ phấn" : label;
+}
+
 export function resolveInitialActivities(
   draft?: OfflineFieldDraft | null,
   initialActivity?: string,
 ): string[] {
   if (draft?.activities && draft.activities.length > 0) {
-    return draft.activities;
+    return draft.activities.map((a) => normalizeLegacyDiaryActivityLabel(a.trim())).filter(Boolean);
   }
   if (draft?.activity?.trim()) {
     const parts = draft.activity
       .split(",")
-      .map((s) => s.trim())
+      .map((s) => normalizeLegacyDiaryActivityLabel(s.trim()))
       .filter(Boolean);
     const matched = parts.filter((p) => JOURNAL_ACTIVITIES.includes(p));
-    return matched.length > 0 ? matched : [draft.activity.trim()];
+    return matched.length > 0 ? matched : [normalizeLegacyDiaryActivityLabel(draft.activity.trim())];
   }
   if (initialActivity) {
-    return [initialActivity];
+    return [normalizeLegacyDiaryActivityLabel(initialActivity.trim())];
   }
   return [];
 }
