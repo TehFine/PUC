@@ -958,7 +958,7 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
         `Đã xuất: ${usedTons} / ${capTons} tấn (${pct}%)`,
       massBalanceRemainFmt: (remainTons) => `Hạn ngạch còn lại: ${remainTons} tấn`,
       massBalanceNote:
-        "Hệ thống tự động khóa xuất hàng khi tổng sản lượng thu mua chạm trần thẩm định đầu vụ của từng thửa GIS, ngăn chặn triệt để việc trà trộn sầu riêng ngoài vùng vào mã PUC.",
+        "Hệ thống tự động khóa xuất hàng khi tổng sản lượng thu mua chạm trần thẩm định đầu vụ của từng thửa đất, ngăn chặn triệt để việc trà trộn sầu riêng ngoài vùng vào mã PUC.",
     },
     fieldAudit: {
       passBannerKicker: "Chế độ Đoàn Thẩm định Thực địa",

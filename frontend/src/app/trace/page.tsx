@@ -616,7 +616,7 @@ export default function TraceLookupPage() {
               <div className="sw-caption-block">
                 <h3 className="sw-caption-title">Chi cục, Cán bộ xã và Thanh tra</h3>
                 <p className="sw-caption-meta">
-                  <span>Danh sách hộ, ranh giới thửa GIS và nhật ký BVTV</span>
+                  <span>Danh sách hộ, bản đồ thửa đất và nhật ký BVTV</span>
                   <span>Biên bản kiểm tra, ghi nhật ký mọi lượt xem</span>
                 </p>
               </div>

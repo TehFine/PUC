@@ -401,7 +401,7 @@ export function buildPreparedDossierSheetModel(params: {
     lang,
     ac.viewerTier,
     hasSeparateFieldAuditSheet ? "split-audit-a4" : "single-deck",
-    "parties-v2",
+    "parties-v3",
     isOrchardOrHousehold
       ? orchardSteps.map((s) => `${s.stepNo}:${s.detail.length}:${s.statusLabel}`).join(",")
       : visibleLotTimelineSteps
@@ -806,7 +806,7 @@ export function buildPreparedDossierSheetModel(params: {
                 <dt>{plotCopy.rowParcelCoord}</dt>
                 <dd>
                   <div className="tr-doc-kv-gis-wrap">
-                    <span>
+                    <span className="tr-doc-kv-coord-text">
                       {extCopy.coordFmt(
                         Number(plotCenterLat).toFixed(5),
                         Number(plotCenterLng).toFixed(5),
