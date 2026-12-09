@@ -145,17 +145,38 @@ export function consumePendingApprovalTab(): "pending" | "registrations" | "sche
 
 export type AdminJournalTabId = "journal" | "violations";
 const JOURNAL_TAB_STORAGE_KEY = "puc:pending-journal-tab";
+const JOURNAL_RESET_STORAGE_KEY = "puc:pending-journal-reset";
 export const ADMIN_JOURNAL_TAB_EVENT = "admin:journal-tab";
 
-export function requestJournalTab(tab: AdminJournalTabId): void {
+export function requestJournalTab(
+  tab: AdminJournalTabId,
+  options?: { resetFilters?: boolean },
+): void {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(JOURNAL_TAB_STORAGE_KEY, tab);
+    if (options?.resetFilters) {
+      window.sessionStorage.setItem(JOURNAL_RESET_STORAGE_KEY, "1");
+    }
   } catch {
     // ignore storage errors
   }
   requestAdminNavigate("journal");
   window.dispatchEvent(new CustomEvent<AdminJournalTabId>(ADMIN_JOURNAL_TAB_EVENT, { detail: tab }));
+}
+
+export function consumePendingJournalReset(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.sessionStorage.getItem(JOURNAL_RESET_STORAGE_KEY);
+    if (raw === "1") {
+      window.sessionStorage.removeItem(JOURNAL_RESET_STORAGE_KEY);
+      return true;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return false;
 }
 
 export function consumePendingJournalTab(): AdminJournalTabId | null {
@@ -298,6 +319,7 @@ if (typeof window !== "undefined") {
       window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
       window.sessionStorage.removeItem(APPROVAL_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(JOURNAL_TAB_STORAGE_KEY);
+      window.sessionStorage.removeItem(JOURNAL_RESET_STORAGE_KEY);
       window.sessionStorage.removeItem(HARVEST_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(SYSTEM_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(DELETION_REQ_ID_STORAGE_KEY);

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Bell, PublicIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
@@ -15,6 +15,7 @@ import {
   requestSystemTab,
 } from "@/components/admin/shared/counts-events";
 import { DrawerSummaryFooter, EmptyState, Sheet } from "@/components/portal/ui";
+import { refreshMountedApiQueries } from "@/hooks/use-api";
 import {
   invalidateQueries,
   NOTIFICATIONS_PATH,
@@ -196,11 +197,11 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("sub=spray") || link.includes("section=spray")) {
-    requestJournalTab("journal");
+    requestJournalTab("journal", { resetFilters: true });
     return;
   }
   if (item.kind === "protocol" || link.includes("tab=protocol")) {
-    requestJournalTab("journal");
+    requestJournalTab("journal", { resetFilters: true });
     return;
   }
   if (item.kind === "violation" || link.includes("violation")) {
@@ -230,7 +231,7 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("section=journal")) {
-    requestJournalTab("journal");
+    requestJournalTab("journal", { resetFilters: true });
     return;
   }
   requestAdminNavigate("dashboard");
@@ -256,8 +257,26 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
 
   useRealtimeNotifications(enabled);
   const notifications = useSharedQuery<NotificationList>(enabled ? NOTIFICATIONS_PATH : null);
-  const items = notifications.data?.data ?? [];
+  const rawItems = notifications.data?.data;
+  const items = rawItems ?? [];
+  const newestNotifId = rawItems && rawItems.length > 0
+    ? rawItems.reduce((max, n) => (n.id > max ? n.id : max), 0)
+    : 0;
+  const latestSeenNotifIdRef = useRef<number | null>(null);
   const selectedNotif = selectedNotifId !== null ? (items.find((n) => n.id === selectedNotifId) ?? null) : null;
+
+  useEffect(() => {
+    if (!enabled || newestNotifId <= 0) return;
+    if (latestSeenNotifIdRef.current === null) {
+      latestSeenNotifIdRef.current = newestNotifId;
+      return;
+    }
+    if (newestNotifId > latestSeenNotifIdRef.current) {
+      latestSeenNotifIdRef.current = newestNotifId;
+      refreshMountedApiQueries();
+      notifyCountsChanged();
+    }
+  }, [enabled, newestNotifId]);
 
   const unreadItems = items.filter((n) => !n.readAt);
   const readItems = items.filter((n) => Boolean(n.readAt));
@@ -306,6 +325,8 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
 
   const handleOpenDestination = (item: NotificationItem) => {
     const rawLink = (item.link || "").trim();
+    refreshMountedApiQueries();
+    notifyCountsChanged();
     if (rawLink.startsWith("/trace/")) {
       navigateAdminNotification(item, (href) => router.push(href));
       return;

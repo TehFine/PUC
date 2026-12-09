@@ -22,6 +22,7 @@ import BlockState from "@/components/admin/shared/BlockState";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_JOURNAL_TAB_EVENT,
+  consumePendingJournalReset,
   consumePendingJournalTab,
   type AdminJournalTabId,
 } from "@/components/admin/shared/counts-events";
@@ -86,6 +87,27 @@ interface AdminDiaryDayGroup<T> {
   label: string;
   householdCount: number;
   items: T[];
+}
+
+const VN_DATE_FMT =
+  typeof Intl !== "undefined"
+    ? new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    })
+    : null;
+
+function vnDayFromTimestamp(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const ms = Date.parse(raw);
+  if (!Number.isFinite(ms)) return "";
+  if (VN_DATE_FMT) {
+    const formatted = VN_DATE_FMT.format(new Date(ms));
+    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) return formatted;
+  }
+  return new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
 function normalizeDayKey(raw: string | null | undefined): string {
@@ -156,16 +178,6 @@ export default function Journal() {
     isJournalTab,
   );
 
-  useEffect(() => {
-    const onTab = (event: Event) => {
-      const storedTab = consumePendingJournalTab();
-      const next = (event as CustomEvent<Tab>).detail ?? storedTab;
-      if (next) selectTab(next);
-    };
-    window.addEventListener(ADMIN_JOURNAL_TAB_EVENT, onTab);
-    return () => window.removeEventListener(ADMIN_JOURNAL_TAB_EVENT, onTab);
-  }, [selectTab]);
-
   // Filters & pagination for unified Cultivation & Spray Journal
   const [jSearch, setJSearch] = useState("");
   const debouncedJSearch = useDebounced(jSearch);
@@ -200,6 +212,31 @@ export default function Journal() {
     page: 1,
     pageSize: 500,
   });
+
+  useEffect(() => {
+    const applyReset = () => {
+      setJSearch("");
+      setJHouseholdId("");
+      setJPage(1);
+      void journalList.refresh();
+      void sprayList.refresh();
+    };
+    if (consumePendingJournalReset()) {
+      queueMicrotask(applyReset);
+    }
+    const onTab = (event: Event) => {
+      const storedTab = consumePendingJournalTab();
+      const shouldReset = consumePendingJournalReset();
+      const next = (event as CustomEvent<Tab>).detail ?? storedTab;
+      if (shouldReset) {
+        applyReset();
+      }
+      if (next) selectTab(next);
+    };
+    window.addEventListener(ADMIN_JOURNAL_TAB_EVENT, onTab);
+    return () => window.removeEventListener(ADMIN_JOURNAL_TAB_EVENT, onTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectTab]);
 
   const [viewingSpray, setViewingSpray] = usePersistedRecordSelection(
     "admin:spray:view",
@@ -306,13 +343,15 @@ export default function Journal() {
     const out: AdminCombinedDiaryItem[] = [];
     if (canReadJournal) {
       for (const j of journalList.rows) {
-        const dayKey = normalizeDayKey(j.entryOn);
-        const ts = Date.parse(j.serverRecordedAt || j.clientCapturedAt || `${dayKey}T00:00:00Z`);
+        const execDay = normalizeDayKey(j.entryOn);
+        const rawDeclared = j.declaredOn ? normalizeDayKey(j.declaredOn) : vnDayFromTimestamp(j.serverRecordedAt);
+        const ledgerDay = rawDeclared && rawDeclared > execDay ? rawDeclared : execDay;
+        const ts = Date.parse(j.serverRecordedAt || j.clientCapturedAt || `${ledgerDay}T00:00:00Z`);
         out.push({
           kind: "journal",
           key: `j-${j.id}`,
           id: j.id,
-          date: dayKey,
+          date: ledgerDay,
           recordedAt: Number.isFinite(ts) ? ts : 0,
           householdId: j.householdId,
           householdName: j.householdName,
@@ -322,13 +361,15 @@ export default function Journal() {
     }
     if (canReadSpray) {
       for (const s of sprayList.rows) {
-        const dayKey = normalizeDayKey(s.sprayedOn);
-        const ts = Date.parse(s.serverRecordedAt || s.clientCapturedAt || `${dayKey}T00:00:00Z`);
+        const execDay = normalizeDayKey(s.sprayedOn);
+        const rawDeclared = s.declaredOn ? normalizeDayKey(s.declaredOn) : vnDayFromTimestamp(s.serverRecordedAt);
+        const ledgerDay = rawDeclared && rawDeclared > execDay ? rawDeclared : execDay;
+        const ts = Date.parse(s.serverRecordedAt || s.clientCapturedAt || `${ledgerDay}T00:00:00Z`);
         out.push({
           kind: "spray",
           key: `s-${s.id}`,
           id: s.id,
-          date: dayKey,
+          date: ledgerDay,
           recordedAt: Number.isFinite(ts) ? ts : 0,
           householdId: s.householdId,
           householdName: s.householdName,
@@ -430,6 +471,45 @@ export default function Journal() {
             ]}
           />
 
+          {jHouseholdId ? (
+            <div className="admin-diary-active-filter">
+              <span className="admin-diary-active-filter-text">
+                Đang lọc theo hộ:{" "}
+                <strong>
+                  {householdById.get(Number(jHouseholdId))?.name ?? `Mã hộ ${jHouseholdId}`}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setJHouseholdId("");
+                  setJPage(1);
+                }}
+              >
+                Xem tất cả hộ
+              </button>
+            </div>
+          ) : null}
+
+          {combinedDiaryItems.length > 0 && (journalList.error || sprayList.error) ? (
+            <div className="admin-diary-active-filter" role="status">
+              <span className="admin-diary-active-filter-text">
+                {journalList.error || sprayList.error}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  void journalList.refresh();
+                  void sprayList.refresh();
+                }}
+              >
+                Tải lại
+              </button>
+            </div>
+          ) : null}
+
           <BlockState
             loading={journalList.loading || sprayList.loading}
             error={combinedDiaryItems.length === 0 ? (journalList.error || sprayList.error) : null}
@@ -463,8 +543,17 @@ export default function Journal() {
                           const zc = getZoneColor(j.plotCode);
                           const declaredTime = formatTime(j.serverRecordedAt || j.clientCapturedAt) || "Trong ngày";
                           const avatarUrl = j.householdAvatarUrl ?? hhInfo?.avatarUrl;
+                          const lateDays = j.lateDeclarationDays ?? 0;
+                          const execDay = normalizeDayKey(j.entryOn);
+                          const isBackdatedGroup = execDay !== "0000-00-00" && execDay !== item.date;
                           const isVerified = j.verificationStatus === "verified" || j.trustLevel === 1;
-                          const isNeedCheck = j.verificationStatus !== "verified" && j.trustLevel === 3;
+                          const isNeedCheck = j.verificationStatus !== "verified" && (j.trustLevel === 3 || lateDays > 2);
+                          const plotAndTask = [
+                            j.plotCode ? `Thửa ${j.plotCode}` : "",
+                            j.activity || "",
+                          ]
+                            .filter(Boolean)
+                            .join(", ");
 
                           return (
                             <li key={item.key}>
@@ -482,7 +571,11 @@ export default function Journal() {
                                 <span className="admin-diary-ledger-body">
                                   <span className="admin-diary-main">
                                     <strong className="admin-diary-hh">{j.householdName}</strong>
-                                    <span className="admin-diary-plot">Thửa {j.plotCode}</span>
+                                    <span className="admin-diary-plot">
+                                      {isBackdatedGroup
+                                        ? `${plotAndTask} (làm ${formatDate(j.entryOn)})`
+                                        : plotAndTask}
+                                    </span>
                                   </span>
                                   <span
                                     className={`admin-diary-meta-stack ${isVerified ? "is-verified" : isNeedCheck ? "is-warn" : ""
@@ -496,10 +589,16 @@ export default function Journal() {
                                       {j.verificationStatus === "verified"
                                         ? "HTX đã xác minh"
                                         : j.trustLevel === 3
-                                          ? "Cần đối chiếu thực địa"
+                                          ? lateDays > 0
+                                            ? `Cần xác minh, chậm ${lateDays} ngày`
+                                            : "Cần đối chiếu thực địa"
                                           : j.trustLevel === 1
-                                            ? "Xác thực thực địa cao"
-                                            : "Tự khai báo"}
+                                            ? lateDays > 0
+                                              ? `Xác thực cao, chậm ${lateDays} ngày`
+                                              : "Xác thực thực địa cao"
+                                            : lateDays > 0
+                                              ? `Tự khai báo, chậm ${lateDays} ngày`
+                                              : "Tự khai báo"}
                                     </span>
                                   </span>
                                 </span>
@@ -514,8 +613,15 @@ export default function Journal() {
                         const zc = getZoneColor(s.plotCode || firstHhPlot || hhInfo?.villageName || String(s.householdId));
                         const declaredTime = formatTime(s.serverRecordedAt || s.clientCapturedAt) || "Trong ngày";
                         const avatarUrl = s.householdAvatarUrl ?? hhInfo?.avatarUrl;
+                        const lateDays = s.lateDeclarationDays ?? 0;
+                        const execDay = normalizeDayKey(s.sprayedOn);
+                        const isBackdatedGroup = execDay !== "0000-00-00" && execDay !== item.date;
                         const isVerified = s.verificationStatus === "verified" || s.trustLevel === 1;
-                        const isNeedCheck = s.verificationStatus !== "verified" && s.trustLevel === 3;
+                        const isNeedCheck = s.verificationStatus !== "verified" && (s.trustLevel === 3 || lateDays > 2);
+                        const sprayPlotAndTask = [
+                          s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn",
+                          s.pesticideName ? `Phun thuốc: ${s.pesticideName}` : "Phun thuốc",
+                        ].join(", ");
 
                         return (
                           <li key={item.key}>
@@ -534,7 +640,9 @@ export default function Journal() {
                                 <span className="admin-diary-main">
                                   <strong className="admin-diary-hh">{s.householdName}</strong>
                                   <span className="admin-diary-plot">
-                                    {s.plotCode ? `Thửa ${s.plotCode}` : "Toàn vườn"}
+                                    {isBackdatedGroup
+                                      ? `${sprayPlotAndTask} (phun ${formatDate(s.sprayedOn)})`
+                                      : sprayPlotAndTask}
                                   </span>
                                 </span>
                                 <span
@@ -549,10 +657,16 @@ export default function Journal() {
                                     {s.verificationStatus === "verified"
                                       ? "HTX đã xác minh"
                                       : s.trustLevel === 3
-                                        ? "Cần đối chiếu thực địa"
+                                        ? lateDays > 0
+                                          ? `Cần xác minh, chậm ${lateDays} ngày`
+                                          : "Cần đối chiếu thực địa"
                                         : s.trustLevel === 1
-                                          ? "Xác thực thực địa cao"
-                                          : "Tự khai báo"}
+                                          ? lateDays > 0
+                                            ? `Xác thực cao, chậm ${lateDays} ngày`
+                                            : "Xác thực thực địa cao"
+                                          : lateDays > 0
+                                            ? `Tự khai báo, chậm ${lateDays} ngày`
+                                            : "Tự khai báo"}
                                   </span>
                                 </span>
                               </span>
