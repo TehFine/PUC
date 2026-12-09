@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect } from "react";
 import { preconnectMapTileOrigins, warmSatelliteTilesAt } from "@/components/map/map-layers";
-import { PublicIcon, QrCode } from "@/components/ui/PublicIcon";
+import { QrCode } from "@/components/ui/PublicIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
@@ -86,7 +86,7 @@ export default function PlotsTab() {
             </div>
 
             <div className="pt-plot-card-list" role="list">
-              {plots.data.data.map((plot) => (
+              {plots.data.data.map((plot, idx) => (
                 <div
                   key={plot.code}
                   role="button"
@@ -108,22 +108,24 @@ export default function PlotsTab() {
                   title="Bấm vào thẻ để mở bản đồ toàn cảnh thửa đất"
                   aria-label={`Thửa đất ${plot.code}, bấm để mở bản đồ toàn cảnh`}
                 >
-                  <PublicIcon
-                    src="/placeholder.png"
-                    color="#000000"
-                    className="pt-plot-trifold-icon"
-                  />
+                  <picture className="pt-plot-card-visual">
+                    <source type="image/webp" srcSet="/notifications_icon/vuonthua.webp" />
+                    <img
+                      src="/notifications_icon/vuonthua.png"
+                      width={640}
+                      height={413}
+                      alt=""
+                      loading={idx < 4 ? "eager" : "lazy"}
+                      decoding="async"
+                      draggable={false}
+                      className="pt-plot-card-illustration"
+                    />
+                  </picture>
 
                   {/* Nội dung thông tin thửa đất theo phong cách thẻ nhắc nhở */}
                   <div className="pt-plot-card-body">
                     <strong className="pt-plot-code">{plot.code}</strong>
-                    <span
-                      style={{
-                        fontSize: "13px",
-                        color: "var(--text-secondary)",
-                        fontWeight: 500,
-                      }}
-                    >
+                    <span className="pt-plot-meta">
                       {plot.areaHa.toLocaleString("vi-VN", { maximumFractionDigits: 2 })} ha{plot.variety ? ` - ${plot.variety}` : ""}
                     </span>
                   </div>

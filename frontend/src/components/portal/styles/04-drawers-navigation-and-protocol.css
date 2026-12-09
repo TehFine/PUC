@@ -1695,21 +1695,23 @@
   outline: none;
 }
 
-/* Icon trifold map từ public/trifold.png */
-.pt-plot-trifold-icon {
-  width: 26px;
-  height: 26px;
-  object-fit: contain;
+/* Minh họa 3D vườn thửa tách nền giữ bóng đổ từ public/notifications_icon/vuonthua.{webp,png} */
+.pt-plot-card-visual {
+  width: 76px;
+  height: 49px;
   flex-shrink: 0;
-  display: block;
-  opacity: 0.88;
-  transition: opacity 0.16s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  user-select: none;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .pt-plot-reminder-card:hover .pt-plot-trifold-icon {
-    opacity: 1;
-  }
+.pt-plot-card-illustration {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
 }
 
 /* Thân thông tin thửa đất */
@@ -1717,17 +1719,27 @@
   flex: 1 1 0;
   min-width: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
 }
 
 .pt-plot-code {
   font-size: 15.5px;
   font-weight: 750;
+  line-height: 1.25;
   color: var(--ink);
   letter-spacing: -0.01em;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pt-plot-meta {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2495,9 +2507,9 @@
     border-radius: var(--r-lg);
   }
 
-  .pt-plot-trifold-icon {
-    width: 23px;
-    height: 23px;
+  .pt-plot-card-visual {
+    width: 68px;
+    height: 44px;
   }
 
   .pt-plots-tree-head {
@@ -2708,9 +2720,9 @@
     gap: 9px;
   }
 
-  .pt-plot-trifold-icon {
-    width: 21px;
-    height: 21px;
+  .pt-plot-card-visual {
+    width: 58px;
+    height: 37px;
   }
 
   .pt-plot-code {
