@@ -73,8 +73,14 @@ jobs:
           set -euo pipefail
           cd /opt/puc
 
+          # Dọn tiến trình build cũ bị treo (nếu phiên SSH trước bị hủy giữa chừng do timeout) để giải phóng ổ đĩa/CPU
+          pkill -f "docker compose --env-file .env.prod -f docker-compose.prod.yml build" 2>/dev/null || true
+          pkill -f "docker-compose.*docker-compose.prod.yml build" 2>/dev/null || true
+
           touch /opt/puc/.deploying
           trap 'rm -f /opt/puc/.deploying' EXIT
+
+          LAST_SHA="$(cat /opt/puc/.last_deployed_sha 2>/dev/null || true)"
 
           echo "[deploy] Đồng bộ mã nguồn nhánh main từ GitHub..."
           export GIT_TERMINAL_PROMPT=0
@@ -89,6 +95,7 @@ jobs:
           git fetch --force "https://github.com/${REPO_SLUG}.git" main
           git reset --hard FETCH_HEAD
           git update-ref refs/remotes/origin/main FETCH_HEAD || true
+          NEW_SHA="$(git rev-parse HEAD)"
 
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 \
                 GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1 \
@@ -96,11 +103,43 @@ jobs:
 
           chmod +x ./scripts/*.sh ./scripts/*.py 2>/dev/null || true
 
-          echo "[deploy] Biên dịch (luôn kéo bản vá mới nhất của base image Node/Nginx/PostGIS) và khởi động lại Docker Compose..."
-          docker compose --env-file .env.prod -f docker-compose.prod.yml build --pull
+          export DOCKER_BUILDKIT=1
+          export COMPOSE_DOCKER_CLI_BUILD=1
+
+          BUILD_SERVICES="backend frontend"
+          if [ -n "$LAST_SHA" ] && \
+             git cat-file -e "${LAST_SHA}^{commit}" 2>/dev/null && \
+             docker image inspect puc-backend:latest >/dev/null 2>&1 && \
+             docker image inspect puc-frontend:latest >/dev/null 2>&1; then
+            CHANGED_FILES="$(git diff --name-only "$LAST_SHA" "$NEW_SHA" || true)"
+            if printf '%s\n' "$CHANGED_FILES" | grep -qE '^(docker-compose\.prod\.yml|\.github/workflows/deploy\.yml)$'; then
+              BUILD_SERVICES="backend frontend"
+            else
+              BUILD_SERVICES=""
+              if printf '%s\n' "$CHANGED_FILES" | grep -qE '^backend/'; then
+                BUILD_SERVICES="backend"
+              fi
+              if printf '%s\n' "$CHANGED_FILES" | grep -qE '^frontend/'; then
+                BUILD_SERVICES="${BUILD_SERVICES:+$BUILD_SERVICES }frontend"
+              fi
+            fi
+          fi
+
+          if [ -n "$BUILD_SERVICES" ]; then
+            echo "[deploy] Biên dịch nhanh dịch vụ có thay đổi (${BUILD_SERVICES}) với bộ đệm BuildKit..."
+            # shellcheck disable=SC2086
+            docker compose --env-file .env.prod -f docker-compose.prod.yml build $BUILD_SERVICES
+          else
+            echo "[deploy] Không có thay đổi trong backend/ và frontend/, bỏ qua bước build Docker."
+          fi
+
           docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --remove-orphans
-          docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
-          docker image prune -f
+          docker exec puc-nginx nginx -s reload >/dev/null 2>&1 || \
+            docker compose --env-file .env.prod -f docker-compose.prod.yml restart nginx
+
+          # Chỉ dọn image/cache mồ côi cũ quá 72 giờ để giữ nóng cache npm và .next/cache giữa các đợt push trong tuần
+          docker image prune -f --filter "until=72h" >/dev/null 2>&1 || true
+          docker builder prune -f --filter "until=168h" --keep-storage=3GB >/dev/null 2>&1 || true
 
           ok=0
           for i in $(seq 1 20); do
@@ -120,6 +159,8 @@ jobs:
             docker compose --env-file .env.prod -f docker-compose.prod.yml logs --tail=80 frontend backend nginx
             exit 1
           fi
+
+          printf '%s\n' "$NEW_SHA" > /opt/puc/.last_deployed_sha
 
           if systemctl is-enabled puc-tg-bot.service >/dev/null 2>&1; then
             sudo -n /bin/systemctl restart puc-tg-bot.service 2>/dev/null || sudo -n /usr/bin/systemctl restart puc-tg-bot.service 2>/dev/null || true
