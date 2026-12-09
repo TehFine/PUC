@@ -101,9 +101,23 @@ if (typeof window !== "undefined") {
       // ignore
     }
   }
-  const onForegroundOrOnline = () => {
+  const onOffline = () => {
+    invalidateMemoryEtagCache();
+    markAllApiCacheStale();
+  };
+  const onOnline = () => {
+    invalidateMemoryEtagCache();
+    markAllApiCacheStale();
+    if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
+    for (const listener of liveRefreshListeners) {
+      listener();
+    }
+  };
+  let lastForegroundRefreshAt = 0;
+  const onForeground = () => {
     if (typeof document !== "undefined" && document.visibilityState !== "visible") return;
     const now = Date.now();
+    if (now - lastForegroundRefreshAt < 1_500) return;
     let hasStale = false;
     for (const entry of apiCache.values()) {
       if (now - entry.timestamp >= VISIBILITY_STALE_MS) {
@@ -112,13 +126,16 @@ if (typeof window !== "undefined") {
       }
     }
     if (hasStale || apiCache.size === 0) {
+      lastForegroundRefreshAt = now;
       for (const listener of liveRefreshListeners) {
         listener();
       }
     }
   };
-  document.addEventListener("visibilitychange", onForegroundOrOnline);
-  window.addEventListener("online", onForegroundOrOnline);
+  document.addEventListener("visibilitychange", onForeground);
+  window.addEventListener("focus", onForeground);
+  window.addEventListener("offline", onOffline);
+  window.addEventListener("online", onOnline);
 }
 
 /** Xóa bộ nhớ đệm API và ETag tương ứng (gọi tự động sau khi mutation thành công, SSE data-sync hoặc làm mới thủ công). */

@@ -81,10 +81,14 @@ const ALL_PORTAL_PATHS: string[] = (
 let subscriberCount = 0;
 let eventSource: EventSource | null = null;
 let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+let heartbeatWatchdogTimer: ReturnType<typeof setTimeout> | null = null;
+let onlineCatchupTimers: Array<ReturnType<typeof setTimeout>> = [];
+let lastStreamActivityAt = 0;
 let reconnectAttempt = 0;
 let hasOpenedOnce = false;
 let lifecycleBound = false;
 let lastAuthProbeAt = 0;
+const SSE_WATCHDOG_TIMEOUT_MS = 38_000;
 const toastedIds = new Set<number>();
 
 function rememberToastedId(id: number): boolean {
@@ -104,12 +108,41 @@ function clearReconnectTimer(): void {
   }
 }
 
+function clearHeartbeatWatchdog(): void {
+  if (heartbeatWatchdogTimer !== null) {
+    clearTimeout(heartbeatWatchdogTimer);
+    heartbeatWatchdogTimer = null;
+  }
+}
+
+function clearOnlineCatchupTimers(): void {
+  if (onlineCatchupTimers.length === 0) return;
+  for (const timer of onlineCatchupTimers) {
+    clearTimeout(timer);
+  }
+  onlineCatchupTimers = [];
+}
+
 function closeActiveStream(): void {
   clearReconnectTimer();
+  clearHeartbeatWatchdog();
   if (eventSource) {
     eventSource.close();
     eventSource = null;
   }
+}
+
+function resetHeartbeatWatchdog(activeEs: EventSource): void {
+  lastStreamActivityAt = Date.now();
+  clearHeartbeatWatchdog();
+  heartbeatWatchdogTimer = setTimeout(() => {
+    heartbeatWatchdogTimer = null;
+    if (eventSource !== activeEs) return;
+    closeActiveStream();
+    if (subscriberCount > 0 && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+      scheduleReconnect();
+    }
+  }, SSE_WATCHDOG_TIMEOUT_MS);
 }
 
 function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
@@ -416,15 +449,26 @@ function connectStreamIfNeeded(): void {
       const wasReconnect = hasOpenedOnce || reconnectAttempt > 0;
       hasOpenedOnce = true;
       reconnectAttempt = 0;
+      resetHeartbeatWatchdog(es);
       invalidateQueries(NOTIFICATIONS_PATH);
       notifyCountsChanged();
       if (wasReconnect) {
+        invalidateQueries(...ALL_PORTAL_PATHS);
         refreshMountedApiQueries();
         emitReportsLiveSync();
       }
     };
 
+    es.addEventListener("ping", () => {
+      if (eventSource === es) {
+        resetHeartbeatWatchdog(es);
+      }
+    });
+
     es.onmessage = (event) => {
+      if (eventSource === es) {
+        resetHeartbeatWatchdog(es);
+      }
       if (typeof event.data === "string") {
         handleStreamData(event.data);
       }
@@ -432,6 +476,7 @@ function connectStreamIfNeeded(): void {
 
     es.onerror = () => {
       if (eventSource === es) {
+        clearHeartbeatWatchdog();
         es.close();
         eventSource = null;
         if (
@@ -464,16 +509,49 @@ function ensureLifecycleListeners(): void {
     }
   };
 
+  const onOffline = () => {
+    clearOnlineCatchupTimers();
+    // Đóng ngay socket SSE cũ khi rớt mạng để khi có mạng lại không bị kẹt trên kết nối TCP half-open chết.
+    closeActiveStream();
+  };
+
   const onOnline = () => {
     reconnectAttempt = 0;
+    clearOnlineCatchupTimers();
     if (subscriberCount > 0) {
+      closeActiveStream();
       connectStreamIfNeeded();
-      invalidateQueries(NOTIFICATIONS_PATH);
+      invalidateQueries(NOTIFICATIONS_PATH, ...ALL_PORTAL_PATHS);
+      refreshMountedApiQueries();
+      notifyCountsChanged();
+      emitReportsLiveSync();
+      // Đợt quét bù sau 3s và 7.5s: bắt trọn bản ghi ngoại tuyến từ nông hộ tải ảnh lên máy chủ ngay sau khi Wi-Fi/4G vừa khôi phục.
+      for (const delayMs of [3_000, 7_500]) {
+        onlineCatchupTimers.push(
+          setTimeout(() => {
+            if (subscriberCount <= 0 || (typeof navigator !== "undefined" && navigator.onLine === false)) return;
+            if (eventSource === null) {
+              connectStreamIfNeeded();
+            }
+            invalidateQueries(NOTIFICATIONS_PATH);
+            refreshMountedApiQueries();
+            notifyCountsChanged();
+            emitReportsLiveSync();
+          }, delayMs),
+        );
+      }
     }
   };
 
   const onVisibility = () => {
     if (document.visibilityState === "visible" && subscriberCount > 0) {
+      const staleSocket =
+        eventSource !== null &&
+        (eventSource.readyState === EventSource.CLOSED ||
+          (lastStreamActivityAt > 0 && Date.now() - lastStreamActivityAt > SSE_WATCHDOG_TIMEOUT_MS));
+      if (staleSocket) {
+        closeActiveStream();
+      }
       connectStreamIfNeeded();
     }
   };
@@ -482,12 +560,15 @@ function ensureLifecycleListeners(): void {
     toastedIds.clear();
     reconnectAttempt = 0;
     hasOpenedOnce = false;
+    lastStreamActivityAt = 0;
+    clearOnlineCatchupTimers();
     closeActiveStream();
   };
 
   window.addEventListener(AUTH_LOGOUT_EVENT, onLogoutOrExpired);
   window.addEventListener(AUTH_EXPIRED_EVENT, onLogoutOrExpired);
   window.addEventListener(AUTH_SCOPE_CHANGED_EVENT, onResetAuth);
+  window.addEventListener("offline", onOffline);
   window.addEventListener("online", onOnline);
   document.addEventListener("visibilitychange", onVisibility);
 }
