@@ -111,14 +111,6 @@
   padding: 0;
 }
 
-.pt-offline-section-sub {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-  color: #5f6d66;
-}
-
 .pt-offline-single-cards {
   display: flex;
   flex-direction: column;
@@ -313,6 +305,14 @@
   cursor: default;
 }
 
+.pt-diary-item-plot-sub {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary, #5f6d66);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
 .pt-diary-item-sub {
   font-size: 12px;
   font-weight: 500;
@@ -409,6 +409,10 @@
 
   .pt-diary-item-title {
     font-size: 14.5px;
+  }
+
+  .pt-diary-item-plot-sub {
+    font-size: 12.5px;
   }
 
   .pt-diary-item-plot {

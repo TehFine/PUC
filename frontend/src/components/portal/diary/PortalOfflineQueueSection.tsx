@@ -17,7 +17,7 @@ import {
   triggerOfflineSyncNow,
   useOfflineSyncState,
 } from "@/lib/offline-sync";
-import { formatDate } from "@/utils/format";
+import { formatDate, formatTime } from "@/utils/format";
 import { Sheet, useSheetClose } from "../ui";
 import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import { SPRAY_ACTIVITY_NAME } from "./diary-helpers";
@@ -315,19 +315,18 @@ export function PortalOfflineQueueSection({
         <h2 id="portal-offline-queue-heading" className="pt-plots-title">
           Hàng đợi ngoại tuyến
         </h2>
-        <p className="pt-offline-section-sub">Sẽ tự động gửi khi có Wi-Fi hoặc 4G</p>
       </div>
 
       <div className="pt-offline-single-cards">
         {pendingItems.map((item) => {
           const info = resolvePendingDisplayInfo(item);
+          const capturedTime = formatTime(item.capturedAtIso);
           const statusNote =
             item.status === "failed"
               ? "Cần kiểm tra kết nối"
               : item.status === "syncing"
                 ? "Đang gửi lên máy chủ"
                 : "Chờ gửi khi có mạng";
-          const subText = `${statusNote}, lưu lúc ${formatSyncTimestamp(item.capturedAtIso)}`;
 
           return (
             <div key={item.id} className="pt-diary-day-card">
@@ -347,14 +346,17 @@ export function PortalOfflineQueueSection({
                 <DiaryActivityVisual activity={info.activityForVisual} variant="list" />
                 <span className="pt-diary-item-body">
                   <span className="pt-diary-item-title">{info.workTitle}</span>
+                  {info.plotLabel && (
+                    <span className="pt-diary-item-plot-sub">{info.plotLabel}</span>
+                  )}
                   <span
                     className={`pt-diary-item-sub ${item.status === "failed" ? "is-error" : ""}`.trim()}
                   >
-                    {subText}
+                    {statusNote}
                   </span>
                 </span>
-                {info.plotLabel && (
-                  <span className="pt-diary-item-plot">{info.plotLabel}</span>
+                {capturedTime && (
+                  <span className="pt-diary-item-plot">{capturedTime}</span>
                 )}
                 <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
               </div>

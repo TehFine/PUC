@@ -13,7 +13,7 @@ import type {
   PortalPlots,
   PortalSprayRecord,
 } from "@/types/portal";
-import { formatDiaryEditor } from "@/utils/format";
+import { formatDiaryEditor, formatTime } from "@/utils/format";
 import { JournalDetailModal, SprayDetailModal } from "./diary/DiaryDetailModals";
 import { DiaryActivityVisual } from "./diary/DiaryActivityVisual";
 import { PortalOfflineQueueSection } from "./diary/PortalOfflineQueueSection";
@@ -163,6 +163,9 @@ export default function DiaryTab({
                       if (item.kind === "journal") {
                         const entry = item.entry;
                         const lateDays = entry.lateDeclarationDays ?? 0;
+                        const declaredTime = formatTime(
+                          entry.serverRecordedAt || entry.clientCapturedAt || entry.createdAt,
+                        );
                         const subNotes: string[] = [];
                         if (entry.trustLevel === 3) subNotes.push("Cần cán bộ xác minh");
                         if (lateDays > 0) subNotes.push(`Khai chậm ${lateDays} ngày`);
@@ -188,12 +191,15 @@ export default function DiaryTab({
                               <DiaryActivityVisual activity={entry.activity} variant="list" />
                               <span className="pt-diary-item-body">
                                 <span className="pt-diary-item-title">{entry.activity}</span>
+                                {entry.plotCode && (
+                                  <span className="pt-diary-item-plot-sub">Thửa {entry.plotCode}</span>
+                                )}
                                 {subNotes.length > 0 && (
                                   <span className="pt-diary-item-sub">{subNotes.join(", ")}</span>
                                 )}
                               </span>
-                              {entry.plotCode && (
-                                <span className="pt-diary-item-plot">Thửa {entry.plotCode}</span>
+                              {declaredTime && (
+                                <span className="pt-diary-item-plot">{declaredTime}</span>
                               )}
                               <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
                             </div>
@@ -204,6 +210,9 @@ export default function DiaryTab({
                       const record = item.record;
                       const { remainingPhiDays: remPhi, inIsolation: inPhi } = getSprayPhiStatus(record);
                       const lateDays = record.lateDeclarationDays ?? 0;
+                      const declaredTime = formatTime(
+                        record.serverRecordedAt || record.clientCapturedAt || record.createdAt,
+                      );
                       const subNotes: string[] = [];
                       if (record.trustLevel === 3) subNotes.push("Cần cán bộ xác minh");
                       if (inPhi) {
@@ -233,12 +242,15 @@ export default function DiaryTab({
                             <DiaryActivityVisual activity={SPRAY_ACTIVITY_NAME} variant="list" />
                             <span className="pt-diary-item-body">
                               <span className="pt-diary-item-title">Phun thuốc: {record.pesticide}</span>
+                              <span className="pt-diary-item-plot-sub">
+                                {record.plotCode ? `Thửa ${record.plotCode}` : "Toàn vườn"}
+                              </span>
                               {subNotes.length > 0 && (
                                 <span className="pt-diary-item-sub">{subNotes.join(", ")}</span>
                               )}
                             </span>
-                            {record.plotCode && (
-                              <span className="pt-diary-item-plot">Thửa {record.plotCode}</span>
+                            {declaredTime && (
+                              <span className="pt-diary-item-plot">{declaredTime}</span>
                             )}
                             <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
                           </div>
