@@ -1324,6 +1324,7 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Thời điểm lưu trên máy": "Saved on device at",
   "Trạng thái đồng bộ": "Sync status",
   "Đang chờ mạng để tự động gửi": "Waiting for network to auto-sync",
+  "Chờ gửi khi có mạng": "Waiting for network",
   "Đang gửi lên máy chủ": "Uploading to server",
   "Cần kiểm tra kết nối": "Connection check needed",
   "Gửi lên máy chủ ngay": "Send to server now",

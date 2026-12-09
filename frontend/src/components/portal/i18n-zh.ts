@@ -1956,6 +1956,7 @@ const EXACT_MAP: Record<string, string> = {
   "Thời điểm lưu trên máy": "手机保存时间",
   "Trạng thái đồng bộ": "同步状态",
   "Đang chờ mạng để tự động gửi": "等待网络自动同步",
+  "Chờ gửi khi có mạng": "等待网络同步",
   "Đang gửi lên máy chủ": "正在上传至服务器",
   "Cần kiểm tra kết nối": "需检查网络连接",
   "Gửi lên máy chủ ngay": "立即发送至服务器",
