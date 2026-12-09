@@ -402,6 +402,7 @@ const EXACT_MAP: Record<string, string> = {
   "Sản lượng": "累计产量",
   "Mã vùng trồng": "注册果园代码 (PUC)",
   "Ghi nhật ký": "记农事日志",
+  "Ghi nhật ký mới": "新增农事日志",
   "Mở nhật ký canh tác để ghi chép hoạt động": "打开农事日志记录田间作业",
   "Nhắc nhở": "待办提醒",
   "Nhắc nhở và nhiệm vụ hôm nay": "今日提醒与待办任务",
@@ -531,6 +532,8 @@ const EXACT_MAP: Record<string, string> = {
   "Canh tác": "农事作业",
   "Chưa có nhật ký nào. Bấm “Ghi nhật ký” để lưu công việc đầu tiên.":
     "暂无农事日志。点击“记农事日志”保存第一条作业记录。",
+  "Chưa có nhật ký nào. Bấm “Ghi nhật ký mới” để lưu công việc đầu tiên.":
+    "暂无农事日志。点击“新增农事日志”保存第一条作业记录。",
   "Mở mẫu Phun thuốc BVTV": "打开施药专用表单",
   "Diện tích phun (ha)": "施药面积（公顷）",
   "Diện tích phun (ha, không bắt buộc)": "施药面积（公顷，选填）",

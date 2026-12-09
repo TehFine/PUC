@@ -21,8 +21,8 @@
 .pt-diary-header:has(.pt-diary-create-btn) {
   flex-direction: row;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
+  padding: 0;
   margin-bottom: 0;
 }
 
@@ -32,9 +32,9 @@
   justify-content: center;
   gap: 8px;
   align-self: center;
-  margin-left: auto;
+  margin: 0 0 0 auto;
   min-height: 40px;
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: var(--r-btn);
   background: var(--btn-surface-bg, #ffffff);
   color: #14372f;
@@ -45,12 +45,16 @@
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  text-box: trim-both cap alphabetic;
   white-space: nowrap;
   flex-shrink: 0;
+  box-sizing: border-box;
   cursor: pointer;
   outline: none;
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.pt-diary-create-btn > span:not(.pub-icon) {
+  text-box: trim-both cap alphabetic;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -588,20 +592,26 @@
   }
 }
 
-@media (max-width: 640px) {
-  .pt-diary-section {
-    gap: 12px;
-  }
-
+@media (max-width: 759px) {
   .pt-diary-header:has(.pt-diary-create-btn) {
-    gap: 8px;
+    justify-content: center;
     margin-bottom: 0;
   }
 
   .pt-diary-create-btn {
-    min-height: 40px;
-    padding: 8px 16px;
-    font-size: 13.5px;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 10px 18px;
+    font-size: 14.5px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pt-diary-section {
+    gap: 12px;
   }
 
   .pt-diary-day-groups {

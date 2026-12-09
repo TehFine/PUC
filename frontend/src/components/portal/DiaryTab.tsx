@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { isConstrainedImageMemory } from "@/lib/network";
@@ -113,11 +114,8 @@ export default function DiaryTab({
 
   return (
     <div className="pt-stack">
-      <section className="pt-diary-section" aria-labelledby="diary-heading">
+      <section className="pt-diary-section" aria-label="Nhật ký canh tác">
         <div className="pt-diary-header">
-          <h2 id="diary-heading" className="pt-plots-title">
-            Nhật ký canh tác
-          </h2>
           <button
             type="button"
             className="pt-diary-create-btn"
@@ -127,7 +125,8 @@ export default function DiaryTab({
             }}
             title="Ghi công việc chăm sóc hoặc phun thuốc mới"
           >
-            Ghi nhật ký
+            <PublicIcon src="/writing.png" size={16} aria-hidden="true" />
+            <span>Ghi nhật ký mới</span>
           </button>
         </div>
       </section>
@@ -147,7 +146,7 @@ export default function DiaryTab({
           <EmptyState icon="diary" variant="journal">
             {hasPendingOfflineItems
               ? "Chưa có bản ghi đã đồng bộ. Bản ghi trong hàng đợi sẽ tự chuyển xuống đây khi có mạng."
-              : "Chưa có nhật ký nào. Bấm “Ghi nhật ký” để lưu công việc đầu tiên."}
+              : "Chưa có nhật ký nào. Bấm “Ghi nhật ký mới” để lưu công việc đầu tiên."}
           </EmptyState>
         )}
 

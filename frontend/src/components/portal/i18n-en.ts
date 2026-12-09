@@ -453,6 +453,7 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Sản lượng": "Yield",
   "Mã vùng trồng": "PUC Area Code",
   "Ghi nhật ký": "Log Entry",
+  "Ghi nhật ký mới": "New Log Entry",
   "Mở nhật ký canh tác để ghi chép hoạt động": "Open farming journal to record an activity",
   "Nhắc nhở": "Reminders",
   "Nhắc nhở và nhiệm vụ hôm nay": "Today's Reminders and Tasks",
@@ -596,6 +597,8 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Ghi công việc chăm sóc hoặc phun thuốc mới": "Log new farming task or pesticide spray",
   "Chưa có nhật ký nào. Bấm “Ghi nhật ký” để lưu công việc đầu tiên.":
     "No journal entries yet. Tap “Log Entry” to record your first farming task.",
+  "Chưa có nhật ký nào. Bấm “Ghi nhật ký mới” để lưu công việc đầu tiên.":
+    "No journal entries yet. Tap “New Log Entry” to record your first farming task.",
   "Chỉ ghi nhật ký cho công việc đã thực hiện, không được khai trước ngày tương lai.":
     "Only log completed orchard tasks; future dates are not permitted.",
   "Chỉ được ghi bổ sung trong vòng 7 ngày gần nhất. Quá 7 ngày vui lòng báo cán bộ xã lập biên bản.":
