@@ -878,8 +878,12 @@ export function MultiPhotoField({
           remainingSlots={Math.max(0, picker.maxFiles - picker.count)}
           currentCount={picker.count}
           maxFiles={picker.maxFiles}
+          capturedItems={picker.items.filter((it) => !it.isVideo)}
           onCaptureFile={async (file, source) => {
             await picker.addFiles([file], source);
+          }}
+          onRemoveItem={(key) => {
+            picker.removeKey(key);
           }}
           onClose={() => setLiveCameraOpen(false)}
         />

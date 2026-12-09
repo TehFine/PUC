@@ -3,6 +3,27 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
 import { Sheet, useSheetClose } from "../ui";
+import { formatBytesCompact } from "./media";
+
+export interface CameraCapturedItem {
+  key: string;
+  name: string;
+  previewUrl: string | null;
+  sizeBytes?: number;
+  capturedAtIso?: string;
+  uploadedId?: number;
+  bgStatus?: "local" | "uploading" | "uploaded";
+}
+
+function formatCaptureClock(iso?: string): string | null {
+  if (!iso) return null;
+  const ms = Date.parse(iso);
+  if (!Number.isFinite(ms)) return null;
+  const d = new Date(ms);
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
 
 const IOS_PWA_DISMISSED_KEY = "puc:ios-pwa-guide-dismissed:v1";
 const PWA_GUIDE_DISMISSED_KEY = "puc:pwa-guide-dismissed:v1";
@@ -159,13 +180,17 @@ function InAppCameraBody({
   remainingSlots,
   currentCount,
   maxFiles,
+  capturedItems,
   onCaptureFile,
+  onRemoveItem,
   onClose,
 }: {
   remainingSlots: number;
   currentCount: number;
   maxFiles: number;
+  capturedItems?: CameraCapturedItem[];
   onCaptureFile: (file: File, source: "in_app_camera" | "camera") => Promise<void>;
+  onRemoveItem?: (key: string) => void;
   onClose: () => void;
 }) {
   const sheetClose = useSheetClose();
@@ -173,6 +198,7 @@ function InAppCameraBody({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fallbackInputRef = useRef<HTMLInputElement | null>(null);
+  const fallbackUrlsRef = useRef<string[]>([]);
 
   const [cameraReady, setCameraReady] = useState(false);
   const [cameraUnavailableReason, setCameraUnavailableReason] = useState<string | null>(() => {
@@ -183,6 +209,8 @@ function InAppCameraBody({
   });
   const [capturing, setCapturing] = useState(false);
   const [capturedInSession, setCapturedInSession] = useState(0);
+  const [fallbackCaptured, setFallbackCaptured] = useState<CameraCapturedItem[]>([]);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
 
   const stopStream = useCallback(() => {
@@ -194,6 +222,15 @@ function InAppCameraBody({
       videoRef.current.srcObject = null;
     }
     setCameraReady(false);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      for (const url of fallbackUrlsRef.current) {
+        URL.revokeObjectURL(url);
+      }
+      fallbackUrlsRef.current = [];
+    };
   }, []);
 
   useEffect(() => {
@@ -242,14 +279,30 @@ function InAppCameraBody({
     };
   }, [stopStream]);
 
+  const appendFallbackPreview = (file: File) => {
+    if (capturedItems !== undefined) return;
+    const url = URL.createObjectURL(file);
+    fallbackUrlsRef.current.push(url);
+    setFallbackCaptured((prev) => [
+      ...prev,
+      {
+        key: `${file.name}-${Date.now()}-${prev.length}`,
+        name: file.name,
+        previewUrl: url,
+        sizeBytes: file.size,
+        capturedAtIso: new Date().toISOString(),
+        bgStatus: "local",
+      },
+    ]);
+  };
+
   const handleCaptureFrame = async () => {
     const video = videoRef.current;
     if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
       setLocalError("Ống kính đang lấy nét, vui lòng chờ 1 giây rồi bấm chụp.");
       return;
     }
-    if (capturedInSession >= remainingSlots) {
-      closeSheet();
+    if (remainingSlots <= 0) {
       return;
     }
 
@@ -286,12 +339,8 @@ function InAppCameraBody({
         lastModified: now,
       });
       await onCaptureFile(file, "in_app_camera");
-      const nextCount = capturedInSession + 1;
-      setCapturedInSession(nextCount);
-      if (nextCount >= remainingSlots) {
-        stopStream();
-        closeSheet();
-      }
+      appendFallbackPreview(file);
+      setCapturedInSession((prev) => prev + 1);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "Không chụp được ảnh hiện trường.");
     } finally {
@@ -321,12 +370,8 @@ function InAppCameraBody({
     setCapturing(true);
     try {
       await onCaptureFile(picked, "camera");
-      const nextCount = capturedInSession + 1;
-      setCapturedInSession(nextCount);
-      if (nextCount >= remainingSlots) {
-        stopStream();
-        closeSheet();
-      }
+      appendFallbackPreview(picked);
+      setCapturedInSession((prev) => prev + 1);
     } catch (err) {
       setLocalError(err instanceof Error ? err.message : "Không lưu được ảnh vừa chụp.");
     } finally {
@@ -334,7 +379,16 @@ function InAppCameraBody({
     }
   };
 
-  const totalNow = Math.min(maxFiles, currentCount + capturedInSession);
+  const visiblePhotos = capturedItems ?? fallbackCaptured;
+  const totalNow = Math.min(
+    maxFiles,
+    capturedItems !== undefined ? currentCount : currentCount + fallbackCaptured.length,
+  );
+  const donePhotoCount = visiblePhotos.length > 0 ? visiblePhotos.length : capturedInSession;
+  const hasCapturedPhotos = donePhotoCount > 0;
+  const orderedPhotosDesc = visiblePhotos
+    .map((item, idx) => ({ item, order: idx + 1 }))
+    .reverse();
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -348,7 +402,7 @@ function InAppCameraBody({
             position: "relative",
             width: "100%",
             aspectRatio: "4 / 3",
-            maxHeight: "54vh",
+            maxHeight: visiblePhotos.length > 0 ? "42vh" : "52vh",
             borderRadius: 8,
             overflow: "hidden",
             border: "none",
@@ -427,7 +481,7 @@ function InAppCameraBody({
               alignItems: "center",
               justifyContent: "center",
               width: "100%",
-              cursor: capturing ? "default" : "pointer",
+              cursor: capturing || remainingSlots <= 0 ? "default" : "pointer",
             }}
           >
             <input
@@ -435,14 +489,22 @@ function InAppCameraBody({
               type="file"
               accept="image/jpeg,image/png,image/webp"
               capture="environment"
-              disabled={capturing}
+              disabled={capturing || remainingSlots <= 0}
               style={{ display: "none" }}
               onChange={(e) => {
                 void handleFallbackCameraInput(e.target.files);
                 e.target.value = "";
               }}
             />
-            <span>{capturing ? "Đang xử lý ảnh..." : "Mở máy ảnh điện thoại để chụp"}</span>
+            <span>
+              {capturing
+                ? "Đang xử lý ảnh..."
+                : remainingSlots <= 0
+                  ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
+                  : hasCapturedPhotos
+                    ? "Mở máy ảnh chụp thêm góc khác"
+                    : "Mở máy ảnh điện thoại để chụp"}
+            </span>
           </label>
         </div>
       )}
@@ -456,21 +518,21 @@ function InAppCameraBody({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: capturedInSession > 0 ? "1fr 1fr" : "1fr 1.4fr",
+          gridTemplateColumns: !cameraUnavailableReason ? (hasCapturedPhotos ? "1fr 1fr" : "1fr 1.4fr") : "1fr",
           gap: 10,
           paddingTop: 4,
         }}
       >
         <button
           type="button"
-          className="pt-btn pt-btn-ghost"
+          className={`pt-btn pt-btn-ghost ${hasCapturedPhotos ? "pt-camera-done-btn" : ""}`.trim()}
           onClick={() => {
             stopStream();
             closeSheet();
           }}
           disabled={capturing}
         >
-          {capturedInSession > 0 ? `Xong (${capturedInSession} ảnh)` : "Đóng"}
+          {hasCapturedPhotos ? `Xong (${donePhotoCount} ảnh)` : "Đóng"}
         </button>
 
         {!cameraUnavailableReason && (
@@ -478,16 +540,102 @@ function InAppCameraBody({
             type="button"
             className="pt-btn pt-btn-primary"
             onClick={() => void handleCaptureFrame()}
-            disabled={!cameraReady || capturing || capturedInSession >= remainingSlots}
+            disabled={!cameraReady || capturing || remainingSlots <= 0}
           >
             {capturing
               ? "Đang lưu ảnh..."
-              : capturedInSession > 0
-                ? "Chụp thêm góc khác"
-                : "Bấm chụp hiện trường"}
+              : remainingSlots <= 0
+                ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
+                : hasCapturedPhotos
+                  ? "Chụp thêm góc khác"
+                  : "Bấm chụp hiện trường"}
           </button>
         )}
       </div>
+
+      {orderedPhotosDesc.length > 0 && (
+        <div className="pt-camera-captured-section" aria-live="polite">
+          <div className="pt-camera-captured-head">
+            <span className="pt-camera-captured-title">Ảnh đã chụp</span>
+            <span className="pt-camera-captured-count">
+              {visiblePhotos.length}/{maxFiles} ảnh
+            </span>
+          </div>
+          <ul className="pt-camera-captured-list" role="list">
+            {orderedPhotosDesc.map(({ item, order }) => {
+              const orderLabel = `Ảnh ${String(order).padStart(2, "0")}`;
+              const clockText = formatCaptureClock(item.capturedAtIso);
+              const sizeText = item.sizeBytes ? formatBytesCompact(item.sizeBytes) : null;
+              const storageText = item.uploadedId
+                ? "đã tải sẵn"
+                : item.bgStatus === "uploading"
+                  ? "đang tải nền"
+                  : "đã lưu máy";
+              const metaParts = [clockText, sizeText, storageText].filter(Boolean);
+              const isConfirmingDelete = confirmDeleteKey === item.key;
+
+              return (
+                <li key={item.key} className="pt-camera-captured-row">
+                  <div className="pt-camera-captured-thumb-wrap">
+                    {item.previewUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- ảnh xem trước cục bộ vừa chụp từ ống kính
+                      <img
+                        src={item.previewUrl}
+                        alt={`Ảnh hiện trường ${String(order).padStart(2, "0")}`}
+                        className="pt-camera-captured-thumb"
+                        decoding="async"
+                      />
+                    ) : (
+                      <span className="pt-camera-captured-thumb-fallback">{orderLabel}</span>
+                    )}
+                  </div>
+
+                  <div className="pt-camera-captured-info">
+                    <div className="pt-camera-captured-main">
+                      <strong className="pt-camera-captured-name">{orderLabel}</strong>
+                      <span className="pt-camera-captured-status">Đã chụp thành công</span>
+                    </div>
+                    <span className="pt-camera-captured-meta">{metaParts.join(", ")}</span>
+                  </div>
+
+                  {onRemoveItem ? (
+                    isConfirmingDelete ? (
+                      <div className="pt-camera-captured-confirm">
+                        <button
+                          type="button"
+                          className="pt-camera-captured-cancel"
+                          onClick={() => setConfirmDeleteKey(null)}
+                        >
+                          Hủy
+                        </button>
+                        <button
+                          type="button"
+                          className="pt-camera-captured-confirm-del"
+                          onClick={() => {
+                            onRemoveItem(item.key);
+                            setConfirmDeleteKey(null);
+                          }}
+                        >
+                          Xác nhận xóa
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="pt-camera-captured-del"
+                        onClick={() => setConfirmDeleteKey(item.key)}
+                        aria-label={`Xóa ${orderLabel}`}
+                      >
+                        Xóa
+                      </button>
+                    )
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
@@ -496,13 +644,17 @@ export function FieldCameraCaptureModal({
   remainingSlots,
   currentCount,
   maxFiles,
+  capturedItems,
   onCaptureFile,
+  onRemoveItem,
   onClose,
 }: {
   remainingSlots: number;
   currentCount: number;
   maxFiles: number;
+  capturedItems?: CameraCapturedItem[];
   onCaptureFile: (file: File, source: "in_app_camera" | "camera") => Promise<void>;
+  onRemoveItem?: (key: string) => void;
   onClose: () => void;
 }) {
   return (
@@ -511,7 +663,9 @@ export function FieldCameraCaptureModal({
         remainingSlots={remainingSlots}
         currentCount={currentCount}
         maxFiles={maxFiles}
+        capturedItems={capturedItems}
         onCaptureFile={onCaptureFile}
+        onRemoveItem={onRemoveItem}
         onClose={onClose}
       />
     </Sheet>
