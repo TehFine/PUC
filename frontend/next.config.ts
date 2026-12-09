@@ -1,4 +1,6 @@
 import { createHash } from "node:crypto";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 import { buildContentSecurityPolicy, CSP_SCRIPT_HASHES_ENV } from "./src/lib/csp";
 import { PERF_BOOTSTRAP_SCRIPT } from "./src/lib/perf-bootstrap";
@@ -32,8 +34,12 @@ const securityHeaders = [
   ...commonHeaders,
 ];
 
+const projectRoot = path.dirname(fileURLToPath(import.meta.url));
+
 const nextConfig: NextConfig = {
   /* config options here */
+  output: isDev ? undefined : "standalone",
+  outputFileTracingRoot: projectRoot,
   distDir: process.env.NODE_ENV === "development" ? ".next-dev" : ".next",
   devIndicators: false,
   poweredByHeader: false,

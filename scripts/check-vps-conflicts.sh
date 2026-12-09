@@ -236,7 +236,7 @@ fe_dir = os.path.join(root, "frontend")
 fe_df = open(os.path.join(fe_dir, "Dockerfile"), encoding="utf-8").read()
 runner_section = fe_df.split("AS runner", 1)[1] if "AS runner" in fe_df else fe_df
 copied_paths = set()
-for m in re.finditer(r"COPY\s+--from=builder\s+/app/(\S+)\s+\./(\S+)", runner_section):
+for m in re.finditer(r"COPY\s+(?:--\S+\s+)*--from=builder\s+(?:--\S+\s+)*/app/(\S+)\s+\./(\S*)", runner_section):
     copied_paths.add(m.group(1).rstrip("/"))
 
 def resolve_ts_module(base_dir: str, rel_spec: str):
