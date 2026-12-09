@@ -1,41 +1,41 @@
 import {
-    collectSelfHostedFontCss,
-    escapeHtml,
-    formatIsoToVn,
-    normalizeReportAdminText,
-    renderCellHtml,
-    sanitizeTracePath,
-    splitCoopDisplayLines,
-    truncateText,
+  collectSelfHostedFontCss,
+  escapeHtml,
+  formatIsoToVn,
+  normalizeReportAdminText,
+  renderCellHtml,
+  sanitizeTracePath,
+  splitCoopDisplayLines,
+  truncateText,
 } from "./report-pdf-media";
 import {
-    buildA4ColgroupHtml,
-    buildA4PaginatorScript,
-    buildSharedA4SheetCss,
-    chunkPhotosIntoPairs,
-    getTableDensityClass,
-    selectPdfColumns,
+  buildA4ColgroupHtml,
+  buildA4PaginatorScript,
+  buildSharedA4SheetCss,
+  chunkPhotosIntoPairs,
+  getTableDensityClass,
+  selectPdfColumns,
 } from "./report-pdf-paginator";
 import type {
-    PreparedPhoto,
-    PrintableReportContextMeta,
-    PrintableReportDocSpec,
-    PrintableReportRenderOptions,
-    ReportDataPayload,
-    ReportVideoOnlyEvidenceItem,
+  PreparedPhoto,
+  PrintableReportContextMeta,
+  PrintableReportDocSpec,
+  PrintableReportRenderOptions,
+  ReportDataPayload,
+  ReportVideoOnlyEvidenceItem,
 } from "./report-pdf.types";
 
 function buildDossierPhotoCardHtml(photo: PreparedPhoto): string {
-    const isVerified =
-        photo.verificationLabel.startsWith("HTX") || photo.verificationLabel.startsWith("Đạt");
-    const verifyClass = isVerified ? "dos-status-ok" : "dos-status-muted";
-    const detailLine = photo.detailSummary ? truncateText(photo.detailSummary, 135) : "";
+  const isVerified =
+    photo.verificationLabel.startsWith("HTX") || photo.verificationLabel.startsWith("Đạt");
+  const verifyClass = isVerified ? "dos-status-ok" : "dos-status-muted";
+  const detailLine = photo.detailSummary ? truncateText(photo.detailSummary, 135) : "";
 
-    const mediaHtml = photo.failed
-        ? `<div class="dos-photo-fallback">Không tải được tệp ảnh gốc trên thiết bị này (${escapeHtml(photo.refCode)})</div>`
-        : `<img src="${escapeHtml(photo.resolvedSrc)}" alt="${escapeHtml(`${photo.refCode} - ${photo.activityTitle}`)}" />`;
+  const mediaHtml = photo.failed
+    ? `<div class="dos-photo-fallback">Không tải được tệp ảnh gốc trên thiết bị này (${escapeHtml(photo.refCode)})</div>`
+    : `<img src="${escapeHtml(photo.resolvedSrc)}" alt="${escapeHtml(`${photo.refCode} - ${photo.activityTitle}`)}" />`;
 
-    return `<article class="dos-evidence-card">
+  return `<article class="dos-evidence-card">
     <div class="dos-evidence-head">
       <span class="dos-evidence-ref">${escapeHtml(photo.refCode)}</span>
       <span class="dos-evidence-date">Ngày ${escapeHtml(photo.date || "-")}, Thửa ${escapeHtml(photo.plotCode || "-")}</span>
@@ -54,36 +54,36 @@ function buildDossierPhotoCardHtml(photo: PreparedPhoto): string {
 }
 
 function buildPhotoPairsHtml(photos: PreparedPhoto[]): string {
-    return chunkPhotosIntoPairs(photos)
-        .map(
-            (pair) =>
-                `<div class="a4-photo-pair" data-photo-pair="1">${pair.map(buildDossierPhotoCardHtml).join("")}</div>`,
-        )
-        .join("");
+  return chunkPhotosIntoPairs(photos)
+    .map(
+      (pair) =>
+        `<div class="a4-photo-pair" data-photo-pair="1">${pair.map(buildDossierPhotoCardHtml).join("")}</div>`,
+    )
+    .join("");
 }
 
 function buildDossierVideoOnlySectionHtml(
-    items: ReportVideoOnlyEvidenceItem[],
-    hasPhotoAppendix: boolean,
-    subIndexLabel: string,
+  items: ReportVideoOnlyEvidenceItem[],
+  hasPhotoAppendix: boolean,
+  subIndexLabel: string,
 ): string {
-    const baseTitle = hasPhotoAppendix
-        ? `${subIndexLabel} Danh mục ngày nông hộ quay video minh chứng thực địa`
-        : "Phần II / Phụ lục xác nhận video minh chứng thực địa";
-    const contTitle = `${baseTitle} (tiếp theo)`;
-    const rightLabel = `${items.length} mục video minh chứng`;
+  const baseTitle = hasPhotoAppendix
+    ? `${subIndexLabel} Danh mục ngày nông hộ quay video minh chứng thực địa`
+    : "Phần II / Phụ lục xác nhận video minh chứng thực địa";
+  const contTitle = `${baseTitle} (tiếp theo)`;
+  const rightLabel = `${items.length} mục video minh chứng`;
 
-    const rowsHtml = items
-        .map((v, idx) => {
-            const isVerified =
-                v.verificationLabel.startsWith("HTX") || v.verificationLabel.startsWith("Đạt");
-            const verifyClass = isVerified ? "dos-status-ok" : "dos-status-muted";
-            const detailLine = v.detailSummary ? truncateText(v.detailSummary, 140) : "";
-            const noteText =
-                v.videoCount > 1
-                    ? `Nông hộ đã quay ${v.videoCount} video minh chứng`
-                    : "Nông hộ đã quay video minh chứng";
-            return `<tr>
+  const rowsHtml = items
+    .map((v, idx) => {
+      const isVerified =
+        v.verificationLabel.startsWith("HTX") || v.verificationLabel.startsWith("Đạt");
+      const verifyClass = isVerified ? "dos-status-ok" : "dos-status-muted";
+      const detailLine = v.detailSummary ? truncateText(v.detailSummary, 140) : "";
+      const noteText =
+        v.videoCount > 1
+          ? `Nông hộ đã quay ${v.videoCount} video minh chứng`
+          : "Nông hộ đã quay video minh chứng";
+      return `<tr>
           <td class="col-stt">${idx + 1}</td>
           <td class="num">${escapeHtml(v.date || "-")}</td>
           <td class="num">${escapeHtml(v.plotCode || "-")}</td>
@@ -100,10 +100,10 @@ function buildDossierVideoOnlySectionHtml(
             <div class="dos-video-sub">Video lưu trên hồ sơ số</div>
           </td>
         </tr>`;
-        })
-        .join("");
+    })
+    .join("");
 
-    return `<section class="dos-ledger dos-video-appendix" data-sec="table">
+  return `<section class="dos-ledger dos-video-appendix" data-sec="table">
       <div class="dos-meta-strip" data-sec-strip="1" data-cont-title="${escapeHtml(contTitle)}">
         <span class="dos-meta-left" data-strip-title="1">${escapeHtml(baseTitle)}</span>
         <span class="dos-meta-right">${escapeHtml(rightLabel)}</span>
@@ -141,99 +141,99 @@ function buildDossierVideoOnlySectionHtml(
  * - Tự động đo chiều cao DOM thực tế và cắt trang thành nhiều tờ A4 liên tiếp có đánh số Trang X / Y.
  */
 export function buildCultivationLogbookDossierHtml(
-    report: PrintableReportDocSpec,
-    data: ReportDataPayload,
-    meta: PrintableReportContextMeta,
-    preparedPhotos: PreparedPhoto[],
-    qrDataUrl: string | null,
-    options?: PrintableReportRenderOptions,
+  report: PrintableReportDocSpec,
+  data: ReportDataPayload,
+  meta: PrintableReportContextMeta,
+  preparedPhotos: PreparedPhoto[],
+  qrDataUrl: string | null,
+  options?: PrintableReportRenderOptions,
 ): string {
-    const previewOnly = Boolean(options?.previewOnly);
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://htxcune.com";
-    const fontFaceCss = collectSelfHostedFontCss();
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, "0");
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const year = now.getFullYear();
-    const hours = String(now.getHours()).padStart(2, "0");
-    const minutes = String(now.getMinutes()).padStart(2, "0");
-    const exportedAtLabel = `${hours}:${minutes} ngày ${day}/${month}/${year}`;
+  const previewOnly = Boolean(options?.previewOnly);
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://htxcune.com";
+  const fontFaceCss = collectSelfHostedFontCss();
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const year = now.getFullYear();
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  const exportedAtLabel = `${hours}:${minutes} ngày ${day}/${month}/${year}`;
 
-    const isHouseholdDetail = data.mode === "household_detail" && Boolean(data.householdMeta);
-    const hh = data.householdMeta ?? null;
-    const coop = data.coopMeta ?? null;
+  const isHouseholdDetail = data.mode === "household_detail" && Boolean(data.householdMeta);
+  const hh = data.householdMeta ?? null;
+  const coop = data.coopMeta ?? null;
 
-    const dateRangeLabel =
-        meta.from && meta.to
-            ? `Từ ${formatIsoToVn(meta.from)} đến ${formatIsoToVn(meta.to)}`
-            : meta.from
-                ? `Từ ${formatIsoToVn(meta.from)} đến nay`
-                : meta.to
-                    ? `Đến ${formatIsoToVn(meta.to)}`
-                    : "Toàn bộ thời gian canh tác";
+  const dateRangeLabel =
+    meta.from && meta.to
+      ? `Từ ${formatIsoToVn(meta.from)} đến ${formatIsoToVn(meta.to)}`
+      : meta.from
+        ? `Từ ${formatIsoToVn(meta.from)} đến nay`
+        : meta.to
+          ? `Đến ${formatIsoToVn(meta.to)}`
+          : "Toàn bộ thời gian canh tác";
 
-    const coopLegalRaw =
-        hh?.coopLegalName ||
-        coop?.coopLegalName ||
-        "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né";
-    const coopLines = splitCoopDisplayLines(coopLegalRaw);
-    const coopSubLine = normalizeReportAdminText(
-        hh?.coopAddress || coop?.coopAddress || "Xã Krông Búk, Tỉnh Đắk Lắk",
-    );
+  const coopLegalRaw =
+    hh?.coopLegalName ||
+    coop?.coopLegalName ||
+    "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né";
+  const coopLines = splitCoopDisplayLines(coopLegalRaw);
+  const coopSubLine = normalizeReportAdminText(
+    hh?.coopAddress || coop?.coopAddress || "Xã Krông Búk, Tỉnh Đắk Lắk",
+  );
 
-    const shortMainTitle =
-        data.type === "spray"
-            ? "NHẬT KÝ PHUN THUỐC"
-            : data.type === "journal" && !isHouseholdDetail
-                ? "NHẬT KÝ CANH TÁC"
-                : "SỔ NHẬT KÝ CANH TÁC";
+  const shortMainTitle =
+    data.type === "spray"
+      ? "NHẬT KÝ PHUN THUỐC"
+      : data.type === "journal" && !isHouseholdDetail
+        ? "NHẬT KÝ CANH TÁC"
+        : "SỔ NHẬT KÝ CANH TÁC";
 
-    const pdfTable = selectPdfColumns(data.type, data.headers, data.rows, isHouseholdDetail);
-    const colgroupHtml = buildA4ColgroupHtml(pdfTable.headers);
-    const densityClass = getTableDensityClass(pdfTable.headers.length);
+  const pdfTable = selectPdfColumns(data.type, data.headers, data.rows, isHouseholdDetail);
+  const colgroupHtml = buildA4ColgroupHtml(pdfTable.headers);
+  const densityClass = getTableDensityClass(pdfTable.headers.length);
 
-    const theadHtml = pdfTable.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-    const tbodyHtml =
-        pdfTable.rows.length === 0
-            ? `<tr><td colspan="${pdfTable.headers.length + 1}" class="dos-empty-cell">Chưa có bản ghi nhật ký phù hợp trong khoảng thời gian đã chọn.</td></tr>`
-            : pdfTable.rows
-                .map((row, rIdx) => {
-                    const tds = row
-                        .map((cell) => {
-                            const rawTrim = (cell || "").trim();
-                            let statusTone = "";
-                            if (
-                                /^HTX đã xác minh/i.test(rawTrim) ||
-                                rawTrim === "Đạt" ||
-                                rawTrim === "Đạt chuẩn" ||
-                                rawTrim === "Đạt mốc kỹ thuật"
-                            ) {
-                                statusTone = " dos-status-ok";
-                            } else if (/vượt ngưỡng|vi phạm|bị cấm|sai lệch/i.test(rawTrim)) {
-                                statusTone = " dos-status-danger";
-                            } else if (/^Nông hộ đã quay\b/i.test(rawTrim)) {
-                                statusTone = " dos-video-cell";
-                            }
-                            return `<td${statusTone ? ` class="${statusTone.trim()}"` : ""}>${renderCellHtml(cell, origin)}</td>`;
-                        })
-                        .join("");
-                    return `<tr><td class="col-stt">${rIdx + 1}</td>${tds}</tr>`;
-                })
-                .join("");
+  const theadHtml = pdfTable.headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+  const tbodyHtml =
+    pdfTable.rows.length === 0
+      ? `<tr><td colspan="${pdfTable.headers.length + 1}" class="dos-empty-cell">Chưa có bản ghi nhật ký phù hợp trong khoảng thời gian đã chọn.</td></tr>`
+      : pdfTable.rows
+        .map((row, rIdx) => {
+          const tds = row
+            .map((cell) => {
+              const rawTrim = (cell || "").trim();
+              let statusTone = "";
+              if (
+                /^HTX đã xác minh/i.test(rawTrim) ||
+                rawTrim === "Đạt" ||
+                rawTrim === "Đạt chuẩn" ||
+                rawTrim === "Đạt mốc kỹ thuật"
+              ) {
+                statusTone = " dos-status-ok";
+              } else if (/vượt ngưỡng|vi phạm|bị cấm|sai lệch/i.test(rawTrim)) {
+                statusTone = " dos-status-danger";
+              } else if (/^Nông hộ đã quay\b/i.test(rawTrim)) {
+                statusTone = " dos-video-cell";
+              }
+              return `<td${statusTone ? ` class="${statusTone.trim()}"` : ""}>${renderCellHtml(cell, origin)}</td>`;
+            })
+            .join("");
+          return `<tr><td class="col-stt">${rIdx + 1}</td>${tds}</tr>`;
+        })
+        .join("");
 
-    let partiesHtml = "";
-    if (hh) {
-        const plotsLine =
-            hh.plots.length > 0
-                ? hh.plots
-                    .map(
-                        (p) =>
-                            `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
-                    )
-                    .join("; ")
-                : `Tổng ${hh.plotCount} thửa (${hh.areaHa} ha)`;
+  let partiesHtml = "";
+  if (hh) {
+    const plotsLine =
+      hh.plots.length > 0
+        ? hh.plots
+          .map(
+            (p) =>
+              `${p.plotCode} (${p.areaHa} ha${p.variety ? `, ${p.variety}` : ""}${p.plantedYear ? `, trồng ${p.plantedYear}` : ""})`,
+          )
+          .join("; ")
+        : `Tổng ${hh.plotCount} thửa (${hh.areaHa} ha)`;
 
-        partiesHtml = `<section class="dos-parties" data-sec="block">
+    partiesHtml = `<section class="dos-parties" data-sec="block">
       <div class="dos-party-col">
         <span class="dos-party-kicker">Nông hộ canh tác định danh</span>
         <strong class="dos-party-name">${escapeHtml(hh.name)}</strong>
@@ -250,13 +250,13 @@ export function buildCultivationLogbookDossierHtml(
         <strong class="dos-party-name">${escapeHtml(hh.zoneName)}</strong>
         <div class="dos-party-lines">
           <span>${escapeHtml(
-            normalizeReportAdminText(
-                hh.zoneAddress ||
-                (/^66-PUC-SR0001-/i.test(hh.pucCode) || /ea\s*kh[aă]l/i.test(hh.zoneName)
-                    ? "Xã Ea Khăl, Tỉnh Đắk Lắk"
-                    : coopSubLine),
-            ),
-        )}</span>
+      normalizeReportAdminText(
+        hh.zoneAddress ||
+        (/^66-PUC-SR0001-/i.test(hh.pucCode) || /ea\s*kh[aă]l/i.test(hh.zoneName)
+          ? "Xã Ea Khăl, Tỉnh Đắk Lắk"
+          : coopSubLine),
+      ),
+    )}</span>
           <span>Tiêu chuẩn: VietGAP và Nghị định thư GACC</span>
           <span class="num">Kỳ trích xuất: ${escapeHtml(dateRangeLabel)}</span>
         </div>
@@ -264,12 +264,12 @@ export function buildCultivationLogbookDossierHtml(
         ${hh.gaccCode ? `<div class="dos-party-code-sub">Mã GACC: ${escapeHtml(hh.gaccCode)}</div>` : ""}
       </div>
     </section>`;
-    } else {
-        const scaleLine = coop
-            ? `Quy mô thực tế: ${coop.activeHouseholdCount} hộ, ${coop.totalPlotCount} thửa (${coop.totalAreaHa} ha)`
-            : null;
+  } else {
+    const scaleLine = coop
+      ? `Quy mô thực tế: ${coop.activeHouseholdCount} hộ, ${coop.totalPlotCount} thửa (${coop.totalAreaHa} ha)`
+      : null;
 
-        partiesHtml = `<section class="dos-parties" data-sec="block">
+    partiesHtml = `<section class="dos-parties" data-sec="block">
       <div class="dos-party-col">
         <span class="dos-party-kicker">Đơn vị quản lý vùng trồng</span>
         <strong class="dos-party-name">${escapeHtml(coopLegalRaw)}</strong>
@@ -290,42 +290,42 @@ export function buildCultivationLogbookDossierHtml(
         <div class="dos-party-code">Tổng dòng thực tế: ${Number(data.total) || 0}</div>
       </div>
     </section>`;
+  }
+
+  const fieldPhotos = preparedPhotos.filter((p) => p.category !== "invoice");
+  const invoicePhotos = preparedPhotos.filter((p) => p.category === "invoice");
+  const hasPhotoAppendix = fieldPhotos.length > 0 || invoicePhotos.length > 0;
+  const videoOnlyItems = isHouseholdDetail ? (data.videoOnlyEvidences ?? []) : [];
+  const hasVideoOnlyAppendix = videoOnlyItems.length > 0;
+  const hasAnyAppendix = hasPhotoAppendix || hasVideoOnlyAppendix;
+
+  const stats = data.summaryStats;
+  const summaryModeNoteHtml = !isHouseholdDetail
+    ? `<p class="dos-summary-note">Ghi chú: Báo cáo tổng hợp toàn vùng hiển thị đầy đủ chỉ số nhật ký và đường dẫn hồ sơ số của từng hộ trên khổ A4 dọc. Chọn một nông hộ cụ thể để xuất kèm phụ lục minh chứng thực địa Phần II.</p>`
+    : "";
+
+  const hatchSubLabel =
+    hasPhotoAppendix && hasVideoOnlyAppendix
+      ? `Kèm ${preparedPhotos.length} hình ảnh và ${videoOnlyItems.length} mục video minh chứng`
+      : hasPhotoAppendix
+        ? `Kèm ${preparedPhotos.length} hình ảnh phụ lục đối chiếu`
+        : hasVideoOnlyAppendix
+          ? `Kèm ${videoOnlyItems.length} mục nông hộ đã quay video minh chứng`
+          : "Đồng bộ trực tiếp từ cơ sở dữ liệu HTX";
+
+  const formatMediaTotalsDd = (st: NonNullable<typeof stats>): string => {
+    const parts: string[] = [];
+    if (st.fieldPhotoCount > 0) parts.push(`${st.fieldPhotoCount} ảnh`);
+    if (st.videoCount > 0) {
+      parts.push(
+        st.fieldPhotoCount === 0 ? `${st.videoCount} video minh chứng` : `${st.videoCount} video`,
+      );
     }
+    if (st.invoicePhotoCount > 0) parts.push(`${st.invoicePhotoCount} chứng từ`);
+    return parts.length > 0 ? parts.join(", ") : "0 tệp";
+  };
 
-    const fieldPhotos = preparedPhotos.filter((p) => p.category !== "invoice");
-    const invoicePhotos = preparedPhotos.filter((p) => p.category === "invoice");
-    const hasPhotoAppendix = fieldPhotos.length > 0 || invoicePhotos.length > 0;
-    const videoOnlyItems = isHouseholdDetail ? (data.videoOnlyEvidences ?? []) : [];
-    const hasVideoOnlyAppendix = videoOnlyItems.length > 0;
-    const hasAnyAppendix = hasPhotoAppendix || hasVideoOnlyAppendix;
-
-    const stats = data.summaryStats;
-    const summaryModeNoteHtml = !isHouseholdDetail
-        ? `<p class="dos-summary-note">Ghi chú: Báo cáo tổng hợp toàn vùng hiển thị đầy đủ chỉ số nhật ký và đường dẫn hồ sơ số của từng hộ trên khổ A4 dọc. Chọn một nông hộ cụ thể để xuất kèm phụ lục minh chứng thực địa Phần II.</p>`
-        : "";
-
-    const hatchSubLabel =
-        hasPhotoAppendix && hasVideoOnlyAppendix
-            ? `Kèm ${preparedPhotos.length} hình ảnh và ${videoOnlyItems.length} mục video minh chứng`
-            : hasPhotoAppendix
-                ? `Kèm ${preparedPhotos.length} hình ảnh phụ lục đối chiếu`
-                : hasVideoOnlyAppendix
-                    ? `Kèm ${videoOnlyItems.length} mục nông hộ đã quay video minh chứng`
-                    : "Đồng bộ trực tiếp từ cơ sở dữ liệu HTX";
-
-    const formatMediaTotalsDd = (st: NonNullable<typeof stats>): string => {
-        const parts: string[] = [];
-        if (st.fieldPhotoCount > 0) parts.push(`${st.fieldPhotoCount} ảnh`);
-        if (st.videoCount > 0) {
-            parts.push(
-                st.fieldPhotoCount === 0 ? `${st.videoCount} video minh chứng` : `${st.videoCount} video`,
-            );
-        }
-        if (st.invoicePhotoCount > 0) parts.push(`${st.invoicePhotoCount} chứng từ`);
-        return parts.length > 0 ? parts.join(", ") : "0 tệp";
-    };
-
-    const summaryBlockHtml = `<section class="dos-summary-wrap" data-sec="block">
+  const summaryBlockHtml = `<section class="dos-summary-wrap" data-sec="block">
     <div class="dos-summary-split">
       <div class="dos-total-box">
         <span class="dos-total-label">Tổng hợp hồ sơ nhật ký thực tế</span>
@@ -335,7 +335,7 @@ export function buildCultivationLogbookDossierHtml(
         </div>
       </div>
       ${stats
-            ? `<dl class="dos-kv-totals">
+      ? `<dl class="dos-kv-totals">
                <div class="dos-kv-row">
                  <dt>HTX đã xác minh</dt>
                  <dd class="${stats.verifiedCount > 0 ? "dos-status-ok" : ""}">${stats.verifiedCount} bản ghi</dd>
@@ -353,22 +353,22 @@ export function buildCultivationLogbookDossierHtml(
                  <dd>${escapeHtml(formatMediaTotalsDd(stats))}</dd>
                </div>
              </dl>`
-            : `<div class="dos-summary-note-wrap">
+      : `<div class="dos-summary-note-wrap">
                <p class="dos-summary-note">Dữ liệu nhật ký được ghi nhận thời gian thực trên hệ thống quản lý vùng trồng của Hợp tác xã Cư Né.</p>
              </div>`
-        }
+    }
     </div>
     ${summaryModeNoteHtml}
   </section>`;
 
-    const ledgerBaseTitle = hasAnyAppendix
-        ? "Phần I / Bảng kê nhật ký canh tác theo trình tự thời gian"
-        : isHouseholdDetail
-            ? "Bảng kê nhật ký canh tác theo trình tự thời gian"
-            : "Bảng tổng hợp nhật ký canh tác các hộ vùng trồng";
-    const ledgerContTitle = `${ledgerBaseTitle} (tiếp theo)`;
+  const ledgerBaseTitle = hasAnyAppendix
+    ? "Phần I / Bảng kê nhật ký canh tác theo trình tự thời gian"
+    : isHouseholdDetail
+      ? "Bảng kê nhật ký canh tác theo trình tự thời gian"
+      : "Bảng tổng hợp nhật ký canh tác các hộ vùng trồng";
+  const ledgerContTitle = `${ledgerBaseTitle} (tiếp theo)`;
 
-    const ledgerSectionHtml = `<section class="dos-ledger" data-sec="table">
+  const ledgerSectionHtml = `<section class="dos-ledger" data-sec="table">
     <div class="dos-meta-strip" data-sec-strip="1" data-cont-title="${escapeHtml(ledgerContTitle)}">
       <span class="dos-meta-left" data-strip-title="1">${escapeHtml(ledgerBaseTitle)}</span>
       <span class="dos-meta-right">Tổng cộng: ${Number(data.total) || 0} bản ghi</span>
@@ -387,15 +387,15 @@ export function buildCultivationLogbookDossierHtml(
     </table>
   </section>`;
 
-    const appendixSectionsHtml: string[] = [];
-    if (hasPhotoAppendix) {
-        const truncatedCount = Number(data.truncatedPhotoCount ?? 0);
-        if (fieldPhotos.length > 0) {
-            const subheadHtml =
-                invoicePhotos.length > 0
-                    ? `<div class="dos-appendix-subhead" data-photo-subhead="1" data-cont-subhead="1. Hình ảnh hiện trường chăm sóc và bảo vệ thực vật (tiếp theo)">1. Hình ảnh hiện trường chăm sóc và bảo vệ thực vật (${fieldPhotos.length} ảnh)</div>`
-                    : "";
-            appendixSectionsHtml.push(`<section class="dos-appendix" data-sec="photo-grid" data-break-before="1">
+  const appendixSectionsHtml: string[] = [];
+  if (hasPhotoAppendix) {
+    const truncatedCount = Number(data.truncatedPhotoCount ?? 0);
+    if (fieldPhotos.length > 0) {
+      const subheadHtml =
+        invoicePhotos.length > 0
+          ? `<div class="dos-appendix-subhead" data-photo-subhead="1" data-cont-subhead="1. Hình ảnh hiện trường chăm sóc và bảo vệ thực vật (tiếp theo)">1. Hình ảnh hiện trường chăm sóc và bảo vệ thực vật (${fieldPhotos.length} ảnh)</div>`
+          : "";
+      appendixSectionsHtml.push(`<section class="dos-appendix" data-sec="photo-grid" data-break-before="1">
         <div class="dos-meta-strip" data-sec-strip="1" data-cont-title="Phần II / Phụ lục hình ảnh minh chứng thực địa (tiếp theo)">
           <span class="dos-meta-left" data-strip-title="1">Phần II / Phụ lục hình ảnh minh chứng thực địa</span>
           <span class="dos-meta-right">Đối chiếu mã MC tại Phần I (${preparedPhotos.length} ảnh)</span>
@@ -403,52 +403,52 @@ export function buildCultivationLogbookDossierHtml(
         ${subheadHtml}
         ${buildPhotoPairsHtml(fieldPhotos)}
       </section>`);
-        }
-        if (invoicePhotos.length > 0) {
-            const invIndex = fieldPhotos.length > 0 ? "2." : "1.";
-            const stripIfFirst =
-                fieldPhotos.length === 0
-                    ? `<div class="dos-meta-strip" data-sec-strip="1" data-cont-title="Phần II / Phụ lục hình ảnh chứng từ vật tư (tiếp theo)">
+    }
+    if (invoicePhotos.length > 0) {
+      const invIndex = fieldPhotos.length > 0 ? "2." : "1.";
+      const stripIfFirst =
+        fieldPhotos.length === 0
+          ? `<div class="dos-meta-strip" data-sec-strip="1" data-cont-title="Phần II / Phụ lục hình ảnh chứng từ vật tư (tiếp theo)">
                <span class="dos-meta-left" data-strip-title="1">Phần II / Phụ lục hình ảnh chứng từ vật tư</span>
                <span class="dos-meta-right">Đối chiếu mã HD tại Phần I (${invoicePhotos.length} ảnh)</span>
              </div>`
-                    : "";
-            appendixSectionsHtml.push(`<section class="dos-appendix" data-sec="photo-grid"${fieldPhotos.length === 0 ? ' data-break-before="1"' : ""}>
+          : "";
+      appendixSectionsHtml.push(`<section class="dos-appendix" data-sec="photo-grid"${fieldPhotos.length === 0 ? ' data-break-before="1"' : ""}>
         ${stripIfFirst}
         <div class="dos-appendix-subhead" data-photo-subhead="1" data-cont-subhead="${invIndex} Chứng từ và hóa đơn vật tư nông nghiệp lưu nội bộ (tiếp theo)">${invIndex} Chứng từ và hóa đơn vật tư nông nghiệp lưu nội bộ (${invoicePhotos.length} ảnh)</div>
         ${buildPhotoPairsHtml(invoicePhotos)}
       </section>`);
-        }
-        if (truncatedCount > 0) {
-            appendixSectionsHtml.push(
-                `<section class="dos-trunc-wrap" data-sec="block"><p class="dos-summary-note">Ghi chú: Còn ${truncatedCount} hình ảnh bổ sung của hộ được lưu trữ nguyên bản trên hệ thống điện tử. Quét mã QR cuối hồ sơ để tra cứu toàn bộ ảnh độ phân giải gốc.</p></section>`,
-            );
-        }
     }
-    if (hasVideoOnlyAppendix) {
-        const subIdx =
-            fieldPhotos.length > 0 && invoicePhotos.length > 0
-                ? "3."
-                : fieldPhotos.length > 0 || invoicePhotos.length > 0
-                    ? "2."
-                    : "1.";
-        appendixSectionsHtml.push(
-            buildDossierVideoOnlySectionHtml(videoOnlyItems, hasPhotoAppendix, subIdx),
-        );
+    if (truncatedCount > 0) {
+      appendixSectionsHtml.push(
+        `<section class="dos-trunc-wrap" data-sec="block"><p class="dos-summary-note">Ghi chú: Còn ${truncatedCount} hình ảnh bổ sung của hộ được lưu trữ nguyên bản trên hệ thống điện tử. Quét mã QR cuối hồ sơ để tra cứu toàn bộ ảnh độ phân giải gốc.</p></section>`,
+      );
     }
+  }
+  if (hasVideoOnlyAppendix) {
+    const subIdx =
+      fieldPhotos.length > 0 && invoicePhotos.length > 0
+        ? "3."
+        : fieldPhotos.length > 0 || invoicePhotos.length > 0
+          ? "2."
+          : "1.";
+    appendixSectionsHtml.push(
+      buildDossierVideoOnlySectionHtml(videoOnlyItems, hasPhotoAppendix, subIdx),
+    );
+  }
 
-    const leftSigRole = isHouseholdDetail ? "Đại diện Nông hộ canh tác" : "Người lập biểu";
-    const leftSigName = hh ? escapeHtml(hh.name) : "";
-    const docFullLabel = `${report.docTitle}${hh ? ` - ${hh.code}` : ""} - HTX Cư Né`;
-    const fullTraceUrl = hh ? `${origin}${sanitizeTracePath(hh.tracePath)}` : "";
+  const leftSigRole = isHouseholdDetail ? "Đại diện Nông hộ canh tác" : "Người lập biểu";
+  const leftSigName = hh ? escapeHtml(hh.name) : "";
+  const docFullLabel = `${report.docTitle}${hh ? ` - ${hh.code}` : ""} - HTX Cư Né`;
+  const fullTraceUrl = hh ? `${origin}${sanitizeTracePath(hh.tracePath)}` : "";
 
-    const closingBlockHtml = `<section class="dos-attest-grid${hh ? "" : " is-two-cols"}" data-sec="block">
+  const closingBlockHtml = `<section class="dos-attest-grid${hh ? "" : " is-two-cols"}" data-sec="block">
     <div class="dos-attest-col is-bordered">
       <strong class="dos-attest-heading">${escapeHtml(leftSigRole)}</strong>
       <p>${isHouseholdDetail
-            ? "Xác nhận ghi chép trung thực nhật ký canh tác, vật tư sử dụng và tuân thủ thời gian cách ly an toàn trước thu hoạch."
-            : "Tổng hợp đầy đủ từ cơ sở dữ liệu nhật ký điện tử thời gian thực của các hộ thành viên trong kỳ báo cáo."
-        }</p>
+      ? "Xác nhận ghi chép trung thực nhật ký canh tác, vật tư sử dụng và tuân thủ thời gian cách ly an toàn trước thu hoạch."
+      : "Tổng hợp đầy đủ từ cơ sở dữ liệu nhật ký điện tử thời gian thực của các hộ thành viên trong kỳ báo cáo."
+    }</p>
       <div class="dos-sig-space">(Ký, ghi rõ họ tên)</div>
       ${leftSigName ? `<strong class="dos-sig-name">${leftSigName}</strong>` : ""}
     </div>
@@ -458,33 +458,33 @@ export function buildCultivationLogbookDossierHtml(
       <div class="dos-sig-space">(Ký tên, đóng dấu xác nhận)</div>
     </div>
     ${hh
-            ? `<div class="dos-sign-col">
+      ? `<div class="dos-sign-col">
              <span class="dos-sign-kicker">Hồ sơ số trực tuyến</span>
              <div class="dos-qr-wrap">
                ${qrDataUrl
-                ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="dos-qr-img" />`
-                : `<div class="dos-qr-placeholder"></div>`
-            }
+        ? `<img src="${escapeHtml(qrDataUrl)}" alt="Mã QR hồ sơ số" class="dos-qr-img" />`
+        : `<div class="dos-qr-placeholder"></div>`
+      }
              </div>
              <strong class="dos-sign-org">HTX Cư Né</strong>
              <a href="${escapeHtml(fullTraceUrl)}" target="_blank" rel="noopener noreferrer" class="dos-sign-code">${escapeHtml(hh.code)}</a>
            </div>`
-            : ""
-        }
+      : ""
+    }
   </section>`;
 
-    const contRightMeta = hh
-        ? `${shortMainTitle} / MÃ HỘ: ${hh.code}`
-        : `${shortMainTitle} / ${normalizeReportAdminText(meta.villageName || "TOÀN VÙNG TRỒNG")}`;
+  const contRightMeta = hh
+    ? `${shortMainTitle} / MÃ HỘ: ${hh.code}`
+    : `${shortMainTitle} / ${normalizeReportAdminText(meta.villageName || "TOÀN VÙNG TRỒNG")}`;
 
-    const toolbarHtml = previewOnly
-        ? ""
-        : `<div class="print-toolbar no-print">
+  const toolbarHtml = previewOnly
+    ? ""
+    : `<div class="print-toolbar no-print">
     <div class="print-toolbar-info">
       <span>${isHouseholdDetail
-            ? `Sổ nhật ký nông hộ ${escapeHtml(hh?.code || "")} (${Number(data.total) || 0} bản ghi${hasPhotoAppendix ? `, kèm ${preparedPhotos.length} ảnh` : ""}${hasVideoOnlyAppendix ? `, ${videoOnlyItems.length} mục video minh chứng` : ""})`
-            : `${escapeHtml(report.title)} (${Number(data.total) || 0} bản ghi)`
-        }</span>
+      ? `Sổ nhật ký nông hộ ${escapeHtml(hh?.code || "")} (${Number(data.total) || 0} bản ghi${hasPhotoAppendix ? `, kèm ${preparedPhotos.length} ảnh` : ""}${hasVideoOnlyAppendix ? `, ${videoOnlyItems.length} mục video minh chứng` : ""})`
+      : `${escapeHtml(report.title)} (${Number(data.total) || 0} bản ghi)`
+    }</span>
       <span id="report-page-count-badge" class="print-page-pill">Đang dàn trang A4...</span>
       <span id="report-live-notice" class="print-live-notice">Có dữ liệu mới vừa cập nhật</span>
     </div>
@@ -495,7 +495,7 @@ export function buildCultivationLogbookDossierHtml(
     </div>
   </div>`;
 
-    return `<!DOCTYPE html>
+  return `<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="utf-8" />

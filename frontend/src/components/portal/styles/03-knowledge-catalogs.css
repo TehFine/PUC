@@ -1934,11 +1934,11 @@
   transition: background-color 0.16s ease, opacity 0.16s ease;
 }
 
-.pt-btn > span:not(.pub-icon) {
+.pt-btn>span:not(.pub-icon) {
   text-box: trim-both cap alphabetic;
 }
 
-.pt-btn > :is(svg, .pub-icon) {
+.pt-btn> :is(svg, .pub-icon) {
   flex-shrink: 0;
 }
 
@@ -2224,11 +2224,9 @@
   height: 10px;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(238, 238, 242, 0.92) 0%,
-    rgba(238, 238, 242, 0) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(238, 238, 242, 0.92) 0%,
+      rgba(238, 238, 242, 0) 100%);
 }
 
 .pt-sheet.modal-confirm-sheet>.pt-sheet-topbar {

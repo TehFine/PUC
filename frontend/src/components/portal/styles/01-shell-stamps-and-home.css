@@ -1634,7 +1634,7 @@ button.pt-profile-row.is-interactive {
   transition: opacity 0.16s ease;
 }
 
-.pt-profile-row + button.pt-profile-row.is-interactive {
+.pt-profile-row+button.pt-profile-row.is-interactive {
   border-top: 1px solid rgba(20, 55, 47, 0.12);
 }
 
@@ -3357,6 +3357,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .pt-widget-item:hover .pt-widget-item-arrow,
   .pt-lab-test-row:hover .pt-widget-item-arrow,
   .pt-pest-card:hover .pt-widget-item-arrow,

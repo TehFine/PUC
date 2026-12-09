@@ -157,10 +157,12 @@ html[data-perf="lite"] .sk::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .sk,
   .sk::after {
     animation: none !important;
   }
+
   .sk::after {
     display: none;
   }
@@ -171,6 +173,7 @@ html[data-perf="lite"] .sk::after {
     --sk-base: GrayText;
     forced-color-adjust: none;
   }
+
   .sk::after {
     display: none;
   }
@@ -400,10 +403,12 @@ html:has(.lp) .sk-map-bottom {
 }
 
 @keyframes sk-lite-pulse {
+
   0%,
   100% {
     opacity: 1;
   }
+
   50% {
     opacity: 0.46;
   }
