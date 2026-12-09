@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import {
   formatSyncTimestamp,
@@ -16,7 +17,8 @@ import {
   triggerOfflineSyncNow,
   useOfflineSyncState,
 } from "@/lib/offline-sync";
-import { Sheet } from "../ui";
+import { formatDate } from "@/utils/format";
+import { Sheet, useSheetClose } from "../ui";
 import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import { SPRAY_ACTIVITY_NAME } from "./diary-helpers";
 
@@ -24,12 +26,33 @@ interface PendingDisplayInfo {
   activityForVisual: string;
   workTitle: string;
   plotLabel: string | null;
+  workDateIso: string;
+  detailText: string | null;
+  lateReason: string | null;
+  dosage: string | null;
+  purpose: string | null;
+}
+
+function readTrimmedString(val: unknown): string | null {
+  return typeof val === "string" && val.trim() ? val.trim() : null;
 }
 
 function resolvePendingDisplayInfo(item: OfflineOutboxItem): PendingDisplayInfo {
+  const payload = item.submittedPayload ?? item.payload ?? {};
   const plotCode =
     (typeof item.plotCode === "string" && item.plotCode.trim()) ||
-    (typeof item.payload?.plotCode === "string" && item.payload.plotCode.trim()) ||
+    readTrimmedString(payload.plotCode) ||
+    null;
+  const workDateIso =
+    readTrimmedString(payload.entryOn) ||
+    readTrimmedString(payload.sprayedOn) ||
+    item.capturedDateVn;
+  const lateReason = readTrimmedString(payload.lateReason);
+  const dosage = readTrimmedString(payload.dosage);
+  const purpose = readTrimmedString(payload.purpose);
+  const detailText =
+    readTrimmedString(payload.detail) ||
+    readTrimmedString(payload.notes) ||
     null;
 
   if (item.kind === "portal-spray") {
@@ -38,13 +61,15 @@ function resolvePendingDisplayInfo(item: OfflineOutboxItem): PendingDisplayInfo 
       activityForVisual: SPRAY_ACTIVITY_NAME,
       workTitle: cleanTitle,
       plotLabel: plotCode ? `Thửa ${plotCode}` : null,
+      workDateIso,
+      detailText,
+      lateReason,
+      dosage,
+      purpose,
     };
   }
 
-  const rawActivity =
-    typeof item.payload?.activity === "string" && item.payload.activity.trim()
-      ? item.payload.activity.trim()
-      : "";
+  const rawActivity = readTrimmedString(payload.activity) ?? "";
   const cleanLabel = item.label
     .replace(/^Nhật ký\s+/i, "")
     .replace(/\s*-\s*Thửa\s+.+$/i, "")
@@ -56,14 +81,188 @@ function resolvePendingDisplayInfo(item: OfflineOutboxItem): PendingDisplayInfo 
       ? item.label.replace(/\s*-\s*Thửa\s+.+$/i, "").trim()
       : rawActivity || cleanLabel || item.label,
     plotLabel: plotCode ? `Thửa ${plotCode}` : null,
+    workDateIso,
+    detailText,
+    lateReason,
+    dosage,
+    purpose,
   };
 }
 
+function OfflineQueueDetailBody({
+  item,
+  isOffline,
+  isSyncing,
+  manualBusy,
+  onSyncNow,
+  onRequestCancel,
+  onClose,
+}: {
+  item: OfflineOutboxItem;
+  isOffline: boolean;
+  isSyncing: boolean;
+  manualBusy: boolean;
+  onSyncNow: () => void;
+  onRequestCancel: () => void;
+  onClose: () => void;
+}) {
+  const sheetClose = useSheetClose();
+  const closeModal = sheetClose ?? onClose;
+  const info = resolvePendingDisplayInfo(item);
+  const uploadedCount = item.mediaSlots.filter((m) => Boolean(m.uploadedId)).length;
+  const totalMedia = item.mediaSlots.length;
+
+  return (
+    <div className="pt-diary-detail-body">
+      <div className="pt-detail-hero">
+        <DiaryActivityVisual activity={info.activityForVisual} variant="detail" />
+        <div className="pt-detail-hero-info">
+          <h3 className="pt-detail-hero-title">{info.workTitle}</h3>
+        </div>
+      </div>
+
+      <div className="pt-detail-grid">
+        <div className="pt-detail-cell">
+          <span className="pt-detail-cell-label">Thửa canh tác</span>
+          <span className="pt-detail-cell-value">{info.plotLabel ?? "Toàn vườn"}</span>
+        </div>
+        <div className="pt-detail-cell">
+          <span className="pt-detail-cell-label">Ngày thực hiện tại vườn</span>
+          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+            {formatDate(info.workDateIso)}
+          </span>
+        </div>
+        <div className="pt-detail-cell">
+          <span className="pt-detail-cell-label">Thời điểm lưu trên máy</span>
+          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+            {formatSyncTimestamp(item.capturedAtIso)}
+          </span>
+        </div>
+        <div className="pt-detail-cell">
+          <span className="pt-detail-cell-label">Trạng thái đồng bộ</span>
+          <span
+            className="pt-detail-cell-value"
+            style={{
+              fontWeight: 600,
+              color:
+                item.status === "failed"
+                  ? "#b91c1c"
+                  : item.status === "syncing"
+                    ? "#14372f"
+                    : "#9a6712",
+            }}
+          >
+            {item.status === "failed"
+              ? "Cần kiểm tra kết nối"
+              : item.status === "syncing"
+                ? "Đang gửi lên máy chủ"
+                : "Đang chờ mạng để tự động gửi"}
+          </span>
+        </div>
+        {info.dosage && (
+          <div className="pt-detail-cell">
+            <span className="pt-detail-cell-label">Liều lượng pha phun</span>
+            <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {info.dosage}
+            </span>
+          </div>
+        )}
+        {info.purpose && (
+          <div className="pt-detail-cell">
+            <span className="pt-detail-cell-label">Đối tượng phòng trừ</span>
+            <span className="pt-detail-cell-value">{info.purpose}</span>
+          </div>
+        )}
+        {info.lateReason && info.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
+          <div className="pt-detail-cell">
+            <span className="pt-detail-cell-label">Lý do ghi bổ sung</span>
+            <span className="pt-detail-cell-value">{info.lateReason}</span>
+          </div>
+        )}
+      </div>
+
+      {item.lastError && (
+        <p className="offline-queue-error" role="alert">
+          {sanitizeOutboxError(item.lastError)}
+        </p>
+      )}
+
+      <div className="pt-detail-section">
+        <div className="pt-detail-section-header">
+          <h4 className="pt-detail-section-title">Minh chứng hiện trường vườn</h4>
+          {totalMedia > 0 && (
+            <span className="pt-detail-photo-tag" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {uploadedCount > 0 ? `${uploadedCount}/${totalMedia} tệp đã tải sẵn` : `${totalMedia} tệp lưu trong máy`}
+            </span>
+          )}
+        </div>
+        {totalMedia > 0 ? (
+          <div className="offline-thumb-row">
+            {item.mediaSlots.map((slot, sIdx) => (
+              <LocalSlotPreview
+                key={`${item.id}-${sIdx}`}
+                slot={slot}
+                className="offline-thumb-box is-featured"
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="pt-detail-no-photo">
+            <span>Bản ghi này không có hình ảnh hoặc video đính kèm.</span>
+          </div>
+        )}
+      </div>
+
+      <div className="pt-detail-section">
+        <h4 className="pt-detail-section-title">Nội dung công việc & vật tư sử dụng</h4>
+        <div className="pt-detail-content-box">
+          {info.detailText ? (
+            <p className="pt-detail-text">{info.detailText}</p>
+          ) : (
+            <p className="pt-detail-empty">Không có ghi chú thêm cho bản ghi này.</p>
+          )}
+        </div>
+      </div>
+
+      <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        {!isOffline && item.status !== "syncing" && (
+          <button
+            type="button"
+            className="pt-btn pt-btn-primary pt-btn-block"
+            disabled={isSyncing || manualBusy}
+            onClick={onSyncNow}
+          >
+            {isSyncing || manualBusy
+              ? "Đang gửi..."
+              : item.status === "failed"
+                ? "Thử gửi lại"
+                : "Gửi lên máy chủ ngay"}
+          </button>
+        )}
+        <button
+          type="button"
+          className="pt-btn pt-btn-danger pt-btn-block"
+          disabled={item.status === "syncing" || isSyncing}
+          onClick={onRequestCancel}
+        >
+          Hủy bản chờ
+        </button>
+        <button
+          type="button"
+          className="pt-btn pt-btn-ghost pt-btn-block"
+          onClick={closeModal}
+        >
+          Đóng chi tiết
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /**
- * Khu vực Hàng đợi ngoại tuyến hợp nhất duy nhất cho nông hộ trong màn Nhật ký canh tác:
- * - Chỉ xuất hiện khi có bản ghi chưa gửi lên máy chủ (người dùng bấm lưu lúc sóng yếu hoặc mất mạng).
- * - Khi chỉ có 1 bản ghi chưa gửi: hiển thị trực tiếp hình minh họa công việc, tiêu đề công việc và ảnh chụp hiện trường ngay bên ngoài thẻ.
- * - Kèm nút Xem bản ghi gắn vòng tròn đỏ đếm số lượng bản ghi chưa gửi để mở danh sách chi tiết.
+ * Khu vực Hàng đợi ngoại tuyến hợp nhất cho nông hộ trong màn Nhật ký canh tác:
+ * - Hiển thị trực tiếp thành các thẻ đơn đồng bộ giao diện với Lịch sử nhật ký bên dưới (không lồng thẻ bao quanh).
+ * - Bấm vào từng thẻ đơn sẽ mở chi tiết bản ghi chờ gửi kèm ảnh minh chứng và nút Hủy bản chờ.
  */
 export function PortalOfflineQueueSection({
   kinds = ["portal-journal", "portal-spray"],
@@ -72,14 +271,17 @@ export function PortalOfflineQueueSection({
 }) {
   const sync = useOfflineSyncState();
   const netQuality = useNetworkQuality();
-  const [listOpen, setListOpen] = useState(false);
+  const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [deletingItem, setDeletingItem] = useState<OfflineOutboxItem | null>(null);
   const [manualBusy, setManualBusy] = useState(false);
 
   const pendingItems = sync.items.filter((it) => kinds.includes(it.kind));
+  const selectedItem = selectedItemId
+    ? (pendingItems.find((it) => it.id === selectedItemId) ?? null)
+    : null;
 
-  if (listOpen && pendingItems.length === 0) {
-    setListOpen(false);
+  if (selectedItemId && !selectedItem) {
+    setSelectedItemId(null);
   }
   if (deletingItem && !pendingItems.some((it) => it.id === deletingItem.id)) {
     setDeletingItem(null);
@@ -90,13 +292,19 @@ export function PortalOfflineQueueSection({
   }
 
   const isOffline = netQuality === "offline";
-  const singleItem = pendingItems.length === 1 ? pendingItems[0] : null;
-  const singleInfo = singleItem ? resolvePendingDisplayInfo(singleItem) : null;
 
-  const handleManualSync = () => {
+  const handleSyncItemNow = (item: OfflineOutboxItem) => {
     if (manualBusy || sync.isSyncing) return;
     setManualBusy(true);
-    void triggerOfflineSyncNow(true, { manual: true }).finally(() => {
+    const task =
+      item.status === "failed"
+        ? retryOfflineOutboxItem(item.id).then((res) => {
+          if (res === "retrying") {
+            toast.info("Đang thử gửi lại bản ghi");
+          }
+        })
+        : triggerOfflineSyncNow(true, { manual: true });
+    void task.finally(() => {
       window.setTimeout(() => setManualBusy(false), 600);
     });
   };
@@ -110,181 +318,66 @@ export function PortalOfflineQueueSection({
         <p className="pt-offline-section-sub">Sẽ tự động gửi khi có Wi-Fi hoặc 4G</p>
       </div>
 
-      <article className="pt-offline-card">
-        <div className="pt-offline-card-head">
-          <div className="pt-offline-card-title-wrap">
-            <h3 className="pt-offline-card-title">Bản ghi chưa được gửi</h3>
-            {pendingItems.length > 1 && (
-              <span className="pt-offline-card-subcount">
-                Đang lưu an toàn {pendingItems.length} bản ghi trên điện thoại
-              </span>
-            )}
-          </div>
-        </div>
+      <div className="pt-offline-single-cards">
+        {pendingItems.map((item) => {
+          const info = resolvePendingDisplayInfo(item);
+          const statusNote =
+            item.status === "failed"
+              ? "Cần kiểm tra kết nối"
+              : item.status === "syncing"
+                ? "Đang gửi lên máy chủ"
+                : "Chờ gửi khi có mạng";
+          const subText = `${statusNote}, lưu lúc ${formatSyncTimestamp(item.capturedAtIso)}`;
 
-        {singleItem && singleInfo && (
-          <div
-            className="pt-offline-single-preview"
-            role="button"
-            tabIndex={0}
-            onClick={() => setListOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                setListOpen(true);
-              }
-            }}
-          >
-            <div className="pt-offline-single-work">
-              <DiaryActivityVisual activity={singleInfo.activityForVisual} variant="detail" />
-              <div className="pt-offline-single-info">
-                <strong className="pt-offline-single-title">{singleInfo.workTitle}</strong>
-                <span className="pt-offline-single-meta">
-                  {singleInfo.plotLabel ? `${singleInfo.plotLabel}, ` : ""}
-                  lưu lúc {formatSyncTimestamp(singleItem.capturedAtIso)}
-                  {singleItem.status === "syncing"
-                    ? ", đang gửi lên..."
-                    : singleItem.status === "failed"
-                      ? ", cần kiểm tra"
-                      : ""}
-                </span>
-              </div>
-            </div>
-
-            {singleItem.mediaSlots.length > 0 && (
-              <div className="pt-offline-single-media">
-                {singleItem.mediaSlots.map((slot, sIdx) => (
-                  <LocalSlotPreview
-                    key={`${singleItem.id}-preview-${sIdx}`}
-                    slot={slot}
-                    className="offline-thumb-box is-featured"
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        <footer className="pt-offline-card-foot">
-          <button
-            type="button"
-            className="pt-offline-view-btn"
-            onClick={() => setListOpen(true)}
-          >
-            <span>Xem bản ghi</span>
-            <span
-              className="pt-offline-count-badge"
-              aria-label={`${pendingItems.length} bản ghi chưa được gửi`}
-            >
-              {pendingItems.length}
-            </span>
-          </button>
-        </footer>
-      </article>
-
-      {listOpen && (
-        <Sheet
-          title="Bản ghi chưa được gửi"
-          className="pt-diary-sheet is-detail-open"
-          onClose={() => setListOpen(false)}
-          footer={
-            <div className="pt-offline-sheet-footer">
-              <button
-                type="button"
-                className="pt-btn pt-btn-ghost"
-                onClick={() => setListOpen(false)}
+          return (
+            <div key={item.id} className="pt-diary-day-card">
+              <div
+                role="button"
+                tabIndex={0}
+                className="pt-widget-item pt-diary-day-row"
+                onClick={() => setSelectedItemId(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setSelectedItemId(item.id);
+                  }
+                }}
+                title="Bấm để xem chi tiết bản ghi chờ gửi"
               >
-                Đóng
-              </button>
-              {!isOffline && pendingItems.some((it) => it.status !== "syncing") && (
-                <button
-                  type="button"
-                  className="pt-btn pt-btn-primary"
-                  disabled={sync.isSyncing || manualBusy}
-                  onClick={handleManualSync}
-                >
-                  {sync.isSyncing || manualBusy ? "Đang gửi..." : "Gửi tất cả ngay"}
-                </button>
-              )}
+                <DiaryActivityVisual activity={info.activityForVisual} variant="list" />
+                <span className="pt-diary-item-body">
+                  <span className="pt-diary-item-title">{info.workTitle}</span>
+                  <span
+                    className={`pt-diary-item-sub ${item.status === "failed" ? "is-error" : ""}`.trim()}
+                  >
+                    {subText}
+                  </span>
+                </span>
+                {info.plotLabel && (
+                  <span className="pt-diary-item-plot">{info.plotLabel}</span>
+                )}
+                <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
+              </div>
             </div>
-          }
+          );
+        })}
+      </div>
+
+      {selectedItem && (
+        <Sheet
+          title="Chi tiết bản ghi chờ gửi"
+          className="pt-diary-sheet"
+          onClose={() => setSelectedItemId(null)}
         >
-          <div className="pt-offline-sheet-list">
-            {pendingItems.map((item) => {
-              const info = resolvePendingDisplayInfo(item);
-              const uploadedCount = item.mediaSlots.filter((m) => Boolean(m.uploadedId)).length;
-              const totalMedia = item.mediaSlots.length;
-              return (
-                <article key={item.id} className="pt-offline-sheet-item">
-                  <div className="pt-offline-sheet-item-head">
-                    <DiaryActivityVisual activity={info.activityForVisual} variant="list" />
-                    <div className="pt-offline-single-info">
-                      <strong className="pt-offline-single-title">{info.workTitle}</strong>
-                      <span className="pt-offline-single-meta">
-                        {info.plotLabel ? `${info.plotLabel}, ` : ""}
-                        lưu lúc {formatSyncTimestamp(item.capturedAtIso)}
-                        {totalMedia > 0 ? `, minh chứng ${uploadedCount}/${totalMedia} tệp` : ""}
-                      </span>
-                    </div>
-                    <span
-                      className={`offline-queue-badge ${
-                        item.status === "failed"
-                          ? "is-failed"
-                          : item.status === "syncing"
-                            ? "is-syncing"
-                            : "is-queued"
-                      }`}
-                    >
-                      {item.status === "failed"
-                        ? "Cần kiểm tra"
-                        : item.status === "syncing"
-                          ? "Đang gửi lên"
-                          : "Chờ mạng"}
-                    </span>
-                  </div>
-
-                  {item.mediaSlots.length > 0 && (
-                    <div className="offline-thumb-row">
-                      {item.mediaSlots.map((slot, sIdx) => (
-                        <LocalSlotPreview key={`${item.id}-${sIdx}`} slot={slot} />
-                      ))}
-                    </div>
-                  )}
-
-                  {item.lastError && (
-                    <p className="offline-queue-error">{sanitizeOutboxError(item.lastError)}</p>
-                  )}
-
-                  <div className="pt-offline-sheet-item-actions">
-                    {item.status === "failed" && (
-                      <button
-                        type="button"
-                        className="pt-btn pt-btn-ghost pt-btn-sm"
-                        disabled={sync.isSyncing || manualBusy}
-                        onClick={() => {
-                          void retryOfflineOutboxItem(item.id).then((res) => {
-                            if (res === "retrying") {
-                              toast.info("Đang thử gửi lại bản ghi");
-                            }
-                          });
-                        }}
-                      >
-                        Thử gửi lại
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      className="pt-btn pt-btn-danger-solid pt-btn-sm"
-                      disabled={item.status === "syncing" || sync.isSyncing}
-                      onClick={() => setDeletingItem(item)}
-                    >
-                      Hủy bản chờ
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+          <OfflineQueueDetailBody
+            item={selectedItem}
+            isOffline={isOffline}
+            isSyncing={sync.isSyncing}
+            manualBusy={manualBusy}
+            onSyncNow={() => handleSyncItemNow(selectedItem)}
+            onRequestCancel={() => setDeletingItem(selectedItem)}
+            onClose={() => setSelectedItemId(null)}
+          />
         </Sheet>
       )}
 
@@ -301,6 +394,9 @@ export function PortalOfflineQueueSection({
           onConfirm={() => {
             const id = deletingItem.id;
             setDeletingItem(null);
+            if (selectedItemId === id) {
+              setSelectedItemId(null);
+            }
             void removeOfflineOutboxItem(id).then((res) => {
               if (res === "removed") {
                 toast.success("Đã xóa bản ghi chờ gửi");
