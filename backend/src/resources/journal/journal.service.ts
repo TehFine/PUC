@@ -60,8 +60,9 @@ export class JournalService extends BaseCrudService {
       t.verification_status, t.verified_by_user_id, t.verified_by_name, t.verified_at,
       t.updated_by_user_id, t.updated_by_name, t.updated_by_role, t.updated_at, t.edit_count`,
       from: `journal_entries t JOIN households h ON h.id = t.household_id`,
-      orderBy: "t.entry_on DESC, t.id DESC",
-      search: ["h.name", "t.plot_code", "t.activity", "t.detail", "t.updated_by_name"],
+      orderBy:
+        "GREATEST(t.entry_on, COALESCE((t.server_recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, t.entry_on)) DESC, COALESCE(t.server_recorded_at, t.entry_on::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') DESC, t.id DESC",
+      search: ["h.name", "t.plot_code", "t.activity", "t.detail", "t.late_reason", "to_char(t.entry_on, 'DD/MM/YYYY')", "t.updated_by_name"],
       filters: { householdId: "t.household_id", activity: "t.activity" },
       scope: villageScope("h.village_id"),
       virtual: ["_notifyHouseholdEdit", "_notifyJournalChange"],

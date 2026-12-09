@@ -61,8 +61,9 @@ export class SprayService extends BaseCrudService {
       t.recorded_by_role, t.updated_by_user_id, t.updated_by_name, t.updated_by_role, t.updated_at, t.edit_count`,
       from: `spray_records t JOIN households h ON h.id = t.household_id
       JOIN pesticides p ON p.id = t.pesticide_id`,
-      orderBy: "t.sprayed_on DESC, t.id DESC",
-      search: ["h.name", "p.name", "t.source", "t.plot_code", "t.updated_by_name"],
+      orderBy:
+        "GREATEST(t.sprayed_on, COALESCE((t.server_recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date, t.sprayed_on)) DESC, COALESCE(t.server_recorded_at, t.sprayed_on::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') DESC, t.id DESC",
+      search: ["h.name", "p.name", "t.source", "t.plot_code", "t.note", "t.late_reason", "to_char(t.sprayed_on, 'DD/MM/YYYY')", "t.updated_by_name"],
       filters: { householdId: "t.household_id", pesticideId: "t.pesticide_id", mrlStatus: "t.mrl_status" },
       scope: villageScope("h.village_id"),
       virtual: ["_notifyAlert", "_notifyHouseholdEdit", "_notifySprayChange"],

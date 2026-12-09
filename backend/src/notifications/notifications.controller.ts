@@ -46,7 +46,7 @@ export class NotificationsController {
     let closed = false;
     let unsubscribe = () => {};
     const heartbeat = setInterval(() => {
-      writeSseChunk(res, ": ping\n\n");
+      writeSseChunk(res, "event: ping\ndata: 1\n\n");
     }, SSE_HEARTBEAT_MS);
     heartbeat.unref?.();
 

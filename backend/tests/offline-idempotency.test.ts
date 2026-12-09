@@ -517,5 +517,113 @@ describe("Đồng bộ vùng sóng yếu & Chống ghi trùng bằng X-Idempoten
     expect(res.status).toBe(400);
     expect(res.body.error).toContain("bị ngắt quãng giữa chừng");
   });
+
+  it("nhật ký ngoại tuyến khai chậm 3 ngày khi đồng bộ lại nổi ngay đầu danh sách Nhật ký của Quản trị viên", async () => {
+    const farmerAn = await loggedIn("0905123456");
+    const admin = await loggedIn("0901234567");
+    const db = nest.get(DatabaseService);
+
+    const plotsRes = await farmerAn.get("/api/portal/plots");
+    expect(plotsRes.status).toBe(200);
+    const plotCode = (plotsRes.body.data as Array<{ code: string }>)[0]!.code;
+
+    const { rows: dateRows } = await db.query<{
+      yesterday_iso: string;
+      three_days_ago_iso: string;
+      three_days_ago_dmy: string;
+    }>(
+      `SELECT to_char((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 1, 'YYYY-MM-DD') AS yesterday_iso,
+              to_char((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 3, 'YYYY-MM-DD') AS three_days_ago_iso,
+              to_char((now() AT TIME ZONE 'Asia/Ho_Chi_Minh')::date - 3, 'DD/MM/YYYY') AS three_days_ago_dmy`,
+    );
+    const { yesterday_iso: yesterdayIso, three_days_ago_iso: threeDaysAgoIso, three_days_ago_dmy: threeDaysAgoDmy } =
+      dateRows[0]!;
+
+    function makeUniqueJpeg(seed: string): Buffer {
+      const tail = Buffer.from(
+        "ffdb004300" +
+          "08".repeat(64) +
+          "ffc0000b080001000101011100ffc40014000100000000000000000000000000000000ffc40014100100000000000000000000000000000000ffda0008010100003f003fffd9",
+        "hex",
+      );
+      const comment = Buffer.from(`PUC-LATE-SYNC-${seed}-${Date.now()}`, "ascii");
+      const len = Buffer.alloc(2);
+      len.writeUInt16BE(comment.length + 2, 0);
+      return Buffer.concat([
+        Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]),
+        Buffer.from("JFIF\0\x01\x01\x00\x00\x01\x00\x01\x00\x00", "binary"),
+        Buffer.from([0xff, 0xfe]),
+        len,
+        comment,
+        tail,
+      ]);
+    }
+
+    const createdIds: number[] = [];
+    try {
+      // Giả lập một bản ghi của ngày hôm qua đã có sẵn trên sổ cái từ hôm qua
+      const prevInsert = await db.query<{ id: number }>(
+        `INSERT INTO journal_entries (entry_on, household_id, plot_code, activity, detail, recorder, has_photo, server_recorded_at)
+         VALUES ($1::date, 1, $2, 'Tưới nước', 'Bản ghi ngày hôm qua', 'Chủ hộ', false, now() - interval '1 day')
+         RETURNING id`,
+        [yesterdayIso, plotCode],
+      );
+      createdIds.push(prevInsert.rows[0]!.id);
+
+      // Nông hộ bật mạng trở lại và đồng bộ bản ghi ngoại tuyến làm từ 3 ngày trước
+      const upOffline = await farmerAn
+        .post("/api/uploads")
+        .field("purpose", "journal")
+        .attach("file", makeUniqueJpeg("offline-3d"), "nhat-ky-ngoai-tuyen.jpg");
+      expect(upOffline.status).toBe(201);
+
+      const syncRes = await farmerAn
+        .post("/api/portal/journal")
+        .set("X-Idempotency-Key", `offline_late3d_${Date.now()}`)
+        .send({
+          entryOn: threeDaysAgoIso,
+          plotCode,
+          activity: "Xử lý ra hoa & Nuôi đọt, Bón phân",
+          detail: "Ghi ngoại tuyến tại rẫy mất sóng, tự động đồng bộ khi bật mạng lại",
+          photoId: upOffline.body.id,
+          photoIds: [upOffline.body.id],
+          captureSource: "upload",
+          offlineQueued: true,
+          lateReason: "Mất sóng 4G ngoài vườn 3 ngày, về nhà bật mạng tự đồng bộ",
+        });
+      expect(syncRes.status).toBe(201);
+      const syncedId = Number(syncRes.body.id);
+      createdIds.push(syncedId);
+      expect(syncRes.body.lateDeclarationDays).toBe(3);
+
+      // 1. Có mặt trên danh sách lịch sử của nông hộ
+      const farmerList = await farmerAn.get("/api/portal/journal");
+      expect(farmerList.status).toBe(200);
+      expect((farmerList.body.data as Array<{ id: number }>).some((r) => Number(r.id) === syncedId)).toBe(true);
+
+      // 2. Nổi ngay dòng đầu tiên trên danh sách Nhật ký canh tác của Quản trị viên (không bị chìm dưới bản ghi hôm qua)
+      const adminList = await admin.get("/api/journal?page=1&pageSize=25");
+      expect(adminList.status).toBe(200);
+      const adminRows = adminList.body.data as Array<{
+        id: number;
+        activity: string;
+        entryOn: string;
+        lateDeclarationDays: number;
+      }>;
+      expect(adminRows.length).toBeGreaterThan(0);
+      expect(Number(adminRows[0]!.id)).toBe(syncedId);
+      expect(adminRows[0]!.activity).toBe("Xử lý ra hoa & Nuôi đọt, Bón phân");
+      expect(adminRows[0]!.lateDeclarationDays).toBe(3);
+
+      // 3. Quản trị viên tìm theo ngày thực hiện DD/MM/YYYY vẫn ra đúng bản ghi vừa đồng bộ
+      const searchByDate = await admin.get(`/api/journal?q=${encodeURIComponent(threeDaysAgoDmy)}&pageSize=25`);
+      expect(searchByDate.status).toBe(200);
+      expect((searchByDate.body.data as Array<{ id: number }>).some((r) => Number(r.id) === syncedId)).toBe(true);
+    } finally {
+      if (createdIds.length > 0) {
+        await db.query("DELETE FROM journal_entries WHERE id = ANY($1::bigint[])", [createdIds]);
+      }
+    }
+  });
 });
 
