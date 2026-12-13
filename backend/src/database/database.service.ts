@@ -35,6 +35,45 @@ function isZeroRowNoOpMutation(sql: string, out: unknown): boolean {
   return !/\b(?:WITH|TRUNCATE)\b/i.test(sql);
 }
 
+const PRE_EXEC_CONNECT_ERROR_RE =
+  /EMAXCONNSESSION|max clients reached|Connection terminated due to connection timeout|timeout exceeded when trying to connect|Client has encountered a connection error and is not queryable/i;
+
+const TRANSIENT_SOCKET_DROP_MSG_RE =
+  /Connection terminated unexpectedly|socket hang up|read ECONNRESET|write EPIPE|connect ETIMEDOUT/i;
+
+const TRANSIENT_SOCKET_DROP_CODES = new Set([
+  "ECONNRESET",
+  "EPIPE",
+  "ETIMEDOUT",
+  "57P01",
+  "57P02",
+  "57P03",
+  "08003",
+  "08006",
+]);
+
+function isPreExecutionConnectError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return PRE_EXEC_CONNECT_ERROR_RE.test(msg);
+}
+
+function isTransientSocketDropError(err: unknown): boolean {
+  const code = (err as { code?: string })?.code;
+  if (typeof code === "string" && TRANSIENT_SOCKET_DROP_CODES.has(code)) {
+    return true;
+  }
+  const msg = err instanceof Error ? err.message : String(err);
+  return TRANSIENT_SOCKET_DROP_MSG_RE.test(msg);
+}
+
+function isIdempotentReadOnlySql(sql: string): boolean {
+  const trimmed = sql.trimStart();
+  if (!/^SELECT\b/i.test(trimmed)) return false;
+  return !/\b(?:INSERT|UPDATE|DELETE|CALL|DO|SET|TRUNCATE|CREATE|ALTER|DROP|pg_advisory|nextval|setval)\b/i.test(
+    trimmed,
+  );
+}
+
 @Injectable()
 export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
   readonly pool: Pool;
@@ -119,10 +158,28 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
     try {
       return await this.pool.query<R>(text, params);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes("EMAXCONNSESSION") || msg.includes("max clients reached")) {
+      if (
+        isPreExecutionConnectError(err) ||
+        (isIdempotentReadOnlySql(text) && isTransientSocketDropError(err))
+      ) {
+        const msg = err instanceof Error ? err.message : String(err);
+        this.logger.warn(`Thử lại truy vấn CSDL sau lỗi kết nối tạm thời: ${msg}`);
         await new Promise((resolve) => setTimeout(resolve, 250));
         return this.pool.query<R>(text, params);
+      }
+      throw err;
+    }
+  }
+
+  private async connectClientWithRetry(): Promise<PoolClient> {
+    try {
+      return await this.pool.connect();
+    } catch (err) {
+      if (isPreExecutionConnectError(err) || isTransientSocketDropError(err)) {
+        const msg = err instanceof Error ? err.message : String(err);
+        this.logger.warn(`Thử lại mở kết nối giao dịch CSDL sau lỗi tạm thời: ${msg}`);
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        return this.pool.connect();
       }
       throw err;
     }
@@ -137,7 +194,7 @@ export class DatabaseService implements OnModuleInit, OnApplicationShutdown {
     fn: (client: PoolClient) => Promise<T>,
     localSettings?: Record<string, string>,
   ): Promise<T> {
-    const client = await this.pool.connect();
+    const client = await this.connectClientWithRetry();
     try {
       await client.query("BEGIN");
       await client.query(

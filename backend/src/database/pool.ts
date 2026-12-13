@@ -71,6 +71,9 @@ export function createPool(options: {
         ? process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === "true"
         : Boolean(ca)));
 
+  const connectTimeoutMs =
+    Number(process.env.DB_CONNECT_TIMEOUT_MS) || (options.ssl ? 10_000 : 15_000);
+
   const pool = new Pool({
     connectionString: split.connectionString,
     ssl: options.ssl
@@ -86,11 +89,11 @@ export function createPool(options: {
     // pool_size: 15 của Supabase Session Mode (EMAXCONNSESSION). pg.Pool sẽ tự xếp hàng
     // các truy vấn trên các kết nối sẵn có.
     max: poolMax,
-    idleTimeoutMillis: 30_000,
+    idleTimeoutMillis: 60_000,
     keepAlive: true,
     keepAliveInitialDelayMillis: 10_000,
     // Không treo request hoặc giữ kết nối vô thời hạn khi CSDL không phản hồi / truy vấn bị khóa.
-    connectionTimeoutMillis: 15_000,
+    connectionTimeoutMillis: connectTimeoutMs,
     query_timeout: 15_000,
     statement_timeout: 15_000,
   });

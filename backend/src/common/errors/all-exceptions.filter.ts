@@ -7,6 +7,41 @@ import { RateLimitException } from "../throttler/rate-limit.policy";
 import { AppException, ValidationException } from "./app.exception";
 
 const INTERNAL_ERROR_MESSAGE = "Không xử lý được yêu cầu. Vui lòng thử lại.";
+const DB_UNAVAILABLE_MESSAGE =
+  "Kết nối máy chủ dữ liệu tạm thời gián đoạn. Vui lòng thử lại sau giây lát.";
+
+const TRANSIENT_DB_CODES = new Set([
+  "08000",
+  "08001",
+  "08003",
+  "08004",
+  "08006",
+  "53300",
+  "57P01",
+  "57P02",
+  "57P03",
+  "ECONNREFUSED",
+  "ECONNRESET",
+  "ETIMEDOUT",
+  "EPIPE",
+  "ENETUNREACH",
+  "EHOSTUNREACH",
+  "EAI_AGAIN",
+  "ENOTFOUND",
+]);
+
+const TRANSIENT_DB_MSG_RE =
+  /Connection terminated due to connection timeout|timeout exceeded when trying to connect|Connection terminated unexpectedly|Client has encountered a connection error and is not queryable|EMAXCONNSESSION|max clients reached/i;
+
+function isTransientDatabaseConnectivityError(exception: unknown): boolean {
+  if (!exception || typeof exception !== "object") return false;
+  const code = (exception as { code?: unknown }).code;
+  if (typeof code === "string" && TRANSIENT_DB_CODES.has(code)) {
+    return true;
+  }
+  const msg = exception instanceof Error ? exception.message : "";
+  return Boolean(msg && TRANSIENT_DB_MSG_RE.test(msg));
+}
 
 const PG_MESSAGES: Record<string, { status: number; message: string }> = {
   "23505": { status: 409, message: "Dữ liệu đã tồn tại (trùng giá trị duy nhất)." },
@@ -96,10 +131,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     const { status, body } = this.toResponse(exception);
-    if (status >= 500) {
+    if (status >= 500 && status !== 503) {
       this.recordInternalError();
     }
-    if (status === 429 && body.retryAfterSeconds && !response.getHeader("Retry-After")) {
+    if ((status === 429 || status === 503) && body.retryAfterSeconds && !response.getHeader("Retry-After")) {
       response.setHeader("Retry-After", String(body.retryAfterSeconds));
     }
     response.status(status).json(body);
@@ -251,6 +286,19 @@ export class AllExceptionsFilter implements ExceptionFilter {
         body: {
           error: message,
           code: status === 409 ? "CONFLICT" : STATUS_CODES[status] ?? "BAD_REQUEST",
+        },
+      };
+    }
+
+    if (isTransientDatabaseConnectivityError(exception)) {
+      const shortReason = exception instanceof Error ? exception.message : String(exception);
+      this.logger.warn(`Tạm thời gián đoạn kết nối CSDL: ${shortReason}`);
+      return {
+        status: 503,
+        body: {
+          error: DB_UNAVAILABLE_MESSAGE,
+          code: "SERVICE_UNAVAILABLE",
+          retryAfterSeconds: 3,
         },
       };
     }
