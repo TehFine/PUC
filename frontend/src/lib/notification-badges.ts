@@ -106,20 +106,24 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (
-    link.includes("section=registrations") ||
     link.includes("section=schedule") ||
-    link.includes("section=minutes") ||
+    link.includes("sub=schedule") ||
+    (item.kind === "schedule" && !link.includes("minutes"))
+  ) {
+    return { section: "testing", sub: "schedule", entityId };
+  }
+
+  if (link.includes("section=minutes") || link.includes("sub=minutes") || link.includes("minutes")) {
+    return { section: "testing", sub: "minutes", entityId };
+  }
+
+  if (
+    link.includes("section=registrations") ||
     link.includes("section=approval") ||
     item.kind === "approval"
   ) {
     if (link.includes("registration")) {
       return { section: "approval", sub: "registrations", entityId };
-    }
-    if (link.includes("schedule") || (item.kind === "schedule" && !link.includes("minutes"))) {
-      return { section: "approval", sub: "schedule", entityId };
-    }
-    if (link.includes("minutes")) {
-      return { section: "approval", sub: "minutes", entityId };
     }
     return { section: "approval", sub: "pending", entityId };
   }
@@ -133,7 +137,7 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (link.includes("section=testing") || item.kind === "lab") {
-    return { section: "testing", entityId };
+    return { section: "testing", sub: "tests", entityId };
   }
 
   if (link.includes("section=reports")) {
@@ -290,6 +294,8 @@ function canStaffSeeTarget(
     case "reports":
       return can("reports", "read");
     case "testing":
+      if (target.sub === "schedule") return can("schedule", "read");
+      if (target.sub === "minutes") return can("minutes", "read");
       return can("testing", "read");
     case "harvest":
       if (target.sub === "stamps") return can("stamps", "read");
@@ -301,8 +307,6 @@ function canStaffSeeTarget(
       return can("news", "read");
     case "approval":
       if (target.sub === "registrations") return can("registrations", "read");
-      if (target.sub === "schedule") return can("schedule", "read");
-      if (target.sub === "minutes") return can("minutes", "read");
       return can("approvals", "read");
     case "catalog":
       return can("pesticides", "read");

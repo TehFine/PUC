@@ -293,11 +293,11 @@ export default function UserMenu({
                 onRequestRemove={
                   effectiveAvatarUrl
                     ? () => {
-                        if (!uploadingAvatar) {
-                          setPendingAvatarFile(null);
-                          setConfirmRemoveAvatar(true);
-                        }
+                      if (!uploadingAvatar) {
+                        setPendingAvatarFile(null);
+                        setConfirmRemoveAvatar(true);
                       }
+                    }
                     : undefined
                 }
                 onCancel={() => {
@@ -349,7 +349,7 @@ export default function UserMenu({
                 <h3 className="pt-profile-section-title">Thông tin cá nhân</h3>
                 <div className="pt-profile-details">
                   <div className="pt-profile-row">
-                    <RadialPngIcon src="/id-card.png" size={23} className="pt-profile-icon" />
+                    <RadialPngIcon src="/id-card.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
                       <span className="pt-profile-label">Tài khoản đăng nhập</span>
                       <strong className="pt-profile-val">{username}</strong>
@@ -357,7 +357,7 @@ export default function UserMenu({
                   </div>
 
                   <div className="pt-profile-row">
-                    <RadialPngIcon src="/leader.png" size={23} className="pt-profile-icon" />
+                    <RadialPngIcon src="/leader.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
                       <span className="pt-profile-label">Vai trò phân quyền</span>
                       <strong className="pt-profile-val">{ROLE_LABELS[role]}</strong>
@@ -365,7 +365,7 @@ export default function UserMenu({
                   </div>
 
                   <div className="pt-profile-row">
-                    <RadialPngIcon src="/placeholder.png" size={23} className="pt-profile-icon" />
+                    <RadialPngIcon src="/location-pin.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
                       <span className="pt-profile-label">Phạm vi quản lý</span>
                       <strong className="pt-profile-val">{scopeSummary}</strong>
@@ -383,7 +383,7 @@ export default function UserMenu({
                   </div>
 
                   <div className="pt-profile-row">
-                    <RadialPngIcon src="/face-id.png" size={23} className="pt-profile-icon" />
+                    <RadialPngIcon src="/face-id.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
                       <span className="pt-profile-label">Bảo mật xác thực 2 lớp (OTP)</span>
                       <strong className={`pt-profile-val ${twoFactorEnabled ? "is-tone-ok" : ""}`.trim()}>
@@ -429,7 +429,7 @@ export default function UserMenu({
                     onClick={openEditProfile}
                   >
                     <span className="pt-profile-action-icon" aria-hidden="true">
-                      <RadialPngIcon src="/update.png" size={21} />
+                      <RadialPngIcon src="/update.png" size={22} />
                     </span>
                     <span className="pt-profile-action-title">Cập nhật hồ sơ và Email Google</span>
                     <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />

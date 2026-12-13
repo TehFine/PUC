@@ -84,7 +84,12 @@ export default function Sidebar({ active, onNavigate }: Props) {
   useEffect(
     () =>
       onAdminNavigate((section) => {
-        const target = section === "registrations" ? "approval" : (section as SectionId);
+        const target =
+          section === "registrations"
+            ? "approval"
+            : section === "schedule" || section === "minutes"
+              ? "testing"
+              : (section as SectionId);
         onNavigate(target);
         handleClose();
       }),
@@ -168,7 +173,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
       {
         id: "testing",
         label: "Kiểm nghiệm",
-        desc: "Kết quả phân tích mẫu và tồn dư thuốc BVTV.",
+        desc: "Lịch kiểm tra, biên bản thực địa và phiếu phân tích mẫu.",
         iconSrc: "/approval.png",
         resource: "testing",
       },
@@ -189,7 +194,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
       {
         id: "approval",
         label: "Hồ sơ",
-        desc: "Tiếp nhận, xét duyệt hồ sơ, tài khoản đăng ký và lịch kiểm tra.",
+        desc: "Tiếp nhận, xét duyệt hồ sơ và cấp lại mật khẩu tài khoản.",
         iconSrc: "/folder.png",
         resource: "approvals",
       },
@@ -204,7 +209,16 @@ export default function Sidebar({ active, onNavigate }: Props) {
     [],
   );
 
-  const allowed = (item: NavItem) => !item.resource || can(item.resource, "read");
+  const allowed = (item: NavItem) => {
+    if (!item.resource) return true;
+    if (item.id === "testing") {
+      return can("testing", "read") || can("schedule", "read") || can("minutes", "read");
+    }
+    if (item.id === "approval") {
+      return can("approvals", "read") || can("registrations", "read");
+    }
+    return can(item.resource, "read");
+  };
   const resolvedTopItems = useMemo<NavItem[]>(
     () =>
       topItems.filter(allowed).map((item) => ({
@@ -349,7 +363,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Đóng"
                 >
-                  <CloseCircleIcon size={28} />
+                  <CloseCircleIcon size={32} />
                 </button>
               </div>
 

@@ -469,37 +469,29 @@ export default function Reports() {
             />
           </FormGrid>
 
-          {format === "PDF" && selectedReport.supportsPhotoAppendix && (
+          {format === "PDF" && selectedReport.supportsPhotoAppendix && Boolean(effectiveHouseholdId) && (
             <div className="report-photo-options">
-              {effectiveHouseholdId ? (
-                <>
-                  <label className="report-photo-check">
-                    <input
-                      type="checkbox"
-                      checked={includePhotos}
-                      onChange={(e) => setIncludePhotos(e.target.checked)}
-                    />
-                    <span>
-                      Đính kèm phụ lục minh chứng thực địa (hình ảnh và ghi nhận video trên khổ A4 dọc)
-                    </span>
-                  </label>
-                  {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (
-                    <label className="report-photo-check">
-                      <input
-                        type="checkbox"
-                        checked={includeInvoices}
-                        onChange={(e) => setIncludeInvoices(e.target.checked)}
-                      />
-                      <span>
-                        Bao gồm ảnh chứng từ, hóa đơn vật tư lưu nội bộ HTX (chỉ dành cho kiểm toán nội bộ)
-                      </span>
-                    </label>
-                  )}
-                </>
-              ) : (
-                <div className="report-photo-mode-hint">
-                  Đang ở chế độ tất cả nông hộ: tệp PDF dàn trang trên khổ giấy A4 dọc, tự động cắt trang khi danh sách dài và giữ đầy đủ đường dẫn hồ sơ số của từng hộ. Chọn một nông hộ cụ thể để xuất kèm phụ lục ảnh thực địa Phần II.
-                </div>
+              <label className="report-photo-check">
+                <input
+                  type="checkbox"
+                  checked={includePhotos}
+                  onChange={(e) => setIncludePhotos(e.target.checked)}
+                />
+                <span>
+                  Đính kèm phụ lục minh chứng thực địa (hình ảnh và ghi nhận video trên khổ A4 dọc)
+                </span>
+              </label>
+              {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (
+                <label className="report-photo-check">
+                  <input
+                    type="checkbox"
+                    checked={includeInvoices}
+                    onChange={(e) => setIncludeInvoices(e.target.checked)}
+                  />
+                  <span>
+                    Bao gồm ảnh chứng từ, hóa đơn vật tư lưu nội bộ HTX (chỉ dành cho kiểm toán nội bộ)
+                  </span>
+                </label>
               )}
             </div>
           )}

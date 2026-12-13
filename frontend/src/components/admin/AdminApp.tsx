@@ -155,10 +155,22 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   const activeUserId = session?.user.id ?? null;
   const isFarmer = session?.user.role === "farmer";
   useRealtimeNotifications(status === "authenticated" && !isFarmer);
+  const canReadAdminSection = useCallback(
+    (sec: SectionId): boolean => {
+      if (sec === "testing") {
+        return can("testing", "read") || can("schedule", "read") || can("minutes", "read");
+      }
+      if (sec === "approval") {
+        return can("approvals", "read") || can("registrations", "read");
+      }
+      const res = SECTION_RESOURCE[sec];
+      return !res || can(res, "read");
+    },
+    [can],
+  );
   const directSectionScope: SectionId | null =
     active === "households" ||
       active === "zones" ||
-      active === "testing" ||
       active === "news" ||
       active === "reports"
       ? active
@@ -274,7 +286,6 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
       if (
         id === "households" ||
         id === "zones" ||
-        id === "testing" ||
         id === "news" ||
         id === "reports"
       ) {
@@ -331,10 +342,9 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   }, [status, isFarmer, can]);
 
   const renderSection = () => {
-    const requiredResource = SECTION_RESOURCE[active];
-    if (requiredResource && !can(requiredResource, "read")) {
+    if (!canReadAdminSection(active)) {
       const fallbackSection =
-        ALL_SECTIONS.find((sec) => can(SECTION_RESOURCE[sec], "read")) ?? "dashboard";
+        ALL_SECTIONS.find((sec) => canReadAdminSection(sec)) ?? "dashboard";
       return (
         <div
           className="card"

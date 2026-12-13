@@ -14,6 +14,7 @@ import {
   onCountsChanged,
   requestAdminNavigate,
   requestApprovalTab,
+  requestTestingTab,
 } from "@/components/admin/shared/counts-events";
 import { formatVn, percent } from "@/components/admin/shared/form-utils";
 import { badgeOf, SCHEDULE_KIND } from "@/components/admin/shared/labels";
@@ -735,7 +736,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className="dash-bento-footer-btn"
-                        onClick={() => requestAdminNavigate("testing")}
+                        onClick={() => requestTestingTab("tests")}
                       >
                         Kiểm nghiệm
                       </button>
@@ -802,7 +803,7 @@ export default function Dashboard() {
                       <button
                         type="button"
                         className="dash-bento-footer-btn is-primary"
-                        onClick={() => requestApprovalTab("schedule")}
+                        onClick={() => requestTestingTab("schedule")}
                       >
                         {canReadApprovals ? "Lịch kiểm tra" : "Xem lịch kiểm tra"}
                       </button>

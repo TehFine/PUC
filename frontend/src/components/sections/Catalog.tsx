@@ -436,7 +436,7 @@ export default function Catalog() {
                   onClick={() => setPestQ("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                 >
-                  <CloseCircleIcon size={20} />
+                  <CloseCircleIcon size={21} />
                 </button>
               )}
             </div>
@@ -603,7 +603,7 @@ export default function Catalog() {
                   onClick={() => setFertQ("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                 >
-                  <CloseCircleIcon size={20} />
+                  <CloseCircleIcon size={21} />
                 </button>
               )}
             </div>
@@ -787,7 +787,7 @@ export default function Catalog() {
                   onClick={() => setVarQ("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                 >
-                  <CloseCircleIcon size={20} />
+                  <CloseCircleIcon size={21} />
                 </button>
               )}
             </div>
@@ -958,7 +958,7 @@ export default function Catalog() {
                   onClick={() => setVilQ("")}
                   aria-label="Xóa từ khóa tìm kiếm"
                 >
-                  <CloseCircleIcon size={20} />
+                  <CloseCircleIcon size={21} />
                 </button>
               )}
             </div>

@@ -30,7 +30,8 @@ export const VALID_ADMIN_SECTIONS: ReadonlySet<SectionId> = new Set([
 /** Ánh xạ các liên kết thông báo nội bộ về đúng phân mục quản trị tương ứng. */
 export const ADMIN_SECTION_ALIASES: Record<string, { section: SectionId; sub?: string }> = {
   registrations: { section: "approval", sub: "registrations" },
-  schedule: { section: "approval", sub: "schedule" },
+  schedule: { section: "testing", sub: "schedule" },
+  minutes: { section: "testing", sub: "minutes" },
   training: { section: "approval" },
   spray: { section: "journal", sub: "journal" },
   violations: { section: "journal", sub: "violations" },
@@ -38,8 +39,9 @@ export const ADMIN_SECTION_ALIASES: Record<string, { section: SectionId; sub?: s
 
 const ADMIN_SUBTABS_BY_SECTION: Partial<Record<SectionId, ReadonlySet<string>>> = {
   zones: new Set(["map", "list"]),
-  approval: new Set(["pending", "registrations", "schedule", "minutes"]),
+  approval: new Set(["pending", "registrations"]),
   journal: new Set(["protocol", "journal", "violations"]),
+  testing: new Set(["tests", "schedule", "minutes"]),
   harvest: new Set(["lots", "plans", "stamps", "contracts", "enterprises"]),
   catalog: new Set(["protocol", "pesticide", "fertilizer", "variety", "diseases", "village", "standards"]),
   system: new Set(["accounts", "deletions", "trace-requests", "roles", "alerts", "audit"]),
@@ -177,6 +179,9 @@ export function resolveValidAdminRoute(
   }
 
   const subCandidate = clean.sub ?? clean.tab;
+  if (resolvedSection === "approval" && (subCandidate === "schedule" || subCandidate === "minutes")) {
+    resolvedSection = "testing";
+  }
   if (subCandidate !== undefined) {
     const allowedSubs = ADMIN_SUBTABS_BY_SECTION[resolvedSection];
     if (!allowedSubs || !allowedSubs.has(subCandidate)) {

@@ -17,7 +17,6 @@ import {
   useAdminNotificationBadges,
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
-import BlockState from "@/components/admin/shared/BlockState";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
@@ -31,27 +30,21 @@ import TableState from "@/components/admin/shared/TableState";
 import {
   APPROVAL_STATUS,
   badgeOf,
-  MINUTE_RESULT,
   optionsOf,
   PRIORITY,
-  SCHEDULE_KIND,
 } from "@/components/admin/shared/labels";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import ApprovalDetailModal, { ApprovalDecisionModal } from "@/components/admin/approvals/ApprovalDetailModal";
 import ApprovalFormModal from "@/components/admin/approvals/ApprovalFormModal";
-import MinuteFormModal, { MinuteDetailModal } from "@/components/admin/approvals/MinuteFormModal";
-import ScheduleFormModal from "@/components/admin/approvals/ScheduleFormModal";
 import Registrations from "@/components/sections/Registrations";
 import { formatDate } from "@/utils/format";
-import type { ApprovalRow, MinuteRow, ScheduleRow } from "@/types/approvals";
+import type { ApprovalRow } from "@/types/approvals";
 
-type Tab = "pending" | "registrations" | "schedule" | "minutes";
+type Tab = "pending" | "registrations";
 const PAGE_SIZE = 25;
 
 const APPROVAL_STATUS_OPTIONS = optionsOf(APPROVAL_STATUS);
 const PRIORITY_OPTIONS = optionsOf(PRIORITY);
-const SCHEDULE_KIND_OPTIONS = optionsOf(SCHEDULE_KIND);
-const MINUTE_RESULT_OPTIONS = optionsOf(MINUTE_RESULT);
 
 export default function Approval() {
   const { can } = useAuth();
@@ -61,26 +54,10 @@ export default function Approval() {
   const canDeleteApproval = can("approvals", "delete");
   const canReadRegistrations = can("registrations", "read");
 
-  const canReadSchedule = can("schedule", "read");
-  const canCreateSchedule = can("schedule", "create");
-  const canUpdateSchedule = can("schedule", "update");
-  const canDeleteSchedule = can("schedule", "delete");
-
-  const canReadMinutes = can("minutes", "read");
-  const canCreateMinute = can("minutes", "create");
-  const canUpdateMinute = can("minutes", "update");
-  const canDeleteMinute = can("minutes", "delete");
-
-  const defaultTab: Tab = canReadApprovals
-    ? "pending"
-    : canReadRegistrations
-      ? "registrations"
-      : canReadSchedule
-        ? "schedule"
-        : "minutes";
+  const defaultTab: Tab = canReadApprovals ? "pending" : "registrations";
 
   const isApprovalTab = (raw: string): raw is Tab =>
-    raw === "pending" || raw === "registrations" || raw === "schedule" || raw === "minutes";
+    raw === "pending" || raw === "registrations";
 
   const [tab, setTab] = useState<Tab>(
     () => consumePendingApprovalTab() ?? readInitialUrlSubTab("sub", defaultTab, isApprovalTab, ADMIN_LAST_URL_KEY),
@@ -98,7 +75,7 @@ export default function Approval() {
     const handler = (event: Event) => {
       const storedTab = consumePendingApprovalTab();
       const nextTab = (event as CustomEvent<string>).detail ?? storedTab;
-      if (nextTab === "pending" || nextTab === "registrations" || nextTab === "schedule" || nextTab === "minutes") {
+      if (nextTab === "pending" || nextTab === "registrations") {
         selectTab(nextTab);
       }
     };
@@ -121,37 +98,11 @@ export default function Approval() {
   const [appPriority, setAppPriority] = usePersistedState("admin:approval:priority", "");
   const [appPage, setAppPage] = usePersistedState("admin:approval:page", 1);
 
-  // Filters & pagination for Schedule
-  const [schedSearch, setSchedSearch] = useState("");
-  const debouncedSchedSearch = useDebounced(schedSearch);
-  const [schedKind, setSchedKind] = usePersistedState("admin:schedule:kind", "");
-  const [schedPage, setSchedPage] = usePersistedState("admin:schedule:page", 1);
-
-  // Filters & pagination for Minutes
-  const [minSearch, setMinSearch] = useState("");
-  const debouncedMinSearch = useDebounced(minSearch);
-  const [minResult, setMinResult] = usePersistedState("admin:minutes:result", "");
-  const [minPage, setMinPage] = usePersistedState("admin:minutes:page", 1);
-
   const approvals = useApiList<ApprovalRow>(canReadApprovals ? "approvals" : null, {
     q: debouncedAppSearch || undefined,
     status: appStatus || undefined,
     priority: appPriority || undefined,
     page: appPage,
-    pageSize: PAGE_SIZE,
-  });
-
-  const schedules = useApiList<ScheduleRow>(canReadSchedule ? "schedule" : null, {
-    q: debouncedSchedSearch || undefined,
-    kind: schedKind || undefined,
-    page: schedPage,
-    pageSize: PAGE_SIZE,
-  });
-
-  const minutes = useApiList<MinuteRow>(canReadMinutes ? "minutes" : null, {
-    q: debouncedMinSearch || undefined,
-    result: minResult || undefined,
-    page: minPage,
     pageSize: PAGE_SIZE,
   });
 
@@ -170,30 +121,6 @@ export default function Approval() {
   );
   const [decisionTarget, setDecisionTarget] = useState<{ row: ApprovalRow; mode: "approve" | "reject" } | null>(null);
   const [deletingApproval, setDeletingApproval] = useState<ApprovalRow | null>(null);
-
-  // Modals for Schedule
-  const [editingSchedule, setEditingSchedule] = usePersistedEditableSelection(
-    "admin:schedule:edit",
-    schedules.rows,
-    (r) => r.id,
-    schedules.loading,
-  );
-  const [deletingSchedule, setDeletingSchedule] = useState<ScheduleRow | null>(null);
-
-  // Modals for Minutes
-  const [viewingMinute, setViewingMinute] = usePersistedRecordSelection(
-    "admin:minutes:view",
-    minutes.rows,
-    (r) => r.id,
-    minutes.loading,
-  );
-  const [editingMinute, setEditingMinute] = usePersistedEditableSelection(
-    "admin:minutes:edit",
-    minutes.rows,
-    (r) => r.id,
-    minutes.loading,
-  );
-  const [deletingMinute, setDeletingMinute] = useState<MinuteRow | null>(null);
 
   const tabs: TabItem<Tab>[] = [
     ...(canReadApprovals
@@ -215,33 +142,11 @@ export default function Approval() {
         },
       ]
       : []),
-    ...(canReadSchedule
-      ? [
-        {
-          id: "schedule" as const,
-          label: "Lịch kiểm tra",
-          badge: schedules.total,
-          pendingBadge: getSubBadge("approval", "schedule"),
-        },
-      ]
-      : []),
-    ...(canReadMinutes
-      ? [
-        {
-          id: "minutes" as const,
-          label: "Biên bản kiểm tra",
-          badge: minutes.total,
-          pendingBadge: getSubBadge("approval", "minutes"),
-        },
-      ]
-      : []),
   ];
 
   const activeTab: Tab =
     (tab === "pending" && !canReadApprovals) ||
-      (tab === "registrations" && !canReadRegistrations) ||
-      (tab === "schedule" && !canReadSchedule) ||
-      (tab === "minutes" && !canReadMinutes)
+      (tab === "registrations" && !canReadRegistrations)
       ? defaultTab
       : tab;
 
@@ -254,32 +159,14 @@ export default function Approval() {
     }
   }, [viewingApproval?.id, decisionTarget?.row.id]);
 
-  useEffect(() => {
-    if (viewingMinute?.id) {
-      acknowledgeAdminEntity("approval", "minutes", viewingMinute.id);
-    }
-  }, [viewingMinute?.id]);
-
   return (
     <>
-      {(canCreateApproval || canCreateSchedule || canCreateMinute) && (
+      {canCreateApproval && (
         <div className="page-header">
           <div className="header-actions">
-            {canCreateApproval && (
-              <button type="button" className="btn btn-outline" onClick={() => setEditingApproval("new")}>
-                Thêm hồ sơ
-              </button>
-            )}
-            {canCreateSchedule && (
-              <button type="button" className="btn btn-outline" onClick={() => setEditingSchedule("new")}>
-                Lên lịch kiểm tra
-              </button>
-            )}
-            {canCreateMinute && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditingMinute("new")}>
-                Tạo biên bản
-              </button>
-            )}
+            <button type="button" className="btn btn-primary" onClick={() => setEditingApproval("new")}>
+              Thêm hồ sơ
+            </button>
           </div>
         </div>
       )}
@@ -418,186 +305,6 @@ export default function Approval() {
 
       {activeTab === "registrations" && canReadRegistrations && <Registrations />}
 
-      {activeTab === "schedule" && canReadSchedule && (
-        <>
-          <SearchFilterBar
-            value={schedSearch}
-            onChange={(next) => {
-              setSchedSearch(next);
-              setSchedPage(1);
-            }}
-            placeholder="Tìm theo tiêu đề lịch, cán bộ kiểm tra…"
-            filterModalTitle="Lọc lịch kiểm tra"
-            filters={[
-              {
-                id: "kind",
-                label: "Hình thức kiểm tra",
-                value: schedKind,
-                allLabel: "Mọi hình thức",
-                options: SCHEDULE_KIND_OPTIONS,
-                onChange: (next) => {
-                  setSchedKind(next);
-                  setSchedPage(1);
-                },
-              },
-            ]}
-          />
-
-          <BlockState
-            loading={schedules.loading}
-            error={schedules.error}
-            empty={schedules.rows.length === 0}
-            emptyText="Chưa có lịch kiểm tra nào."
-            variant="schedule"
-            onRetry={() => void schedules.refresh()}
-          />
-
-          {schedules.rows.length > 0 && (
-            <>
-              <div className="schedule-grid">
-                {schedules.rows.map((s) => {
-                  const kindBadge = badgeOf(SCHEDULE_KIND, s.kind);
-                  return (
-                    <div key={s.id} className="schedule-card">
-                      <div className="schedule-card-body">
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                          <div className="schedule-card-date" style={{ marginBottom: 0 }}>
-                            {formatDate(s.scheduledOn)}
-                          </div>
-                          <span className={`badge ${kindBadge.badge}`}>{kindBadge.label}</span>
-                        </div>
-                        <div className="schedule-card-title">{s.title}</div>
-                        <div className="schedule-card-meta">
-                          Cán bộ: <strong>{s.officer}</strong>
-                          <br />
-                          Quy mô: <strong>{s.plotCount} thửa</strong> cần kiểm tra
-                        </div>
-                      </div>
-                      {(canUpdateSchedule || canDeleteSchedule) && (
-                        <footer className="dash-bento-footer schedule-card-footer">
-                          {canUpdateSchedule && (
-                            <button
-                              type="button"
-                              className="dash-bento-footer-btn"
-                              onClick={() => setEditingSchedule(s)}
-                            >
-                              Sửa
-                            </button>
-                          )}
-                          {canDeleteSchedule && (
-                            <button
-                              type="button"
-                              className="dash-bento-footer-btn is-danger"
-                              onClick={() => setDeletingSchedule(s)}
-                            >
-                              Xóa
-                            </button>
-                          )}
-                        </footer>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div className="admin-diary-pagination">
-                <Pagination
-                  page={schedPage}
-                  pageSize={PAGE_SIZE}
-                  total={schedules.total}
-                  unit="lịch kiểm tra"
-                  onChange={setSchedPage}
-                />
-              </div>
-            </>
-          )}
-        </>
-      )}
-
-      {activeTab === "minutes" && canReadMinutes && (
-        <>
-          <SearchFilterBar
-            value={minSearch}
-            onChange={(next) => {
-              setMinSearch(next);
-              setMinPage(1);
-            }}
-            placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
-            filterModalTitle="Lọc biên bản kiểm tra"
-            filters={[
-              {
-                id: "result",
-                label: "Kết quả biên bản",
-                value: minResult,
-                allLabel: "Mọi kết quả",
-                options: MINUTE_RESULT_OPTIONS,
-                onChange: (next) => {
-                  setMinResult(next);
-                  setMinPage(1);
-                },
-              },
-            ]}
-          />
-
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Số biên bản</th>
-                  <th>Ngày kiểm tra</th>
-                  <th>Địa điểm / Phạm vi</th>
-                  <th>Cán bộ kiểm tra</th>
-                  <th>Kết quả</th>
-                  <th>Thao tác</th>
-                </tr>
-              </thead>
-              <tbody>
-                <TableState
-                  colSpan={6}
-                  loading={minutes.loading}
-                  error={minutes.error}
-                  empty={minutes.rows.length === 0}
-                  emptyText="Chưa có biên bản kiểm tra nào."
-                  variant="clipboard"
-                  onRetry={() => void minutes.refresh()}
-                />
-                {minutes.rows.map((m) => {
-                  const resBadge = badgeOf(MINUTE_RESULT, m.result);
-                  return (
-                    <tr key={m.id}>
-                      <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 600 }}>{m.code}</td>
-                      <td style={{ whiteSpace: "nowrap" }}>{formatDate(m.heldOn)}</td>
-                      <td>{m.location}</td>
-                      <td>{m.officer}</td>
-                      <td>
-                        <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
-                      </td>
-                      <td>
-                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingMinute(m)}>
-                            Xem
-                          </button>
-                          {canUpdateMinute && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMinute(m)}>
-                              Sửa
-                            </button>
-                          )}
-                          {canDeleteMinute && (
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingMinute(m)}>
-                              Xóa
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            <Pagination page={minPage} pageSize={PAGE_SIZE} total={minutes.total} unit="biên bản" onChange={setMinPage} />
-          </div>
-        </>
-      )}
-
       {viewingApproval && (
         <ApprovalDetailModal
           approval={viewingApproval}
@@ -645,66 +352,6 @@ export default function Approval() {
           successMessage={`Đã xóa hồ sơ ${deletingApproval.code}.`}
           onClose={() => setDeletingApproval(null)}
           onDeleted={() => void approvals.refresh()}
-        />
-      )}
-
-      {editingSchedule && (
-        <ScheduleFormModal
-          initial={editingSchedule === "new" ? null : editingSchedule}
-          onClose={() => setEditingSchedule(null)}
-          onSaved={() => void schedules.refresh()}
-        />
-      )}
-
-      {deletingSchedule && (
-        <DeleteDialog
-          title="Xóa lịch kiểm tra"
-          message={
-            <>
-              Xóa lịch kiểm tra <strong>{deletingSchedule.title}</strong> ({formatDate(deletingSchedule.scheduledOn)})?
-            </>
-          }
-          path={`/schedule/${deletingSchedule.id}`}
-          successMessage="Đã xóa lịch kiểm tra."
-          onClose={() => setDeletingSchedule(null)}
-          onDeleted={() => void schedules.refresh()}
-        />
-      )}
-
-      {viewingMinute && (
-        <MinuteDetailModal
-          minute={viewingMinute}
-          onClose={() => setViewingMinute(null)}
-          onEdit={
-            canUpdateMinute
-              ? () => {
-                setEditingMinute(viewingMinute);
-              }
-              : undefined
-          }
-        />
-      )}
-
-      {editingMinute && (
-        <MinuteFormModal
-          initial={editingMinute === "new" ? null : editingMinute}
-          onClose={() => setEditingMinute(null)}
-          onSaved={() => void minutes.refresh()}
-        />
-      )}
-
-      {deletingMinute && (
-        <DeleteDialog
-          title="Xóa biên bản kiểm tra"
-          message={
-            <>
-              Xóa biên bản <strong>{deletingMinute.code}</strong> ({deletingMinute.location})?
-            </>
-          }
-          path={`/minutes/${deletingMinute.id}`}
-          successMessage={`Đã xóa biên bản ${deletingMinute.code}.`}
-          onClose={() => setDeletingMinute(null)}
-          onDeleted={() => void minutes.refresh()}
         />
       )}
     </>

@@ -39,7 +39,6 @@ import {
 } from "@/lib/notification-badges";
 
 const BatchQrModal = dynamic(() => import("@/components/harvest/BatchQrModal"), { ssr: false });
-const QrScannerModal = dynamic(() => import("@/components/admin/harvest/QrScannerModal"), { ssr: false });
 const TraceAccessLogsModal = dynamic(() => import("@/components/admin/harvest/TraceAccessLogsModal"), { ssr: false });
 const PlotQuotasModal = dynamic(() => import("@/components/admin/harvest/PlotQuotasModal"), { ssr: false });
 const FieldAuditPassesModal = dynamic(() => import("@/components/admin/harvest/FieldAuditPassesModal"), { ssr: false });
@@ -187,7 +186,6 @@ export default function Harvest() {
     null,
     (v): v is string | null => v === null || typeof v === "string",
   );
-  const [scanningQr, setScanningQr] = usePersistedState("admin:harvest:scan-qr", false);
   const [viewingTraceLogs, setViewingTraceLogs] = usePersistedState("admin:harvest:trace-logs", false);
   const [viewingPlotQuotas, setViewingPlotQuotas] = usePersistedState("admin:harvest:plot-quotas", false);
   const [viewingFieldPasses, setViewingFieldPasses] = usePersistedState("admin:harvest:field-passes", false);
@@ -390,48 +388,48 @@ export default function Harvest() {
     else if (tab === "enterprises") setEditingEnterprise("new");
   };
 
+  const hasPrimaryAction =
+    (tab === "lots" && canCreateHarvest) ||
+    (tab === "stamps" && canCreateStamps) ||
+    (tab === "contracts" && canCreateContract) ||
+    (tab === "enterprises" && canCreateEnterprise);
+  const hasHeaderActions =
+    canReadHouseholds ||
+    canReadApprovals ||
+    Boolean(tab === "lots" && lots.rows[0]) ||
+    hasPrimaryAction;
+
   return (
     <>
-      <div className="page-header">
-        <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn-outline"
-            onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
-            onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
-            onClick={() => setScanningQr(true)}
-          >
-            <span>Quét QR</span>
-          </button>
-          {canReadHouseholds && (
-            <button type="button" className="btn btn-outline" onClick={() => setViewingPlotQuotas(true)}>
-              <span>Hạn ngạch vườn</span>
-            </button>
-          )}
-          {canReadApprovals && (
-            <button type="button" className="btn btn-outline" onClick={() => setViewingFieldPasses(true)}>
-              <span>Thẻ thẩm định</span>
-            </button>
-          )}
-          {canReadApprovals && (
-            <button type="button" className="btn btn-outline" onClick={() => setViewingTraceLogs(true)}>
-              <span>Nhật ký quét QR</span>
-            </button>
-          )}
-          {canReadHouseholds && (
-            <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
-              <span>Truy vết sự cố</span>
-            </button>
-          )}
-          {tab === "lots" && lots.rows[0] && (
-            <button type="button" className="btn btn-outline" onClick={() => setPrintingLot(lots.rows[0])}>
-              <span>In tem lô</span>
-            </button>
-          )}
-          {((tab === "lots" && canCreateHarvest) ||
-            (tab === "stamps" && canCreateStamps) ||
-            (tab === "contracts" && canCreateContract) ||
-            (tab === "enterprises" && canCreateEnterprise)) && (
+      {hasHeaderActions && (
+        <div className="page-header">
+          <div className="header-actions">
+            {canReadHouseholds && (
+              <button type="button" className="btn btn-outline" onClick={() => setViewingPlotQuotas(true)}>
+                <span>Hạn ngạch vườn</span>
+              </button>
+            )}
+            {canReadApprovals && (
+              <button type="button" className="btn btn-outline" onClick={() => setViewingFieldPasses(true)}>
+                <span>Thẻ thẩm định</span>
+              </button>
+            )}
+            {canReadApprovals && (
+              <button type="button" className="btn btn-outline" onClick={() => setViewingTraceLogs(true)}>
+                <span>Nhật ký quét QR</span>
+              </button>
+            )}
+            {canReadHouseholds && (
+              <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
+                <span>Truy vết sự cố</span>
+              </button>
+            )}
+            {tab === "lots" && lots.rows[0] && (
+              <button type="button" className="btn btn-outline" onClick={() => setPrintingLot(lots.rows[0])}>
+                <span>In tem lô</span>
+              </button>
+            )}
+            {hasPrimaryAction && (
               <button type="button" className="btn btn-primary" onClick={handlePrimaryAction}>
                 {tab === "lots"
                   ? "Tạo lô mới"
@@ -442,8 +440,9 @@ export default function Harvest() {
                       : "Thêm doanh nghiệp"}
               </button>
             )}
+          </div>
         </div>
-      </div>
+      )}
 
       <section className="news-summary-card" aria-label="Thống kê thu hoạch và truy xuất">
         {kpis.map(({ num, unit, label, sub }) => (
@@ -579,7 +578,7 @@ export default function Harvest() {
                   <th>Khối lượng</th>
                   <th>Số hộ</th>
                   <th>Doanh nghiệp thu mua</th>
-                  <th>Mã nhà đóng gói (PHC)</th>
+                  <th>Mã nhà đóng gói PHC</th>
                   <th>Thị trường</th>
                   <th>Tem QR Lô</th>
                   <th>Trạng thái</th>
@@ -608,19 +607,8 @@ export default function Harvest() {
                         {formatVn(tons, 2)} tấn
                         <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 400 }}>{formatVn(kg, 0)} kg</div>
                       </td>
-                      <td style={{ textAlign: "center" }}>
-                        {canReadHouseholds ? (
-                          <button
-                            type="button"
-                            className="btn btn-outline btn-sm"
-                            title="Quản lý danh sách hộ đóng góp trong lô"
-                            onClick={() => setContribLot(h)}
-                          >
-                            <span>{h.householdCount ?? 0} hộ</span>
-                          </button>
-                        ) : (
-                          <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{h.householdCount ?? 0} hộ</span>
-                        )}
+                      <td style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums", color: "var(--ink)" }}>
+                        {formatVn(h.householdCount ?? 0, 0)} hộ
                       </td>
                       <td style={{ fontSize: 12 }}>
                         <strong style={{ color: "#14372f" }}>{h.enterpriseName || h.buyer}</strong>
@@ -783,7 +771,7 @@ export default function Harvest() {
                       <td style={{ fontSize: 12 }}>
                         {p.phiSafeOn ? (
                           <span style={{ color: p.inIsolation ? "#b45309" : "#166534", fontWeight: 600 }}>
-                            {p.inIsolation ? `Cách ly đến ${p.phiSafeOn}` : `An toàn (sau ${p.phiSafeOn})`}
+                            {p.inIsolation ? `Cách ly đến ${p.phiSafeOn}` : `An toàn sau ${p.phiSafeOn}`}
                           </span>
                         ) : (
                           <span style={{ color: "#166534" }}>Không vướng cách ly</span>
@@ -915,7 +903,7 @@ export default function Harvest() {
       {tab === "contracts" && canReadContracts && (
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Hợp đồng thu mua bao tiêu nông sản (HTX ↔ Doanh nghiệp)</div>
+            <div className="card-header-left">Hợp đồng thu mua bao tiêu nông sản giữa HTX và Doanh nghiệp</div>
             <SearchFilterBar
               compact
               value={contractQ}
@@ -930,7 +918,7 @@ export default function Harvest() {
                   <th>Số hợp đồng</th>
                   <th>Tên hợp đồng &amp; Nội dung cam kết</th>
                   <th>Doanh nghiệp đối tác</th>
-                  <th>Mã nhà đóng gói (PHC)</th>
+                  <th>Mã nhà đóng gói PHC</th>
                   <th>Ngày ký</th>
                   <th>Thời hạn</th>
                   <th>Sản lượng cam kết</th>
@@ -1010,14 +998,14 @@ export default function Harvest() {
           <div className="card" style={{ marginBottom: 18 }}>
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
               <div className="card-header-left">
-                Trạng thái thời gian thực Mã số vùng trồng (PUC - kiểm tra trực tiếp khi quét QR)
+                Trạng thái thời gian thực Mã số vùng trồng PUC
               </div>
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>
                 <thead>
                   <tr>
-                    <th>Mã số vùng trồng (PUC)</th>
+                    <th>Mã số vùng trồng PUC</th>
                     <th>Mã đăng ký GACC</th>
                     <th>Tên vùng</th>
                     <th>Địa bàn hành chính</th>
@@ -1107,7 +1095,7 @@ export default function Harvest() {
 
           <div className="card">
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-              <div className="card-header-left">Hồ sơ pháp lý Doanh nghiệp &amp; Cơ sở đóng gói (Packhouse)</div>
+              <div className="card-header-left">Hồ sơ pháp lý Doanh nghiệp và Cơ sở đóng gói</div>
               <SearchFilterBar
                 compact
                 value={entQ}
@@ -1124,7 +1112,7 @@ export default function Harvest() {
                     <th>Mã số thuế</th>
                     <th>Đại diện pháp luật</th>
                     <th>Điện thoại</th>
-                    <th>Mã cơ sở đóng gói (PHC)</th>
+                    <th>Mã cơ sở đóng gói PHC</th>
                     <th>Địa chỉ cơ sở</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
@@ -1356,7 +1344,6 @@ export default function Harvest() {
         />
       )}
 
-      {scanningQr && <QrScannerModal onClose={() => setScanningQr(false)} />}
       {viewingTraceLogs && <TraceAccessLogsModal onClose={() => setViewingTraceLogs(false)} />}
       {viewingPlotQuotas && (
         <PlotQuotasModal canEdit={canUpdateHarvest} onClose={() => setViewingPlotQuotas(false)} />
@@ -1440,11 +1427,11 @@ function GrowingZoneEditModal({
           ]}
         />
         <TextField
-          label="Mã đăng ký Hải quan Trung Quốc (GACC)"
+          label="Mã đăng ký Hải quan Trung Quốc GACC"
           value={gaccCode}
           onChange={setGaccCode}
           maxLength={60}
-          placeholder="Nhập mã GACC được phê duyệt (nếu có)"
+          placeholder="Nhập mã GACC được phê duyệt"
         />
         <TextField label="Ngày MARD phê duyệt" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
         <TextField label="Ngày GACC phê duyệt" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />

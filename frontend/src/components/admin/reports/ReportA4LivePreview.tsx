@@ -26,14 +26,8 @@ export function ReportA4LivePreview({
   meta,
   defaultView = "a4",
 }: ReportA4LivePreviewProps) {
-  const [viewMode, setViewMode] = useState<"a4" | "table">(defaultView);
-  const [trackedDefault, setTrackedDefault] = useState<"a4" | "table">(defaultView);
+  const viewMode = defaultView;
   const [pageCount, setPageCount] = useState<number | null>(null);
-
-  if (trackedDefault !== defaultView) {
-    setTrackedDefault(defaultView);
-    setViewMode(defaultView);
-  }
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -71,7 +65,7 @@ export function ReportA4LivePreview({
         border: "1px solid var(--border)",
         borderRadius: 6,
         overflow: "hidden",
-        background: "#f8faf9",
+        background: "#ffffff",
       }}
     >
       <div
@@ -86,7 +80,7 @@ export function ReportA4LivePreview({
           fontSize: 12.5,
           fontWeight: 600,
           color: "var(--ink)",
-          background: "#f1f5f3",
+          background: "#f8f8f8",
           fontVariantNumeric: "tabular-nums",
         }}
       >
@@ -96,51 +90,13 @@ export function ReportA4LivePreview({
             : "Xem trước báo cáo số liệu thực tế"}
         </span>
 
-        <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
-          <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
-            {loading && !previewData
-              ? "Đang tải..."
-              : `Tổng cộng: ${formatVn(previewData?.total ?? 0, 0)} bản ghi${
-                  viewMode === "a4" && pageCount ? `, ${pageCount} trang A4` : ""
-                }`}
-          </span>
-
-          <div style={{ display: "inline-flex", border: "1px solid var(--border)", borderRadius: 4, overflow: "hidden" }}>
-            <button
-              type="button"
-              onClick={() => setViewMode("a4")}
-              style={{
-                padding: "3px 9px",
-                border: "none",
-                borderRight: "1px solid var(--border)",
-                background: viewMode === "a4" ? "#14372f" : "#ffffff",
-                color: viewMode === "a4" ? "#ffffff" : "var(--ink)",
-                fontFamily: "inherit",
-                fontSize: 11.5,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Tờ A4
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode("table")}
-              style={{
-                padding: "3px 9px",
-                border: "none",
-                background: viewMode === "table" ? "#14372f" : "#ffffff",
-                color: viewMode === "table" ? "#ffffff" : "var(--ink)",
-                fontFamily: "inherit",
-                fontSize: 11.5,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Bảng dữ liệu
-            </button>
-          </div>
-        </div>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
+          {loading && !previewData
+            ? "Đang tải..."
+            : `Tổng cộng: ${formatVn(previewData?.total ?? 0, 0)} bản ghi${
+                viewMode === "a4" && pageCount ? `, ${pageCount} trang A4` : ""
+              }`}
+        </span>
       </div>
 
       {previewData && (stats || coop) && (
@@ -258,7 +214,7 @@ export function ReportA4LivePreview({
               height: 430,
               border: "none",
               display: "block",
-              background: "#e9ecea",
+              background: "#ffffff",
             }}
           />
         ) : (
@@ -276,7 +232,7 @@ export function ReportA4LivePreview({
             height: 460,
             border: "none",
             display: "block",
-            background: "#e9ecea",
+            background: "#ffffff",
           }}
         />
       ) : (
@@ -316,7 +272,7 @@ export function ReportA4LivePreview({
                       key={cIdx}
                       style={{
                         padding: "6px 10px",
-                        borderBottom: "1px solid rgba(20,55,47,0.06)",
+                        borderBottom: "1px solid var(--border)",
                         whiteSpace: "nowrap",
                         maxWidth: 220,
                         overflow: "hidden",

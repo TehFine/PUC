@@ -156,7 +156,7 @@ export default function NewsAdmin() {
                         height: 48,
                         borderRadius: 6,
                         overflow: "hidden",
-                        background: "#f4f6f3",
+                        background: "#ffffff",
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}

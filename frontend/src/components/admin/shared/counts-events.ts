@@ -115,10 +115,11 @@ export function consumePendingEditPlotCode(): string | null {
   return payload ? payload.code : null;
 }
 
+export type AdminApprovalTabId = "pending" | "registrations";
 const APPROVAL_TAB_STORAGE_KEY = "puc:pending-approval-tab";
 export const ADMIN_APPROVAL_TAB_EVENT = "admin:approval-tab";
 
-export function requestApprovalTab(tab: "pending" | "registrations" | "schedule" | "minutes"): void {
+export function requestApprovalTab(tab: AdminApprovalTabId): void {
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(APPROVAL_TAB_STORAGE_KEY, tab);
@@ -126,15 +127,44 @@ export function requestApprovalTab(tab: "pending" | "registrations" | "schedule"
     // ignore storage errors
   }
   requestAdminNavigate("approval");
-  window.dispatchEvent(new CustomEvent<string>(ADMIN_APPROVAL_TAB_EVENT, { detail: tab }));
+  window.dispatchEvent(new CustomEvent<AdminApprovalTabId>(ADMIN_APPROVAL_TAB_EVENT, { detail: tab }));
 }
 
-export function consumePendingApprovalTab(): "pending" | "registrations" | "schedule" | "minutes" | null {
+export function consumePendingApprovalTab(): AdminApprovalTabId | null {
   if (typeof window === "undefined") return null;
   try {
     const tab = window.sessionStorage.getItem(APPROVAL_TAB_STORAGE_KEY);
-    if (tab === "pending" || tab === "registrations" || tab === "schedule" || tab === "minutes") {
+    if (tab === "pending" || tab === "registrations") {
       window.sessionStorage.removeItem(APPROVAL_TAB_STORAGE_KEY);
+      return tab;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+export type AdminTestingTabId = "tests" | "schedule" | "minutes";
+const TESTING_TAB_STORAGE_KEY = "puc:pending-testing-tab";
+export const ADMIN_TESTING_TAB_EVENT = "admin:testing-tab";
+
+export function requestTestingTab(tab: AdminTestingTabId): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(TESTING_TAB_STORAGE_KEY, tab);
+  } catch {
+    // ignore storage errors
+  }
+  requestAdminNavigate("testing");
+  window.dispatchEvent(new CustomEvent<AdminTestingTabId>(ADMIN_TESTING_TAB_EVENT, { detail: tab }));
+}
+
+export function consumePendingTestingTab(): AdminTestingTabId | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const tab = window.sessionStorage.getItem(TESTING_TAB_STORAGE_KEY);
+    if (tab === "tests" || tab === "schedule" || tab === "minutes") {
+      window.sessionStorage.removeItem(TESTING_TAB_STORAGE_KEY);
       return tab;
     }
   } catch {
@@ -318,6 +348,7 @@ if (typeof window !== "undefined") {
     try {
       window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
       window.sessionStorage.removeItem(APPROVAL_TAB_STORAGE_KEY);
+      window.sessionStorage.removeItem(TESTING_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(JOURNAL_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(JOURNAL_RESET_STORAGE_KEY);
       window.sessionStorage.removeItem(HARVEST_TAB_STORAGE_KEY);

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyCountsChanged, onCountsChanged } from "@/components/admin/shared/counts-events";
 import TableState from "@/components/admin/shared/TableState";
 import { ROLE_LABELS } from "@/components/settings/settings-data";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
+import { Search } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
@@ -164,7 +166,7 @@ export default function Registrations({
     setDialogError(null);
     try {
       await api.post(`/registrations/${target.id}/approve`, { householdId });
-      toast.success(`Đã duyệt tài khoản ${target.fullName} (${target.phone}).`);
+      toast.success(`Đã duyệt tài khoản ${target.fullName}, SĐT ${target.phone}.`);
       notifyCountsChanged();
       setTarget(null);
       await load();
@@ -318,7 +320,7 @@ export default function Registrations({
                     </td>
                     <td>
                       {row.householdCode
-                        ? `${row.householdCode} - ${row.householdName}${row.villageName ? ` (${row.villageName})` : ""}`
+                        ? `${row.householdCode} - ${row.householdName}${row.villageName ? `, ${row.villageName}` : ""}`
                         : (row.villageName ?? "—")}
                     </td>
                     <td>{row.note ?? "—"}</td>
@@ -436,7 +438,30 @@ export default function Registrations({
           </p>
           <div className="form-group">
             <label htmlFor="registration-search">Tìm hộ theo tên, mã hộ hoặc số điện thoại</label>
-            <input id="registration-search" className="form-input" value={query} onChange={(event) => setQuery(event.target.value)} />
+            <div className="puc-sfb-box">
+              <Search className="puc-sfb-icon" aria-hidden="true" />
+              <input
+                id="registration-search"
+                type="search"
+                className={`puc-sfb-input ${query ? "has-value" : ""}`.trim()}
+                placeholder="Nhập tên hộ, mã hộ hoặc số điện thoại..."
+                autoComplete="off"
+                spellCheck={false}
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              {query ? (
+                <button
+                  type="button"
+                  className="puc-sfb-clear"
+                  onClick={() => setQuery("")}
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  title="Xóa từ khóa"
+                >
+                  <CloseCircleIcon size={21} />
+                </button>
+              ) : null}
+            </div>
           </div>
           <div className="form-group">
             <label htmlFor="registration-household">Hộ</label>
@@ -454,7 +479,7 @@ export default function Registrations({
               ))}
               {target.suggestedHouseholdId && !households.some((item) => item.id === target.suggestedHouseholdId) && (
                 <option value={target.suggestedHouseholdId}>
-                  {target.suggestedHouseholdCode} - {target.suggestedHouseholdName} (gợi ý)
+                  {target.suggestedHouseholdCode} - {target.suggestedHouseholdName}, hộ gợi ý
                 </option>
               )}
             </select>
@@ -467,10 +492,16 @@ export default function Registrations({
         <ConfirmDialog
           title="Từ chối và xóa đăng ký"
           message={
-            <>
-              Xác nhận từ chối đăng ký của <strong>{rejectingRow.fullName}</strong> (
-              <code>{rejectingRow.phone}</code>)? Hồ sơ tài khoản chờ duyệt này sẽ bị xóa.
-            </>
+            <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Người đăng ký</span>
+                <div className="admin-detail-list-value">{rejectingRow.fullName}</div>
+              </div>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Số điện thoại</span>
+                <div className="admin-detail-list-value is-code">{rejectingRow.phone}</div>
+              </div>
+            </div>
           }
           confirmLabel="Từ chối và xóa"
           danger
@@ -490,17 +521,20 @@ export default function Registrations({
               : "Từ chối yêu cầu mật khẩu"
           }
           message={
-            confirmResetAction.kind === "approve" ? (
-              <>
-                Xác nhận duyệt cấp lại mật khẩu cho tài khoản{" "}
-                <strong>{confirmResetAction.row.username}</strong> ({confirmResetAction.row.accountName})? Mật khẩu mới sẽ có hiệu lực ngay.
-              </>
-            ) : (
-              <>
-                Xác nhận từ chối và hủy yêu cầu cấp lại mật khẩu của{" "}
-                <strong>{confirmResetAction.row.fullName}</strong> (<code>{confirmResetAction.row.username}</code>)?
-              </>
-            )
+            <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Chủ tài khoản</span>
+                <div className="admin-detail-list-value">
+                  {confirmResetAction.kind === "approve"
+                    ? confirmResetAction.row.accountName
+                    : confirmResetAction.row.fullName}
+                </div>
+              </div>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Tên đăng nhập</span>
+                <div className="admin-detail-list-value is-code">{confirmResetAction.row.username}</div>
+              </div>
+            </div>
           }
           confirmLabel={confirmResetAction.kind === "approve" ? "Duyệt mật khẩu" : "Từ chối"}
           danger={confirmResetAction.kind === "reject"}
@@ -530,7 +564,7 @@ export default function Registrations({
                   void copySensitiveWithAutoClear(issuedTempPassword.temporaryPassword).then((ok) => {
                     if (ok) {
                       setCopiedTempPassword(true);
-                      toast.success("Đã sao chép mật khẩu tạm (tự xóa sau 45s)");
+                      toast.success("Đã sao chép mật khẩu tạm, tự xóa sau 45 giây");
                       window.setTimeout(() => setCopiedTempPassword(false), 2400);
                     }
                   });
@@ -548,16 +582,25 @@ export default function Registrations({
             </>
           }
         >
-          <p style={{ fontSize: 13.5, color: "var(--text-secondary)", margin: "0 0 12px", lineHeight: 1.5 }}>
-            Cung cấp mật khẩu tạm thời dưới đây cho <strong>{issuedTempPassword.fullName}</strong> (tài khoản{" "}
-            <strong style={{ fontVariantNumeric: "tabular-nums" }}>{issuedTempPassword.username}</strong>) để đăng nhập và đổi sang mật khẩu riêng. Mật khẩu này chỉ hiển thị một lần.
+          <div className="admin-detail-list-card" style={{ marginBottom: 12 }}>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Chủ tài khoản</span>
+              <div className="admin-detail-list-value">{issuedTempPassword.fullName}</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Tên đăng nhập</span>
+              <div className="admin-detail-list-value is-code">{issuedTempPassword.username}</div>
+            </div>
+          </div>
+          <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "0 0 10px", lineHeight: 1.5 }}>
+            Cung cấp mật khẩu tạm thời dưới đây để người dùng đăng nhập và đổi sang mật khẩu riêng. Mật khẩu này chỉ hiển thị một lần.
           </p>
           <div
             style={{
               padding: "12px 14px",
               borderRadius: 6,
               border: "none",
-              background: "#f7f7f5",
+              background: "var(--bg-card, #f8f8f8)",
               textAlign: "center",
             }}
           >

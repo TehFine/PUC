@@ -15,11 +15,20 @@ import {
 } from "recharts";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
+  ADMIN_LAST_URL_KEY,
+  readInitialUrlSubTab,
   usePersistedEditableSelection,
   usePersistedRecordSelection,
   usePersistedState,
+  useUrlSubTab,
 } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
+import {
+  acknowledgeAdminEntity,
+  acknowledgeAdminScope,
+  useAdminNotificationBadges,
+  useAutoAcknowledgeAdminScope,
+} from "@/lib/notification-badges";
 
 const LabTestCertificateModal = dynamic(
   () => lazyChunk(() => import("@/components/portal/LabTestCertificateModal")),
@@ -29,37 +38,132 @@ const LabTestFormModal = dynamic(
   () => lazyChunk(() => import("@/components/admin/testing/LabTestFormModal")),
   { ssr: false },
 );
+const ScheduleFormModal = dynamic(
+  () => lazyChunk(() => import("@/components/admin/approvals/ScheduleFormModal")),
+  { ssr: false },
+);
+const MinuteFormModal = dynamic(
+  () => lazyChunk(() => import("@/components/admin/approvals/MinuteFormModal")),
+  { ssr: false },
+);
+const MinuteDetailModal = dynamic(
+  () =>
+    lazyChunk(() =>
+      import("@/components/admin/approvals/MinuteFormModal").then((mod) => mod.MinuteDetailModal),
+    ),
+  { ssr: false },
+);
+import BlockState from "@/components/admin/shared/BlockState";
+import {
+  ADMIN_TESTING_TAB_EVENT,
+  consumePendingTestingTab,
+  onCountsChanged,
+} from "@/components/admin/shared/counts-events";
 import { AXIS_TICK, GRID_STROKE, TOOLTIP_STYLE } from "@/components/ui/chart-theme";
 import { AreaTrend, CapsuleDonutChart, type DonutItem } from "@/components/ui/charts/KpiCharts";
 import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
-import { useApiList } from "@/hooks/use-api";
+import { refreshMountedApiQueries, useApiList } from "@/hooks/use-api";
 import DeleteDialog from "@/components/admin/shared/DeleteDialog";
 import Pagination from "@/components/admin/shared/Pagination";
+import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import TableState from "@/components/admin/shared/TableState";
 import { formatVn, percent } from "@/components/admin/shared/form-utils";
-import { badgeOf, LAB_RESULT, optionsOf } from "@/components/admin/shared/labels";
+import {
+  badgeOf,
+  LAB_RESULT,
+  MINUTE_RESULT,
+  optionsOf,
+  SCHEDULE_KIND,
+} from "@/components/admin/shared/labels";
 import { useHouseholdOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { usePerformanceTier } from "@/lib/network";
 import { formatDate } from "@/utils/format";
 import { isSafeMediaUrl } from "@/utils/url-safety";
+import type { MinuteRow, ScheduleRow } from "@/types/approvals";
 import type { LabTestRecord, LabTestSummary } from "@/types/testing";
 
+type Tab = "tests" | "schedule" | "minutes";
 const PAGE_SIZE = 25;
 const RESULT_OPTIONS = optionsOf(LAB_RESULT);
+const SCHEDULE_KIND_OPTIONS = optionsOf(SCHEDULE_KIND);
+const MINUTE_RESULT_OPTIONS = optionsOf(MINUTE_RESULT);
 
 export default function Testing() {
   const { can } = useAuth();
   const perfTier = usePerformanceTier();
+  const canReadTesting = can("testing", "read");
   const canCreate = can("testing", "create");
   const canUpdate = can("testing", "update");
   const canDelete = can("testing", "delete");
+
+  const canReadSchedule = can("schedule", "read");
+  const canCreateSchedule = can("schedule", "create");
+  const canUpdateSchedule = can("schedule", "update");
+  const canDeleteSchedule = can("schedule", "delete");
+
+  const canReadMinutes = can("minutes", "read");
+  const canCreateMinute = can("minutes", "create");
+  const canUpdateMinute = can("minutes", "update");
+  const canDeleteMinute = can("minutes", "delete");
+
+  const defaultTab: Tab = canReadTesting
+    ? "tests"
+    : canReadSchedule
+      ? "schedule"
+      : "minutes";
+
+  const isTestingTab = (raw: string): raw is Tab =>
+    raw === "tests" || raw === "schedule" || raw === "minutes";
+
+  const [tab, setTab] = useState<Tab>(
+    () => consumePendingTestingTab() ?? readInitialUrlSubTab("sub", defaultTab, isTestingTab, ADMIN_LAST_URL_KEY),
+  );
+  const selectTab = useUrlSubTab<Tab>(
+    "sub",
+    tab,
+    setTab,
+    defaultTab,
+    isTestingTab,
+  );
+  const { getSubBadge } = useAdminNotificationBadges();
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const storedTab = consumePendingTestingTab();
+      const nextTab = (event as CustomEvent<string>).detail ?? storedTab;
+      if (nextTab === "tests" || nextTab === "schedule" || nextTab === "minutes") {
+        selectTab(nextTab);
+      }
+    };
+    window.addEventListener(ADMIN_TESTING_TAB_EVENT, handler);
+    return () => window.removeEventListener(ADMIN_TESTING_TAB_EVENT, handler);
+  }, [selectTab]);
+
+  useEffect(() => {
+    return onCountsChanged(() => {
+      refreshMountedApiQueries("/testing");
+      refreshMountedApiQueries("/schedule");
+      refreshMountedApiQueries("/minutes");
+      refreshMountedApiQueries("/dashboard");
+    });
+  }, []);
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounced(search);
   const [resultFilter, setResultFilter] = usePersistedState("admin:testing:result", "");
   const [page, setPage] = usePersistedState("admin:testing:page", 1);
+
+  const [schedSearch, setSchedSearch] = useState("");
+  const debouncedSchedSearch = useDebounced(schedSearch);
+  const [schedKind, setSchedKind] = usePersistedState("admin:schedule:kind", "");
+  const [schedPage, setSchedPage] = usePersistedState("admin:schedule:page", 1);
+
+  const [minSearch, setMinSearch] = useState("");
+  const debouncedMinSearch = useDebounced(minSearch);
+  const [minResult, setMinResult] = usePersistedState("admin:minutes:result", "");
+  const [minPage, setMinPage] = usePersistedState("admin:minutes:page", 1);
 
   const [deleting, setDeleting] = useState<LabTestRecord | null>(null);
   const [selectedViewMode, setSelectedViewMode] = useState<"both" | "original">("both");
@@ -79,12 +183,27 @@ export default function Testing() {
     };
   }, [perfTier]);
 
-  const list = useApiList<LabTestRecord, { summary?: LabTestSummary }>("testing", {
+  const list = useApiList<LabTestRecord, { summary?: LabTestSummary }>(canReadTesting ? "testing" : null, {
     q: debouncedSearch || undefined,
     result: resultFilter || undefined,
     page,
     pageSize: PAGE_SIZE,
   });
+
+  const schedules = useApiList<ScheduleRow>(canReadSchedule ? "schedule" : null, {
+    q: debouncedSchedSearch || undefined,
+    kind: schedKind || undefined,
+    page: schedPage,
+    pageSize: PAGE_SIZE,
+  });
+
+  const minutes = useApiList<MinuteRow>(canReadMinutes ? "minutes" : null, {
+    q: debouncedMinSearch || undefined,
+    result: minResult || undefined,
+    page: minPage,
+    pageSize: PAGE_SIZE,
+  });
+
   const [selectedTest, setSelectedTest] = usePersistedRecordSelection(
     "admin:testing:selected",
     list.rows,
@@ -97,6 +216,29 @@ export default function Testing() {
     (r) => r.id,
     list.loading,
   );
+
+  const [editingSchedule, setEditingSchedule] = usePersistedEditableSelection(
+    "admin:schedule:edit",
+    schedules.rows,
+    (r) => r.id,
+    schedules.loading,
+  );
+  const [deletingSchedule, setDeletingSchedule] = useState<ScheduleRow | null>(null);
+
+  const [viewingMinute, setViewingMinute] = usePersistedRecordSelection(
+    "admin:minutes:view",
+    minutes.rows,
+    (r) => r.id,
+    minutes.loading,
+  );
+  const [editingMinute, setEditingMinute] = usePersistedEditableSelection(
+    "admin:minutes:edit",
+    minutes.rows,
+    (r) => r.id,
+    minutes.loading,
+  );
+  const [deletingMinute, setDeletingMinute] = useState<MinuteRow | null>(null);
+
   const { options: householdOptions } = useHouseholdOptions(Boolean(editing) && (canCreate || canUpdate));
 
   const cdData = useMemo(
@@ -149,38 +291,125 @@ export default function Testing() {
   const hasAnyFilter = Boolean(debouncedSearch || resultFilter);
   const isCompletelyEmpty = !list.loading && !list.error && list.total === 0 && !hasAnyFilter;
 
+  const tabs: TabItem<Tab>[] = [
+    ...(canReadTesting
+      ? [
+        {
+          id: "tests" as const,
+          label: "Phiếu kiểm nghiệm",
+          badge: list.total,
+          pendingBadge: getSubBadge("testing", "tests"),
+        },
+      ]
+      : []),
+    ...(canReadSchedule
+      ? [
+        {
+          id: "schedule" as const,
+          label: "Lịch kiểm tra",
+          badge: schedules.total,
+          pendingBadge: getSubBadge("testing", "schedule"),
+        },
+      ]
+      : []),
+    ...(canReadMinutes
+      ? [
+        {
+          id: "minutes" as const,
+          label: "Biên bản kiểm tra",
+          badge: minutes.total,
+          pendingBadge: getSubBadge("testing", "minutes"),
+        },
+      ]
+      : []),
+  ];
+
+  const activeTab: Tab =
+    (tab === "tests" && !canReadTesting) ||
+      (tab === "schedule" && !canReadSchedule) ||
+      (tab === "minutes" && !canReadMinutes)
+      ? defaultTab
+      : tab;
+
+  useAutoAcknowledgeAdminScope("testing", activeTab);
+
+  useEffect(() => {
+    if (selectedTest?.id) {
+      acknowledgeAdminEntity("testing", "tests", selectedTest.id);
+    }
+  }, [selectedTest?.id]);
+
+  useEffect(() => {
+    if (viewingMinute?.id) {
+      acknowledgeAdminEntity("testing", "minutes", viewingMinute.id);
+    }
+  }, [viewingMinute?.id]);
+
+  const hasHeaderActions = canCreateSchedule || canCreateMinute || canCreate;
+
   return (
     <>
-      {isCompletelyEmpty ? (
-        <section className="admin-empty-stage" aria-label="Trạng thái phiếu kiểm nghiệm">
-          <EmptyStateArt variant="labFlask" />
-          <h2 className="admin-empty-stage-title">Chưa có phiếu kiểm nghiệm</h2>
-          <p className="admin-empty-stage-desc">
-            {canCreate
-              ? "Lưu và theo dõi kết quả phân tích mẫu trước thu hoạch."
-              : "Kết quả phân tích mẫu sẽ hiển thị tại đây."}
-          </p>
-          {canCreate && (
-            <div className="admin-empty-stage-actions">
+      {hasHeaderActions && (
+        <div className="page-header">
+          <div className="header-actions">
+            {canCreateSchedule && (
+              <button
+                type="button"
+                className={`btn ${!canCreate && !canCreateMinute ? "btn-primary" : "btn-outline"}`}
+                onClick={() => setEditingSchedule("new")}
+              >
+                Lên lịch kiểm tra
+              </button>
+            )}
+            {canCreateMinute && (
+              <button
+                type="button"
+                className={`btn ${!canCreate ? "btn-primary" : "btn-outline"}`}
+                onClick={() => setEditingMinute("new")}
+              >
+                Tạo biên bản
+              </button>
+            )}
+            {canCreate && (
               <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                 Thêm phiếu kiểm nghiệm
               </button>
-            </div>
-          )}
-        </section>
-      ) : (
-        canCreate && (
-          <div className="page-header">
-            <div className="header-actions">
-              <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                Thêm phiếu kiểm nghiệm
-              </button>
-            </div>
+            )}
           </div>
-        )
+        </div>
       )}
 
-      {list.rows.length > 0 && (
+      {tabs.length > 1 && (
+        <TabBar
+          tabs={tabs}
+          active={activeTab}
+          onChange={selectTab}
+          onActivate={(id) => acknowledgeAdminScope("testing", id)}
+        />
+      )}
+
+      {activeTab === "tests" && canReadTesting && (
+        <>
+          {isCompletelyEmpty ? (
+            <section className="admin-empty-stage" aria-label="Trạng thái phiếu kiểm nghiệm">
+              <EmptyStateArt variant="labFlask" />
+              <h2 className="admin-empty-stage-title">Chưa có phiếu kiểm nghiệm</h2>
+              <p className="admin-empty-stage-desc">
+                {canCreate
+                  ? "Lưu và theo dõi kết quả phân tích mẫu trước thu hoạch."
+                  : "Kết quả phân tích mẫu sẽ hiển thị tại đây."}
+              </p>
+              {canCreate && !hasHeaderActions && (
+                <div className="admin-empty-stage-actions">
+                  <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+                    Thêm phiếu kiểm nghiệm
+                  </button>
+                </div>
+              )}
+            </section>
+          ) : null}
+
+          {list.rows.length > 0 && (
         <div className="charts-row-3">
           <div className="chart-card">
             <div className="chart-title">Cadmium (Cd), mg/kg</div>
@@ -460,6 +689,188 @@ export default function Testing() {
           </div>
         </>
       )}
+        </>
+      )}
+
+      {activeTab === "schedule" && canReadSchedule && (
+        <>
+          <SearchFilterBar
+            value={schedSearch}
+            onChange={(next) => {
+              setSchedSearch(next);
+              setSchedPage(1);
+            }}
+            placeholder="Tìm theo tiêu đề lịch, cán bộ kiểm tra…"
+            filterModalTitle="Lọc lịch kiểm tra"
+            filters={[
+              {
+                id: "kind",
+                label: "Hình thức kiểm tra",
+                value: schedKind,
+                allLabel: "Mọi hình thức",
+                options: SCHEDULE_KIND_OPTIONS,
+                onChange: (next) => {
+                  setSchedKind(next);
+                  setSchedPage(1);
+                },
+              },
+            ]}
+          />
+
+          <BlockState
+            loading={schedules.loading}
+            error={schedules.error}
+            empty={schedules.rows.length === 0}
+            emptyText="Chưa có lịch kiểm tra nào."
+            variant="schedule"
+            onRetry={() => void schedules.refresh()}
+          />
+
+          {schedules.rows.length > 0 && (
+            <>
+              <div className="schedule-grid">
+                {schedules.rows.map((s) => {
+                  const kindBadge = badgeOf(SCHEDULE_KIND, s.kind);
+                  return (
+                    <div key={s.id} className="schedule-card">
+                      <div className="schedule-card-body">
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                          <div className="schedule-card-date" style={{ marginBottom: 0 }}>
+                            {formatDate(s.scheduledOn)}
+                          </div>
+                          <span className={`badge ${kindBadge.badge}`}>{kindBadge.label}</span>
+                        </div>
+                        <div className="schedule-card-title">{s.title}</div>
+                        <div className="schedule-card-meta">
+                          Cán bộ: <strong>{s.officer}</strong>
+                          <br />
+                          Quy mô: <strong>{s.plotCount} thửa</strong> cần kiểm tra
+                        </div>
+                      </div>
+                      {(canUpdateSchedule || canDeleteSchedule) && (
+                        <footer className="dash-bento-footer schedule-card-footer">
+                          {canUpdateSchedule && (
+                            <button
+                              type="button"
+                              className="dash-bento-footer-btn"
+                              onClick={() => setEditingSchedule(s)}
+                            >
+                              Sửa
+                            </button>
+                          )}
+                          {canDeleteSchedule && (
+                            <button
+                              type="button"
+                              className="dash-bento-footer-btn is-danger"
+                              onClick={() => setDeletingSchedule(s)}
+                            >
+                              Xóa
+                            </button>
+                          )}
+                        </footer>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="admin-diary-pagination">
+                <Pagination
+                  page={schedPage}
+                  pageSize={PAGE_SIZE}
+                  total={schedules.total}
+                  unit="lịch kiểm tra"
+                  onChange={setSchedPage}
+                />
+              </div>
+            </>
+          )}
+        </>
+      )}
+
+      {activeTab === "minutes" && canReadMinutes && (
+        <>
+          <SearchFilterBar
+            value={minSearch}
+            onChange={(next) => {
+              setMinSearch(next);
+              setMinPage(1);
+            }}
+            placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
+            filterModalTitle="Lọc biên bản kiểm tra"
+            filters={[
+              {
+                id: "result",
+                label: "Kết quả biên bản",
+                value: minResult,
+                allLabel: "Mọi kết quả",
+                options: MINUTE_RESULT_OPTIONS,
+                onChange: (next) => {
+                  setMinResult(next);
+                  setMinPage(1);
+                },
+              },
+            ]}
+          />
+
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Số biên bản</th>
+                  <th>Ngày kiểm tra</th>
+                  <th>Địa điểm / Phạm vi</th>
+                  <th>Cán bộ kiểm tra</th>
+                  <th>Kết quả</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                <TableState
+                  colSpan={6}
+                  loading={minutes.loading}
+                  error={minutes.error}
+                  empty={minutes.rows.length === 0}
+                  emptyText="Chưa có biên bản kiểm tra nào."
+                  variant="clipboard"
+                  onRetry={() => void minutes.refresh()}
+                />
+                {minutes.rows.map((m) => {
+                  const resBadge = badgeOf(MINUTE_RESULT, m.result);
+                  return (
+                    <tr key={m.id}>
+                      <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 600 }}>{m.code}</td>
+                      <td style={{ whiteSpace: "nowrap" }}>{formatDate(m.heldOn)}</td>
+                      <td>{m.location}</td>
+                      <td>{m.officer}</td>
+                      <td>
+                        <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
+                      </td>
+                      <td>
+                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
+                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingMinute(m)}>
+                            Xem
+                          </button>
+                          {canUpdateMinute && (
+                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMinute(m)}>
+                              Sửa
+                            </button>
+                          )}
+                          {canDeleteMinute && (
+                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingMinute(m)}>
+                              Xóa
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <Pagination page={minPage} pageSize={PAGE_SIZE} total={minutes.total} unit="biên bản" onChange={setMinPage} />
+          </div>
+        </>
+      )}
 
       {selectedTest && (
         <LabTestCertificateModal
@@ -491,6 +902,66 @@ export default function Testing() {
           successMessage={`Đã xóa phiếu kiểm nghiệm ${deleting.code}.`}
           onClose={() => setDeleting(null)}
           onDeleted={() => void list.refresh()}
+        />
+      )}
+
+      {editingSchedule && (
+        <ScheduleFormModal
+          initial={editingSchedule === "new" ? null : editingSchedule}
+          onClose={() => setEditingSchedule(null)}
+          onSaved={() => void schedules.refresh()}
+        />
+      )}
+
+      {deletingSchedule && (
+        <DeleteDialog
+          title="Xóa lịch kiểm tra"
+          message={
+            <>
+              Xóa lịch kiểm tra <strong>{deletingSchedule.title}</strong> ({formatDate(deletingSchedule.scheduledOn)})?
+            </>
+          }
+          path={`/schedule/${deletingSchedule.id}`}
+          successMessage="Đã xóa lịch kiểm tra."
+          onClose={() => setDeletingSchedule(null)}
+          onDeleted={() => void schedules.refresh()}
+        />
+      )}
+
+      {viewingMinute && (
+        <MinuteDetailModal
+          minute={viewingMinute}
+          onClose={() => setViewingMinute(null)}
+          onEdit={
+            canUpdateMinute
+              ? () => {
+                setEditingMinute(viewingMinute);
+              }
+              : undefined
+          }
+        />
+      )}
+
+      {editingMinute && (
+        <MinuteFormModal
+          initial={editingMinute === "new" ? null : editingMinute}
+          onClose={() => setEditingMinute(null)}
+          onSaved={() => void minutes.refresh()}
+        />
+      )}
+
+      {deletingMinute && (
+        <DeleteDialog
+          title="Xóa biên bản kiểm tra"
+          message={
+            <>
+              Xóa biên bản <strong>{deletingMinute.code}</strong> ({deletingMinute.location})?
+            </>
+          }
+          path={`/minutes/${deletingMinute.id}`}
+          successMessage={`Đã xóa biên bản ${deletingMinute.code}.`}
+          onClose={() => setDeletingMinute(null)}
+          onDeleted={() => void minutes.refresh()}
         />
       )}
     </>
