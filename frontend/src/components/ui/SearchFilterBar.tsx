@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { Search, SlidersHorizontal } from "@/components/ui/PublicIcon";
 
 export interface SearchFilterOption {
   value: string;
@@ -62,9 +62,7 @@ export function SearchFilterBar({
         className={`puc-sfb ${compact ? "is-compact" : ""} ${className}`.trim()}
       >
         <div className="puc-sfb-box">
-          <PublicIcon
-            src="/search.png"
-            size={compact ? 15 : 16}
+          <Search
             className="puc-sfb-icon"
             aria-hidden="true"
           />
@@ -86,7 +84,7 @@ export function SearchFilterBar({
               aria-label="Xóa từ khóa tìm kiếm"
               title="Xóa từ khóa"
             >
-              <CloseCircleIcon size={18} />
+              <CloseCircleIcon size={21} />
             </button>
           ) : null}
         </div>
@@ -101,9 +99,8 @@ export function SearchFilterBar({
             aria-haspopup="dialog"
             aria-expanded={filterOpen}
           >
-            <PublicIcon
-              src="/filter.png"
-              size={compact ? 17 : 18}
+            <SlidersHorizontal
+              className="puc-sfb-filter-icon"
               aria-hidden="true"
             />
             {activeCount > 0 ? (

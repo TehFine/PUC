@@ -12,7 +12,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { ChevronDown } from "@/components/ui/PublicIcon";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -251,7 +251,7 @@ export function Modal({
                   aria-label="Thu gọn bảng"
                   title="Thu gọn"
                 >
-                  <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
+                  <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
                 </button>
               )}
               <h2 id={titleId}>{title}</h2>
@@ -266,7 +266,7 @@ export function Modal({
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Đóng"
                 >
-                  <CloseCircleIcon size={28} />
+                  <CloseCircleIcon size={32} />
                 </button>
               )}
               {variant === "drawer" && <span className="pt-drawer-head-spacer" aria-hidden="true" />}

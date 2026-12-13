@@ -634,6 +634,7 @@ function convertPngFileToDef(filePath, pubPath) {
   const { width, height, rgba } = downsampleRgbaIfNeeded(decoded);
 
   if (pubPath === "/close.png") {
+    let hasLightBacking = false;
     const outerAlpha = new Float32Array(width * height);
     const innerDark = new Float32Array(width * height);
     for (let i = 0; i < width * height; i++) {
@@ -643,18 +644,23 @@ function convertPngFileToDef(filePath, pubPath) {
       const a = rgba[i * 4 + 3];
       outerAlpha[i] = a;
       const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (a > 128 && lum > 170) {
+        hasLightBacking = true;
+      }
       const darkFactor = Math.max(0, Math.min(1, (230 - lum) / 230));
       innerDark[i] = (a / 255) * darkFactor * 255;
     }
-    const circlePath = traceScalarFieldToSvgPath(width, height, outerAlpha, TRACE_ISO);
-    const crossPath = traceScalarFieldToSvgPath(width, height, innerDark, TRACE_ISO);
-    return {
-      v: `0 0 ${width} ${height}`,
-      c: [
-        ["path", { d: circlePath, fill: "#e6e6e6", fillRule: "evenodd" }],
-        ["path", { d: crossPath, fill: "#121212", fillRule: "evenodd" }],
-      ],
-    };
+    if (hasLightBacking) {
+      const circlePath = traceScalarFieldToSvgPath(width, height, outerAlpha, TRACE_ISO);
+      const crossPath = traceScalarFieldToSvgPath(width, height, innerDark, TRACE_ISO);
+      return {
+        v: `0 0 ${width} ${height}`,
+        c: [
+          ["path", { d: circlePath, fill: "#e6e6e6", fillRule: "evenodd" }],
+          ["path", { d: crossPath, fill: "#121212", fillRule: "evenodd" }],
+        ],
+      };
+    }
   }
 
   const alphaField = new Float32Array(width * height);

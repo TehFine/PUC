@@ -700,7 +700,7 @@
   min-height: 28px;
   padding: 4px 10px;
   border-radius: 6px;
-  background: var(--bg-page, #eeeef2);
+  background: #ffffff;
   border: none;
   outline: none;
   box-shadow: none;
@@ -712,7 +712,7 @@
 }
 
 .vc-donut-pill:hover {
-  background: #e3e4ea;
+  background: #f2f2f2;
 }
 
 .vc-donut-pill.is-active {

@@ -5,8 +5,8 @@
   "start_url": "/portal",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f7f7f5",
-  "theme_color": "#14372f",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "vi",
   "icons": [
     {

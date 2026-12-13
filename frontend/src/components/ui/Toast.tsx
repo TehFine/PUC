@@ -529,7 +529,7 @@ export const toast = {
   securityWarn: (message: string) =>
     push("error", message, 5200, { iconSrc: "/warning.png", iconColor: "#b91c1c" }),
   diaryNote: (message: string) =>
-    push("info", message, 3600, { iconSrc: "/edit.png", iconColor: "#15803d" }),
+    push("info", message, 3600, { iconSrc: "/writing.png", iconColor: "#15803d" }),
   diaryConfirm: (message: string) =>
     push("success", message, 3800, { iconSrc: "/confirm.png", iconColor: "#15803d" }),
   plotChanges: (message: string) =>
@@ -738,20 +738,20 @@ function ToastCard({ item }: { item: ToastItem }) {
     countdownFinished
       ? "#15803d"
       : item.iconColor ??
-        (effectiveTone === "error" || effectiveTone === "offline"
-          ? "#b91c1c"
-          : effectiveTone === "info" || effectiveTone === "loading" || effectiveTone === "exit"
-            ? "#14372f"
-            : "#15803d");
+      (effectiveTone === "error" || effectiveTone === "offline"
+        ? "#b91c1c"
+        : effectiveTone === "info" || effectiveTone === "loading" || effectiveTone === "exit"
+          ? "#14372f"
+          : "#15803d");
   const iconSrc =
     countdownFinished
       ? "/accept.png"
       : item.iconSrc ??
-        (effectiveTone === "error"
-          ? "/icons/alert-triangle.svg"
-          : effectiveTone === "exit"
-            ? "/logout.png"
-            : "/accept.png");
+      (effectiveTone === "error"
+        ? "/warning.png"
+        : effectiveTone === "exit"
+          ? "/logout.png"
+          : "/accept.png");
 
   return (
     <div
@@ -759,9 +759,8 @@ function ToastCard({ item }: { item: ToastItem }) {
       tabIndex={0}
       aria-label={`${item.message}. Bấm hoặc kéo để đóng.`}
       title="Bấm hoặc kéo để đóng"
-      className={`puc-toast is-${effectiveTone}${item.leaving ? " is-leaving" : ""}${
-        item.quickExit ? " is-leaving-fast" : ""
-      }${isDragging ? " is-dragging" : ""}${isSnapping ? " is-snapping" : ""}`}
+      className={`puc-toast is-${effectiveTone}${item.leaving ? " is-leaving" : ""}${item.quickExit ? " is-leaving-fast" : ""
+        }${isDragging ? " is-dragging" : ""}${isSnapping ? " is-snapping" : ""}`}
       style={inlineGestureStyle}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}

@@ -776,8 +776,8 @@ export function KeyboardScrollGuard() {
     const bodyChildObserver =
       typeof MutationObserver !== "undefined" && document.body
         ? new MutationObserver(() => {
-            scheduleTopSurfaceSync();
-          })
+          scheduleTopSurfaceSync();
+        })
         : null;
     if (bodyChildObserver && document.body) {
       bodyChildObserver.observe(document.body, { childList: true });
@@ -897,10 +897,10 @@ export function KeyboardScrollGuard() {
       if (!PICKER_INPUT_TYPES.has(inputType)) return;
       if (typeof input.showPicker !== "function") return;
 
-      // Khi bấm thẳng vào vùng icon lịch sát mép phải, trình duyệt đã tự mở/đóng lịch gốc.
-      if (event.detail > 0) {
+      // Khi bấm thẳng vào vùng icon lịch sát mép trái trên Blink/WebKit, trình duyệt đã tự mở/đóng lịch gốc.
+      if (event.detail > 0 && !/firefox/i.test(navigator.userAgent)) {
         const rect = input.getBoundingClientRect();
-        if (rect.width > 64 && event.clientX >= rect.right - 30) {
+        if (rect.width > 64 && event.clientX <= rect.left + 40) {
           return;
         }
       }

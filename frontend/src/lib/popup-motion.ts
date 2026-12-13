@@ -9,7 +9,7 @@ const PARTIAL_MOBILE_SHEET_SELECTOR =
 /**
  * Đồng bộ màu nền gốc (`<html>`, `<body>`) và thẻ `<meta name="theme-color">` với bề mặt thực tế
  * đang chiếm cạnh trên cùng của màn hình di động (`y = 0`), giúp thanh trạng thái trình duyệt / iOS
- * và phần đầu popup (như Hồ sơ nông hộ nền trắng `#ffffff` trên trang Quản trị `#eeeef2`) hòa làm một lớp liền mạch.
+ * và phần đầu popup (như Hồ sơ nông hộ nền trắng `#ffffff` trên trang Quản trị `#f8f8f8`) hòa làm một lớp liền mạch.
  */
 export function syncViewportTopSurfaceColor(): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -18,9 +18,8 @@ export function syncViewportTopSurfaceColor(): void {
   if (!root || !body) return;
 
   const isMobileSheetViewport = window.innerWidth < 760;
-  const hasGroupedAppShell = Boolean(document.querySelector(".app-shell, .pt-app"));
-  const basePageColor = hasGroupedAppShell ? "#eeeef2" : "#ffffff";
-  let topColor = basePageColor;
+  const basePageColor = "#ffffff";
+  const topColor = "#ffffff";
   let activeSheetDragging = false;
 
   if (isMobileSheetViewport) {
@@ -40,13 +39,6 @@ export function syncViewportTopSurfaceColor(): void {
       if (panel.matches(PARTIAL_MOBILE_SHEET_SELECTOR)) continue;
 
       activeSheetDragging = panel.dataset.dragging === "true";
-      if (panel.matches(".hh-profile-sheet, .broadcast-notice-modal, .sw-side-drawer")) {
-        topColor = "#ffffff";
-      } else if (panel.classList.contains("pt-profile-sheet")) {
-        topColor = "#17362c";
-      } else {
-        topColor = "#eeeef2";
-      }
       break;
     }
   }

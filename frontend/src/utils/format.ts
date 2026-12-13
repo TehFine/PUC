@@ -114,7 +114,7 @@ export function formatDiaryRole(role: string | null | undefined): string | null 
   return DIARY_ROLE_LABELS[role] ?? null;
 }
 
-/** Hiển thị rõ tên và vai trò người chỉnh sửa nhật ký (ví dụ: "Nguyễn Văn A (Quản trị viên)"). */
+/** Hiển thị rõ tên và vai trò người chỉnh sửa nhật ký (ví dụ: "Nguyễn Văn A, Quản trị viên"). */
 export function formatDiaryEditor(
   name: string | null | undefined,
   role?: string | null,
@@ -126,5 +126,5 @@ export function formatDiaryEditor(
   if (!roleLabel || cleanName.toLowerCase().includes(roleLabel.toLowerCase())) {
     return cleanName;
   }
-  return `${cleanName} (${roleLabel})`;
+  return `${cleanName}, ${roleLabel}`;
 }

@@ -1154,7 +1154,7 @@ export default function InsightLineChart({
               className="dash-insight-svg"
               aria-hidden="true"
             >
-              {/* 3 đường chấm ngang mảnh chia tầng tham chiếu + nhãn trần đỉnh sát góc trái trên */}
+              {/* 3 đường chấm ngang mảnh chia tầng tham chiếu */}
               {Array.from({ length: IMPULSE_TIERS }, (_, t) => {
                 const rawY = barTop + (t / IMPULSE_TIERS) * barPlotHeight;
                 const crispY = t === 0 ? barTop : Math.round(rawY) + 0.5;
@@ -1171,16 +1171,6 @@ export default function InsightLineChart({
                   />
                 );
               })}
-
-              <text
-                x={plotLeft}
-                y={barTop + (isMobile ? 11 : 12)}
-                textAnchor="start"
-                dominantBaseline="central"
-                className="dash-impulse-scale-label"
-              >
-                {impulseCeiling.toLocaleString("vi-VN")} LƯỢT
-              </text>
 
               {/* Ánh xạ 1-1 chính xác từng ngày / khung 15 phút vào đúng trục x_i:
                   - Ngày không phát sinh khai báo: 1 chấm tròn tại (x_i, barBottom)

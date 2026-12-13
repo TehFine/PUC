@@ -202,7 +202,7 @@ html[data-perf="lite"] .ios-spinner {
   gap: 12px;
   padding: 16px;
   border-radius: var(--r-lg);
-  background: #fff;
+  background: var(--bg-card, #f8f8f8);
   border: none;
   outline: none;
   box-shadow: var(--shadow-card);
@@ -230,6 +230,10 @@ html[data-perf="lite"] .ios-spinner {
   box-shadow: none;
 }
 
+:is(.sk-card, .card, .pt-card, [data-surface="card"]) .sk-stats>.sk-card {
+  background: #ffffff;
+}
+
 .sk-row {
   display: flex;
   align-items: center;
@@ -238,7 +242,7 @@ html[data-perf="lite"] .ios-spinner {
 }
 
 .sk-row+.sk-row {
-  border-top: 1px solid rgba(20, 55, 47, 0.06);
+  border-top: 1px solid var(--border);
 }
 
 .sk-row>.sk-lines {
@@ -279,8 +283,8 @@ html[data-perf="lite"] .ios-spinner {
   gap: 12px;
   padding: 14px 16px;
   border-radius: var(--r-lg, 8px);
-  background: #ffffff;
-  border: 1px solid rgba(20, 55, 47, 0.08);
+  background: var(--bg-card, #f8f8f8);
+  border: none;
 }
 
 .sk-page-kpis {
@@ -317,7 +321,7 @@ html[data-perf="lite"] .ios-spinner {
   gap: 16px;
   border-radius: 8px;
   background: rgba(20, 55, 47, 0.045);
-  border: 1px solid rgba(20, 55, 47, 0.08);
+  border: 1px solid var(--border);
   color: #14372f;
   overflow: hidden;
 }
@@ -346,7 +350,7 @@ html[data-perf="lite"] .ios-spinner {
   padding: 12px 14px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(20, 55, 47, 0.08);
+  border: 1px solid var(--border);
   display: grid;
   gap: 8px;
 }
@@ -363,7 +367,7 @@ html[data-perf="lite"] .ios-spinner {
 .sk-a4-sheet {
   width: min(620px, 100%);
   background: #ffffff;
-  border: 1px solid #d4d4d2;
+  border: 1px solid var(--border);
   border-radius: 0;
   padding: 22px 24px;
   display: grid;
@@ -377,7 +381,7 @@ html[data-perf="lite"] .ios-spinner {
   justify-content: space-between;
   gap: 16px;
   padding-bottom: 14px;
-  border-bottom: 1px solid #e2e5e3;
+  border-bottom: 1px solid var(--border);
 }
 
 .sk-a4-table {
@@ -391,7 +395,7 @@ html[data-perf="lite"] .ios-spinner {
   gap: 10px;
   align-items: center;
   padding: 7px 0;
-  border-bottom: 1px solid rgba(20, 55, 47, 0.06);
+  border-bottom: 1px solid var(--border);
 }
 
 html:has(.lp) .sk,
@@ -512,7 +516,7 @@ img[data-nimg="fill"] {
   padding: 11px 18px 11px 15px;
   border-radius: var(--r-lg);
   background: #ffffff;
-  border: none !important;
+  border: 1px solid var(--border) !important;
   outline: none !important;
   color: #14372f;
   font-family: inherit;
@@ -543,7 +547,7 @@ html:has(.lp) .puc-toast {
 .puc-toast:focus-visible,
 .puc-toast:active {
   outline: none !important;
-  border: none !important;
+  border: 1px solid var(--border) !important;
 }
 
 .puc-toast-icon {

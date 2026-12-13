@@ -155,7 +155,7 @@ export function buildSharedA4SheetCss(previewOnly = false): string {
       font-family: "Bai Jamjuree", Arial, Helvetica, sans-serif;
       font-variant-numeric: tabular-nums;
       color: #18181b;
-      background: ${previewOnly ? "#e9ecea" : "#efefec"};
+      background: #ffffff;
       font-size: 12px;
       line-height: 1.44;
       -webkit-text-size-adjust: none;
@@ -177,8 +177,8 @@ export function buildSharedA4SheetCss(previewOnly = false): string {
       flex-wrap: wrap;
       gap: 10px 14px;
       padding: 10px 14px;
-      background: #ffffff;
-      border: 1px solid #d4d4d2;
+      background: #f8f8f8;
+      border: none;
       border-radius: 0;
     }
     .print-toolbar-info {
