@@ -91,7 +91,7 @@
     justify-content: flex-end !important;
     align-items: stretch !important;
     padding: 0 !important;
-    background: rgba(15, 23, 42, 0.44) !important;
+    background: rgba(15, 23, 42, 0.52) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
@@ -1105,7 +1105,9 @@
 }
 
 .pt-radial-close-btn:hover {
-  opacity: 0.76;
+  --close-circle-bg: rgba(18, 18, 18, 0.07);
+  --close-circle-border: rgba(18, 18, 18, 0.22);
+  opacity: 1;
 }
 
 .pt-radial-close-btn:active {
@@ -1916,6 +1918,30 @@
   z-index: 1;
 }
 
+.pt-mapmodal-fullscreen::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(48px + env(safe-area-inset-top, 0px));
+  z-index: 500;
+  pointer-events: none;
+  background: linear-gradient(180deg,
+      rgba(21, 34, 28, 0.88) 0%,
+      rgba(21, 34, 28, 0.48) 42%,
+      rgba(21, 34, 28, 0.14) 76%,
+      rgba(21, 34, 28, 0) 100%);
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"]::before {
+  background: linear-gradient(180deg,
+      rgba(242, 241, 236, 0.92) 0%,
+      rgba(242, 241, 236, 0.52) 44%,
+      rgba(242, 241, 236, 0.15) 76%,
+      rgba(242, 241, 236, 0) 100%);
+}
+
 .pt-mapmodal-canvas-fullscreen .leaflet-container {
   position: absolute !important;
   inset: 0 !important;
@@ -2094,7 +2120,8 @@
   background: transparent;
   box-shadow: none;
   color: #ffffff;
-  --close-circle-bg: rgba(18, 18, 18, 0.54);
+  --close-circle-bg: rgba(18, 18, 18, 0.56);
+  --close-circle-border: rgba(255, 255, 255, 0.28);
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.24));
   display: grid;
   place-items: center;
@@ -3991,7 +4018,8 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 }
 
 .pt-search-clear-btn:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.14);
+  --close-circle-bg: rgba(18, 18, 18, 0.07);
+  --close-circle-border: rgba(18, 18, 18, 0.22);
 }
 
 .pt-search-heading {
@@ -4161,7 +4189,7 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-perf="lite"] .pt-sheet-backdrop,
 html[data-perf="lite"] .pt-topbar,

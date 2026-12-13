@@ -1785,7 +1785,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   outline: none;
   background: transparent;
   color: #ffffff;
-  --close-circle-bg: rgba(18, 18, 18, 0.54);
+  --close-circle-bg: rgba(18, 18, 18, 0.56);
+  --close-circle-border: rgba(255, 255, 255, 0.28);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -3914,19 +3915,13 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 @media screen and (max-width: 759px) {
-  /* Đồng nhất tuyệt đối màu nền đỉnh trang, thanh trạng thái trình duyệt / iOS và popup nền trắng toàn màn hình */
-  html:root:has(
+  /* Đồng nhất tuyệt đối màu nền đỉnh trang, thanh trạng thái trình duyệt / iOS và popup nền trắng toàn màn hình (chỉ khi không có popup mờ đè lên trên) */
+  html:root:not([data-top-dimmed="true"]):has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
-  ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
-  )),
-  html:root:has(
+  ),
+  html:root:not([data-top-dimmed="true"]):has(
     .modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])
-  ):not(:has(
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
-    .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing)
-  )) body {
+  ) body {
     background: #ffffff !important;
     background-color: #ffffff !important;
   }
@@ -3946,6 +3941,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing)
   ) {
     background: #ffffff !important;
+    box-shadow: 0 -120px 0 0 #ffffff !important;
   }
 
   .modal-overlay.pt-sheet-backdrop[data-kb-open="true"]:has(> .hh-profile-sheet) {

@@ -1437,7 +1437,8 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   align-items: stretch;
   justify-content: center;
   padding: 0;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.52);
+  box-shadow: 0 -120px 0 0 rgba(15, 23, 42, 0.52);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   animation: none;
@@ -1451,6 +1452,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
 .modal-overlay:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay) {
   background: transparent !important;
+  box-shadow: none !important;
 }
 
 @keyframes fadeIn {
@@ -1514,7 +1516,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   justify-content: center !important;
   padding: 0 !important;
   box-sizing: border-box;
-  background: rgba(15, 23, 42, 0.48) !important;
+  background: rgba(15, 23, 42, 0.52) !important;
   animation: none !important;
 }
 
@@ -1523,7 +1525,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   align-items: center !important;
   justify-content: center !important;
   padding: 20px !important;
-  background: rgba(15, 23, 42, 0.46) !important;
+  background: rgba(15, 23, 42, 0.52) !important;
   overscroll-behavior: contain;
 }
 
@@ -2073,7 +2075,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     justify-content: flex-end !important;
     align-items: stretch !important;
     padding: 0 !important;
-    background: rgba(15, 23, 42, 0.44) !important;
+    background: rgba(15, 23, 42, 0.52) !important;
   }
 
   .modal.pt-sheet.is-drawer {
@@ -2950,6 +2952,12 @@ code {
   font-family: var(--font-bai-jamjuree), "Bai Jamjuree", sans-serif !important;
   background: #15221c !important;
   background-color: #15221c !important;
+}
+
+.plotmap-shell[data-base-layer="streets"] .leaflet-container,
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .leaflet-container {
+  background: #f2f1ec !important;
+  background-color: #f2f1ec !important;
 }
 
 .leaflet-tile-container {

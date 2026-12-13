@@ -1832,7 +1832,8 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-vpicker-search-clear:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.14);
+  --close-circle-bg: rgba(18, 18, 18, 0.07);
+  --close-circle-border: rgba(18, 18, 18, 0.22);
 }
 
 .pt-vpicker-empty {
@@ -2421,10 +2422,8 @@ html[data-perf="lite"] .pt-diary-task-label {
 
 @media screen and (max-width: 759px) {
 
-  html:root:has(.modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])):not(:has(.modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
-      .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing))),
-  html:root:has(.modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])):not(:has(.modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
-      .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing))) body {
+  html:root:not([data-top-dimmed="true"]):has(.modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])),
+  html:root:not([data-top-dimmed="true"]):has(.modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not(.is-closing):not([data-closing="true"]):not([data-dragging="true"])) body {
     background: #ffffff !important;
     background-color: #ffffff !important;
   }

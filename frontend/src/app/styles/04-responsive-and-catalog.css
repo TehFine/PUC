@@ -135,10 +135,6 @@
     grid-template-columns: 296px minmax(0, 1fr);
   }
 
-  .plotmap-toolbar {
-    right: 336px;
-  }
-
   .plotmap-panel {
     width: 316px;
   }
@@ -518,7 +514,9 @@
   }
 
   .pt-radial-close-btn:hover {
-    opacity: 0.76;
+    --close-circle-bg: rgba(18, 18, 18, 0.07);
+    --close-circle-border: rgba(18, 18, 18, 0.22);
+    opacity: 1;
   }
 
   .pt-radial-close-btn:active {
@@ -829,31 +827,29 @@
     min-height: 0;
   }
 
-  .zones-map-area .plotmap-toolbar {
-    top: calc(55px + env(safe-area-inset-top, 0px));
-    left: max(12px, env(safe-area-inset-left, 12px));
-    right: max(12px, env(safe-area-inset-right, 12px));
-    height: 38px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    overflow: visible;
+  .zones-map-area .plotmap-mode-stack {
+    position: fixed;
+    right: max(10px, env(safe-area-inset-right, 10px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+    z-index: 760;
   }
 
-  .zones-map-area .plotmap-toolbar .map-toolgroup {
-    flex: 0 1 auto;
-    max-width: 100%;
+  .zones-map-area .plotmap-mode-stack:has(.is-open) {
+    z-index: 790;
+  }
+
+  .zones-map-area .plotmap-mode-btn {
+    width: 38px;
     height: 38px;
-    box-shadow: 0 4px 16px rgba(20, 55, 47, 0.12),
-      0 1px 3px rgba(15, 23, 42, 0.06);
+    border-radius: var(--r-btn);
   }
 
   .zones-map-area .plotmap-zoom {
     top: auto;
-    right: max(10px, env(safe-area-inset-right, 10px));
+    right: calc(max(10px, env(safe-area-inset-right, 10px)) + 46px);
     bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    max-width: calc(100vw - 24px);
+    max-width: calc(100% - 68px);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -906,7 +902,8 @@
     position: fixed;
     inset: 0;
     z-index: 675;
-    background: rgba(15, 23, 42, 0.38);
+    background: rgba(15, 23, 42, 0.52);
+    box-shadow: 0 -120px 0 0 rgba(15, 23, 42, 0.52);
     animation: none;
   }
 
@@ -1020,7 +1017,7 @@
     --dock-blur-r: var(--r-btn);
     position: fixed;
     left: auto;
-    right: max(10px, env(safe-area-inset-right, 10px));
+    right: calc(max(10px, env(safe-area-inset-right, 10px)) + 46px);
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     z-index: 645;
     isolation: isolate;
@@ -1053,9 +1050,20 @@
   }
 
   .zones-left-col.sheet-open~.map-sheet-btn,
-  .zones-workspace:has(.plotmap-popup, .plotmap-panel) .map-sheet-btn {
+  .zones-workspace:has(.plotmap-popup, .plotmap-panel) .map-sheet-btn,
+  .zones-left-col.sheet-open~.zones-map-area .plotmap-mode-stack {
     opacity: 0;
     pointer-events: none;
+  }
+
+  .zones-workspace:has(.plotmap-popup, .plotmap-panel) .zones-map-area .plotmap-mode-stack {
+    top: calc(56px + env(safe-area-inset-top, 0px));
+    bottom: auto;
+  }
+
+  .zones-workspace:has(.plotmap-popup, .plotmap-panel) .zones-map-area .plotmap-mode-menu {
+    top: calc(100% + 8px);
+    bottom: auto;
   }
 }
 
@@ -1315,10 +1323,10 @@
     right: 0;
     bottom: 0;
     width: 100%;
-    max-height: calc(100vh - 102px - env(safe-area-inset-top, 0px));
-    max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px));
-    max-height: min(calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
-        calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px)));
+    max-height: calc(100vh - 148px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 148px - env(safe-area-inset-top, 0px));
+    max-height: min(calc(100dvh - 148px - env(safe-area-inset-top, 0px)),
+        calc(var(--app-vh, 100dvh) - 148px - env(safe-area-inset-top, 0px)));
     border: 0 !important;
     outline: none !important;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
@@ -2160,35 +2168,6 @@
     justify-content: center;
   }
 
-  /* Vùng trồng: dock công cụ đồng bộ kích thước và hiệu ứng với dock chế độ xem phía trên */
-  .zones-map-area .plotmap-toolbar {
-    top: calc(55px + env(safe-area-inset-top, 0px));
-    left: max(10px, env(safe-area-inset-left, 10px));
-    right: max(10px, env(safe-area-inset-right, 10px));
-    height: 38px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .zones-map-area .map-toolgroup {
-    --map-dock-radius: var(--r-btn);
-    --map-dock-padding: 3px;
-    flex: 0 1 auto;
-    max-width: 100%;
-    height: 38px;
-    padding: var(--map-dock-padding);
-    border-radius: var(--map-dock-radius);
-    pointer-events: auto;
-  }
-
-  .zones-map-area .map-toolgroup.plotmap-dock {
-    padding: 0 var(--map-dock-padding, 3px);
-  }
-
   .zones-map-area .map-tool {
     height: 100%;
     min-height: 0;
@@ -2211,13 +2190,13 @@
     top: auto;
     left: max(10px, env(safe-area-inset-left, 10px));
     right: max(10px, env(safe-area-inset-right, 10px));
-    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
     z-index: 660;
     width: auto;
     max-width: none;
-    max-height: calc(100vh - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(calc(100dvh - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-        calc(var(--app-vh, 100dvh) - 166px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-height: calc(100vh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: min(calc(100dvh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     transform: none;
   }
 
@@ -2229,10 +2208,10 @@
     right: 0;
     bottom: 0;
     width: 100%;
-    max-height: calc(100vh - 102px - env(safe-area-inset-top, 0px));
-    max-height: calc(100dvh - 102px - env(safe-area-inset-top, 0px));
-    max-height: min(calc(100dvh - 102px - env(safe-area-inset-top, 0px)),
-        calc(var(--app-vh, 100dvh) - 102px - env(safe-area-inset-top, 0px)));
+    max-height: calc(100vh - 148px - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 148px - env(safe-area-inset-top, 0px));
+    max-height: min(calc(100dvh - 148px - env(safe-area-inset-top, 0px)),
+        calc(var(--app-vh, 100dvh) - 148px - env(safe-area-inset-top, 0px)));
   }
 
   .zones-left-col {
@@ -2382,7 +2361,7 @@
 }
 
 /* Điện thoại / thiết bị di động xoay ngang (chiều cao thấp <= 540px): tránh chồng lấn dock, bảng vẽ và bảng chi tiết */
-@media (max-width: 960px) and (max-height: 540px) {
+@media (max-width: 900px) and (max-height: 540px) {
   .zones-topbar {
     top: calc(6px + env(safe-area-inset-top, 0px));
     height: 34px;
@@ -2392,14 +2371,18 @@
     height: 34px;
   }
 
-  .zones-map-area .plotmap-toolbar {
-    top: calc(45px + env(safe-area-inset-top, 0px));
+  .zones-map-area .plotmap-mode-stack {
+    gap: 6px;
+  }
+
+  .zones-map-area .plotmap-mode-btn {
+    width: 34px;
     height: 34px;
   }
 
-  .zones-map-area .plotmap-toolbar .map-toolgroup,
-  .zones-map-area .map-toolgroup {
+  .map-sheet-btn {
     height: 34px;
+    right: calc(max(10px, env(safe-area-inset-right, 10px)) + 42px);
   }
 
   .zones-map-area .plotmap-shell:has(.plotmap-hint, .plotmap-popup, .plotmap-panel) .plotmap-zoom {
@@ -2485,6 +2468,8 @@
   .plotmap-panel,
   .plotmap-hint,
   .plotmap-zoom,
+  .plotmap-mode-btn,
+  .plotmap-mode-menu,
   .zones-sidebar,
   .zone-source-card,
   .map-sheet-btn,
@@ -3284,7 +3269,7 @@
     transition: background-color 0.15s ease;
   }
 
-  #section-catalog .admin-catalog-actions > .btn + .btn {
+  #section-catalog .admin-catalog-actions>.btn+.btn {
     border-left: 1px solid var(--border) !important;
   }
 
@@ -3329,6 +3314,7 @@
 /* ── Tự động ẩn các cụm nút/thông tin ở cạnh dưới màn hình khi người dùng lướt lên (cuộn xuống), giữ cố định thanh header ngang ở trên ── */
 .map-sheet-btn,
 .zones-map-area .plotmap-zoom,
+.zones-map-area .plotmap-mode-stack,
 .table-wrap .table-footer {
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
@@ -3336,7 +3322,9 @@
 html.is-scrolling-down .map-sheet-btn:not(.is-desktop-restore),
 .app-shell.is-scrolling-down .map-sheet-btn:not(.is-desktop-restore),
 html.is-scrolling-down .zones-map-area .plotmap-zoom,
-.app-shell.is-scrolling-down .zones-map-area .plotmap-zoom {
+.app-shell.is-scrolling-down .zones-map-area .plotmap-zoom,
+html.is-scrolling-down .zones-map-area .plotmap-mode-stack,
+.app-shell.is-scrolling-down .zones-map-area .plotmap-mode-stack {
   opacity: 0 !important;
   transform: translateY(120%) !important;
   pointer-events: none !important;
@@ -3371,7 +3359,7 @@ html.is-scrolling-down .zones-map-area .plotmap-zoom,
 @media (max-width: 999px) {
 
   *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-  *:not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+  *:not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
   *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -3384,10 +3372,10 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-net="slow"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-html[data-net="slow"] *:not(.app-header):not(.map-toolgroup):not(.plotmap-zoom):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+html[data-net="slow"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 html[data-net="slow"] *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;

@@ -4,67 +4,273 @@ export const POPUP_OPEN_MS = 380;
 export const POPUP_CLOSE_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 
 const PARTIAL_MOBILE_SHEET_SELECTOR =
-  ".modal-confirm-sheet, .pt-visual-picker-sheet, .batch-qr-modal, .media-bottom-sheet";
+  ".modal-confirm-sheet, .pt-visual-picker-sheet, .batch-qr-modal, .media-bottom-sheet, .cert-modal-container, .tr-req-modal-panel, .auth-google-dialog";
 
-/**
- * Đồng bộ màu nền gốc (`<html>`, `<body>`) và thẻ `<meta name="theme-color">` với bề mặt thực tế
- * đang chiếm cạnh trên cùng của màn hình di động (`y = 0`), giúp thanh trạng thái trình duyệt / iOS
- * và phần đầu popup (như Hồ sơ nông hộ nền trắng `#ffffff` trên trang Quản trị `#f8f8f8`) hòa làm một lớp liền mạch.
- */
-export function syncViewportTopSurfaceColor(): void {
-  if (typeof window === "undefined" || typeof document === "undefined") return;
-  const root = document.documentElement;
-  const body = document.body;
-  if (!root || !body) return;
+export const OVERLAY_BACKDROP_SELECTOR =
+  ".pt-sheet-backdrop, .modal-overlay, .cert-modal-backdrop, .pt-radial-backdrop, .tr-req-modal-backdrop, .zones-sheet-backdrop, .auth-google-backdrop, .sw-side-backdrop, .sw-drawer-backdrop, .eh-drawer-backdrop";
 
-  const isMobileSheetViewport = window.innerWidth < 760;
-  const basePageColor = "#ffffff";
-  const topColor = "#ffffff";
-  let activeSheetDragging = false;
+export const TOP_SURFACE_WATCH_SELECTOR = `${OVERLAY_BACKDROP_SELECTOR}, .pt-mapmodal-fullscreen, .app-shell, .zones-page, .plotmap-shell`;
 
-  if (isMobileSheetViewport) {
-    const backdrops = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        ".pt-sheet-backdrop, .modal-overlay, .pt-radial-backdrop, .sw-drawer-backdrop",
-      ),
-    );
-    for (let i = backdrops.length - 1; i >= 0; i--) {
-      const bd = backdrops[i];
-      if (bd.classList.contains("is-closing")) continue;
-      const panel = bd.querySelector<HTMLElement>(
-        ":scope > .modal, :scope > .pt-sheet, :scope > .pt-radial-sheet, :scope > .sw-side-drawer, :scope > .batch-qr-modal, :scope > .media-bottom-sheet",
-      );
-      if (!panel) continue;
-      if (panel.classList.contains("is-closing") || panel.dataset.closing === "true") continue;
-      if (panel.matches(PARTIAL_MOBILE_SHEET_SELECTOR)) continue;
+const PARTIAL_ONLY_BACKDROP_SELECTOR =
+  ".zones-sheet-backdrop, .tr-req-modal-backdrop, .cert-modal-backdrop, .media-bottom-sheet-backdrop, .auth-google-backdrop, .sw-side-backdrop, .sw-drawer-backdrop, .eh-drawer-backdrop";
 
-      activeSheetDragging = panel.dataset.dragging === "true";
-      break;
+const DIRECT_PANEL_SELECTOR =
+  ":scope > .modal, :scope > .pt-sheet, :scope > .pt-radial-sheet, :scope > .sw-side-drawer, :scope > .eh-drawer, :scope > .batch-qr-modal, :scope > .media-bottom-sheet, :scope > .cert-modal-container, :scope > .tr-req-modal-panel, :scope > .auth-google-dialog";
+
+const MAP_SATELLITE_TOP_RGB: [number, number, number] = [21, 34, 28]; // #15221c
+const MAP_STREETS_TOP_RGB: [number, number, number] = [242, 241, 236]; // #f2f1ec
+const ZONES_LIST_DESKTOP_TOP_RGB: [number, number, number] = [232, 240, 234]; // #e8f0ea
+
+let lastAppliedTopColor = "";
+let pendingThemeFlushRaf = 0;
+
+function parseCssRgba(raw: string | null | undefined): [number, number, number, number] | null {
+  if (!raw || raw === "transparent") return [0, 0, 0, 0];
+  const m = raw.match(
+    /rgba?\(\s*([\d.]+)\s*(?:,|\s)\s*([\d.]+)\s*(?:,|\s)\s*([\d.]+)(?:\s*(?:,|\/)\s*([\d.]+%?))?\s*\)/i,
+  );
+  if (!m) return null;
+  const r = Math.min(255, Math.max(0, Number.parseFloat(m[1]) || 0));
+  const g = Math.min(255, Math.max(0, Number.parseFloat(m[2]) || 0));
+  const b = Math.min(255, Math.max(0, Number.parseFloat(m[3]) || 0));
+  let a = 1;
+  if (m[4] !== undefined) {
+    const rawA = m[4].trim();
+    a = rawA.endsWith("%")
+      ? (Number.parseFloat(rawA) || 0) / 100
+      : Number.parseFloat(rawA);
+  }
+  if (!Number.isFinite(a)) a = 1;
+  return [r, g, b, Math.min(1, Math.max(0, a))];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const clampByte = (n: number) => Math.min(255, Math.max(0, Math.round(n)));
+  return `#${[clampByte(r), clampByte(g), clampByte(b)]
+    .map((v) => v.toString(16).padStart(2, "0"))
+    .join("")}`;
+}
+
+function resolveBaseViewportTopRgb(viewportW: number): [number, number, number] {
+  const fullPlotMaps = document.querySelectorAll<HTMLElement>(
+    ".pt-mapmodal-fullscreen:not(.is-closing)",
+  );
+  if (fullPlotMaps.length > 0) {
+    const topMap = fullPlotMaps[fullPlotMaps.length - 1];
+    const mode = topMap.dataset.layerMode || "satellite";
+    return mode === "streets" ? [...MAP_STREETS_TOP_RGB] : [...MAP_SATELLITE_TOP_RGB];
+  }
+
+  const zonesShell = document.querySelector<HTMLElement>(".app-shell.is-zones");
+  if (zonesShell) {
+    const mapShell = zonesShell.querySelector<HTMLElement>(".zones-map-area .plotmap-shell");
+    if (mapShell) {
+      const layer = mapShell.dataset.baseLayer || "satellite";
+      return layer === "streets" ? [...MAP_STREETS_TOP_RGB] : [...MAP_SATELLITE_TOP_RGB];
     }
+    if (viewportW >= 901) {
+      return [...ZONES_LIST_DESKTOP_TOP_RGB];
+    }
+  }
+
+  return [255, 255, 255];
+}
+
+function doesPanelCoverFullTopEdge(
+  bd: HTMLElement,
+  panel: HTMLElement | null,
+  viewportW: number,
+): boolean {
+  if (!panel) return false;
+  if (panel.dataset.dragging === "true") return false;
+  if (viewportW >= 760) return false;
+  if (panel.matches(PARTIAL_MOBILE_SHEET_SELECTOR)) return false;
+  if (bd.matches(PARTIAL_ONLY_BACKDROP_SELECTOR)) return false;
+
+  if (
+    bd.classList.contains("is-confirm-overlay") &&
+    !panel.matches(
+      ".pt-avatar-crop-sheet, .broadcast-notice-modal, .hh-profile-sheet, .qr-scanner-modal",
+    )
+  ) {
+    return false;
+  }
+
+  if (panel.dataset.animating !== "true") {
+    const rect = panel.getBoundingClientRect();
+    if (rect.height > 0 && (rect.top > 2 || rect.width < viewportW - 4)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function applyThemeColorMetaTags(targetColor: string, forceWebKitFlush: boolean): void {
+  if (typeof document === "undefined") return;
+  if (pendingThemeFlushRaf && typeof window !== "undefined") {
+    window.cancelAnimationFrame(pendingThemeFlushRaf);
+    pendingThemeFlushRaf = 0;
   }
 
   let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
   if (metas.length === 0 && document.head) {
     const created = document.createElement("meta");
     created.setAttribute("name", "theme-color");
-    created.setAttribute("content", topColor);
+    created.setAttribute("content", targetColor);
     document.head.appendChild(created);
     metas = [created];
-  } else {
+  }
+
+  const writeAll = (colorValue: string) => {
     for (let i = 0; i < metas.length; i++) {
-      if (metas[i].getAttribute("content") !== topColor) {
-        metas[i].setAttribute("content", topColor);
+      if (metas[i].getAttribute("content") !== colorValue) {
+        metas[i].setAttribute("content", colorValue);
+      }
+    }
+  };
+
+  // Trên iOS Safari (WebKit PageColorSampler), khi vừa thoát khỏi một tab/bản đồ cố định màu tối về trang trắng #ffffff
+  // mà scrollY vẫn bằng 0, bước đệm #fefefe -> rAF -> #ffffff buộc WebKit hủy màu cache cũ và vẽ lại tức thì.
+  if (forceWebKitFlush && targetColor === "#ffffff") {
+    writeAll("#fefefe");
+    if (typeof window !== "undefined") {
+      pendingThemeFlushRaf = window.requestAnimationFrame(() => {
+        pendingThemeFlushRaf = 0;
+        const freshMetas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+        for (let i = 0; i < freshMetas.length; i++) {
+          freshMetas[i].setAttribute("content", "#ffffff");
+        }
+      });
+    }
+    return;
+  }
+
+  writeAll(targetColor);
+}
+
+/**
+ * Đồng bộ màu nền gốc (`<html>`) và thẻ `<meta name="theme-color">` với bề mặt thực tế
+ * đang chiếm cạnh trên cùng của màn hình (`y = 0`):
+ * - Tự động chuyển mượt giữa tab bản đồ vệ tinh (`#15221c`), bản đồ giao thông (`#f2f1ec`), các lớp popup nền mờ
+ *   và toàn bộ các tab nền trắng (`#ffffff`), triệt tiêu hoàn toàn hiện tượng kẹt lệch màu thanh trạng thái iOS khi thoát tab.
+ */
+export function syncViewportTopSurfaceColor(forceFlush = false): void {
+  if (typeof window === "undefined" || typeof document === "undefined") return;
+  const root = document.documentElement;
+  const body = document.body;
+  if (!root || !body) return;
+
+  const viewportW = window.innerWidth || 0;
+  const basePageColor = "#ffffff";
+  const [baseR, baseG, baseB] = resolveBaseViewportTopRgb(viewportW);
+  const baseTopHex = rgbToHex(baseR, baseG, baseB);
+
+  let r = baseR;
+  let g = baseG;
+  let b = baseB;
+
+  const rawBackdrops = Array.from(
+    document.querySelectorAll<HTMLElement>(OVERLAY_BACKDROP_SELECTOR),
+  );
+
+  const activeLayers: Array<{
+    bd: HTMLElement;
+    panel: HTMLElement | null;
+    cs: CSSStyleDeclaration;
+    opacity: number;
+    zIndex: number;
+    domOrder: number;
+  }> = [];
+
+  for (let i = 0; i < rawBackdrops.length; i++) {
+    const bd = rawBackdrops[i];
+    if (bd.classList.contains("is-closing") || bd.dataset.closing === "true") continue;
+    if (bd.classList.contains("eh-drawer-backdrop") && !bd.classList.contains("is-open")) continue;
+
+    const cs = window.getComputedStyle(bd);
+    if (cs.display === "none" || cs.visibility === "hidden") continue;
+    const opacity = Number.parseFloat(cs.opacity || "1");
+    if (!Number.isFinite(opacity) || opacity <= 0.05) continue;
+
+    const panel = bd.querySelector<HTMLElement>(DIRECT_PANEL_SELECTOR);
+    if (panel && (panel.classList.contains("is-closing") || panel.dataset.closing === "true")) {
+      continue;
+    }
+
+    const parsedZ = Number.parseInt(cs.zIndex, 10);
+    activeLayers.push({
+      bd,
+      panel,
+      cs,
+      opacity: Math.min(1, Math.max(0, opacity)),
+      zIndex: Number.isFinite(parsedZ) ? parsedZ : 0,
+      domOrder: i,
+    });
+  }
+
+  activeLayers.sort((a, bLayer) =>
+    a.zIndex !== bLayer.zIndex ? a.zIndex - bLayer.zIndex : a.domOrder - bLayer.domOrder,
+  );
+
+  let isDimmedAtTop = false;
+  for (let i = 0; i < activeLayers.length; i++) {
+    const layer = activeLayers[i];
+    if (doesPanelCoverFullTopEdge(layer.bd, layer.panel, viewportW)) {
+      const panelRgba = layer.panel
+        ? parseCssRgba(window.getComputedStyle(layer.panel).backgroundColor)
+        : null;
+      if (panelRgba && panelRgba[3] > 0.01) {
+        const pa = panelRgba[3];
+        r = r * (1 - pa) + panelRgba[0] * pa;
+        g = g * (1 - pa) + panelRgba[1] * pa;
+        b = b * (1 - pa) + panelRgba[2] * pa;
+      } else {
+        r = 255;
+        g = 255;
+        b = 255;
+      }
+      isDimmedAtTop = false;
+    } else {
+      const bdRgba = parseCssRgba(layer.cs.backgroundColor);
+      const effAlpha = bdRgba ? Math.min(1, Math.max(0, bdRgba[3] * layer.opacity)) : 0;
+      if (bdRgba && effAlpha > 0.01) {
+        r = r * (1 - effAlpha) + bdRgba[0] * effAlpha;
+        g = g * (1 - effAlpha) + bdRgba[1] * effAlpha;
+        b = b * (1 - effAlpha) + bdRgba[2] * effAlpha;
+        isDimmedAtTop = true;
       }
     }
   }
 
-  if (isMobileSheetViewport) {
-    const rootBg = activeSheetDragging ? basePageColor : topColor;
-    if (root.style.backgroundColor !== rootBg) {
-      root.style.backgroundColor = rootBg;
+  const topColor = isDimmedAtTop ? rgbToHex(r, g, b) : rgbToHex(r, g, b);
+  const wasNonWhite = Boolean(lastAppliedTopColor && lastAppliedTopColor !== "#ffffff");
+  const shouldForceWebKitFlush =
+    topColor === "#ffffff" && (forceFlush || wasNonWhite || baseTopHex === "#ffffff");
+  const colorChanged = topColor !== lastAppliedTopColor;
+  lastAppliedTopColor = topColor;
+
+  applyThemeColorMetaTags(topColor, shouldForceWebKitFlush && (colorChanged || forceFlush));
+
+  if (isDimmedAtTop) {
+    root.dataset.topDimmed = "true";
+  } else {
+    delete root.dataset.topDimmed;
+  }
+
+  if (topColor !== basePageColor) {
+    if (root.style.backgroundColor !== topColor) {
+      root.style.backgroundColor = topColor;
     }
-    if (body.style.backgroundColor !== rootBg) {
-      body.style.backgroundColor = rootBg;
+    if (body.style.backgroundColor !== basePageColor) {
+      body.style.backgroundColor = basePageColor;
+    }
+  } else if (viewportW < 760) {
+    if (root.style.backgroundColor !== basePageColor) {
+      root.style.backgroundColor = basePageColor;
+    }
+    if (body.style.backgroundColor !== basePageColor) {
+      body.style.backgroundColor = basePageColor;
     }
   } else {
     if (root.style.backgroundColor) root.style.removeProperty("background-color");

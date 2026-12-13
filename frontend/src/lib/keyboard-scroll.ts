@@ -2,7 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, type RefObject } from "react";
-import { isKeyboardModalityActive, syncViewportTopSurfaceColor } from "./popup-motion";
+import { PUC_URL_SYNC_EVENT } from "./back-navigation";
+import {
+  isKeyboardModalityActive,
+  TOP_SURFACE_WATCH_SELECTOR,
+  syncViewportTopSurfaceColor,
+} from "./popup-motion";
 
 const PICKER_INPUT_TYPES = new Set([
   "date",
@@ -752,8 +757,8 @@ export function KeyboardScrollGuard() {
   const pathname = usePathname();
 
   useEffect(() => {
-    syncViewportTopSurfaceColor();
-    const raf = window.requestAnimationFrame(syncViewportTopSurfaceColor);
+    syncViewportTopSurfaceColor(true);
+    const raf = window.requestAnimationFrame(() => syncViewportTopSurfaceColor(true));
     return () => window.cancelAnimationFrame(raf);
   }, [pathname]);
 
@@ -763,24 +768,84 @@ export function KeyboardScrollGuard() {
     let maxViewportHeight = Math.max(window.innerHeight, vv ? vv.height : 0);
     let timers: number[] = [];
     let surfaceRaf = 0;
+    let routeSettleTimer = 0;
 
-    const scheduleTopSurfaceSync = () => {
-      syncViewportTopSurfaceColor();
+    const scheduleTopSurfaceSync = (forceFlush = false) => {
+      syncViewportTopSurfaceColor(forceFlush);
       if (surfaceRaf) window.cancelAnimationFrame(surfaceRaf);
       surfaceRaf = window.requestAnimationFrame(() => {
         surfaceRaf = 0;
-        syncViewportTopSurfaceColor();
+        syncViewportTopSurfaceColor(forceFlush);
       });
     };
 
+    const onRouteOrTabSync = () => {
+      scheduleTopSurfaceSync(true);
+      if (routeSettleTimer) window.clearTimeout(routeSettleTimer);
+      routeSettleTimer = window.setTimeout(() => {
+        routeSettleTimer = 0;
+        syncViewportTopSurfaceColor(true);
+      }, 120);
+    };
+
+    const isTopSurfaceWatchedNode = (node: Node): boolean =>
+      node instanceof HTMLElement &&
+      (node.matches(TOP_SURFACE_WATCH_SELECTOR) ||
+        Boolean(node.querySelector(TOP_SURFACE_WATCH_SELECTOR)));
+
     const bodyChildObserver =
       typeof MutationObserver !== "undefined" && document.body
-        ? new MutationObserver(() => {
-          scheduleTopSurfaceSync();
+        ? new MutationObserver((mutations) => {
+          let shouldSync = false;
+          let forceFlush = false;
+          for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
+            if (m.type === "attributes") {
+              if (m.target instanceof HTMLElement && m.target.matches(TOP_SURFACE_WATCH_SELECTOR)) {
+                shouldSync = true;
+                if (
+                  m.target.classList.contains("app-shell") ||
+                  m.target.classList.contains("pt-mapmodal-fullscreen")
+                ) {
+                  forceFlush = true;
+                }
+                break;
+              }
+              continue;
+            }
+            if (m.target === document.body) {
+              shouldSync = true;
+              break;
+            }
+            for (let j = 0; j < m.addedNodes.length; j++) {
+              if (isTopSurfaceWatchedNode(m.addedNodes[j])) {
+                shouldSync = true;
+                break;
+              }
+            }
+            if (shouldSync) break;
+            for (let j = 0; j < m.removedNodes.length; j++) {
+              const removed = m.removedNodes[j];
+              if (isTopSurfaceWatchedNode(removed)) {
+                shouldSync = true;
+                forceFlush = true;
+                break;
+              }
+            }
+            if (shouldSync) break;
+          }
+          if (shouldSync) {
+            scheduleTopSurfaceSync(forceFlush);
+          }
         })
         : null;
     if (bodyChildObserver && document.body) {
-      bodyChildObserver.observe(document.body, { childList: true });
+      bodyChildObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class", "data-base-layer", "data-layer-mode"],
+      });
     }
 
     const clearTimers = () => {
@@ -920,12 +985,16 @@ export function KeyboardScrollGuard() {
     document.addEventListener("webkitfullscreenchange", syncRootViewportVars);
     vv?.addEventListener("resize", onViewportResize);
     window.addEventListener("resize", syncRootViewportVars);
-    window.addEventListener("pageshow", syncRootViewportVars);
+    window.addEventListener("pageshow", onRouteOrTabSync);
+    window.addEventListener("popstate", onRouteOrTabSync);
+    window.addEventListener("hashchange", onRouteOrTabSync);
+    window.addEventListener(PUC_URL_SYNC_EVENT, onRouteOrTabSync);
     window.addEventListener("orientationchange", onOrientationChange);
 
     return () => {
       clearTimers();
       if (surfaceRaf) window.cancelAnimationFrame(surfaceRaf);
+      if (routeSettleTimer) window.clearTimeout(routeSettleTimer);
       bodyChildObserver?.disconnect();
       window.cancelAnimationFrame(initRaf);
       window.clearTimeout(settleTimerA);
@@ -939,7 +1008,10 @@ export function KeyboardScrollGuard() {
       document.removeEventListener("webkitfullscreenchange", syncRootViewportVars);
       vv?.removeEventListener("resize", onViewportResize);
       window.removeEventListener("resize", syncRootViewportVars);
-      window.removeEventListener("pageshow", syncRootViewportVars);
+      window.removeEventListener("pageshow", onRouteOrTabSync);
+      window.removeEventListener("popstate", onRouteOrTabSync);
+      window.removeEventListener("hashchange", onRouteOrTabSync);
+      window.removeEventListener(PUC_URL_SYNC_EVENT, onRouteOrTabSync);
       window.removeEventListener("orientationchange", onOrientationChange);
     };
   }, []);

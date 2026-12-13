@@ -89,6 +89,18 @@ body.pt-body {
       rgba(255, 255, 255, 0) 100%);
 }
 
+html:not([data-top-dimmed="true"]) .pt-topbar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #ffffff;
+}
+
 @media (max-width: 999px) {
   .pt-backdrop {
     -webkit-backdrop-filter: none;
@@ -1242,7 +1254,8 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
   border-radius: 50% !important;
   background: transparent !important;
   color: #ffffff !important;
-  --close-circle-bg: rgba(18, 18, 18, 0.52);
+  --close-circle-bg: rgba(18, 18, 18, 0.56);
+  --close-circle-border: rgba(255, 255, 255, 0.28);
   box-shadow: none !important;
   pointer-events: auto !important;
   cursor: pointer !important;
@@ -1250,8 +1263,8 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
 }
 
 html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn svg {
-  width: 32px !important;
-  height: 32px !important;
+  width: 34px !important;
+  height: 34px !important;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
 }
 

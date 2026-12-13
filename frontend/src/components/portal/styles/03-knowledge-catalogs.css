@@ -132,7 +132,8 @@
 
 .pt-pest-search-clear:hover {
   background: transparent;
-  --close-circle-bg: rgba(18, 18, 18, 0.14);
+  --close-circle-bg: rgba(18, 18, 18, 0.07);
+  --close-circle-border: rgba(18, 18, 18, 0.22);
 }
 
 /* Thanh bộ lọc trạng thái (Filter Chips) */
@@ -2086,14 +2087,15 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pt-sheet-close-btn:hover {
-    --close-circle-bg: rgba(18, 18, 18, 0.14);
+    --close-circle-bg: rgba(18, 18, 18, 0.07);
+    --close-circle-border: rgba(18, 18, 18, 0.22);
     opacity: 1;
   }
 }
 
 .pt-sheet-close-btn :is(img, svg) {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
 }
 
 /* Bảng trượt + biểu mẫu — chỉ bật thẳng từ cạnh dưới lên, không có hoạt ảnh phụ */
@@ -2108,7 +2110,8 @@
   align-items: stretch;
   justify-content: center;
   padding: 0;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.52);
+  box-shadow: 0 -120px 0 0 rgba(15, 23, 42, 0.52);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   animation: none;
@@ -2120,6 +2123,7 @@
 .pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
 .modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay) {
   background: transparent !important;
+  box-shadow: none !important;
 }
 
 .pt-sheet-backdrop.is-confirm-overlay {
@@ -2128,7 +2132,7 @@
   justify-content: center;
   padding: 0;
   box-sizing: border-box;
-  background: rgba(15, 23, 42, 0.48);
+  background: rgba(15, 23, 42, 0.52);
   animation: none;
 }
 

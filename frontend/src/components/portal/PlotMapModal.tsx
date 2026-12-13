@@ -732,6 +732,7 @@ export default function PlotMapModal({
     <div
       ref={modalRootRef}
       className={`pt-mapmodal-fullscreen ${isClosing ? "is-closing" : ""}`}
+      data-layer-mode={layerMode}
       role="dialog"
       aria-modal="true"
       aria-label={`Bản đồ thửa đất ${plot.code}`}
