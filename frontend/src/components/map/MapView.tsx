@@ -79,7 +79,7 @@ import {
   type MapViewProps,
   type PendingPlotAction,
 } from "./map-view-helpers";
-import MapToolbar from "./MapToolbar";
+import MapModeControl from "./MapModeControl";
 import MapZoomControls from "./MapZoomControls";
 import PlotPopup from "./PlotPopup";
 import { usePlotLayers } from "./use-plot-layers";
@@ -1232,17 +1232,6 @@ export default function MapView({
     >
       <div ref={mapElementRef} className="plotmap-canvas" />
 
-      <MapToolbar
-        baseLayer={baseLayer}
-        mode={mode}
-        ready={ready}
-        canEditShape={canEditShape && Boolean(selectedFeature)}
-        onBaseLayerChange={setBaseLayer}
-        onDraw={startDraw}
-        onGps={startGps}
-        onEditShape={canEditShape ? () => startEditShape() : undefined}
-      />
-
       <MapZoomControls
         onZoomIn={zoomIn}
         onZoomOut={zoomOut}
@@ -1252,6 +1241,16 @@ export default function MapView({
         drawingActive={mode !== "idle"}
         isFullscreen={isFullscreen}
         onToggleFullscreen={toggleFullscreenMode}
+      />
+
+      <MapModeControl
+        baseLayer={baseLayer}
+        mode={mode}
+        ready={ready}
+        onBaseLayerChange={setBaseLayer}
+        onDraw={startDraw}
+        onGps={startGps}
+        onOpenDrawMenu={() => setSelectedCode(null)}
       />
 
       {mode !== "idle" && (
@@ -1293,7 +1292,7 @@ export default function MapView({
                 <div className="plotmap-title">{panelTitle}</div>
               </div>
               <button type="button" className="pp-close" onClick={handleDismissPanel} aria-label="Đóng">
-                <CloseCircleIcon size={32} />
+                <CloseCircleIcon size={34} />
               </button>
             </div>
           </div>
