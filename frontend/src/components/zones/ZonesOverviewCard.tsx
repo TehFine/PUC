@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { PublicIcon } from "@/components/ui/PublicIcon";
 import { formatHa } from "@/utils/plot-utils";
 import { SmoothLineChart } from "@/components/ui/charts/KpiCharts";
 import { getZoneColor, type PlotsSummary, type ZoneRowData } from "./zone-data";
@@ -10,6 +11,7 @@ interface ZonesOverviewCardProps {
   zoneRows: ZoneRowData[];
   isMobile: boolean;
   onOpenZone: (code: string) => void;
+  onMinimize?: () => void;
 }
 
 export default function ZonesOverviewCard({
@@ -18,6 +20,7 @@ export default function ZonesOverviewCard({
   zoneRows,
   isMobile,
   onOpenZone,
+  onMinimize,
 }: ZonesOverviewCardProps) {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
 
@@ -43,6 +46,17 @@ export default function ZonesOverviewCard({
     <aside className="card zones-sidebar">
       <div className="zones-sidebar-head">
         <div className="zones-sidebar-title">Tổng quan</div>
+        {!isMobile && onMinimize && (
+          <button
+            type="button"
+            className="zones-sidebar-minimize-btn"
+            onClick={onMinimize}
+            aria-label="Thu nhỏ bảng tổng quan"
+            title="Thu nhỏ bảng tổng quan"
+          >
+            <PublicIcon src="/minimize.png" size={14} />
+          </button>
+        )}
       </div>
 
       <div className="zone-stats embedded">

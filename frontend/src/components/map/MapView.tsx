@@ -95,8 +95,6 @@ export default function MapView({
   onPendingEditHandled,
   pendingPlotAction,
   onPendingPlotActionHandled,
-  sidebarCollapsed = false,
-  onToggleSidebar,
 }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
@@ -1239,8 +1237,6 @@ export default function MapView({
         mode={mode}
         ready={ready}
         canEditShape={canEditShape && Boolean(selectedFeature)}
-        sidebarCollapsed={sidebarCollapsed}
-        onToggleSidebar={!isFullscreen ? onToggleSidebar : undefined}
         onBaseLayerChange={setBaseLayer}
         onDraw={startDraw}
         onGps={startGps}
@@ -1297,7 +1293,7 @@ export default function MapView({
                 <div className="plotmap-title">{panelTitle}</div>
               </div>
               <button type="button" className="pp-close" onClick={handleDismissPanel} aria-label="Đóng">
-                <CloseCircleIcon size={28} />
+                <CloseCircleIcon size={32} />
               </button>
             </div>
           </div>

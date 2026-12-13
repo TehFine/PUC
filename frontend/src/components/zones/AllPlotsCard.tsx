@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { Search } from "@/components/ui/PublicIcon";
 import { usePersistedState } from "@/lib/back-navigation";
 import type { PlotFeature } from "@/types/geo";
 import PlotRow from "./PlotRow";
@@ -53,14 +55,30 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
       </div>
 
       <div className="zones-sheet-search-wrap">
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên hộ, mã thửa, thôn..."
-          className="zones-sheet-search-input"
-          aria-label="Tìm hộ hoặc mã thửa"
-        />
+        <div className="zones-sheet-search-box">
+          <Search size={15} className="zones-sheet-search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Tìm theo tên hộ, mã thửa, thôn..."
+            className={`zones-sheet-search-input${query ? " has-value" : ""}`}
+            aria-label="Tìm hộ hoặc mã thửa"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {query ? (
+            <button
+              type="button"
+              className="zones-sheet-search-clear"
+              onClick={() => setQuery("")}
+              aria-label="Xóa từ khóa tìm kiếm"
+              title="Xóa từ khóa"
+            >
+              <CloseCircleIcon size={20} />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       <div className="zones-zone-list">

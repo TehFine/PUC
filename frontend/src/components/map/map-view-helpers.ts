@@ -28,8 +28,6 @@ export interface MapViewProps {
   onPendingEditHandled?: () => void;
   pendingPlotAction?: PendingPlotAction | null;
   onPendingPlotActionHandled?: () => void;
-  sidebarCollapsed?: boolean;
-  onToggleSidebar?: () => void;
 }
 
 export const MAX_HISTORY_STEPS = 80;

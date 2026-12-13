@@ -244,7 +244,7 @@ export default function Zones() {
                       : "Tổng quan vùng trồng"}
                 </span>
                 <button type="button" className="pp-close" onClick={closeSheet} aria-label="Đóng">
-                  <CloseCircleIcon size={28} />
+                  <CloseCircleIcon size={32} />
                 </button>
               </div>
             </div>
@@ -289,6 +289,7 @@ export default function Zones() {
               zoneRows={zoneRows}
               isMobile={isMobile}
               onOpenZone={openZone}
+              onMinimize={!isMobile ? () => setSidebarCollapsed(true) : undefined}
             />
             <ZoneSourceCard sources={summary.sources} zoneRows={zoneRows} />
             {isMobile && sheet === "zone" && (
@@ -318,6 +319,18 @@ export default function Zones() {
             </button>
           )}
 
+          {!isMobile && sidebarCollapsed && (
+            <button
+              type="button"
+              className="map-sheet-btn is-desktop-restore"
+              onClick={() => setSidebarCollapsed(false)}
+              aria-label="Hiện bảng tổng quan vùng trồng"
+              title="Hiện lại bảng tổng quan vùng trồng"
+            >
+              Tổng quan
+            </button>
+          )}
+
           <div className="zones-map-area">
             <MapView
               plots={plots}
@@ -326,8 +339,6 @@ export default function Zones() {
               onChanged={refresh}
               pendingPlotAction={pendingPlotAction}
               onPendingPlotActionHandled={() => setPendingPlotAction(null)}
-              sidebarCollapsed={!isMobile ? sidebarCollapsed : false}
-              onToggleSidebar={!isMobile ? () => setSidebarCollapsed(!sidebarCollapsed) : undefined}
             />
           </div>
         </div>

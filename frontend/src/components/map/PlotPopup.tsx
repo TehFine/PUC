@@ -126,7 +126,7 @@ export default function PlotPopup({
         <header className="pp-head">
           <h3 className="pp-title">{props.owner || `Thửa ${props.code}`}</h3>
           <button type="button" className="pp-close" onClick={handleClose} aria-label="Đóng">
-            <CloseCircleIcon size={28} strokeWidth={2.2} />
+            <CloseCircleIcon size={32} strokeWidth={2.2} />
           </button>
         </header>
       </div>
@@ -193,13 +193,16 @@ export default function PlotPopup({
               <dt>Số đỉnh ranh giới</dt>
               <dd>{vertexCount} đỉnh</dd>
             </div>
-            <div className="pp-cell is-wide">
+            <div className={`pp-cell${props.year ? "" : " is-wide"}`}>
               <dt>Giống cây trồng</dt>
-              <dd>
-                {props.variety || "-"}
-                {props.year ? ` (Trồng năm ${props.year})` : ""}
-              </dd>
+              <dd>{props.variety || "-"}</dd>
             </div>
+            {props.year ? (
+              <div className="pp-cell">
+                <dt>Năm trồng</dt>
+                <dd style={{ fontVariantNumeric: "tabular-nums" }}>Năm {props.year}</dd>
+              </div>
+            ) : null}
             <div className="pp-cell is-wide">
               <dt>Tọa độ tâm GPS</dt>
               <dd>{formatCoords(center?.lat, center?.lng)}</dd>
@@ -214,7 +217,7 @@ export default function PlotPopup({
             <div className="pp-overlap danger">
               <strong>Chồng lấn với {overlaps.length} thửa</strong>
               <p>
-                {overlaps.map((overlap) => `${overlap.code} (${formatHa(overlap.areaHa)})`).join(", ")}
+                {overlaps.map((overlap) => `${overlap.code}: ${formatHa(overlap.areaHa)}`).join(", ")}
               </p>
             </div>
           ) : (
