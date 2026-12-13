@@ -244,7 +244,7 @@ export default function Zones() {
                       : "Tổng quan vùng trồng"}
                 </span>
                 <button type="button" className="pp-close" onClick={closeSheet} aria-label="Đóng">
-                  <CloseCircleIcon size={32} />
+                  <CloseCircleIcon size={34} />
                 </button>
               </div>
             </div>

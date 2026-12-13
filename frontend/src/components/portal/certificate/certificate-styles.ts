@@ -168,14 +168,15 @@ export const CERTIFICATE_MODAL_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   padding: 0;
   flex-shrink: 0;
   border-radius: 50%;
   background: transparent;
   color: #ffffff;
-  --close-circle-bg: rgba(255, 255, 255, 0.16);
+  --close-circle-bg: rgba(18, 18, 18, 0.48);
+  --close-circle-border: rgba(255, 255, 255, 0.28);
   border: none;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -757,7 +758,8 @@ export const CERTIFICATE_MODAL_CSS = `
   .cert-btn-close {
     display: inline-flex;
     color: #121212;
-    --close-circle-bg: rgba(18, 18, 18, 0.08);
+    --close-circle-bg: rgba(18, 18, 18, 0.03);
+    --close-circle-border: rgba(18, 18, 18, 0.14);
   }
   .cert-paper-shadow-wrap.cert-desktop-only {
     flex: 1;

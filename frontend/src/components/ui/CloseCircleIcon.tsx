@@ -9,7 +9,7 @@ export interface CloseCircleIconProps
 }
 
 export function CloseCircleIcon({
-  size = 32,
+  size = 34,
   strokeWidth,
   className,
   style,
@@ -21,7 +21,10 @@ export function CloseCircleIcon({
   const [, , rawW = 128, rawH = 128] = viewBox.split(/\s+/).map(Number);
   const cx = rawW / 2;
   const cy = rawH / 2;
-  const r = Math.max(1, Math.min(cx, cy) - 2);
+  const numericSize =
+    typeof size === "number" ? size : Number.parseFloat(String(size)) || 34;
+  const pxInViewBox = Math.min(rawW, rawH) / Math.max(12, numericSize);
+  const r = Math.max(1, Math.min(cx, cy) - pxInViewBox * 0.75);
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -43,9 +46,17 @@ export function CloseCircleIcon({
         cx={cx}
         cy={cy}
         r={r}
-        style={{ fill: "var(--close-circle-bg, rgba(18, 18, 18, 0.08))" }}
+        vectorEffect="non-scaling-stroke"
+        style={{
+          fill: "var(--close-circle-bg, rgba(18, 18, 18, 0.03))",
+          stroke: "var(--close-circle-border, rgba(18, 18, 18, 0.14))",
+          strokeWidth: "1px",
+        }}
       />
-      <g transform={`translate(${cx} ${cy}) scale(0.92) translate(${-cx} ${-cy})`}>
+      <g
+        style={{ stroke: "none" }}
+        transform={`translate(${cx} ${cy}) scale(0.615) translate(${-cx} ${-cy})`}
+      >
         {def?.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
       </g>
     </svg>

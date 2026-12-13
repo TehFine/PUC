@@ -363,7 +363,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Đóng"
                 >
-                  <CloseCircleIcon size={32} />
+                  <CloseCircleIcon size={34} />
                 </button>
               </div>
 

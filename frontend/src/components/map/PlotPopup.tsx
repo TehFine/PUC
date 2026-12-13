@@ -126,7 +126,7 @@ export default function PlotPopup({
         <header className="pp-head">
           <h3 className="pp-title">{props.owner || `Thửa ${props.code}`}</h3>
           <button type="button" className="pp-close" onClick={handleClose} aria-label="Đóng">
-            <CloseCircleIcon size={32} strokeWidth={2.2} />
+            <CloseCircleIcon size={34} strokeWidth={2.2} />
           </button>
         </header>
       </div>

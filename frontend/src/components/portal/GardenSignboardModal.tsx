@@ -603,7 +603,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           }
         },
       )
-      .catch(() => {});
+      .catch(() => { });
 
     return () => {
       active = false;
@@ -636,7 +636,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
       .then((res) => {
         if (active) setQrDataUrl(res);
       })
-      .catch(() => {});
+      .catch(() => { });
     return () => {
       active = false;
     };

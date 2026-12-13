@@ -348,7 +348,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
               onPointerDown={(e) => e.stopPropagation()}
               aria-label="Đóng"
             >
-              <CloseCircleIcon size={32} />
+              <CloseCircleIcon size={34} />
             </button>
           </div>
         </div>
@@ -701,7 +701,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           align-items: flex-end;
           justify-content: center;
           padding: 0;
-          background: rgba(15, 23, 42, 0.48);
+          background: rgba(15, 23, 42, 0.52);
           animation: none;
           touch-action: auto;
           overflow: hidden;
@@ -728,7 +728,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             justify-content: flex-end;
             align-items: stretch;
             padding: 0;
-            background: rgba(15, 23, 42, 0.44);
+            background: rgba(15, 23, 42, 0.52);
           }
 
           .batch-qr-modal {
@@ -829,7 +829,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           justify-content: center;
           cursor: pointer;
           color: #121212;
-          --close-circle-bg: rgba(18, 18, 18, 0.08);
+          --close-circle-bg: rgba(18, 18, 18, 0.03);
+          --close-circle-border: rgba(18, 18, 18, 0.14);
           line-height: 1;
           flex-shrink: 0;
           transition: opacity 160ms ease;
@@ -839,7 +840,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           .batch-qr-close:hover {
             background: transparent;
             box-shadow: none;
-            opacity: 0.78;
+            --close-circle-bg: rgba(18, 18, 18, 0.07);
+            --close-circle-border: rgba(18, 18, 18, 0.22);
+            opacity: 1;
           }
         }
 

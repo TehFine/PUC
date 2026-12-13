@@ -298,7 +298,7 @@ export default function LabTestCertificateModal({
               title="Đóng"
               aria-label="Đóng"
             >
-              <CloseCircleIcon size={30} />
+              <CloseCircleIcon size={34} />
             </button>
           </div>
         </div>

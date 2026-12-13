@@ -75,7 +75,7 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
               aria-label="Xóa từ khóa tìm kiếm"
               title="Xóa từ khóa"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           ) : null}
         </div>

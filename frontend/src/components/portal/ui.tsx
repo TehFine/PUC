@@ -350,7 +350,7 @@ export function Sheet({
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Đóng"
                 >
-                  <CloseCircleIcon size={32} />
+                  <CloseCircleIcon size={34} />
                 </button>
               )}
               {variant === "drawer" && <span className="pt-drawer-head-spacer" aria-hidden="true" />}
