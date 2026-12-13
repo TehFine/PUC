@@ -330,7 +330,7 @@ function SearchPanel({
       }}
     >
       <label className="pt-search-field">
-        <Search size={17} strokeWidth={1.85} className="pt-search-field-icon" aria-hidden="true" />
+        <Search size={16} className="pt-search-field-icon" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -362,7 +362,7 @@ function SearchPanel({
             }}
             aria-label={t("Xóa từ khóa tìm kiếm")}
           >
-            <CloseCircleIcon size={20} />
+            <CloseCircleIcon size={21} />
           </button>
         )}
       </label>

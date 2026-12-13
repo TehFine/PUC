@@ -470,7 +470,7 @@ export function FertilizersList() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           )}
         </div>

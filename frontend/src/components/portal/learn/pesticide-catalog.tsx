@@ -515,7 +515,7 @@ export function getPesticideEfficacy(item: PesticideDto): PesticideEfficacy {
     instructions: [
       "Trang bị đầy đủ đồ bảo hộ khi pha chế và phun thuốc.",
       "Phun ướt đều mặt lá vào sáng sớm hoặc chiều mát.",
-      "Tuân thủ nghiêm ngặt thời gian cách ly trước thu hoạch (PHI).",
+      "Tuân thủ nghiêm ngặt thời gian cách ly trước thu hoạch.",
     ],
   };
 }
@@ -614,7 +614,7 @@ export function PesticideDetailModal({
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Thời gian cách ly (PHI)</span>
+            <span className="pt-pesticide-spec-label">Thời gian cách ly</span>
             <strong className="pt-pesticide-spec-value pt-spec-highlight">
               {item.isolationDays != null ? `${item.isolationDays} ngày` : "Không áp dụng"}
             </strong>
@@ -622,7 +622,7 @@ export function PesticideDetailModal({
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Mức dư lượng tối đa (MRL)</span>
+            <span className="pt-pesticide-spec-label">Mức dư lượng tối đa</span>
             <strong className="pt-pesticide-spec-value">
               {item.mrlMgKg != null ? `${item.mrlMgKg} mg/kg` : "—"}
             </strong>
@@ -653,7 +653,7 @@ export function PesticideDetailModal({
               ? "Thuốc nằm trong danh mục được phép sử dụng phòng trừ sâu rầy trên sầu riêng. Bà con cần tuân thủ đúng liều lượng khuyến cáo, ghi chép nhật ký phun và đảm bảo đủ thời gian cách ly trước ngày thu hoạch."
               : isRestricted
                 ? "Hoạt chất có nguy cơ tồn dư kéo dài. Chỉ sử dụng khi dịch hại bùng phát mạnh và có sự đồng ý của cán bộ kỹ thuật HTX hoặc Chi cục Trồng trọt & BVTV."
-                : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc (GACC) và Bộ Nông nghiệp & PTNT cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
+                : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc GACC và Bộ Nông nghiệp & PTNT cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
           </p>
         </div>
       </div>
@@ -977,7 +977,7 @@ export function PesticidesList() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           )}
         </div>

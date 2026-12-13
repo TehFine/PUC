@@ -54,8 +54,8 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
       setError(t("Mật khẩu mới cần bao gồm cả chữ cái và chữ số."));
       return;
     }
-    if (new TextEncoder().encode(newPassword.normalize("NFC")).length > 72) {
-      setError(t("Mật khẩu mới tối đa 72 byte UTF-8."));
+    if (newPassword.length > 64 || new TextEncoder().encode(newPassword.normalize("NFC")).length > 72) {
+      setError(t("Mật khẩu mới tối đa 64 ký tự."));
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -100,7 +100,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           required
         />
       </Field>
-      <Field label={t("Mật khẩu mới (tối thiểu 8 ký tự, gồm chữ và số)")} htmlFor="cp-new">
+      <Field label={t("Mật khẩu mới")} htmlFor="cp-new">
         <input
           id="cp-new"
           type={inputType}
@@ -111,6 +111,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           data-lpignore="true"
           data-1p-ignore="true"
           minLength={8}
+          placeholder={t("Tối thiểu 8 ký tự, gồm chữ và số")}
           value={newPassword}
           onChange={(e) => {
             setNewPassword(e.target.value);

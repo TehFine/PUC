@@ -4,10 +4,9 @@ import { useState } from "react";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal } from "@/hooks/use-portal";
 import { api, errorMessage } from "@/lib/api-client";
-import { PublicIcon } from "@/components/ui/PublicIcon";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
-import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
+import { formatDate, formatDateTime, formatDiaryRole } from "@/utils/format";
 import { formatMediaSubjectNoun } from "@/components/ui/MediaBottomSheet";
 import { ConfirmButton, InlineError, StoredMediaGallery } from "../shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "../shared/FieldEvidenceCapture";
@@ -71,26 +70,26 @@ export function JournalDetailModal({
         </div>
       </div>
 
-      <div className="pt-detail-grid">
+      <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Thửa canh tác</span>
-          <span className="pt-detail-cell-value">Thửa {entry.plotCode}</span>
+          <dt className="pt-detail-cell-label">Thửa canh tác</dt>
+          <dd className="pt-detail-cell-value">Thửa {entry.plotCode}</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Ngày thực hiện tại vườn</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Ngày thực hiện tại vườn</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(entry.entryOn)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Thời điểm khai báo thực tế</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Thời điểm khai báo thực tế</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDateTime(entry.serverRecordedAt || entry.createdAt)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Độ trễ khai báo</span>
-          <span
+          <dt className="pt-detail-cell-label">Độ trễ khai báo</dt>
+          <dd
             className="pt-detail-cell-value"
             style={{
               fontVariantNumeric: "tabular-nums",
@@ -100,19 +99,19 @@ export function JournalDetailModal({
             {(entry.lateDeclarationDays ?? 0) > 0
               ? `Khai báo chậm ${entry.lateDeclarationDays} ngày`
               : "Khai báo đúng trong ngày"}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Người ghi ban đầu</span>
-          <span className="pt-detail-cell-value">{entry.recorder || "Chủ hộ"}</span>
+          <dt className="pt-detail-cell-label">Người ghi ban đầu</dt>
+          <dd className="pt-detail-cell-value">{entry.recorder || "Chủ hộ"}</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Mã ghi nhận</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>#NK-{entry.id}</span>
+          <dt className="pt-detail-cell-label">Mã ghi nhận</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>#NK-{entry.id}</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Mức tin cậy thực địa</span>
-          <span className="pt-detail-cell-value">
+          <dt className="pt-detail-cell-label">Mức tin cậy thực địa</dt>
+          <dd className="pt-detail-cell-value">
             <FieldTrustBadge
               trustLevel={entry.trustLevel}
               trustFlags={entry.trustFlags}
@@ -122,66 +121,76 @@ export function JournalDetailModal({
               captureSource={entry.captureSource}
               compact
             />
-          </span>
+          </dd>
         </div>
         {(Boolean(entry.updatedByName) || (entry.editCount ?? 0) > 0) && (
           <>
             <div className="pt-detail-cell">
-              <span className="pt-detail-cell-label">Người chỉnh sửa</span>
-              <span className="pt-detail-cell-value" style={{ color: "#9a6712", fontWeight: 600 }}>
-                {formatDiaryEditor(entry.updatedByName, entry.updatedByRole) || "Đã chỉnh sửa"}
-                {(entry.editCount ?? 0) > 1 ? ` (${entry.editCount} lần)` : ""}
-              </span>
+              <dt className="pt-detail-cell-label">Người chỉnh sửa</dt>
+              <dd className="pt-detail-cell-value" style={{ color: "#9a6712", fontWeight: 600 }}>
+                {entry.updatedByName?.trim() || "Đã chỉnh sửa"}
+              </dd>
             </div>
+            {formatDiaryRole(entry.updatedByRole) && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Vai trò người sửa</dt>
+                <dd className="pt-detail-cell-value">{formatDiaryRole(entry.updatedByRole)}</dd>
+              </div>
+            )}
+            {(entry.editCount ?? 0) > 1 && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Số lần chỉnh sửa</dt>
+                <dd className="pt-detail-cell-value">{entry.editCount} lần</dd>
+              </div>
+            )}
             {entry.updatedAt && (
               <div className="pt-detail-cell">
-                <span className="pt-detail-cell-label">Thời điểm chỉnh sửa</span>
-                <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                <dt className="pt-detail-cell-label">Thời điểm chỉnh sửa</dt>
+                <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(entry.updatedAt)}
-                </span>
+                </dd>
               </div>
             )}
           </>
         )}
-      </div>
-
-      {hasRealCoords && (
-        <div className="pt-detail-gps-box">
-          <PublicIcon
-            src="/location-pin.png"
-            size={18}
-            color="#000000"
-            className="pt-detail-gps-icon"
-          />
-          <div>
-            <div className="pt-detail-gps-title">
-              Tọa độ GPS thực địa{entry.gpsVerified ? " - Khớp ranh giới GIS thửa vườn" : ""}
-            </div>
-            <div className="pt-detail-gps-coords" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {lat.toFixed(5)}, {lng.toFixed(5)}
-              {!entry.gpsVerified && entry.gpsDistanceM != null
-                ? ` (cách ranh giới ${Math.round(Number(entry.gpsDistanceM))} m)`
-                : ""}
-            </div>
+        {trustInfo.evidenceNotes.length > 0 && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</dt>
+            <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
+              {trustInfo.evidenceNotes.join(", ")}
+            </dd>
           </div>
-        </div>
-      )}
-
-      {trustInfo.evidenceNotes.length > 0 && (
-        <div className="pt-detail-cell" style={{ marginBottom: 8 }}>
-          <span className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</span>
-          <span className="pt-detail-cell-value" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
-            {trustInfo.evidenceNotes.join(", ")}
-          </span>
-        </div>
-      )}
-
-      {entry.lateReason && entry.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
-        <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Lý do ghi bổ sung</span>
-          <span className="pt-detail-cell-value">{entry.lateReason}</span>
-        </div>
-      )}
+        )}
+        {entry.lateReason && entry.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Lý do ghi bổ sung</dt>
+            <dd className="pt-detail-cell-value">{entry.lateReason}</dd>
+          </div>
+        )}
+        {hasRealCoords && (
+          <>
+            <div className="pt-detail-cell">
+              <dt className="pt-detail-cell-label">Tọa độ GPS thực địa</dt>
+              <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                {lat.toFixed(5)}, {lng.toFixed(5)}
+              </dd>
+            </div>
+            {(entry.gpsVerified || entry.gpsDistanceM != null) && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Đối chiếu ranh giới</dt>
+                <dd
+                  className="pt-detail-cell-value"
+                  style={{ color: entry.gpsVerified ? "#15803d" : "#9a6712" }}
+                >
+                  {entry.gpsVerified
+                    ? "Khớp ranh giới thửa vườn"
+                    : `Cách ranh giới ${Math.round(Number(entry.gpsDistanceM))} m`}
+                </dd>
+              </div>
+            )}
+          </>
+        )}
+      </dl>
 
       <div className="pt-detail-section">
         <div className="pt-detail-section-header">
@@ -220,7 +229,7 @@ export function JournalDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa bản ghi này (trong 24h)"
+            label="Xóa bản ghi trong 24 giờ"
             title="Xóa nhật ký canh tác"
             question="Xác nhận xóa bản ghi nhật ký canh tác này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa nhật ký"
@@ -291,22 +300,22 @@ export function SprayDetailModal({
         </div>
       </div>
 
-      <div className="pt-detail-grid">
+      <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Ngày phun tại vườn</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Ngày phun tại vườn</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(record.sprayedOn)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Thời điểm khai báo thực tế</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Thời điểm khai báo thực tế</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDateTime(record.serverRecordedAt || record.createdAt)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Độ trễ khai báo</span>
-          <span
+          <dt className="pt-detail-cell-label">Độ trễ khai báo</dt>
+          <dd
             className="pt-detail-cell-value"
             style={{
               fontVariantNumeric: "tabular-nums",
@@ -316,27 +325,31 @@ export function SprayDetailModal({
             {(record.lateDeclarationDays ?? 0) > 0
               ? `Khai báo chậm ${record.lateDeclarationDays} ngày`
               : "Khai báo đúng trong ngày"}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Liều lượng sử dụng</span>
-          <span className="pt-detail-cell-value">{record.dose}</span>
+          <dt className="pt-detail-cell-label">Liều lượng sử dụng</dt>
+          <dd className="pt-detail-cell-value">{record.dose}</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Diện tích phun</span>
-          <span className="pt-detail-cell-value">
+          <dt className="pt-detail-cell-label">Diện tích phun</dt>
+          <dd className="pt-detail-cell-value">
             {record.areaHa} ha{record.plotCode ? ` - Thửa ${record.plotCode}` : " - Toàn vườn"}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Cách ly trước thu hoạch (PHI)</span>
-          <span className="pt-detail-cell-value">
-            {record.isolationDays} ngày (thu từ {safeDateIso ? formatDate(safeDateIso) : formatDate(record.sprayedOn)})
-          </span>
+          <dt className="pt-detail-cell-label">Cách ly trước thu hoạch</dt>
+          <dd className="pt-detail-cell-value">{record.isolationDays} ngày</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Mức tin cậy thực địa</span>
-          <span className="pt-detail-cell-value">
+          <dt className="pt-detail-cell-label">Được phép thu hái từ</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+            {safeDateIso ? formatDate(safeDateIso) : formatDate(record.sprayedOn)}
+          </dd>
+        </div>
+        <div className="pt-detail-cell">
+          <dt className="pt-detail-cell-label">Mức tin cậy thực địa</dt>
+          <dd className="pt-detail-cell-value">
             <FieldTrustBadge
               trustLevel={record.trustLevel}
               trustFlags={record.trustFlags}
@@ -346,65 +359,82 @@ export function SprayDetailModal({
               captureSource={record.captureSource}
               compact
             />
-          </span>
+          </dd>
         </div>
         {record.recordedByRole && (
           <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Người ghi ban đầu</span>
-            <span className="pt-detail-cell-value">{formatDiaryRole(record.recordedByRole) || "Chủ hộ"}</span>
+            <dt className="pt-detail-cell-label">Người ghi ban đầu</dt>
+            <dd className="pt-detail-cell-value">{formatDiaryRole(record.recordedByRole) || "Chủ hộ"}</dd>
           </div>
         )}
         {(Boolean(record.updatedByName) || (record.editCount ?? 0) > 0) && (
           <>
             <div className="pt-detail-cell">
-              <span className="pt-detail-cell-label">Người chỉnh sửa</span>
-              <span className="pt-detail-cell-value" style={{ color: "#9a6712", fontWeight: 600 }}>
-                {formatDiaryEditor(record.updatedByName, record.updatedByRole) || "Đã chỉnh sửa"}
-                {(record.editCount ?? 0) > 1 ? ` (${record.editCount} lần)` : ""}
-              </span>
+              <dt className="pt-detail-cell-label">Người chỉnh sửa</dt>
+              <dd className="pt-detail-cell-value" style={{ color: "#9a6712", fontWeight: 600 }}>
+                {record.updatedByName?.trim() || "Đã chỉnh sửa"}
+              </dd>
             </div>
+            {formatDiaryRole(record.updatedByRole) && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Vai trò người sửa</dt>
+                <dd className="pt-detail-cell-value">{formatDiaryRole(record.updatedByRole)}</dd>
+              </div>
+            )}
+            {(record.editCount ?? 0) > 1 && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Số lần chỉnh sửa</dt>
+                <dd className="pt-detail-cell-value">{record.editCount} lần</dd>
+              </div>
+            )}
             {record.updatedAt && (
               <div className="pt-detail-cell">
-                <span className="pt-detail-cell-label">Thời điểm chỉnh sửa</span>
-                <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                <dt className="pt-detail-cell-label">Thời điểm chỉnh sửa</dt>
+                <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(record.updatedAt)}
-                </span>
+                </dd>
               </div>
             )}
           </>
         )}
-      </div>
-
-      {hasSprayCoords && (
-        <div className="pt-detail-gps-box">
-          <PublicIcon
-            src="/location-pin.png"
-            size={18}
-            color="#000000"
-            className="pt-detail-gps-icon"
-          />
-          <div>
-            <div className="pt-detail-gps-title">
-              Tọa độ GPS thực địa{record.gpsVerified ? " - Khớp ranh giới GIS thửa vườn" : ""}
-            </div>
-            <div className="pt-detail-gps-coords" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {sLat.toFixed(5)}, {sLng.toFixed(5)}
-              {!record.gpsVerified && record.gpsDistanceM != null
-                ? ` (cách ranh giới ${Math.round(Number(record.gpsDistanceM))} m)`
-                : ""}
-            </div>
+        {sprayTrustInfo.evidenceNotes.length > 0 && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</dt>
+            <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
+              {sprayTrustInfo.evidenceNotes.join(", ")}
+            </dd>
           </div>
-        </div>
-      )}
-
-      {sprayTrustInfo.evidenceNotes.length > 0 && (
-        <div className="pt-detail-cell" style={{ marginBottom: 8 }}>
-          <span className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</span>
-          <span className="pt-detail-cell-value" style={{ fontSize: 12.5, lineHeight: 1.5 }}>
-            {sprayTrustInfo.evidenceNotes.join(", ")}
-          </span>
-        </div>
-      )}
+        )}
+        {record.lateReason && record.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Lý do khai báo bổ sung</dt>
+            <dd className="pt-detail-cell-value">{record.lateReason}</dd>
+          </div>
+        )}
+        {hasSprayCoords && (
+          <>
+            <div className="pt-detail-cell">
+              <dt className="pt-detail-cell-label">Tọa độ GPS thực địa</dt>
+              <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                {sLat.toFixed(5)}, {sLng.toFixed(5)}
+              </dd>
+            </div>
+            {(record.gpsVerified || record.gpsDistanceM != null) && (
+              <div className="pt-detail-cell">
+                <dt className="pt-detail-cell-label">Đối chiếu ranh giới</dt>
+                <dd
+                  className="pt-detail-cell-value"
+                  style={{ color: record.gpsVerified ? "#15803d" : "#9a6712" }}
+                >
+                  {record.gpsVerified
+                    ? "Khớp ranh giới thửa vườn"
+                    : `Cách ranh giới ${Math.round(Number(record.gpsDistanceM))} m`}
+                </dd>
+              </div>
+            )}
+          </>
+        )}
+      </dl>
 
       <div className="pt-detail-section">
         <h4 className="pt-detail-section-title">Nguồn gốc và ghi chú</h4>
@@ -432,19 +462,12 @@ export function SprayDetailModal({
         </div>
       )}
 
-      {record.lateReason && record.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
-        <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Lý do khai báo bổ sung</span>
-          <span className="pt-detail-cell-value">{record.lateReason}</span>
-        </div>
-      )}
-
       <div className={`pt-detail-compliance-box ${isPass && !isBanned ? "is-safe" : "is-warning"}`}>
         <div className="pt-detail-compliance-title">
           {isBanned
             ? "Cảnh báo hoạt chất cấm xuất khẩu"
             : inIsolation
-              ? `Đang trong thời gian cách ly PHI (còn ${remainingPhiDays} ngày)`
+              ? `Đang trong thời gian cách ly, còn ${remainingPhiDays} ngày`
               : isPass
                 ? "Đáp ứng tiêu chuẩn an toàn VietGAP & GACC"
                 : "Cảnh báo an toàn dư lượng"}
@@ -463,7 +486,7 @@ export function SprayDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa bản ghi này (trong 24h)"
+            label="Xóa bản ghi trong 24 giờ"
             title="Xóa nhật ký phun thuốc"
             question="Xác nhận xóa bản ghi phun thuốc nhập nhầm này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa bản ghi"

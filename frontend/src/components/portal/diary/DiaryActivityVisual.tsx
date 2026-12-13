@@ -6,7 +6,7 @@ import { resolveDiaryActivityVisual } from "./diary-helpers";
 
 export interface DiaryActivityVisualProps {
   activity: string | null | undefined;
-  variant: "picker" | "list" | "detail";
+  variant: "picker" | "list" | "detail" | "card";
   lowEndDevice?: boolean;
   priority?: boolean;
   eager?: boolean;
@@ -143,6 +143,35 @@ export function DiaryActivityVisual({
           />
         )}
       </div>
+    );
+  }
+
+  if (variant === "card") {
+    return (
+      <span className="pt-offline-feature-illust" aria-hidden="true">
+        {activePictureSrc ? (
+          <picture className="pt-diary-picture-wrap">
+            {activeWebpSrc ? <source type="image/webp" srcSet={activeWebpSrc} /> : null}
+            <img
+              className={`pt-offline-feature-picture${blendClass}`}
+              src={activePictureSrc}
+              width={88}
+              height={88}
+              alt=""
+              loading={priority || eager ? "eager" : "lazy"}
+              decoding="async"
+              draggable={false}
+              onError={handlePictureError}
+            />
+          </picture>
+        ) : (
+          <RadialPngIcon
+            src={visual.iconSrc}
+            size={48}
+            className="pt-offline-feature-fallback-icon"
+          />
+        )}
+      </span>
     );
   }
 

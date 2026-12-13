@@ -7,7 +7,7 @@ export const CERTIFICATE_MOBILE_CSS = `
   .cert-toolbar {
     padding: 9px 11px;
     gap: 10px;
-    border-radius: 8px;
+    border-radius: var(--r-lg, 18px);
   }
   .cert-status-badge {
     min-width: 0;
@@ -27,7 +27,7 @@ export const CERTIFICATE_MOBILE_CSS = `
   .cert-btn-action {
     padding: 7px 11px;
     font-size: 11.5px;
-    border-radius: 8px;
+    border-radius: var(--r-btn, 9px);
     gap: 5px;
   }
   .cert-btn-text-desktop {
@@ -41,9 +41,9 @@ export const CERTIFICATE_MOBILE_CSS = `
     font-size: 11.5px;
   }
   .cert-btn-close {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
   }
   .cert-desktop-only {
     display: none;

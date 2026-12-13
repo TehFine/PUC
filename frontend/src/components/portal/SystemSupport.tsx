@@ -87,7 +87,11 @@ export function SystemSupportModal({
             </div>
             <div className="pt-support-row">
               <span className="pt-support-label">Giờ hỗ trợ</span>
-              <strong className="pt-support-val">7:30 – 17:00 (Thứ 2 – Thứ 7)</strong>
+              <strong className="pt-support-val">7:30 - 17:00</strong>
+            </div>
+            <div className="pt-support-row">
+              <span className="pt-support-label">Ngày làm việc</span>
+              <strong className="pt-support-val">Thứ 2 đến Thứ 7</strong>
             </div>
           </div>
         </section>

@@ -104,7 +104,7 @@ function VisualCatalogPickerBody({
             onClick={() => setQuery("")}
             aria-label="Xóa từ khóa tìm kiếm"
           >
-            <CloseCircleIcon size={18} />
+            <CloseCircleIcon size={21} />
           </button>
         )}
       </div>
@@ -129,8 +129,8 @@ function VisualCatalogPickerBody({
                 style={{
                   padding: 10,
                   borderRadius: 8,
-                  background: "#ffffff",
-                  border: "1px solid rgba(20, 55, 47, 0.08)",
+                  background: "var(--bg-card, #f8f8f8)",
+                  border: "none",
                   display: "grid",
                   gap: 8,
                 }}

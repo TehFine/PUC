@@ -17,16 +17,16 @@ type VarietyFilter = "all" | "export" | "native" | "premium" | "new";
 export const DEFAULT_VARIETIES: VarietyDto[] = [
   {
     id: 1,
-    name: "Sầu riêng Monthong (Dona)",
+    name: "Sầu riêng Monthong Dona",
     category: "export",
-    origin: "Thái Lan (Thuần hóa tại Tây Nguyên & Nam Bộ)",
+    origin: "Thái Lan, thuần hóa tại Tây Nguyên và Nam Bộ",
     weightRange: "2.5 – 5.0 kg/trái",
-    harvestYears: "115 – 125 ngày (Từ xả nhụy)",
+    harvestYears: "115 – 125 ngày từ xả nhụy",
     description: "Giống sầu riêng xuất khẩu số 1 của Việt Nam sang thị trường Trung Quốc theo Nghị định thư GACC. Trái thon dài, vỏ mỏng vàng đồng, cơm dày vàng ngà, hạt lép trên 85%, vị ngọt thanh béo ngậy, cơm khô ráo dễ cấp đông và bảo quản vận chuyển đường dài.",
     image: "/varieties/monthong.png",
-    fleshColor: "Vàng ngà (kem sáng)",
-    seedRate: "Hạt lép > 85%",
-    brix: "32 – 35% (Ngọt thanh béo ngậy)",
+    fleshColor: "Vàng ngà, kem sáng",
+    seedRate: "Hạt lép trên 85%",
+    brix: "32 – 35%, ngọt thanh béo ngậy",
     yieldPerHa: "18 – 25 tấn/ha",
     status: "allowed",
     marketPotential: "Thị trường xuất khẩu chính ngạch ưa chuộng nhất, chiếm 75% kim ngạch sầu riêng Việt Nam",
@@ -37,24 +37,24 @@ export const DEFAULT_VARIETIES: VarietyDto[] = [
       "Tỷ lệ cơm đạt 32 – 35% trọng lượng trái, thịt ráo không dính tay",
     ],
     farmingTechniques: {
-      density: "8m × 8m hoặc 9m × 9m (120 – 150 cây/ha)",
+      density: "8m × 8m hoặc 9m × 9m, mật độ 120 – 150 cây/ha",
       pollination: "Bắt buộc thụ phấn nhân tạo bổ sung lúc 18h00 – 20h30 để quả tròn đều 5 hộc, chống méo hộc",
       thinning: "Tỉa hoa làm 3 đợt, tỉa trái làm 2 đợt; cây 6–8 năm chỉ tuyển giữ 60–80 quả đều đẹp nhất",
-      specialNotes: "Dễ bị thối đít quả và nứt gai vào mùa mưa; cần bón đủ Canxi-Bo định kỳ, cấm dùng phân Kali đỏ (KCl)",
+      specialNotes: "Dễ bị thối đít quả và nứt gai vào mùa mưa; cần bón đủ Canxi-Bo định kỳ, cấm dùng phân Kali đỏ KCl",
     },
   },
   {
     id: 2,
     name: "Sầu riêng Ri 6",
     category: "native",
-    origin: "Việt Nam (Lai tạo bởi ông Sáu Ri - Vĩnh Long)",
+    origin: "Việt Nam, lai tạo bởi ông Sáu Ri tại Vĩnh Long",
     weightRange: "2.0 – 3.8 kg/trái",
-    harvestYears: "95 – 105 ngày (Từ xả nhụy)",
+    harvestYears: "95 – 105 ngày từ xả nhụy",
     description: "Giống sầu riêng bản địa xuất sắc đạt nhiều giải thưởng quốc gia. Quả thuôn tròn đều, cơm vàng óng ánh như tơ, hạt lép 75 – 80%, vị ngọt đậm đà béo thơm nồng nàn đặc trưng, chín sớm hơn Monthong khoảng 20 ngày giúp bà con đón đầu vụ mùa giá cao.",
     image: "/varieties/ri6.png",
-    fleshColor: "Vàng ươm đậm (mỡ gà óng ả)",
+    fleshColor: "Vàng ươm đậm, mỡ gà óng ả",
     seedRate: "Hạt lép 75 – 80%",
-    brix: "34 – 38% (Ngọt đậm đà, béo ngậy)",
+    brix: "34 – 38%, ngọt đậm đà béo ngậy",
     yieldPerHa: "16 – 22 tấn/ha",
     status: "allowed",
     marketPotential: "Tiêu thụ nội địa cực mạnh và xuất khẩu quả tươi rất được ưa chuộng nhờ mùi vị đậm đà",
@@ -65,24 +65,24 @@ export const DEFAULT_VARIETIES: VarietyDto[] = [
       "Cơm vàng đậm bóng mịn, dẻo quánh, hạt lép nhiều, khô ráo",
     ],
     farmingTechniques: {
-      density: "8m × 8m (150 cây/ha), cây phát triển tán dù phân cành thấp",
+      density: "8m × 8m, mật độ 150 cây/ha, cây phát triển tán dù phân cành thấp",
       pollination: "Thụ phấn nhân tạo giúp đậu đều 5 hộc, hạn chế rụng sinh lý",
       thinning: "Tỉa bớt cành tăm, giữ chùm hoa ở vị trí 1/3 cành tính từ thân chính ra",
-      specialNotes: "Dễ bị sượng nước (cháy múi) nếu thừa đạm lúc quả lớn; tuyệt đối không dùng phân Kali đỏ (KCl)",
+      specialNotes: "Dễ bị sượng nước cháy múi nếu thừa đạm lúc quả lớn; tuyệt đối không dùng phân Kali đỏ KCl",
     },
   },
   {
     id: 3,
-    name: "Sầu riêng Musang King (D197)",
+    name: "Sầu riêng Musang King D197",
     category: "premium",
-    origin: "Malaysia (Bang Kelantan / Pahang)",
+    origin: "Malaysia, bang Kelantan và Pahang",
     weightRange: "1.5 – 3.0 kg/trái",
-    harvestYears: "105 – 115 ngày (Từ xả nhụy)",
+    harvestYears: "105 – 115 ngày từ xả nhụy",
     description: "Được mệnh danh là 'Vua của các loại sầu riêng' với giá trị kinh tế thương phẩm cao nhất thế giới. Cơm có màu vàng nghệ rực rỡ, kết cấu dẻo dính mịn như bơ sữa, vị ngọt ngào kèm hậu vị đắng nhẹ tinh tế khó quên.",
     image: "/varieties/musangking.png",
-    fleshColor: "Vàng nghệ đậm (đặc trưng)",
+    fleshColor: "Vàng nghệ đậm đặc trưng",
     seedRate: "Hạt lép dẹp 90 – 95%",
-    brix: "38 – 42% (Ngọt béo sâu, hậu đắng nhẹ)",
+    brix: "38 – 42%, ngọt béo sâu hậu đắng nhẹ",
     yieldPerHa: "14 – 18 tấn/ha",
     status: "encouraged",
     marketPotential: "Phân khúc siêu cao cấp, giá bán cao gấp 2 – 3 lần sầu riêng thông thường",
@@ -93,7 +93,7 @@ export const DEFAULT_VARIETIES: VarietyDto[] = [
       "Hạt cực nhỏ, dẹt như lá bài; tỷ lệ cơm sử dụng đạt trên 90%",
     ],
     farmingTechniques: {
-      density: "9m × 9m (120 cây/ha); cây ưa độ ẩm nhưng cực kỳ kỵ úng nước",
+      density: "9m × 9m, mật độ 120 cây/ha; cây ưa độ ẩm nhưng cực kỳ kỵ úng nước",
       pollination: "Bắt buộc thụ phấn chéo bằng phấn hoa Ri6 hoặc Monthong để tăng tỷ lệ đậu trái",
       thinning: "Chỉ giữ quả dạng cân đối, loại bỏ sớm các quả có rãnh méo hoặc cuống teo",
       specialNotes: "Thích hợp thu hoạch khi trái chín rụng tự nhiên hoặc cắt già ở độ chín trên 90%",
@@ -101,22 +101,22 @@ export const DEFAULT_VARIETIES: VarietyDto[] = [
   },
   {
     id: 4,
-    name: "Sầu riêng Black Thorn (D200 - Gai Đen)",
+    name: "Sầu riêng Black Thorn D200 Gai Đen",
     category: "new",
-    origin: "Malaysia (Vùng Penang)",
+    origin: "Malaysia, vùng Penang",
     weightRange: "1.8 – 3.5 kg/trái",
-    harvestYears: "100 – 110 ngày (Từ xả nhụy)",
+    harvestYears: "100 – 110 ngày từ xả nhụy",
     description: "Giống sầu riêng quý hiếm đỉnh cao đang được nhân rộng tại Việt Nam. Điểm nhận diện là chóp gai có màu nâu đen và đáy lõm tròn. Cơm màu đỏ cam bắt mắt, vị béo thơm kem custard, ngọt thanh tao không gắt cổ.",
     image: "/varieties/blackthorn.png",
-    fleshColor: "Cam đỏ đậm (hồng điều bắt mắt)",
+    fleshColor: "Cam đỏ đậm, hồng điều bắt mắt",
     seedRate: "Hạt lép 80 – 85%",
-    brix: "36 – 40% (Béo ngậy sánh mịn như mousse)",
+    brix: "36 – 40%, béo ngậy sánh mịn",
     yieldPerHa: "15 – 20 tấn/ha",
     status: "encouraged",
     marketPotential: "Xu hướng tiêu dùng cao cấp mới, được thị trường Trung Quốc và Singapore săn đón",
     morphology: [
       "Quả hình tròn đều như trái banh, đầu các chóp gai có màu sẫm đen",
-      "Đáy quả có một điểm lõm tròn màu đen đặc trưng (Black Thorn)",
+      "Đáy quả có một điểm lõm tròn màu đen đặc trưng",
       "Múi thịt dày, màu sắc từ cam nhạt đến cam đỏ sậm óng ả",
       "Cơm có màng bọc mịn màng, khi cắn tan trong miệng như kem mousse",
     ],
@@ -208,10 +208,13 @@ export function VarietyDetailModal({
         </div>
 
         <div className="pt-efficacy-timing">
-          <span>Tỷ lệ hạt lép & Độ ngọt Brix:</span>
-          <strong style={{ color: "#2563eb" }}>
-            {item.seedRate || "Hạt lép > 80%"} - Brix: {item.brix || "32 – 36%"}
-          </strong>
+          <span>Tỷ lệ hạt lép:</span>
+          <strong>{item.seedRate || "Hạt lép trên 80%"}</strong>
+        </div>
+
+        <div className="pt-efficacy-timing">
+          <span>Độ ngọt Brix:</span>
+          <strong style={{ color: "#2563eb" }}>{item.brix || "32 – 36%"}</strong>
         </div>
       </div>
 
@@ -276,7 +279,7 @@ export function VarietyDetailModal({
 
       <div className="pt-pesticide-alert-box pt-pesticide-alert-allowed">
         <div className="pt-pesticide-alert-content">
-          <strong>Khuyến cáo đăng ký Mã số vùng trồng (PUC) xuất khẩu</strong>
+          <strong>Khuyến cáo đăng ký Mã số vùng trồng PUC xuất khẩu</strong>
           <p>
             Giống {item.name} đã được cấp phép trong danh mục cây trồng được bảo hộ và đủ điều kiện cấp mã số vùng trồng xuất khẩu chính ngạch sang Trung Quốc theo Lệnh 248/249 GACC. Bà con cần lưu ý ghi chép nhật ký nông hộ từ giai đoạn thụ phấn đến thu hoạch để phục vụ truy xuất nguồn gốc.
           </p>
@@ -405,7 +408,7 @@ export function VarietiesList() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           )}
         </div>

@@ -347,7 +347,7 @@ export default function HomeTab({
             onClick={() => onNavigate("plots")}
           >
             <span className="pt-spec-primary">Diện tích</span>
-            <span className="pt-spec-meta">Hecta (ha)</span>
+            <span className="pt-spec-meta">Đơn vị ha</span>
             <span className="pt-spec-sub">Tổng diện tích</span>
             <span className="pt-spec-val">{areaFormatted}</span>
           </button>

@@ -193,7 +193,7 @@ export function Protocol2026View() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           )}
         </div>

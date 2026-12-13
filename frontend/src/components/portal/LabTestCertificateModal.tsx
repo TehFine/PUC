@@ -295,10 +295,10 @@ export default function LabTestCertificateModal({
               type="button"
               className="cert-btn-close"
               onClick={handleClose}
-              title="Đóng (Esc)"
+              title="Đóng"
               aria-label="Đóng"
             >
-              <CloseCircleIcon size={26} />
+              <CloseCircleIcon size={30} />
             </button>
           </div>
         </div>

@@ -43,7 +43,7 @@ const LAB_SCAN_PDF_DECK_CSS = `
   padding: 11px 15px;
   background: #1e293b;
   color: #ffffff;
-  border-radius: 8px;
+  border-radius: var(--r-lg, 18px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 .cert-scan-deck-titles {
@@ -77,7 +77,7 @@ const LAB_SCAN_PDF_DECK_CSS = `
   padding: 0 12px;
   border: 1px solid transparent;
   outline: none;
-  border-radius: 6px;
+  border-radius: var(--r-btn, 9px);
   background: #ffffff;
   color: #0f172a;
   font-family: inherit;

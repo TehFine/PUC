@@ -601,7 +601,7 @@ export default function PlotMapModal({
         }
 
         // 4. Marker định vị tâm thửa đất với radar xung điện
-        const pinSvgHtml = renderInlineIconSvgHtml("/map-pin.png", 20, "#059669", "pt-mapmodal-pin-icon");
+        const pinSvgHtml = renderInlineIconSvgHtml("/location-pin.png", 20, "#059669", "pt-mapmodal-pin-icon");
         const pinIcon = L.divIcon({
           className: "pt-mapmodal-pin-wrap",
           html: `
@@ -788,10 +788,10 @@ export default function PlotMapModal({
           type="button"
           className="pt-mapmodal-close-round-btn"
           onClick={handleRequestClose}
-          title="Đóng bản đồ (Esc)"
+          title="Đóng bản đồ"
           aria-label="Đóng bản đồ toàn cảnh"
         >
-          <CloseCircleIcon size={30} strokeWidth={2.2} />
+          <CloseCircleIcon size={34} strokeWidth={2.2} />
         </button>
       </div>
 
@@ -893,7 +893,7 @@ export default function PlotMapModal({
                       {(plot.areaHa ?? 0).toLocaleString("vi-VN", { minimumFractionDigits: 2, maximumFractionDigits: 4 })} ha
                     </strong>
                     <span className="pt-mapmodal-stat-sub">
-                      ({((plot.areaHa ?? 0) * 10000).toLocaleString("vi-VN")} m²)
+                      {((plot.areaHa ?? 0) * 10000).toLocaleString("vi-VN")} m²
                     </span>
                   </div>
                 </div>

@@ -46,10 +46,10 @@ function collectSelfHostedFontCss(): string {
 }
 
 function buildSignboardRows(plot: PortalPlot, householdName: string) {
-  const treePart =
+  const treeText =
     plot.treeCount != null && plot.treeCount > 0
-      ? ` (${Number(plot.treeCount).toLocaleString("vi-VN")} cây / 株)`
-      : " (Số cây: Chưa cập nhật)";
+      ? `${Number(plot.treeCount).toLocaleString("vi-VN")} cây`
+      : "Chưa cập nhật";
   const quotaText =
     plot.maxQuotaKg && plot.maxQuotaKg > 0
       ? `${Number(plot.maxQuotaKg).toLocaleString("vi-VN")} kg / vụ`
@@ -64,7 +64,8 @@ function buildSignboardRows(plot: PortalPlot, householdName: string) {
   return [
     { label: "Mã vùng PUC / 果园编码:", value: plot.zoneCode?.trim() || "Chưa có mã vùng", strong: true },
     { label: "Chủ hộ / 农户代表:", value: householdName, strong: true },
-    { label: "Quy mô / 面积与株数:", value: `${plot.areaHa} ha${treePart}`, strong: false },
+    { label: "Diện tích / 种植面积:", value: `${plot.areaHa} ha`, strong: false },
+    { label: "Số cây / 果树株数:", value: treeText, strong: false },
     { label: "Trần sản lượng / 核定配额:", value: quotaText, strong: true },
     { label: "Giống / 榴莲品种:", value: plot.variety?.trim() || "Chưa cập nhật", strong: false },
     { label: "Địa chính / 地籍档案:", value: parcelInfo, strong: false },
@@ -143,16 +144,16 @@ async function renderSignboardPngBlob(
     ctx.fillText(plot.code, innerX + 360, 348);
 
     const rows = buildSignboardRows(plot, householdName);
-    let y = 432;
+    let y = 424;
     for (const row of rows) {
       ctx.fillStyle = "#475569";
-      ctx.font = `600 24px ${fontStack}`;
+      ctx.font = `600 23px ${fontStack}`;
       ctx.fillText(row.label, innerX + 6, y);
 
       ctx.fillStyle = "#0f172a";
-      ctx.font = `${row.strong ? "700" : "600"} 25px ${fontStack}`;
+      ctx.font = `${row.strong ? "700" : "600"} 24px ${fontStack}`;
       ctx.fillText(row.value, innerX + 360, y, leftColW - 366);
-      y += 68;
+      y += 60;
     }
 
     // Mã QR truy xuất nguồn gốc bên phải kèm khung lề sạch
@@ -192,7 +193,7 @@ async function renderSignboardPngBlob(
     ctx.fillStyle = "#475569";
     ctx.font = `600 18px ${fontStack}`;
     ctx.fillText(
-      "Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa (VI / 中文 / EN)",
+      "Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa đa ngôn ngữ",
       innerX,
       footerLineY + 44,
     );
@@ -746,7 +747,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
   return (
     <Sheet
-      title={`Biển cắm vườn 3 ngôn ngữ - ${plot.code}`}
+      title="Biển cắm vườn"
       onClose={onClose}
       className="pt-signboard-sheet"
     >
@@ -811,12 +812,16 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
                   </div>
 
                   <div className="plate-row">
-                    <span className="plate-lbl">Quy mô / 面积与株数:</span>
+                    <span className="plate-lbl">Diện tích / 种植面积:</span>
+                    <span className="plate-val">{plot.areaHa} ha</span>
+                  </div>
+
+                  <div className="plate-row">
+                    <span className="plate-lbl">Số cây / 果树株数:</span>
                     <span className="plate-val">
-                      {plot.areaHa} ha
                       {resolvedTreeCount != null && resolvedTreeCount > 0
-                        ? ` (${Number(resolvedTreeCount).toLocaleString("vi-VN")} cây / 株)`
-                        : " (Số cây: Chưa cập nhật)"}
+                        ? `${Number(resolvedTreeCount).toLocaleString("vi-VN")} cây`
+                        : "Chưa cập nhật"}
                     </span>
                   </div>
 
@@ -873,7 +878,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
 
               <div className="plate-bottom">
                 <span>
-                  Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa (VI / 中文 / EN)
+                  Liên thông dữ liệu vùng trồng Xã Krông Búk - Hỗ trợ Thẻ Đoàn Thẩm định Thực địa đa ngôn ngữ
                 </span>
                 <span className="protect-warning">
                   NGHIÊM CẤM TỰ Ý DI DỜI BIỂN ĐỊNH DANH THỬA VƯỜN
@@ -927,7 +932,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           justify-content: center;
           gap: 7px;
           font-family: inherit;
-          background: #ffffff;
+          background: #f8f8f8;
           color: #0084ff;
           border: none;
           border-radius: 6px;
@@ -936,25 +941,25 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           font-weight: 700;
           cursor: pointer;
           white-space: nowrap;
-          box-shadow: var(--shadow-card-sm);
+          box-shadow: none;
           outline: none;
           transition: background-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
           flex-shrink: 0;
         }
 
         .signboard-download-btn {
-          background: #ffffff;
+          background: #f8f8f8;
           color: #15803d;
         }
 
         .signboard-download-btn:hover:not(:disabled) {
-          background: #f4fbf7;
+          background: #f0f0f0;
           color: #166534;
           box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }
 
         .signboard-print-btn:hover:not(:disabled) {
-          background: #f5f9ff;
+          background: #f0f0f0;
           color: #006ee6;
           box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
         }

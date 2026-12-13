@@ -351,7 +351,7 @@ export function getScopeDeniedCopy(
             : "lô hàng này";
   return {
     title: `Bạn không có quyền xem chi tiết nội bộ của ${targetVi}`,
-    desc: `Tài khoản ${viewerName} (${roleLabel}) đã đăng nhập nhưng ${targetVi} nằm ngoài phạm vi được phân quyền.${scopeReason ? ` Lý do: ${scopeReason}` : ""
+    desc: `Tài khoản ${viewerName}, vai trò ${roleLabel} đã đăng nhập nhưng ${targetVi} nằm ngoài phạm vi được phân quyền.${scopeReason ? ` Lý do: ${scopeReason}` : ""
       } Hệ thống chỉ hiển thị bản công khai.`,
   };
 }
@@ -1024,13 +1024,13 @@ export const TRACE_UI_COPY: Record<TraceLang, TraceUiCopy> = {
       audienceLabel: "Dành cho đối tác và cơ quan quản lý:",
       actionLabel: "Đăng nhập",
       compactBtn: "Dành cho đối tác và cơ quan quản lý: Đăng nhập",
-      text: "Dành cho Cơ sở đóng gói, Nhà phân phối và Cơ quan quản lý: Đăng nhập để xem hồ sơ truy xuất mở rộng theo phạm vi quản lý (mọi lượt xem đều ghi nhật ký kiểm toán).",
+      text: "Dành cho Cơ sở đóng gói, Nhà phân phối và Cơ quan quản lý: Đăng nhập để xem hồ sơ truy xuất mở rộng theo phạm vi quản lý. Mọi lượt xem đều ghi nhật ký kiểm toán.",
       loginBtn: "Dành cho đối tác và cơ quan quản lý: Đăng nhập",
     },
     scopeAccess: {
       deniedTitle: "Bạn không có quyền xem chi tiết lô này",
       deniedDesc: (viewerName, roleLabel, scopeReason) =>
-        `Tài khoản ${viewerName} (${roleLabel}) đã đăng nhập nhưng lô hàng này nằm ngoài phạm vi được phân quyền.${scopeReason ? ` Lý do: ${scopeReason}` : ""
+        `Tài khoản ${viewerName}, vai trò ${roleLabel} đã đăng nhập nhưng lô hàng này nằm ngoài phạm vi được phân quyền.${scopeReason ? ` Lý do: ${scopeReason}` : ""
         } Hệ thống chỉ hiển thị bản công khai.`,
       switchAccountBtn: "Đổi tài khoản",
     },

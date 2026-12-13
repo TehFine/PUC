@@ -209,7 +209,7 @@ export function DiseasesAndCareView() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={20} />
+              <CloseCircleIcon size={21} />
             </button>
           )}
         </div>
@@ -341,7 +341,7 @@ export function DiseasesAndCareView() {
 
         {selectedItem && (
           <Sheet
-            title="Phác đồ Quản lý Dịch hại Tổng hợp (IPM 2026)"
+            title="Phác đồ Quản lý Dịch hại Tổng hợp IPM 2026"
             className="pt-learn-sheet"
             onClose={() => setSelectedItem(null)}
           >

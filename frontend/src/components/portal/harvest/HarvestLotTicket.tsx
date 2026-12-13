@@ -165,7 +165,7 @@ export function HarvestAssetTagCard({
         <div className="pt-asset-meta">
           <span>Ngày thu: {formatDate(lot.harvestedOn)}</span>
           <span className="pt-asset-meta-dot">-</span>
-          <span>{lot.buyer} ({lot.market === "Trung Quốc" ? "Xuất khẩu TQ" : lot.market})</span>
+          <span>{lot.buyer}, {lot.market === "Trung Quốc" ? "Xuất khẩu Trung Quốc" : lot.market}</span>
         </div>
       </div>
 
@@ -399,7 +399,7 @@ export function HarvestLotQrModal({
               <svg viewBox="0 0 320 14" preserveAspectRatio="none" className="pt-ticket-scallop-svg">
                 <path
                   d="M0,0 L320,0 L320,2 A20,12 0 0,1 280,2 A20,12 0 0,1 240,2 A20,12 0 0,1 200,2 A20,12 0 0,1 160,2 A20,12 0 0,1 120,2 A20,12 0 0,1 80,2 A20,12 0 0,1 40,2 A20,12 0 0,1 0,2 Z"
-                  fill="#ffffff"
+                  fill="var(--bg-card, #f8f8f8)"
                 />
               </svg>
             </div>

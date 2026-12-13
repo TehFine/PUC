@@ -352,7 +352,7 @@ export function PortalProfileDrawerSheet({
               <div className="pt-profile-row">
                 <RadialPngIcon
                   src={publicTraceConsent ? "/unlock.png" : "/lock.png"}
-                  size={21}
+                  size={22}
                   className="pt-profile-icon"
                 />
                 <div className="pt-profile-row-content">
@@ -364,7 +364,7 @@ export function PortalProfileDrawerSheet({
               </div>
 
               <div className="pt-profile-row">
-                <RadialPngIcon src="/call.png" size={23} className="pt-profile-icon" />
+                <RadialPngIcon src="/call.png" size={22} className="pt-profile-icon" />
                 <div className="pt-profile-row-content">
                   <span className="pt-profile-label">{t("Số điện thoại")}</span>
                   <strong className="pt-profile-val" data-no-translate="true">
@@ -394,7 +394,7 @@ export function PortalProfileDrawerSheet({
                   aria-pressed={Boolean(revealedCccd)}
                   title={revealedCccd ? t("Ẩn số") : t("Xem đủ số")}
                 >
-                  <RadialPngIcon src="/id-card.png" size={23} className="pt-profile-icon" />
+                  <RadialPngIcon src="/id-card.png" size={22} className="pt-profile-icon" />
                   <div className="pt-profile-row-content">
                     <span className="pt-profile-label">{t("CCCD chủ hộ")}</span>
                     <strong className="pt-profile-val" data-no-translate="true">
@@ -405,7 +405,7 @@ export function PortalProfileDrawerSheet({
               )}
 
               <div className="pt-profile-row">
-                <RadialPngIcon src="/placeholder.png" size={23} className="pt-profile-icon" />
+                <RadialPngIcon src="/location-pin.png" size={22} className="pt-profile-icon" />
                 <div className="pt-profile-row-content">
                   <span className="pt-profile-label">{t("Địa bàn")}</span>
                   <strong className="pt-profile-val">
@@ -416,7 +416,7 @@ export function PortalProfileDrawerSheet({
 
               {profHousehold?.villageLeader && (
                 <div className="pt-profile-row">
-                  <RadialPngIcon src="/leader.png" size={23} className="pt-profile-icon" />
+                  <RadialPngIcon src="/leader.png" size={22} className="pt-profile-icon" />
                   <div className="pt-profile-row-content">
                     <span className="pt-profile-label">{t("Trưởng thôn")}</span>
                     <strong className="pt-profile-val" data-no-translate="true">{profHousehold.villageLeader}</strong>
@@ -425,7 +425,7 @@ export function PortalProfileDrawerSheet({
               )}
 
               <div className="pt-profile-row">
-                <RadialPngIcon src="/scale.png" size={23} className="pt-profile-icon" />
+                <RadialPngIcon src="/scale.png" size={22} className="pt-profile-icon" />
                 <div className="pt-profile-row-content">
                   <span className="pt-profile-label">{t("Quy mô vườn")}</span>
                   <strong className="pt-profile-val">
@@ -482,7 +482,7 @@ export function PortalProfileDrawerSheet({
                   <RadialPngIcon src="/face-id.png" size={22} />
                 </span>
                 <span className="pt-profile-action-title">
-                  {twoFactorEnabled ? t("Xác thực 2 lớp (OTP) - Đang bật") : t("Xác thực 2 lớp (OTP)")}
+                  {twoFactorEnabled ? t("Xác thực 2 lớp OTP - Đang bật") : t("Xác thực 2 lớp OTP")}
                 </span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
@@ -505,7 +505,7 @@ export function PortalProfileDrawerSheet({
                 onClick={onOpenEditAccount}
               >
                 <span className="pt-profile-action-icon" aria-hidden="true">
-                  <RadialPngIcon src="/update.png" size={21} />
+                  <RadialPngIcon src="/update.png" size={22} />
                 </span>
                 <span className="pt-profile-action-title">{t("Cập nhật Email Google và Tài khoản")}</span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
@@ -659,7 +659,7 @@ export function PortalEditAccountSheet({
           />
         </Field>
         {accountEmailChanged && (
-          <Field label="Mật khẩu hiện tại (xác nhận đổi email)" htmlFor="pt-acc-current-password">
+          <Field label="Mật khẩu hiện tại để xác nhận đổi email" htmlFor="pt-acc-current-password">
             <input
               id="pt-acc-current-password"
               type="password"
@@ -677,7 +677,7 @@ export function PortalEditAccountSheet({
           </Field>
         )}
         <p className="pt-hint">
-          Email này giúp bạn đăng nhập 1 chạm bằng nút <strong>Tiếp tục với Google</strong> trên màn hình đăng nhập. Các thông tin pháp lý hộ canh tác (CCCD, diện tích, thửa đất) do Ban quản trị HTX thiết lập và quản lý.
+          Email này giúp bạn đăng nhập 1 chạm bằng nút <strong>Tiếp tục với Google</strong> trên màn hình đăng nhập. Các thông tin pháp lý hộ canh tác gồm CCCD, diện tích và thửa đất do Ban quản trị HTX thiết lập và quản lý.
         </p>
         <InlineError message={accountError} />
         <div className="pt-form-actions">
@@ -708,7 +708,6 @@ export function PortalNotificationsDrawerSheet({
   unreadNotifItems,
   readNotifItems,
   unreadCount,
-  readCount: readCountProp,
   apiNotifItems,
   fallbackNotifItems,
   loading,
@@ -745,7 +744,6 @@ export function PortalNotificationsDrawerSheet({
     (v): v is "unread" | "read" => v === "unread" || v === "read",
   );
 
-  const readCount = typeof readCountProp === "number" ? readCountProp : readNotifItems.length;
   const visibleNotifItems = notifFilter === "unread" ? unreadNotifItems : readNotifItems;
   const selectedActionLabel = selectedNotif ? resolvePortalActionLabel(selectedNotif) : null;
   const selectedCategory = selectedNotif ? portalNotificationCategory(selectedNotif) : null;
@@ -862,7 +860,7 @@ export function PortalNotificationsDrawerSheet({
                   aria-pressed={notifFilter === "unread"}
                   onClick={() => setNotifFilter("unread")}
                 >
-                  Chưa đọc ({unreadCount})
+                  Chưa đọc
                 </button>
                 <button
                   type="button"
@@ -870,7 +868,7 @@ export function PortalNotificationsDrawerSheet({
                   aria-pressed={notifFilter === "read"}
                   onClick={() => setNotifFilter("read")}
                 >
-                  Đã đọc ({readCount})
+                  Đã đọc
                 </button>
               </div>
               {!isDesktopDrawer && notifFilter === "unread" && unreadCount > 0 && (

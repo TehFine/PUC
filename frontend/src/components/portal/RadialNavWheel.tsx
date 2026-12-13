@@ -251,7 +251,7 @@ export default function RadialNavWheel({
             onPointerDown={(e) => e.stopPropagation()}
             aria-label={t("Đóng")}
           >
-            <CloseCircleIcon size={28} />
+            <CloseCircleIcon size={32} />
           </button>
         </div>
 

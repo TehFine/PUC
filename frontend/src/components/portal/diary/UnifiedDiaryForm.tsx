@@ -1084,7 +1084,7 @@ export function UnifiedDiaryForm({
             disabled={locating || saving}
             title={coords ? `Đã định vị: ${coords.latitude}, ${coords.longitude}` : "Bắt lại tín hiệu định vị vệ tinh tại vườn"}
           >
-            <RadialPngIcon src="/map-pin.png" size={16} className="pt-gps-icon" />
+            <RadialPngIcon src="/location-pin.png" size={16} className="pt-gps-icon" />
             <span>{locating ? "Đang dò vệ tinh…" : coords ? "Lấy lại GPS" : "Định vị vườn"}</span>
           </button>
         </div>

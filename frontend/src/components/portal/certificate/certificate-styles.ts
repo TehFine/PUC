@@ -44,7 +44,7 @@ export const CERTIFICATE_MODAL_CSS = `
   padding: 10px 14px;
   background: #1e293b;
   color: #ffffff;
-  border-radius: 8px;
+  border-radius: var(--r-lg, 18px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
 }
 .cert-view-mode-switch {
@@ -53,7 +53,7 @@ export const CERTIFICATE_MODAL_CSS = `
   gap: 3px;
   padding: 3px;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 7px;
+  border-radius: calc(var(--r-btn-sm, 7px) + 3px);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -119,7 +119,7 @@ export const CERTIFICATE_MODAL_CSS = `
   color: #0084ff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-btn, 9px);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -150,7 +150,7 @@ export const CERTIFICATE_MODAL_CSS = `
   color: #0084ff;
   border: none;
   outline: none;
-  border-radius: 8px;
+  border-radius: var(--r-btn, 9px);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -168,13 +168,14 @@ export const CERTIFICATE_MODAL_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   flex-shrink: 0;
   border-radius: 50%;
   background: transparent;
   color: #ffffff;
+  --close-circle-bg: rgba(255, 255, 255, 0.16);
   border: none;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -668,7 +669,8 @@ export const CERTIFICATE_MODAL_CSS = `
     height: 100dvh;
     margin: 0;
     gap: 0;
-    background: #f1f5f9;
+    border-radius: var(--r-lg, 18px) 0 0 var(--r-lg, 18px);
+    background: rgba(255, 255, 255, 0.996);
     box-shadow: -16px 0 48px rgba(15, 23, 42, 0.18), -1px 0 0 rgba(15, 23, 42, 0.06);
     overflow: hidden;
     animation: certMobileSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -676,11 +678,35 @@ export const CERTIFICATE_MODAL_CSS = `
   .cert-toolbar {
     flex-shrink: 0;
     padding: 16px 24px;
-    background: #ffffff;
+    background: transparent;
     color: #0f172a;
     border-radius: 0;
+    border-top-left-radius: inherit;
     border-bottom: 1px solid rgba(15, 23, 42, 0.08);
     box-shadow: none;
+  }
+  .cert-toolbar .cert-btn-action,
+  .cert-toolbar .cert-btn-print {
+    background: #f8f8f8;
+    box-shadow: none;
+  }
+  .cert-toolbar .cert-btn-action:hover:not(:disabled),
+  .cert-toolbar .cert-btn-print:hover {
+    background: #f0f0f0;
+  }
+  .cert-toolbar .cert-view-mode-switch {
+    background: #e8e8e8;
+  }
+  .cert-toolbar .cert-view-mode-btn {
+    color: #5f6d66;
+  }
+  .cert-toolbar .cert-view-mode-btn:hover {
+    color: #0f172a;
+    background: rgba(255, 255, 255, 0.5);
+  }
+  .cert-toolbar .cert-view-mode-btn.is-active {
+    background: #ffffff;
+    color: #0f172a;
   }
   .cert-drawer-back-btn {
     display: inline-flex;
@@ -730,7 +756,8 @@ export const CERTIFICATE_MODAL_CSS = `
   }
   .cert-btn-close {
     display: inline-flex;
-    color: #475569;
+    color: #121212;
+    --close-circle-bg: rgba(18, 18, 18, 0.08);
   }
   .cert-paper-shadow-wrap.cert-desktop-only {
     flex: 1;
@@ -798,6 +825,7 @@ html[data-perf="lite"] .cert-m-red-stamp {
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
     background: #ffffff !important;
     transform: none !important;

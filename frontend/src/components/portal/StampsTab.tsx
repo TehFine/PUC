@@ -184,7 +184,7 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           border-radius: 8px;
           border: none;
           outline: none;
-          background: #ffffff;
+          background: var(--bg-card, #f8f8f8);
           box-shadow: var(--shadow-card);
         }
         .pt-harvest-notice-body {
@@ -250,8 +250,8 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           align-items: center;
           padding: 3px 8px;
           border-radius: 4px;
-          border: 1px solid #d4d4d2;
-          background: #f7f7f5;
+          border: none;
+          background: var(--bg-card, #f8f8f8);
           color: var(--text-secondary);
           font-size: 12px;
           font-weight: 600;

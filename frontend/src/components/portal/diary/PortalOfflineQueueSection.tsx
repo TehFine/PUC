@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import {
   formatSyncTimestamp,
@@ -121,26 +120,26 @@ function OfflineQueueDetailBody({
         </div>
       </div>
 
-      <div className="pt-detail-grid">
+      <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Thửa canh tác</span>
-          <span className="pt-detail-cell-value">{info.plotLabel ?? "Toàn vườn"}</span>
+          <dt className="pt-detail-cell-label">Thửa canh tác</dt>
+          <dd className="pt-detail-cell-value">{info.plotLabel ?? "Toàn vườn"}</dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Ngày thực hiện tại vườn</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Ngày thực hiện tại vườn</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(info.workDateIso)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Thời điểm lưu trên máy</span>
-          <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <dt className="pt-detail-cell-label">Thời điểm lưu trên máy</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatSyncTimestamp(item.capturedAtIso)}
-          </span>
+          </dd>
         </div>
         <div className="pt-detail-cell">
-          <span className="pt-detail-cell-label">Trạng thái đồng bộ</span>
-          <span
+          <dt className="pt-detail-cell-label">Trạng thái đồng bộ</dt>
+          <dd
             className="pt-detail-cell-value"
             style={{
               fontWeight: 600,
@@ -157,29 +156,29 @@ function OfflineQueueDetailBody({
               : item.status === "syncing"
                 ? "Đang gửi lên máy chủ"
                 : "Đang chờ mạng để tự động gửi"}
-          </span>
+          </dd>
         </div>
         {info.dosage && (
           <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Liều lượng pha phun</span>
-            <span className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+            <dt className="pt-detail-cell-label">Liều lượng pha phun</dt>
+            <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
               {info.dosage}
-            </span>
+            </dd>
           </div>
         )}
         {info.purpose && (
           <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Đối tượng phòng trừ</span>
-            <span className="pt-detail-cell-value">{info.purpose}</span>
+            <dt className="pt-detail-cell-label">Đối tượng phòng trừ</dt>
+            <dd className="pt-detail-cell-value">{info.purpose}</dd>
           </div>
         )}
         {info.lateReason && info.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
-            <span className="pt-detail-cell-label">Lý do ghi bổ sung</span>
-            <span className="pt-detail-cell-value">{info.lateReason}</span>
+            <dt className="pt-detail-cell-label">Lý do ghi bổ sung</dt>
+            <dd className="pt-detail-cell-value">{info.lateReason}</dd>
           </div>
         )}
-      </div>
+      </dl>
 
       {item.lastError && (
         <p className="offline-queue-error" role="alert">
@@ -321,46 +320,68 @@ export function PortalOfflineQueueSection({
         {pendingItems.map((item) => {
           const info = resolvePendingDisplayInfo(item);
           const capturedTime = formatTime(item.capturedAtIso);
+          const primarySlot = item.mediaSlots[0] ?? null;
+          const totalMedia = item.mediaSlots.length;
+          const metaParts: string[] = [];
+          if (info.plotLabel) {
+            metaParts.push(info.plotLabel);
+          }
+          if (capturedTime) {
+            metaParts.push(info.plotLabel ? `lưu lúc ${capturedTime}` : `Lưu lúc ${capturedTime}`);
+          }
+          if (totalMedia > 1) {
+            metaParts.push(`${totalMedia} tệp minh chứng`);
+          }
+          const metaLine = metaParts.join(", ");
           const statusNote =
             item.status === "failed"
-              ? "Cần kiểm tra kết nối"
+              ? "Chưa gửi được, bấm để kiểm tra hoặc gửi lại."
               : item.status === "syncing"
-                ? "Đang gửi lên máy chủ"
-                : "Chờ gửi khi có mạng";
+                ? "Đang tự động gửi lên hệ thống..."
+                : "Tự động gửi lên hệ thống khi có mạng.";
+          const statusClass =
+            item.status === "failed"
+              ? " is-error"
+              : item.status === "syncing"
+                ? " is-syncing"
+                : "";
 
           return (
-            <div key={item.id} className="pt-diary-day-card">
-              <div
-                role="button"
-                tabIndex={0}
-                className="pt-widget-item pt-diary-day-row"
+            <article
+              key={item.id}
+              className={`pt-offline-feature-card${primarySlot ? " has-photo" : " has-illust"}`}
+            >
+              <button
+                type="button"
+                className="pt-offline-feature-hit"
                 onClick={() => setSelectedItemId(item.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    setSelectedItemId(item.id);
-                  }
-                }}
                 title="Bấm để xem chi tiết bản ghi chờ gửi"
               >
-                <DiaryActivityVisual activity={info.activityForVisual} variant="list" />
-                <span className="pt-diary-item-body">
-                  <span className="pt-diary-item-title">{info.workTitle}</span>
-                  {info.plotLabel && (
-                    <span className="pt-diary-item-plot-sub">{info.plotLabel}</span>
+                <span className="pt-offline-feature-copy">
+                  <strong className="pt-offline-feature-title">{info.workTitle}</strong>
+                  {metaLine && (
+                    <span className="pt-offline-feature-meta">{metaLine}</span>
                   )}
-                  <span
-                    className={`pt-diary-item-sub ${item.status === "failed" ? "is-error" : ""}`.trim()}
-                  >
+                  <span className={`pt-offline-feature-status${statusClass}`}>
                     {statusNote}
                   </span>
                 </span>
-                {capturedTime && (
-                  <span className="pt-diary-item-plot">{capturedTime}</span>
-                )}
-                <DetailArrowIcon className="pt-widget-item-arrow" size={22} />
-              </div>
-            </div>
+
+                <span className="pt-offline-feature-media" aria-hidden="true">
+                  {primarySlot ? (
+                    <LocalSlotPreview
+                      slot={primarySlot}
+                      className="pt-offline-feature-thumb"
+                    />
+                  ) : (
+                    <DiaryActivityVisual
+                      activity={info.activityForVisual}
+                      variant="card"
+                    />
+                  )}
+                </span>
+              </button>
+            </article>
           );
         })}
       </div>

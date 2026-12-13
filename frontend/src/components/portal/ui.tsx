@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { ArrowLeft, ChevronDown } from "@/components/ui/PublicIcon";
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { SkeletonCards, SkeletonRows, SkeletonStats } from "@/components/ui/Skeleton";
@@ -318,7 +318,7 @@ export function Sheet({
                   aria-label={backLabel}
                   title={backLabel}
                 >
-                  <PublicIcon src="/icons/arrow-left.svg" size={20} color="#14372f" aria-hidden="true" />
+                  <ArrowLeft size={20} color="#14372f" aria-hidden="true" />
                 </button>
               ) : (
                 variant === "drawer" && (
@@ -333,7 +333,7 @@ export function Sheet({
                     aria-label="Thu gọn bảng"
                     title="Thu gọn"
                   >
-                    <PublicIcon src="/down-arrow.png" size={15} aria-hidden="true" />
+                    <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
                   </button>
                 )
               )}
@@ -350,7 +350,7 @@ export function Sheet({
                   onPointerDown={(e) => e.stopPropagation()}
                   aria-label="Đóng"
                 >
-                  <CloseCircleIcon size={28} />
+                  <CloseCircleIcon size={32} />
                 </button>
               )}
               {variant === "drawer" && <span className="pt-drawer-head-spacer" aria-hidden="true" />}
