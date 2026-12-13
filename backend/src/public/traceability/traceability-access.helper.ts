@@ -16,6 +16,7 @@ import {
   MAX_VERIFIED_BG_KEYS,
   TIER_LABELS,
   TIER_RANK,
+  TRACE_ROLE_LABELS_VN,
   UNIFORM_AUDIT_PASS_ERR,
   type AccessControlPayload,
   type EvaluatedTraceAccess,
@@ -197,10 +198,10 @@ export function evaluateAccessAndScope(
     const communeOk = !communeRule || matchesJurisdiction(communeRule, scope.adminLocations);
     inScope = userCoop === lotCoop && communeOk;
     scopeReason = inScope
-      ? `Thuộc phạm vi Hợp tác xã (${lotCoop})`
+      ? `Thuộc phạm vi Hợp tác xã, mã ${lotCoop}`
       : !communeOk
-        ? `Ngoài địa bàn xã được phân công (${communeRule})`
-        : `Ngoài phạm vi Hợp tác xã quản lý (${userCoop})`;
+        ? `Ngoài địa bàn xã được phân công, ${communeRule}`
+        : `Ngoài phạm vi Hợp tác xã quản lý, mã ${userCoop}`;
   } else if (user.role === "village_officer") {
     const hasVillageRule = user.villageId !== null && user.villageId !== undefined;
     const hasCommuneRule = Boolean(user.assignedCommune && user.assignedCommune.trim());
@@ -221,8 +222,8 @@ export function evaluateAccessAndScope(
     const communeOk = !communeRule || matchesJurisdiction(communeRule, scope.adminLocations);
     inScope = matchesJurisdiction(region, scope.adminLocations) && communeOk;
     scopeReason = inScope
-      ? `Thuộc địa bàn được giao (${region})`
-      : `Ngoài địa bàn được giao (${communeRule || region})`;
+      ? `Thuộc địa bàn được giao, ${region}`
+      : `Ngoài địa bàn được giao, ${communeRule || region}`;
   }
 
   if (!inScope) {
@@ -524,12 +525,12 @@ export async function resolveApprovedAccessGrant(
           [
             ctx.user?.id ?? null,
             ctx.user?.username ?? row.request_code,
-            ctx.user?.fullName ?? `${row.requester_name} (${row.organization})`,
+            ctx.user?.fullName ?? `${row.requester_name}, ${row.organization}`,
             ctx.user?.role ?? "delegation_guest",
             grantedTier,
             target.scannedCode,
             target.resolvedLotCode,
-            `Được phê duyệt yêu cầu cấp quyền đột xuất (${row.request_code})`,
+            `Được phê duyệt yêu cầu cấp quyền đột xuất, mã ${row.request_code}`,
             ctx.ip ?? null,
             ctx.userAgent ? ctx.userAgent.slice(0, 250) : null,
           ],
@@ -690,7 +691,7 @@ export async function resolveFieldAuditPass(
           row.delegation_name,
           scannedCode,
           resolvedLotCode,
-          `Thẻ Đoàn Thẩm định Thực địa hợp lệ (${row.code})`,
+          `Thẻ Đoàn Thẩm định Thực địa hợp lệ, mã ${row.code}`,
           ctx.ip ?? null,
           ctx.userAgent ? ctx.userAgent.slice(0, 250) : null,
         ],
@@ -827,20 +828,24 @@ export async function recordScanAndVerify(
 
   const sideTasks: Promise<unknown>[] = [];
   if (!isBgRefresh && params.ctx.user && (viewerTier !== "public" || params.access.scopeDenied)) {
-    const actionLabel = params.access.scopeDenied ? "Từ chối xem chi tiết QR (ngoài phạm vi)" : "Tra cứu QR mở rộng";
+    const actionLabel = params.access.scopeDenied ? "Từ chối xem chi tiết QR ngoài phạm vi" : "Tra cứu QR mở rộng";
+    const roleLabel = TRACE_ROLE_LABELS_VN[params.ctx.user.role] || params.ctx.user.role;
+    const detailSegments = [
+      `Mã quét: ${params.scannedCode}`,
+      `Cấp xem: ${TIER_LABELS[viewerTier]}`,
+      `Vai trò: ${roleLabel}`,
+      params.access.scopeReason ? `Phạm vi: ${params.access.scopeReason}` : null,
+      params.resolvedLotCode && params.resolvedLotCode !== params.scannedCode
+        ? `Mã lô hàng: ${params.resolvedLotCode}`
+        : null,
+    ].filter(Boolean);
     sideTasks.push(
       deps.audit.write(
         { ip: params.ctx.ip, user: params.ctx.user },
         {
           action: actionLabel,
           object: `Mã QR ${params.resolvedLotCode || params.scannedCode}`,
-          detail: `Mã quét: ${params.scannedCode} - Cấp xem: ${TIER_LABELS[viewerTier]} (vai trò: ${params.ctx.user.role})${
-            params.access.scopeReason ? ` - Phạm vi: ${params.access.scopeReason}` : ""
-          }${
-            params.resolvedLotCode && params.resolvedLotCode !== params.scannedCode
-              ? ` - Thuộc lô ${params.resolvedLotCode}`
-              : ""
-          }`,
+          detail: detailSegments.join(" - "),
         },
       ),
     );

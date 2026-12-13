@@ -432,18 +432,24 @@ export class TraceDeviceGuardService {
     const lastAlert = this.lastAlertAt.get(strikeKey);
     if (lastAlert === undefined || now - lastAlert >= ALERT_COOLDOWN_MS) {
       this.lastAlertAt.set(strikeKey, now);
+      const statusVi =
+        existingStatus === "approved"
+          ? "Đang cấp quyền"
+          : existingStatus === "pending"
+            ? "Đang chờ duyệt"
+            : existingStatus;
       await this.audit.write(
         { ip: device.ip, user: params.user },
         {
           action: "Tạm khóa thiết bị 5 phút do gửi lặp yêu cầu QR",
           object: requestCode,
-          detail: `Thiết bị cố tình gửi lặp 3 lần khi yêu cầu ${requestCode} đang ở trạng thái ${existingStatus} (mã quét: ${params.scannedCode}).`,
+          detail: `Số lần gửi lặp: 3 lần - Trạng thái yêu cầu: ${statusVi} - Mã quét: ${params.scannedCode}`,
         },
       );
 
       await this.notifications.notifyRoles([...MANAGEMENT_ROLES], {
         kind: "system",
-        title: `Tạm khóa 5 phút thiết bị gửi lặp yêu cầu QR (${requestCode})`,
+        title: `Tạm khóa 5 phút thiết bị gửi lặp yêu cầu QR: ${requestCode}`,
         body: `Một thiết bị tại IP ${device.ip} cố tình gửi lặp yêu cầu cấp quyền 3 lần liên tiếp khi mã ${requestCode} còn hiệu lực. Hệ thống đã tạm khóa thiết bị 5 phút.`,
         link: `/admin?section=system&sub=trace-requests`,
       });

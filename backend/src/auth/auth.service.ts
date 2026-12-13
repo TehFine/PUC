@@ -444,7 +444,7 @@ export class AuthService {
     await this.audit.write(
       { ip: meta.ip, user: undefined },
       {
-        action: "Đăng ký tài khoản (chờ duyệt)",
+        action: "Đăng ký tài khoản chờ duyệt",
         object: cleanPhone,
         detail: `Họ tên khai báo: ${cleanFullName}`,
       },
@@ -804,7 +804,7 @@ export class AuthService {
     await this.audit.write(
       { ip: meta.ip },
       {
-        action: "Đặt lại mật khẩu (xác minh CCCD)",
+        action: "Đặt lại mật khẩu qua xác minh CCCD",
         object: eligible.username,
         detail: "Đã thu hồi phiên và gỡ email liên kết OAuth",
       },

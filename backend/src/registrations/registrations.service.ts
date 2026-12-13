@@ -505,7 +505,7 @@ export class RegistrationsService {
       {
         action: "Duyệt cấp lại mật khẩu",
         object: targetUsername,
-        detail: `Yêu cầu #${id} (${requesterFullName}) - Đã cấp mật khẩu tạm thời một lần và gỡ email liên kết`,
+        detail: `Mã yêu cầu: #${id} - Người yêu cầu: ${requesterFullName} - Kết quả: Đã cấp mật khẩu tạm thời một lần và gỡ email liên kết`,
       },
     );
     return {
@@ -571,7 +571,7 @@ export class RegistrationsService {
       {
         action: "Từ chối cấp lại mật khẩu",
         object: rows[0].username,
-        detail: `Yêu cầu #${id} (${rows[0].full_name})`,
+        detail: `Mã yêu cầu: #${id} - Người yêu cầu: ${rows[0].full_name}`,
       },
     );
     return { ok: true };

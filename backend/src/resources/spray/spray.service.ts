@@ -335,7 +335,7 @@ export class SprayService extends BaseCrudService {
       {
         action: dto.verified ? "Xác minh nhật ký phun thuốc" : "Hủy xác minh nhật ký phun thuốc",
         object: `${this.config.label} #${id}`,
-        detail: `${existing.pesticide_name}${existing.plot_code ? ` (thửa ${existing.plot_code})` : ""}`,
+        detail: `Thuốc sử dụng: ${existing.pesticide_name}${existing.plot_code ? ` - Mã thửa: ${existing.plot_code}` : ""}`,
       },
     );
 

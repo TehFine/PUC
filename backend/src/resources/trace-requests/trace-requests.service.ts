@@ -142,7 +142,7 @@ export class TraceRequestsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly deviceGuard: TraceDeviceGuardService,
-  ) {}
+  ) { }
 
   private isRequestInReviewerScope(
     user: AuthUser,
@@ -654,7 +654,7 @@ export class TraceRequestsService {
 
     const ins = hasDeviceFpCol
       ? await this.db.query<RawTraceRequestRow>(
-          `INSERT INTO trace_access_requests (
+        `INSERT INTO trace_access_requests (
              request_code, request_secret_hash,
              requester_user_id, requester_username, requester_role,
              requester_name, organization, contact_phone, purpose,
@@ -664,28 +664,28 @@ export class TraceRequestsService {
            )
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'record', 24, 'pending', $15, $16, $17)
            RETURNING *`,
-          [
-            requestCode,
-            secretHash,
-            ctx.user?.id ?? null,
-            ctx.user?.username ?? null,
-            ctx.user?.role ?? null,
-            requesterName,
-            organization,
-            contactPhone,
-            purpose,
-            cleanScanned,
-            target.targetKind,
-            target.resolvedLotCode,
-            target.pucCode,
-            requestedTier,
-            ctx.ip ?? null,
-            uaToStore,
-            deviceFpToStore,
-          ],
-        )
+        [
+          requestCode,
+          secretHash,
+          ctx.user?.id ?? null,
+          ctx.user?.username ?? null,
+          ctx.user?.role ?? null,
+          requesterName,
+          organization,
+          contactPhone,
+          purpose,
+          cleanScanned,
+          target.targetKind,
+          target.resolvedLotCode,
+          target.pucCode,
+          requestedTier,
+          ctx.ip ?? null,
+          uaToStore,
+          deviceFpToStore,
+        ],
+      )
       : await this.db.query<RawTraceRequestRow>(
-          `INSERT INTO trace_access_requests (
+        `INSERT INTO trace_access_requests (
              request_code, request_secret_hash,
              requester_user_id, requester_username, requester_role,
              requester_name, organization, contact_phone, purpose,
@@ -695,39 +695,39 @@ export class TraceRequestsService {
            )
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'record', 24, 'pending', $15, $16)
            RETURNING *`,
-          [
-            requestCode,
-            secretHash,
-            ctx.user?.id ?? null,
-            ctx.user?.username ?? null,
-            ctx.user?.role ?? null,
-            requesterName,
-            organization,
-            contactPhone,
-            purpose,
-            cleanScanned,
-            target.targetKind,
-            target.resolvedLotCode,
-            target.pucCode,
-            requestedTier,
-            ctx.ip ?? null,
-            uaToStore,
-          ],
-        );
+        [
+          requestCode,
+          secretHash,
+          ctx.user?.id ?? null,
+          ctx.user?.username ?? null,
+          ctx.user?.role ?? null,
+          requesterName,
+          organization,
+          contactPhone,
+          purpose,
+          cleanScanned,
+          target.targetKind,
+          target.resolvedLotCode,
+          target.pucCode,
+          requestedTier,
+          ctx.ip ?? null,
+          uaToStore,
+        ],
+      );
     const saved = ins.rows[0]!;
 
     const kindLabel = TARGET_KIND_VN[saved.target_kind] || "Hồ sơ";
     const displayRef = target.canonicalDisplayCode;
     const roleTag = ctx.user
-      ? ` [Tài khoản: ${ctx.user.fullName} - ${ROLE_LABELS_VN[ctx.user.role] || ctx.user.role}]`
-      : " [Khách quét QR tại hiện trường]";
+      ? `, tài khoản ${ctx.user.fullName} - ${ROLE_LABELS_VN[ctx.user.role] || ctx.user.role}`
+      : ", khách quét QR tại hiện trường";
 
     await this.notifications.notifyRoles(
       [...MANAGEMENT_ROLES],
       {
         kind: "approval",
-        title: `Yêu cầu cấp quyền xem hồ sơ QR (${saved.request_code})`,
-        body: `${requesterName} (${organization}, SĐT: ${contactPhone})${roleTag} đề nghị mở ${TIER_LABELS_VN[requestedTier]} cho ${kindLabel} ${displayRef}. Nội dung: ${purpose}`,
+        title: `Yêu cầu cấp quyền xem hồ sơ QR: ${saved.request_code}`,
+        body: `${requesterName}, đơn vị ${organization}, SĐT ${contactPhone}${roleTag} đề nghị mở ${TIER_LABELS_VN[requestedTier]} cho ${kindLabel} ${displayRef}. Nội dung: ${purpose}`,
         link: `/admin?section=system&sub=trace-requests&id=${saved.id}`,
       },
       ctx.user ? { excludeUserId: ctx.user.id } : undefined,
@@ -738,7 +738,7 @@ export class TraceRequestsService {
       {
         action: "Gửi yêu cầu cấp quyền truy xuất đột xuất",
         object: saved.request_code,
-        detail: `${requesterName} (${organization}) - ${kindLabel} ${displayRef} - Đề nghị: ${TIER_LABELS_VN[requestedTier]}`,
+        detail: `Người đề nghị: ${requesterName} - Đơn vị: ${organization} - Hồ sơ: ${kindLabel} ${displayRef} - Mức đề nghị: ${TIER_LABELS_VN[requestedTier]}`,
       },
     );
 
@@ -997,11 +997,18 @@ export class TraceRequestsService {
     const kindLabel = TARGET_KIND_VN[updated.target_kind] || "Hồ sơ";
     const targetRef = updated.resolved_lot_code || updated.scanned_code;
 
+    const scopeModeLabel =
+      scopeMode === "coop"
+        ? "Toàn Hợp tác xã"
+        : scopeMode === "zone"
+          ? "Theo mã vùng trồng"
+          : "Theo hồ sơ quét";
+
     if (updated.requester_user_id) {
       await this.notifications.notifyUsers([Number(updated.requester_user_id)], {
         kind: "approval",
-        title: `Đã cấp quyền xem hồ sơ đánh giá (${updated.request_code})`,
-        body: `${user.fullName} (${ROLE_LABELS_VN[user.role] || user.role}) đã phê duyệt mở ${TIER_LABELS_VN[grantedTier]} trong ${durationLabel} cho ${kindLabel} ${targetRef}.${reviewNote ? ` Ghi chú: ${reviewNote}` : ""}`,
+        title: `Đã cấp quyền xem hồ sơ đánh giá: ${updated.request_code}`,
+        body: `${ROLE_LABELS_VN[user.role] || user.role} ${user.fullName} đã phê duyệt mở ${TIER_LABELS_VN[grantedTier]} trong ${durationLabel} cho ${kindLabel} ${targetRef}.${reviewNote ? ` Ghi chú: ${reviewNote}` : ""}`,
         link: `/trace/${encodeURIComponent(updated.scanned_code)}`,
       });
     }
@@ -1011,7 +1018,7 @@ export class TraceRequestsService {
       {
         kind: "approval",
         title: `Đã duyệt cấp quyền QR ${updated.request_code}`,
-        body: `${user.fullName} đã mở ${TIER_LABELS_VN[grantedTier]} (${durationLabel}) cho đoàn "${updated.organization}" (${updated.requester_name}).`,
+        body: `${user.fullName} đã mở ${TIER_LABELS_VN[grantedTier]} trong ${durationLabel} cho đoàn ${updated.organization}, người đại diện ${updated.requester_name}.`,
         link: `/admin?section=system&sub=trace-requests&id=${updated.id}`,
       },
       { excludeUserId: user.id },
@@ -1022,7 +1029,7 @@ export class TraceRequestsService {
       {
         action: "Phê duyệt cấp quyền truy xuất đột xuất",
         object: updated.request_code,
-        detail: `${updated.requester_name} (${updated.organization}) - Mở ${TIER_LABELS_VN[grantedTier]}, phạm vi: ${scopeMode}, hiệu lực: ${durationLabel}`,
+        detail: `Người đề nghị: ${updated.requester_name} - Đơn vị: ${updated.organization} - Cấp quyền: ${TIER_LABELS_VN[grantedTier]} - Phạm vi: ${scopeModeLabel} - Hiệu lực: ${durationLabel}`,
       },
     );
 
@@ -1071,7 +1078,7 @@ export class TraceRequestsService {
     if (updated.requester_user_id) {
       await this.notifications.notifyUsers([Number(updated.requester_user_id)], {
         kind: "approval",
-        title: `Từ chối yêu cầu cấp quyền QR (${updated.request_code})`,
+        title: `Từ chối yêu cầu cấp quyền QR: ${updated.request_code}`,
         body: `${user.fullName} đã từ chối yêu cầu mở quyền xem hồ sơ ${updated.scanned_code}.${reviewNote ? ` Lý do: ${reviewNote}` : ""}`,
         link: `/trace/${encodeURIComponent(updated.scanned_code)}`,
       });
@@ -1082,7 +1089,7 @@ export class TraceRequestsService {
       {
         action: "Từ chối yêu cầu cấp quyền truy xuất",
         object: updated.request_code,
-        detail: `${updated.requester_name} (${updated.organization})${reviewNote ? ` - Lý do: ${reviewNote}` : ""}`,
+        detail: `Người đề nghị: ${updated.requester_name} - Đơn vị: ${updated.organization}${reviewNote ? ` - Lý do: ${reviewNote}` : ""}`,
       },
     );
 
@@ -1131,7 +1138,7 @@ export class TraceRequestsService {
     if (updated.requester_user_id) {
       await this.notifications.notifyUsers([Number(updated.requester_user_id)], {
         kind: "approval",
-        title: `Đã thu hồi quyền xem mở rộng (${updated.request_code})`,
+        title: `Đã thu hồi quyền xem mở rộng: ${updated.request_code}`,
         body: `Phiên quyền xem mở rộng cho hồ sơ ${updated.scanned_code} đã kết thúc theo thao tác của ${user.fullName}.`,
         link: `/trace/${encodeURIComponent(updated.scanned_code)}`,
       });
@@ -1142,7 +1149,7 @@ export class TraceRequestsService {
       {
         action: "Thu hồi quyền truy xuất đột xuất",
         object: updated.request_code,
-        detail: `${updated.requester_name} (${updated.organization})${note ? ` - Ghi chú: ${note}` : ""}`,
+        detail: `Người đề nghị: ${updated.requester_name} - Đơn vị: ${updated.organization}${note ? ` - Ghi chú: ${note}` : ""}`,
       },
     );
 

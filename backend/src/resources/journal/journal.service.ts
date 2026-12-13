@@ -287,7 +287,7 @@ export class JournalService extends BaseCrudService {
       {
         action: dto.verified ? "Xác minh nhật ký canh tác" : "Hủy xác minh nhật ký canh tác",
         object: `${this.config.label} #${id}`,
-        detail: `${existing.activity}${existing.plot_code ? ` (thửa ${existing.plot_code})` : ""}`,
+        detail: `Công việc: ${existing.activity}${existing.plot_code ? ` - Mã thửa: ${existing.plot_code}` : ""}`,
       },
     );
 

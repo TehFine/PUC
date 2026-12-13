@@ -579,7 +579,7 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
       {
         action: "Thiết lập lộ trình chăm sóc",
         object: `Thửa ${plotCode}`,
-        detail: `${targetSpec.stageName} - ${targetSpec.dayLabel} (bắt đầu chu kỳ ${cycleStartOn})`,
+        detail: `Giai đoạn: ${targetSpec.stageName} - Mốc ngày: ${targetSpec.dayLabel} - Bắt đầu chu kỳ: ${cycleStartOn}`,
       },
     );
 
@@ -1213,8 +1213,8 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
       { ip: context.ip, user },
       {
         action: "Khai báo mốc quy trình chăm sóc",
-        object: `Thửa ${plotCode} (#${txResult.declarationId})`,
-        detail: `${stageLabel} - Thực làm ${performedOn}, khai báo ${today} (chậm ${lateDeclarationDays} ngày) - ${compliance.complianceStatus === "compliant" ? "Đúng chuẩn" : "Có cảnh báo"}`,
+        object: `Thửa ${plotCode}`,
+        detail: `Mã khai báo: #${txResult.declarationId} - Giai đoạn: ${stageLabel} - Ngày thực hiện: ${performedOn} - Ngày khai báo: ${today} - Độ trễ khai báo: ${lateDeclarationDays} ngày - Kết quả: ${compliance.complianceStatus === "compliant" ? "Đúng chuẩn" : "Có cảnh báo"}`,
       },
     );
 

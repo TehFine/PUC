@@ -21,6 +21,7 @@ import {
 } from "./traceability.helpers";
 import {
   NEUTRAL_FARMER_ACTOR_LABEL,
+  TRACE_ROLE_LABELS_VN,
   type TraceRequestContext,
   type TraceRuntimeDeps,
 } from "./traceability.types";
@@ -531,11 +532,11 @@ export async function verifyLiveFieldGpsFlow(
 
   // Chủ hộ chưa đồng ý công khai: lưu nhãn trung tính, không ghi họ tên vào nhật ký đối chứng GPS.
   const actorLabel = passCheck?.active
-    ? `${passCheck.delegationName} (${passCheck.code})`
+    ? `${passCheck.delegationName}, mã ${passCheck.code}`
     : ctx.user
       ? ctx.user.role === "farmer" && !farmerConsented
         ? NEUTRAL_FARMER_ACTOR_LABEL
-        : `${ctx.user.fullName} (${ctx.user.role})`
+        : `${TRACE_ROLE_LABELS_VN[ctx.user.role] || "Cán bộ"} ${ctx.user.fullName}`
       : "Đoàn Thẩm định Thực địa";
 
   const checkedAt = new Date().toISOString();

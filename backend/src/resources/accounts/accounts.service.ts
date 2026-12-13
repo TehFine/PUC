@@ -124,16 +124,16 @@ export class AccountsService extends BaseCrudService {
 
     let existing:
       | {
-          role: string;
-          status: string;
-          household_id: number | null;
-          village_id: number | null;
-          enterprise_id: number | null;
-          assigned_commune: string | null;
-          assigned_region: string | null;
-          coop_code: string | null;
-          email: string | null;
-        }
+        role: string;
+        status: string;
+        household_id: number | null;
+        village_id: number | null;
+        enterprise_id: number | null;
+        assigned_commune: string | null;
+        assigned_region: string | null;
+        coop_code: string | null;
+        email: string | null;
+      }
       | undefined;
     if (context.method === "PATCH" && context.id !== undefined) {
       const curRes = await this.db.query<{
@@ -163,7 +163,7 @@ export class AccountsService extends BaseCrudService {
           if (
             (next.coopCode !== undefined &&
               String(next.coopCode || "HTX-CUNE").trim().toUpperCase() !==
-                String(existing.coop_code || "HTX-CUNE").trim().toUpperCase()) ||
+              String(existing.coop_code || "HTX-CUNE").trim().toUpperCase()) ||
             (next.assignedCommune !== undefined &&
               (next.assignedCommune ?? null) !== (existing.assigned_commune ?? null)) ||
             (next.assignedRegion !== undefined &&
@@ -181,7 +181,7 @@ export class AccountsService extends BaseCrudService {
         if (
           next.email !== undefined &&
           (next.email ? String(next.email).trim().toLowerCase() : null) !==
-            (existing.email ? existing.email.trim().toLowerCase() : null)
+          (existing.email ? existing.email.trim().toLowerCase() : null)
         ) {
           throw badRequest("Vui lòng cập nhật địa chỉ email liên kết qua mục Hồ sơ cá nhân có xác thực mật khẩu.");
         }
@@ -243,9 +243,9 @@ export class AccountsService extends BaseCrudService {
         : Promise.resolve(null),
       next.householdId !== undefined && next.householdId !== null
         ? this.db.query<{ id: number; village_id: number | null; village_name: string | null }>(
-            "SELECT h.id, h.village_id, v.name AS village_name FROM households h LEFT JOIN villages v ON v.id = h.village_id WHERE h.id = $1",
-            [next.householdId],
-          )
+          "SELECT h.id, h.village_id, v.name AS village_name FROM households h LEFT JOIN villages v ON v.id = h.village_id WHERE h.id = $1",
+          [next.householdId],
+        )
         : Promise.resolve(null),
       next.enterpriseId !== undefined && next.enterpriseId !== null
         ? this.db.query("SELECT 1 FROM enterprises WHERE id = $1", [next.enterpriseId])
@@ -520,8 +520,8 @@ export class AccountsService extends BaseCrudService {
       { ip, user: actor },
       {
         action: "Đăng xuất từ xa tài khoản",
-        object: `${target.rows[0].full_name} (${target.rows[0].username})`,
-        detail: `Thu hồi ${revRes.rowCount ?? 0} phiên`,
+        object: target.rows[0].username,
+        detail: `Họ tên: ${target.rows[0].full_name} - Số phiên thu hồi: ${revRes.rowCount ?? 0} phiên`,
       },
     );
     return { ok: true as const, revokedCount: revRes.rowCount ?? 0 };
@@ -581,16 +581,17 @@ export class AccountsService extends BaseCrudService {
     if (target.rows[0].role === "htx_deputy") {
       await this.notifications?.notifyRoles(["admin", "htx_head", "htx_deputy"], {
         kind: "system",
-        title: `Đặt lại xác thực 2 lớp (2FA) tài khoản Phó HTX: ${target.rows[0].full_name}`,
-        body: `Thực hiện bởi ${actor.fullName} (${actor.username}).`,
+        title: `Đặt lại xác thực 2 lớp tài khoản Phó HTX: ${target.rows[0].full_name}`,
+        body: `Thực hiện bởi ${actor.fullName}, tài khoản ${actor.username}.`,
         link: "/admin?section=system",
       });
     }
     await this.audit.write(
       { ip, user: actor },
       {
-        action: "Đặt lại xác thực 2 lớp (2FA)",
-        object: `${target.rows[0].full_name} (${target.rows[0].username})`,
+        action: "Đặt lại xác thực 2 lớp OTP",
+        object: target.rows[0].username,
+        detail: `Họ tên: ${target.rows[0].full_name}`,
       },
     );
     return { ok: true as const };

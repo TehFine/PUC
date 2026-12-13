@@ -540,7 +540,7 @@ export class HarvestService extends BaseCrudService {
       {
         action: "Ghi đóng góp lô thu hoạch",
         object: `${this.config.label} #${lotId}`,
-        detail: `Hộ #${dto.householdId}${resolvedPlotCode ? ` (thửa ${resolvedPlotCode})` : ""}: ${dto.weightKg} kg`,
+        detail: `Mã hộ: #${dto.householdId}${resolvedPlotCode ? ` - Mã thửa: ${resolvedPlotCode}` : ""} - Khối lượng: ${dto.weightKg} kg`,
       },
     );
 

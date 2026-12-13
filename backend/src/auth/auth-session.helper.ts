@@ -667,7 +667,7 @@ export async function refreshUserSessionFlow(
       {
         action: "Chặn đánh cắp phiên đăng nhập",
         object: row.username,
-        detail: `Thu hồi toàn bộ phiên do refresh token bị sử dụng từ công cụ hoặc thiết bị khác (${actualFp}).`,
+        detail: `Thu hồi toàn bộ phiên do refresh token bị sử dụng từ thiết bị khác - Thiết bị: ${actualFp}`,
       },
       { id: row.user_id, name: row.full_name },
     );

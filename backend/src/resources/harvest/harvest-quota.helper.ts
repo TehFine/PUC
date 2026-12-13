@@ -144,12 +144,13 @@ export async function generateLotItemsHelper(
     client.release();
   }
 
+  const itemTypeLabel = dto.itemType === "fruit" ? "Tem trái sầu riêng" : "Tem thùng đóng gói";
   await audit.write(
     { ip, user },
     {
       action: "Sinh tem truy xuất",
       object: `${label} #${lotId}`,
-      detail: `${createdItems.length} tem (${dto.itemType})`,
+      detail: `Số lượng: ${createdItems.length} tem - Loại tem: ${itemTypeLabel}`,
     },
   );
 
@@ -801,8 +802,8 @@ export async function upsertPlotQuotaHelper(
     { ip, user },
     {
       action: "Thẩm định hạn ngạch sản lượng thửa",
-      object: `Thửa ${cleanPlotCode} (Vụ ${dto.seasonYear})`,
-      detail: `${hhRes.rows[0].name} - Trần: ${dto.maxQuotaKg} kg (${dto.areaHa} ha, ${dto.treeCount} cây)`,
+      object: `Thửa ${cleanPlotCode}`,
+      detail: `Nông hộ: ${hhRes.rows[0].name} - Mùa vụ: ${dto.seasonYear} - Trần sản lượng: ${dto.maxQuotaKg} kg - Diện tích: ${dto.areaHa} ha - Số cây: ${dto.treeCount} cây`,
     },
   );
 

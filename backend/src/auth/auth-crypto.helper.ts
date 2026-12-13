@@ -212,7 +212,11 @@ export async function createOtpChallengeFlow(
   }
   await deps.audit.write(
     { ip: meta.ip },
-    { action: "Yêu cầu xác thực 2 lớp (OTP)", object: user.username, detail: `Phương thức bước 1: ${authMethod}` },
+    {
+      action: "Yêu cầu xác thực 2 lớp OTP",
+      object: user.username,
+      detail: `Phương thức bước 1: ${authMethod === "google" ? "Tài khoản Google" : "Mật khẩu tài khoản"}`,
+    },
     { id: user.id, name: user.full_name },
   );
   return {
@@ -437,7 +441,7 @@ export async function verifyOtpLoginFlow(
   await deps.audit.write(
     { ip: meta.ip, user: authUser },
     {
-      action: usedBackupCode ? "Đăng nhập 2 lớp (mã dự phòng)" : "Đăng nhập 2 lớp (OTP)",
+      action: usedBackupCode ? "Đăng nhập 2 lớp bằng mã dự phòng" : "Đăng nhập 2 lớp bằng mã OTP",
       object: row.username,
     },
   );
@@ -568,7 +572,7 @@ export async function enableTwoFactorFlow(
     throw badRequest("Khóa xác thực 2 lớp vừa thay đổi hoặc đã được bật. Vui lòng tải lại và thử lại.");
   }
   await deps.revokeOtherSessions(user, ip);
-  await deps.audit.write({ ip, user }, { action: "Bật xác thực 2 lớp (OTP)", object: user.username });
+  await deps.audit.write({ ip, user }, { action: "Bật xác thực 2 lớp OTP", object: user.username });
   return { ok: true as const, enabled: true as const, backupCodes: plainCodes };
 }
 
@@ -694,10 +698,10 @@ export async function disableTwoFactorFlow(
     deps.db.query("DELETE FROM auth_otp_challenges WHERE user_id = $1", [user.id]),
   ]);
   await deps.revokeOtherSessions(user, ip);
-  await deps.audit.write({ ip, user }, { action: "Tắt xác thực 2 lớp (OTP)", object: user.username });
+  await deps.audit.write({ ip, user }, { action: "Tắt xác thực 2 lớp OTP", object: user.username });
   await deps.notifications.notifyUsers([user.id], {
     kind: "system",
-    title: "Cảnh báo bảo mật: Đã tắt xác thực 2 lớp (OTP)",
+    title: "Cảnh báo bảo mật: Đã tắt xác thực 2 lớp OTP",
     body: "Xác thực 2 lớp trên tài khoản của bạn vừa được tắt và các thiết bị khác đã được đăng xuất. Nếu không phải bạn thực hiện, vui lòng đổi mật khẩu ngay lập tức.",
     link: user.role === "farmer" ? "/portal" : "/admin",
   });

@@ -205,7 +205,7 @@ export class JournalService {
       {
         action: "Hộ ghi nhật ký",
         object: `Nhật ký canh tác #${id}`,
-        detail: `${dto.activity} - ${plotCode} (làm ${entryOn}, khai báo ${today}, chậm ${Math.max(0, backdatedDays)} ngày)`,
+        detail: `Công việc: ${dto.activity} - Mã thửa: ${plotCode} - Ngày thực hiện: ${entryOn} - Ngày khai báo: ${today} - Độ trễ khai báo: ${Math.max(0, backdatedDays)} ngày`,
       },
     );
 

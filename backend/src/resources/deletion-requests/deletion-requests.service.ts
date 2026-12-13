@@ -486,14 +486,14 @@ export class DeletionRequestsService {
       { ip, user },
       {
         action: "Gửi yêu cầu xóa thành viên",
-        object: `${targetName} (${targetCode})`,
-        detail: `${actorRoleLabel} đề nghị xóa ${targetKindLabel}, chuyển Phó HTX phê duyệt${cleanReason ? `. Lý do: ${cleanReason}` : ""}`,
+        object: targetCode,
+        detail: `Họ tên: ${targetName} - Loại hồ sơ: ${targetKindLabel} - Người đề nghị: ${actorRoleLabel} ${user.fullName} - Trạng thái: Chờ Phó HTX phê duyệt${cleanReason ? ` - Lý do: ${cleanReason}` : ""}`,
       },
     );
 
     await this.notifications.notifyRoles(["htx_deputy"], {
       kind: "approval",
-      title: `Yêu cầu xóa ${targetKindLabel}: ${targetName} (${targetCode})`,
+      title: `Yêu cầu xóa ${targetKindLabel}: ${targetName}, mã ${targetCode}`,
       body: `${actorRoleLabel} ${user.fullName} đề nghị xóa khỏi hệ thống.${cleanReason ? ` Lý do: ${cleanReason}` : " Vui lòng kiểm tra và phê duyệt."}`,
       link: `/admin?section=system&sub=deletions&id=${createdRow.id}`,
     });
@@ -710,15 +710,15 @@ export class DeletionRequestsService {
       { ip, user },
       {
         action: "Phê duyệt xóa thành viên",
-        object: `${reqRow.target_name} (${reqRow.target_code})`,
-        detail: `Phó HTX ${user.fullName} phê duyệt yêu cầu xóa ${targetKindLabel} của ${reqRow.requested_by_name}${cleanNote ? `. Ghi chú: ${cleanNote}` : ""}`,
+        object: reqRow.target_code,
+        detail: `Họ tên: ${reqRow.target_name} - Loại hồ sơ: ${targetKindLabel} - Người đề nghị: ${reqRow.requested_by_name} - Người duyệt: Phó HTX ${user.fullName}${cleanNote ? ` - Ghi chú: ${cleanNote}` : ""}`,
       },
     );
 
     if (reqRow.requested_by) {
       await this.notifications.notifyUsers([Number(reqRow.requested_by)], {
         kind: "approval",
-        title: `Đã duyệt xóa ${targetKindLabel}: ${reqRow.target_name} (${reqRow.target_code})`,
+        title: `Đã duyệt xóa ${targetKindLabel}: ${reqRow.target_name}, mã ${reqRow.target_code}`,
         body: `Phó HTX ${user.fullName} đã phê duyệt và hoàn tất xóa khỏi hệ thống.${cleanNote ? ` Ghi chú: ${cleanNote}` : ""}`,
         link: "/admin?section=system&sub=deletions",
       });
@@ -771,14 +771,14 @@ export class DeletionRequestsService {
       { ip, user },
       {
         action: "Từ chối xóa thành viên",
-        object: `${reqRow.target_name} (${reqRow.target_code})`,
-        detail: `Phó HTX ${user.fullName} từ chối yêu cầu xóa ${targetKindLabel} của ${reqRow.requested_by_name}${cleanNote ? `. Lý do: ${cleanNote}` : ""}`,
+        object: reqRow.target_code,
+        detail: `Họ tên: ${reqRow.target_name} - Loại hồ sơ: ${targetKindLabel} - Người đề nghị: ${reqRow.requested_by_name} - Người xử lý: Phó HTX ${user.fullName}${cleanNote ? ` - Lý do: ${cleanNote}` : ""}`,
       },
     );
 
     await this.notifications.notifyUsers([Number(reqRow.requested_by)], {
       kind: "approval",
-      title: `Từ chối yêu cầu xóa: ${reqRow.target_name} (${reqRow.target_code})`,
+      title: `Từ chối yêu cầu xóa: ${reqRow.target_name}, mã ${reqRow.target_code}`,
       body: `Phó HTX ${user.fullName} không phê duyệt xóa ${targetKindLabel}.${cleanNote ? ` Lý do: ${cleanNote}` : ""}`,
       link: "/admin?section=system&sub=deletions",
     });
@@ -828,7 +828,7 @@ export class DeletionRequestsService {
       ["htx_deputy"],
       {
         kind: "approval",
-        title: `Đã thu hồi yêu cầu xóa ${targetKindLabel}: ${reqRow.target_name} (${reqRow.target_code})`,
+        title: `Đã thu hồi yêu cầu xóa ${targetKindLabel}: ${reqRow.target_name}, mã ${reqRow.target_code}`,
         body: `${actorRoleLabel} ${user.fullName} đã thu hồi yêu cầu xóa đang chờ phê duyệt.`,
         link: "/admin?section=system&sub=deletions",
       },
@@ -839,8 +839,8 @@ export class DeletionRequestsService {
       { ip, user },
       {
         action: "Thu hồi yêu cầu xóa",
-        object: `${reqRow.target_name} (${reqRow.target_code})`,
-        detail: `${user.fullName} đã hủy yêu cầu xóa đang chờ duyệt`,
+        object: reqRow.target_code,
+        detail: `Họ tên: ${reqRow.target_name} - Người thu hồi: ${user.fullName}`,
       },
     );
 

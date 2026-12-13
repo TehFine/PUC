@@ -16,9 +16,23 @@ export const TIER_RANK: Record<ViewerTier, number> = {
 };
 
 export const TIER_LABELS: Record<ViewerTier, string> = {
-  public: "Công khai (Người tiêu dùng & Nhà nhập khẩu)",
-  enterprise: "Doanh nghiệp (Cơ sở đóng gói & Phân phối)",
-  authority: "Cơ quan quản lý (Chi cục, Xã & Thanh tra)",
+  public: "Công khai",
+  enterprise: "Doanh nghiệp liên kết",
+  authority: "Cơ quan quản lý",
+};
+
+export const TRACE_ROLE_LABELS_VN: Record<string, string> = {
+  admin: "Quản trị viên",
+  htx_head: "Trưởng HTX",
+  htx_deputy: "Phó HTX",
+  support_specialist: "Chuyên viên hỗ trợ",
+  htx_officer: "Cán bộ HTX",
+  inspector: "Kiểm tra viên",
+  village_officer: "Cán bộ thôn",
+  enterprise: "Doanh nghiệp liên kết",
+  farmer: "Nông hộ",
+  delegation_guest: "Đoàn công tác",
+  field_auditor: "Đoàn thẩm định thực địa",
 };
 
 export const DEFAULT_ZONE_CENTER = { lat: 13.13, lng: 108.19 };

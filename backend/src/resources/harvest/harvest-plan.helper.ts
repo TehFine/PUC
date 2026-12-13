@@ -538,8 +538,8 @@ export async function notifyHarvestPlanHelper(
     { ip, user },
     {
       action: "Thông báo lịch thu hoạch",
-      object: `${hh.name} (${plotCode})`,
-      detail: `Ngày dự kiến ${formattedDate}${yieldPart}`,
+      object: hh.name,
+      detail: `Mã thửa: ${plotCode} - Ngày dự kiến: ${formattedDate}${yieldPart ? ` - ${yieldPart.replace(/^,\s*/, "")}` : ""}`,
     },
   );
 

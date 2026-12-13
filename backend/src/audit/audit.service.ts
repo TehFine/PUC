@@ -17,7 +17,7 @@ export interface AuditEntry {
 const CONTROL_AND_BIDI_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
 const MAX_ACTOR_OR_OBJECT_LEN = 160;
 const MAX_DETAIL_LEN = 500;
-const ANONYMOUS_ACTOR_LABEL = "Khách (chưa xác thực)";
+const ANONYMOUS_ACTOR_LABEL = "Khách chưa xác thực";
 
 const RAW_REPORT_OBJECT_MAP: Record<string, string> = {
   "Báo cáo households": "Báo cáo hộ nông dân",
@@ -78,7 +78,7 @@ export function redactAuditDetailText(raw: string | null | undefined): string | 
   const mimeBytesMatch = /^[a-z0-9.+-]+\/[a-z0-9.+-]+\s*\((\d+)\s*bytes\)$/i.exec(trimmed);
   if (mimeBytesMatch) {
     const kb = Math.max(1, Math.round(Number(mimeBytesMatch[1]) / 1024));
-    return `Đã lưu tệp minh chứng (${kb} KB)`;
+    return `Đã lưu tệp minh chứng - Dung lượng: ${kb} KB`;
   }
 
   return trimmed;

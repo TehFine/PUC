@@ -340,7 +340,7 @@ export class StampsService extends BaseCrudService {
       {
         action: "Cấp phát tem nông hộ",
         object: `${this.config.label} #${allocId}`,
-        detail: `${household.name}: ${dto.quantity} tem (${fromSerial} đến ${toSerial})`,
+        detail: `Nông hộ: ${household.name} - Số lượng: ${dto.quantity} tem - Dải seri: ${fromSerial} đến ${toSerial}`,
       },
     );
     await this.notifications.notifyHousehold(household.id, {

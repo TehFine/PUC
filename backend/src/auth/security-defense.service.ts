@@ -40,7 +40,7 @@ const ALERT_COOLDOWN_MS = 5 * 60_000; // Chống dội thông báo trùng lặp 
 const DEVTOOLS_ALERT_COOLDOWN_MS = 60_000; // Chống dội thông báo F12 liên tiếp trong 60 giây trên cùng phiên
 const MAX_TRACKED_KEYS = 10_000;
 
-const SCRIPTING_TOOL_PATTERNS: ReadonlyArray< readonly [RegExp, string]> = [
+const SCRIPTING_TOOL_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\bpython(?:-requests|-httpx|-urllib|\/|\b)/i, "tool:python"],
   [/\bcurl\b/i, "tool:curl"],
   [/\bpostmanruntime\b|\bpostman\b/i, "tool:postman"],
@@ -150,7 +150,7 @@ export class SecurityDefenseService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly tokens: TokensService,
-  ) {}
+  ) { }
 
   clearState(): void {
     this.strikes.clear();
@@ -199,18 +199,18 @@ export class SecurityDefenseService {
         }
       }
       if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
-      for (const [k, v] of this.reconBuckets) {
-        if (now - v.updatedAt > RECON_WINDOW_MS) {
-          this.reconBuckets.delete(k);
+        for (const [k, v] of this.reconBuckets) {
+          if (now - v.updatedAt > RECON_WINDOW_MS) {
+            this.reconBuckets.delete(k);
+          }
+        }
+        if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
+          const oldest = this.reconBuckets.keys().next().value;
+          if (oldest !== undefined) this.reconBuckets.delete(oldest);
         }
       }
-      if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
-        const oldest = this.reconBuckets.keys().next().value;
-        if (oldest !== undefined) this.reconBuckets.delete(oldest);
-      }
-    }
 
-    if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
+      if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
         const oldest = this.quarantinedClients.keys().next().value;
         if (oldest !== undefined) this.quarantinedClients.delete(oldest);
       }
@@ -308,7 +308,7 @@ export class SecurityDefenseService {
         {
           action: "Chặn dò quét đường dẫn hệ thống",
           object: "Thiết bị chưa đăng nhập",
-          detail: `Tạm khóa thiết bị 15 phút do phát hiện dò quét hàng loạt đường dẫn nội bộ hoặc cấu hình máy chủ từ IP ${cleanIp} (${agentFp}).`,
+          detail: `Tạm khóa thiết bị 15 phút do phát hiện dò quét hàng loạt đường dẫn nội bộ - IP: ${cleanIp} - Thiết bị: ${agentFp}`,
         },
       );
       await this.notifications.notifyRoles(["admin", "htx_head"], {
@@ -616,7 +616,7 @@ export class SecurityDefenseService {
       {
         action: "Cảnh báo mở công cụ trình duyệt (F12)",
         object: params.username,
-        detail: `Tài khoản ${params.fullName} (${params.username}) mở công cụ kiểm tra trình duyệt (F12) tại trang ${safePath} trên ${agentFp} (IP ${cleanIp}).`,
+        detail: `Họ tên: ${params.fullName} - Tài khoản: ${params.username} - Trang đang xem: ${safePath} - Thiết bị: ${agentFp} - IP: ${cleanIp}`,
       },
       { id: params.userId, name: params.fullName },
     );

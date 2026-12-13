@@ -125,7 +125,7 @@ export class ReportsService {
         {
           action: "Xuất báo cáo kiểm toán",
           object: reportLabel,
-          detail: `Bản kiểm toán đầy đủ (${filterSummary})`,
+          detail: `Chế độ xuất: Bản kiểm toán đầy đủ - Phạm vi lọc: ${filterSummary}`,
         },
       );
     } else if (isFullExport) {

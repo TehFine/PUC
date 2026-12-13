@@ -50,7 +50,7 @@ export class SystemAlertsService implements OnModuleInit {
     private readonly db: DatabaseService,
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
-  ) {}
+  ) { }
 
   async onModuleInit(): Promise<void> {
     try {
@@ -183,12 +183,14 @@ export class SystemAlertsService implements OnModuleInit {
 
     this.notifications.emitSystemAlert(audience, true);
 
+    const audienceLabel =
+      audience === "all" ? "Toàn hệ thống" : audience === "farmer" ? "Hộ nông dân" : "Cán bộ";
     await this.audit.write(
       { user, ip },
       {
         action: severity === "info" ? "Thông báo" : "Cảnh báo",
         object: "Thông báo hệ thống",
-        detail: `${notifTitle} (${audience === "all" ? "Toàn hệ thống" : audience === "farmer" ? "Hộ nông dân" : "Cán bộ"})`,
+        detail: `Tiêu đề: ${notifTitle} - Đối tượng nhận: ${audienceLabel}`,
       },
     );
 

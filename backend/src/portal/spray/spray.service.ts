@@ -250,7 +250,7 @@ export class SprayService {
       {
         action: "Hộ ghi nhật ký phun thuốc",
         object: `Nhật ký phun thuốc #${id}`,
-        detail: `${pesticide.name}${plotCode ? ` - ${plotCode}` : ""} (phun ${sprayedOn}, khai báo ${today}, chậm ${Math.max(0, backdatedDays)} ngày)`,
+        detail: `Thuốc sử dụng: ${pesticide.name}${plotCode ? ` - Mã thửa: ${plotCode}` : ""} - Ngày phun: ${sprayedOn} - Ngày khai báo: ${today} - Độ trễ khai báo: ${Math.max(0, backdatedDays)} ngày`,
       },
     );
 

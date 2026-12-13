@@ -229,7 +229,7 @@ export class UploadsService implements OnModuleInit, OnModuleDestroy {
           {
             action: "Tải tệp",
             object: `Tệp đính kèm #${id}`,
-            detail: `Đã lưu tệp minh chứng (${sizeKb} KB)`,
+            detail: `Đã lưu tệp minh chứng - Dung lượng: ${sizeKb} KB`,
           },
         );
       }

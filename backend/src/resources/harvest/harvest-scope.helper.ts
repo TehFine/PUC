@@ -393,12 +393,18 @@ export async function updateGrowingZoneStatusHelper(
     [cleanCode, dto.status, dto.statusNote ?? null, nextGaccCode, nextMardApprovedOn, nextGaccApprovedOn, nextValidUntil],
   );
 
+  const zoneStatusLabels: Record<string, string> = {
+    active: "Đang hoạt động",
+    suspended: "Tạm dừng",
+    revoked: "Đã thu hồi",
+    pending: "Chờ thẩm định",
+  };
   await audit.write(
     { ip, user },
     {
       action: "Cập nhật trạng thái mã vùng trồng",
       object: `PUC ${cleanCode}`,
-      detail: `Trạng thái: ${dto.status}${dto.statusNote ? ` - ${dto.statusNote}` : ""}`,
+      detail: `Trạng thái: ${zoneStatusLabels[dto.status] || dto.status}${dto.statusNote ? ` - Ghi chú: ${dto.statusNote}` : ""}`,
     },
   );
 
@@ -671,7 +677,7 @@ export async function createFieldAuditPassHelper(
     {
       action: "Cấp thẻ Đoàn thẩm định thực địa",
       object: code,
-      detail: `${dto.delegationName.trim()} - Hiệu lực ${durationHours}h (${zoneCode || "Toàn xã"})`,
+      detail: `Đoàn thẩm định: ${dto.delegationName.trim()} - Hiệu lực: ${durationHours} giờ - Phạm vi: ${zoneCode || "Toàn xã"}`,
     },
   );
 

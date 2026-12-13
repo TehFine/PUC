@@ -159,12 +159,18 @@ export class TrainingService extends BaseCrudService {
       );
       await client.query("COMMIT");
 
+      const attendanceLabels: Record<string, string> = {
+        registered: "Đã đăng ký",
+        attended: "Có mặt",
+        absent: "Vắng mặt",
+        cancelled: "Đã hủy",
+      };
       await this.audit.write(
         { ip, user },
         {
           action: "Cập nhật điểm danh tập huấn",
           object: `Đăng ký #${registrationId}`,
-          detail: `Khóa #${courseId}: ${dto.status}`,
+          detail: `Mã khóa học: #${courseId} - Điểm danh: ${attendanceLabels[dto.status] || dto.status}`,
         },
       );
       return camelRow(rows[0]);
