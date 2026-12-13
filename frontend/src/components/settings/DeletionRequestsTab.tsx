@@ -259,7 +259,7 @@ export default function DeletionRequestsTab({
                     <span className="admin-audit-row-main">
                       <strong className="admin-diary-hh">{r.targetName}</strong>
                       <span className="admin-audit-row-sub">
-                        {r.targetCode}, bởi {r.requestedByName} ({requesterRoleText})
+                        {r.targetCode}, bởi {requesterRoleText} {r.requestedByName}
                       </span>
                     </span>
                     <span className="admin-diary-right admin-hh-right">
@@ -371,9 +371,14 @@ export default function DeletionRequestsTab({
             )}
             <div className="admin-detail-list-row">
               <span className="admin-detail-list-label">Người đề nghị</span>
+              <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
+                {viewing.requestedByName}
+              </div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Chức vụ người đề nghị</span>
               <div className="admin-detail-list-value">
-                <strong>{viewing.requestedByName}</strong> (
-                {ROLE_LABELS[viewing.requestedByRole] ?? viewing.requestedByRole})
+                {ROLE_LABELS[viewing.requestedByRole] ?? viewing.requestedByRole}
               </div>
             </div>
             <div className="admin-detail-list-row">
@@ -397,12 +402,22 @@ export default function DeletionRequestsTab({
               </div>
             </div>
             {viewing.reviewedByName && (
-              <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Phó HTX xét duyệt</span>
-                <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
-                  <strong>{viewing.reviewedByName}</strong> ({formatDateTimeVn(viewing.reviewedAt)})
+              <>
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Người xét duyệt</span>
+                  <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
+                    {viewing.reviewedByName}
+                  </div>
                 </div>
-              </div>
+                {viewing.reviewedAt && (
+                  <div className="admin-detail-list-row">
+                    <span className="admin-detail-list-label">Thời gian xét duyệt</span>
+                    <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                      {formatDateTimeVn(viewing.reviewedAt)}
+                    </div>
+                  </div>
+                )}
+              </>
             )}
             {viewing.reviewNote && (
               <div className="admin-detail-list-row">
@@ -422,7 +437,7 @@ export default function DeletionRequestsTab({
                   maxLength={500}
                   value={reviewNote}
                   onChange={setReviewNote}
-                  placeholder="Ghi chú căn cứ đồng ý xóa hoặc lý do từ chối (tùy chọn)..."
+                  placeholder="Ghi chú căn cứ đồng ý xóa hoặc lý do từ chối..."
                 />
               </div>
             )}
@@ -434,7 +449,7 @@ export default function DeletionRequestsTab({
                 padding: "10px 12px",
                 borderRadius: 6,
                 border: "none",
-                background: "#f7f7f5",
+                background: "var(--bg-card, #f8f8f8)",
                 fontSize: 12.5,
                 color: "#5f6d66",
                 lineHeight: 1.45,

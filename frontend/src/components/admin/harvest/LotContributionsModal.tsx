@@ -94,7 +94,7 @@ export default function LotContributionsModal({
     const wKg = toNumber(weightKg);
     if (!hId) return setLocalError("Vui lòng chọn hộ nông dân đóng góp.");
     if (wKg === undefined || Number.isNaN(wKg) || wKg <= 0) {
-      return setLocalError("Khối lượng đóng góp (kg) phải lớn hơn 0.");
+      return setLocalError("Khối lượng đóng góp phải lớn hơn 0.");
     }
     setLocalError(null);
     if ((await addMutation.run()) !== undefined) {
@@ -135,7 +135,7 @@ export default function LotContributionsModal({
           style={{
             marginBottom: 16,
             paddingBottom: 16,
-            borderBottom: "1px solid rgba(20, 55, 47, 0.1)",
+            borderBottom: "1px solid var(--border)",
           }}
         >
           <div style={{ fontWeight: 600, fontSize: 13.5, color: "#14372f", marginBottom: 2 }}>
@@ -153,7 +153,7 @@ export default function LotContributionsModal({
               placeholder="Chọn hộ dân"
               options={households.rows.map((h) => ({
                 value: String(h.id),
-                label: `${h.code} - ${h.name}${h.villageName ? ` (${h.villageName})` : ""}`,
+                label: `${h.code} - ${h.name}${h.villageName ? `, ${h.villageName}` : ""}`,
               }))}
             />
             {plotOptions.length > 0 ? (
@@ -163,7 +163,7 @@ export default function LotContributionsModal({
                 onChange={setPlotCode}
                 options={plotOptions.map((p) => ({
                   value: p.plotCode,
-                  label: `${p.plotCode}${p.variety ? ` (${p.variety})` : ""}${p.zoneCode ? ` - ${p.zoneCode}` : ""}`,
+                  label: `${p.plotCode}${p.variety ? `, ${p.variety}` : ""}${p.zoneCode ? ` - ${p.zoneCode}` : ""}`,
                 }))}
               />
             ) : (
@@ -176,7 +176,7 @@ export default function LotContributionsModal({
               />
             )}
             <NumberField
-              label="Khối lượng (kg)"
+              label="Khối lượng tính bằng kg"
               required
               value={weightKg}
               onChange={setWeightKg}
@@ -212,7 +212,7 @@ export default function LotContributionsModal({
         }}
       >
         <span>
-          Nguồn thu mua: <strong>{distinctHouseholds} hộ ({rows.length} thửa)</strong>
+          Nguồn thu mua: <strong>{distinctHouseholds} hộ, {rows.length} thửa</strong>
         </span>
         <span>
           Tổng cộng: <strong>{formatVn(totalKg, 1)} kg</strong>

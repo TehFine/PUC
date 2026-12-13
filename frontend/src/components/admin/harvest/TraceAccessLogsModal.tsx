@@ -45,7 +45,7 @@ export default function TraceAccessLogsModal({
         style={{
           padding: "10px 13px",
           borderRadius: 8,
-          background: "#f8faf8",
+          background: "var(--bg-card, #f8f8f8)",
           border: "none",
           fontSize: 12.5,
           lineHeight: 1.5,
@@ -53,7 +53,7 @@ export default function TraceAccessLogsModal({
           marginBottom: 14,
         }}
       >
-        Mọi lượt quét hoặc tra cứu mã QR có đăng nhập đều được hệ thống ghi nhận tự động (người xem, vai trò, mã lô, thời điểm và kết quả kiểm tra phạm vi) để làm bằng chứng đối chiếu minh bạch.
+        Mọi lượt quét hoặc tra cứu mã QR có đăng nhập đều được hệ thống ghi nhận tự động gồm người xem, vai trò, mã lô, thời điểm và kết quả kiểm tra phạm vi để làm bằng chứng đối chiếu minh bạch.
       </div>
 
       <SearchFilterBar
@@ -68,8 +68,8 @@ export default function TraceAccessLogsModal({
             value: scopeFilter,
             allLabel: "Tất cả kết quả phạm vi",
             options: [
-              { value: "true", label: "Đúng phạm vi (Cấp chi tiết)" },
-              { value: "false", label: "Ngoài phạm vi (Từ chối chi tiết)" },
+              { value: "true", label: "Đúng phạm vi, cấp chi tiết" },
+              { value: "false", label: "Ngoài phạm vi, từ chối chi tiết" },
             ],
             onChange: (next) => setScopeFilter(next as "" | "true" | "false"),
           },
@@ -105,8 +105,9 @@ export default function TraceAccessLogsModal({
                 </td>
                 <td>
                   <div style={{ fontWeight: 500, fontSize: 13 }}>{r.fullName}</div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
-                    {r.username} {r.ip ? `(${r.ip})` : ""}
+                  <div style={{ fontSize: 11.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                    {r.username}
+                    {r.ip ? `, IP ${r.ip}` : ""}
                   </div>
                 </td>
                 <td style={{ fontSize: 12 }}>
@@ -119,12 +120,12 @@ export default function TraceAccessLogsModal({
                 </td>
                 <td style={{ fontSize: 12 }}>
                   {r.viewerTier === "authority"
-                    ? "Cấp 3 (Quản lý)"
+                    ? "Cấp 3, Quản lý"
                     : r.viewerTier === "enterprise"
-                      ? "Cấp 2 (Doanh nghiệp)"
+                      ? "Cấp 2, Doanh nghiệp"
                       : r.viewerTier === "field_audit"
-                        ? "Thẩm định thực địa (Thẻ Đoàn)"
-                        : "Cấp 1 (Công khai)"}
+                        ? "Thẩm định thực địa"
+                        : "Cấp 1, Công khai"}
                 </td>
                 <td>
                   <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>

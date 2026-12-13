@@ -33,9 +33,7 @@ function cleanScopeText(raw: string): string {
 function formatAccountScope(a: AccountRecord): string {
   if (a.role === "enterprise") {
     if (a.enterpriseName) {
-      return cleanScopeText(
-        `${a.enterpriseName}${a.enterprisePackhouseCode ? ` (${a.enterprisePackhouseCode})` : ""}`,
-      );
+      return cleanScopeText(a.enterpriseName);
     }
     return "Chưa gắn doanh nghiệp";
   }
@@ -223,8 +221,8 @@ export default function AccountsTab({
                       <strong className="admin-diary-hh">{a.fullName}</strong>
                       <span className="admin-audit-row-sub">
                         {a.username}
-                        {isLocked ? " (Đã khóa)" : ""}
-                        {pendingDel ? " (Chờ Phó HTX duyệt xóa)" : ""}
+                        {isLocked ? ", Đã khóa" : ""}
+                        {pendingDel ? ", Chờ Phó HTX duyệt xóa" : ""}
                       </span>
                     </span>
                     <span className="admin-diary-right admin-hh-right">
@@ -342,6 +340,12 @@ export default function AccountsTab({
               <span className="admin-detail-list-label">Phạm vi truy xuất</span>
               <div className="admin-detail-list-value">{formatAccountScope(viewing)}</div>
             </div>
+            {viewing.role === "enterprise" && viewing.enterprisePackhouseCode && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Mã cơ sở đóng gói</span>
+                <div className="admin-detail-list-value is-code">{viewing.enterprisePackhouseCode}</div>
+              </div>
+            )}
             <div className="admin-detail-list-row">
               <span className="admin-detail-list-label">Xác thực 2 lớp</span>
               <div
@@ -443,8 +447,8 @@ export default function AccountsTab({
           title="Đăng xuất từ xa các phiên"
           message={
             <>
-              Xác nhận thu hồi toàn bộ phiên đăng nhập của tài khoản <strong>{revokingAccount.fullName}</strong> (
-              <code>{revokingAccount.username}</code>)?
+              Xác nhận thu hồi toàn bộ phiên đăng nhập của tài khoản <strong>{revokingAccount.fullName}</strong>, tên đăng nhập{" "}
+              <code>{revokingAccount.username}</code>?
             </>
           }
           path={`/accounts/${revokingAccount.id}/revoke-sessions`}
@@ -480,8 +484,8 @@ export default function AccountsTab({
           title="Đặt lại xác thực 2 lớp"
           message={
             <>
-              Xác nhận xóa cấu hình xác thực 2 lớp hiện tại của tài khoản <strong>{resetting2faAccount.fullName}</strong> (
-              <code>{resetting2faAccount.username}</code>)?
+              Xác nhận xóa cấu hình xác thực 2 lớp hiện tại của tài khoản <strong>{resetting2faAccount.fullName}</strong>, tên đăng nhập{" "}
+              <code>{resetting2faAccount.username}</code>?
             </>
           }
           path={`/accounts/${resetting2faAccount.id}/reset-2fa`}

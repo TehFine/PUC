@@ -13,6 +13,7 @@ import {
   requestHarvestTab,
   requestJournalTab,
   requestSystemTab,
+  requestTestingTab,
 } from "@/components/admin/shared/counts-events";
 import { DrawerSummaryFooter, EmptyState, Sheet } from "@/components/portal/ui";
 import { refreshMountedApiQueries } from "@/hooks/use-api";
@@ -47,7 +48,7 @@ function formatDiaryNotificationBody(item: NotificationItem): string | null {
   const [, prefix, workDate] = trailingDateOnly;
   return workDate === createdDate
     ? prefix.trim()
-    : `${prefix.trim()} (ngày thực hiện ${workDate})`;
+    : `${prefix.trim()}, ngày thực hiện ${workDate}`;
 }
 
 const BroadcastNoticeModal = dynamic(
@@ -209,14 +210,23 @@ function navigateAdminNotification(
     return;
   }
   if (
-    link.includes("section=registrations") ||
     link.includes("section=schedule") ||
+    link.includes("sub=schedule") ||
+    (item.kind === "schedule" && !link.includes("minutes"))
+  ) {
+    requestTestingTab("schedule");
+    return;
+  }
+  if (link.includes("section=minutes") || link.includes("sub=minutes") || link.includes("minutes")) {
+    requestTestingTab("minutes");
+    return;
+  }
+  if (
+    link.includes("section=registrations") ||
     link.includes("section=approval") ||
     item.kind === "approval"
   ) {
     if (link.includes("registration")) requestApprovalTab("registrations");
-    else if (link.includes("schedule")) requestApprovalTab("schedule");
-    else if (link.includes("minutes")) requestApprovalTab("minutes");
     else requestApprovalTab("pending");
     return;
   }
@@ -227,7 +237,7 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("section=testing") || item.kind === "lab") {
-    requestAdminNavigate("testing");
+    requestTestingTab("tests");
     return;
   }
   if (link.includes("section=journal")) {
@@ -284,10 +294,6 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
     typeof notifications.data?.unread === "number"
       ? Math.max(unreadItems.length, notifications.data.unread)
       : unreadItems.length;
-  const readTotal =
-    typeof notifications.data?.read === "number"
-      ? Math.max(readItems.length, notifications.data.read)
-      : readItems.length;
   const visibleItems = filter === "unread" ? unreadItems : readItems;
 
   useEffect(() => {
@@ -463,9 +469,8 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                       aria-selected={filter === "unread"}
                       className={`tab-btn ${filter === "unread" ? "active" : ""}`}
                       onClick={() => setFilter("unread")}
-                      style={{ fontVariantNumeric: "tabular-nums" }}
                     >
-                      Chưa đọc ({unread})
+                      Chưa đọc
                     </button>
                     <button
                       type="button"
@@ -473,9 +478,8 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                       aria-selected={filter === "read"}
                       className={`tab-btn ${filter === "read" ? "active" : ""}`}
                       onClick={() => setFilter("read")}
-                      style={{ fontVariantNumeric: "tabular-nums" }}
                     >
-                      Đã đọc ({readTotal})
+                      Đã đọc
                     </button>
                   </div>
 

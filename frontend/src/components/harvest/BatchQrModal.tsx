@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import QRCode from "qrcode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
@@ -249,8 +250,6 @@ export default function BatchQrModal({ lot, onClose }: Props) {
     });
   };
 
-  const boxCount = items.filter((it) => it.itemType === "box").length;
-  const fruitCount = items.filter((it) => it.itemType === "fruit").length;
   const filteredItems = items.filter((it) => it.itemType === itemType);
 
   const handleExportExcel = () => {
@@ -261,13 +260,13 @@ export default function BatchQrModal({ lot, onClose }: Props) {
       "Mã lô hàng",
       "Mã định danh Serial",
       "Token chống giả",
-      "Mã vùng trồng (PUC)",
-      "Mã cơ sở đóng gói (PHC)",
+      "Mã vùng trồng PUC",
+      "Mã cơ sở đóng gói PHC",
       "Loại tem",
       "Hạng",
-      "Khối lượng (kg)",
+      "Khối lượng kg",
       "Mức sửa lỗi QR",
-      "Đường dẫn truy xuất (/t/token)",
+      "Đường dẫn truy xuất",
     ];
     const rows = filteredItems.map((item, idx) => {
       const tokenOrSerial = item.qrToken || item.serialCode;
@@ -349,7 +348,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
               onPointerDown={(e) => e.stopPropagation()}
               aria-label="Đóng"
             >
-              <span aria-hidden="true">&times;</span>
+              <CloseCircleIcon size={32} />
             </button>
           </div>
         </div>
@@ -366,7 +365,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 className={`type-btn ${itemType === "box" ? "active" : ""}`}
                 onClick={() => handleTypeChange("box")}
               >
-                Tem thùng ({boxCount})
+                Tem thùng
               </button>
               <button
                 type="button"
@@ -375,7 +374,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 className={`type-btn ${itemType === "fruit" ? "active" : ""}`}
                 onClick={() => handleTypeChange("fruit")}
               >
-                Tem quả ({fruitCount})
+                Tem quả
               </button>
             </div>
 
@@ -386,8 +385,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 onChange={(e) => setEccLevel(e.target.value as "Q" | "M")}
                 aria-label="Độ nét mã QR"
               >
-                <option value="Q">Mức Q (chống mờ kho lạnh)</option>
-                <option value="M">Mức M (tiêu chuẩn)</option>
+                <option value="Q">Mức Q, chống mờ kho lạnh</option>
+                <option value="M">Mức M, tiêu chuẩn</option>
               </select>
               <button
                 type="button"
@@ -438,14 +437,14 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                     value={grade}
                     onChange={(e) => setGrade(e.target.value as "A" | "B" | "C")}
                   >
-                    <option value="A">Hạng A (Xuất khẩu)</option>
+                    <option value="A">Hạng A xuất khẩu</option>
                     <option value="B">Hạng B</option>
                     <option value="C">Hạng C</option>
                   </select>
                 </div>
 
                 <div className="gen-form-group gen-col-weight">
-                  <label htmlFor={`${titleId}-weight`}>Khối lượng (kg)</label>
+                  <label htmlFor={`${titleId}-weight`}>Khối lượng tính bằng kg</label>
                   <input
                     id={`${titleId}-weight`}
                     type="number"
@@ -476,8 +475,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           <div className="batch-qr-preview-area">
             <div className="preview-header no-print">
               <div className="preview-head-row">
-                <strong>Xem trước ({filteredItems.length} tem)</strong>
-                <span className="preview-spec">Tương phản cao, mức {eccLevel}</span>
+                <strong>Xem trước dải tem</strong>
+                <span className="preview-spec">
+                  {filteredItems.length} tem, tương phản cao mức {eccLevel}
+                </span>
               </div>
               <p className="preview-sub">
                 Cỡ QR tối thiểu {itemType === "fruit" ? "2,2 x 2,2 cm" : "2,8 x 2,8 cm"}, in decal nhựa chịu ẩm và quét thử trước khi in.
@@ -504,8 +505,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                       style={{
                         padding: 12,
                         borderRadius: 6,
-                        background: "#ffffff",
-                        border: "1px solid #e2e5e3",
+                        background: "var(--bg-card, #f8f8f8)",
+                        border: "none",
                         display: "flex",
                         alignItems: "center",
                         gap: 12,
@@ -622,11 +623,11 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                                 </span>
                               </div>
                               <div className="box-field">
-                                <span className="lbl">Mã vùng trồng (PUC):</span>
+                                <span className="lbl">Mã vùng trồng PUC:</span>
                                 <strong className="val">{itemPucCode}</strong>
                               </div>
                               <div className="box-field">
-                                <span className="lbl">Mã đóng gói (PHC):</span>
+                                <span className="lbl">Mã đóng gói PHC:</span>
                                 <strong className="val">{itemPhcCode}</strong>
                               </div>
                               <div className="box-field">
@@ -707,14 +708,14 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         }
 
         .batch-qr-modal {
-          background: #eeeef2;
+          background: rgba(255, 255, 255, 0.996);
           width: 100%;
           max-width: 100%;
           height: auto;
           max-height: min(92dvh, calc(100dvh - 16px));
           display: flex;
           flex-direction: column;
-          border-radius: 8px 8px 0 0;
+          border-radius: var(--r-lg) var(--r-lg) 0 0;
           border-top: none;
           box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
           overflow: hidden;
@@ -737,11 +738,11 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             min-height: 100dvh;
             max-height: 100dvh;
             margin: 0;
-            border-radius: 8px 0 0 8px;
+            border-radius: var(--r-lg) 0 0 var(--r-lg);
             border: none;
             outline: none;
             overflow: hidden;
-            box-shadow: -16px 0 40px rgba(15, 23, 42, 0.14);
+            box-shadow: -16px 0 48px rgba(15, 23, 42, 0.16), -1px 0 0 rgba(15, 23, 42, 0.06);
             animation: bqr-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
           }
         }
@@ -752,7 +753,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           z-index: 6;
           isolation: isolate;
           flex-shrink: 0;
-          background: #eeeef2;
+          background: transparent;
+          border-top-left-radius: inherit;
+          border-top-right-radius: inherit;
           border-bottom: none;
           touch-action: pinch-zoom;
         }
@@ -769,8 +772,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           pointer-events: none;
           background: linear-gradient(
             180deg,
-            rgba(238, 238, 242, 0.92) 0%,
-            rgba(238, 238, 242, 0) 100%
+            rgba(255, 255, 255, 0.92) 0%,
+            rgba(255, 255, 255, 0) 100%
           );
         }
 
@@ -816,26 +819,27 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           width: 36px;
           height: 36px;
           padding: 0;
-          border-radius: 6px;
+          border-radius: 50%;
           border: none;
           outline: none;
-          background: #ffffff;
-          box-shadow: var(--shadow-card-sm);
+          background: transparent;
+          box-shadow: none;
           display: inline-flex;
           align-items: center;
           justify-content: center;
           cursor: pointer;
-          color: #14372f;
-          font-size: 20px;
+          color: #121212;
+          --close-circle-bg: rgba(18, 18, 18, 0.08);
           line-height: 1;
           flex-shrink: 0;
-          transition: background-color 160ms ease, box-shadow 160ms ease;
+          transition: opacity 160ms ease;
         }
 
         @media (hover: hover) and (pointer: fine) {
           .batch-qr-close:hover {
-            background: #f7f7f5;
-            box-shadow: var(--shadow-btn-hover, var(--shadow-card-sm));
+            background: transparent;
+            box-shadow: none;
+            opacity: 0.78;
           }
         }
 
@@ -853,7 +857,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           touch-action: pan-y pinch-zoom;
           display: flex;
           flex-direction: column;
-          background: #eeeef2;
+          background: transparent;
+          border-bottom-left-radius: inherit;
+          border-bottom-right-radius: inherit;
         }
 
         /* ─── Thanh chuyển chế độ và nút thao tác ─── */
@@ -861,12 +867,12 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           margin: 14px 16px 12px;
           padding: 12px 16px;
           border: none;
-          border-radius: 8px;
-          box-shadow: var(--shadow-card);
+          border-radius: var(--r-md);
+          box-shadow: none;
           display: flex;
           flex-direction: column;
           gap: 10px;
-          background: #ffffff;
+          background: var(--bg-card, #f8f8f8);
           flex-shrink: 0;
         }
 
@@ -881,10 +887,10 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 2px;
-          background: #ededec;
+          background: #e8e8e8;
           border: none;
           padding: 3px;
-          border-radius: 8px;
+          border-radius: calc(var(--r-btn-sm) + 3px);
         }
 
         .type-btn {
@@ -896,7 +902,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           outline: none;
           background: transparent;
           color: #6e7471;
-          border-radius: var(--r-inset);
+          border-radius: var(--r-btn-sm);
           cursor: pointer;
           display: inline-flex;
           align-items: center;
@@ -947,9 +953,9 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           width: 100%;
           height: 38px;
           min-height: 38px;
-          background-color: var(--bg-page, #eeeef2);
+          background-color: #ffffff;
           border: none;
-          border-radius: 6px;
+          border-radius: var(--r-btn);
           padding: 0 12px;
           color: #121212;
           font-size: 13px;
@@ -976,7 +982,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         .bqr-select:focus,
         .bqr-input:focus {
-          background-color: var(--bg-page, #eeeef2);
+          background-color: #ffffff;
           outline: none;
         }
 
@@ -984,7 +990,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           height: 38px;
           min-height: 38px;
           padding: 0 14px;
-          border-radius: 6px;
+          border-radius: var(--r-btn);
           font-size: 13px;
           font-weight: 600;
           font-family: inherit;
@@ -1030,15 +1036,18 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         /* ─── Khung cấp mới dải tem ─── */
         .batch-qr-gen-panel {
+          margin: 0 16px 4px;
           padding: 14px 16px;
-          background: #ffffff;
-          border-bottom: 1px solid #e2e5e3;
+          border-radius: var(--r-md);
+          background: var(--bg-card, #f8f8f8);
+          border-bottom: none;
           flex-shrink: 0;
         }
 
         @media screen and (min-width: 760px) {
           .batch-qr-gen-panel {
-            padding: 14px 24px 16px;
+            margin: 0 24px 6px;
+            padding: 14px 20px 16px;
           }
         }
 
@@ -1122,7 +1131,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-preview-area {
           padding: 16px 16px calc(20px + var(--popup-box-safe-b, 0px));
           flex: 1;
-          background: #f7f7f5;
+          background: transparent;
         }
 
         @media screen and (min-width: 760px) {
@@ -1174,11 +1183,11 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-empty {
           text-align: center;
           padding: 36px 16px;
-          background: #ffffff;
+          background: var(--bg-card, #f8f8f8);
           border: none;
           outline: none;
-          border-radius: 8px;
-          box-shadow: var(--shadow-card);
+          border-radius: var(--r-md);
+          box-shadow: none;
           color: #5f6d66;
           font-size: 13px;
           line-height: 1.55;

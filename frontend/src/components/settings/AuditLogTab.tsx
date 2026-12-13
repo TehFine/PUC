@@ -10,7 +10,9 @@ import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { useApiList } from "@/hooks/use-api";
 import { daysSince } from "@/lib/portal-labels";
 import type { AuditLogRecord } from "@/types/accounts";
+import type { Role } from "@/types/api";
 import { formatDate } from "@/utils/format";
+import { ROLE_LABELS } from "./settings-data";
 
 const PAGE_SIZE = 20;
 
@@ -20,6 +22,40 @@ interface AuditDayGroup {
   items: AuditLogRecord[];
 }
 
+interface AuditDetailRow {
+  label: string;
+  value: string;
+  tabular?: boolean;
+}
+
+const EXTRA_ROLE_LABELS: Record<string, string> = {
+  ...ROLE_LABELS,
+  delegation_guest: "Đoàn công tác",
+  field_auditor: "Đoàn thẩm định thực địa",
+};
+
+const RAW_VALUE_TRANSLATIONS: Record<string, string> = {
+  password: "Mật khẩu tài khoản",
+  google: "Tài khoản Google",
+  active: "Đang hoạt động",
+  suspended: "Tạm dừng",
+  revoked: "Đã thu hồi",
+  pending: "Đang chờ duyệt",
+  approved: "Đã phê duyệt",
+  rejected: "Đã từ chối",
+  box: "Tem thùng đóng gói",
+  fruit: "Tem trái sầu riêng",
+  record: "Theo hồ sơ quét",
+  zone: "Theo mã vùng trồng",
+  coop: "Toàn Hợp tác xã",
+  single_target: "Theo hồ sơ quét",
+  puc_zone: "Theo mã vùng trồng",
+  registered: "Đã đăng ký",
+  attended: "Có mặt",
+  absent: "Vắng mặt",
+  cancelled: "Đã hủy",
+};
+
 function resolveActionTone(action: string): string {
   if (/thất bại|cảnh báo|khóa|xóa|từ chối|thu hồi/i.test(action)) return "#b91c1c";
   if (/duyệt|tạo mới|bật|kích hoạt|mở/i.test(action)) return "#15803d";
@@ -27,15 +63,274 @@ function resolveActionTone(action: string): string {
   return "#5f6d66";
 }
 
-function formatSafeAuditDetail(detail: string | null | undefined): string {
-  if (!detail) return "-";
-  const trimmed = detail.trim();
-  if (!trimmed) return "-";
-  if (/^Trường\s*:/i.test(trimmed)) return "Đã cập nhật thông tin hồ sơ";
-  if (trimmed.startsWith("{") && trimmed.endsWith("}")) return "Theo bộ lọc phạm vi quản lý";
-  if (/bộ lọc:\s*\{.*\}$/i.test(trimmed)) return "Bản kiểm toán theo phạm vi quản lý";
-  if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+\s*\(\d+\s*bytes\)$/i.test(trimmed)) return "Đã lưu tệp minh chứng";
+function normalizeAuditActionDisplay(action: string): string {
+  return action
+    .replace(/\s*\(F12\)/gi, "")
+    .replace(/\s*\(ngoài phạm vi\)/gi, " ngoài phạm vi")
+    .replace(/\s*\(chờ duyệt\)/gi, " chờ duyệt")
+    .replace(/\s*\(xác minh CCCD\)/gi, " qua xác minh CCCD")
+    .replace(/\s*\(2FA\)/gi, " OTP")
+    .replace(/\s*\(OTP\)/gi, " OTP")
+    .replace(/\s*\(mã dự phòng\)/gi, " bằng mã dự phòng")
+    .trim();
+}
+
+function normalizeAuditActorDisplay(actor: string | null | undefined): string {
+  if (!actor || !actor.trim()) return "Hệ thống";
+  return actor.replace(/Khách\s*\(chưa xác thực\)/i, "Khách chưa xác thực").trim();
+}
+
+function translateRawToken(val: string): string {
+  const trimmed = val.trim();
+  if (!trimmed) return trimmed;
+  if (EXTRA_ROLE_LABELS[trimmed as Role] || EXTRA_ROLE_LABELS[trimmed]) {
+    return EXTRA_ROLE_LABELS[trimmed];
+  }
+  const lower = trimmed.toLowerCase();
+  if (RAW_VALUE_TRANSLATIONS[lower]) {
+    return RAW_VALUE_TRANSLATIONS[lower];
+  }
   return trimmed;
+}
+
+function looksTabularValue(label: string, value: string): boolean {
+  if (/mã|ip|phiên|ngày|thời|hiệu lực|số lượng|khối lượng|sản lượng|diện tích|số cây|dung lượng|seri|độ trễ/i.test(label)) {
+    return true;
+  }
+  return /\d{2,}/.test(value);
+}
+
+function splitAuditObject(rawObject: string | null | undefined): {
+  primaryObject: string;
+  extraRows: AuditDetailRow[];
+} {
+  if (!rawObject || !rawObject.trim()) {
+    return { primaryObject: "-", extraRows: [] };
+  }
+  const trimmed = rawObject.trim();
+  const match = /^(.+?)\s*\(([^()]+)\)$/.exec(trimmed);
+  if (!match) {
+    return { primaryObject: trimmed, extraRows: [] };
+  }
+  const mainPart = match[1].trim();
+  const parenPart = match[2].trim();
+  if (!parenPart) {
+    return { primaryObject: mainPart, extraRows: [] };
+  }
+  if (/^vụ\s+/i.test(parenPart)) {
+    return {
+      primaryObject: mainPart,
+      extraRows: [{ label: "Mùa vụ", value: parenPart.replace(/^vụ\s+/i, "").trim(), tabular: true }],
+    };
+  }
+  if (/^#\d+$/.test(parenPart)) {
+    return {
+      primaryObject: mainPart,
+      extraRows: [{ label: "Mã bản ghi", value: parenPart, tabular: true }],
+    };
+  }
+  return {
+    primaryObject: mainPart,
+    extraRows: [{ label: "Mã định danh", value: translateRawToken(parenPart), tabular: true }],
+  };
+}
+
+function preprocessAuditDetail(rawDetail: string): string {
+  let s = rawDetail.trim();
+  s = s
+    .replace(/Công khai\s*\(Người tiêu dùng\s*&\s*Nhà nhập khẩu\)/gi, "Công khai")
+    .replace(/Doanh nghiệp\s*\(Cơ sở đóng gói\s*&\s*Phân phối\)/gi, "Doanh nghiệp liên kết")
+    .replace(/Cơ quan quản lý\s*\(Chi cục,\s*Xã\s*&\s*Thanh tra\)/gi, "Cơ quan quản lý");
+
+  s = s.replace(/\(\s*vai trò\s*:\s*([^()]+)\)/gi, (_m, roleRaw: string) => {
+    return ` - Vai trò: ${translateRawToken(roleRaw)}`;
+  });
+
+  s = s.replace(
+    /Thuộc phạm vi Hợp tác xã\s*\(([^()]+)\)/gi,
+    (_m, code: string) => `Thuộc phạm vi Hợp tác xã - Mã đơn vị: ${code.trim()}`,
+  );
+  s = s.replace(
+    /Ngoài phạm vi Hợp tác xã quản lý\s*\(([^()]+)\)/gi,
+    (_m, code: string) => `Ngoài phạm vi Hợp tác xã quản lý - Mã đơn vị: ${code.trim()}`,
+  );
+  s = s.replace(
+    /(Thuộc địa bàn được giao|Ngoài địa bàn được giao|Ngoài địa bàn xã được phân công)\s*\(([^()]+)\)/gi,
+    (_m, prefix: string, area: string) => `${prefix} - Địa bàn: ${area.trim()}`,
+  );
+  s = s.replace(/(?:^|\s-\s)Thuộc lô\s+([A-Za-z0-9_-]+)/gi, " - Mã lô hàng: $1");
+
+  s = s.replace(
+    /\(\s*(làm|phun)\s+([0-9-]+)\s*,\s*khai báo\s+([0-9-]+)\s*,\s*chậm\s+(\d+\s*ngày)\s*\)/gi,
+    (_m, verb: string, doneOn: string, declaredOn: string, delay: string) => {
+      const doneLabel = verb.toLowerCase() === "phun" ? "Ngày phun" : "Ngày thực hiện";
+      return ` - ${doneLabel}: ${doneOn} - Ngày khai báo: ${declaredOn} - Độ trễ khai báo: ${delay}`;
+    },
+  );
+  s = s.replace(
+    /Thực làm\s+([0-9-]+)\s*,\s*khai báo\s+([0-9-]+)\s*\(\s*chậm\s+(\d+\s*ngày)\s*\)/gi,
+    "Ngày thực hiện: $1 - Ngày khai báo: $2 - Độ trễ khai báo: $3",
+  );
+  s = s.replace(/\(\s*bắt đầu chu kỳ\s+([0-9-]+)\s*\)/gi, " - Bắt đầu chu kỳ: $1");
+  s = s.replace(/\(\s*thửa\s+([^()]+)\)/gi, " - Mã thửa: $1");
+  s = s.replace(
+    /(\d+)\s*tem\s*\(\s*(box|fruit)\s*\)/gi,
+    (_m, qty: string, kind: string) => `Số lượng: ${qty} tem - Loại tem: ${translateRawToken(kind)}`,
+  );
+  s = s.replace(
+    /Trần:\s*([0-9.,]+\s*kg)\s*\(\s*([0-9.,]+\s*ha)\s*,\s*([0-9.,]+\s*cây)\s*\)/gi,
+    "Trần sản lượng: $1 - Diện tích: $2 - Số cây: $3",
+  );
+  s = s.replace(
+    /Đã lưu tệp minh chứng\s*\(\s*(\d+\s*KB)\s*\)/gi,
+    "Nội dung: Đã lưu tệp minh chứng - Dung lượng: $1",
+  );
+  s = s.replace(
+    /Hiệu lực\s*(\d+)\s*h\s*\(([^()]+)\)/gi,
+    "Hiệu lực: $1 giờ - Phạm vi: $2",
+  );
+  s = s.replace(
+    /Yêu cầu\s*(#\d+)\s*\(([^()]+)\)/gi,
+    "Mã yêu cầu: $1 - Người yêu cầu: $2",
+  );
+  s = s.replace(
+    /:\s*(\d+\s*tem)\s*\(\s*([A-Za-z0-9_-]+)\s+đến\s+([A-Za-z0-9_-]+)\s*\)/gi,
+    " - Số lượng: $1 - Dải seri: $2 đến $3",
+  );
+  s = s.replace(/\(\s*mã quét\s*:\s*([^()]+)\)/gi, " - Mã quét: $1");
+  s = s.replace(/\(\s*IP\s+([^()]+)\)/gi, " - IP ghi nhận: $1");
+  s = s.replace(/\s*\(F12\)/gi, "");
+  s = s.replace(
+    /,\s*(phạm vi|hiệu lực|cập nhật|lỗi|khối lượng|hạng|ngày)\s*:?\s+/gi,
+    (_m, key: string) => {
+      const cap = key.charAt(0).toUpperCase() + key.slice(1);
+      return ` - ${cap}: `;
+    },
+  );
+  return s;
+}
+
+function parseAuditDetailRows(detail: string | null | undefined, extraFromObject: AuditDetailRow[]): AuditDetailRow[] {
+  const rows: AuditDetailRow[] = [...extraFromObject];
+  if (!detail) {
+    return rows.length > 0 ? rows : [{ label: "Chi tiết", value: "-" }];
+  }
+  const trimmed = detail.trim();
+  if (!trimmed) {
+    return rows.length > 0 ? rows : [{ label: "Chi tiết", value: "-" }];
+  }
+  if (/^Trường\s*:/i.test(trimmed)) {
+    rows.push({ label: "Chi tiết", value: "Đã cập nhật thông tin hồ sơ" });
+    return rows;
+  }
+  if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+    rows.push({ label: "Phạm vi lọc", value: "Theo bộ lọc phạm vi quản lý" });
+    return rows;
+  }
+  if (/bộ lọc:\s*\{.*\}$/i.test(trimmed)) {
+    rows.push({ label: "Chế độ xuất", value: "Bản kiểm toán theo phạm vi quản lý" });
+    return rows;
+  }
+  if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+\s*\(\d+\s*bytes\)$/i.test(trimmed)) {
+    rows.push({ label: "Chi tiết", value: "Đã lưu tệp minh chứng" });
+    return rows;
+  }
+
+  const normalized = preprocessAuditDetail(trimmed);
+  const rawSegments = normalized
+    .split(/\s+(?:-|–)\s+/)
+    .map((part) => part.trim().replace(/\.$/, ""))
+    .filter(Boolean);
+
+  if (rawSegments.length <= 1 && !/^[^:]{2,36}:\s+.+/.test(normalized)) {
+    const singleParen = /^(.+?)\s*\(([^()]+)\)$/.exec(normalized.replace(/\.$/, ""));
+    if (singleParen) {
+      const mainVal = translateRawToken(singleParen[1].trim());
+      const subVal = translateRawToken(singleParen[2].trim());
+      rows.push({ label: "Nội dung", value: mainVal, tabular: looksTabularValue("Nội dung", mainVal) });
+      if (subVal && subVal.toLowerCase() !== mainVal.toLowerCase()) {
+        rows.push({ label: "Thông tin bổ sung", value: subVal, tabular: looksTabularValue("Mã", subVal) });
+      }
+      return rows;
+    }
+    rows.push({
+      label: "Chi tiết",
+      value: translateRawToken(normalized),
+      tabular: looksTabularValue("Chi tiết", normalized),
+    });
+    return rows;
+  }
+
+  rawSegments.forEach((seg, idx) => {
+    const kv = /^([^:]{2,36}):\s*(.+)$/.exec(seg);
+    if (kv) {
+      const rawLabel = kv[1].trim();
+      const label = rawLabel.charAt(0).toUpperCase() + rawLabel.slice(1);
+      const rawVal = kv[2].trim();
+      const parenInVal = /^(.+?)\s*\(([^()]+)\)$/.exec(rawVal);
+      if (parenInVal) {
+        const cleanMain = translateRawToken(parenInVal[1].trim());
+        const cleanSub = translateRawToken(parenInVal[2].trim());
+        rows.push({ label, value: cleanMain, tabular: looksTabularValue(label, cleanMain) });
+        if (cleanSub && cleanSub.toLowerCase() !== cleanMain.toLowerCase()) {
+          rows.push({
+            label: "Thông tin bổ sung",
+            value: cleanSub,
+            tabular: looksTabularValue("Mã", cleanSub),
+          });
+        }
+      } else {
+        const cleanVal = translateRawToken(rawVal);
+        rows.push({ label, value: cleanVal, tabular: looksTabularValue(label, cleanVal) });
+      }
+      return;
+    }
+
+    const openMatch = /^Mở\s+(.+)$/i.exec(seg);
+    if (openMatch) {
+      const cleanVal = translateRawToken(openMatch[1].trim());
+      rows.push({ label: "Cấp quyền", value: cleanVal });
+      return;
+    }
+
+    const parenSeg = /^(.+?)\s*\(([^()]+)\)$/.exec(seg);
+    if (parenSeg) {
+      const firstPart = translateRawToken(parenSeg[1].trim());
+      const secondPart = translateRawToken(parenSeg[2].trim());
+      rows.push({
+        label: idx === 0 ? "Đối tượng liên quan" : "Nội dung",
+        value: firstPart,
+        tabular: looksTabularValue("Nội dung", firstPart),
+      });
+      if (secondPart) {
+        rows.push({
+          label: idx === 0 ? "Đơn vị" : "Thông tin bổ sung",
+          value: secondPart,
+          tabular: looksTabularValue("Mã", secondPart),
+        });
+      }
+      return;
+    }
+
+    const fallbackLabel = idx === 0 ? "Nội dung" : idx === rawSegments.length - 1 ? "Kết quả" : `Thông tin ${idx + 1}`;
+    const cleanSeg = translateRawToken(seg);
+    rows.push({
+      label: fallbackLabel,
+      value: cleanSeg,
+      tabular: looksTabularValue(fallbackLabel, cleanSeg),
+    });
+  });
+
+  return rows.length > 0 ? rows : [{ label: "Chi tiết", value: "-" }];
+}
+
+function formatSafeAuditSummary(detail: string | null | undefined): string {
+  if (!detail) return "-";
+  const rows = parseAuditDetailRows(detail, []);
+  const first = rows[0];
+  if (!first || first.value === "-") return "-";
+  if (first.label === "Chi tiết" || first.label === "Nội dung") return first.value;
+  return `${first.label}: ${first.value}`;
 }
 
 function toLocalDayKey(isoOrRaw: string | null | undefined): string {
@@ -171,8 +466,11 @@ export default function AuditLogTab() {
                 <ul className="admin-diary-day-card" role="list">
                   {group.items.map((log) => {
                     const timeStr = formatTimeShort(log.occurredAt);
-                    const actorLabel = log.userName || "Hệ thống";
-                    const summaryTarget = log.object || formatSafeAuditDetail(log.detail);
+                    const actorLabel = normalizeAuditActorDisplay(log.userName);
+                    const cleanAction = normalizeAuditActionDisplay(log.action);
+                    const { primaryObject } = splitAuditObject(log.object);
+                    const summaryTarget =
+                      primaryObject !== "-" ? primaryObject : formatSafeAuditSummary(log.detail);
                     const subText =
                       summaryTarget && summaryTarget !== "-"
                         ? `${actorLabel}, ${summaryTarget}`
@@ -190,7 +488,7 @@ export default function AuditLogTab() {
                               className="audit-log-action-title"
                               style={{ color: resolveActionTone(log.action) }}
                             >
-                              {log.action}
+                              {cleanAction}
                             </strong>
                             <span className="admin-audit-row-sub">{subText}</span>
                           </span>
@@ -218,67 +516,81 @@ export default function AuditLogTab() {
         </>
       )}
 
-      {viewingLog && (
-        <Modal
-          title="Chi tiết nhật ký thao tác"
-          onClose={() => setViewingLog(null)}
-          width={540}
-          footer={
-            <ModalDismissButton className="btn btn-primary" onFallbackClose={() => setViewingLog(null)}>
-              Đóng
-            </ModalDismissButton>
-          }
-        >
-          <div className="admin-detail-list-card audit-log-detail-card">
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Thời gian</span>
-              <div
-                className="admin-detail-list-value"
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {formatFullAuditTime(viewingLog.occurredAt)}
+      {viewingLog && (() => {
+        const cleanAction = normalizeAuditActionDisplay(viewingLog.action);
+        const actorLabel = normalizeAuditActorDisplay(viewingLog.userName);
+        const { primaryObject, extraRows } = splitAuditObject(viewingLog.object);
+        const detailRows = parseAuditDetailRows(viewingLog.detail, extraRows);
+
+        return (
+          <Modal
+            title="Chi tiết nhật ký thao tác"
+            onClose={() => setViewingLog(null)}
+            width={540}
+            footer={
+              <ModalDismissButton className="btn btn-primary" onFallbackClose={() => setViewingLog(null)}>
+                Đóng
+              </ModalDismissButton>
+            }
+          >
+            <div className="admin-detail-list-card audit-log-detail-card">
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Thời gian</span>
+                <div
+                  className="admin-detail-list-value"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {formatFullAuditTime(viewingLog.occurredAt)}
+                </div>
               </div>
-            </div>
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Người thực hiện</span>
-              <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
-                {viewingLog.userName || "Hệ thống"}
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Người thực hiện</span>
+                <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
+                  {actorLabel}
+                </div>
               </div>
-            </div>
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Hành động</span>
-              <div
-                className="admin-detail-list-value"
-                style={{ fontWeight: 600, color: resolveActionTone(viewingLog.action) }}
-              >
-                {viewingLog.action}
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Hành động</span>
+                <div
+                  className="admin-detail-list-value"
+                  style={{ fontWeight: 600, color: resolveActionTone(viewingLog.action) }}
+                >
+                  {cleanAction}
+                </div>
               </div>
-            </div>
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Đối tượng</span>
-              <div
-                className="admin-detail-list-value"
-                style={{ color: "#256b45", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}
-              >
-                {viewingLog.object || "-"}
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Đối tượng</span>
+                <div
+                  className="admin-detail-list-value"
+                  style={{ color: "#256b45", fontWeight: 600, fontVariantNumeric: "tabular-nums" }}
+                >
+                  {primaryObject}
+                </div>
               </div>
-            </div>
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Địa chỉ IP</span>
-              <div
-                className="admin-detail-list-value"
-                style={{ fontVariantNumeric: "tabular-nums" }}
-              >
-                {viewingLog.ip || "-"}
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Địa chỉ IP</span>
+                <div
+                  className="admin-detail-list-value"
+                  style={{ fontVariantNumeric: "tabular-nums" }}
+                >
+                  {viewingLog.ip || "-"}
+                </div>
               </div>
+              {detailRows.map((row, index) => (
+                <div key={`${row.label}-${index}`} className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">{row.label}</span>
+                  <div
+                    className="admin-detail-list-value"
+                    style={row.tabular ? { fontVariantNumeric: "tabular-nums" } : undefined}
+                  >
+                    {row.value}
+                  </div>
+                </div>
+              ))}
             </div>
-            <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Chi tiết</span>
-              <div className="admin-detail-list-value">{formatSafeAuditDetail(viewingLog.detail)}</div>
-            </div>
-          </div>
-        </Modal>
-      )}
+          </Modal>
+        );
+      })()}
     </div>
   );
 }

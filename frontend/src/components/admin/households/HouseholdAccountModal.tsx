@@ -87,7 +87,7 @@ function validateIssuedPassword(
     return "Mật khẩu cần tối thiểu 8 ký tự.";
   }
   if (pwd.length > 64 || new TextEncoder().encode(pwd).length > 72) {
-    return "Mật khẩu tối đa 64 ký tự (72 byte UTF-8).";
+    return "Mật khẩu tối đa 64 ký tự.";
   }
   if (!/[A-Za-z]/.test(pwd) || !/[0-9]/.test(pwd)) {
     return "Mật khẩu cần có cả chữ cái và chữ số.";
@@ -263,7 +263,7 @@ export default function HouseholdAccountModal({
       .join("\n");
 
     if (await copySensitiveWithAutoClear(text)) {
-      toast.success("Đã sao chép phiếu bàn giao (tự xóa sau 45 giây)");
+      toast.success("Đã sao chép phiếu bàn giao, tự xóa sau 45 giây");
     } else {
       toast.error("Không sao chép tự động được.");
     }
@@ -365,9 +365,16 @@ export default function HouseholdAccountModal({
         noValidate
         onSubmit={(e) => void submit(e)}
       >
-        <p className="hh-acc-lead">
-          {hasExisting ? "Cấp lại" : "Cấp"} tài khoản Cổng hộ dân cho <strong>{household.name}</strong> (<span className="is-num">{household.code}</span>).
-        </p>
+        <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Chủ hộ</span>
+            <div className="admin-detail-list-value">{household.name}</div>
+          </div>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Mã hộ</span>
+            <div className="admin-detail-list-value is-code">{household.code}</div>
+          </div>
+        </div>
 
         <div className="form-group">
           <label htmlFor="issue-acc-username">Tên đăng nhập</label>
@@ -394,7 +401,7 @@ export default function HouseholdAccountModal({
         </div>
 
         <div className="form-group">
-          <label htmlFor="issue-acc-email">Email Google (tùy chọn)</label>
+          <label htmlFor="issue-acc-email">Email Google</label>
           <input
             ref={emailRef}
             id="issue-acc-email"

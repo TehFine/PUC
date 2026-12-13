@@ -40,7 +40,7 @@ export default function RolesTab() {
                 <div className="role-card-name">{roleItem.name}</div>
                 <div className="role-card-count">
                   {isHiddenManagementRole(roleItem.role)
-                    ? "Nhóm quản trị (ẩn ở mục Tài khoản)"
+                    ? "Nhóm quản trị, ẩn ở mục Tài khoản"
                     : accounts.loading
                       ? "Đang tính…"
                       : `${count} tài khoản`}
@@ -49,10 +49,13 @@ export default function RolesTab() {
             </div>
             {roleItem.perms.map((p, j) => (
               <div key={j} className="role-perm">
-                <span style={{ color: p.ok ? "var(--text-primary)" : "var(--text-muted)" }}>{p.label}</span>
+                <span style={{ minWidth: 0, color: p.ok ? "var(--text-primary)" : "var(--text-muted)" }}>{p.label}</span>
                 <span
                   style={{
                     marginLeft: "auto",
+                    flexShrink: 0,
+                    whiteSpace: "nowrap",
+                    textAlign: "right",
                     fontSize: 10.5,
                     fontWeight: 500,
                     color: p.ok ? "var(--green-700)" : "var(--text-muted)",

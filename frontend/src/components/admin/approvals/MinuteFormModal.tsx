@@ -111,32 +111,39 @@ export function MinuteDetailModal({
             <span className="admin-detail-list-label">Kết luận</span>
             <div className="admin-detail-list-value">
               <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
+            </div>
+          </div>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Thời hạn ghi nhận</span>
+            <div className="admin-detail-list-value">
               {minute.isLateEntry ? (
-                <span className="badge badge-gold">Ghi nhận bổ sung (&gt;48h)</span>
+                <span className="badge badge-gold">Ghi nhận bổ sung sau 48 giờ</span>
               ) : (
                 <span className="badge badge-green">Đúng hạn thời gian thực</span>
               )}
             </div>
           </div>
+          {hasCoords && (
+            <>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Tọa độ GPS hiện trường</span>
+                <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  {Number(minute.latitude).toFixed(5)}, {Number(minute.longitude).toFixed(5)}
+                </div>
+              </div>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Đối chiếu ranh giới GIS</span>
+                <div className={`admin-detail-list-value ${minute.gpsVerified ? "is-ok" : ""}`}>
+                  {minute.gpsVerified
+                    ? "Khớp ranh giới thửa đất đăng ký"
+                    : minute.gpsDistanceM != null
+                      ? `Cách ranh giới thửa khoảng ${Math.round(minute.gpsDistanceM)} m`
+                      : "Đã lưu tọa độ định vị thực địa"}
+                </div>
+              </div>
+            </>
+          )}
         </div>
-
-        {hasCoords && (
-          <div style={{ padding: "8px 10px", background: "#ffffff", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 6 }}>
-            <div style={{ fontSize: 11.5, color: "#14532d", fontWeight: 700 }}>
-              Tọa độ GPS hiện trường:{" "}
-              <span style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>
-                {Number(minute.latitude).toFixed(5)}, {Number(minute.longitude).toFixed(5)}
-              </span>
-            </div>
-            <div style={{ fontSize: 11.5, color: minute.gpsVerified ? "#166534" : "#64748b", marginTop: 2 }}>
-              {minute.gpsVerified
-                ? "Đã xác thực khớp ranh giới GIS thửa đất đăng ký"
-                : minute.gpsDistanceM != null
-                  ? `Cách ranh giới thửa khoảng ${Math.round(minute.gpsDistanceM)} m`
-                  : "Đã lưu tọa độ định vị thực địa"}
-            </div>
-          </div>
-        )}
 
         {hasMedia && (
           <div>

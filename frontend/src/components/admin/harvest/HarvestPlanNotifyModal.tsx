@@ -53,7 +53,7 @@ export default function HarvestPlanNotifyModal({
     }
     if (plan.phiSafeOn && harvestDate < plan.phiSafeOn) {
       setLocalError(
-        `Ngày thu hoạch phải từ ngày ${plan.phiSafeOn} trở đi để đảm bảo hết thời gian cách ly thuốc (${plan.lastPesticide || "BVTV"}).`,
+        `Ngày thu hoạch phải từ ngày ${plan.phiSafeOn} trở đi để đảm bảo hết thời gian cách ly thuốc ${plan.lastPesticide || "BVTV"}.`,
       );
       return;
     }
@@ -74,34 +74,49 @@ export default function HarvestPlanNotifyModal({
       submitLabel="Gửi thông báo qua hệ thống"
       width={540}
     >
-      <div
-        style={{
-          marginBottom: 14,
-          padding: "10px 12px",
-          borderRadius: "var(--r-lg)",
-          background: "#f8fafc",
-          fontSize: 13,
-          lineHeight: 1.5,
-          color: "var(--text-secondary)",
-        }}
-      >
-        <div>
-          Hộ canh tác: <strong style={{ color: "#14372f" }}>{plan.householdName}</strong> ({plan.householdCode}) - Thửa{" "}
-          <strong>{plan.plotCode}</strong> ({plan.variety} - {plan.areaHa} ha)
+      <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Hộ canh tác</span>
+          <div className="admin-detail-list-value">{plan.householdName}</div>
         </div>
-        <div style={{ marginTop: 4 }}>
-          Căn cứ tính toán: <strong>{plan.calculationBasis}</strong>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Mã hộ</span>
+          <div className="admin-detail-list-value is-code">{plan.householdCode}</div>
         </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Mã thửa</span>
+          <div className="admin-detail-list-value is-code">{plan.plotCode}</div>
+        </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Giống cây</span>
+          <div className="admin-detail-list-value">{plan.variety}</div>
+        </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Diện tích</span>
+          <div className="admin-detail-list-value">{plan.areaHa} ha</div>
+        </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Căn cứ tính toán</span>
+          <div className="admin-detail-list-value">{plan.calculationBasis}</div>
+        </div>
+        {plan.lastPesticide && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Thuốc phun gần nhất</span>
+            <div className="admin-detail-list-value">{plan.lastPesticide}</div>
+          </div>
+        )}
         {plan.phiSafeOn && (
-          <div style={{ marginTop: 4, color: plan.inIsolation ? "#b45309" : "#166534" }}>
-            An toàn cách ly thuốc BVTV từ ngày: <strong>{plan.phiSafeOn}</strong>
-            {plan.lastPesticide ? ` (${plan.lastPesticide})` : ""}
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Ngày hết cách ly thuốc</span>
+            <div className={`admin-detail-list-value ${plan.inIsolation ? "is-warn" : "is-ok"}`}>
+              {plan.phiSafeOn}
+            </div>
           </div>
         )}
       </div>
 
       <TextField
-        label="Ngày thu hoạch dự kiến (HTX tính toán)"
+        label="Ngày thu hoạch dự kiến"
         type="date"
         required
         value={harvestDate}
@@ -110,7 +125,7 @@ export default function HarvestPlanNotifyModal({
       />
 
       <TextField
-        label="Sản lượng dự kiến thu hái (kg)"
+        label="Sản lượng dự kiến thu hái tính bằng kg"
         inputMode="numeric"
         value={estimatedYield}
         onChange={setEstimatedYield}
@@ -118,7 +133,7 @@ export default function HarvestPlanNotifyModal({
       />
 
       <TextAreaField
-        label="Ghi chú dặn dò gửi hộ dân (tùy chọn)"
+        label="Ghi chú dặn dò gửi hộ dân"
         value={note}
         onChange={setNote}
         rows={3}

@@ -215,7 +215,7 @@ export default function NewsFormModal({
             key={idx}
             data-news-section=""
             style={{
-              background: "var(--bg-input, #f7f9f6)",
+              background: "var(--bg-card, #f8f8f8)",
               border: "none",
               borderRadius: 6,
               padding: "12px 14px",

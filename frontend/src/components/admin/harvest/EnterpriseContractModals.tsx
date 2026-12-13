@@ -85,23 +85,23 @@ export function EnterpriseFormModal({
         <TextField label="Người đại diện" value={representative} onChange={setRepresentative} maxLength={100} />
         <TextField label="Điện thoại" type="tel" value={phone} onChange={setPhone} maxLength={30} />
         <TextField
-          label="Mã cơ sở đóng gói (PHC)"
+          label="Mã cơ sở đóng gói PHC"
           value={packhouseCode}
           onChange={setPackhouseCode}
           maxLength={50}
           placeholder="VD: VN-DLPH-..."
         />
         <TextField
-          label="Mã Hải quan Trung Quốc (GACC)"
+          label="Mã Hải quan Trung Quốc GACC"
           value={gaccCode}
           onChange={setGaccCode}
           maxLength={60}
-          placeholder="Nhập mã GACC đã được phê duyệt (nếu có)"
+          placeholder="Nhập mã GACC đã được phê duyệt"
         />
         <TextField label="Ngày MARD phê duyệt" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
         <TextField label="Ngày GACC phê duyệt" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
         <SelectField
-          label="Trạng thái hiệu lực (kiểm tra thời gian thực khi quét QR)"
+          label="Trạng thái hiệu lực thời gian thực"
           value={status}
           onChange={(v) => setStatus(v as EnterpriseStatus)}
           options={[
@@ -188,7 +188,7 @@ export function ContractFormModal({
         />
         <TextField label="Ngày ký" type="date" required value={signedOn} onChange={setSignedOn} />
         <TextField label="Hiệu lực đến" type="date" required value={validUntil} onChange={setValidUntil} />
-        <NumberField label="Sản lượng cam kết (tấn)" value={targetTons} onChange={setTargetTons} min={0} step={1} />
+        <NumberField label="Sản lượng cam kết tính bằng tấn" value={targetTons} onChange={setTargetTons} min={0} step={1} />
         <TextField label="Đơn giá bảo hiểm / thỏa thuận" value={priceGuarantee} onChange={setPriceGuarantee} placeholder="VD: Sàn 65.000đ/kg" />
         <TextField label="Thị trường mục tiêu" value={market} onChange={setMarket} placeholder="VD: Trung Quốc" />
         <SelectField

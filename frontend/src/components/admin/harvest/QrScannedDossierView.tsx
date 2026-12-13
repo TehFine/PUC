@@ -98,8 +98,8 @@ export default function QrScannedDossierView({
               {result.accessControl.scopeDeniedMessage || "Ngoài phạm vi địa bàn được phân công"}
             </strong>
             <span>
-              Tài khoản {result.accessControl.viewerName} (
-              {result.accessControl.viewerRole ? ROLE_LABELS[result.accessControl.viewerRole] : ""}) chỉ xem được tầng công khai của hồ sơ này.
+              Tài khoản {result.accessControl.viewerName}
+              {result.accessControl.viewerRole ? `, vai trò ${ROLE_LABELS[result.accessControl.viewerRole]}` : ""} chỉ xem được tầng công khai của hồ sơ này.
             </span>
           </div>
         )}

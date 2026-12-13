@@ -124,11 +124,11 @@ export default function ApprovalFormModal({
         </FormGrid>
 
         <SelectField
-          label="Gắn với hộ nông dân (tùy chọn)"
+          label="Gắn với hộ nông dân"
           value={householdId}
           onChange={handleHouseholdChange}
           options={householdOptions}
-          placeholder="— Không gắn hộ cụ thể —"
+          placeholder="Không gắn hộ cụ thể"
         />
 
         <FormGrid>
@@ -168,7 +168,7 @@ export default function ApprovalFormModal({
 
         <FormGrid>
           <TextField
-            label="Mã thửa (plotCode)"
+            label="Mã thửa"
             value={plotCode}
             onChange={setPlotCode}
             placeholder="VD: TH-01"

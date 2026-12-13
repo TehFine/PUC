@@ -112,7 +112,7 @@ export default function IncidentTraceModal({
     if (!clean) {
       setError(
         activeMode === "plot"
-          ? "Vui lòng nhập mã thửa nguồn (ví dụ: TH1-001) để kiểm tra các lô bị ảnh hưởng."
+          ? "Vui lòng nhập mã thửa nguồn để kiểm tra các lô bị ảnh hưởng."
           : "Vui lòng nhập mã lô hàng, mã thùng hoặc token QR để truy ngược thửa nguồn.",
       );
       return;
@@ -189,8 +189,8 @@ export default function IncidentTraceModal({
             onChange={(e) => setQueryInput(e.target.value)}
             placeholder={
               mode === "plot"
-                ? "Nhập mã thửa (VD: EK10-01, TH1-001)"
-                : "Nhập mã lô, mã thùng hoặc mã QR"
+                ? "Nhập mã thửa nguồn..."
+                : "Nhập mã lô, mã thùng hoặc mã QR..."
             }
           />
           <button type="submit" className="btn btn-primary incident-trace-submit" disabled={loading}>
@@ -202,27 +202,32 @@ export default function IncidentTraceModal({
 
       {plotResult && (
         <div>
-          <div
-            style={{
-              padding: "10px 14px",
-              borderRadius: 8,
-              background: plotResult.affectedLots.length > 0 ? "#fef2f2" : "#f0fdf4",
-              border: "none",
-              marginBottom: 14,
-              fontSize: 13,
-            }}
-          >
-            <strong>Thửa tra cứu: {plotResult.queryCode}</strong>
+          <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Thửa tra cứu</span>
+              <div className="admin-detail-list-value is-code">{plotResult.queryCode}</div>
+            </div>
             {plotResult.plotInfo?.householdName && (
-              <span>
-                {" "}
-                - Chủ hộ: <strong>{plotResult.plotInfo.householdName}</strong> ({plotResult.plotInfo.villageName || "HTX Cư Né"})
-              </span>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Chủ hộ</span>
+                <div className="admin-detail-list-value">{plotResult.plotInfo.householdName}</div>
+              </div>
             )}
-            <div style={{ marginTop: 4, color: plotResult.affectedLots.length > 0 ? "#991b1b" : "#166534", fontWeight: 600 }}>
-              {plotResult.affectedLots.length > 0
-                ? `Phát hiện ${plotResult.affectedLots.length} lô thu hoạch có chứa nguyên liệu từ thửa này.`
-                : "Chưa có lô thu hoạch nào nhận nguyên liệu từ thửa đất này."}
+            {plotResult.plotInfo?.villageName && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Địa bàn</span>
+                <div className="admin-detail-list-value">{plotResult.plotInfo.villageName}</div>
+              </div>
+            )}
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Kết quả đối chiếu</span>
+              <div
+                className={`admin-detail-list-value ${plotResult.affectedLots.length > 0 ? "is-warn" : "is-ok"}`}
+              >
+                {plotResult.affectedLots.length > 0
+                  ? `${plotResult.affectedLots.length} lô thu hoạch có nguyên liệu từ thửa này`
+                  : "Chưa có lô thu hoạch nhận nguyên liệu từ thửa này"}
+              </div>
             </div>
           </div>
 
@@ -300,22 +305,26 @@ export default function IncidentTraceModal({
 
       {lotResult && (
         <div>
-          <div
-            style={{
-              padding: "10px 14px",
-              borderRadius: 8,
-              background: "#f0fdf4",
-              border: "none",
-              marginBottom: 14,
-              fontSize: 13,
-            }}
-          >
-            <strong>
-              Lô hàng: {lotResult.lotInfo.code} ({formatVn(lotResult.lotInfo.weightTons, 2)} tấn - {lotResult.lotInfo.market})
-            </strong>
-            <div style={{ marginTop: 4, color: "#166534" }}>
-              Cơ sở đóng gói: <strong>{lotResult.lotInfo.packhouseCode}</strong> - Tổng cộng{" "}
-              <strong>{lotResult.sourceParcels.length} thửa nguồn</strong> tham gia cấu thành lô hàng.
+          <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Mã lô hàng</span>
+              <div className="admin-detail-list-value is-code">{lotResult.lotInfo.code}</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Khối lượng lô</span>
+              <div className="admin-detail-list-value">{formatVn(lotResult.lotInfo.weightTons, 2)} tấn</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Thị trường</span>
+              <div className="admin-detail-list-value">{lotResult.lotInfo.market}</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Cơ sở đóng gói</span>
+              <div className="admin-detail-list-value is-code">{lotResult.lotInfo.packhouseCode}</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Số thửa nguồn</span>
+              <div className="admin-detail-list-value is-ok">{lotResult.sourceParcels.length} thửa nguồn</div>
             </div>
           </div>
 
@@ -357,8 +366,8 @@ export default function IncidentTraceModal({
                       <td style={{ fontSize: 12 }}>
                         {p.latestLabCode ? (
                           <span style={{ color: p.latestLabResult === "fail" ? "#b91c1c" : "#166534", fontWeight: 600 }}>
-                            Cd: {p.latestLabCode ? (p.latestCdMgKg ?? "-") : "-"} mg/kg, Vàng O: {p.latestYellowO ? "Dương tính" : "Âm tính"} (
-                            {p.latestLabResult === "fail" ? "Không đạt" : "Đạt"})
+                            Cd: {p.latestLabCode ? (p.latestCdMgKg ?? "-") : "-"} mg/kg, Vàng O: {p.latestYellowO ? "Dương tính" : "Âm tính"},{" "}
+                            {p.latestLabResult === "fail" ? "Không đạt" : "Đạt"}
                           </span>
                         ) : (
                           <span style={{ color: "var(--text-muted)" }}>Chưa có mẫu riêng</span>

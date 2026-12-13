@@ -13,9 +13,9 @@ import type { EndorsementConfigDto, FieldAuditPassDto } from "@/types/api";
 import { isSafeExternalHttpsUrl } from "@/utils/url-safety";
 
 const LANG_OPTIONS: Option[] = [
-  { value: "zh", label: "Tiếng Trung Giản thể (简体中文 - Đoàn thu mua TQ)" },
-  { value: "vi", label: "Tiếng Việt (Đoàn công tác Tỉnh / Sở ngành)" },
-  { value: "en", label: "Tiếng Anh (English - Đối tác quốc tế)" },
+  { value: "zh", label: "Tiếng Trung Giản thể - 简体中文" },
+  { value: "vi", label: "Tiếng Việt - Đoàn công tác trong nước" },
+  { value: "en", label: "Tiếng Anh - English" },
 ];
 
 export default function FieldAuditPassesModal({
@@ -76,7 +76,7 @@ export default function FieldAuditPassesModal({
     );
     const hrs = Number(durationHours);
     if (!Number.isFinite(hrs) || hrs < 1 || hrs > 336) {
-      errs.durationHours = "Thời hạn hiệu lực từ 1 đến 336 giờ (14 ngày).";
+      errs.durationHours = "Thời hạn hiệu lực từ 1 đến 336 giờ, tối đa 14 ngày.";
     }
     setPassErrors(errs);
     if (hasErrors(errs)) return;
@@ -130,13 +130,13 @@ export default function FieldAuditPassesModal({
 
     const textToCopy = secretToken
       ? `Mã thẻ đoàn thẩm định thực địa: ${pass.code}\nĐường dẫn tra cứu và đối chứng GPS tại vườn: ${buildInviteUrl(secretToken, pass.defaultLang)}`
-      : `Mã thẻ đoàn thẩm định thực địa: ${pass.code} (${pass.delegationName})`;
+      : `Mã thẻ đoàn thẩm định thực địa: ${pass.code}, đoàn ${pass.delegationName}`;
 
     if (await copySensitiveWithAutoClear(textToCopy)) {
       setCopiedId(pass.id);
       toast.success(
         secretToken
-          ? `Đã sao chép liên kết thẻ ${pass.code} (tự xóa sau 45s)`
+          ? `Đã sao chép liên kết thẻ ${pass.code}, tự xóa sau 45 giây`
           : `Đã sao chép mã thẻ ${pass.code}`,
       );
       setTimeout(() => setCopiedId(null), 2200);
@@ -284,7 +284,7 @@ export default function FieldAuditPassesModal({
               marginBottom: 14,
             }}
           >
-            Khi đón đoàn đối tác Trung Quốc hoặc đoàn kiểm tra của Tỉnh đi thực tế vườn, cán bộ xã và HTX cấp một mã thẻ có thời hạn (24h - 168h). Khách mở đường dẫn mời rồi quét Bảng QR đầu thửa vườn sẽ mở được ranh giới đa giác GIS, bấm đối chứng vị trí GPS ngay tại vườn và xem nhật ký canh tác mà vẫn bảo mật tuyệt đối CCCD cùng SĐT cá nhân của nông hộ.
+            Khi đón đoàn đối tác Trung Quốc hoặc đoàn kiểm tra của Tỉnh đi thực tế vườn, cán bộ xã và HTX cấp một mã thẻ có thời hạn từ 24 đến 168 giờ. Khách mở đường dẫn mời rồi quét Bảng QR đầu thửa vườn sẽ mở được ranh giới đa giác GIS, bấm đối chứng vị trí GPS ngay tại vườn và xem nhật ký canh tác mà vẫn bảo mật tuyệt đối CCCD cùng SĐT cá nhân của nông hộ.
           </div>
 
           {createdSecret && (
@@ -294,8 +294,8 @@ export default function FieldAuditPassesModal({
                 marginBottom: 14,
                 borderRadius: 6,
                 border: "none",
-                background: "#ffffff",
-                boxShadow: "var(--shadow-card-sm)",
+                background: "var(--bg-card, #f8f8f8)",
+                boxShadow: "none",
                 fontVariantNumeric: "tabular-nums",
               }}
             >
@@ -310,7 +310,7 @@ export default function FieldAuditPassesModal({
                 }}
               >
                 <div style={{ fontWeight: 600, fontSize: 13, color: "#14372f" }}>
-                  Đường dẫn mời một lần cho thẻ {createdSecret.code} ({createdSecret.delegationName})
+                  Đường dẫn mời một lần cho thẻ {createdSecret.code}, đoàn {createdSecret.delegationName}
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
                   <button
@@ -335,7 +335,7 @@ export default function FieldAuditPassesModal({
                   fontSize: 12,
                   padding: "8px 10px",
                   borderRadius: 4,
-                  background: "#f7f7f5",
+                  background: "#ffffff",
                   border: "none",
                   wordBreak: "break-all",
                   color: "#121212",
@@ -351,13 +351,14 @@ export default function FieldAuditPassesModal({
 
           {canEdit && (
             <form
+              data-surface="card"
               onSubmit={(e) => void handleCreatePass(e)}
               style={{
                 padding: 14,
                 marginBottom: 14,
                 borderRadius: 6,
                 border: "none",
-                background: "#f8fafc",
+                background: "var(--bg-card, #f8f8f8)",
               }}
             >
               <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 10 }}>
@@ -389,7 +390,7 @@ export default function FieldAuditPassesModal({
                   options={LANG_OPTIONS}
                 />
                 <NumberField
-                  label="Thời hạn hiệu lực (giờ)"
+                  label="Thời hạn hiệu lực tính bằng giờ"
                   value={durationHours}
                   onChange={setDurationHours}
                   min={1}
@@ -401,10 +402,10 @@ export default function FieldAuditPassesModal({
               </FormGrid>
               <FormGrid>
                 <TextField
-                  label="Giới hạn mã vùng trồng PUC (để trống = toàn xã)"
+                  label="Giới hạn mã vùng trồng PUC"
                   value={allowedZoneCode}
                   onChange={setAllowedZoneCode}
-                  placeholder="VD: VN-DLOR-0086"
+                  placeholder="Để trống nếu áp dụng toàn xã"
                   maxLength={50}
                 />
                 <TextField
@@ -534,7 +535,7 @@ export default function FieldAuditPassesModal({
             style={{
               padding: "10px 14px",
               borderRadius: 8,
-              background: "#f8fafc",
+              background: "var(--bg-card, #f8f8f8)",
               border: "none",
               fontSize: 12.5,
               lineHeight: 1.5,
@@ -542,7 +543,7 @@ export default function FieldAuditPassesModal({
               marginBottom: 14,
             }}
           >
-            Thông tin bảo chứng dưới đây được hiển thị công khai (3 ngôn ngữ Việt - Trung - Anh) trên mọi trang quét QR của Xã. Khi Cổng thông tin điện tử Tỉnh Đắk Lắk đăng bài viết chính thức về mô hình điểm của Xã, bạn có thể dán đường dẫn bài báo (https://...) vào ô Cổng thông tin Tỉnh để đối tác bấm đối chiếu trực tiếp.
+            Thông tin bảo chứng dưới đây được hiển thị công khai bằng 3 ngôn ngữ Việt, Trung và Anh trên mọi trang quét QR của Xã. Khi Cổng thông tin điện tử Tỉnh Đắk Lắk đăng bài viết chính thức về mô hình điểm của Xã, bạn có thể dán đường dẫn bài báo vào ô Cổng thông tin Tỉnh để đối tác bấm đối chiếu trực tiếp.
           </div>
 
           <TextField
@@ -581,7 +582,7 @@ export default function FieldAuditPassesModal({
           </FormGrid>
           <FormGrid>
             <TextField
-              label="Đường dẫn Cổng thông tin Tỉnh / Bài báo chính thức (https://)"
+              label="Đường dẫn Cổng thông tin Tỉnh hoặc bài báo chính thức"
               required
               value={officialPortalUrl}
               onChange={setOfficialPortalUrl}
@@ -609,18 +610,18 @@ export default function FieldAuditPassesModal({
           />
           <FormGrid>
             <TextField
-              label="Tên pháp nhân Hợp tác xã sản xuất (Điều 23 NĐ 37)"
+              label="Tên pháp nhân Hợp tác xã sản xuất"
               value={coopLegalName}
               onChange={setCoopLegalName}
               maxLength={200}
               placeholder="Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né"
             />
             <TextField
-              label="Mã số thuế / Mã số đăng ký HTX"
+              label="Mã số thuế hoặc mã đăng ký HTX"
               value={coopTaxCode}
               onChange={setCoopTaxCode}
               maxLength={40}
-              placeholder="Nhập mã số thuế pháp nhân (nếu có)"
+              placeholder="Nhập mã số thuế pháp nhân"
             />
           </FormGrid>
           <TextField

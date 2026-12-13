@@ -59,9 +59,14 @@ export function ViolationDetailModal({
     >
       <div className="admin-detail-list-card">
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Mức độ và trạng thái</span>
+          <span className="admin-detail-list-label">Mức độ</span>
           <div className="admin-detail-list-value">
             <span className={`badge ${sev.badge}`}>{sev.label}</span>
+          </div>
+        </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Trạng thái</span>
+          <div className="admin-detail-list-value">
             <span className={`badge ${st.badge}`}>{st.label}</span>
           </div>
         </div>
@@ -73,6 +78,12 @@ export function ViolationDetailModal({
           <span className="admin-detail-list-label">Ngày phát hiện</span>
           <div className="admin-detail-list-value">{formatDate(violation.detectedOn)}</div>
         </div>
+        {violation.resolvedOn && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Ngày xử lý</span>
+            <div className="admin-detail-list-value">{formatDate(violation.resolvedOn)}</div>
+          </div>
+        )}
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Mã thửa</span>
           <div className="admin-detail-list-value is-code">{violation.plotCode || "Chưa gắn thửa"}</div>
@@ -123,7 +134,7 @@ export function ViolationDetailModal({
       {(violation.resolutionNotes || violation.resolvedOn) && (
         <div>
           <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-            Kết quả xử lý ({formatDate(violation.resolvedOn)})
+            Kết quả xử lý
           </div>
           <div style={{ padding: "12px 14px", borderRadius: 6, border: "none", background: "#eef8e3", fontSize: 13.5 }}>
             {violation.resolutionNotes || "Đã đánh dấu hoàn tất xử lý."}
@@ -155,11 +166,11 @@ function JournalEvidence({ violation }: { violation: ViolationRow }) {
         color: ok ? "#166534" : "#9a3412",
       }}
     >
-      <strong>Đối chiếu nhật ký{violation.plotCode ? ` (thửa ${violation.plotCode})` : ""}: </strong>
+      <strong>Đối chiếu nhật ký{violation.plotCode ? ` tại thửa ${violation.plotCode}` : ""}: </strong>
       {ok
         ? `Hộ đã ghi nhật ký mới ngày ${formatDate(last)}, sau ngày phát hiện vi phạm.`
         : last
-          ? `Lần ghi gần nhất ${formatDate(last)}, chưa có nhật ký mới kể từ ngày phát hiện (${formatDate(violation.detectedOn)}).`
+          ? `Lần ghi gần nhất ${formatDate(last)}, chưa có nhật ký mới kể từ ngày phát hiện ${formatDate(violation.detectedOn)}.`
           : "Hộ chưa có bản ghi nhật ký nào cho thửa này."}
     </div>
   );
@@ -213,9 +224,16 @@ export function ViolationResolveModal({
       }
     >
       <form id="violation-resolve-form" onSubmit={(e) => void submit(e)} noValidate>
-        <p style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 12, lineHeight: 1.5 }}>
-          Vi phạm: <strong>{violation.title}</strong> ({violation.householdLabel})
-        </p>
+        <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Vi phạm</span>
+            <div className="admin-detail-list-value">{violation.title}</div>
+          </div>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Hộ nông dân</span>
+            <div className="admin-detail-list-value">{violation.householdLabel}</div>
+          </div>
+        </div>
         {violation.farmerResponse && (
           <div
             style={{
@@ -232,7 +250,7 @@ export function ViolationResolveModal({
         )}
         <JournalEvidence violation={violation} />
         <TextAreaField
-          label="Biên bản / Biện pháp xử lý (resolutionNotes)"
+          label="Biên bản và biện pháp xử lý"
           required
           value={resolutionNotes}
           onChange={setResolutionNotes}
@@ -289,7 +307,7 @@ export function ViolationFormModal({
     setHouseholdId(val);
     const found = households.find((h) => String(h.id) === val);
     if (found) {
-      setHouseholdLabel(`${found.name}${found.villageName ? ` (${found.villageName})` : ""}`);
+      setHouseholdLabel(`${found.name}${found.villageName ? `, ${found.villageName}` : ""}`);
     }
   };
 
@@ -352,7 +370,7 @@ export function ViolationFormModal({
     >
       <form id="violation-form" onSubmit={(e) => void submit(e)} noValidate>
         <SelectField
-          label="Chọn hộ nông dân (để gửi thông báo trực tiếp)"
+          label="Chọn hộ nông dân"
           value={householdId}
           onChange={handleHouseholdChange}
           options={householdOptions}
@@ -365,7 +383,7 @@ export function ViolationFormModal({
             required
             value={householdLabel}
             onChange={setHouseholdLabel}
-            placeholder="VD: Nguyễn Văn A (Thôn 3)"
+            placeholder="VD: Nguyễn Văn A, Thôn 3"
             maxLength={200}
             error={fieldErrors.householdLabel}
           />
@@ -421,7 +439,7 @@ export function ViolationFormModal({
         )}
 
         <TextField
-          label="Mã thửa (plotCode)"
+          label="Mã thửa"
           value={plotCode}
           onChange={setPlotCode}
           placeholder="VD: TH-03"

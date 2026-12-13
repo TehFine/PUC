@@ -451,7 +451,7 @@ export default function SystemAlertsTab() {
                 gap: "4px 16px",
                 marginTop: 10,
                 paddingTop: 10,
-                borderTop: "1px solid #e5e7eb",
+                borderTop: "1px solid var(--border)",
                 fontSize: 12.5,
                 color: "#5f6d66",
                 fontVariantNumeric: "tabular-nums",

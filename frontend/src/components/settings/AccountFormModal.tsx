@@ -188,20 +188,20 @@ export default function AccountFormModal({
         />
         {role === "enterprise" && (
           <SelectField
-            label="Doanh nghiệp / Cơ sở đóng gói thuộc quyền"
+            label="Doanh nghiệp và cơ sở đóng gói thuộc quyền"
             required
             value={enterpriseId}
             onChange={setEnterpriseId}
             placeholder="Chọn doanh nghiệp liên kết"
             options={enterprises.rows.map((ent) => ({
               value: String(ent.id),
-              label: `${ent.code}, ${ent.name}${ent.packhouseCode ? ` (PHC: ${ent.packhouseCode})` : ""}`,
+              label: `${ent.code}, ${ent.name}${ent.packhouseCode ? ` - PHC: ${ent.packhouseCode}` : ""}`,
             }))}
           />
         )}
         {role === "village_officer" && (
           <TextField
-            label="Xã phụ trách (phạm vi truy xuất thửa nguồn)"
+            label="Xã phụ trách"
             value={assignedCommune}
             onChange={setAssignedCommune}
             maxLength={120}
@@ -228,7 +228,7 @@ export default function AccountFormModal({
         )}
         {(role === "village_officer" || role === "farmer") && (
           <SelectField
-            label="Thôn phụ trách (tùy chọn)"
+            label="Thôn phụ trách"
             value={villageId}
             onChange={setVillageId}
             placeholder="Tất cả thôn trong xã"
@@ -240,13 +240,13 @@ export default function AccountFormModal({
         )}
         {role === "farmer" && (
           <SelectField
-            label="Gắn với hộ nông dân (cho vai trò Nông dân)"
+            label="Gắn với hộ nông dân"
             value={householdId}
             onChange={setHouseholdId}
             placeholder="Không gắn hộ"
             options={households.rows.map((h) => ({
               value: String(h.id),
-              label: `${h.code}, ${h.name}${h.villageName ? ` (${h.villageName.replace(/\s*[—–]\s*/g, ", ")})` : ""}`,
+              label: `${h.code}, ${h.name}${h.villageName ? `, ${h.villageName.replace(/\s*[—–]\s*/g, ", ")}` : ""}`,
             }))}
           />
         )}

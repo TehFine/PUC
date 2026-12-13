@@ -107,9 +107,9 @@ export default function PlotQuotasModal({
       {
         householdId: "hộ nông dân",
         plotCode: "mã thửa",
-        areaHa: "diện tích (ha)",
+        areaHa: "diện tích thửa",
         treeCount: "số cây kinh doanh",
-        maxQuotaKg: "trần sản lượng đầu vụ (kg)",
+        maxQuotaKg: "trần sản lượng đầu vụ",
       },
     );
     const parsedArea = parseNumber(areaHa);
@@ -177,23 +177,23 @@ export default function PlotQuotasModal({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: 8, background: "var(--bg-card, #f8f8f8)" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Thửa đã thẩm định</div>
               <strong style={{ fontSize: 16 }}>{summary.plotCount} thửa</strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: 8, background: "var(--bg-card, #f8f8f8)" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Tổng trần sản lượng vụ</div>
               <strong style={{ fontSize: 16, color: "#15803d" }}>
                 {(summary.totalMaxQuotaKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn
               </strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: 8, background: "var(--bg-card, #f8f8f8)" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Lũy kế đã xuất lô</div>
               <strong style={{ fontSize: 16 }}>
-                {(summary.totalUsedKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn ({summary.utilizationPct}%)
+                {(summary.totalUsedKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn, {summary.utilizationPct}%
               </strong>
             </div>
-            <div style={{ padding: "10px 12px", border: "none", boxShadow: "var(--shadow-card-sm)", borderRadius: 8, background: "#fff" }}>
+            <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: 8, background: "var(--bg-card, #f8f8f8)" }}>
               <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Hạn ngạch còn lại</div>
               <strong style={{ fontSize: 16 }}>
                 {(summary.totalRemainingKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn
@@ -231,19 +231,20 @@ export default function PlotQuotasModal({
 
         {editingQuota && canEdit && (
           <form
+            data-surface="card"
             onSubmit={(e) => void handleSubmit(e)}
             style={{
               padding: 14,
               marginBottom: 14,
               borderRadius: "var(--r-lg)",
               border: "none",
-              background: "#f8fafc",
+              background: "var(--bg-card, #f8f8f8)",
             }}
           >
             <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 10 }}>
               {editingQuota === "new"
-                ? `Thẩm định hạn ngạch sản lượng thửa mới (Vụ ${seasonYear})`
-                : `Cập nhật hạn ngạch thửa ${editingQuota.plotCode} (Vụ ${seasonYear})`}
+                ? `Thẩm định hạn ngạch sản lượng thửa mới, mùa vụ ${seasonYear}`
+                : `Cập nhật hạn ngạch thửa ${editingQuota.plotCode}, mùa vụ ${seasonYear}`}
             </div>
             <FormGrid>
               <SelectField
@@ -255,7 +256,7 @@ export default function PlotQuotasModal({
                 error={fieldErrors.householdId}
               />
               <TextField
-                label="Mã thửa đất (plotCode)"
+                label="Mã thửa đất"
                 required
                 value={plotCode}
                 onChange={setPlotCode}
@@ -266,13 +267,13 @@ export default function PlotQuotasModal({
             </FormGrid>
             <FormGrid>
               <TextField
-                label="Mã số vùng trồng (PUC)"
+                label="Mã số vùng trồng PUC"
                 value={zoneCode}
                 onChange={setZoneCode}
                 maxLength={50}
               />
               <NumberField
-                label="Diện tích thửa (ha)"
+                label="Diện tích thửa tính bằng ha"
                 required
                 value={areaHa}
                 onChange={setAreaHa}
@@ -292,7 +293,7 @@ export default function PlotQuotasModal({
                 error={fieldErrors.treeCount}
               />
               <NumberField
-                label="Trần sản lượng tối đa cả vụ (kg)"
+                label="Trần sản lượng tối đa cả vụ tính bằng kg"
                 required
                 value={maxQuotaKg}
                 onChange={setMaxQuotaKg}
@@ -377,7 +378,8 @@ export default function PlotQuotasModal({
                     </td>
                     <td style={{ fontFamily: "monospace", fontSize: 12 }}>{r.zoneCode}</td>
                     <td style={{ fontSize: 12.5 }}>
-                      {r.areaHa} ha ({r.treeCount} cây)
+                      <div>{r.areaHa} ha</div>
+                      <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{r.treeCount} cây</div>
                     </td>
                     <td style={{ fontSize: 12.5 }}>
                       <strong>{r.usedKg.toLocaleString("vi-VN")}</strong> /{" "}
@@ -401,7 +403,7 @@ export default function PlotQuotasModal({
                                 code: r.plotCode,
                                 village: r.villageName,
                                 zoneCode: r.zoneCode,
-                                variety: "Monthong (Dona) & Ri6",
+                                variety: "Monthong Dona và Ri6",
                                 plantedYear: 2019,
                                 areaHa: r.areaHa,
                                 source: "cadastral",

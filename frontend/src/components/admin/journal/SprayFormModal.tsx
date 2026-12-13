@@ -7,7 +7,7 @@ import { api, errorMessage } from "@/lib/api-client";
 import { badgeOf, MRL_STATUS } from "@/components/admin/shared/labels";
 import { StoredMediaGallery } from "@/components/portal/shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "@/components/portal/shared/FieldEvidenceCapture";
-import { formatDate, formatDateTime, formatDiaryEditor, formatDiaryRole } from "@/utils/format";
+import { formatDate, formatDateTime, formatDiaryRole } from "@/utils/format";
 import type { SprayRow } from "@/types/journal";
 
 export function SprayDetailModal({
@@ -90,21 +90,25 @@ export function SprayDetailModal({
         </div>
       </div>
 
-      <div className="admin-detail-list-card admin-detail-list-flat" style={{ marginBottom: 0 }}>
+      <div className="admin-detail-list-card" style={{ marginBottom: 0 }}>
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Trạng thái kiểm chứng</span>
           <div className={`admin-detail-list-value ${isVerified ? "is-ok" : ""}`}>
-            {isVerified ? (
-              <>
-                HTX đã xác minh
-                {record.verifiedByName ? ` (${record.verifiedByName})` : ""}
-                {record.verifiedAt ? `, ${formatDateTime(record.verifiedAt)}` : ""}
-              </>
-            ) : (
-              "Nông hộ tự khai báo (chờ HTX xác minh)"
-            )}
+            {isVerified ? "HTX đã xác minh" : "Nông hộ tự khai báo"}
           </div>
         </div>
+        {isVerified && record.verifiedByName && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Người xác minh</span>
+            <div className="admin-detail-list-value">{record.verifiedByName}</div>
+          </div>
+        )}
+        {isVerified && record.verifiedAt && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Thời điểm xác minh</span>
+            <div className="admin-detail-list-value">{formatDateTime(record.verifiedAt)}</div>
+          </div>
+        )}
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Mức tin cậy thực địa</span>
           <div className="admin-detail-list-value">
@@ -164,7 +168,7 @@ export function SprayDetailModal({
           <div className="admin-detail-list-value">{record.areaHa} ha</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Thời gian cách ly (PHI)</span>
+          <span className="admin-detail-list-label">Thời gian cách ly</span>
           <div className="admin-detail-list-value is-warn">{record.isolationDays ?? 0} ngày</div>
         </div>
         <div className="admin-detail-list-row">
@@ -184,10 +188,21 @@ export function SprayDetailModal({
             <div className="admin-detail-list-row">
               <span className="admin-detail-list-label">Người chỉnh sửa</span>
               <div className="admin-detail-list-value is-warn">
-                {formatDiaryEditor(record.updatedByName, record.updatedByRole) || "Đã chỉnh sửa"}
-                {(record.editCount ?? 0) > 1 ? ` (sửa ${record.editCount} lần)` : ""}
+                {record.updatedByName?.trim() || "Đã chỉnh sửa"}
               </div>
             </div>
+            {formatDiaryRole(record.updatedByRole) && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Vai trò người sửa</span>
+                <div className="admin-detail-list-value">{formatDiaryRole(record.updatedByRole)}</div>
+              </div>
+            )}
+            {(record.editCount ?? 0) > 1 && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Số lần chỉnh sửa</span>
+                <div className="admin-detail-list-value">{record.editCount} lần</div>
+              </div>
+            )}
             {record.updatedAt && (
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Thời điểm chỉnh sửa</span>
@@ -199,18 +214,30 @@ export function SprayDetailModal({
           </>
         )}
         {(record.latitude != null || record.longitude != null) && (
-          <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Tọa độ GPS</span>
-            <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {record.latitude?.toFixed(5)}, {record.longitude?.toFixed(5)}
-              {record.gpsAccuracyM != null ? ` (sai số ${Math.round(record.gpsAccuracyM)} m)` : ""}
-              {record.gpsVerified
-                ? ", khớp ranh giới thửa"
-                : record.gpsDistanceM != null
-                  ? `, cách ranh giới ${Math.round(record.gpsDistanceM)} m`
-                  : ""}
+          <>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Tọa độ GPS</span>
+              <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                {record.latitude?.toFixed(5)}, {record.longitude?.toFixed(5)}
+              </div>
             </div>
-          </div>
+            {record.gpsAccuracyM != null && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Sai số định vị</span>
+                <div className="admin-detail-list-value">{Math.round(record.gpsAccuracyM)} m</div>
+              </div>
+            )}
+            {(record.gpsVerified || record.gpsDistanceM != null) && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Đối chiếu ranh giới</span>
+                <div className={`admin-detail-list-value ${record.gpsVerified ? "is-ok" : "is-warn"}`}>
+                  {record.gpsVerified
+                    ? "Khớp ranh giới thửa"
+                    : `Cách ranh giới ${Math.round(record.gpsDistanceM ?? 0)} m`}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 

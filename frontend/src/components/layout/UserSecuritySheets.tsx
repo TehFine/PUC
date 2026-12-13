@@ -55,7 +55,7 @@ function summarizeUserAgent(ua: string | null | undefined): string {
         : /Safari\//i.test(ua)
           ? "Safari"
           : "Trình duyệt";
-  return `${browser} trên ${os}${isMobile ? " (Di động)" : ""}`;
+  return `${browser} trên ${os}${isMobile ? ", Di động" : ""}`;
 }
 
 export function TwoFactorSecuritySheet({
@@ -142,7 +142,7 @@ export function TwoFactorSecuritySheet({
       setOtpInput("");
       setEnablePassword("");
       await onChanged();
-      toast.success("Đã bật xác thực 2 lớp (OTP)");
+      toast.success("Đã bật xác thực 2 lớp OTP");
     } catch (ex) {
       setErr(errorMessage(ex, "Không bật được xác thực 2 lớp. Vui lòng kiểm tra lại mật khẩu và mã OTP."));
     } finally {
@@ -183,7 +183,7 @@ export function TwoFactorSecuritySheet({
     if (!backupCodes?.length) return;
     if (await copySensitiveWithAutoClear(backupCodes.join("\n"))) {
       setCopiedCodes(true);
-      toast.success("Đã sao chép mã dự phòng (tự xóa sau 45s)");
+      toast.success("Đã sao chép mã dự phòng, tự xóa sau 45 giây");
       setTimeout(() => setCopiedCodes(false), 2500);
     }
   };
@@ -191,7 +191,7 @@ export function TwoFactorSecuritySheet({
   return (
     <Sheet
       variant="drawer"
-      title="Bảo mật xác thực 2 lớp (OTP)"
+      title="Bảo mật xác thực 2 lớp OTP"
       onClose={onClose}
       className="pt-password-sheet"
     >
@@ -200,7 +200,7 @@ export function TwoFactorSecuritySheet({
           style={{
             padding: "12px 14px",
             borderRadius: 8,
-            background: enabled ? "#f3f7ee" : "#f5f6f4",
+            background: enabled ? "#f3f7ee" : "var(--bg-card, #f8f8f8)",
             border: "none",
             outline: "none",
             boxShadow: "none",
@@ -230,7 +230,7 @@ export function TwoFactorSecuritySheet({
             }}
           >
             <strong style={{ display: "block", fontSize: 13.5, color: "#78350f", marginBottom: 4 }}>
-              Lưu ngay 8 mã dự phòng (chỉ hiện một lần)
+              Lưu ngay 8 mã dự phòng, chỉ hiển thị một lần
             </strong>
             <p style={{ fontSize: 12.5, color: "#92400e", margin: "0 0 10px", lineHeight: 1.45 }}>
               Mỗi mã dùng 1 lần để đăng nhập khi bạn mất điện thoại.
@@ -297,7 +297,7 @@ export function TwoFactorSecuritySheet({
               style={{
                 textAlign: "center",
                 padding: "14px",
-                background: "#f5f6f4",
+                background: "var(--bg-card, #f8f8f8)",
                 border: "none",
                 outline: "none",
                 borderRadius: 8,
@@ -669,7 +669,7 @@ export function ActiveSessionsSheet({
             className="pt-btn pt-btn-danger session-revoke-all-btn"
             onClick={() => setConfirmRevoke("others")}
           >
-            Xóa phiên tất cả thiết bị khác ({otherCount})
+            Xóa phiên tất cả thiết bị khác
           </button>
         )}
 
@@ -731,10 +731,16 @@ export function ActiveSessionsSheet({
                 Xác nhận xóa phiên đăng nhập trên <strong>{otherCount} thiết bị khác</strong>? Thiết bị hiện tại của bạn vẫn giữ nguyên.
               </>
             ) : (
-              <>
-                Xác nhận xóa phiên đăng nhập trên <strong>{summarizeUserAgent(confirmRevoke.userAgent)}</strong> (IP:{" "}
-                <code>{confirmRevoke.ip || "Không rõ"}</code>)?
-              </>
+              <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Thiết bị</span>
+                  <div className="admin-detail-list-value">{summarizeUserAgent(confirmRevoke.userAgent)}</div>
+                </div>
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Địa chỉ IP</span>
+                  <div className="admin-detail-list-value is-code">{confirmRevoke.ip || "Không rõ"}</div>
+                </div>
+              </div>
             )
           }
           confirmLabel={confirmRevoke === "others" ? "Xóa tất cả" : "Xóa phiên"}

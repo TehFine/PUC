@@ -44,7 +44,7 @@ export default function DeletionRequestModal({
   const handleSubmit = async () => {
     const trimmed = reason.trim();
     if (trimmed.length < 5) {
-      setReasonError("Vui lòng nhập rõ lý do đề nghị xóa (tối thiểu 5 ký tự).");
+      setReasonError("Vui lòng nhập rõ lý do đề nghị xóa, tối thiểu 5 ký tự.");
       return;
     }
     setReasonError(null);
@@ -63,9 +63,16 @@ export default function DeletionRequestModal({
       width={400}
       title={`Đề nghị xóa ${targetKindLabel}`}
       message={
-        <>
-          Gửi yêu cầu xóa <strong>{targetName}</strong> (<code>{targetCode}</code>) đến Phó HTX phê duyệt?
-        </>
+        <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Đối tượng</span>
+            <div className="admin-detail-list-value">{targetName}</div>
+          </div>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Mã định danh</span>
+            <div className="admin-detail-list-value is-code">{targetCode}</div>
+          </div>
+        </div>
       }
       confirmLabel="Gửi duyệt xóa"
       danger

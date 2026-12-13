@@ -4,7 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, FormError } from "@/components/ui/Modal";
+import { Search } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -15,7 +17,7 @@ import { todayIso } from "@/components/admin/shared/form-utils";
 import { StoredMediaGallery } from "@/components/portal/shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "@/components/portal/shared/FieldEvidenceCapture";
 import { buildExcelXlsxBlob, triggerBlobDownload } from "@/utils/download";
-import { formatDate, formatDateTime, formatDiaryEditor } from "@/utils/format";
+import { formatDate, formatDateTime, formatDiaryRole } from "@/utils/format";
 import {
   openPrintProgressWindow,
   renderPrintableReportAsync,
@@ -106,21 +108,25 @@ export function JournalDetailModal({
         </div>
       </div>
 
-      <div className="admin-detail-list-card admin-detail-list-flat" style={{ marginBottom: 0 }}>
+      <div className="admin-detail-list-card" style={{ marginBottom: 0 }}>
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Trạng thái kiểm chứng</span>
           <div className={`admin-detail-list-value ${isVerified ? "is-ok" : ""}`}>
-            {isVerified ? (
-              <>
-                HTX đã xác minh
-                {entry.verifiedByName ? ` (${entry.verifiedByName})` : ""}
-                {entry.verifiedAt ? `, ${formatDateTime(entry.verifiedAt)}` : ""}
-              </>
-            ) : (
-              "Nông hộ tự khai báo (chờ HTX xác minh)"
-            )}
+            {isVerified ? "HTX đã xác minh" : "Nông hộ tự khai báo"}
           </div>
         </div>
+        {isVerified && entry.verifiedByName && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Người xác minh</span>
+            <div className="admin-detail-list-value">{entry.verifiedByName}</div>
+          </div>
+        )}
+        {isVerified && entry.verifiedAt && (
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Thời điểm xác minh</span>
+            <div className="admin-detail-list-value">{formatDateTime(entry.verifiedAt)}</div>
+          </div>
+        )}
         <div className="admin-detail-list-row">
           <span className="admin-detail-list-label">Mức tin cậy thực địa</span>
           <div className="admin-detail-list-value">
@@ -180,10 +186,21 @@ export function JournalDetailModal({
             <div className="admin-detail-list-row">
               <span className="admin-detail-list-label">Người chỉnh sửa</span>
               <div className="admin-detail-list-value is-warn">
-                {formatDiaryEditor(entry.updatedByName, entry.updatedByRole) || "Đã chỉnh sửa"}
-                {(entry.editCount ?? 0) > 1 ? ` (sửa ${entry.editCount} lần)` : ""}
+                {entry.updatedByName?.trim() || "Đã chỉnh sửa"}
               </div>
             </div>
+            {formatDiaryRole(entry.updatedByRole) && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Vai trò người sửa</span>
+                <div className="admin-detail-list-value">{formatDiaryRole(entry.updatedByRole)}</div>
+              </div>
+            )}
+            {(entry.editCount ?? 0) > 1 && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Số lần chỉnh sửa</span>
+                <div className="admin-detail-list-value">{entry.editCount} lần</div>
+              </div>
+            )}
             {entry.updatedAt && (
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Thời điểm chỉnh sửa</span>
@@ -195,18 +212,30 @@ export function JournalDetailModal({
           </>
         )}
         {(entry.latitude != null || entry.longitude != null) && (
-          <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Tọa độ GPS</span>
-            <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {entry.latitude?.toFixed(5)}, {entry.longitude?.toFixed(5)}
-              {entry.gpsAccuracyM != null ? ` (sai số ${Math.round(entry.gpsAccuracyM)} m)` : ""}
-              {entry.gpsVerified
-                ? ", khớp ranh giới thửa"
-                : entry.gpsDistanceM != null
-                  ? `, cách ranh giới ${Math.round(entry.gpsDistanceM)} m`
-                  : ""}
+          <>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Tọa độ GPS</span>
+              <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                {entry.latitude?.toFixed(5)}, {entry.longitude?.toFixed(5)}
+              </div>
             </div>
-          </div>
+            {entry.gpsAccuracyM != null && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Sai số định vị</span>
+                <div className="admin-detail-list-value">{Math.round(entry.gpsAccuracyM)} m</div>
+              </div>
+            )}
+            {(entry.gpsVerified || entry.gpsDistanceM != null) && (
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Đối chiếu ranh giới</span>
+                <div className={`admin-detail-list-value ${entry.gpsVerified ? "is-ok" : "is-warn"}`}>
+                  {entry.gpsVerified
+                    ? "Khớp ranh giới thửa"
+                    : `Cách ranh giới ${Math.round(entry.gpsDistanceM ?? 0)} m`}
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
 
@@ -313,7 +342,7 @@ export function HouseholdLogbookExportModal({
       const countText = cnt > 0 ? `${cnt} bản ghi` : "0 bản ghi";
       return {
         value: String(h.id),
-        label: `${h.name}${plotText} (${countText}) - ${h.code}${villageText}`,
+        label: `${h.name}${plotText}, ${countText} - ${h.code}${villageText}`,
       };
     });
   }, [householdOptions, households, hhQuery, householdId]);
@@ -348,7 +377,7 @@ export function HouseholdLogbookExportModal({
   const logbookDocSpec = useMemo(
     () => ({
       title: "Sổ nhật ký hộ dân",
-      docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
+      docTitle: "Sổ nhật ký canh tác điện tử nông hộ theo VietGAP và GACC",
       desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn khổ A4 dọc.",
     }),
     [],
@@ -452,14 +481,14 @@ export function HouseholdLogbookExportModal({
           (done, total) => setPhotoProgress({ done, total }),
           fetchExportPayload,
         );
-        toast.success(`Đã mở bản in sổ nhật ký khổ A4 (${formatVn(data.total, 0)} bản ghi)`);
+        toast.success(`Đã mở bản in sổ nhật ký khổ A4 với ${formatVn(data.total, 0)} bản ghi`);
         onClose();
       } else {
         const hhSuffix = data.householdMeta ? `-${data.householdMeta.code.toLowerCase()}` : "";
         const dateSuffix = effectiveTo || todayIso();
         const blob = buildExcelXlsxBlob(data.headers, data.rows, "Sổ nhật ký hộ dân");
         triggerBlobDownload(blob, `so-nhat-ky${hhSuffix}-${dateSuffix}.xlsx`);
-        toast.success(`Đã xuất Excel sổ nhật ký (${formatVn(data.total, 0)} bản ghi)`);
+        toast.success(`Đã xuất Excel sổ nhật ký với ${formatVn(data.total, 0)} bản ghi`);
         onClose();
       }
     } catch (err) {
@@ -479,7 +508,7 @@ export function HouseholdLogbookExportModal({
   const pdfBtnLabel =
     busyMode === "PDF"
       ? photoProgress && photoProgress.total > 0
-        ? `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})...`
+        ? `Đang chuẩn bị ảnh ${photoProgress.done}/${photoProgress.total}...`
         : "Đang tạo PDF..."
       : isCoolingDown
         ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
@@ -521,40 +550,62 @@ export function HouseholdLogbookExportModal({
       }
     >
       <p style={{ marginTop: 0, marginBottom: 14, fontSize: 13, lineHeight: 1.5, color: "var(--text-secondary)" }}>
-        Xuất sổ nhật ký canh tác và phun thuốc chuẩn khổ A4 cho từng nông hộ (hoặc bảng tổng hợp toàn vùng) để kiểm tra, lưu trữ và phục vụ đoàn thẩm định.
+        Xuất sổ nhật ký canh tác và phun thuốc chuẩn khổ A4 cho từng nông hộ hoặc bảng tổng hợp toàn vùng để kiểm tra, lưu trữ và phục vụ đoàn thẩm định.
       </p>
 
       {(households?.length ?? householdOptions.length) > 5 && (
-        <TextField
-          label="Tìm nhanh nông hộ hoặc mã thửa"
-          value={hhQuery}
-          onChange={(val) => {
-            setHhQuery(val);
-            const qNorm = normalizePersonKey(val);
-            if (qNorm && households) {
-              const matches = households.filter((h) =>
-                normalizePersonKey(
-                  `${h.name} ${h.code} ${h.plotCodesSummary ?? ""} ${h.villageName ?? ""}`,
-                ).includes(qNorm),
-              );
-              const withLogs = matches.filter((h) => (h.diaryCount ?? 0) > 0);
-              if (withLogs.length === 1) {
-                setHouseholdId(String(withLogs[0].id));
-              } else if (matches.length === 1) {
-                setHouseholdId(String(matches[0].id));
-              }
-            }
-          }}
-          placeholder="Nhập tên hộ, mã thửa (VD: EK12-01) hoặc mã hộ..."
-          disabled={busyMode !== null}
-        />
+        <div className="form-group">
+          <label htmlFor="logbook-export-hh-search">Tìm nhanh nông hộ hoặc mã thửa</label>
+          <div className="puc-sfb-box">
+            <Search className="puc-sfb-icon" aria-hidden="true" />
+            <input
+              id="logbook-export-hh-search"
+              type="search"
+              className={`puc-sfb-input ${hhQuery ? "has-value" : ""}`.trim()}
+              value={hhQuery}
+              onChange={(e) => {
+                const val = e.target.value;
+                setHhQuery(val);
+                const qNorm = normalizePersonKey(val);
+                if (qNorm && households) {
+                  const matches = households.filter((h) =>
+                    normalizePersonKey(
+                      `${h.name} ${h.code} ${h.plotCodesSummary ?? ""} ${h.villageName ?? ""}`,
+                    ).includes(qNorm),
+                  );
+                  const withLogs = matches.filter((h) => (h.diaryCount ?? 0) > 0);
+                  if (withLogs.length === 1) {
+                    setHouseholdId(String(withLogs[0].id));
+                  } else if (matches.length === 1) {
+                    setHouseholdId(String(matches[0].id));
+                  }
+                }
+              }}
+              placeholder="Nhập tên hộ, mã thửa hoặc mã hộ..."
+              autoComplete="off"
+              spellCheck={false}
+              disabled={busyMode !== null}
+            />
+            {hhQuery && busyMode === null ? (
+              <button
+                type="button"
+                className="puc-sfb-clear"
+                onClick={() => setHhQuery("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+                title="Xóa từ khóa"
+              >
+                <CloseCircleIcon size={21} />
+              </button>
+            ) : null}
+          </div>
+        </div>
       )}
 
       <SelectField
         label="Nông hộ cần xuất sổ"
         value={householdId}
         onChange={setHouseholdId}
-        placeholder="Tất cả hộ nông dân (Bảng tổng hợp toàn vùng)"
+        placeholder="Tất cả hộ nông dân, bảng tổng hợp toàn vùng"
         options={sortedExportOptions}
       />
 
@@ -567,8 +618,8 @@ export function HouseholdLogbookExportModal({
             border: "none",
             outline: "none",
             borderRadius: 6,
-            background: (selectedHousehold.diaryCount ?? 0) > 0 ? "#ffffff" : "#fdf8ee",
-            boxShadow: "var(--shadow-card-sm)",
+            background: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--bg-card, #f8f8f8)" : "#fdf8ee",
+            boxShadow: "none",
             color: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--ink)" : "#9a6712",
             fontSize: 12.5,
             lineHeight: 1.48,
@@ -580,7 +631,7 @@ export function HouseholdLogbookExportModal({
               Hộ đang chọn{" "}
               <strong>
                 {selectedHousehold.name}
-                {selectedHousehold.plotCodesSummary ? ` (Thửa ${selectedHousehold.plotCodesSummary})` : ""}
+                {selectedHousehold.plotCodesSummary ? `, Thửa ${selectedHousehold.plotCodesSummary}` : ""}
               </strong>{" "}
               hiện có <strong>{selectedHousehold.diaryCount} bản ghi</strong> nhật ký.
             </span>
@@ -589,7 +640,7 @@ export function HouseholdLogbookExportModal({
               <span>
                 Hộ <strong>{selectedHousehold.name}</strong> tại{" "}
                 {selectedHousehold.plotCodesSummary
-                  ? `Thửa ${selectedHousehold.plotCodesSummary} (${cleanVillageLabel(selectedHousehold.villageName)})`
+                  ? `Thửa ${selectedHousehold.plotCodesSummary}, ${cleanVillageLabel(selectedHousehold.villageName)}`
                   : cleanVillageLabel(selectedHousehold.villageName)}{" "}
                 chưa có nhật ký. Phát hiện hộ trùng tên tại{" "}
                 <strong>
@@ -613,7 +664,7 @@ export function HouseholdLogbookExportModal({
               Hộ đang chọn{" "}
               <strong>
                 {selectedHousehold.name}
-                {selectedHousehold.plotCodesSummary ? ` (Thửa ${selectedHousehold.plotCodesSummary})` : ""}
+                {selectedHousehold.plotCodesSummary ? `, Thửa ${selectedHousehold.plotCodesSummary}` : ""}
               </strong>{" "}
               hiện có <strong>0 bản ghi</strong> nhật ký trên hệ thống.
             </span>
@@ -667,40 +718,34 @@ export function HouseholdLogbookExportModal({
         </FormGrid>
       )}
 
-      <div className="report-photo-options" style={{ marginTop: 4 }}>
-        {householdId ? (
-          <>
+      {Boolean(householdId) && (
+        <div className="report-photo-options" style={{ marginTop: 4 }}>
+          <label className="report-photo-check">
+            <input
+              type="checkbox"
+              checked={includePhotos}
+              onChange={(e) => setIncludePhotos(e.target.checked)}
+              disabled={busyMode !== null}
+            />
+            <span>
+              Đính kèm phụ lục ảnh và ghi nhận video thực địa trên khổ A4
+            </span>
+          </label>
+          {canExportAudit && includePhotos && (
             <label className="report-photo-check">
               <input
                 type="checkbox"
-                checked={includePhotos}
-                onChange={(e) => setIncludePhotos(e.target.checked)}
+                checked={includeInvoices}
+                onChange={(e) => setIncludeInvoices(e.target.checked)}
                 disabled={busyMode !== null}
               />
               <span>
-                Đính kèm phụ lục minh chứng thực địa (ảnh và ghi nhận video) trên khổ A4
+                Kèm ảnh chứng từ và hóa đơn vật tư nội bộ
               </span>
             </label>
-            {canExportAudit && includePhotos && (
-              <label className="report-photo-check">
-                <input
-                  type="checkbox"
-                  checked={includeInvoices}
-                  onChange={(e) => setIncludeInvoices(e.target.checked)}
-                  disabled={busyMode !== null}
-                />
-                <span>
-                  Kèm ảnh chứng từ và hóa đơn vật tư nội bộ
-                </span>
-              </label>
-            )}
-          </>
-        ) : (
-          <div className="report-photo-mode-hint">
-            Đang chọn tất cả hộ: tệp PDF dàn trang trên khổ giấy A4 dọc, tự động cắt trang khi danh sách dài và giữ đầy đủ đường dẫn hồ sơ số. Chọn một nông hộ cụ thể để xuất chi tiết toàn bộ lịch sử nhật ký kèm phụ lục ảnh thực địa.
-          </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <ReportA4LivePreview
         reportSpec={logbookDocSpec}

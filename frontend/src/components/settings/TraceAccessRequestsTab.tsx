@@ -382,9 +382,9 @@ export default function TraceAccessRequestsTab({
               flexWrap: "wrap",
               padding: "10px 14px",
               marginBottom: 12,
-              background: "#ffffff",
+              background: "var(--bg-card, #f8f8f8)",
               border: "none",
-              boxShadow: "var(--shadow-card-sm)",
+              boxShadow: "none",
               borderRadius: 6,
               fontSize: 13,
               color: "#14372f",
@@ -545,32 +545,48 @@ export default function TraceAccessRequestsTab({
             <div className="admin-detail-list-card trace-req-detail-card">
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Người đề nghị</span>
-                <div className="admin-detail-list-value">
-                  <strong>{viewing.requesterName}</strong> ({viewing.organization})
+                <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
+                  {viewing.requesterName}
                 </div>
               </div>
+              {viewing.organization && (
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Đơn vị công tác</span>
+                  <div className="admin-detail-list-value">{viewing.organization}</div>
+                </div>
+              )}
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Số điện thoại</span>
                 <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {viewing.contactPhone}
                 </div>
               </div>
-              {viewing.requesterRoleLabel && (
+              {viewing.requesterUsername && (
                 <div className="admin-detail-list-row">
                   <span className="admin-detail-list-label">Tài khoản đăng nhập</span>
-                  <div className="admin-detail-list-value">
-                    {viewing.requesterUsername} ({viewing.requesterRoleLabel})
+                  <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                    {viewing.requesterUsername}
                   </div>
+                </div>
+              )}
+              {viewing.requesterRoleLabel && (
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Vai trò tài khoản</span>
+                  <div className="admin-detail-list-value">{viewing.requesterRoleLabel}</div>
                 </div>
               )}
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Hồ sơ quét</span>
-                <div className="admin-detail-list-value">
-                  {TARGET_KIND_LABELS[viewing.targetKind] || "Hồ sơ"}:{" "}
-                  {viewing.resolvedLotCode || viewing.scannedCode}
-                  {viewing.pucCode ? ` (${viewing.pucCode})` : ""}
+                <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  {TARGET_KIND_LABELS[viewing.targetKind] || "Hồ sơ"} {viewing.resolvedLotCode || viewing.scannedCode}
                 </div>
               </div>
+              {viewing.pucCode && (
+                <div className="admin-detail-list-row">
+                  <span className="admin-detail-list-label">Mã vùng trồng</span>
+                  <div className="admin-detail-list-value is-code">{viewing.pucCode}</div>
+                </div>
+              )}
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Mục đích tra cứu</span>
                 <div className="admin-detail-list-value">{viewing.purpose}</div>
@@ -618,7 +634,7 @@ export default function TraceAccessRequestsTab({
                 </div>
 
                 <TextAreaField
-                  label="Ghi chú phản hồi (tùy chọn)"
+                  label="Ghi chú phản hồi"
                   rows={2}
                   maxLength={400}
                   placeholder="Nhập ghi chú phê duyệt hoặc lý do từ chối..."
@@ -637,9 +653,14 @@ export default function TraceAccessRequestsTab({
                     <span className={`badge ${resolveStatusMeta(viewing).badgeClass}`}>
                       {resolveStatusMeta(viewing).label}
                     </span>
-                    {viewing.grantedTier ? <span>{TIER_LABELS[viewing.grantedTier]}</span> : null}
                   </div>
                 </div>
+                {viewing.grantedTier && (
+                  <div className="admin-detail-list-row">
+                    <span className="admin-detail-list-label">Mức quyền cấp</span>
+                    <div className="admin-detail-list-value">{TIER_LABELS[viewing.grantedTier]}</div>
+                  </div>
+                )}
                 {viewing.scopeMode && viewing.status === "approved" && (
                   <div className="admin-detail-list-row">
                     <span className="admin-detail-list-label">Phạm vi cấp</span>
@@ -647,22 +668,44 @@ export default function TraceAccessRequestsTab({
                   </div>
                 )}
                 {viewing.expiresAt && (
-                  <div className="admin-detail-list-row">
-                    <span className="admin-detail-list-label">Hiệu lực đến</span>
-                    <div className="admin-detail-list-value">
-                      {formatDateTimeVn(viewing.expiresAt)} ({viewing.accessCount} lượt xem)
+                  <>
+                    <div className="admin-detail-list-row">
+                      <span className="admin-detail-list-label">Hiệu lực đến</span>
+                      <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                        {formatDateTimeVn(viewing.expiresAt)}
+                      </div>
                     </div>
-                  </div>
+                    <div className="admin-detail-list-row">
+                      <span className="admin-detail-list-label">Số lượt đã xem</span>
+                      <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                        {viewing.accessCount} lượt xem
+                      </div>
+                    </div>
+                  </>
                 )}
                 {viewing.reviewedByName && (
-                  <div className="admin-detail-list-row">
-                    <span className="admin-detail-list-label">Người xử lý</span>
-                    <div className="admin-detail-list-value">
-                      <strong>{viewing.reviewedByName}</strong>
-                      {viewing.reviewedByRoleLabel ? ` (${viewing.reviewedByRoleLabel})` : ""},{" "}
-                      {formatDateTimeVn(viewing.reviewedAt)}
+                  <>
+                    <div className="admin-detail-list-row">
+                      <span className="admin-detail-list-label">Người xử lý</span>
+                      <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
+                        {viewing.reviewedByName}
+                      </div>
                     </div>
-                  </div>
+                    {viewing.reviewedByRoleLabel && (
+                      <div className="admin-detail-list-row">
+                        <span className="admin-detail-list-label">Chức vụ người xử lý</span>
+                        <div className="admin-detail-list-value">{viewing.reviewedByRoleLabel}</div>
+                      </div>
+                    )}
+                    {viewing.reviewedAt && (
+                      <div className="admin-detail-list-row">
+                        <span className="admin-detail-list-label">Thời gian xử lý</span>
+                        <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
+                          {formatDateTimeVn(viewing.reviewedAt)}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
                 {viewing.reviewNote && (
                   <div className="admin-detail-list-row">
@@ -676,7 +719,7 @@ export default function TraceAccessRequestsTab({
             {viewing.isActiveNow && (
               <div className="trace-req-form-card">
                 <TextAreaField
-                  label="Lý do thu hồi sớm (tùy chọn)"
+                  label="Lý do thu hồi sớm"
                   rows={2}
                   maxLength={400}
                   placeholder="Nhập ghi chú nếu kết thúc buổi làm việc sớm..."

@@ -56,9 +56,16 @@ export function ApprovalDecisionModal({
       width={400}
       title={mode === "approve" ? `Duyệt hồ sơ ${approval.code}` : `Từ chối hồ sơ ${approval.code}`}
       message={
-        <>
-          Hộ nộp: <strong>{approval.applicantName}</strong> ({approval.requestType})
-        </>
+        <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Hộ nộp</span>
+            <div className="admin-detail-list-value">{approval.applicantName}</div>
+          </div>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Loại yêu cầu</span>
+            <div className="admin-detail-list-value">{approval.requestType}</div>
+          </div>
+        </div>
       }
       confirmLabel={mode === "approve" ? "Xác nhận duyệt" : "Xác nhận từ chối"}
       danger={mode === "reject"}
@@ -68,7 +75,7 @@ export function ApprovalDecisionModal({
       onClose={onClose}
     >
       <TextAreaField
-        label={mode === "approve" ? "Ghi chú phản hồi (không bắt buộc)" : "Lý do từ chối"}
+        label={mode === "approve" ? "Ghi chú phản hồi" : "Lý do từ chối"}
         required={mode === "reject"}
         value={note}
         onChange={(val) => {
@@ -152,9 +159,14 @@ export default function ApprovalDetailModal({
           <div className="admin-detail-list-value is-code">{record.plotCode || "Chưa gắn thửa"}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Mức ưu tiên và trạng thái</span>
+          <span className="admin-detail-list-label">Mức ưu tiên</span>
           <div className="admin-detail-list-value">
             <span className={`badge ${pr.badge}`}>{pr.label}</span>
+          </div>
+        </div>
+        <div className="admin-detail-list-row">
+          <span className="admin-detail-list-label">Trạng thái</span>
+          <div className="admin-detail-list-value">
             <span className={`badge ${st.badge}`}>{st.label}</span>
           </div>
         </div>
@@ -162,7 +174,7 @@ export default function ApprovalDetailModal({
 
       <div style={{ marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-          Ghi chú của hộ dân (note)
+          Ghi chú của hộ dân
         </div>
         <div
           style={{
@@ -180,7 +192,7 @@ export default function ApprovalDetailModal({
       {record.reviewNote && (
         <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-            Nhận xét duyệt / từ chối (reviewNote)
+            Nhận xét xét duyệt
           </div>
           <div
             style={{
@@ -198,7 +210,7 @@ export default function ApprovalDetailModal({
 
       <div>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 6 }}>
-          Tệp đính kèm ({attachments.length || record.docsCount || 0})
+          Tệp đính kèm
         </div>
         {loading && (
           <div style={{ padding: "6px 0", display: "grid", gap: 10 }}>
@@ -223,12 +235,13 @@ export default function ApprovalDetailModal({
                 return (
                   <div
                     key={att.id}
+                    data-surface="card"
                     style={{
                       padding: 10,
                       borderRadius: 6,
                       border: "none",
-                      background: "#ffffff",
-                      boxShadow: "var(--shadow-card-sm)",
+                      background: "var(--bg-card, #f8f8f8)",
+                      boxShadow: "none",
                       display: "flex",
                       alignItems: "center",
                       justifyContent: "space-between",
