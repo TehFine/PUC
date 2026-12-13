@@ -95,19 +95,19 @@ export class HarvestService extends BaseCrudService {
     }
     let existing:
       | {
-          id: number;
-          code: string;
-          status: string;
-          weight_tons: number;
-          harvested_on: string;
-          enterprise_id: number | null;
-          contract_id: number | null;
-          product_image_id: number | null;
-          grade_a_pct: number | null;
-          grade_b_pct: number | null;
-          grade_c_pct: number | null;
-          coop_code: string | null;
-        }
+        id: number;
+        code: string;
+        status: string;
+        weight_tons: number;
+        harvested_on: string;
+        enterprise_id: number | null;
+        contract_id: number | null;
+        product_image_id: number | null;
+        grade_a_pct: number | null;
+        grade_b_pct: number | null;
+        grade_c_pct: number | null;
+        coop_code: string | null;
+      }
       | undefined;
 
     if (context.method === "PATCH" && context.id !== undefined) {
