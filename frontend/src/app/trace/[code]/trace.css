@@ -3187,9 +3187,12 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-parcel-popup-row strong {
+  min-width: 0;
   color: #121212;
   font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .tr-sat-plaque-code {

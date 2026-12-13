@@ -129,13 +129,17 @@
   background: rgba(242, 245, 243, 0.74);
   -webkit-backdrop-filter: blur(12px) saturate(135%);
   backdrop-filter: blur(12px) saturate(135%);
-  -webkit-clip-path: inset(0 round var(--dock-blur-r, 8px));
-  clip-path: inset(0 round var(--dock-blur-r, 8px));
+  -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
+  clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
 }
 
 .map-toolgroup.plotmap-dock {
   padding: 0 var(--map-dock-padding, 3px) !important;
   overflow: hidden !important;
+}
+
+.map-toolgroup.map-tool-cluster {
+  display: contents;
 }
 
 .plotmap-dock-viewport {
@@ -174,11 +178,12 @@
 }
 
 .map-tool-sep {
-  width: 1px;
+  width: 0;
   height: 16px;
-  flex: 0 0 1px;
+  flex: 0 0 0;
   margin: 0 3px;
-  background: rgba(20, 55, 47, 0.14);
+  background: none;
+  border-left: 1px solid var(--border);
   align-self: center;
   pointer-events: none;
 }
@@ -265,8 +270,8 @@
   background: rgba(245, 247, 246, 0.78);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   backdrop-filter: blur(14px) saturate(135%);
-  -webkit-clip-path: inset(0 round var(--dock-blur-r, 8px));
-  clip-path: inset(0 round var(--dock-blur-r, 8px));
+  -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
+  clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
 }
 
 .plotmap-panel {
@@ -298,7 +303,7 @@
   gap: 8px;
   padding: 14px 16px;
   background: rgba(255, 255, 255, 0.36);
-  border-bottom: 1px solid rgba(20, 55, 47, 0.08);
+  border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
 
@@ -329,7 +334,7 @@
 }
 
 .plotmap-hint {
-  --dock-blur-r: 8px;
+  --dock-blur-r: var(--r-lg);
   position: absolute;
   top: 10px;
   right: 10px;
@@ -351,7 +356,7 @@
   backdrop-filter: none !important;
   border: 0 !important;
   outline: none !important;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14),
     0 2px 6px rgba(15, 23, 42, 0.06);
   animation: none;
@@ -418,7 +423,7 @@
   gap: 10px;
   padding: 11px 15px;
   background: rgba(255, 255, 255, 0.36);
-  border-bottom: 1px solid rgba(20, 55, 47, 0.12);
+  border-bottom: 1px solid var(--border);
 }
 
 .plotmap-hint-collapse-btn {
@@ -534,7 +539,7 @@
   padding: 9px 10px;
   background: rgba(255, 255, 255, 0.82);
   background-clip: padding-box;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -576,10 +581,14 @@
   padding: 8px 10px;
   border: none;
   border-radius: var(--r-md);
-  background: #f7f7f5;
+  background: var(--bg-card, #f8f8f8);
   color: var(--text-secondary);
   font-size: 11.5px;
   line-height: 1.42;
+}
+
+:is(.card, .plotmap-panel) .plotmap-inline-alert:not(.is-error):not(.is-ok) {
+  background: #ffffff;
 }
 
 .plotmap-inline-alert.is-error {
@@ -679,7 +688,7 @@
   padding: 8px;
   background: rgba(255, 255, 255, 0.82);
   background-clip: padding-box;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: 1px solid var(--border);
   border-radius: 6px;
 }
 
@@ -687,7 +696,7 @@
   width: 100%;
   height: 32px;
   padding: 0 9px;
-  border: 1px solid #d4d4d2;
+  border: 1px solid var(--border);
   border-radius: var(--r-btn-sm);
   background: #ffffff;
   color: var(--ink);
@@ -776,11 +785,11 @@
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  gap: 1px;
+  gap: 0;
   width: 100%;
   flex-shrink: 0;
-  border-top: 1px solid rgba(20, 55, 47, 0.08);
-  background: rgba(20, 55, 47, 0.08);
+  border-top: 1px solid var(--border);
+  background: transparent;
 }
 
 .plotmap-hint-actions .btn {
@@ -801,6 +810,10 @@
   justify-content: center !important;
   text-align: center;
   transition: background-color 0.15s ease;
+}
+
+.plotmap-hint-actions > .btn + .btn {
+  border-left: 1px solid var(--border) !important;
 }
 
 .plotmap-hint-actions .btn.btn-primary {
@@ -910,7 +923,7 @@
   padding: 9px 11px;
   background: rgba(255, 255, 255, 0.82);
   background-clip: padding-box;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-variant-numeric: tabular-nums;
 }
@@ -1105,7 +1118,7 @@
   flex-shrink: 0;
   padding: 13px 16px;
   background: rgba(255, 255, 255, 0.36);
-  border-bottom: 1px solid rgba(20, 55, 47, 0.08);
+  border-bottom: 1px solid var(--border);
 }
 
 .pp-head {
@@ -1140,6 +1153,7 @@
   display: grid;
   place-items: center;
   border: none;
+  border-radius: 50%;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
@@ -1179,7 +1193,7 @@
   flex-shrink: 0;
   background: rgba(255, 255, 255, 0.84);
   background-clip: padding-box;
-  border: 1px solid rgba(20, 55, 47, 0.12);
+  border: 1px solid var(--border);
   border-radius: var(--r-md);
   box-shadow: none;
   overflow: hidden;
@@ -1188,7 +1202,7 @@
 .pp-sec-head {
   padding: 7px 12px;
   background: rgba(244, 247, 245, 0.72);
-  border-bottom: 1px solid rgba(20, 55, 47, 0.1);
+  border-bottom: 1px solid var(--border);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1211,7 +1225,7 @@
 
 .pp-areas>div:first-child {
   background: rgba(226, 243, 219, 0.62);
-  border-right: 1px solid rgba(20, 55, 47, 0.1);
+  border-right: 1px solid var(--border);
 }
 
 .pp-areas span {
@@ -1257,11 +1271,11 @@
 }
 
 .pp-cell:not(.is-wide):nth-child(odd) {
-  border-right: 1px solid rgba(20, 55, 47, 0.09);
+  border-right: 1px solid var(--border);
 }
 
 .pp-cell:not(:last-child) {
-  border-bottom: 1px solid rgba(20, 55, 47, 0.09);
+  border-bottom: 1px solid var(--border);
 }
 
 .pp-cell:not(.is-wide):nth-last-child(2):nth-child(odd) {
@@ -1360,7 +1374,7 @@
   margin: 0;
   padding: 12px 16px;
   background: rgba(255, 255, 255, 0.42);
-  border-top: 1px solid rgba(20, 55, 47, 0.08);
+  border-top: 1px solid var(--border);
 }
 
 .pp-actions>.pp-btn:last-child:nth-child(odd) {
@@ -1425,7 +1439,7 @@
 
 @media (max-width: 900px) {
   .plotmap-popup {
-    --dock-blur-r: 8px 8px 0 0;
+    --dock-blur-r: var(--r-lg) var(--r-lg) 0 0;
     position: fixed;
     top: auto;
     left: 0;
@@ -1441,7 +1455,7 @@
     padding: 0;
     border: 0 !important;
     outline: none !important;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
     box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.14);
     animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -1518,7 +1532,7 @@
 
   .plotmap-popup .pp-actions {
     padding: 8px 14px calc(10px + env(safe-area-inset-bottom, 0px));
-    border-top: 1px solid rgba(20, 55, 47, 0.08);
+    border-top: 1px solid var(--border);
   }
 
   .plotmap-popup .pp-btn {
@@ -1534,7 +1548,7 @@
 
   .pp-areas>div:first-child {
     border-right: none;
-    border-bottom: 1px solid rgba(20, 55, 47, 0.1);
+    border-bottom: 1px solid var(--border);
   }
 
   .pp-grid {
@@ -1546,7 +1560,7 @@
   }
 
   .pp-cell:not(.is-wide):nth-last-child(2):nth-child(odd) {
-    border-bottom: 1px solid rgba(20, 55, 47, 0.09);
+    border-bottom: 1px solid var(--border);
   }
 
   .pp-actions {
@@ -1581,7 +1595,7 @@
 
 .plot-tooltip {
   background: rgba(255, 255, 255, 0.95) !important;
-  border: 1px solid rgba(20, 55, 47, 0.18) !important;
+  border: 1px solid var(--border) !important;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14) !important;
   color: #14372f !important;
   font-size: 9.5px !important;
@@ -1745,7 +1759,7 @@
   margin-bottom: 0;
   background: rgba(255, 255, 255, 0.42);
   border: 0;
-  border-bottom: 1px solid rgba(20, 55, 47, 0.08);
+  border-bottom: 1px solid var(--border);
   border-radius: 0;
 }
 
@@ -1888,12 +1902,16 @@
 
 .zones-sidebar-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
   padding: 16px 18px 12px;
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
+}
+
+.zones-sidebar-minimize-btn {
+  display: none;
 }
 
 .zones-sidebar-kicker {
@@ -1982,7 +2000,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 5.5px 0;
-  border-bottom: 1px solid rgba(20, 55, 47, 0.07);
+  border-bottom: 1px solid var(--border);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2072,17 +2090,37 @@
   padding: 12px var(--zones-list-pad, 18px) 10px;
 }
 
+.zones-sheet-search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-radius: 999px;
+}
+
+.zones-sheet-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 15px;
+  height: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #5f6d66;
+  pointer-events: none;
+  z-index: 1;
+}
+
 .zones-sheet-search-input {
   width: 100%;
   height: 38px;
-  padding: 0 12px 0 36px;
+  padding: 0 15px 0 38px;
   border: none;
-  border-radius: var(--r-btn);
-  background-color: var(--bg-page, #eeeef2);
-  background-image: url("/icons/search-muted.svg");
-  background-repeat: no-repeat;
-  background-position: left 12px center;
-  background-size: 15px 15px;
+  border-radius: 999px;
+  background-color: #f8f8f8;
   color: #121212;
   font-family: inherit;
   font-size: 13.5px;
@@ -2093,8 +2131,47 @@
   transition: background-color 150ms ease;
 }
 
+.zones-sheet-search-input.has-value {
+  padding-right: 38px;
+}
+
+.zones-sheet-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.zones-sheet-search-clear {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  bottom: 0;
+  margin: auto 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  outline: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink, #121212);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.zones-sheet-search-clear:hover {
+  --close-circle-bg: rgba(18, 18, 18, 0.14);
+}
+
+.zones-sheet-search-input::placeholder {
+  color: #6e6e73;
+  font-family: inherit;
+}
+
 .zones-sheet-search-input:focus {
-  background-color: var(--bg-page, #eeeef2);
+  background-color: #f8f8f8;
   border: none;
   outline: none;
 }
@@ -2332,6 +2409,122 @@
     clip-path: inset(0 round var(--r-lg));
   }
 
+  .zones-sidebar-minimize-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin: -3px -4px -3px 0;
+    flex-shrink: 0;
+    border: 1px solid rgba(20, 55, 47, 0.12);
+    border-radius: 6px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.72);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .zones-sidebar-minimize-btn:hover {
+    background: #ffffff;
+    border-color: rgba(20, 55, 47, 0.22);
+  }
+
+  .zones-sidebar-minimize-btn:active {
+    background: rgba(255, 255, 255, 0.9);
+  }
+
+  .map-sheet-btn.is-desktop-restore {
+    --dock-blur-r: calc(var(--r-btn-sm) + 3px);
+    position: fixed;
+    left: 18px;
+    bottom: 16px;
+    right: auto;
+    z-index: 645;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 16px;
+    border: 0 !important;
+    outline: none !important;
+    border-radius: calc(var(--r-btn-sm) + 3px);
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12),
+      0 1px 3px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .map-sheet-btn.is-desktop-restore:hover::before {
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .plotmap-toolbar .map-toolgroup.plotmap-dock {
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+  }
+
+  .plotmap-toolbar .map-toolgroup.plotmap-dock::before {
+    display: none !important;
+  }
+
+  .plotmap-toolbar .plotmap-dock-viewport {
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: none;
+    border-radius: 0;
+    -webkit-clip-path: none;
+    clip-path: none;
+    padding: 12px 16px;
+    margin: -12px -16px;
+  }
+
+  .plotmap-toolbar .plotmap-dock-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .plotmap-toolbar .plotmap-dock-track {
+    align-items: center;
+    gap: 10px;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .plotmap-toolbar .plotmap-dock-track > .map-tool-sep {
+    display: none;
+  }
+
+  .plotmap-toolbar .map-toolgroup.map-tool-cluster {
+    --map-dock-radius: calc(var(--r-btn-sm) + 3px);
+    --map-dock-padding: 3px;
+    --dock-blur-r: var(--map-dock-radius);
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 40px;
+    padding: var(--map-dock-padding);
+    gap: 2px;
+    border-radius: var(--map-dock-radius);
+  }
+
   .zones-map-area {
     position: fixed;
     inset: 0;
@@ -2370,9 +2563,9 @@
 
   .zones-map-area .plotmap-toolbar {
     top: calc(76px + env(safe-area-inset-top, 0px));
-    left: 366px;
+    left: 364px;
     right: 18px;
-    max-width: calc(100vw - 384px);
+    max-width: calc(100vw - 382px);
     height: 40px;
     padding: 0;
     flex-direction: row;
@@ -2381,11 +2574,11 @@
   }
 
   .zones-page.is-sidebar-collapsed .zones-map-area .leaflet-bottom.leaflet-left {
-    left: 20px;
+    left: 132px;
   }
 
-  .zones-map-area .map-toolgroup {
-    --map-dock-radius: 8px;
+  .zones-map-area .map-toolgroup.map-tool-cluster {
+    --map-dock-radius: calc(var(--r-btn-sm) + 3px);
     --map-dock-padding: 3px;
     --dock-blur-r: var(--map-dock-radius);
     height: 40px;
@@ -2464,9 +2657,9 @@
   }
 
   .zones-map-area .plotmap-toolbar {
-    left: 326px;
+    left: 324px;
     right: 18px;
-    max-width: calc(100vw - 344px);
+    max-width: calc(100vw - 342px);
   }
 
   .zones-map-area .leaflet-bottom.leaflet-left {

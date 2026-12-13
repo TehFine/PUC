@@ -246,12 +246,12 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hh-profile-action-btn:hover:not(.is-primary) {
-    background: var(--btn-surface-hover, #e3e4ea);
+    background: var(--btn-surface-hover, #f0f0f0);
   }
 }
 
 .hh-profile-action-btn:not(.is-primary):active {
-  background: var(--btn-surface-active, #dcdee6);
+  background: var(--btn-surface-active, #e8e8e8);
 }
 
 .hh-profile-action-btn.is-primary {
@@ -270,8 +270,8 @@
 }
 
 .modal.hh-profile-sheet .modal-body .table-wrap {
-  background: #ffffff;
-  border: 1px solid #e2e5e3;
+  background: var(--bg-card);
+  border: none;
   box-shadow: none;
   border-radius: var(--r-lg);
 }
@@ -286,7 +286,7 @@
   border: none;
   outline: none;
   border-radius: 6px;
-  background: var(--bg-page, #eeeef2);
+  background: #f8f8f8;
   color: var(--ink, #14372f);
   font-family: inherit;
   font-size: 12px;
@@ -305,7 +305,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .hh-profile-inline-link:hover {
-    background: #e3e4ea;
+    background: #f0f0f0;
   }
 
   .hh-profile-inline-link.is-action:hover {
@@ -354,68 +354,97 @@
   }
 }
 
-/* ─── ADMIN DETAIL LIST CARD (CĂN GIỮA & ĐƯỜNG KẺ NGANG) ─── */
+/* ─── ADMIN DETAIL LIST CARD (NHÃN TRÁI - GIÁ TRỊ PHẢI ĐỒNG BỘ PORTAL) ─── */
 .admin-detail-list-card {
   display: flex;
   flex-direction: column;
+  gap: 15px;
   margin-bottom: 14px;
+  padding: 18px 20px;
   border: none;
   outline: none;
   border-radius: var(--r-lg);
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.admin-detail-list-card.admin-detail-list-flat {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  overflow: visible;
-}
-
-.admin-detail-list-card.admin-detail-list-flat>.admin-detail-list-row {
-  padding: 12px 4px;
-}
-
-.admin-detail-list-card.admin-detail-list-flat>.admin-detail-list-row+.admin-detail-list-row {
-  border-top: 1px solid rgba(20, 55, 47, 0.1);
 }
 
 .admin-detail-list-row {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 3px;
-  padding: 12px 18px;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  text-align: left;
 }
 
-.admin-detail-list-row+.admin-detail-list-row {
-  border-top: 1px solid #e5e7eb;
+.admin-detail-list-row:has(.badge) {
+  align-items: center;
 }
 
 .admin-detail-list-label {
-  font-size: 11px;
+  flex: 0 0 auto;
+  max-width: 48%;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 1.32;
-  color: var(--text-muted, #8a968f);
-  text-align: center;
+  line-height: 1.42;
+  color: #6e7471;
+  letter-spacing: -0.006em;
+  text-align: left;
 }
 
 .admin-detail-list-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 68%;
+  margin-left: auto;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.42;
+  color: var(--ink, #14372f);
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-detail-list-value>.badge+.badge {
+  margin-inline-start: 6px;
+}
+
+.admin-detail-list-value:has(>.badge) {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 6px;
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.38;
-  color: var(--ink, #14372f);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+}
+
+.admin-detail-list-value:has(>.badge)>.badge+.badge {
+  margin-inline-start: 0;
+}
+
+@media (max-width: 640px) {
+  .admin-detail-list-card {
+    padding: 16px;
+    gap: 13px;
+  }
+
+  .admin-detail-list-row {
+    gap: 12px;
+  }
+
+  .admin-detail-list-label {
+    max-width: 50%;
+    font-size: 13.5px;
+  }
+
+  .admin-detail-list-value {
+    max-width: 66%;
+    font-size: 14px;
+  }
 }
 
 .admin-detail-list-value.is-ok {
@@ -441,7 +470,7 @@
   padding: 14px 16px;
   border-radius: 8px;
   border: none;
-  background: #ffffff;
+  background: var(--bg-card);
   color: var(--text-secondary);
   font-size: 13px;
   text-align: center;
@@ -452,8 +481,8 @@
   border-radius: var(--r-md);
   border: none;
   outline: none;
-  background: #ffffff;
-  box-shadow: var(--shadow-card-sm);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--text-primary);
@@ -465,6 +494,7 @@
 }
 
 @media (min-width: 760px) {
+
   .modal.pt-sheet.is-drawer.admin-diary-drawer .admin-diary-media-lead .pt-detail-photo-img,
   .modal.pt-sheet.is-drawer.admin-diary-drawer .admin-diary-media-lead .pt-media-carousel-slide .pt-lazy-video-card {
     height: clamp(290px, 40dvh, 430px);
@@ -481,7 +511,7 @@
 .trace-req-view .trace-req-filter-bar,
 .trace-req-view>.card,
 .trace-req-list-card {
-  background: #ffffff;
+  background: var(--bg-card);
   border: none !important;
   outline: none !important;
   border-radius: var(--r-lg);
@@ -489,7 +519,7 @@
 }
 
 html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-view > .card, .trace-req-list-card) {
-  box-shadow: var(--shadow-card-sm) !important;
+  box-shadow: none !important;
 }
 
 .trace-req-intro {
@@ -533,16 +563,16 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .trace-req-view .filter-input,
 .trace-req-view .filter-select {
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: var(--shadow-card-sm) !important;
   border: none;
-  background-color: var(--bg-page, #eeeef2);
+  background-color: #ffffff;
 }
 
 .trace-req-view .filter-input:focus,
 .trace-req-view .filter-select:focus {
   outline: none !important;
   border: none;
-  background-color: var(--bg-page, #eeeef2);
+  background-color: #ffffff;
 }
 
 .trace-req-view>.empty-state {
@@ -587,7 +617,13 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 @media (hover: hover) and (pointer: fine) {
   .trace-req-row:hover {
-    background-color: rgba(20, 55, 47, 0.035);
+    background-color: rgba(60, 60, 67, 0.045);
+    border-radius: 6px;
+  }
+
+  .trace-req-list>li:hover,
+  .trace-req-list>li:has(+ li:hover) {
+    border-bottom-color: transparent;
   }
 }
 
@@ -657,7 +693,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 .trace-req-detail-card {
   margin-bottom: 0;
-  background: #ffffff;
+  background: var(--bg-card);
   border: none !important;
   outline: none !important;
   box-shadow: var(--shadow-card) !important;
@@ -671,7 +707,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   border-radius: var(--r-lg);
   border: none;
   outline: none;
-  background: #ffffff;
+  background: var(--bg-card);
   box-shadow: var(--shadow-card);
 }
 
@@ -770,7 +806,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   font-weight: 600;
   text-align: center;
   color: #007aff !important;
-  background: var(--btn-surface-bg, #ffffff) !important;
+  background: var(--btn-surface-bg, #f8f8f8) !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
@@ -780,13 +816,13 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 @media (hover: hover) and (pointer: fine) {
   .btn.sys-alert-tpl-btn:hover:not(:disabled) {
-    background: var(--btn-surface-hover, #e3e4ea) !important;
+    background: var(--btn-surface-hover, #f0f0f0) !important;
     color: #0062cc !important;
   }
 }
 
 .btn.sys-alert-tpl-btn:active:not(:disabled) {
-  background: var(--btn-surface-active, #dcdee6) !important;
+  background: var(--btn-surface-active, #e8e8e8) !important;
   color: #0055b3 !important;
 }
 
@@ -824,7 +860,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  background: #ffffff;
+  background: var(--bg-card);
   border: none;
   outline: none;
   border-radius: var(--r-lg);
@@ -904,7 +940,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 .training-card-top {
   padding: 18px 20px;
-  background: #ffffff;
+  background: var(--bg-card);
   border-bottom: 1px solid var(--border);
 }
 
@@ -971,7 +1007,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   padding: 10px 12px;
   border: none;
   border-radius: 6px;
-  background: #f7f7f5;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -996,12 +1032,6 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   cursor: pointer;
 }
 
-.report-photo-mode-hint {
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--text-secondary);
-}
-
 .report-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1015,7 +1045,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   gap: 0;
   text-align: left;
   width: 100%;
-  background: #ffffff;
+  background: var(--bg-card);
   border: none;
   outline: none;
   border-radius: var(--r-lg);
@@ -1069,9 +1099,9 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   width: 100%;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  border-top: 1px solid rgba(60, 60, 67, 0.16);
-  background: rgba(60, 60, 67, 0.16);
+  gap: 0;
+  border-top: 1px solid var(--border);
+  background: transparent;
   flex-shrink: 0;
 }
 
@@ -1093,11 +1123,15 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.2;
-  background: #ffffff;
+  background: var(--bg-card);
   color: #007aff;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.report-formats>*+* {
+  border-left: 1px solid var(--border) !important;
 }
 
 .report-format-btn {
@@ -1105,20 +1139,20 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 }
 
 .report-format-btn.is-pdf {
-  background: #ffffff;
+  background: var(--bg-card);
   color: #007aff;
   font-weight: 600;
 }
 
 .report-format-btn:hover,
 .report-format-btn.is-pdf:hover {
-  background: #f2f6fc;
+  background: #f0f0f0;
   color: #0066d6;
 }
 
 .report-format-btn:active,
 .report-format-btn.is-pdf:active {
-  background: #e5edf9;
+  background: #e8e8e8;
   color: #0055b3;
 }
 
@@ -1130,7 +1164,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 }
 
 .variety-card {
-  background: #ffffff;
+  background: var(--bg-card);
   border: none;
   outline: none;
   border-radius: var(--r-lg);
@@ -1304,7 +1338,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .schedule-card {
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: var(--bg-card);
   border: none;
   outline: none;
   border-radius: var(--r-lg);
@@ -1412,10 +1446,10 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   overflow: hidden;
 }
 
-.pt-sheet-backdrop:not(.is-confirm-overlay) ~ .pt-sheet-backdrop:not(.is-confirm-overlay),
-.pt-sheet-backdrop:not(.is-confirm-overlay) ~ .modal-overlay:not(.is-confirm-overlay),
-.modal-overlay:not(.is-confirm-overlay) ~ .pt-sheet-backdrop:not(.is-confirm-overlay),
-.modal-overlay:not(.is-confirm-overlay) ~ .modal-overlay:not(.is-confirm-overlay) {
+.pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
+.pt-sheet-backdrop:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay),
+.modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
+.modal-overlay:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay) {
   background: transparent !important;
 }
 
@@ -1441,10 +1475,10 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 .modal,
 .modal.pt-sheet {
-  --sheet-bg: var(--surface-sheet, #eeeef2);
-  --mist: #ffffff;
-  --bg-input: #ffffff;
-  --bg-card: #ffffff;
+  --sheet-bg: var(--surface-sheet, #ffffff);
+  --mist: #f8f8f8;
+  --bg-input: #f8f8f8;
+  --bg-card: #f8f8f8;
   color-scheme: light;
   width: 100%;
   max-width: 100%;
@@ -1467,6 +1501,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
     opacity: 0;
     transform: translate3d(0, 8px, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -1513,8 +1548,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   border: none !important;
   outline: none !important;
   padding-bottom: 0 !important;
-  --sheet-bg: #fbfbfc;
-  background: #fbfbfc !important;
+  --sheet-bg: rgba(255, 255, 255, 0.996);
+  background: rgba(255, 255, 255, 0.996) !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden !important;
   animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
@@ -1530,7 +1565,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     max-width: var(--modal-max-w, 360px) !important;
     max-height: calc(100vh - 40px) !important;
     max-height: calc(100dvh - 40px) !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-lg) !important;
     border: none !important;
     outline: none !important;
     padding-bottom: 0 !important;
@@ -1608,14 +1643,14 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   gap: 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-bottom: none !important;
-  background: #fbfbfc !important;
+  background: #ffffff !important;
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer:has(> :only-child) {
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer > :is(button, a, .btn) {
+.modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer> :is(button, a, .btn) {
   height: auto !important;
   min-height: 48px !important;
   padding: 10px 10px !important;
@@ -1625,13 +1660,13 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 @media (max-width: 400px) {
-  .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer > :is(button, a, .btn) {
+  .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog .modal-footer> :is(button, a, .btn) {
     padding: 10px 8px !important;
     font-size: 13.25px !important;
   }
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn) {
   width: 100% !important;
   height: 48px !important;
   min-height: 48px !important;
@@ -1658,39 +1693,39 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn) + :is(button, a, .btn) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn)+ :is(button, a, .btn) {
   border-left: 1px solid #d4d4d2 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(.btn-primary, .btn-confirm-primary) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-primary, .btn-confirm-primary) {
   color: #1376d8 !important;
   font-weight: 700 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > .btn-danger {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger {
   color: #dc2626 !important;
   font-weight: 700 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn):hover:not(:disabled) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):hover:not(:disabled) {
   background: rgba(19, 118, 216, 0.07) !important;
   color: #0e63b8 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > .btn-danger:hover:not(:disabled) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger:hover:not(:disabled) {
   background: rgba(220, 38, 38, 0.07) !important;
   color: #b91c1c !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn):active:not(:disabled) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):active:not(:disabled) {
   background: rgba(19, 118, 216, 0.13) !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > .btn-danger:active:not(:disabled) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger:active:not(:disabled) {
   background: rgba(220, 38, 38, 0.13) !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer > :is(button, a, .btn):disabled {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):disabled {
   opacity: 0.45 !important;
   background: transparent !important;
   cursor: not-allowed;
@@ -1705,15 +1740,17 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   top: 0;
   z-index: 6;
   isolation: isolate;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
 }
 
 .modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet) {
-  --sheet-bg: var(--surface-sheet, #eeeef2);
+  --sheet-bg: rgba(255, 255, 255, 0.996);
   background-color: var(--sheet-bg);
 }
 
 .modal:not(.modal-confirm-sheet)>.modal-topbar {
-  background-color: var(--sheet-bg, #eeeef2);
+  background-color: transparent;
 }
 
 .modal:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.hh-profile-sheet):not(.pt-profile-sheet)>.modal-topbar::after {
@@ -1726,15 +1763,13 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   height: 10px;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    rgba(238, 238, 242, 0.92) 0%,
-    rgba(238, 238, 242, 0) 100%
-  );
+  background: linear-gradient(180deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(255, 255, 255, 0) 100%);
 }
 
 .modal.modal-confirm-sheet>.modal-topbar {
-  background: #fbfbfc;
+  background: transparent;
 }
 
 .modal-header {
@@ -1819,7 +1854,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   flex: 1;
   min-height: 0;
   padding: 20px 20px 24px;
-  background-color: var(--sheet-bg, #eeeef2);
+  background-color: transparent;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1833,12 +1868,17 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
 .modal:not(:has(.modal-footer)) .modal-body {
   padding-bottom: calc(18px + var(--popup-box-safe-b, 0px));
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
 }
 
 .modal-footer {
   padding: 12px 20px calc(12px + var(--popup-box-safe-b, 0px));
   border-top: 1px solid rgba(60, 60, 67, 0.12);
-  background-color: var(--sheet-bg, #eeeef2);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  overflow: hidden;
+  background-color: transparent;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1860,7 +1900,10 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   margin: 0 !important;
   border-top: 1px solid #d4d4d2 !important;
   border-bottom: none !important;
-  background: #ffffff !important;
+  border-bottom-left-radius: inherit !important;
+  border-bottom-right-radius: inherit !important;
+  overflow: hidden;
+  background: transparent !important;
   display: flex !important;
   align-items: stretch !important;
   justify-content: stretch !important;
@@ -1879,7 +1922,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   border-radius: 0 !important;
   outline: none !important;
   box-shadow: none !important;
-  background: #ffffff !important;
+  background: transparent !important;
   color: #007aff !important;
   font-family: var(--font-body-stack);
   font-variation-settings: normal;
@@ -1897,6 +1940,14 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   text-overflow: ellipsis;
   cursor: pointer;
   transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.modal-footer:not(:has(> div))> :is(button, a, .btn):first-child {
+  border-bottom-left-radius: inherit !important;
+}
+
+.modal-footer:not(:has(> div))> :is(button, a, .btn):last-child {
+  border-bottom-right-radius: inherit !important;
 }
 
 @media (max-width: 640px) {
@@ -1922,28 +1973,28 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):hover:not(:disabled) {
-  background: #f5f8fc !important;
+  background: rgba(0, 122, 255, 0.05) !important;
   color: #007aff !important;
 }
 
 .modal-footer:not(:has(> div))>.btn-danger:hover:not(:disabled) {
-  background: #fdf3f3 !important;
+  background: rgba(220, 38, 38, 0.06) !important;
   color: #dc2626 !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):active:not(:disabled) {
-  background: #eaf0f8 !important;
+  background: rgba(0, 122, 255, 0.1) !important;
   color: #007aff !important;
 }
 
 .modal-footer:not(:has(> div))>.btn-danger:active:not(:disabled) {
-  background: #fbe7e7 !important;
+  background: rgba(220, 38, 38, 0.12) !important;
   color: #dc2626 !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):disabled {
   opacity: 1 !important;
-  background: #ffffff !important;
+  background: transparent !important;
   color: rgba(60, 60, 67, 0.38) !important;
   cursor: not-allowed;
 }
@@ -1964,6 +2015,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal,
   .modal.pt-sheet {
+    --sheet-bg: rgba(255, 255, 255, 0.996);
     height: auto !important;
     min-height: 0;
     max-width: var(--modal-max-w, 580px);
@@ -1971,7 +2023,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     max-height: calc(100dvh - 40px);
     border-radius: var(--r-lg);
     border: none;
-    background-color: var(--sheet-bg, #eeeef2);
+    background-color: var(--sheet-bg, rgba(255, 255, 255, 0.996));
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
     animation: pt-sheet-slide-up-centered 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -2001,7 +2053,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   .modal-footer:has(> div) {
     padding: 12px 24px;
     border-top: 1px solid rgba(60, 60, 67, 0.1);
-    background-color: var(--sheet-bg, #eeeef2);
+    background-color: transparent;
   }
 
   .modal-footer:not(:has(> div)) {
@@ -2017,6 +2069,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   /* Ngăn kéo dọc cạnh phải cho Modal chi tiết trên màn hình lớn / laptop */
   .modal-overlay.pt-sheet-backdrop.is-drawer {
+    isolation: isolate;
     justify-content: flex-end !important;
     align-items: stretch !important;
     padding: 0 !important;
@@ -2035,7 +2088,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     border: none !important;
     border-radius: var(--r-lg) 0 0 var(--r-lg) !important;
     overflow: hidden !important;
-    background: var(--surface-sheet, #eeeef2) !important;
+    background: rgba(255, 255, 255, 0.996) !important;
     box-shadow: -16px 0 48px rgba(15, 23, 42, 0.16), -1px 0 0 rgba(15, 23, 42, 0.06) !important;
     animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
@@ -2117,7 +2170,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal.pt-sheet.is-drawer .modal-body {
     padding: 22px 24px 28px;
-    background-color: var(--sheet-bg, #eeeef2);
+    background-color: var(--sheet-bg, #ffffff);
   }
 
   .modal.pt-sheet.is-drawer:not(:has(.modal-footer)) .modal-body {
@@ -2126,7 +2179,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal.pt-sheet.is-drawer .modal-footer:has(> div) {
     padding: 12px 24px calc(12px + var(--popup-box-safe-b, 0px));
-    background-color: var(--sheet-bg, #eeeef2);
+    background-color: var(--sheet-bg, #ffffff);
     border-top: 1px solid rgba(60, 60, 67, 0.1);
   }
 }
@@ -2228,7 +2281,11 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   padding: 12px 14px;
   border: none;
   border-radius: 6px;
-  background: #f8fafc;
+  background: var(--bg-card, #f8f8f8);
+}
+
+:is(.card, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-group.form-checkbox-group {
+  background: #ffffff;
 }
 
 .form-group.form-checkbox-group input[type="checkbox"] {
@@ -2256,7 +2313,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   max-width: 100%;
   min-width: 0;
   min-height: 44px;
-  background: #ffffff;
+  background: #f8f8f8;
   border: none;
   border-radius: var(--r-btn);
   padding: 9px 14px;
@@ -2266,7 +2323,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   font-family: inherit;
   font-variant-numeric: tabular-nums;
   outline: none;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   box-sizing: border-box;
   transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -2287,15 +2344,15 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   }
 }
 
-:is(.card, .table-wrap, .hh-profile-sheet, .broadcast-notice-modal, .trace-req-form-card) .form-input:not(:disabled) {
-  background-color: var(--bg-page, #eeeef2);
+:is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:not(:disabled) {
+  background-color: #ffffff;
   border: none;
-  box-shadow: none;
+  box-shadow: var(--shadow-card-sm);
 }
 
 .form-input:disabled,
 .modal:not(.modal-confirm-sheet) .form-input:disabled {
-  background-color: #f4f5f7;
+  background-color: #f3f3f3;
   color: #475569;
   -webkit-text-fill-color: #475569;
   opacity: 1;
@@ -2314,20 +2371,31 @@ input[type="datetime-local"].form-input,
 input[type="month"].form-input,
 input[type="date"].filter-select,
 input[type="date"].filter-input {
+  position: relative;
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: textfield;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   width: 100% !important;
   max-width: 100% !important;
   min-width: 0 !important;
   padding-block: 0 !important;
+  padding-left: 38px !important;
+  padding-right: 14px !important;
+  background-image: url("/icons/calendar-input.svg") !important;
+  background-repeat: no-repeat !important;
+  background-position: left 13px center !important;
+  background-size: 16px 16px !important;
   line-height: 1.25;
   box-sizing: border-box !important;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
+}
+
+input[type="time"].form-input {
+  background-image: url("/icons/clock-input.svg") !important;
 }
 
 input[type="date"].form-input::-webkit-date-and-time-value,
@@ -2384,12 +2452,16 @@ input[type="datetime-local"].form-input::-webkit-calendar-picker-indicator,
 input[type="month"].form-input::-webkit-calendar-picker-indicator,
 input[type="date"].filter-select::-webkit-calendar-picker-indicator,
 input[type="date"].filter-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 100%;
   display: block;
-  align-self: center;
   cursor: pointer;
-  opacity: 0.65;
-  padding: 4px;
-  margin: 0 0 0 auto;
+  opacity: 0;
+  padding: 0;
+  margin: 0;
   flex-shrink: 0;
 }
 
@@ -2559,11 +2631,15 @@ select.form-input {
 }
 
 .modal:not(.modal-confirm-sheet) .form-group.form-checkbox-group {
-  background: #ffffff;
+  background: var(--bg-card, #f8f8f8);
   border: none;
   border-radius: var(--r-md);
   padding: 14px 15px;
-  box-shadow: var(--shadow-card-sm);
+  box-shadow: none;
+}
+
+.modal:not(.modal-confirm-sheet) :is(.card, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-group.form-checkbox-group {
+  background: #ffffff;
 }
 
 .modal:not(.modal-confirm-sheet) .form-group.form-checkbox-group label {
@@ -2574,12 +2650,12 @@ select.form-input {
 
 .modal:not(.modal-confirm-sheet) .form-input {
   min-height: 46px;
-  background-color: #ffffff;
+  background-color: #f8f8f8;
   border: none;
   outline: none;
   border-radius: var(--r-btn);
   color: #1c1c1e;
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .modal:not(.modal-confirm-sheet) input.form-input,
@@ -2600,15 +2676,15 @@ select.form-input {
 
 .modal:not(.modal-confirm-sheet) .form-input:hover {
   border: none;
-  background-color: #ffffff;
+  background-color: #f8f8f8;
 }
 
 .modal:not(.modal-confirm-sheet) .form-input:focus,
 .modal:not(.modal-confirm-sheet) .form-input:focus-visible {
   outline: none;
   border: none;
-  background-color: #ffffff;
-  box-shadow: var(--shadow-card);
+  background-color: #f8f8f8;
+  box-shadow: none;
 }
 
 .modal-body .tab-bar,
@@ -2618,7 +2694,7 @@ select.form-input {
   width: 100%;
   gap: 2px;
   padding: 3px;
-  background: #e2e4e3;
+  background: #f8f8f8;
   border: none;
   outline: none;
   border-radius: calc(var(--r-btn-sm) + 3px);
@@ -2645,7 +2721,7 @@ select.form-input {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
   touch-action: pan-x pan-y;
-  background: #ffffff;
+  background: var(--bg-card);
   border: none;
   outline: none;
   border-radius: var(--r-lg);
@@ -2682,7 +2758,7 @@ select.form-input {
   }
 
   .modal:not(.modal-confirm-sheet) .modal-body .table-wrap .responsive-table tbody tr {
-    background: #ffffff;
+    background: var(--bg-card);
     border: none;
     outline: none;
     box-shadow: var(--shadow-card);
@@ -2696,13 +2772,19 @@ select.form-input {
 .form-input:focus {
   border: none;
   outline: none;
-  background-color: #fff;
-  box-shadow: var(--shadow-card);
+  background-color: #f8f8f8;
+  box-shadow: none;
 }
 
-:is(.card, .table-wrap, .hh-profile-sheet, .trace-req-form-card) .form-input:focus:not(:disabled) {
-  background-color: var(--bg-page, #eeeef2);
-  box-shadow: none;
+:is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:not(:disabled),
+:is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:hover:not(:disabled),
+:is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:focus:not(:disabled),
+.modal:not(.modal-confirm-sheet) :is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:not(:disabled),
+.modal:not(.modal-confirm-sheet) :is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:hover:not(:disabled),
+.modal:not(.modal-confirm-sheet) :is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:focus:not(:disabled),
+.modal:not(.modal-confirm-sheet) :is(.card, .table-wrap, .trace-req-form-card, [data-surface="card"], [data-news-section]) .form-input:focus-visible:not(:disabled) {
+  background-color: #ffffff;
+  box-shadow: var(--shadow-card-sm);
 }
 
 .format-btns {
@@ -2711,7 +2793,7 @@ select.form-input {
   gap: 2px;
   padding: 3px;
   border-radius: calc(var(--r-btn-sm) + 3px);
-  background: #e2e4e3;
+  background: #f8f8f8;
   border: none;
   outline: none;
   width: 100%;
@@ -2769,7 +2851,7 @@ select.form-input {
   background: #ffffff;
   color: #14372f;
   font-weight: 600;
-  box-shadow: none;
+  box-shadow: var(--shadow-card-sm);
 }
 
 /* ─── MISC ────────────────────────────────────── */
@@ -2888,6 +2970,14 @@ code {
   -webkit-backface-visibility: hidden;
 }
 
+html:has(.app-shell, .pt-app) .leaflet-popup-content-wrapper {
+  border-radius: var(--r-md) !important;
+}
+
+html:has(.app-shell, .pt-app) .pt-balanced-popup a.leaflet-popup-close-button {
+  border-radius: 50% !important;
+}
+
 .leaflet-popup-content-wrapper {
   border-radius: 6px !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.18) !important;
@@ -3003,7 +3093,10 @@ code {
 }
 
 .pt-leaflet-card-row strong {
+  min-width: 0;
   color: #0f172a;
   font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
