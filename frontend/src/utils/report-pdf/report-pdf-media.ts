@@ -1,4 +1,5 @@
 import { isSafeMediaUrl } from "@/utils/url-safety";
+import { ensureA4DocumentPaginated } from "./report-pdf-paginator";
 import type { PreparedPhoto, ReportEvidencePhotoItem } from "./report-pdf.types";
 
 const MAX_PHOTO_DIMENSION = 920;
@@ -411,6 +412,7 @@ export function printHtmlViaHiddenIframe(html: string): void {
     const targetDoc = iframe.contentDocument ?? iframe.contentWindow?.document;
     const runPrint = async () => {
       if (targetDoc) {
+        ensureA4DocumentPaginated(targetDoc);
         await waitForDocumentAssetsReady(targetDoc);
       }
       try {

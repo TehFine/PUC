@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { SkeletonDocumentA4, SkeletonRows } from "@/components/ui/Skeleton";
@@ -10,6 +10,10 @@ import {
   type PrintableReportDocSpec,
   type ReportDataPayload,
 } from "@/utils/report-pdf";
+import {
+  ensureA4DocumentPaginated,
+  syncA4DocumentScale,
+} from "@/utils/report-pdf/report-pdf-paginator";
 
 interface ReportA4LivePreviewProps {
   reportSpec: PrintableReportDocSpec;
@@ -28,11 +32,28 @@ export function ReportA4LivePreview({
 }: ReportA4LivePreviewProps) {
   const viewMode = defaultView;
   const [pageCount, setPageCount] = useState<number | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
+
+  const handleMetricsUpdate = useCallback((count: number) => {
+    if (typeof count === "number" && count > 0) {
+      setPageCount(count);
+    }
+  }, []);
+
+  const handleIframeLoad = useCallback(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const doc = iframe.contentDocument ?? iframe.contentWindow?.document ?? null;
+    ensureA4DocumentPaginated(doc, handleMetricsUpdate);
+  }, [handleMetricsUpdate]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const onMessage = (ev: MessageEvent) => {
-      if (ev.origin !== window.location.origin) return;
+      const expectedSource = iframeRef.current?.contentWindow;
+      const isTrustedOrigin = ev.origin === window.location.origin;
+      const isOwnIframe = Boolean(expectedSource && ev.source === expectedSource);
+      if (!isTrustedOrigin && !isOwnIframe) return;
       const payload = ev.data as { type?: string; pageCount?: unknown } | null;
       if (
         payload &&
@@ -54,9 +75,41 @@ export function ReportA4LivePreview({
     });
   }, [reportSpec, previewData, meta, viewMode]);
 
+  useEffect(() => {
+    if (viewMode !== "a4" || !previewHtml) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    const timer = window.setTimeout(() => {
+      const doc = iframe.contentDocument ?? iframe.contentWindow?.document ?? null;
+      ensureA4DocumentPaginated(doc, handleMetricsUpdate);
+    }, 60);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => {
+        const doc = iframe.contentDocument ?? iframe.contentWindow?.document ?? null;
+        syncA4DocumentScale(doc);
+      });
+      observer.observe(iframe);
+    }
+
+    return () => {
+      window.clearTimeout(timer);
+      observer?.disconnect();
+    };
+  }, [previewHtml, viewMode, handleMetricsUpdate]);
+
   const stats = previewData?.summaryStats ?? null;
   const coop = previewData?.coopMeta ?? null;
   const hh = previewData?.householdMeta ?? null;
+
+  const kpiCellStyle = {
+    flex: "1 1 130px",
+    padding: "7px 10px",
+    background: "#ffffff",
+    minWidth: 0,
+  } as const;
 
   return (
     <div
@@ -86,7 +139,7 @@ export function ReportA4LivePreview({
       >
         <span>
           {hh
-            ? `Xem trước hồ sơ hộ ${hh.name} (${hh.code})`
+            ? `Xem trước hồ sơ hộ ${hh.name}, mã ${hh.code}`
             : "Xem trước báo cáo số liệu thực tế"}
         </span>
 
@@ -94,7 +147,7 @@ export function ReportA4LivePreview({
           {loading && !previewData
             ? "Đang tải..."
             : `Tổng cộng: ${formatVn(previewData?.total ?? 0, 0)} bản ghi${
-                viewMode === "a4" && pageCount ? `, ${pageCount} trang A4` : ""
+                viewMode === "a4" && previewData && pageCount ? `, ${pageCount} trang A4` : ""
               }`}
         </span>
       </div>
@@ -102,16 +155,17 @@ export function ReportA4LivePreview({
       {previewData && (stats || coop) && (
         <div
           style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(118px, 1fr))",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 1,
             borderBottom: "1px solid var(--border)",
-            background: "#ffffff",
+            background: "var(--border)",
             fontVariantNumeric: "tabular-nums",
           }}
         >
           {stats ? (
             <>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Bản ghi thực tế
                 </div>
@@ -119,7 +173,7 @@ export function ReportA4LivePreview({
                   {formatVn(stats.totalRecords, 0)}
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   HTX đã xác minh
                 </div>
@@ -127,7 +181,7 @@ export function ReportA4LivePreview({
                   {formatVn(stats.verifiedCount, 0)}
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Tự khai báo
                 </div>
@@ -135,7 +189,7 @@ export function ReportA4LivePreview({
                   {formatVn(stats.selfDeclaredCount, 0)}
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Khớp GPS vườn
                 </div>
@@ -143,7 +197,7 @@ export function ReportA4LivePreview({
                   {formatVn(stats.gpsVerifiedCount, 0)}
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Tệp thực địa
                 </div>
@@ -158,7 +212,7 @@ export function ReportA4LivePreview({
             </>
           ) : coop ? (
             <>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Nông hộ phạm vi
                 </div>
@@ -166,7 +220,7 @@ export function ReportA4LivePreview({
                   {formatVn(coop.activeHouseholdCount, 0)} hộ
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Số thửa thực tế
                 </div>
@@ -174,7 +228,7 @@ export function ReportA4LivePreview({
                   {formatVn(coop.totalPlotCount, 0)} thửa
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px", borderRight: "1px solid var(--border)" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Diện tích thực tế
                 </div>
@@ -182,7 +236,7 @@ export function ReportA4LivePreview({
                   {formatVn(coop.totalAreaHa, 2)} ha
                 </strong>
               </div>
-              <div style={{ padding: "6px 10px" }}>
+              <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
                   Dòng báo cáo
                 </div>
@@ -206,15 +260,17 @@ export function ReportA4LivePreview({
       ) : !previewData || previewData.rows.length === 0 ? (
         viewMode === "a4" && previewData ? (
           <iframe
+            ref={iframeRef}
             title="Xem trước trang A4"
             srcDoc={previewHtml}
+            onLoad={handleIframeLoad}
             sandbox="allow-same-origin allow-scripts"
             style={{
               width: "100%",
-              height: 430,
+              height: "clamp(440px, 56vh, 520px)",
               border: "none",
               display: "block",
-              background: "#ffffff",
+              background: "#f4f5f4",
             }}
           />
         ) : (
@@ -224,15 +280,17 @@ export function ReportA4LivePreview({
         )
       ) : viewMode === "a4" ? (
         <iframe
+          ref={iframeRef}
           title="Xem trước trang A4"
           srcDoc={previewHtml}
+          onLoad={handleIframeLoad}
           sandbox="allow-same-origin allow-scripts"
           style={{
             width: "100%",
-            height: 460,
+            height: "clamp(480px, 60vh, 560px)",
             border: "none",
             display: "block",
-            background: "#ffffff",
+            background: "#f4f5f4",
           }}
         />
       ) : (
@@ -307,4 +365,3 @@ export function ReportA4LivePreview({
     </div>
   );
 }
-

@@ -37,6 +37,7 @@ RUN mkdir -p /app/.next/cache && chown -R node:node /app
 COPY --from=builder --chown=node:node /app/next.config.ts ./next.config.ts
 COPY --from=builder --chown=node:node /app/src/lib/csp.ts ./src/lib/csp.ts
 COPY --from=builder --chown=node:node /app/src/lib/perf-bootstrap.ts ./src/lib/perf-bootstrap.ts
+COPY --from=builder --chown=node:node /app/src/lib/a4-paginator-script.ts ./src/lib/a4-paginator-script.ts
 COPY --from=builder --chown=node:node /app/public ./public
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static

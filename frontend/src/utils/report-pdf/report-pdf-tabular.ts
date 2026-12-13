@@ -18,6 +18,7 @@ import {
   buildA4PaginatorScript,
   buildSharedA4SheetCss,
   chunkPhotosIntoPairs,
+  ensureA4DocumentPaginated,
   getTableDensityClass,
   selectPdfColumns,
 } from "./report-pdf-paginator";
@@ -966,6 +967,7 @@ async function writeAndBindReportWindow(
   win.document.open();
   win.document.write(html);
   win.document.close();
+  ensureA4DocumentPaginated(win.document);
 
   const typedWin = win as Window & { __pucRefreshReport?: () => void };
   if (refreshFetcher) {

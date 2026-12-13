@@ -3,13 +3,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextConfig } from "next";
 import { buildContentSecurityPolicy, CSP_SCRIPT_HASHES_ENV } from "./src/lib/csp";
+import { A4_PAGINATOR_SCRIPT } from "./src/lib/a4-paginator-script";
 import { PERF_BOOTSTRAP_SCRIPT } from "./src/lib/perf-bootstrap";
 
 const isDev = process.env.NODE_ENV === "development";
 const enableOnlineTranslate = process.env.NEXT_PUBLIC_ENABLE_ONLINE_TRANSLATE === "true";
 
-/** Mã băm SHA-256 của đúng chuỗi script khởi tạo hiệu năng chèn trong `app/layout.tsx` (tính lúc nạp cấu hình). */
+/** Mã băm SHA-256 của đúng chuỗi script khởi tạo hiệu năng và script dàn trang A4 (tính lúc nạp cấu hình). */
 const perfBootstrapHash = `sha256-${createHash("sha256").update(PERF_BOOTSTRAP_SCRIPT, "utf8").digest("base64")}`;
+const a4PaginatorHash = `sha256-${createHash("sha256").update(A4_PAGINATOR_SCRIPT, "utf8").digest("base64")}`;
 
 /**
  * CSP tĩnh cho môi trường phát triển. Ở production, CSP được `src/proxy.ts` gắn cho từng request trang
@@ -49,7 +51,7 @@ const nextConfig: NextConfig = {
     removeConsole: isDev ? false : { exclude: ["warn"] },
   },
   env: {
-    [CSP_SCRIPT_HASHES_ENV]: perfBootstrapHash,
+    [CSP_SCRIPT_HASHES_ENV]: [perfBootstrapHash, a4PaginatorHash].join(","),
   },
   experimental: {
     optimizePackageImports: ["lucide-react", "recharts"],

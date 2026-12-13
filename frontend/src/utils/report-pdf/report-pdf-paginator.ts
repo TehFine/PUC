@@ -1,17 +1,29 @@
+import {
+  A4_PAGINATOR_SCRIPT,
+  A4_REPORT_INNER_HEIGHT_PX,
+  A4_REPORT_INNER_WIDTH_PX,
+  A4_REPORT_PAD_BOTTOM_PX,
+  A4_REPORT_PAD_TOP_PX,
+  A4_REPORT_PAD_X_PX,
+  A4_REPORT_SHEET_HEIGHT_PX,
+  A4_REPORT_SHEET_WIDTH_PX,
+} from "@/lib/a4-paginator-script";
 import type { ReportBackendType } from "./report-pdf.types";
 
-/**
- * Kích thước chuẩn tờ giấy ISO A4 dọc (210mm x 297mm -> tỷ lệ 210:297 = 820px x 1160px).
- * Lề trong 38px trái/phải -> lòng trang rộng đúng 744px; lề trên 38px, dưới 32px -> lòng cao 1090px.
- */
-export const A4_REPORT_SHEET_WIDTH_PX = 820;
-export const A4_REPORT_SHEET_HEIGHT_PX = 1160;
-export const A4_REPORT_PAD_X_PX = 38;
-export const A4_REPORT_PAD_TOP_PX = 38;
-export const A4_REPORT_PAD_BOTTOM_PX = 32;
-export const A4_REPORT_INNER_WIDTH_PX = A4_REPORT_SHEET_WIDTH_PX - A4_REPORT_PAD_X_PX * 2; // 744px
-export const A4_REPORT_INNER_HEIGHT_PX =
-  A4_REPORT_SHEET_HEIGHT_PX - A4_REPORT_PAD_TOP_PX - A4_REPORT_PAD_BOTTOM_PX; // 1090px
+export {
+  A4_REPORT_INNER_HEIGHT_PX,
+  A4_REPORT_INNER_WIDTH_PX,
+  A4_REPORT_PAD_BOTTOM_PX,
+  A4_REPORT_PAD_TOP_PX,
+  A4_REPORT_PAD_X_PX,
+  A4_REPORT_SHEET_HEIGHT_PX,
+  A4_REPORT_SHEET_WIDTH_PX,
+};
+
+const A4_SAFETY_PX = 8;
+const A4_HEADER_GAP_PX = 16;
+const A4_FOOTER_GAP_PX = 14;
+const A4_SECTION_GAP_PX = 16;
 
 /**
  * Lọc bớt các cột định danh hộ bị lặp dư thừa khi xuất báo cáo chi tiết của 1 nông hộ đơn lẻ
@@ -155,7 +167,7 @@ export function buildSharedA4SheetCss(previewOnly = false): string {
       font-family: "Bai Jamjuree", Arial, Helvetica, sans-serif;
       font-variant-numeric: tabular-nums;
       color: #18181b;
-      background: #ffffff;
+      background: ${previewOnly ? "#f4f5f4" : "#ffffff"};
       font-size: 12px;
       line-height: 1.44;
       -webkit-text-size-adjust: none;
@@ -430,358 +442,405 @@ export function buildSharedA4SheetCss(previewOnly = false): string {
   `;
 }
 
+function readActiveCspNonce(): string {
+  if (typeof document === "undefined") return "";
+  for (const scriptEl of Array.from(document.scripts)) {
+    const nonce = scriptEl.nonce;
+    if (nonce && /^[A-Za-z0-9+/=_-]{16,128}$/.test(nonce)) {
+      return nonce;
+    }
+  }
+  return "";
+}
+
 /**
  * Script tự động đo chiều cao DOM thực tế tại đúng lòng giấy A4 (744px x 1090px)
  * và cắt bảng dữ liệu / phụ lục ảnh thành các tờ A4 liên tiếp (Trang 1 / N ... Trang N / N)
  * mà không bao giờ cắt đôi dòng bảng, thẻ ảnh hay khối chữ ký xác nhận.
+ *
+ * Chuỗi bên trong `<script>...</script>` khớp chính xác byte-for-byte với `A4_PAGINATOR_SCRIPT`
+ * đã băm SHA-256 trong CSP `script-src`, đồng thời gắn kèm `nonce` của phiên trang hiện tại nếu có.
  */
 export function buildA4PaginatorScript(): string {
-  return `<script>
-(function() {
-  var SHEET_W = ${A4_REPORT_SHEET_WIDTH_PX};
-  var INNER_H = ${A4_REPORT_INNER_HEIGHT_PX};
-  var SAFETY_PX = 8;
-  var HEADER_GAP = 16;
-  var FOOTER_GAP = 14;
-  var SECTION_GAP = 16;
-  var printing = false;
+  const nonce = readActiveCspNonce();
+  const nonceAttr = nonce ? ` nonce="${nonce}"` : "";
+  return `<script${nonceAttr}>${A4_PAGINATOR_SCRIPT}</script>`;
+}
 
-  function boxH(el) {
-    if (!el) return 0;
-    var r = el.getBoundingClientRect();
-    return r.height > 0 ? Math.ceil(r.height) : (el.offsetHeight || 0);
-  }
+function measureBoxHeight(el: Element | null): number {
+  if (!el) return 0;
+  const rect = el.getBoundingClientRect();
+  if (rect.height > 0) return Math.ceil(rect.height);
+  return el instanceof HTMLElement ? el.offsetHeight || 0 : 0;
+}
 
-  function updateScale() {
-    var deck = document.getElementById("a4-deck");
-    if (!deck || printing) return;
-    var w = deck.clientWidth || 0;
-    if (w <= 0) return;
-    var sc = w >= SHEET_W ? 1 : Number((w / SHEET_W).toFixed(6));
-    deck.style.setProperty("--a4-scale", String(sc));
-  }
+export function syncA4DocumentScale(doc: Document | null | undefined): void {
+  if (!doc) return;
+  const deck = doc.getElementById("a4-deck");
+  if (!deck || deck.getAttribute("data-printing") === "1") return;
+  const width = deck.clientWidth || 0;
+  if (width <= 0) return;
+  const scale = width >= A4_REPORT_SHEET_WIDTH_PX ? 1 : Number((width / A4_REPORT_SHEET_WIDTH_PX).toFixed(6));
+  deck.style.setProperty("--a4-scale", String(scale));
+}
 
-  function buildFooter(tplFoot, pageIdx, totalPages) {
-    var foot = tplFoot.cloneNode(true);
-    foot.removeAttribute("id");
-    var pgEl = foot.querySelector("[data-page-slot='1']");
-    if (pgEl) {
-      pgEl.textContent = "Trang " + String(pageIdx + 1) + " / " + String(totalPages);
-    }
-    return foot;
-  }
+function bindA4WindowScaleEvents(doc: Document, deck: HTMLElement): void {
+  if (deck.getAttribute("data-scale-bound") === "1") return;
+  const win = doc.defaultView;
+  if (!win) return;
+  deck.setAttribute("data-scale-bound", "1");
 
-  function paginateAll() {
-    var deck = document.getElementById("a4-deck");
-    var tplFull = document.getElementById("tpl-head-full");
-    var tplCont = document.getElementById("tpl-head-cont");
-    var tplFoot = document.getElementById("tpl-foot");
-    var secWrap = document.getElementById("a4-sections");
-    if (!deck || !tplFull || !tplCont || !tplFoot || !secWrap) return;
+  win.addEventListener("resize", () => syncA4DocumentScale(doc));
+  win.addEventListener("beforeprint", () => {
+    deck.setAttribute("data-printing", "1");
+    deck.style.setProperty("--a4-scale", "1");
+  });
+  win.addEventListener("afterprint", () => {
+    deck.removeAttribute("data-printing");
+    syncA4DocumentScale(doc);
+  });
+}
 
-    var hFull = boxH(tplFull) || 58;
-    var hCont = boxH(tplCont) || 32;
-    var hFoot = boxH(tplFoot) || 28;
+/**
+ * Dàn trang trực tiếp trên DOM của `iframe.contentDocument` hoặc cửa sổ `window.open` từ gói mã chính (`'self'`).
+ * Đóng vai trò lớp bảo đảm 100% hiển thị ngay cả trên trình duyệt/WebView chặn thực thi script trong `srcDoc`.
+ */
+export function paginateA4DocumentDom(doc: Document): number | null {
+  const deck = doc.getElementById("a4-deck");
+  const tplFull = doc.getElementById("tpl-head-full");
+  const tplCont = doc.getElementById("tpl-head-cont");
+  const tplFoot = doc.getElementById("tpl-foot");
+  const secWrap = doc.getElementById("a4-sections");
+  if (!deck || !tplFull || !tplCont || !tplFoot || !secWrap) return null;
 
-    function budgetFor(pageIndex) {
-      var hh = pageIndex === 0 ? hFull : hCont;
-      return Math.max(240, INNER_H - SAFETY_PX - hh - HEADER_GAP - FOOTER_GAP - hFoot);
-    }
+  const hFull = measureBoxHeight(tplFull) || 58;
+  const hCont = measureBoxHeight(tplCont) || 32;
+  const hFoot = measureBoxHeight(tplFoot) || 28;
 
-    var pages = [];
-    var curSlots = [];
-    var usedH = 0;
+  const budgetFor = (pageIndex: number): number => {
+    const headerH = pageIndex === 0 ? hFull : hCont;
+    return Math.max(
+      240,
+      A4_REPORT_INNER_HEIGHT_PX - A4_SAFETY_PX - headerH - A4_HEADER_GAP_PX - A4_FOOTER_GAP_PX - hFoot,
+    );
+  };
 
-    function flushPage() {
-      if (curSlots.length > 0) {
-        pages.push(curSlots);
-        curSlots = [];
-        usedH = 0;
-      }
-    }
+  const pages: Node[][] = [];
+  let curSlots: Node[] = [];
+  let usedH = 0;
 
-    var secNodes = Array.prototype.slice.call(secWrap.children);
-    for (var s = 0; s < secNodes.length; s++) {
-      var sec = secNodes[s];
-      var kind = sec.getAttribute("data-sec") || "block";
-      var forceBreak = sec.getAttribute("data-break-before") === "1";
-
-      if (forceBreak && curSlots.length > 0) {
-        flushPage();
-      }
-
-      if (kind === "block") {
-        var bh = boxH(sec);
-        if (bh <= 0) continue;
-        var bBudget = budgetFor(pages.length);
-        var bGap = curSlots.length > 0 ? SECTION_GAP : 0;
-        if (curSlots.length > 0 && usedH + bGap + bh > bBudget) {
-          flushPage();
-          bGap = 0;
-        }
-        curSlots.push(sec.cloneNode(true));
-        usedH += bGap + bh;
-        continue;
-      }
-
-      if (kind === "table") {
-        var stripEl = sec.querySelector("[data-sec-strip='1']");
-        var tableEl = sec.querySelector("table");
-        var tbodyEl = tableEl ? tableEl.querySelector("tbody") : null;
-        if (!tableEl || !tbodyEl) continue;
-
-        var theadEl = tableEl.querySelector("thead");
-        var colgroupEl = tableEl.querySelector("colgroup");
-        var trList = Array.prototype.slice.call(tbodyEl.children);
-        if (trList.length === 0) continue;
-
-        var stripH = stripEl ? boxH(stripEl) + 2 : 0;
-        var theadH = theadEl ? boxH(theadEl) + 2 : 28;
-        var chromeH = stripH + theadH + 2;
-        var rowHeights = trList.map(function(tr) {
-          return Math.max(22, boxH(tr) || 30);
-        });
-
-        var cursor = 0;
-        var sliceIdx = 0;
-        while (cursor < trList.length) {
-          var tBudget = budgetFor(pages.length);
-          var tGap = curSlots.length > 0 ? SECTION_GAP : 0;
-          var tAvail = tBudget - usedH - tGap;
-          var firstNeed = chromeH + rowHeights[cursor];
-
-          if (curSlots.length > 0 && firstNeed > tAvail) {
-            flushPage();
-            tBudget = budgetFor(pages.length);
-            tGap = 0;
-            tAvail = tBudget;
-          }
-
-          var end = cursor + 1;
-          var accH = chromeH + rowHeights[cursor];
-          while (end < trList.length) {
-            if (accH + rowHeights[end] > tAvail) break;
-            accH += rowHeights[end];
-            end++;
-          }
-
-          var sliceWrap = document.createElement("section");
-          sliceWrap.className = sec.className;
-          if (stripEl) {
-            var clonedStrip = stripEl.cloneNode(true);
-            if (sliceIdx > 0) {
-              var leftTitleEl = clonedStrip.querySelector("[data-strip-title='1']");
-              var contTitle = stripEl.getAttribute("data-cont-title") || "";
-              if (leftTitleEl && contTitle) {
-                leftTitleEl.textContent = contTitle;
-              }
-            }
-            sliceWrap.appendChild(clonedStrip);
-          }
-
-          var clonedTable = document.createElement("table");
-          clonedTable.className = tableEl.className;
-          if (colgroupEl) clonedTable.appendChild(colgroupEl.cloneNode(true));
-          if (theadEl) clonedTable.appendChild(theadEl.cloneNode(true));
-          var newTbody = document.createElement("tbody");
-          for (var r = cursor; r < end; r++) {
-            newTbody.appendChild(trList[r].cloneNode(true));
-          }
-          clonedTable.appendChild(newTbody);
-          sliceWrap.appendChild(clonedTable);
-
-          curSlots.push(sliceWrap);
-          usedH += tGap + accH;
-          cursor = end;
-          sliceIdx++;
-
-          if (cursor < trList.length) {
-            flushPage();
-          }
-        }
-        continue;
-      }
-
-      if (kind === "photo-grid") {
-        var pStripEl = sec.querySelector("[data-sec-strip='1']");
-        var pSubEl = sec.querySelector("[data-photo-subhead='1']");
-        var pairList = Array.prototype.slice.call(sec.querySelectorAll("[data-photo-pair='1']"));
-        if (pairList.length === 0) continue;
-
-        var pStripH = pStripEl ? boxH(pStripEl) + 4 : 0;
-        var pSubH = pSubEl ? boxH(pSubEl) + 6 : 0;
-        var pChromeBase = pStripH + pSubH + 2;
-        var pairHeights = pairList.map(function(pair) {
-          return Math.max(180, boxH(pair) || 280);
-        });
-
-        var pCursor = 0;
-        var pSliceIdx = 0;
-        while (pCursor < pairList.length) {
-          var pBudget = budgetFor(pages.length);
-          var pGap = curSlots.length > 0 ? SECTION_GAP : 0;
-          var pAvail = pBudget - usedH - pGap;
-          var pNeed = pChromeBase + pairHeights[pCursor];
-
-          if (curSlots.length > 0 && pNeed > pAvail) {
-            flushPage();
-            pBudget = budgetFor(pages.length);
-            pGap = 0;
-            pAvail = pBudget;
-          }
-
-          var pEnd = pCursor + 1;
-          var pAccH = pChromeBase + pairHeights[pCursor];
-          while (pEnd < pairList.length) {
-            if (pAccH + 12 + pairHeights[pEnd] > pAvail) break;
-            pAccH += 12 + pairHeights[pEnd];
-            pEnd++;
-          }
-
-          var pWrap = document.createElement("section");
-          pWrap.className = sec.className;
-          if (pStripEl) {
-            var cPStrip = pStripEl.cloneNode(true);
-            if (pSliceIdx > 0) {
-              var pTitleEl = cPStrip.querySelector("[data-strip-title='1']");
-              var pContTitle = pStripEl.getAttribute("data-cont-title") || "";
-              if (pTitleEl && pContTitle) {
-                pTitleEl.textContent = pContTitle;
-              }
-            }
-            pWrap.appendChild(cPStrip);
-          }
-          if (pSubEl) {
-            var cPSub = pSubEl.cloneNode(true);
-            if (pSliceIdx > 0) {
-              var subCont = pSubEl.getAttribute("data-cont-subhead") || "";
-              if (subCont) cPSub.textContent = subCont;
-            }
-            pWrap.appendChild(cPSub);
-          }
-          for (var pIdx = pCursor; pIdx < pEnd; pIdx++) {
-            pWrap.appendChild(pairList[pIdx].cloneNode(true));
-          }
-
-          curSlots.push(pWrap);
-          usedH += pGap + pAccH;
-          pCursor = pEnd;
-          pSliceIdx++;
-
-          if (pCursor < pairList.length) {
-            flushPage();
-          }
-        }
-      }
-    }
-
+  const flushPage = () => {
     if (curSlots.length > 0) {
       pages.push(curSlots);
+      curSlots = [];
+      usedH = 0;
     }
-    if (pages.length === 0) {
-      pages.push([]);
+  };
+
+  const secNodes = Array.from(secWrap.children);
+  for (const sec of secNodes) {
+    const kind = sec.getAttribute("data-sec") || "block";
+    const forceBreak = sec.getAttribute("data-break-before") === "1";
+
+    if (forceBreak && curSlots.length > 0) {
+      flushPage();
     }
 
-    deck.innerHTML = "";
-    var totalPages = pages.length;
-    for (var pg = 0; pg < totalPages; pg++) {
-      var frame = document.createElement("div");
-      frame.className = "a4-page-frame";
-
-      var sheet = document.createElement("article");
-      sheet.className = "a4-page-sheet";
-
-      var headNode = (pg === 0 ? tplFull : tplCont).cloneNode(true);
-      headNode.removeAttribute("id");
-      sheet.appendChild(headNode);
-
-      var bodyNode = document.createElement("div");
-      bodyNode.className = "a4-page-body";
-      var slotItems = pages[pg];
-      for (var k = 0; k < slotItems.length; k++) {
-        var slotWrap = document.createElement("div");
-        slotWrap.className = "a4-page-slot";
-        slotWrap.appendChild(slotItems[k]);
-        bodyNode.appendChild(slotWrap);
+    if (kind === "block") {
+      let bh = measureBoxHeight(sec);
+      if (bh <= 0) {
+        if (sec.children.length === 0 && !(sec.textContent ?? "").trim()) continue;
+        bh = 96;
       }
-      sheet.appendChild(bodyNode);
-      sheet.appendChild(buildFooter(tplFoot, pg, totalPages));
-
-      frame.appendChild(sheet);
-      deck.appendChild(frame);
-    }
-
-    var badgeEl = document.getElementById("report-page-count-badge");
-    if (badgeEl) {
-      badgeEl.textContent = String(totalPages) + " trang A4";
-    }
-    updateScale();
-
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage(
-          { type: "puc:a4-preview-metrics", pageCount: totalPages },
-          window.location.origin
-        );
+      const bBudget = budgetFor(pages.length);
+      let bGap = curSlots.length > 0 ? A4_SECTION_GAP_PX : 0;
+      if (curSlots.length > 0 && usedH + bGap + bh > bBudget) {
+        flushPage();
+        bGap = 0;
       }
-    } catch (e) {}
+      curSlots.push(sec.cloneNode(true));
+      usedH += bGap + bh;
+      continue;
+    }
+
+    if (kind === "table") {
+      const stripEl = sec.querySelector("[data-sec-strip='1']");
+      const tableEl = sec.querySelector("table");
+      const tbodyEl = tableEl?.querySelector("tbody") ?? null;
+      if (!tableEl || !tbodyEl) continue;
+
+      const theadEl = tableEl.querySelector("thead");
+      const colgroupEl = tableEl.querySelector("colgroup");
+      const trList = Array.from(tbodyEl.children);
+      if (trList.length === 0) continue;
+
+      const stripH = stripEl ? measureBoxHeight(stripEl) + 2 : 0;
+      const theadH = theadEl ? measureBoxHeight(theadEl) + 2 : 28;
+      const chromeH = stripH + theadH + 2;
+      const rowHeights = trList.map((tr) => Math.max(22, measureBoxHeight(tr) || 30));
+
+      let cursor = 0;
+      let sliceIdx = 0;
+      while (cursor < trList.length) {
+        let tBudget = budgetFor(pages.length);
+        let tGap = curSlots.length > 0 ? A4_SECTION_GAP_PX : 0;
+        let tAvail = tBudget - usedH - tGap;
+        const firstNeed = chromeH + rowHeights[cursor];
+
+        if (curSlots.length > 0 && firstNeed > tAvail) {
+          flushPage();
+          tBudget = budgetFor(pages.length);
+          tGap = 0;
+          tAvail = tBudget;
+        }
+
+        let end = cursor + 1;
+        let accH = chromeH + rowHeights[cursor];
+        while (end < trList.length) {
+          if (accH + rowHeights[end] > tAvail) break;
+          accH += rowHeights[end];
+          end += 1;
+        }
+
+        const sliceWrap = doc.createElement("section");
+        sliceWrap.className = (sec as HTMLElement).className;
+        if (stripEl) {
+          const clonedStrip = stripEl.cloneNode(true) as HTMLElement;
+          if (sliceIdx > 0) {
+            const leftTitleEl = clonedStrip.querySelector("[data-strip-title='1']");
+            const contTitle = stripEl.getAttribute("data-cont-title") || "";
+            if (leftTitleEl && contTitle) {
+              leftTitleEl.textContent = contTitle;
+            }
+          }
+          sliceWrap.appendChild(clonedStrip);
+        }
+
+        const clonedTable = doc.createElement("table");
+        clonedTable.className = tableEl.className;
+        if (colgroupEl) clonedTable.appendChild(colgroupEl.cloneNode(true));
+        if (theadEl) clonedTable.appendChild(theadEl.cloneNode(true));
+        const newTbody = doc.createElement("tbody");
+        for (let r = cursor; r < end; r += 1) {
+          newTbody.appendChild(trList[r].cloneNode(true));
+        }
+        clonedTable.appendChild(newTbody);
+        sliceWrap.appendChild(clonedTable);
+
+        curSlots.push(sliceWrap);
+        usedH += tGap + accH;
+        cursor = end;
+        sliceIdx += 1;
+
+        if (cursor < trList.length) {
+          flushPage();
+        }
+      }
+      continue;
+    }
+
+    if (kind === "photo-grid") {
+      const pStripEl = sec.querySelector("[data-sec-strip='1']");
+      const pSubEl = sec.querySelector("[data-photo-subhead='1']");
+      const pairList = Array.from(sec.querySelectorAll("[data-photo-pair='1']"));
+      if (pairList.length === 0) continue;
+
+      const pStripH = pStripEl ? measureBoxHeight(pStripEl) + 4 : 0;
+      const pSubH = pSubEl ? measureBoxHeight(pSubEl) + 6 : 0;
+      const pChromeBase = pStripH + pSubH + 2;
+      const pairHeights = pairList.map((pair) => Math.max(180, measureBoxHeight(pair) || 280));
+
+      let pCursor = 0;
+      let pSliceIdx = 0;
+      while (pCursor < pairList.length) {
+        let pBudget = budgetFor(pages.length);
+        let pGap = curSlots.length > 0 ? A4_SECTION_GAP_PX : 0;
+        let pAvail = pBudget - usedH - pGap;
+        const pNeed = pChromeBase + pairHeights[pCursor];
+
+        if (curSlots.length > 0 && pNeed > pAvail) {
+          flushPage();
+          pBudget = budgetFor(pages.length);
+          pGap = 0;
+          pAvail = pBudget;
+        }
+
+        let pEnd = pCursor + 1;
+        let pAccH = pChromeBase + pairHeights[pCursor];
+        while (pEnd < pairList.length) {
+          if (pAccH + 12 + pairHeights[pEnd] > pAvail) break;
+          pAccH += 12 + pairHeights[pEnd];
+          pEnd += 1;
+        }
+
+        const pWrap = doc.createElement("section");
+        pWrap.className = (sec as HTMLElement).className;
+        if (pStripEl) {
+          const cPStrip = pStripEl.cloneNode(true) as HTMLElement;
+          if (pSliceIdx > 0) {
+            const pTitleEl = cPStrip.querySelector("[data-strip-title='1']");
+            const pContTitle = pStripEl.getAttribute("data-cont-title") || "";
+            if (pTitleEl && pContTitle) {
+              pTitleEl.textContent = pContTitle;
+            }
+          }
+          pWrap.appendChild(cPStrip);
+        }
+        if (pSubEl) {
+          const cPSub = pSubEl.cloneNode(true) as HTMLElement;
+          if (pSliceIdx > 0) {
+            const subCont = pSubEl.getAttribute("data-cont-subhead") || "";
+            if (subCont) cPSub.textContent = subCont;
+          }
+          pWrap.appendChild(cPSub);
+        }
+        for (let pIdx = pCursor; pIdx < pEnd; pIdx += 1) {
+          pWrap.appendChild(pairList[pIdx].cloneNode(true));
+        }
+
+        curSlots.push(pWrap);
+        usedH += pGap + pAccH;
+        pCursor = pEnd;
+        pSliceIdx += 1;
+
+        if (pCursor < pairList.length) {
+          flushPage();
+        }
+      }
+    }
   }
 
-  function waitImagesAndFonts() {
-    var fontP = (document.fonts && document.fonts.ready)
-      ? Promise.race([document.fonts.ready, new Promise(function(r) { setTimeout(r, 1500); })])
-      : Promise.resolve();
-    var imgs = Array.prototype.slice.call(document.querySelectorAll("#a4-sandbox img"));
-    var imgP = imgs.length > 0
+  if (curSlots.length > 0) {
+    pages.push(curSlots);
+  }
+  if (pages.length === 0) {
+    pages.push([]);
+  }
+
+  deck.textContent = "";
+  const totalPages = pages.length;
+  for (let pg = 0; pg < totalPages; pg += 1) {
+    const frame = doc.createElement("div");
+    frame.className = "a4-page-frame";
+
+    const sheet = doc.createElement("article");
+    sheet.className = "a4-page-sheet";
+
+    const headNode = (pg === 0 ? tplFull : tplCont).cloneNode(true) as HTMLElement;
+    headNode.removeAttribute("id");
+    sheet.appendChild(headNode);
+
+    const bodyNode = doc.createElement("div");
+    bodyNode.className = "a4-page-body";
+    for (const slotItem of pages[pg]) {
+      const slotWrap = doc.createElement("div");
+      slotWrap.className = "a4-page-slot";
+      slotWrap.appendChild(slotItem);
+      bodyNode.appendChild(slotWrap);
+    }
+    sheet.appendChild(bodyNode);
+
+    const foot = tplFoot.cloneNode(true) as HTMLElement;
+    foot.removeAttribute("id");
+    const pgEl = foot.querySelector("[data-page-slot='1']");
+    if (pgEl) {
+      pgEl.textContent = `Trang ${pg + 1} / ${totalPages}`;
+    }
+    sheet.appendChild(foot);
+
+    frame.appendChild(sheet);
+    deck.appendChild(frame);
+  }
+
+  deck.setAttribute("data-paginated", String(totalPages));
+  const badgeEl = doc.getElementById("report-page-count-badge");
+  if (badgeEl) {
+    badgeEl.textContent = `${totalPages} trang A4`;
+  }
+  bindA4WindowScaleEvents(doc, deck);
+  syncA4DocumentScale(doc);
+  return totalPages;
+}
+
+/**
+ * Bảo đảm tài liệu báo cáo A4 luôn được dàn trang và cập nhật tỷ lệ `--a4-scale`:
+ * - Nếu script nội tuyến trong tài liệu đã chạy, chỉ đồng bộ lại tỷ lệ và đọc tổng số trang.
+ * - Nếu chưa có trang nào trong `#a4-deck`, dàn trang trực tiếp từ luồng cha ngay lập tức và tinh chỉnh lại sau khi phông chữ/ảnh nạp xong.
+ */
+export function ensureA4DocumentPaginated(
+  doc: Document | null | undefined,
+  onMetrics?: (pageCount: number) => void,
+): number | null {
+  if (!doc) return null;
+  const deck = doc.getElementById("a4-deck");
+  if (!deck) return null;
+
+  const existingCount = deck.querySelectorAll(".a4-page-frame").length;
+  if (existingCount > 0) {
+    bindA4WindowScaleEvents(doc, deck);
+    syncA4DocumentScale(doc);
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => syncA4DocumentScale(doc));
+    }
+    onMetrics?.(existingCount);
+    return existingCount;
+  }
+
+  const initialCount = paginateA4DocumentDom(doc);
+  if (initialCount && initialCount > 0) {
+    onMetrics?.(initialCount);
+  }
+
+  const fontReady = doc.fonts?.ready
+    ? Promise.race([doc.fonts.ready, new Promise((resolve) => setTimeout(resolve, 1500))])
+    : Promise.resolve();
+  const sandboxImgs = Array.from(doc.querySelectorAll<HTMLImageElement>("#a4-sandbox img"));
+  const imgReady =
+    sandboxImgs.length > 0
       ? Promise.race([
-          Promise.all(imgs.map(function(img) {
-            if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-            if (typeof img.decode === "function") {
-              return img.decode().catch(function() {});
-            }
-            return new Promise(function(r) {
-              img.addEventListener("load", r, { once: true });
-              img.addEventListener("error", r, { once: true });
-            });
-          })),
-          new Promise(function(r) { setTimeout(r, 3500); })
+          Promise.all(
+            sandboxImgs.map((img) => {
+              if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+              if (typeof img.decode === "function") {
+                return img.decode().catch(() => undefined);
+              }
+              return new Promise<void>((resolve) => {
+                img.addEventListener("load", () => resolve(), { once: true });
+                img.addEventListener("error", () => resolve(), { once: true });
+              });
+            }),
+          ),
+          new Promise((resolve) => setTimeout(resolve, 3500)),
         ])
       : Promise.resolve();
-    return Promise.all([fontP, imgP]);
-  }
 
-  window.__pucRepaginate = paginateAll;
-  window.__pucPaginateReady = waitImagesAndFonts().then(function() {
-    paginateAll();
-    return new Promise(function(r) { setTimeout(r, 60); });
+  const readyPromise = Promise.all([fontReady, imgReady]).then(() => {
+    if (!doc.getElementById("a4-deck")) return;
+    const settledCount = paginateA4DocumentDom(doc);
+    if (settledCount && settledCount > 0) {
+      onMetrics?.(settledCount);
+    }
   });
 
-  window.addEventListener("resize", updateScale);
-  window.addEventListener("beforeprint", function() {
-    printing = true;
-    var deck = document.getElementById("a4-deck");
-    if (deck) deck.style.setProperty("--a4-scale", "1");
-  });
-  window.addEventListener("afterprint", function() {
-    printing = false;
-    updateScale();
-  });
-
-  if (typeof BroadcastChannel !== "undefined") {
-    try {
-      var bc = new BroadcastChannel("puc:data-sync");
-      bc.addEventListener("message", function() {
-        var notice = document.getElementById("report-live-notice");
-        var refreshBtn = document.getElementById("report-btn-refresh");
-        if (notice) notice.classList.add("is-visible");
-        if (refreshBtn && typeof window.__pucRefreshReport === "function") {
-          refreshBtn.classList.add("is-visible");
+  const win = doc.defaultView as (Window & {
+    __pucRepaginate?: () => void;
+    __pucPaginateReady?: Promise<void>;
+  }) | null;
+  if (win) {
+    if (typeof win.__pucRepaginate !== "function") {
+      win.__pucRepaginate = () => {
+        const nextCount = paginateA4DocumentDom(doc);
+        if (nextCount && nextCount > 0) {
+          onMetrics?.(nextCount);
         }
-      });
-    } catch (e) {}
+      };
+    }
+    if (!win.__pucPaginateReady) {
+      win.__pucPaginateReady = readyPromise;
+    }
   }
-})();
-</script>`;
+
+  return initialCount;
 }
 
 export function chunkPhotosIntoPairs<T>(items: T[]): T[][] {
@@ -791,4 +850,3 @@ export function chunkPhotosIntoPairs<T>(items: T[]): T[][] {
   }
   return pairs;
 }
-
