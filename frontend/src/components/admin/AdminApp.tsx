@@ -353,7 +353,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
             margin: "28px auto",
             padding: "24px",
             textAlign: "center",
-            borderRadius: 6,
+            borderRadius: "var(--r-lg)",
             border: "none",
           }}
         >

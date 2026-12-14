@@ -403,7 +403,7 @@ function InAppCameraBody({
             width: "100%",
             aspectRatio: "4 / 3",
             maxHeight: visiblePhotos.length > 0 ? "42vh" : "52vh",
-            borderRadius: 8,
+            borderRadius: "var(--r-md)",
             overflow: "hidden",
             border: "none",
             background: "#121212",
@@ -445,10 +445,10 @@ function InAppCameraBody({
           <div
             style={{
               position: "absolute",
-              top: 8,
-              right: 8,
+              top: 6,
+              right: 6,
               padding: "4px 10px",
-              borderRadius: 5,
+              borderRadius: "var(--r-inset)",
               border: "none",
               background: "rgba(18, 18, 18, 0.72)",
               color: "#ffffff",
@@ -464,7 +464,7 @@ function InAppCameraBody({
         <div
           style={{
             padding: "14px 16px",
-            borderRadius: 8,
+            borderRadius: "var(--r-md)",
             border: "none",
             background: "var(--bg-card, #f8f8f8)",
             boxShadow: "none",

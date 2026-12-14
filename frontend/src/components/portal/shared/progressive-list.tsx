@@ -86,9 +86,9 @@ export function ProgressiveListFooter({
         type="button"
         onClick={onShowMore}
         style={{
-          minHeight: 38,
-          padding: "7px 16px",
-          borderRadius: 6,
+          minHeight: 40,
+          padding: "8px 16px",
+          borderRadius: "var(--r-btn)",
           border: "none",
           outline: "none",
           background: "var(--btn-surface-bg, #f8f8f8)",

@@ -58,7 +58,7 @@ export default function NewsPreviewModal({
         Thực hiện: <strong>{article.author}</strong>
       </div>
 
-      <div style={{ width: "100%", height: 220, borderRadius: 6, overflow: "hidden", marginBottom: 16 }}>
+      <div style={{ width: "100%", height: 220, borderRadius: "var(--r-md)", overflow: "hidden", marginBottom: 16 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={imgSrc} alt={article.imageAlt || article.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
       </div>
@@ -90,7 +90,7 @@ export default function NewsPreviewModal({
           <div
             style={{
               padding: "12px 16px",
-              borderRadius: 6,
+              borderRadius: "var(--r-md)",
               background: "#fefce8",
               border: "none",
               marginTop: 14,

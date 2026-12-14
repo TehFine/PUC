@@ -935,8 +935,9 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
           background: #f8f8f8;
           color: #0084ff;
           border: none;
-          border-radius: 6px;
-          padding: 10px 18px;
+          border-radius: var(--r-btn);
+          min-height: 40px;
+          padding: 9px 18px;
           font-size: 13.5px;
           font-weight: 700;
           cursor: pointer;

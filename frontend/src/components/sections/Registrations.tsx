@@ -598,7 +598,7 @@ export default function Registrations({
           <div
             style={{
               padding: "12px 14px",
-              borderRadius: 6,
+              borderRadius: "var(--r-md)",
               border: "none",
               background: "var(--bg-card, #f8f8f8)",
               textAlign: "center",

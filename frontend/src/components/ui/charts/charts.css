@@ -194,7 +194,7 @@
   align-items: baseline;
   gap: 6px;
   padding: 5px 10px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-sm);
   background: #fff;
   box-shadow: 0 6px 18px rgba(20, 55, 47, 0.14);
   font-size: 12px;

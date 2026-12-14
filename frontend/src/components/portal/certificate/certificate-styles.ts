@@ -50,10 +50,10 @@ export const CERTIFICATE_MODAL_CSS = `
 .cert-view-mode-switch {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 3px;
   background: rgba(255, 255, 255, 0.1);
-  border-radius: calc(var(--r-btn-sm, 7px) + 3px);
+  border-radius: var(--r-btn-lg, 10px);
   max-width: 100%;
   overflow-x: auto;
   scrollbar-width: none;
@@ -66,7 +66,7 @@ export const CERTIFICATE_MODAL_CSS = `
   padding: 0 11px;
   border: none;
   outline: none;
-  border-radius: 5px;
+  border-radius: var(--r-btn-sm, 7px);
   background: transparent;
   color: rgba(255, 255, 255, 0.82);
   font-family: inherit;

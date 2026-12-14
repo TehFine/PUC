@@ -300,10 +300,10 @@ export default function LabTestFormModal({
               onClick={() => scanInputRef.current?.click()}
               style={{
                 width: "100%",
-                height: 46,
-                minHeight: 46,
+                height: 44,
+                minHeight: 44,
                 justifyContent: "center",
-                borderRadius: 6,
+                borderRadius: "var(--r-btn)",
                 fontWeight: 600,
                 fontSize: 14,
               }}
@@ -322,7 +322,7 @@ export default function LabTestFormModal({
                     height: 42,
                     minHeight: 42,
                     justifyContent: "center",
-                    borderRadius: 6,
+                    borderRadius: "var(--r-btn)",
                     fontWeight: 600,
                     textDecoration: "none",
                   }}
@@ -339,7 +339,7 @@ export default function LabTestFormModal({
                   height: 42,
                   minHeight: 42,
                   justifyContent: "center",
-                  borderRadius: 6,
+                  borderRadius: "var(--r-btn)",
                   fontWeight: 600,
                 }}
               >
@@ -354,7 +354,7 @@ export default function LabTestFormModal({
                   height: 42,
                   minHeight: 42,
                   justifyContent: "center",
-                  borderRadius: 6,
+                  borderRadius: "var(--r-btn)",
                   fontWeight: 600,
                 }}
               >

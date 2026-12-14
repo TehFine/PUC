@@ -573,7 +573,7 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   background: #ffffff;
   border: 1px solid var(--border);
   outline: none;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
 }
@@ -852,7 +852,7 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
 
 .form-error {
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: var(--r-md);
   border: none;
   outline: none;
   background: #fde8e8;
@@ -2705,7 +2705,7 @@ input[type="date"].filter-select {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 4px;
+  border-radius: 999px;
   background: #15803d;
   color: #ffffff;
   font-size: 11px;

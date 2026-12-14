@@ -385,7 +385,7 @@ export default function TraceAccessRequestsTab({
               background: "var(--bg-card, #f8f8f8)",
               border: "none",
               boxShadow: "none",
-              borderRadius: 6,
+              borderRadius: "var(--r-md)",
               fontSize: 13,
               color: "#14372f",
             }}

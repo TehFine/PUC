@@ -759,7 +759,7 @@ export default function Journal() {
                             style={{
                               marginTop: 8,
                               padding: "8px 12px",
-                              borderRadius: 6,
+                              borderRadius: "var(--r-md)",
                               background: "#f3f7ee",
                               border: "none",
                               outline: "none",

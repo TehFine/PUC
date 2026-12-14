@@ -11,7 +11,7 @@
 
 .cp-task-card {
   padding: 14px 16px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--bg-card, #f8f8f8);
   border: none;
   display: flex;
@@ -57,7 +57,7 @@
 
 .cp-zone-card {
   padding: 16px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--bg-card, #f8f8f8);
   border: none;
   box-shadow: var(--shadow-card);
@@ -330,7 +330,7 @@
 }
 
 .cp-optional-wrap {
-  border-radius: 8px;
+  border-radius: var(--r-md);
   border: none;
   box-shadow: var(--shadow-card);
   background: var(--bg-card, #f8f8f8);
@@ -468,7 +468,7 @@
   gap: 10px;
   flex-wrap: wrap;
   padding: 11px 13px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--bg-card, #f8f8f8);
   border: none;
   box-shadow: var(--shadow-card);
@@ -476,7 +476,7 @@
 
 .cp-alert-box {
   padding: 11px 13px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: #fff6f4;
   border: none;
   box-shadow: var(--shadow-card-sm);
@@ -494,7 +494,7 @@
   .cp-section {
     padding: 14px;
     gap: 12px;
-    border-radius: 8px;
+    border-radius: var(--r-lg);
   }
 
   .cp-section-head {
@@ -840,7 +840,7 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.bro
 }
 
 .pt-app .pt-lab-test-list {
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 0;
   gap: 0;
   overflow: hidden;
@@ -996,7 +996,7 @@ html:has(.pt-app) .pt-support-box {
   background: var(--bg-card, #f8f8f8) !important;
   border: none !important;
   outline: none !important;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card) !important;
 }
 
@@ -1006,7 +1006,7 @@ html:has(.pt-app) .pt-list>li.pt-notif-item:first-child {
   background: var(--bg-card, #f8f8f8) !important;
   border: none !important;
   outline: none !important;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card) !important;
 }
 
@@ -1044,7 +1044,7 @@ html:has(.pt-app) .pt-training-detail-section>.pt-training-modules {
   background: var(--bg-card, #f8f8f8);
   border: none;
   outline: none;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   padding: 2px 16px;
   box-shadow: var(--shadow-card);
 }
@@ -1080,6 +1080,10 @@ body.pt-body .pt-notif-markall-btn {
   outline: none !important;
   font-weight: 600 !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
+}
+
+:is(html:has(.app-shell) .pt-sheet, html:has(.pt-app), body.pt-body) :is(.pt-btn-sm, .pt-notif-filter-group .pt-btn) {
+  border-radius: var(--r-btn-sm) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1581,7 +1585,8 @@ body.pt-body .pt-form-actions .pt-btn {
 
 .pt-vpicker-trigger.has-value {
   min-height: 68px;
-  padding: 8px 15px 8px 10px;
+  padding: 6px 15px 6px 6px;
+  border-radius: var(--r-md);
 }
 
 .pt-vpicker-trigger-placeholder {
@@ -1597,10 +1602,10 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-vpicker-trigger-thumb {
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
-  border-radius: 6px;
+  border-radius: var(--r-inset);
   border: none;
   outline: none;
   background: #ffffff;
@@ -1909,9 +1914,9 @@ body.pt-body .pt-form-actions .pt-btn {
   background: var(--bg-card, #f8f8f8);
   border: none;
   outline: none;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   box-shadow: var(--shadow-card);
-  padding: 10px 10px 12px;
+  padding: 6px 6px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1967,7 +1972,7 @@ body.pt-body .pt-form-actions .pt-btn {
 .pt-vpicker-card.is-selected {
   flex: 0 0 192px;
   width: 192px;
-  padding: 12px 12px 14px;
+  padding: 6px 6px 14px;
   border: none;
   background: #f3f7ee;
   box-shadow: 0 6px 18px rgba(20, 55, 47, 0.13);
@@ -1984,7 +1989,7 @@ body.pt-body .pt-form-actions .pt-btn {
 .pt-vpicker-img-frame {
   width: 100%;
   height: 126px;
-  border-radius: 6px;
+  border-radius: var(--r-inset);
   background: #ffffff;
   border: none;
   outline: none;

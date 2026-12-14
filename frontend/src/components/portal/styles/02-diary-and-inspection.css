@@ -151,7 +151,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 14px 14px 18px;
+  padding: 10px 10px 10px 16px;
   margin: 0;
   border: none;
   outline: none;
@@ -213,7 +213,7 @@
   width: 88px;
   height: 88px;
   flex: 0 0 88px;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -296,7 +296,7 @@
 
 @media (max-width: 640px) {
   .pt-offline-feature-hit {
-    padding: 13px 13px 13px 16px;
+    padding: 10px 10px 10px 14px;
     gap: 14px;
   }
 
@@ -318,7 +318,7 @@
 
 @container (max-width: 310px) {
   .pt-offline-feature-hit {
-    padding: 12px 12px 12px 14px;
+    padding: 10px 10px 10px 12px;
     gap: 10px;
   }
 
@@ -428,7 +428,7 @@
 }
 
 .pt-diary-day-row:is(button, [role="button"]) {
-  border-radius: var(--r-sm);
+  border-radius: 0;
 }
 
 @media (hover: hover) and (pointer: fine) {

@@ -181,7 +181,7 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           align-items: flex-start;
           gap: 12px;
           padding: 14px 16px;
-          border-radius: 8px;
+          border-radius: var(--r-lg);
           border: none;
           outline: none;
           background: var(--bg-card, #f8f8f8);

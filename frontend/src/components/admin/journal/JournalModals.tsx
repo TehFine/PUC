@@ -617,7 +617,7 @@ export function HouseholdLogbookExportModal({
             padding: "9px 12px",
             border: "none",
             outline: "none",
-            borderRadius: 6,
+            borderRadius: "var(--r-md)",
             background: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--bg-card, #f8f8f8)" : "#fdf8ee",
             boxShadow: "none",
             color: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--ink)" : "#9a6712",

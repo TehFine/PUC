@@ -8,12 +8,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border: none;
   outline: none;
-  border-radius: 0;
+  border-radius: var(--r-btn);
   background: transparent;
   box-shadow: none;
   color: #14372f;
@@ -54,14 +54,16 @@
 
   .pt-sheet-head.has-step-back {
     display: grid !important;
-    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
 
   .pt-sheet-head.has-step-back .pt-sheet-step-back-btn {
     grid-column: 1;
     justify-self: start;
+    width: 40px;
+    height: 40px;
   }
 
   .pt-sheet-head.has-step-back h2 {
@@ -1978,16 +1980,16 @@
   pointer-events: auto;
   display: inline-flex;
   align-items: stretch;
-  height: 36px;
-  min-height: 36px;
-  max-width: calc(100% - 46px);
+  height: 38px;
+  min-height: 38px;
+  max-width: calc(100% - 48px);
   min-width: 0;
   overflow: hidden;
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   padding: 0 var(--pt-dock-pad);
-  border-radius: var(--r-btn);
+  border-radius: var(--r-btn-lg);
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15);
   border: 0 !important;
   outline: none !important;
@@ -2834,7 +2836,7 @@
 .pt-transit-content {
   background: var(--bg-card, #f8f8f8);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 12px 15px;
   display: flex;
   flex-direction: column;
@@ -4477,7 +4479,7 @@ html[data-perf="lite"] .pt-protocol-guarantee-card {
 .cp-section {
   background: var(--bg-card, #f8f8f8);
   border: none;
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;

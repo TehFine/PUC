@@ -8,7 +8,7 @@ export const GRID_STROKE = "#dedee3";
 export const TOOLTIP_STYLE = {
   background: "#ffffff",
   border: "1px solid var(--border)",
-  borderRadius: 6,
+  borderRadius: "var(--r-sm)",
   color: "#14372f",
   fontSize: 12,
   fontFamily: CHART_FONT_FAMILY,

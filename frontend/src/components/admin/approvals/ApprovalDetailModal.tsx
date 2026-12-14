@@ -179,7 +179,7 @@ export default function ApprovalDetailModal({
         <div
           style={{
             padding: "10px 14px",
-            borderRadius: 6,
+            borderRadius: "var(--r-md)",
             background: "var(--bg-input)",
             fontSize: 13.5,
             lineHeight: 1.5,
@@ -197,7 +197,7 @@ export default function ApprovalDetailModal({
           <div
             style={{
               padding: "10px 14px",
-              borderRadius: 6,
+              borderRadius: "var(--r-md)",
               background: record.status === "rejected" ? "#fbe0d8" : "#eef8e3",
               fontSize: 13.5,
               lineHeight: 1.5,
@@ -237,8 +237,8 @@ export default function ApprovalDetailModal({
                     key={att.id}
                     data-surface="card"
                     style={{
-                      padding: 10,
-                      borderRadius: 6,
+                      padding: 8,
+                      borderRadius: "var(--r-md)",
                       border: "none",
                       background: "var(--bg-card, #f8f8f8)",
                       boxShadow: "none",
@@ -256,7 +256,7 @@ export default function ApprovalDetailModal({
                           alt={att.originalName || `Tệp #${att.id}`}
                           loading="lazy"
                           decoding="async"
-                          style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 4, flexShrink: 0 }}
+                          style={{ width: 52, height: 52, objectFit: "cover", borderRadius: "var(--r-inset)", flexShrink: 0 }}
                         />
                       )}
                       {isVideo && (
@@ -265,7 +265,7 @@ export default function ApprovalDetailModal({
                           preload="metadata"
                           playsInline
                           muted
-                          style={{ width: 52, height: 52, objectFit: "cover", borderRadius: 4, flexShrink: 0 }}
+                          style={{ width: 52, height: 52, objectFit: "cover", borderRadius: "var(--r-inset)", flexShrink: 0 }}
                         />
                       )}
                       <div style={{ minWidth: 0 }}>

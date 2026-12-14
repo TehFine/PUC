@@ -217,7 +217,7 @@ export default function NewsFormModal({
             style={{
               background: "var(--bg-card, #f8f8f8)",
               border: "none",
-              borderRadius: 6,
+              borderRadius: "var(--r-md)",
               padding: "12px 14px",
               marginBottom: 10,
             }}

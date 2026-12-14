@@ -275,7 +275,7 @@ function MissingStoredImageCard({ caption }: { caption?: string }) {
     <div
       style={{
         padding: "12px 14px",
-        borderRadius: 6,
+        borderRadius: "var(--r-md)",
         border: "none",
         outline: "none",
         background: "var(--bg-card, #f8f8f8)",
