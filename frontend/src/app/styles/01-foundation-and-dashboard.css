@@ -2692,8 +2692,7 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb-clear:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.07);
-  --close-circle-border: rgba(18, 18, 18, 0.22);
+  --close-circle-bg: rgba(18, 18, 18, 0.11);
 }
 
 .puc-sfb-filter-btn {

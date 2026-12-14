@@ -829,8 +829,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           justify-content: center;
           cursor: pointer;
           color: #121212;
-          --close-circle-bg: rgba(18, 18, 18, 0.03);
-          --close-circle-border: rgba(18, 18, 18, 0.14);
+          --close-circle-bg: rgba(18, 18, 18, 0.06);
           line-height: 1;
           flex-shrink: 0;
           transition: opacity 160ms ease;
@@ -840,8 +839,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           .batch-qr-close:hover {
             background: transparent;
             box-shadow: none;
-            --close-circle-bg: rgba(18, 18, 18, 0.07);
-            --close-circle-border: rgba(18, 18, 18, 0.22);
+            --close-circle-bg: rgba(18, 18, 18, 0.11);
             opacity: 1;
           }
         }

@@ -132,8 +132,7 @@
 
 .pt-pest-search-clear:hover {
   background: transparent;
-  --close-circle-bg: rgba(18, 18, 18, 0.07);
-  --close-circle-border: rgba(18, 18, 18, 0.22);
+  --close-circle-bg: rgba(18, 18, 18, 0.11);
 }
 
 /* Thanh bộ lọc trạng thái (Filter Chips) */
@@ -2087,8 +2086,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pt-sheet-close-btn:hover {
-    --close-circle-bg: rgba(18, 18, 18, 0.07);
-    --close-circle-border: rgba(18, 18, 18, 0.22);
+    --close-circle-bg: rgba(18, 18, 18, 0.11);
     opacity: 1;
   }
 }

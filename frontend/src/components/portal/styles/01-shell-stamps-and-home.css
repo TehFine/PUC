@@ -1255,7 +1255,6 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
   background: transparent !important;
   color: #ffffff !important;
   --close-circle-bg: rgba(18, 18, 18, 0.56);
-  --close-circle-border: rgba(255, 255, 255, 0.28);
   box-shadow: none !important;
   pointer-events: auto !important;
   cursor: pointer !important;

@@ -176,7 +176,6 @@ export const CERTIFICATE_MODAL_CSS = `
   background: transparent;
   color: #ffffff;
   --close-circle-bg: rgba(18, 18, 18, 0.48);
-  --close-circle-border: rgba(255, 255, 255, 0.28);
   border: none;
   cursor: pointer;
   transition: opacity 0.15s ease, transform 0.15s ease;
@@ -758,8 +757,7 @@ export const CERTIFICATE_MODAL_CSS = `
   .cert-btn-close {
     display: inline-flex;
     color: #121212;
-    --close-circle-bg: rgba(18, 18, 18, 0.03);
-    --close-circle-border: rgba(18, 18, 18, 0.14);
+    --close-circle-bg: rgba(18, 18, 18, 0.06);
   }
   .cert-paper-shadow-wrap.cert-desktop-only {
     flex: 1;

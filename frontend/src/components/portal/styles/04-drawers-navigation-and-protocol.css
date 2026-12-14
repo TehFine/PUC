@@ -1105,8 +1105,7 @@
 }
 
 .pt-radial-close-btn:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.07);
-  --close-circle-border: rgba(18, 18, 18, 0.22);
+  --close-circle-bg: rgba(18, 18, 18, 0.11);
   opacity: 1;
 }
 
@@ -2121,7 +2120,6 @@
   box-shadow: none;
   color: #ffffff;
   --close-circle-bg: rgba(18, 18, 18, 0.56);
-  --close-circle-border: rgba(255, 255, 255, 0.28);
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.24));
   display: grid;
   place-items: center;
@@ -4018,8 +4016,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 }
 
 .pt-search-clear-btn:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.07);
-  --close-circle-border: rgba(18, 18, 18, 0.22);
+  --close-circle-bg: rgba(18, 18, 18, 0.11);
 }
 
 .pt-search-heading {

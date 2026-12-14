@@ -1786,7 +1786,6 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   background: transparent;
   color: #ffffff;
   --close-circle-bg: rgba(18, 18, 18, 0.56);
-  --close-circle-border: rgba(255, 255, 255, 0.28);
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -1799,7 +1798,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 .media-bs-close:focus-visible {
-  box-shadow: 0 0 0 2px #ffffff;
+  outline: none;
+  box-shadow: none;
 }
 
 .media-bs-close:hover {
