@@ -96,7 +96,7 @@ const COPY: Record<
           ? `Thiết bị đang còn thời hạn xem hồ sơ, hết hạn mới được gửi lại. Nhắc nhở ${strike}/${maxStrikes} (quá ${maxStrikes} lần sẽ tạm khóa 5 phút).`
           : `Thiết bị đã gửi yêu cầu và đang chờ duyệt. Nhắc nhở ${strike}/${maxStrikes} (quá ${maxStrikes} lần sẽ tạm khóa 5 phút).`
         : `Nhắc nhở ${strike}/${maxStrikes}: Thiết bị đang có yêu cầu hiệu lực. Nếu gửi thêm 1 lần nữa sẽ tạm khóa 5 phút.`,
-    modalTitle: "Xin phê duyệt xem chi tiết hồ sơ",
+    modalTitle: "Xin duyệt xem hồ sơ",
     modalSub:
       "Chỉ mở quyền xem tạm thời ngay trên trang hồ sơ này sau khi Quản trị viên phê duyệt, không cấp tài khoản vào hệ thống.",
     nameLabel: "Họ tên người đại diện",
@@ -140,7 +140,7 @@ const COPY: Record<
           ? `Your viewing pass is still active; you can only request again once it expires. Warning ${strike}/${maxStrikes} (${maxStrikes} attempts lock access for 5 minutes).`
           : `A request from this device is already pending review. Warning ${strike}/${maxStrikes} (${maxStrikes} attempts lock access for 5 minutes).`
         : `Warning ${strike}/${maxStrikes}: An active request already exists on this device. One more repeat attempt will pause access for 5 minutes.`,
-    modalTitle: "Request Temporary Dossier View Approval",
+    modalTitle: "Request Dossier Access",
     modalSub:
       "Grants temporary read-only viewing on this dossier page once approved by an administrator, without internal system access.",
     nameLabel: "Representative Name",
@@ -183,7 +183,7 @@ const COPY: Record<
           ? `当前设备查阅期仍有效，到期后方可重新申请。提醒 ${strike}/${maxStrikes}（满 ${maxStrikes} 次将暂停访问 5 分钟）。`
           : `当前设备已有待审批申请，请勿重复提交。提醒 ${strike}/${maxStrikes}（满 ${maxStrikes} 次将暂停访问 5 分钟）。`
         : `提醒 ${strike}/${maxStrikes}：当前设备已有有效申请，若再重复提交 1 次将暂停访问 5 分钟。`,
-    modalTitle: "申请审批临时查阅详细档案",
+    modalTitle: "申请查阅档案",
     modalSub: "管理员批准后仅在当前页面开启临时只读查阅，不开通系统内部账号权限。",
     nameLabel: "代表人姓名",
     namePh: "请输入考察团负责人或抽检人员姓名...",

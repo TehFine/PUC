@@ -328,7 +328,7 @@ export function Protocol2026View() {
 
         {selectedStage && (
           <Sheet
-            title="Quy trình chăm sóc chuẩn 2026-2027"
+            title="Quy trình chăm sóc"
             className="pt-learn-sheet"
             onClose={() => setSelectedStage(null)}
           >

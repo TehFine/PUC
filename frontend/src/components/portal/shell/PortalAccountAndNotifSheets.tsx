@@ -261,7 +261,7 @@ export function PortalProfileDrawerSheet({
             pending={uploadingAvatar}
             externalError={avatarError}
             labels={{
-              title: t("Căn chỉnh ảnh đại diện"),
+              title: t("Chỉnh ảnh đại diện"),
               hint: t("Kéo ảnh để chọn góc hiển thị đẹp nhất, bấm hoặc nhấn giữ nút cộng trừ để thu phóng."),
               zoomLabel: t("Thu phóng"),
               zoomOutLabel: t("Thu nhỏ ảnh"),
@@ -633,7 +633,7 @@ export function PortalEditAccountSheet({
   return (
     <Sheet
       variant="drawer"
-      title={t("Cập nhật Email Google và Tài khoản")}
+      title={t("Cập nhật tài khoản")}
       onClose={handleClose}
       className="pt-password-sheet"
     >

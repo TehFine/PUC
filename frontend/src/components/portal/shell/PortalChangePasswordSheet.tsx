@@ -192,7 +192,7 @@ export function PortalChangePasswordSheet({
   return (
     <Sheet
       variant="drawer"
-      title={t("Đổi mật khẩu tài khoản")}
+      title={t("Đổi mật khẩu")}
       onClose={onClose}
       className="pt-password-sheet"
     >

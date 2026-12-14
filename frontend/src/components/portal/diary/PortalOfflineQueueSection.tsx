@@ -388,7 +388,7 @@ export function PortalOfflineQueueSection({
 
       {selectedItem && (
         <Sheet
-          title="Chi tiết bản ghi chờ gửi"
+          title="Bản ghi chờ gửi"
           className="pt-diary-sheet"
           onClose={() => setSelectedItemId(null)}
         >
@@ -406,7 +406,7 @@ export function PortalOfflineQueueSection({
 
       {deletingItem && (
         <ConfirmDialog
-          title="Hủy bản ghi chưa được gửi"
+          title="Hủy bản ghi chờ gửi"
           message={
             <>
               Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên điện thoại? Hình ảnh đính kèm của bản ghi này sẽ không được tải lên máy chủ.

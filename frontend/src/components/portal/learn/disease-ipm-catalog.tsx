@@ -341,7 +341,7 @@ export function DiseasesAndCareView() {
 
         {selectedItem && (
           <Sheet
-            title="Phác đồ Quản lý Dịch hại Tổng hợp IPM 2026"
+            title="Phác đồ dịch hại IPM"
             className="pt-learn-sheet"
             onClose={() => setSelectedItem(null)}
           >

@@ -287,7 +287,7 @@ export default function DiaryTab({
       )}
 
       {selectedJournal && (
-        <Sheet title="Chi tiết nhật ký canh tác" className="pt-diary-sheet" onClose={() => setSelectedJournal(null)}>
+        <Sheet title="Chi tiết nhật ký" className="pt-diary-sheet" onClose={() => setSelectedJournal(null)}>
           <JournalDetailModal
             entry={selectedJournal}
             onClose={() => setSelectedJournal(null)}
@@ -297,7 +297,7 @@ export default function DiaryTab({
       )}
 
       {selectedSpray && (
-        <Sheet title="Chi tiết lần phun thuốc" className="pt-diary-sheet" onClose={() => setSelectedSpray(null)}>
+        <Sheet title="Chi tiết phun thuốc" className="pt-diary-sheet" onClose={() => setSelectedSpray(null)}>
           <SprayDetailModal
             record={selectedSpray}
             onClose={() => setSelectedSpray(null)}

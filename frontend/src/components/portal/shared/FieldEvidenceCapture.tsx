@@ -658,7 +658,7 @@ export function FieldCameraCaptureModal({
   onClose: () => void;
 }) {
   return (
-    <Sheet title="Chụp ảnh hiện trường trực tiếp" className="pt-diary-sheet" onClose={onClose}>
+    <Sheet title="Chụp ảnh hiện trường" className="pt-diary-sheet" onClose={onClose}>
       <InAppCameraBody
         remainingSlots={remainingSlots}
         currentCount={currentCount}

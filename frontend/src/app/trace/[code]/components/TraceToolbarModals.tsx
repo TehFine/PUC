@@ -892,10 +892,10 @@ export function TraceOverlayModals({
             <div className="tr-req-modal-head">
               <h2 id="tr-pdf-ready-heading" className="tr-req-modal-title">
                 {lang === "en"
-                  ? "A4 PDF Dossier Ready"
+                  ? "PDF Dossier Ready"
                   : lang === "zh"
-                    ? "A4 格式 PDF 档案已就绪"
-                    : "Tệp PDF khổ A4 đã sẵn sàng"}
+                    ? "PDF 档案已就绪"
+                    : "Hồ sơ PDF đã sẵn sàng"}
               </h2>
               <p className="tr-req-modal-sub">
                 {lang === "en"

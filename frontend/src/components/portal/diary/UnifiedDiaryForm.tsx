@@ -708,7 +708,7 @@ export function UnifiedDiaryForm({
 
   return (
     <Sheet
-      title="Ghi nhật ký canh tác"
+      title="Ghi nhật ký"
       className="pt-diary-sheet pt-diary-form-sheet"
       onClose={onClose}
       footer={
@@ -1106,7 +1106,7 @@ export function UnifiedDiaryForm({
 
       {pickerMode === "pesticide" && (
         <VisualCatalogPickerSheet
-          title="Chọn thuốc bảo vệ thực vật"
+          title="Chọn thuốc BVTV"
           hint="Vuốt sang ngang và chạm vào đúng hình chai hoặc gói thuốc đã dùng"
           searchPlaceholder="Tìm nhanh tên thuốc hoặc hoạt chất..."
           options={pesticidePickerOptions}
@@ -1122,7 +1122,7 @@ export function UnifiedDiaryForm({
 
       {pickerMode === "fertilizer" && (
         <VisualCatalogPickerSheet
-          title="Chọn loại phân bón"
+          title="Chọn phân bón"
           hint="Vuốt sang ngang và chạm vào đúng hình bao hoặc chai phân bón đã dùng"
           searchPlaceholder="Tìm nhanh tên phân bón hoặc công thức..."
           options={fertilizerPickerOptions}
