@@ -191,7 +191,7 @@ export function TwoFactorSecuritySheet({
   return (
     <Sheet
       variant="drawer"
-      title="Bảo mật xác thực 2 lớp OTP"
+      title="Xác thực 2 lớp"
       onClose={onClose}
       className="pt-password-sheet"
     >
@@ -724,7 +724,7 @@ export function ActiveSessionsSheet({
 
       {confirmRevoke && (
         <ConfirmDialog
-          title={confirmRevoke === "others" ? "Xóa phiên tất cả thiết bị khác" : "Xóa phiên đăng nhập"}
+          title={confirmRevoke === "others" ? "Đăng xuất thiết bị khác" : "Xóa phiên đăng nhập"}
           message={
             confirmRevoke === "others" ? (
               <>

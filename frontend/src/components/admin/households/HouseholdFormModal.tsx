@@ -111,7 +111,7 @@ export default function HouseholdFormModal({
 
   return (
     <Modal
-      title={isEdit ? `Sửa hộ: ${initial?.name}` : "Thêm hộ nông dân mới"}
+      title={isEdit ? "Sửa hồ sơ hộ" : "Thêm nông hộ"}
       onClose={save.pending ? () => undefined : onClose}
       closeOnBackdrop={!save.pending}
       width={580}

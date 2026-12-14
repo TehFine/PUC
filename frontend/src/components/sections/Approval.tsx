@@ -187,7 +187,7 @@ export default function Approval() {
               setAppPage(1);
             }}
             placeholder="Tìm theo mã hồ sơ, tên hộ, loại yêu cầu…"
-            filterModalTitle="Lọc hồ sơ phê duyệt"
+            filterModalTitle="Lọc hồ sơ"
             filters={[
               {
                 id: "status",

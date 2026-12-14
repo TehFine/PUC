@@ -455,7 +455,7 @@ export default function Journal() {
               setJPage(1);
             }}
             placeholder="Tìm theo hộ, mã thửa, hoạt động, tên thuốc…"
-            filterModalTitle="Lọc nhật ký canh tác"
+            filterModalTitle="Lọc nhật ký"
             filters={[
               {
                 id: "household",
@@ -701,7 +701,7 @@ export default function Journal() {
               setVPage(1);
             }}
             placeholder="Tìm theo tiêu đề vi phạm, hộ, mã thửa…"
-            filterModalTitle="Lọc vi phạm quy trình"
+            filterModalTitle="Lọc vi phạm"
             filters={[
               {
                 id: "severity",
@@ -924,7 +924,7 @@ export default function Journal() {
 
       {deletingViolation && (
         <DeleteDialog
-          title="Xóa cảnh báo vi phạm"
+          title="Xóa vi phạm"
           message={
             <>
               Xóa cảnh báo vi phạm <strong>{deletingViolation.title}</strong> ({deletingViolation.householdLabel})?

@@ -66,7 +66,7 @@ export default function HarvestPlanNotifyModal({
 
   return (
     <FormModal
-      title="Thông báo lịch thu hoạch dự kiến cho hộ dân"
+      title="Thông báo thu hoạch"
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

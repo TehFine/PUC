@@ -401,8 +401,8 @@ export default function DrawHint({
 
       {confirmKind === "deleteVertex" && onDeleteSelectedVertex && selectedVertexIndex !== null && (
         <ConfirmDialog
-          title={`Xóa đỉnh #${selectedVertexIndex + 1}`}
-          message={`Xác nhận xóa đỉnh #${selectedVertexIndex + 1}?`}
+          title={`Xóa đỉnh ${selectedVertexIndex + 1}`}
+          message={`Xác nhận xóa đỉnh thứ ${selectedVertexIndex + 1}?`}
           confirmLabel="Xóa đỉnh"
           danger
           onConfirm={() => {

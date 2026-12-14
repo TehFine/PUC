@@ -89,7 +89,7 @@ export default function ApprovalFormModal({
 
   return (
     <Modal
-      title={isEdit ? `Sửa hồ sơ: ${initial?.code}` : "Thêm hồ sơ chờ duyệt"}
+      title={isEdit ? "Sửa hồ sơ" : "Thêm hồ sơ"}
       onClose={save.pending ? () => undefined : onClose}
       width={560}
       footer={

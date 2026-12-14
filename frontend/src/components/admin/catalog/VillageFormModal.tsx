@@ -54,7 +54,7 @@ export default function VillageFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa thôn / tổ: ${initial.name}` : "Thêm thôn / tổ"}
+      title={initial ? "Sửa thôn, tổ" : "Thêm thôn, tổ"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

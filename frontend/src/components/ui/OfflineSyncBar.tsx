@@ -268,7 +268,7 @@ export default function OfflineSyncBar() {
 
       {detailOpen && (
         <Modal
-          title="Hàng đợi đồng bộ dữ liệu hiện trường"
+          title="Hàng đợi đồng bộ"
           onClose={() => setDetailOpen(false)}
           width={620}
           footer={
@@ -374,7 +374,7 @@ export default function OfflineSyncBar() {
 
       {deletingItem && (
         <ConfirmDialog
-          title="Hủy bản ghi chờ đồng bộ"
+          title="Hủy bản ghi chờ gửi"
           message={
             <>
               Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên thiết bị? Hình ảnh đính kèm

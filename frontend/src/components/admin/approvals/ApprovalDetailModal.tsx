@@ -54,9 +54,13 @@ export function ApprovalDecisionModal({
   return (
     <ConfirmDialog
       width={400}
-      title={mode === "approve" ? `Duyệt hồ sơ ${approval.code}` : `Từ chối hồ sơ ${approval.code}`}
+      title={mode === "approve" ? "Duyệt hồ sơ" : "Từ chối hồ sơ"}
       message={
         <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+          <div className="admin-detail-list-row">
+            <span className="admin-detail-list-label">Mã hồ sơ</span>
+            <div className="admin-detail-list-value is-code">{approval.code}</div>
+          </div>
           <div className="admin-detail-list-row">
             <span className="admin-detail-list-label">Hộ nộp</span>
             <div className="admin-detail-list-value">{approval.applicantName}</div>
@@ -116,7 +120,7 @@ export default function ApprovalDetailModal({
 
   return (
     <Modal
-      title={`Chi tiết hồ sơ: ${record.code}`}
+      title="Chi tiết hồ sơ"
       onClose={onClose}
       width={620}
       footer={

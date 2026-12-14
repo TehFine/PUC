@@ -62,7 +62,7 @@ export default function FertilizerFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa phân bón: ${initial.name}` : "Thêm phân bón"}
+      title={initial ? "Sửa phân bón" : "Thêm phân bón"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

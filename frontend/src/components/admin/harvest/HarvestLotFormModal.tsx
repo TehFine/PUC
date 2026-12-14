@@ -146,7 +146,7 @@ export default function HarvestLotFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa lô hàng: ${initial.code}` : "Tạo lô thu hoạch mới"}
+      title={initial ? "Sửa lô hàng" : "Tạo lô hàng"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

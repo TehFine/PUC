@@ -295,7 +295,7 @@ export default function DeletionRequestsTab({
 
       {viewing && (
         <Modal
-          title="Chi tiết yêu cầu xóa thành viên"
+          title="Chi tiết yêu cầu xóa"
           onClose={anyPendingAction ? () => undefined : closeDetailModal}
           width={560}
           footer={

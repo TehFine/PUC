@@ -38,7 +38,7 @@ export function SearchFilterBar({
   placeholder,
   ariaLabel,
   filters,
-  filterModalTitle = "Bộ lọc danh sách",
+  filterModalTitle = "Bộ lọc",
   trailing,
   compact = false,
   className = "",

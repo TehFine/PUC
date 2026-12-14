@@ -60,7 +60,7 @@ export default function TraceAccessLogsModal({
         value={q}
         onChange={setQ}
         placeholder="Tìm theo mã lô, họ tên hoặc tài khoản người quét…"
-        filterModalTitle="Lọc nhật ký quét QR"
+        filterModalTitle="Lọc lượt quét QR"
         filters={[
           {
             id: "scopeGranted",

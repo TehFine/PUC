@@ -555,7 +555,7 @@ export default function HouseholdDetailModal({
 
       {signboardPickerOpen && (
         <Modal
-          title="Chọn thửa đất xuất biển QR"
+          title="Chọn thửa xuất QR"
           onClose={() => setSignboardPickerOpen(false)}
           width={440}
           variant="modal"

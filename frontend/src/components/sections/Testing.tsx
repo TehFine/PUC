@@ -796,7 +796,7 @@ export default function Testing() {
               setMinPage(1);
             }}
             placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
-            filterModalTitle="Lọc biên bản kiểm tra"
+            filterModalTitle="Lọc biên bản"
             filters={[
               {
                 id: "result",
@@ -952,7 +952,7 @@ export default function Testing() {
 
       {deletingMinute && (
         <DeleteDialog
-          title="Xóa biên bản kiểm tra"
+          title="Xóa biên bản"
           message={
             <>
               Xóa biên bản <strong>{deletingMinute.code}</strong> ({deletingMinute.location})?

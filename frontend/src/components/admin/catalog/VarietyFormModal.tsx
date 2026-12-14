@@ -92,7 +92,7 @@ export default function VarietyFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa giống: ${initial.name}` : "Thêm giống sầu riêng"}
+      title={initial ? "Sửa giống sầu riêng" : "Thêm giống sầu riêng"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

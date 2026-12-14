@@ -56,7 +56,7 @@ export function SprayDetailModal({
 
   return (
     <Modal
-      title={`Nhật ký phun thuốc: ${record.householdName}`}
+      title="Nhật ký phun thuốc"
       onClose={onClose}
       width="clamp(620px, 50vw, 980px)"
       className="admin-diary-drawer"

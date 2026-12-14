@@ -29,7 +29,7 @@ export interface AvatarCropLabels {
 }
 
 const DEFAULT_LABELS: AvatarCropLabels = {
-  title: "Căn chỉnh ảnh đại diện",
+  title: "Chỉnh ảnh đại diện",
   hint: "Kéo ảnh để chọn góc hiển thị đẹp nhất, bấm hoặc nhấn giữ nút cộng trừ để thu phóng.",
   zoomLabel: "Thu phóng",
   zoomOutLabel: "Thu nhỏ ảnh",

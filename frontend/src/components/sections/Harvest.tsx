@@ -518,7 +518,7 @@ export default function Harvest() {
               value={lotQ}
               onChange={setLotQ}
               placeholder="Tìm mã lô, đơn vị mua…"
-              filterModalTitle="Lọc lô thu hoạch"
+              filterModalTitle="Lọc lô hàng"
               filters={[
                 {
                   id: "market",
@@ -685,7 +685,7 @@ export default function Harvest() {
               value={planQ}
               onChange={setPlanQ}
               placeholder="Tìm theo hộ, mã thửa, thôn…"
-              filterModalTitle="Lọc lịch dự kiến thu hoạch"
+              filterModalTitle="Lọc lịch thu hoạch"
               filters={[
                 {
                   id: "status",
@@ -1181,7 +1181,7 @@ export default function Harvest() {
       )}
       {deletingLot && (
         <ConfirmAction
-          title="Xóa lô thu hoạch"
+          title="Xóa lô hàng"
           message={
             <>
               Bạn có chắc chắn muốn xóa lô <strong>{deletingLot.code}</strong>?
@@ -1240,7 +1240,7 @@ export default function Harvest() {
       )}
       {revokingAllocation && (
         <ConfirmAction
-          title="Thu hồi dải tem nông hộ"
+          title="Thu hồi dải tem"
           message={
             <>
               Bạn có chắc chắn muốn thu hồi dải tem <strong>{revokingAllocation.allocationCode}</strong> của hộ{" "}
@@ -1278,7 +1278,7 @@ export default function Harvest() {
       )}
       {deletingContract && (
         <ConfirmAction
-          title="Xóa hợp đồng bao tiêu"
+          title="Xóa hợp đồng"
           message={
             <>
               Bạn có chắc chắn muốn xóa hợp đồng <strong>{deletingContract.code}</strong>?
@@ -1371,7 +1371,7 @@ function GrowingZoneEditModal({
 
   return (
     <FormModal
-      title={`Hồ sơ mã vùng trồng: ${zone.code}`}
+      title="Hồ sơ vùng trồng"
       onClose={onClose}
       onSubmit={() =>
         void onSave({

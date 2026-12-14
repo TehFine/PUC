@@ -291,17 +291,17 @@ interface HeadingInput {
 
 export function panelHeading({ mode, draft, selectedFeature, formCode }: HeadingInput) {
   const kicker = draft
-    ? "Thửa vừa vẽ"
+    ? "Thửa mới"
     : mode === "edit"
-      ? "Chỉnh sửa hình dạng"
+      ? "Sửa ranh giới"
       : mode !== "idle"
-        ? "Thao tác ranh giới"
+        ? "Đo vẽ thửa"
         : selectedFeature
-          ? "Thửa đang chọn"
+          ? "Thửa đất"
           : "Bản đồ";
 
   const title = draft
-    ? formCode || "Chưa đặt mã"
+    ? formCode || "Thửa mới"
     : mode === "edit" && selectedFeature
       ? selectedFeature.properties.code
       : selectedFeature
@@ -311,7 +311,7 @@ export function panelHeading({ mode, draft, selectedFeature, formCode }: Heading
           : mode === "gps"
             ? "Đo GPS"
             : mode === "edit"
-              ? "Chỉnh sửa hình dạng"
+              ? "Sửa ranh giới"
               : "Thông báo";
 
   return { kicker, title };

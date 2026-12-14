@@ -419,7 +419,7 @@ export default function Registrations({
 
       {target && (
         <Modal
-          title={`Duyệt đăng ký: ${target.fullName}`}
+          title="Duyệt đăng ký"
           onClose={busy ? () => undefined : close}
           width={520}
           footer={
@@ -434,7 +434,7 @@ export default function Registrations({
           }
         >
           <p style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
-            Chọn hộ mà tài khoản <strong>{target.phone}</strong> sẽ được xem dữ liệu. Chỉ hiện các hộ chưa có tài khoản.
+            Chọn hộ cho tài khoản <strong>{target.fullName}</strong>, số điện thoại <strong>{target.phone}</strong>. Chỉ hiện các hộ chưa có tài khoản.
           </p>
           <div className="form-group">
             <label htmlFor="registration-search">Tìm hộ theo tên, mã hộ hoặc số điện thoại</label>
@@ -490,7 +490,7 @@ export default function Registrations({
 
       {rejectingRow && (
         <ConfirmDialog
-          title="Từ chối và xóa đăng ký"
+          title="Từ chối đăng ký"
           message={
             <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
               <div className="admin-detail-list-row">
@@ -517,8 +517,8 @@ export default function Registrations({
         <ConfirmDialog
           title={
             confirmResetAction.kind === "approve"
-              ? "Duyệt cấp lại mật khẩu"
-              : "Từ chối yêu cầu mật khẩu"
+              ? "Cấp lại mật khẩu"
+              : "Từ chối cấp mật khẩu"
           }
           message={
             <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
@@ -552,7 +552,7 @@ export default function Registrations({
 
       {issuedTempPassword && (
         <Modal
-          title="Mật khẩu tạm thời một lần"
+          title="Mật khẩu tạm thời"
           onClose={() => setIssuedTempPassword(null)}
           width={460}
           footer={

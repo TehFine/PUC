@@ -140,7 +140,7 @@ export default function NewsFormModal({
 
   return (
     <FormModal
-      title={initial ? "Chỉnh sửa bài viết" : "Đăng bài viết mới cho bà con"}
+      title={initial ? "Sửa bài viết" : "Đăng bài viết"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

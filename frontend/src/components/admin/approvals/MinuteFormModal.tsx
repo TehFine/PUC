@@ -69,7 +69,7 @@ export function MinuteDetailModal({
 
   return (
     <Modal
-      title={`Biên bản kiểm tra: ${minute.code}`}
+      title="Chi tiết biên bản"
       onClose={onClose}
       width={580}
       footer={
@@ -324,7 +324,7 @@ export default function MinuteFormModal({
 
   return (
     <Modal
-      title={isEdit ? `Sửa biên bản: ${initial?.code}` : "Tạo biên bản kiểm tra thực địa"}
+      title={isEdit ? "Sửa biên bản" : "Lập biên bản"}
       onClose={save.pending || busy ? () => undefined : onClose}
       width={600}
       footer={

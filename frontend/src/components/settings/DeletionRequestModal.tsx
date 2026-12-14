@@ -27,7 +27,7 @@ export default function DeletionRequestModal({
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
 
-  const targetKindLabel = targetType === "account" ? "tài khoản" : "hộ thành viên";
+  const targetKindLabel = targetType === "account" ? "tài khoản" : "nông hộ";
 
   const submitReq = useMutation(async (cleanReason: string) => {
     return api.post<{

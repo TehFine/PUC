@@ -165,7 +165,7 @@ export default function AccountsTab({
           setPage(1);
         }}
         placeholder="Tìm theo họ tên, tên đăng nhập..."
-        filterModalTitle="Lọc tài khoản hệ thống"
+        filterModalTitle="Lọc tài khoản"
         filters={[
           {
             id: "role",
@@ -444,7 +444,7 @@ export default function AccountsTab({
 
       {revokingAccount && (
         <ConfirmAction
-          title="Đăng xuất từ xa các phiên"
+          title="Đăng xuất mọi phiên"
           message={
             <>
               Xác nhận thu hồi toàn bộ phiên đăng nhập của tài khoản <strong>{revokingAccount.fullName}</strong>, tên đăng nhập{" "}

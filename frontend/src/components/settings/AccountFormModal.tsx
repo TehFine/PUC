@@ -108,7 +108,7 @@ export default function AccountFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa tài khoản: ${initial.username}` : "Thêm tài khoản mới"}
+      title={initial ? "Sửa tài khoản" : "Thêm tài khoản"}
       onClose={() => {
         setPassword("");
         onClose();

@@ -143,7 +143,7 @@ export default function PlotQuotasModal({
   return (
     <>
       <Modal
-        title="Hạn ngạch và biển QR vườn"
+        title="Hạn ngạch thửa đất"
         onClose={onClose}
         width={940}
         footer={
@@ -206,7 +206,7 @@ export default function PlotQuotasModal({
           value={q}
           onChange={setQ}
           placeholder="Tìm theo mã thửa, tên hộ, mã hộ hoặc mã vùng PUC…"
-          filterModalTitle="Lọc hạn ngạch thửa đất"
+          filterModalTitle="Lọc hạn ngạch"
           filters={[
             {
               id: "seasonYear",

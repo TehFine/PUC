@@ -36,7 +36,7 @@ export function ViolationDetailModal({
 
   return (
     <Modal
-      title="Chi tiết cảnh báo vi phạm"
+      title="Chi tiết vi phạm"
       onClose={onClose}
       width={600}
       footer={
@@ -354,7 +354,7 @@ export function ViolationFormModal({
 
   return (
     <Modal
-      title={isEdit ? "Sửa cảnh báo vi phạm" : "Ghi nhận vi phạm"}
+      title={isEdit ? "Sửa vi phạm" : "Ghi nhận vi phạm"}
       onClose={save.pending ? () => undefined : onClose}
       width={560}
       footer={

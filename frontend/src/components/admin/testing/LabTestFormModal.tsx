@@ -161,7 +161,7 @@ export default function LabTestFormModal({
 
   return (
     <Modal
-      title={isEdit ? `Sửa phiếu kiểm nghiệm: ${initial?.code}` : "Thêm phiếu kiểm nghiệm"}
+      title={isEdit ? "Sửa phiếu kiểm nghiệm" : "Thêm phiếu kiểm nghiệm"}
       onClose={save.pending || uploadingScan ? () => undefined : onClose}
       width={600}
       footer={
@@ -364,7 +364,7 @@ export default function LabTestFormModal({
           )}
           {confirmRemoveScan && (
             <ConfirmDialog
-              title="Xóa tệp scan phiếu kiểm nghiệm"
+              title="Xóa bản scan"
               message="Xác nhận xóa tệp scan đã đính kèm khỏi phiếu kiểm nghiệm này?"
               confirmLabel="Xóa tệp"
               danger

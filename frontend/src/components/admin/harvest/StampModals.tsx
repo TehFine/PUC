@@ -56,7 +56,7 @@ export function StampAllocationModal({
 
   return (
     <FormModal
-      title="Cấp phát dải tem nông hộ"
+      title="Cấp phát tem"
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}
@@ -102,7 +102,7 @@ export function StampListModal({
 
   return (
     <Modal
-      title={`Danh sách tem - Đợt ${allocation.allocationCode}`}
+      title="Danh sách tem cấp"
       onClose={onClose}
       width={720}
       footer={
@@ -112,6 +112,9 @@ export function StampListModal({
       }
     >
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12, fontSize: 13 }}>
+        <span>
+          Mã đợt: <code>{allocation.allocationCode}</code>
+        </span>
         <span>
           Hộ nhận: <strong>{allocation.householdName || allocation.householdCode}</strong>
         </span>

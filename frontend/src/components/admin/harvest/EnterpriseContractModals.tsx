@@ -71,7 +71,7 @@ export function EnterpriseFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa doanh nghiệp: ${initial.name}` : "Thêm doanh nghiệp và Nhà đóng gói"}
+      title={initial ? "Sửa doanh nghiệp" : "Thêm doanh nghiệp"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}
@@ -169,7 +169,7 @@ export function ContractFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa hợp đồng: ${initial.code}` : "Thêm hợp đồng bao tiêu"}
+      title={initial ? "Sửa hợp đồng" : "Thêm hợp đồng"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

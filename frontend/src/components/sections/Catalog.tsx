@@ -53,6 +53,7 @@ type Tab = "protocol" | "pesticide" | "fertilizer" | "variety" | "diseases" | "v
 
 interface StandardDoc {
   title: string;
+  modalTitle: string;
   desc: string;
   tags: string[];
   details: string[];
@@ -61,6 +62,7 @@ interface StandardDoc {
 const STANDARDS: StandardDoc[] = [
   {
     title: "Quy trình Chăm sóc Sầu riêng chuẩn HTX Cư Né niên vụ 2026-2027",
+    modalTitle: "Quy trình chăm sóc",
     desc: "Tài liệu kỹ thuật chuẩn gồm 8 giai đoạn sinh trưởng (Chuẩn bị vườn, Cơi đọt 1, Cơi đọt 2, Tạo mầm, Nuôi bông, Nuôi trái, Kéo cơi theo bông, Làm cơm) và phác đồ điều tiết đọt SenPro. Chỉ khi nông hộ tuân thủ đúng quy trình này và ghi nhật ký đầy đủ, HTX mới đảm bảo sản phẩm được thu mua đúng giá, giá cao.",
     tags: ["Bắt buộc", "Chuẩn 2026-2027", "Bảo chứng thu mua giá cao"],
     details: [
@@ -73,6 +75,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "Quy trình Quản lý dịch hại tổng hợp (IPM) Cây Sầu riêng theo VietGAP 2026",
+    modalTitle: "Phác đồ IPM VietGAP",
     desc: "Tài liệu kỹ thuật của Viện Khoa học Nông nghiệp Việt Nam (VAAS) và Viện Bảo vệ Thực vật (PPRI) năm 2026 áp dụng cho vùng trồng sầu riêng Đắk Lắk, Đắk Nông gắn với liên kết tiêu thụ chuỗi.",
     tags: ["Bắt buộc", "Viện BVTV 2026", "VietGAP và IPM"],
     details: [
@@ -85,6 +88,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "VietGAP - Rau quả tươi",
+    modalTitle: "Tiêu chuẩn VietGAP",
     desc: "TCVN 11892-1:2017 - Quy trình thực hành nông nghiệp tốt cho rau quả tươi tại Việt Nam. Áp dụng bắt buộc với tất cả hộ xuất khẩu.",
     tags: ["Bắt buộc", "Bộ NN và PTNT", "Cập nhật 2023"],
     details: [
@@ -95,6 +99,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "GACC - Tổng cục Hải quan Trung Quốc",
+    modalTitle: "Quy định GACC",
     desc: "Yêu cầu của Tổng cục Hải quan Trung Quốc về kiểm dịch, truy xuất nguồn gốc, mã vùng trồng đăng ký GACC. Có hiệu lực từ 01/01/2024.",
     tags: ["Xuất khẩu TQ", "Bắt buộc", "Mã GACC"],
     details: [
@@ -105,6 +110,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "GlobalGAP - Tiêu chuẩn nông nghiệp toàn cầu",
+    modalTitle: "Tiêu chuẩn GlobalGAP",
     desc: "Tiêu chuẩn tư nhân quốc tế về an toàn thực phẩm, truy xuất nguồn gốc và bền vững. Ưu tiên cho thị trường EU, Nhật Bản.",
     tags: ["Tự nguyện", "EU/Nhật", "Đang triển khai"],
     details: [
@@ -114,6 +120,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "Kiểm dịch thực vật - BVTV",
+    modalTitle: "Kiểm dịch thực vật",
     desc: "Quy trình kiểm dịch theo Thông tư 34/2018/TT-BNNPTNT. Kiểm tra vùng trồng, mã cơ sở đóng gói trước khi xuất khẩu.",
     tags: ["Bắt buộc", "BVTV", "Tỉnh Đắk Lắk"],
     details: [
@@ -123,6 +130,7 @@ const STANDARDS: StandardDoc[] = [
   },
   {
     title: "Danh mục thuốc BVTV được phép",
+    modalTitle: "Thuốc BVTV được phép",
     desc: "Danh mục thuốc BVTV được phép sử dụng tại Việt Nam theo Thông tư 10/2024/TT-BNNPTNT. Cập nhật hàng năm.",
     tags: ["Bắt buộc", "Thông tư 10/2024", "BVTV"],
     details: [
@@ -1198,14 +1206,14 @@ export default function Catalog() {
       )}
       {deletingVillage && (
         <ConfirmAction
-          title="Xóa thôn / tổ"
+          title="Xóa thôn, tổ"
           message={
             <>
               Bạn có chắc chắn muốn xóa <strong>{deletingVillage.name}</strong>?
             </>
           }
           path={`/villages/${deletingVillage.id}`}
-          successMessage="Đã xóa thôn / tổ."
+          successMessage="Đã xóa thôn, tổ."
           onClose={() => setDeletingVillage(null)}
           onDone={() => {
             setDeletingVillage(null);
@@ -1217,7 +1225,7 @@ export default function Catalog() {
       {/* Modal Xem tiêu chuẩn */}
       {viewingStandard && (
         <Modal
-          title={viewingStandard.title}
+          title={viewingStandard.modalTitle}
           onClose={() => setViewingStandard(null)}
           width={560}
           footer={
@@ -1226,6 +1234,9 @@ export default function Catalog() {
             </button>
           }
         >
+          <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", lineHeight: 1.4, marginBottom: 8 }}>
+            {viewingStandard.title}
+          </div>
           <p style={{ fontSize: 14, color: "var(--text-secondary)", lineHeight: 1.6, marginTop: 0 }}>{viewingStandard.desc}</p>
           <div className="std-item-tags" style={{ marginTop: 0, marginBottom: 14 }}>
             {viewingStandard.tags.map((tag, tagIdx) => (

@@ -60,7 +60,7 @@ export default function PesticideFormModal({
 
   return (
     <FormModal
-      title={initial ? `Sửa thuốc: ${initial.name}` : "Thêm thuốc BVTV"}
+      title={initial ? "Sửa thuốc BVTV" : "Thêm thuốc BVTV"}
       onClose={onClose}
       onSubmit={() => void submit()}
       pending={pending}

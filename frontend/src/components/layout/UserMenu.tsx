@@ -485,7 +485,7 @@ export default function UserMenu({
       {editingProfile && (
         <Sheet
           variant="drawer"
-          title="Cập nhật hồ sơ và Email Google"
+          title="Cập nhật tài khoản"
           onClose={() => {
             setProfilePasswordInput("");
             setEditingProfile(false);

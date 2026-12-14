@@ -200,7 +200,7 @@ export default function HouseholdImportModal({
 
   return (
     <Modal
-      title="Nhập danh sách hộ dân"
+      title="Nhập danh sách hộ"
       onClose={uploader.pending ? () => undefined : onClose}
       width={600}
       footer={

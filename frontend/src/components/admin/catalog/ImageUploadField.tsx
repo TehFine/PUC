@@ -131,7 +131,7 @@ export default function ImageUploadField({
 
       {confirmRemove && (
         <ConfirmDialog
-          title="Xóa ảnh đã chọn"
+          title="Xóa ảnh"
           message="Xác nhận xóa ảnh hiện tại khỏi mục này?"
           confirmLabel="Xóa ảnh"
           danger

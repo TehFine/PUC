@@ -417,7 +417,7 @@ export default function AuditLogTab() {
           setPage(1);
         }}
         placeholder="Tìm người dùng, thao tác, đối tượng..."
-        filterModalTitle="Lọc nhật ký thao tác"
+        filterModalTitle="Lọc nhật ký"
         filters={[
           {
             id: "action",
@@ -524,7 +524,7 @@ export default function AuditLogTab() {
 
         return (
           <Modal
-            title="Chi tiết nhật ký thao tác"
+            title="Chi tiết thao tác"
             onClose={() => setViewingLog(null)}
             width={540}
             footer={

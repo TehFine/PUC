@@ -163,7 +163,7 @@ export default function Households() {
           setPage(1);
         }}
         placeholder="Tìm theo tên, CCCD, số ĐT, mã vùng…"
-        filterModalTitle="Lọc hộ nông dân"
+        filterModalTitle="Lọc nông hộ"
         filters={[
           {
             id: "village",

@@ -266,7 +266,7 @@ export default function Zones() {
                     ? "Danh sách thửa"
                     : sheet === "zone"
                       ? activeZoneRow?.code ?? "Chi tiết vùng"
-                      : "Tổng quan vùng trồng"}
+                      : "Tổng quan vùng"}
                 </span>
                 <button type="button" className="pp-close" onClick={closeSheet} aria-label="Đóng">
                   <CloseCircleIcon size={34} />

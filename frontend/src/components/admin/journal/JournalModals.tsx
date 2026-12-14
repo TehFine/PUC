@@ -516,7 +516,7 @@ export function HouseholdLogbookExportModal({
 
   return (
     <Modal
-      title="Xuất sổ nhật ký hộ dân"
+      title="Xuất sổ nhật ký"
       onClose={busyMode ? () => undefined : onClose}
       width={740}
       footer={

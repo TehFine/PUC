@@ -273,7 +273,7 @@ export default function HouseholdAccountModal({
     const maskedBullets = "*".repeat(Math.min(Math.max(issuedResult.password.length, 8), 16));
     return (
       <Modal
-        title="Phiếu bàn giao tài khoản"
+        title="Bàn giao tài khoản"
         onClose={() => {
           setIssuedResult(null);
           onClose();
@@ -344,7 +344,7 @@ export default function HouseholdAccountModal({
 
   return (
     <Modal
-      title={hasExisting ? "Cấp lại tài khoản" : "Ban hành tài khoản"}
+      title={hasExisting ? "Cấp lại tài khoản" : "Cấp tài khoản"}
       onClose={busy ? () => undefined : onClose}
       width={500}
       footer={

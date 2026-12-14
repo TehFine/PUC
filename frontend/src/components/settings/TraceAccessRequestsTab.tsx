@@ -330,7 +330,7 @@ export default function TraceAccessRequestsTab({
           setPage(1);
         }}
         placeholder="Tìm mã yêu cầu, tên đoàn, SĐT, mã lô..."
-        filterModalTitle="Lọc yêu cầu cấp quyền QR"
+        filterModalTitle="Lọc yêu cầu QR"
         filters={[
           {
             id: "status",
@@ -469,7 +469,7 @@ export default function TraceAccessRequestsTab({
 
       {viewing && (
         <Modal
-          title={`Yêu cầu ${viewing.requestCode}`}
+          title="Chi tiết yêu cầu QR"
           onClose={anyPendingAction ? () => undefined : closeDetailModal}
           width={560}
           footer={
@@ -543,6 +543,12 @@ export default function TraceAccessRequestsTab({
             <FormError message={activeError} />
 
             <div className="admin-detail-list-card trace-req-detail-card">
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Mã yêu cầu</span>
+                <div className="admin-detail-list-value is-code" style={{ fontVariantNumeric: "tabular-nums" }}>
+                  {viewing.requestCode}
+                </div>
+              </div>
               <div className="admin-detail-list-row">
                 <span className="admin-detail-list-label">Người đề nghị</span>
                 <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>

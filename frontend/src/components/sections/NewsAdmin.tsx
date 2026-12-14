@@ -93,7 +93,7 @@ export default function NewsAdmin() {
         value={search}
         onChange={setSearch}
         placeholder="Tìm kiếm bài viết theo tiêu đề, tác giả, tóm tắt..."
-        filterModalTitle="Lọc bài viết tin tức"
+        filterModalTitle="Lọc bài viết"
         filters={[
           {
             id: "category",

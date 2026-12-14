@@ -121,7 +121,7 @@ export default function LotContributionsModal({
 
   return (
     <Modal
-      title={`Thửa nguồn lô ${lot.code}`}
+      title={`Hộ góp lô ${lot.code}`}
       onClose={onClose}
       width={740}
       footer={
