@@ -2872,15 +2872,15 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-sheet-head {
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px));
   }
 
   .pt-sheet-head h2 {
-    font-size: 1.25rem;
+    font-size: 1.0625rem;
   }
 
   .pt-sheet-body {
-    padding: 16px max(16px, env(safe-area-inset-right, 16px)) calc(18px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
+    padding: 10px max(16px, env(safe-area-inset-right, 16px)) calc(18px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
   }
 
   .pt-sheet-footer {

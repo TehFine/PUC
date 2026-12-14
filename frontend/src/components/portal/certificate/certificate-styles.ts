@@ -40,8 +40,8 @@ export const CERTIFICATE_MODAL_CSS = `
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px 12px;
-  padding: 10px 14px;
+  gap: 8px 10px;
+  padding: 7px 12px;
   background: #1e293b;
   color: #ffffff;
   border-radius: var(--r-lg, 18px);
@@ -168,8 +168,8 @@ export const CERTIFICATE_MODAL_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   padding: 0;
   flex-shrink: 0;
   border-radius: 50%;

@@ -3118,6 +3118,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   }
 
   @media (prefers-reduced-motion: reduce) {
+
     .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing),
     .modal:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {
       transition: none;
@@ -3876,7 +3877,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   right: 0;
   top: 100%;
   bottom: auto;
-  height: 10px;
+  height: 6px;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg,
@@ -3915,7 +3916,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   right: 0;
   top: 100%;
   bottom: auto;
-  height: 10px;
+  height: 6px;
   z-index: 2;
   pointer-events: none;
   background: linear-gradient(180deg,
@@ -4037,7 +4038,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header {
-    padding: calc(13px + env(safe-area-inset-top, 0px)) 20px 13px !important;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px)) !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header h2 {
@@ -4068,16 +4069,16 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header {
-    padding: 14px 24px !important;
+    padding: 7px 14px !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header h2 {
-    font-size: 18px !important;
+    font-size: 17.5px !important;
     line-height: 1.25 !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-body {
-    padding: 14px 24px 24px !important;
+    padding: 10px 24px 24px !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .broadcast-tpl-section {
@@ -4426,7 +4427,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   html body .modal.pt-sheet.qr-scanner-modal>.modal-topbar>.modal-header {
-    padding: calc(14px + env(safe-area-inset-top, 0px)) 18px 12px !important;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px)) !important;
   }
 }
 

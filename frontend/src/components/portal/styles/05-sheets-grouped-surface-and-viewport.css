@@ -728,17 +728,17 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
 body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
   background-color: transparent;
-  padding: 20px 18px calc(22px + var(--popup-box-safe-b, 0px));
+  padding: 10px 18px calc(22px + var(--popup-box-safe-b, 0px));
 }
 
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
   background-color: transparent;
-  padding: 20px 20px calc(22px + var(--popup-box-safe-b, 0px));
+  padding: 10px 20px calc(22px + var(--popup-box-safe-b, 0px));
 }
 
 html:has(.app-shell) .pt-sheet.hh-profile-sheet .pt-sheet-body {
   background: transparent;
-  padding: 20px 20px calc(20px + var(--popup-box-safe-b, 0px));
+  padding: 10px 20px calc(20px + var(--popup-box-safe-b, 0px));
 }
 
 html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-body {
@@ -757,10 +757,16 @@ html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-
 
 @media (min-width: 760px) {
 
-  html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
-  html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
-  body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
-    padding: 22px 24px 28px;
+  html:has(.pt-app) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+  html:has(.app-shell) .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+  body.pt-body .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
+    padding: 12px 24px 26px;
+  }
+
+  html:has(.pt-app) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+  html:has(.app-shell) .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
+  body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
+    padding: 20px 24px 28px;
   }
 }
 
@@ -1726,14 +1732,22 @@ body.pt-body .pt-form-actions .pt-btn {
   }
 }
 
+.pt-sheet.pt-visual-picker-sheet>.pt-sheet-topbar>.pt-sheet-head {
+  padding: 6px 12px !important;
+}
+
 .pt-sheet.pt-visual-picker-sheet>.pt-sheet-body {
-  padding: 18px 18px calc(18px + var(--popup-box-safe-b, 0px)) !important;
+  padding: 10px 18px calc(18px + var(--popup-box-safe-b, 0px)) !important;
   overflow-y: auto;
 }
 
 @media screen and (min-width: 760px) {
+  .pt-sheet.pt-visual-picker-sheet>.pt-sheet-topbar>.pt-sheet-head {
+    padding: 7px 14px !important;
+  }
+
   .pt-sheet.pt-visual-picker-sheet>.pt-sheet-body {
-    padding: 18px 24px 22px !important;
+    padding: 12px 24px 22px !important;
   }
 }
 

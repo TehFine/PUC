@@ -5,8 +5,8 @@ export const CERTIFICATE_MOBILE_CSS = `
     padding: 10px 8px 22px;
   }
   .cert-toolbar {
-    padding: 9px 11px;
-    gap: 10px;
+    padding: 6px 10px;
+    gap: 8px;
     border-radius: var(--r-lg, 18px);
   }
   .cert-status-badge {
