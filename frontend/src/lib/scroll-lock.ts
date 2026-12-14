@@ -216,13 +216,17 @@ function attachRootScrollLock(): () => void {
     }
   };
 
-  // Khi thu nhỏ về lại mức 1.0x hoặc khi bàn phím ảo thay đổi kích thước, giữ cứng trang nền tại mốc cũ
+  // Khi thu nhỏ về lại mức 1.0x hoặc khi bàn phím ảo thay đổi kích thước/cuộn khung nhìn, giữ cứng trang nền tại mốc cũ
   const vv = window.visualViewport;
-  const onVisualViewportResize = () => {
+  const onVisualViewportSync = () => {
     if (!vv || vv.scale > 1.01 || performance.now() < multiTouchActiveUntil) {
       return;
     }
-    if (window.scrollX !== lockedScrollX || window.scrollY !== lockedScrollY) {
+    if (
+      window.scrollX !== lockedScrollX ||
+      window.scrollY !== lockedScrollY ||
+      vv.offsetTop > 0.5
+    ) {
       window.scrollTo({ left: lockedScrollX, top: lockedScrollY, behavior: "instant" });
     }
   };
@@ -234,7 +238,8 @@ function attachRootScrollLock(): () => void {
   window.addEventListener("touchmove", onTouchMove, { passive: false });
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("scroll", onWindowScroll, { passive: true });
-  vv?.addEventListener("resize", onVisualViewportResize);
+  vv?.addEventListener("resize", onVisualViewportSync);
+  vv?.addEventListener("scroll", onVisualViewportSync);
 
   return () => {
     window.removeEventListener("wheel", onWheel);
@@ -244,7 +249,8 @@ function attachRootScrollLock(): () => void {
     window.removeEventListener("touchmove", onTouchMove);
     window.removeEventListener("keydown", onKeyDown);
     window.removeEventListener("scroll", onWindowScroll);
-    vv?.removeEventListener("resize", onVisualViewportResize);
+    vv?.removeEventListener("resize", onVisualViewportSync);
+    vv?.removeEventListener("scroll", onVisualViewportSync);
     if (!isPinchZoomed() && (window.scrollX !== lockedScrollX || window.scrollY !== lockedScrollY)) {
       window.scrollTo({ left: lockedScrollX, top: lockedScrollY, behavior: "instant" });
     }

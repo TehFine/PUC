@@ -457,6 +457,14 @@ export function useDialogKeyboardViewport(
       }
     };
 
+    const isCenteredPopupPanel = () =>
+      (panel.classList.contains("modal-confirm-sheet") &&
+        !panel.classList.contains("broadcast-notice-modal")) ||
+      (window.innerWidth >= 760 &&
+        !panel.classList.contains("is-drawer") &&
+        !panel.classList.contains("pt-visual-picker-sheet") &&
+        !panel.classList.contains("broadcast-notice-modal"));
+
     const clearViewportStyles = () => {
       const hadKbAttr = kbOpen || backdrop.dataset.kbOpen === "true";
       kbOpen = false;
@@ -465,7 +473,8 @@ export function useDialogKeyboardViewport(
       backdrop.style.removeProperty("--vv-top");
       backdrop.style.removeProperty("--kb-full-height");
       backdrop.style.removeProperty("--kb-inset");
-      if (hadKbAttr) {
+      backdrop.style.removeProperty("--kb-shift-y");
+      if (hadKbAttr && !isCenteredPopupPanel()) {
         flushDialogSurfacePaint(panel);
       }
     };
@@ -537,19 +546,43 @@ export function useDialogKeyboardViewport(
         backdrop.style.setProperty("--vv-top", `${Math.max(0, Math.round(vv.offsetTop))}px`);
         backdrop.style.setProperty("--kb-full-height", `${Math.round(baselineHeight)}px`);
         backdrop.style.setProperty("--kb-inset", `${kbInset}px`);
+
+        if (isCenteredPopupPanel()) {
+          const maxAllowedH = Math.max(160, Math.round(vv.height - 24));
+          const naturalPanelH =
+            panel.offsetHeight > 0
+              ? Math.min(panel.offsetHeight, maxAllowedH)
+              : Math.min(360, maxAllowedH);
+          const unshiftedTop = (baselineHeight - naturalPanelH) / 2;
+          const unshiftedBottom = unshiftedTop + naturalPanelH;
+          const desiredMaxBottom = vv.height - 10;
+          let shiftY = Math.min(0, Math.round(desiredMaxBottom - unshiftedBottom));
+          if (unshiftedTop + shiftY < 12) {
+            shiftY = Math.round(12 - unshiftedTop);
+          }
+          backdrop.style.setProperty("--kb-shift-y", `${shiftY}px`);
+        } else {
+          backdrop.style.removeProperty("--kb-shift-y");
+        }
       } else {
         clearViewportStyles();
-        if (!focusedInside) {
+        if (!focusedInside && !isTextEntryElement(active)) {
           syncBrowserBottomOcclusion();
         }
       }
 
       if (focusedInside && isTextEntryElement(active)) {
-        ensureFieldVisible(active, {
-          boundary: panel,
-          mode: "focus",
-          keyboardOpen: nextKbOpen,
-        });
+        const bodyScroller = panel.querySelector<HTMLElement>(":scope > .modal-body, :scope > .pt-sheet-body");
+        const skipNonOverflowingCentered =
+          isCenteredPopupPanel() &&
+          Boolean(bodyScroller && bodyScroller.scrollHeight <= bodyScroller.clientHeight + 2);
+        if (!skipNonOverflowingCentered) {
+          ensureFieldVisible(active, {
+            boundary: panel,
+            mode: "focus",
+            keyboardOpen: nextKbOpen,
+          });
+        }
       }
     };
 
@@ -600,11 +633,13 @@ export function useDialogKeyboardViewport(
       touchStartPos = null;
       if (!changed) return;
       if (Math.abs(changed.clientX - x) < 9 && Math.abs(changed.clientY - y) < 9) {
-        ensureFieldVisible(target, {
-          boundary: panel,
-          mode: "pretap",
-          keyboardOpen: true,
-        });
+        if (!isCenteredPopupPanel()) {
+          ensureFieldVisible(target, {
+            boundary: panel,
+            mode: "pretap",
+            keyboardOpen: true,
+          });
+        }
       }
     };
 
@@ -612,11 +647,13 @@ export function useDialogKeyboardViewport(
       const target = event.target instanceof Element ? event.target : null;
       if (!isTextEntryElement(target) || !panel.contains(target)) return;
       clearFocusTimers();
-      ensureFieldVisible(target, {
-        boundary: panel,
-        mode: "pretap",
-        keyboardOpen: true,
-      });
+      if (!isCenteredPopupPanel()) {
+        ensureFieldVisible(target, {
+          boundary: panel,
+          mode: "pretap",
+          keyboardOpen: true,
+        });
+      }
       syncViewport();
       startFrameTracking(target);
 
@@ -641,7 +678,9 @@ export function useDialogKeyboardViewport(
             const active = document.activeElement;
             if (!isTextEntryElement(active) || !panel.contains(active)) {
               clearViewportStyles();
-              flushDialogSurfacePaint(panel);
+              if (!isCenteredPopupPanel() || i === settleDelays.length - 1) {
+                flushDialogSurfacePaint(panel);
+              }
             } else {
               syncViewport();
             }
@@ -717,6 +756,16 @@ export function useDialogKeyboardViewport(
     syncViewport();
     const initViewportRaf = window.requestAnimationFrame(syncViewport);
 
+    const panelResizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+          if (kbOpen && isCenteredPopupPanel()) {
+            syncViewport();
+          }
+        })
+        : null;
+    panelResizeObserver?.observe(panel);
+
     panel.addEventListener("touchstart", onTouchStart, { passive: true });
     panel.addEventListener("touchend", onTouchEnd, { passive: true });
     panel.addEventListener("focusin", onFocusIn);
@@ -730,6 +779,7 @@ export function useDialogKeyboardViewport(
     window.addEventListener("orientationchange", onOrientationChange);
 
     return () => {
+      panelResizeObserver?.disconnect();
       window.cancelAnimationFrame(initViewportRaf);
       clearFocusTimers();
       panel.removeEventListener("touchstart", onTouchStart);

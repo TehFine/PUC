@@ -58,6 +58,7 @@ function doesPanelCoverFullTopEdge(
   bd: HTMLElement,
   panel: HTMLElement | null,
   viewportW: number,
+  anyKbOpen: boolean,
 ): boolean {
   if (!panel) return false;
   if (panel.dataset.dragging === "true") return false;
@@ -74,9 +75,11 @@ function doesPanelCoverFullTopEdge(
     return false;
   }
 
-  if (panel.dataset.animating !== "true") {
+  if (panel.dataset.animating !== "true" && !anyKbOpen && bd.dataset.kbOpen !== "true") {
+    const vvTop =
+      typeof window !== "undefined" && window.visualViewport ? window.visualViewport.offsetTop : 0;
     const rect = panel.getBoundingClientRect();
-    if (rect.height > 0 && (rect.top > 2 || rect.width < viewportW - 4)) {
+    if (rect.height > 0 && (rect.top - vvTop > 2 || rect.width < viewportW - 4)) {
       return false;
     }
   }
@@ -216,10 +219,11 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
     a.zIndex !== bLayer.zIndex ? a.zIndex - bLayer.zIndex : a.domOrder - bLayer.domOrder,
   );
 
+  const anyKbOpen = activeLayers.some((layer) => layer.bd.dataset.kbOpen === "true");
   let isDimmedAtTop = false;
   for (let i = 0; i < activeLayers.length; i++) {
     const layer = activeLayers[i];
-    if (doesPanelCoverFullTopEdge(layer.bd, layer.panel, viewportW)) {
+    if (doesPanelCoverFullTopEdge(layer.bd, layer.panel, viewportW, anyKbOpen)) {
       const panelRgba = layer.panel
         ? parseCssRgba(window.getComputedStyle(layer.panel).backgroundColor)
         : null;
@@ -519,9 +523,10 @@ export function animatePopupExit(
 
   if (panel.classList.contains("modal-confirm-sheet")) {
     const durationMs = 150;
+    const startY = Math.round(readCurrentTranslateY(panel));
     panel.style.transition = "none";
     panel.style.opacity = "1";
-    panel.style.transform = "translate3d(0, 0, 0)";
+    panel.style.transform = `translate3d(0, ${startY}px, 0)`;
     void panel.offsetWidth;
     panel.style.setProperty(
       "transition",
@@ -529,7 +534,7 @@ export function animatePopupExit(
       "important",
     );
     panel.style.opacity = "0";
-    panel.style.transform = "translate3d(0, 6px, 0)";
+    panel.style.transform = `translate3d(0, ${startY + 6}px, 0)`;
     if (backdrop) {
       backdrop.style.setProperty("animation", "none", "important");
       backdrop.style.pointerEvents = "none";

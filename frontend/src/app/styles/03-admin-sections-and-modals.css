@@ -1412,7 +1412,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   }
 
   to {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, var(--kb-shift-y, 0px), 0);
   }
 }
 
@@ -1502,12 +1502,12 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 @keyframes puc-confirm-enter {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, calc(var(--kb-shift-y, 0px) + 8px), 0);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, var(--kb-shift-y, 0px), 0);
   }
 }
 
@@ -1527,6 +1527,9 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   justify-content: center !important;
   padding: 20px !important;
   background: rgba(15, 23, 42, 0.52) !important;
+  box-shadow:
+    0 -320px 0 0 rgba(15, 23, 42, 0.52),
+    0 320px 0 0 rgba(15, 23, 42, 0.52) !important;
   overscroll-behavior: contain;
 }
 
@@ -1555,7 +1558,18 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   background: rgba(255, 255, 255, 0.996) !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden !important;
-  animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+  animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards !important;
+}
+
+.modal.pt-sheet.modal-confirm-sheet:not(.broadcast-notice-modal):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {
+  transform: translate3d(0, var(--kb-shift-y, 0px), 0);
+  transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal.pt-sheet.modal-confirm-sheet:not(.broadcast-notice-modal):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {
+    transition: none;
+  }
 }
 
 @media (min-width: 760px) {
@@ -1573,7 +1587,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     outline: none !important;
     padding-bottom: 0 !important;
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
-    animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards !important;
   }
 }
 
@@ -2054,7 +2068,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     border: none;
     background-color: var(--sheet-bg, rgba(255, 255, 255, 0.996));
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
-    animation: pt-sheet-slide-up-centered 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: pt-sheet-slide-up-centered 0.38s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
 
   .modal:not(.modal-confirm-sheet):not(.is-drawer),

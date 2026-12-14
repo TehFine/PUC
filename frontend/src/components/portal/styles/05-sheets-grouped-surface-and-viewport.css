@@ -2085,19 +2085,24 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 /* ── Đồng bộ chiều cao bàn phím ảo (visualViewport) và hành trình cuộn cho Cổng hộ dân ── */
-@media (max-width: 759px) {
-  .pt-sheet-backdrop[data-kb-open="true"]:not(.is-confirm-overlay):not(:has(.pt-visual-picker-sheet)) {
-    top: var(--vv-top, 0px) !important;
-    bottom: auto !important;
-    height: var(--kb-full-height, 100vh) !important;
-    max-height: var(--kb-full-height, 100vh) !important;
-    overflow: hidden !important;
-  }
+.pt-sheet-backdrop[data-kb-open="true"] {
+  top: var(--vv-top, 0px) !important;
+  bottom: auto !important;
+  height: var(--kb-full-height, 100vh) !important;
+  height: var(--kb-full-height, 100dvh) !important;
+  max-height: none !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain !important;
+}
 
+@media (max-width: 759px) {
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
     height: var(--kb-full-height, 100vh) !important;
+    height: var(--kb-full-height, 100dvh) !important;
     min-height: var(--kb-full-height, 100vh) !important;
+    min-height: var(--kb-full-height, 100dvh) !important;
     max-height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100dvh) !important;
   }
 
   html body .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-visual-picker-sheet):not(.pt-search-sheet):not(.pt-avatar-crop-sheet) .pt-sheet-body {
@@ -2106,41 +2111,41 @@ body.pt-body .pt-form-actions .pt-btn {
   }
 }
 
-.pt-sheet-backdrop[data-kb-open="true"].is-confirm-overlay,
-.pt-sheet-backdrop[data-kb-open="true"]:has(>.pt-visual-picker-sheet) {
-  top: var(--vv-top, 0px) !important;
-  bottom: auto !important;
-  height: var(--vv-height, 100vh) !important;
-  height: var(--vv-height, 100dvh) !important;
-  max-height: var(--vv-height, 100vh) !important;
-  max-height: var(--vv-height, 100dvh) !important;
-  overflow: visible !important;
-}
-
 .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet {
   height: auto !important;
   min-height: 0 !important;
-  max-height: min(540px, calc(var(--vv-height, 100vh) - 12px)) !important;
-  max-height: min(540px, calc(var(--vv-height, 100dvh) - 12px)) !important;
+  max-height: calc(var(--kb-full-height, 100vh) - 16px) !important;
+  max-height: calc(var(--kb-full-height, 100dvh) - 16px) !important;
+}
+
+.pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.pt-visual-picker-sheet>.pt-sheet-body {
+  padding-bottom: calc(var(--kb-inset, 0px) + 18px) !important;
+  scroll-padding-bottom: calc(var(--kb-inset, 0px) + 18px) !important;
 }
 
 @media screen and (min-width: 760px) {
-  .pt-sheet-backdrop[data-kb-open="true"] {
-    top: var(--vv-top, 0px) !important;
-    bottom: auto !important;
-    height: var(--vv-height, 100vh) !important;
-    height: var(--vv-height, 100dvh) !important;
-    max-height: var(--vv-height, 100vh) !important;
-    max-height: var(--vv-height, 100dvh) !important;
-    overflow: visible !important;
+  .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {
+    transform: translate3d(0, var(--kb-shift-y, 0px), 0);
+    transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet):not(.broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {
+      transition: none;
+    }
   }
 
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
-    height: var(--vv-height, 100vh) !important;
-    height: var(--vv-height, 100dvh) !important;
+    height: var(--kb-full-height, 100vh) !important;
+    height: var(--kb-full-height, 100dvh) !important;
     min-height: 0 !important;
-    max-height: var(--vv-height, 100vh) !important;
-    max-height: var(--vv-height, 100dvh) !important;
+    max-height: var(--kb-full-height, 100vh) !important;
+    max-height: var(--kb-full-height, 100dvh) !important;
+  }
+
+  html body .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) .pt-sheet-body {
+    padding-bottom: calc(var(--kb-inset, 0px) + 56px) !important;
+    scroll-padding-bottom: calc(var(--kb-inset, 0px) + 56px) !important;
   }
 
   .pt-sheet-backdrop[data-kb-open="true"]>.pt-sheet:not(.is-drawer):not(.modal-confirm-sheet):not(.pt-visual-picker-sheet) {
