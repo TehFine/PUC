@@ -715,7 +715,11 @@
     min-height: var(--app-vh, 100dvh);
     padding: 0 !important;
     overflow: hidden;
-    background: transparent !important;
+    background: #15221c !important;
+  }
+
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) {
+    background: #f2f1ec !important;
   }
 
   .app-shell.is-zones:has(.zones-map-area) .main-content,

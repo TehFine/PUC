@@ -1,12 +1,16 @@
 /* ─── MAP / ZONES ─────────────────────────────── */
 .plotmap-shell {
   position: relative;
-  background: transparent;
+  background: #15221c;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   margin-bottom: 12px;
+}
+
+.plotmap-shell[data-base-layer="streets"] {
+  background: #f2f1ec;
 }
 
 .plotmap-canvas {

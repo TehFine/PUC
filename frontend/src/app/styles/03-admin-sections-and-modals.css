@@ -2953,8 +2953,14 @@ code {
 /* Leaflet - khử đường kẻ trắng hạ điểm ảnh trên Mobile (`mix-blend-mode: plus-lighter` & nền `#ddd` của Leaflet 1.9) và chống nháy mảng tối khi thu phóng */
 .leaflet-container {
   font-family: var(--font-bai-jamjuree), "Bai Jamjuree", sans-serif !important;
-  background: transparent !important;
-  background-color: transparent !important;
+  background: #15221c !important;
+  background-color: #15221c !important;
+}
+
+.plotmap-shell[data-base-layer="streets"] .leaflet-container,
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .leaflet-container {
+  background: #f2f1ec !important;
+  background-color: #f2f1ec !important;
 }
 
 .leaflet-tile-container {

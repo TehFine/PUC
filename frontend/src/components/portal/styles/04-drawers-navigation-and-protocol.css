@@ -1896,13 +1896,18 @@
   width: auto;
   height: auto;
   z-index: 1040;
-  background: transparent;
+  background: #15221c;
   margin: 0;
   padding: 0;
   overflow: hidden;
+  isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] {
+  background: #f2f1ec;
 }
 
 .pt-mapmodal-fullscreen.is-closing {
@@ -1924,7 +1929,11 @@
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  background: transparent;
+  background: #15221c;
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-canvas-fullscreen .leaflet-container {
+  background: #f2f1ec;
 }
 
 .pt-mapmodal-loading-curtain {
