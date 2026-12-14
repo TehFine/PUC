@@ -1,7 +1,7 @@
 /* ─── MAP / ZONES ─────────────────────────────── */
 .plotmap-shell {
   position: relative;
-  background: #dfe8e1;
+  background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-sm);

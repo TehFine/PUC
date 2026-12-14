@@ -393,49 +393,28 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   background-color: #ffffff;
 }
 
-/* Tab Vùng trồng trên Laptop: dùng linear-gradient riêng theo tông bản đồ vùng trồng (xanh tán rừng trên nền vệ tinh, xanh thảo mộc trên nền địa hình/danh sách) */
+/* Tab Vùng trồng: bản đồ tràn toàn màn hình liền mạch, tắt hoàn toàn linear-gradient ngăn cách ở phần header */
+.app-shell.is-zones:has(.zones-map-area) .app-header::before,
+.app-shell.is-zones:has(.zones-map-area) .app-header::after {
+  display: none !important;
+  content: none !important;
+  background: none !important;
+}
+
 @media (min-width: 901px) {
   .app-shell.is-zones:not(:has(.zones-map-area)) {
-    background: #e8f0ea;
-  }
-
-  .app-shell.is-zones .app-header::before {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: -18px;
-    border: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background: linear-gradient(180deg,
-        rgba(224, 236, 227, 0.9) 0%,
-        rgba(224, 236, 227, 0.78) 36%,
-        rgba(224, 236, 227, 0.58) 60%,
-        rgba(224, 236, 227, 0.28) 79%,
-        rgba(224, 236, 227, 0.08) 92%,
-        rgba(224, 236, 227, 0) 100%);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header::before,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header::before {
-    background: linear-gradient(180deg,
-        rgba(11, 34, 27, 0.89) 0%,
-        rgba(14, 41, 32, 0.77) 36%,
-        rgba(16, 47, 37, 0.56) 60%,
-        rgba(18, 52, 41, 0.26) 79%,
-        rgba(20, 55, 47, 0.07) 92%,
-        rgba(20, 55, 47, 0) 100%);
+    background: #ffffff;
   }
 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item,
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item {
-    color: rgba(235, 246, 240, 0.84);
+    color: rgba(245, 250, 247, 0.92);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item:not(.active):hover,
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item:not(.active):hover {
-    background-color: rgba(255, 255, 255, 0.12);
+    background-color: rgba(255, 255, 255, 0.14);
     color: #ffffff;
   }
 
@@ -443,6 +422,7 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item.active {
     background-color: transparent;
     color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
   }
 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item::after,
@@ -453,11 +433,13 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-brand strong,
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-brand strong {
     color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-brand small,
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-brand small {
-    color: rgba(214, 234, 223, 0.82);
+    color: rgba(232, 244, 237, 0.88);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   }
 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-home-mark,
@@ -476,42 +458,6 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-avatar.header-zones-back:hover,
   .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-avatar.header-zones-back:hover {
     background: #ffffff;
-  }
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header::before {
-    background: linear-gradient(180deg,
-        rgba(242, 241, 236, 0.92) 0%,
-        rgba(242, 241, 236, 0.78) 36%,
-        rgba(242, 241, 236, 0.54) 60%,
-        rgba(242, 241, 236, 0.24) 79%,
-        rgba(242, 241, 236, 0.06) 92%,
-        rgba(242, 241, 236, 0) 100%);
-  }
-}
-
-@media (max-width: 900px) {
-  .app-shell.is-zones .app-header::before {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: auto;
-    height: calc(48px + env(safe-area-inset-top, 0px));
-    background: linear-gradient(180deg,
-        rgba(21, 34, 28, 0.88) 0%,
-        rgba(21, 34, 28, 0.48) 42%,
-        rgba(21, 34, 28, 0.14) 76%,
-        rgba(21, 34, 28, 0) 100%);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header::before {
-    background: linear-gradient(180deg,
-        rgba(242, 241, 236, 0.92) 0%,
-        rgba(242, 241, 236, 0.52) 44%,
-        rgba(242, 241, 236, 0.15) 76%,
-        rgba(242, 241, 236, 0) 100%);
-  }
-
-  .app-shell.is-zones:not(:has(.zones-map-area)) .app-header::before {
-    display: none;
   }
 }
 

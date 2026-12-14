@@ -17,11 +17,7 @@ const PARTIAL_ONLY_BACKDROP_SELECTOR =
 const DIRECT_PANEL_SELECTOR =
   ":scope > .modal, :scope > .pt-sheet, :scope > .pt-radial-sheet, :scope > .sw-side-drawer, :scope > .eh-drawer, :scope > .batch-qr-modal, :scope > .media-bottom-sheet, :scope > .cert-modal-container, :scope > .tr-req-modal-panel, :scope > .auth-google-dialog";
 
-const MAP_SATELLITE_TOP_RGB: [number, number, number] = [21, 34, 28]; // #15221c
-const MAP_STREETS_TOP_RGB: [number, number, number] = [242, 241, 236]; // #f2f1ec
-const ZONES_LIST_DESKTOP_TOP_RGB: [number, number, number] = [232, 240, 234]; // #e8f0ea
-
-let lastAppliedTopColor = "";
+let lastAppliedTopState = "";
 let pendingThemeFlushRaf = 0;
 
 function parseCssRgba(raw: string | null | undefined): [number, number, number, number] | null {
@@ -51,29 +47,11 @@ function rgbToHex(r: number, g: number, b: number): string {
     .join("")}`;
 }
 
-function resolveBaseViewportTopRgb(viewportW: number): [number, number, number] {
-  const fullPlotMaps = document.querySelectorAll<HTMLElement>(
-    ".pt-mapmodal-fullscreen:not(.is-closing)",
-  );
-  if (fullPlotMaps.length > 0) {
-    const topMap = fullPlotMaps[fullPlotMaps.length - 1];
-    const mode = topMap.dataset.layerMode || "satellite";
-    return mode === "streets" ? [...MAP_STREETS_TOP_RGB] : [...MAP_SATELLITE_TOP_RGB];
+function isFullBleedMapActive(): boolean {
+  if (document.querySelector(".pt-mapmodal-fullscreen:not(.is-closing)")) {
+    return true;
   }
-
-  const zonesShell = document.querySelector<HTMLElement>(".app-shell.is-zones");
-  if (zonesShell) {
-    const mapShell = zonesShell.querySelector<HTMLElement>(".zones-map-area .plotmap-shell");
-    if (mapShell) {
-      const layer = mapShell.dataset.baseLayer || "satellite";
-      return layer === "streets" ? [...MAP_STREETS_TOP_RGB] : [...MAP_SATELLITE_TOP_RGB];
-    }
-    if (viewportW >= 901) {
-      return [...ZONES_LIST_DESKTOP_TOP_RGB];
-    }
-  }
-
-  return [255, 255, 255];
+  return Boolean(document.querySelector(".app-shell.is-zones .zones-map-area .plotmap-shell"));
 }
 
 function doesPanelCoverFullTopEdge(
@@ -106,7 +84,7 @@ function doesPanelCoverFullTopEdge(
   return true;
 }
 
-function applyThemeColorMetaTags(targetColor: string, forceWebKitFlush: boolean): void {
+function applyThemeColorMetaTags(targetColor: string | null, forceWebKitFlush: boolean): void {
   if (typeof document === "undefined") return;
   if (pendingThemeFlushRaf && typeof window !== "undefined") {
     window.cancelAnimationFrame(pendingThemeFlushRaf);
@@ -114,6 +92,21 @@ function applyThemeColorMetaTags(targetColor: string, forceWebKitFlush: boolean)
   }
 
   let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
+
+  // Khi đang ở màn hình bản đồ tràn toàn khung nhìn (không có popup đè lên trên):
+  // tạm tắt hiệu lực thẻ theme-color bằng `media="not all"` (không tháo node để giữ nguyên cây React <head>)
+  // giúp trình duyệt di động không dựng khối màu đặc ngăn cách phía trên bản đồ.
+  if (targetColor === null) {
+    for (let i = 0; i < metas.length; i++) {
+      if (metas[i].dataset.pucMuted !== "1") {
+        metas[i].dataset.pucOrigMedia = metas[i].getAttribute("media") ?? "";
+        metas[i].dataset.pucMuted = "1";
+        metas[i].setAttribute("media", "not all");
+      }
+    }
+    return;
+  }
+
   if (metas.length === 0 && document.head) {
     const created = document.createElement("meta");
     created.setAttribute("name", "theme-color");
@@ -122,18 +115,27 @@ function applyThemeColorMetaTags(targetColor: string, forceWebKitFlush: boolean)
     metas = [created];
   }
 
-  const writeAll = (colorValue: string) => {
+  const unmuteAndWrite = (colorValue: string) => {
     for (let i = 0; i < metas.length; i++) {
-      if (metas[i].getAttribute("content") !== colorValue) {
-        metas[i].setAttribute("content", colorValue);
+      const m = metas[i];
+      if (m.dataset.pucMuted === "1") {
+        const origMedia = m.dataset.pucOrigMedia ?? "";
+        if (origMedia) {
+          m.setAttribute("media", origMedia);
+        } else {
+          m.removeAttribute("media");
+        }
+        delete m.dataset.pucMuted;
+        delete m.dataset.pucOrigMedia;
+      }
+      if (m.getAttribute("content") !== colorValue) {
+        m.setAttribute("content", colorValue);
       }
     }
   };
 
-  // Trên iOS Safari (WebKit PageColorSampler), khi vừa thoát khỏi một tab/bản đồ cố định màu tối về trang trắng #ffffff
-  // mà scrollY vẫn bằng 0, bước đệm #fefefe -> rAF -> #ffffff buộc WebKit hủy màu cache cũ và vẽ lại tức thì.
   if (forceWebKitFlush && targetColor === "#ffffff") {
-    writeAll("#fefefe");
+    unmuteAndWrite("#fefefe");
     if (typeof window !== "undefined") {
       pendingThemeFlushRaf = window.requestAnimationFrame(() => {
         pendingThemeFlushRaf = 0;
@@ -146,14 +148,15 @@ function applyThemeColorMetaTags(targetColor: string, forceWebKitFlush: boolean)
     return;
   }
 
-  writeAll(targetColor);
+  unmuteAndWrite(targetColor);
 }
 
 /**
  * Đồng bộ màu nền gốc (`<html>`) và thẻ `<meta name="theme-color">` với bề mặt thực tế
  * đang chiếm cạnh trên cùng của màn hình (`y = 0`):
- * - Tự động chuyển mượt giữa tab bản đồ vệ tinh (`#15221c`), bản đồ giao thông (`#f2f1ec`), các lớp popup nền mờ
- *   và toàn bộ các tab nền trắng (`#ffffff`), triệt tiêu hoàn toàn hiện tượng kẹt lệch màu thanh trạng thái iOS khi thoát tab.
+ * - Ở tab bản đồ tràn viền (không có popup phủ mờ): tắt khối màu cố định cạnh trên để bản đồ tràn toàn màn hình liền mạch.
+ * - Khi bật popup nền mờ: phủ mờ đồng nhất cả cạnh trên khớp với backdrop.
+ * - Khi chuyển về các tab nền trắng: ép làm mới tức thì về `#ffffff`, không kẹt màu cũ.
  */
 export function syncViewportTopSurfaceColor(forceFlush = false): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
@@ -163,12 +166,12 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
 
   const viewportW = window.innerWidth || 0;
   const basePageColor = "#ffffff";
-  const [baseR, baseG, baseB] = resolveBaseViewportTopRgb(viewportW);
-  const baseTopHex = rgbToHex(baseR, baseG, baseB);
+  const mapBleedActive = isFullBleedMapActive();
 
-  let r = baseR;
-  let g = baseG;
-  let b = baseB;
+  let r = 255;
+  let g = 255;
+  let b = 255;
+  let coveredByOpaqueSheet = false;
 
   const rawBackdrops = Array.from(
     document.querySelectorAll<HTMLElement>(OVERLAY_BACKDROP_SELECTOR),
@@ -230,6 +233,7 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
         g = 255;
         b = 255;
       }
+      coveredByOpaqueSheet = true;
       isDimmedAtTop = false;
     } else {
       const bdRgba = parseCssRgba(layer.cs.backgroundColor);
@@ -243,38 +247,45 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
     }
   }
 
-  const topColor = isDimmedAtTop ? rgbToHex(r, g, b) : rgbToHex(r, g, b);
-  const wasNonWhite = Boolean(lastAppliedTopColor && lastAppliedTopColor !== "#ffffff");
-  const shouldForceWebKitFlush =
-    topColor === "#ffffff" && (forceFlush || wasNonWhite || baseTopHex === "#ffffff");
-  const colorChanged = topColor !== lastAppliedTopColor;
-  lastAppliedTopColor = topColor;
+  if (mapBleedActive && !isDimmedAtTop && !coveredByOpaqueSheet) {
+    lastAppliedTopState = "map-bleed";
+    delete root.dataset.topDimmed;
+    root.dataset.mapBleed = "true";
+    applyThemeColorMetaTags(null, false);
+    if (root.style.backgroundColor) root.style.removeProperty("background-color");
+    if (body.style.backgroundColor) body.style.removeProperty("background-color");
+    return;
+  }
 
-  applyThemeColorMetaTags(topColor, shouldForceWebKitFlush && (colorChanged || forceFlush));
+  delete root.dataset.mapBleed;
+  const topColor = isDimmedAtTop ? rgbToHex(r, g, b) : basePageColor;
+  const wasNonWhite = Boolean(lastAppliedTopState && lastAppliedTopState !== "#ffffff");
+  const stateChanged = topColor !== lastAppliedTopState;
+  lastAppliedTopState = topColor;
+
+  applyThemeColorMetaTags(topColor, topColor === "#ffffff" && (forceFlush || (wasNonWhite && stateChanged)));
 
   if (isDimmedAtTop) {
     root.dataset.topDimmed = "true";
-  } else {
-    delete root.dataset.topDimmed;
-  }
-
-  if (topColor !== basePageColor) {
     if (root.style.backgroundColor !== topColor) {
       root.style.backgroundColor = topColor;
     }
     if (body.style.backgroundColor !== basePageColor) {
       body.style.backgroundColor = basePageColor;
     }
-  } else if (viewportW < 760) {
-    if (root.style.backgroundColor !== basePageColor) {
-      root.style.backgroundColor = basePageColor;
-    }
-    if (body.style.backgroundColor !== basePageColor) {
-      body.style.backgroundColor = basePageColor;
-    }
   } else {
-    if (root.style.backgroundColor) root.style.removeProperty("background-color");
-    if (body.style.backgroundColor) body.style.removeProperty("background-color");
+    delete root.dataset.topDimmed;
+    if (viewportW < 760) {
+      if (root.style.backgroundColor !== basePageColor) {
+        root.style.backgroundColor = basePageColor;
+      }
+      if (body.style.backgroundColor !== basePageColor) {
+        body.style.backgroundColor = basePageColor;
+      }
+    } else {
+      if (root.style.backgroundColor) root.style.removeProperty("background-color");
+      if (body.style.backgroundColor) body.style.removeProperty("background-color");
+    }
   }
 }
 

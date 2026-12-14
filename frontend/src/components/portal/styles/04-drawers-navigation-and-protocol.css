@@ -1894,7 +1894,7 @@
   width: auto;
   height: auto;
   z-index: 1040;
-  background: #0f172a;
+  background: transparent;
   margin: 0;
   padding: 0;
   overflow: hidden;
@@ -1917,36 +1917,12 @@
   z-index: 1;
 }
 
-.pt-mapmodal-fullscreen::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: calc(48px + env(safe-area-inset-top, 0px));
-  z-index: 500;
-  pointer-events: none;
-  background: linear-gradient(180deg,
-      rgba(21, 34, 28, 0.88) 0%,
-      rgba(21, 34, 28, 0.48) 42%,
-      rgba(21, 34, 28, 0.14) 76%,
-      rgba(21, 34, 28, 0) 100%);
-}
-
-.pt-mapmodal-fullscreen[data-layer-mode="streets"]::before {
-  background: linear-gradient(180deg,
-      rgba(242, 241, 236, 0.92) 0%,
-      rgba(242, 241, 236, 0.52) 44%,
-      rgba(242, 241, 236, 0.15) 76%,
-      rgba(242, 241, 236, 0) 100%);
-}
-
 .pt-mapmodal-canvas-fullscreen .leaflet-container {
   position: absolute !important;
   inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
-  background: #15221c;
+  background: transparent;
 }
 
 .pt-mapmodal-loading-curtain {
