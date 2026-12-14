@@ -67,11 +67,16 @@
   --r-btn: 9px;
   --r-btn-lg: 10px;
 
+  /* Nút xóa / thao tác hủy nguy hiểm đồng bộ toàn hệ thống */
+  --btn-danger-bg: #fe3a3e;
+  --btn-danger-hover: #e62e32;
+  --btn-danger-active: #d12529;
+
   /* Shadow — Thẻ màu #f8f8f8 phẳng sắc nét trên nền trắng tinh #ffffff; đổ bóng nhẹ giữ cho nút trắng lồng trong thẻ và phần tử nổi */
   --shadow-card: none;
   --shadow-card-sm: 0 1px 2px rgba(0, 0, 0, 0.03), 0 1px 4px rgba(15, 23, 42, 0.018);
   --shadow-btn-hover: 0 2px 6px rgba(15, 23, 42, 0.06), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
-  --shadow-btn-danger: 0 2px 6px rgba(185, 28, 28, 0.22), 0 6px 16px -4px rgba(15, 23, 42, 0.12);
+  --shadow-btn-danger: 0 2px 6px rgba(254, 58, 62, 0.24), 0 6px 16px -4px rgba(15, 23, 42, 0.10);
   --shadow-btn-dark: 0 2px 6px rgba(20, 55, 47, 0.2), 0 6px 16px -4px rgba(15, 23, 42, 0.12);
   --shadow-sm: var(--shadow-card);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.085);
@@ -1027,7 +1032,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 }
 
 .btn-danger {
-  background: #c81e1e !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
@@ -1041,10 +1046,15 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-danger:hover:not(:disabled) {
-    background: #991b1b !important;
+    background: var(--btn-danger-hover, #e62e32) !important;
     color: #ffffff !important;
     box-shadow: var(--shadow-btn-danger) !important;
   }
+}
+
+.btn-danger:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529) !important;
+  color: #ffffff !important;
 }
 
 .btn-confirm-cancel {
@@ -2098,6 +2108,9 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   align-items: stretch;
   gap: 0;
   border-top: 1px solid var(--border);
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+  overflow: hidden;
   background: transparent;
   flex-shrink: 0;
 }

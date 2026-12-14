@@ -1354,18 +1354,19 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 }
 
 .dash-bento-footer-btn.is-danger {
-  color: #dc2626;
+  background: var(--btn-danger-bg, #fe3a3e);
+  color: #ffffff;
   font-weight: 600;
 }
 
 .dash-bento-footer-btn.is-danger:hover {
-  background: #fdf3f3;
-  color: #b91c1c;
+  background: var(--btn-danger-hover, #e62e32);
+  color: #ffffff;
 }
 
 .dash-bento-footer-btn.is-danger:active {
-  background: #fbe7e7;
-  color: #991b1b;
+  background: var(--btn-danger-active, #d12529);
+  color: #ffffff;
 }
 
 .schedule-card-date {
@@ -1698,6 +1699,14 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   transition: background-color 0.14s ease, opacity 0.14s ease;
 }
 
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):first-child {
+  border-bottom-left-radius: inherit !important;
+}
+
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):last-child {
+  border-bottom-right-radius: inherit !important;
+}
+
 .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn)+ :is(button, a, .btn) {
   border-left: 1px solid #d4d4d2 !important;
 }
@@ -1708,7 +1717,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger {
-  color: #dc2626 !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
+  color: #ffffff !important;
   font-weight: 700 !important;
 }
 
@@ -1718,8 +1728,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger:hover:not(:disabled) {
-  background: rgba(220, 38, 38, 0.07) !important;
-  color: #b91c1c !important;
+  background: var(--btn-danger-hover, #e62e32) !important;
+  color: #ffffff !important;
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):active:not(:disabled) {
@@ -1727,13 +1737,20 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger:active:not(:disabled) {
-  background: rgba(220, 38, 38, 0.13) !important;
+  background: var(--btn-danger-active, #d12529) !important;
+  color: #ffffff !important;
 }
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):disabled {
   opacity: 0.45 !important;
   background: transparent !important;
   cursor: not-allowed;
+}
+
+.modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-danger:disabled {
+  opacity: 0.58 !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
+  color: #ffffff !important;
 }
 
 .modal::before {
@@ -1973,8 +1990,9 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div))>.btn-danger {
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   font-weight: 600 !important;
-  color: #dc2626 !important;
+  color: #ffffff !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):hover:not(:disabled) {
@@ -1983,8 +2001,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div))>.btn-danger:hover:not(:disabled) {
-  background: rgba(220, 38, 38, 0.06) !important;
-  color: #dc2626 !important;
+  background: var(--btn-danger-hover, #e62e32) !important;
+  color: #ffffff !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):active:not(:disabled) {
@@ -1993,8 +2011,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div))>.btn-danger:active:not(:disabled) {
-  background: rgba(220, 38, 38, 0.12) !important;
-  color: #dc2626 !important;
+  background: var(--btn-danger-active, #d12529) !important;
+  color: #ffffff !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):disabled {
@@ -2002,6 +2020,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   background: transparent !important;
   color: rgba(60, 60, 67, 0.38) !important;
   cursor: not-allowed;
+}
+
+.modal-footer:not(:has(> div))>.btn-danger:disabled {
+  opacity: 0.58 !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
+  color: #ffffff !important;
 }
 
 .pt-drawer-back-btn,
@@ -2533,7 +2557,7 @@ select.form-input {
   border-radius: var(--r-btn);
   border: none !important;
   outline: none !important;
-  background: #c81e1e !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   color: #ffffff !important;
   font-family: var(--font-body-stack);
   font-variation-settings: normal;
@@ -2548,7 +2572,12 @@ select.form-input {
 }
 
 .pt-btn.pt-2fa-setup-btn:hover:not(:disabled) {
-  background: #991b1b !important;
+  background: var(--btn-danger-hover, #e62e32) !important;
+  color: #ffffff !important;
+}
+
+.pt-btn.pt-2fa-setup-btn:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529) !important;
   color: #ffffff !important;
 }
 

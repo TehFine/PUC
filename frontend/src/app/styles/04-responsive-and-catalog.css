@@ -3312,7 +3312,8 @@
   }
 
   #section-catalog .admin-catalog-actions .btn.btn-danger {
-    color: #dc2626 !important;
+    background: var(--btn-danger-bg, #fe3a3e) !important;
+    color: #ffffff !important;
     font-weight: 600 !important;
   }
 
@@ -3322,8 +3323,8 @@
   }
 
   #section-catalog .admin-catalog-actions .btn.btn-danger:hover:not(:disabled) {
-    background: #f9e7e7 !important;
-    color: #dc2626 !important;
+    background: var(--btn-danger-hover, #e62e32) !important;
+    color: #ffffff !important;
   }
 
   #section-catalog .admin-catalog-actions .btn:active:not(:disabled) {
@@ -3332,8 +3333,8 @@
   }
 
   #section-catalog .admin-catalog-actions .btn.btn-danger:active:not(:disabled) {
-    background: #f5d8d8 !important;
-    color: #dc2626 !important;
+    background: var(--btn-danger-active, #d12529) !important;
+    color: #ffffff !important;
   }
 
   #section-catalog .standard-item {

@@ -339,17 +339,22 @@
 }
 
 .pt-drawer-cta.is-danger {
-  background: #b91c1c;
+  background: var(--btn-danger-bg, #fe3a3e);
   color: #ffffff;
   box-shadow: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-drawer-cta.is-danger:hover:not(:disabled) {
-    background: #991b1b;
+    background: var(--btn-danger-hover, #e62e32);
     color: #ffffff;
     box-shadow: none;
   }
+}
+
+.pt-drawer-cta.is-danger:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529);
+  color: #ffffff;
 }
 
 .pt-drawer-cta-ghost {
@@ -2959,7 +2964,7 @@
 .pt-btn-danger,
 .pt-btn.pt-btn-ghost.pt-btn-danger,
 .pt-btn-danger-solid {
-  background: #c81e1e !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   color: #ffffff !important;
   border: none !important;
   outline: none !important;
@@ -2972,9 +2977,16 @@
   .pt-btn-danger:hover:not(:disabled),
   .pt-btn.pt-btn-ghost.pt-btn-danger:hover:not(:disabled),
   .pt-btn-danger-solid:hover:not(:disabled) {
-    background: #991b1b !important;
+    background: var(--btn-danger-hover, #e62e32) !important;
     color: #ffffff !important;
   }
+}
+
+.pt-btn-danger:active:not(:disabled),
+.pt-btn.pt-btn-ghost.pt-btn-danger:active:not(:disabled),
+.pt-btn-danger-solid:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529) !important;
+  color: #ffffff !important;
 }
 
 .pt-confirm-inline {
@@ -3053,7 +3065,7 @@
 .pt-attach-remove {
   border: none;
   outline: none;
-  background: #c81e1e;
+  background: var(--btn-danger-bg, #fe3a3e);
   color: #ffffff;
   cursor: pointer;
   padding: 3px 9px;
@@ -3069,8 +3081,14 @@
 }
 
 .pt-attach-remove:hover:not(:disabled) {
-  background: #991b1b;
-  border-color: #991b1b;
+  background: var(--btn-danger-hover, #e62e32);
+  border-color: var(--btn-danger-hover, #e62e32);
+  color: #ffffff;
+}
+
+.pt-attach-remove:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529);
+  border-color: var(--btn-danger-active, #d12529);
   color: #ffffff;
 }
 

@@ -2179,10 +2179,10 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   padding: 0 14px;
   border-radius: var(--r-btn) !important;
   border: none !important;
-  box-shadow: var(--btn-surface-shadow, none) !important;
+  box-shadow: var(--shadow-btn-danger, none) !important;
   outline: none !important;
-  background: var(--btn-surface-bg, #f8f8f8) !important;
-  color: #b91c1c !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
+  color: #ffffff !important;
   font-family: var(--font-body-stack);
   font-size: 14px;
   font-weight: 600;
@@ -2203,9 +2203,15 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-avatar-crop-remove-btn:hover:not(:disabled) {
-  background: #fef2f2 !important;
+  background: var(--btn-danger-hover, #e62e32) !important;
+  color: #ffffff !important;
   border: none !important;
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: var(--shadow-btn-danger, none) !important;
+}
+
+.pt-avatar-crop-remove-btn:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529) !important;
+  color: #ffffff !important;
 }
 
 .pt-avatar-crop-remove-btn:disabled {

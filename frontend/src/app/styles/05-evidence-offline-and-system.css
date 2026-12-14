@@ -134,7 +134,7 @@
   border-radius: 4px;
   border: none;
   outline: none;
-  background: #b91c1c;
+  background: var(--btn-danger-bg, #fe3a3e);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 600;
@@ -143,7 +143,11 @@
 }
 
 .pt-multi-media-remove:hover:not(:disabled) {
-  background: #991b1b;
+  background: var(--btn-danger-hover, #e62e32);
+}
+
+.pt-multi-media-remove:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529);
 }
 
 .pt-multi-media-remove:disabled {
@@ -976,41 +980,46 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.pt-camera-captured-del,
 .pt-camera-captured-cancel {
   background: #ffffff;
   color: #5f6d66;
   border: 1px solid var(--border);
 }
 
+.pt-camera-captured-del,
 .pt-camera-captured-confirm-del {
-  background: #b91c1c;
+  background: var(--btn-danger-bg, #fe3a3e);
   color: #ffffff;
-  border: 1px solid #b91c1c;
+  border: 1px solid var(--btn-danger-bg, #fe3a3e);
 }
 
 @media (hover: hover) and (pointer: fine) {
-
-  .pt-camera-captured-del:hover,
   .pt-camera-captured-cancel:hover {
     background: #f7f7f5;
     color: #14372f;
     border-color: rgba(20, 55, 47, 0.28);
   }
 
+  .pt-camera-captured-del:hover,
   .pt-camera-captured-confirm-del:hover {
-    background: #991b1b;
-    border-color: #991b1b;
+    background: var(--btn-danger-hover, #e62e32);
+    border-color: var(--btn-danger-hover, #e62e32);
   }
 }
 
-.pt-camera-captured-del:focus-visible,
+.pt-camera-captured-del:active,
+.pt-camera-captured-confirm-del:active {
+  background: var(--btn-danger-active, #d12529);
+  border-color: var(--btn-danger-active, #d12529);
+}
+
 .pt-camera-captured-cancel:focus-visible {
   box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.28);
 }
 
+.pt-camera-captured-del:focus-visible,
 .pt-camera-captured-confirm-del:focus-visible {
-  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.35);
+  box-shadow: 0 0 0 2px rgba(254, 58, 62, 0.35);
 }
 
 .pt-camera-captured-confirm {
@@ -2904,14 +2913,24 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 .hh-import-clear-btn {
-  padding: 2px 6px;
-  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--r-btn-sm);
+  background: var(--btn-danger-bg, #fe3a3e);
   border: none;
-  color: #b91c1c;
+  color: #ffffff;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.hh-import-clear-btn:hover:not(:disabled) {
+  background: var(--btn-danger-hover, #e62e32);
+}
+
+.hh-import-clear-btn:active:not(:disabled) {
+  background: var(--btn-danger-active, #d12529);
 }
 
 .hh-import-textarea {
@@ -3552,7 +3571,7 @@ html[data-perf="lite"] .admin-notif-card {
 }
 
 .account-detail-sec-btn.is-lock-danger {
-  background: #dc2626 !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   border: none !important;
   color: #ffffff !important;
   outline: none !important;
@@ -3562,15 +3581,15 @@ html[data-perf="lite"] .admin-notif-card {
 
 @media (hover: hover) and (pointer: fine) {
   .account-detail-sec-btn.is-lock-danger:hover:not(:disabled) {
-    background: #b91c1c !important;
+    background: var(--btn-danger-hover, #e62e32) !important;
     color: #ffffff !important;
-    box-shadow: 0 3px 8px rgba(185, 28, 28, 0.26), 0 10px 22px -4px rgba(15, 23, 42, 0.2) !important;
+    box-shadow: 0 3px 8px rgba(254, 58, 62, 0.26), 0 10px 22px -4px rgba(15, 23, 42, 0.16) !important;
   }
 }
 
 .account-detail-sec-btn.is-lock-danger:active:not(:disabled) {
-  background: #991b1b !important;
-  box-shadow: 0 1px 3px rgba(185, 28, 28, 0.2) !important;
+  background: var(--btn-danger-active, #d12529) !important;
+  box-shadow: 0 1px 3px rgba(254, 58, 62, 0.2) !important;
 }
 
 /* ─── THẺ & NÚT TRONG NGĂN PHIÊN ĐĂNG NHẬP (KHÔNG VIỀN CỨNG, ĐỔ BÓNG ĐỒNG BỘ HỆ THỐNG) ─── */
@@ -3658,7 +3677,7 @@ html[data-perf="lite"] .admin-notif-card {
 
 .session-revoke-btn,
 .session-revoke-all-btn {
-  background: #dc2626 !important;
+  background: var(--btn-danger-bg, #fe3a3e) !important;
   border: none !important;
   color: #ffffff !important;
   outline: none !important;
@@ -3678,16 +3697,16 @@ html[data-perf="lite"] .admin-notif-card {
 
   .session-revoke-btn:hover:not(:disabled),
   .session-revoke-all-btn:hover:not(:disabled) {
-    background: #b91c1c !important;
+    background: var(--btn-danger-hover, #e62e32) !important;
     color: #ffffff !important;
-    box-shadow: 0 3px 8px rgba(185, 28, 28, 0.24), 0 8px 20px -4px rgba(15, 23, 42, 0.18) !important;
+    box-shadow: 0 3px 8px rgba(254, 58, 62, 0.26), 0 8px 20px -4px rgba(15, 23, 42, 0.16) !important;
   }
 }
 
 .session-revoke-btn:active:not(:disabled),
 .session-revoke-all-btn:active:not(:disabled) {
-  background: #991b1b !important;
-  box-shadow: 0 1px 3px rgba(185, 28, 28, 0.2) !important;
+  background: var(--btn-danger-active, #d12529) !important;
+  box-shadow: 0 1px 3px rgba(254, 58, 62, 0.2) !important;
 }
 
 html[data-perf="lite"] .session-device-card {

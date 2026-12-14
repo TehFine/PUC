@@ -396,7 +396,7 @@ export default function AccountsTab({
               {(viewing.activeSessionCount ?? 0) > 0 && (
                 <button
                   type="button"
-                  className="btn btn-outline account-detail-sec-btn"
+                  className="btn btn-danger is-lock-danger account-detail-sec-btn"
                   onClick={() => setRevokingAccount(viewing)}
                 >
                   Xóa các phiên đang mở
