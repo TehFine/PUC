@@ -1932,7 +1932,7 @@
 /* Thanh điều hướng nổi trên đỉnh (Top Bar) */
 .pt-mapmodal-topbar {
   position: absolute;
-  top: max(16px, env(safe-area-inset-top, 16px));
+  top: max(18px, env(safe-area-inset-top, 18px));
   left: max(18px, env(safe-area-inset-left, 18px));
   right: max(18px, env(safe-area-inset-right, 18px));
   z-index: 1000;
@@ -1941,6 +1941,15 @@
   justify-content: space-between;
   gap: 10px;
   pointer-events: none;
+}
+
+.pt-mapmodal-canvas-fullscreen .leaflet-bottom.leaflet-right {
+  right: max(18px, env(safe-area-inset-right, 18px));
+  bottom: max(18px, env(safe-area-inset-bottom, 18px));
+}
+
+.pt-mapmodal-canvas-fullscreen .leaflet-control-scale {
+  margin: 0 !important;
 }
 
 .pt-mapmodal-layer-pill::before,
@@ -1961,7 +1970,7 @@
 }
 
 .pt-mapmodal-layer-pill {
-  --pt-dock-r: var(--r-btn);
+  --pt-dock-r: var(--r-btn-lg);
   --pt-dock-pad: 3px;
   --pt-dock-bg: rgba(242, 245, 243, 0.74);
   position: relative;
@@ -2614,6 +2623,11 @@
     gap: 8px;
   }
 
+  .pt-mapmodal-fullscreen:has(.pt-mapmodal-floating-popup) .pt-mapmodal-canvas-fullscreen .leaflet-bottom.leaflet-right {
+    opacity: 0;
+    pointer-events: none;
+  }
+
   .pt-mapmodal-layer-pill {
     --pt-dock-pad: 3px;
     height: 36px;
@@ -2768,9 +2782,9 @@
   }
 
   .pt-mapmodal-topbar {
-    top: max(12px, env(safe-area-inset-top, 12px));
-    left: 14px;
-    right: 14px;
+    top: max(10px, env(safe-area-inset-top, 10px));
+    left: max(10px, env(safe-area-inset-left, 10px));
+    right: max(10px, env(safe-area-inset-right, 10px));
     gap: 6px;
   }
 

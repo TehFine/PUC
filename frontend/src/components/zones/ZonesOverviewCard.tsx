@@ -54,7 +54,7 @@ export default function ZonesOverviewCard({
             aria-label="Thu nhỏ bảng tổng quan"
             title="Thu nhỏ bảng tổng quan"
           >
-            <PublicIcon src="/minimize.png" size={14} />
+            <PublicIcon src="/minimize.png" size={16} />
           </button>
         )}
       </div>

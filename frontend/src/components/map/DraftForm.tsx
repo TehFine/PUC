@@ -42,7 +42,7 @@ export default function DraftForm({
         <div style={{ marginBottom: 10 }}>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-outline plotmap-resume-btn"
             style={{ width: "100%", justifyContent: "center" }}
             onClick={onResumeEdit}
             disabled={saving}
@@ -102,11 +102,11 @@ export default function DraftForm({
         </label>
       </div>
       <div className="plotmap-actions">
-        <button type="button" className="btn btn-primary btn-sm" onClick={onSave} disabled={saving}>
-          {saving ? "Đang lưu…" : "Lưu thửa"}
-        </button>
-        <button type="button" className="btn btn-outline btn-sm" onClick={onCancel} disabled={saving}>
+        <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>
           Hủy
+        </button>
+        <button type="button" className="btn btn-primary" onClick={onSave} disabled={saving}>
+          {saving ? "Đang lưu…" : "Lưu thửa"}
         </button>
       </div>
     </>
