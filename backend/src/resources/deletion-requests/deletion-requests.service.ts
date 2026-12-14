@@ -1,4 +1,6 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Optional } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { resolve } from "node:path";
 import type { PoolClient } from "pg";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth-user";
@@ -14,8 +16,8 @@ import {
 } from "../../common/crud/village-scope";
 import { AppException, badRequest, forbidden, notFound } from "../../common/errors/app.exception";
 import { camelRows } from "../../common/sql/rows";
-import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
-import { hasPlotsTable, syncHouseholdAndVillageStats } from "../../common/sql/stats-sync";
+import { hasPublicColumn } from "../../common/sql/schema-cache";
+import type { AppConfig } from "../../config/configuration";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import type {
@@ -24,6 +26,12 @@ import type {
   ListDeletionRequestsQueryDto,
   ReviewDeletionRequestDto,
 } from "./deletion-requests.dto";
+import {
+  cleanupPurgedHouseholdSideEffects,
+  executeHouseholdCascadePurgeInTx,
+  resolveHouseholdPurgeSchemaFlags,
+  type HouseholdPurgeTxResult,
+} from "./household-purge.helper";
 
 const ADMIN_MUTATION_ADVISORY_LOCK = 73829104;
 
@@ -76,11 +84,17 @@ interface RawDeletionRequestRow extends Record<string, unknown> {
 
 @Injectable()
 export class DeletionRequestsService {
+  private readonly uploadRoot: string;
+
   constructor(
     private readonly db: DatabaseService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
-  ) { }
+    @Optional() config?: ConfigService<AppConfig, true>,
+  ) {
+    const configuredDir = config?.get("uploads", { infer: true })?.dir ?? process.env.UPLOAD_DIR ?? "./uploads";
+    this.uploadRoot = resolve(configuredDir);
+  }
 
   private buildReviewerCommuneSqlFilter(alias: string, user: AuthUser): string | null {
     const commune = user.assignedCommune?.trim() || "";
@@ -274,37 +288,6 @@ export class DeletionRequestsService {
     };
   }
 
-  private async assertHouseholdHasNoHistory(householdId: number, runner?: PoolClient): Promise<boolean> {
-    const [hasPlots, hasMilestones] = await Promise.all([
-      hasPlotsTable(this.db),
-      hasPublicTable(this.db, "care_milestone_declarations"),
-    ]);
-    const plotsCheckSql = hasPlots ? "OR EXISTS (SELECT 1 FROM plots WHERE household_id = $1)" : "";
-    const milestonesCheckSql = hasMilestones
-      ? "OR EXISTS (SELECT 1 FROM care_milestone_declarations WHERE household_id = $1)"
-      : "";
-    const sql = `SELECT (
-      EXISTS (SELECT 1 FROM lab_tests WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM spray_records WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM journal_entries WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM farmer_stamps WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM farmer_stamp_allocations WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM harvest_contributions WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM harvest_declarations WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM approvals WHERE household_id = $1)
-      OR EXISTS (SELECT 1 FROM violations WHERE household_id = $1)
-      ${plotsCheckSql}
-      ${milestonesCheckSql}
-    ) AS has_history`;
-    const historyCheck = runner
-      ? await runner.query<{ has_history: boolean }>(sql, [householdId])
-      : await this.db.query<{ has_history: boolean }>(sql, [householdId]);
-    if (historyCheck.rows[0]?.has_history) {
-      throw badRequest("Hộ dân đã có lịch sử canh tác, hồ sơ, kiểm nghiệm hoặc tem truy xuất nên không thể xóa.");
-    }
-    return hasPlots;
-  }
-
   private async assertRemainingLeadershipGuards(targetUserId: number, runner?: PoolClient): Promise<void> {
     const q = runner ? runner.query.bind(runner) : this.db.query.bind(this.db);
     const targetRes = await q<{ role: string; status: string }>(
@@ -395,7 +378,6 @@ export class DeletionRequestsService {
       if (!hh) throw notFound("Không tìm thấy hộ nông dân.");
 
       await assertHouseholdInScope(this.db, { householdId: targetId }, user);
-      await this.assertHouseholdHasNoHistory(targetId);
 
       targetName = hh.name;
       targetCode = hh.code;
@@ -514,16 +496,16 @@ export class DeletionRequestsService {
     }
     const cleanNote = typeof dto.note === "string" && dto.note.trim() ? dto.note.trim() : null;
 
-    const [hasCreatedByCol, hasCredResetCol] = await Promise.all([
+    const [hasCreatedByCol, hasCredResetCol, hhPurgeFlags] = await Promise.all([
       hasPublicColumn(this.db, "users", "created_by"),
       hasPublicColumn(this.db, "users", "credential_reset_by"),
+      resolveHouseholdPurgeSchemaFlags(this.db),
     ]);
 
     const client = await this.db.pool.connect();
     let reqRow: RawDeletionRequestRow | undefined;
     let updatedReqRow: RawDeletionRequestRow | undefined;
-    let oldVillageIdForSync: number | undefined;
-    let hasPlotsForSync = false;
+    let hhPurgeResult: HouseholdPurgeTxResult | undefined;
     let resolvedNotifUserIds: number[] = [];
 
     try {
@@ -630,34 +612,12 @@ export class DeletionRequestsService {
 
           await client.query("DELETE FROM users WHERE id = $1", [targetId]);
         } else {
-          const hhRes = await client.query<{ id: number; village_id: number | null }>(
-            "SELECT id, village_id FROM households WHERE id = $1 FOR UPDATE",
-            [targetId],
-          );
-          if (!hhRes.rows[0]) {
-            throw badRequest("Hồ sơ hộ nông dân cần xóa không còn tồn tại trên hệ thống.");
-          }
-          oldVillageIdForSync = hhRes.rows[0].village_id ? Number(hhRes.rows[0].village_id) : undefined;
-          hasPlotsForSync = await this.assertHouseholdHasNoHistory(targetId, client);
-
-          const linkedUsers = await client.query<{ id: number }>(
-            "SELECT id FROM users WHERE household_id = $1 FOR UPDATE",
-            [targetId],
-          );
-          const linkedUserIds = linkedUsers.rows.map((r) => Number(r.id));
-
-          await client.query("DELETE FROM households WHERE id = $1", [targetId]);
-
-          if (linkedUserIds.length > 0) {
-            await client.query(
-              "UPDATE refresh_tokens SET revoked_at = now(), revoked_reason = 'security' WHERE user_id = ANY($1::bigint[]) AND revoked_at IS NULL",
-              [linkedUserIds],
-            );
-            await client.query(
-              "UPDATE users SET status = 'locked', token_version = token_version + 1, household_id = NULL WHERE id = ANY($1::bigint[])",
-              [linkedUserIds],
-            );
-          }
+          hhPurgeResult = await executeHouseholdCascadePurgeInTx(client, {
+            householdId: targetId,
+            reviewer: user,
+            reviewNote: cleanNote,
+            flags: hhPurgeFlags,
+          });
 
           const upd = await client.query<RawDeletionRequestRow>(
             `UPDATE member_deletion_requests
@@ -673,14 +633,20 @@ export class DeletionRequestsService {
           updatedReqRow = upd.rows[0];
         }
 
+        const notifLinksToResolve = [
+          `/admin?section=system&sub=deletions&id=${requestId}`,
+          ...(hhPurgeResult?.siblingAccountRequestLinks ?? []),
+        ];
         const resolvedNotifs = await client.query<{ user_id: number }>(
           `UPDATE notifications
            SET read_at = now()
-           WHERE link = $1 AND read_at IS NULL
+           WHERE link = ANY($1::text[]) AND read_at IS NULL
            RETURNING user_id`,
-          [`/admin?section=system&sub=deletions&id=${requestId}`],
+          [notifLinksToResolve],
         );
-        resolvedNotifUserIds = resolvedNotifs.rows.map((r) => Number(r.user_id));
+        resolvedNotifUserIds = Array.from(
+          new Set(resolvedNotifs.rows.map((r) => Number(r.user_id))),
+        );
 
         await client.query("COMMIT");
       } catch (err) {
@@ -692,17 +658,33 @@ export class DeletionRequestsService {
       client.release();
     }
 
+    if (reqRow?.target_type === "account") {
+      this.notifications.disconnectUserStreams(Number(reqRow.target_id));
+    } else if (hhPurgeResult) {
+      for (const uid of hhPurgeResult.deletedFarmerUserIds) {
+        this.notifications.disconnectUserStreams(uid);
+      }
+    }
+
     if (resolvedNotifUserIds.length > 0) {
       this.notifications.emitSyncToUsers(resolvedNotifUserIds);
     }
 
-    if (reqRow?.target_type === "household") {
-      await syncHouseholdAndVillageStats(this.db, {
-        forceZeroVillageIds: oldVillageIdForSync ? [oldVillageIdForSync] : [],
-        hasPlots: hasPlotsForSync,
-      });
+    if (reqRow?.target_type === "household" && hhPurgeResult) {
+      await cleanupPurgedHouseholdSideEffects(
+        this.db,
+        this.uploadRoot,
+        Number(reqRow.target_id),
+        hhPurgeResult,
+        user,
+      );
+      this.db.cache?.invalidateTags(
+        ["auth", "catalog", "plots", "dashboard", "portal", "public-overview", "trace", "uploads"],
+        true,
+      );
+    } else {
+      this.db.cache?.invalidateTags(["dashboard", "plots", "auth"], true);
     }
-    this.db.cache?.invalidateTags(["dashboard", "plots", "auth"], true);
 
     const targetKindLabel = reqRow.target_type === "account" ? "tài khoản" : "hộ thành viên";
 

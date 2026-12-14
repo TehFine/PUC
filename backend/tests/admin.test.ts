@@ -2168,9 +2168,16 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
       expect(detachAttempt.status).toBe(400);
     }
 
-    // 6. Hộ nông dân có lịch sử nhật ký / tem / lô thu hoạch bị chặn xóa vĩnh viễn
+    // 6. Hộ nông dân có lịch sử nhật ký / tem / lô thu hoạch vẫn phải đi qua kiểm soát chéo (không bị xóa trực tiếp khi chưa có Phó HTX duyệt)
     const deleteHhWithHistory = await admin.delete("/api/households/1");
-    expect([400, 409]).toContain(deleteHhWithHistory.status);
+    expect(deleteHhWithHistory.status).toBe(200);
+    expect(deleteHhWithHistory.body.pendingApproval).toBe(true);
+    expect((await admin.get("/api/households/1")).status).toBe(200);
+    if (deleteHhWithHistory.body.request?.id) {
+      expect(
+        (await admin.post(`/api/deletion-requests/${deleteHhWithHistory.body.request.id}/cancel`).send({})).status,
+      ).toBe(200);
+    }
 
     // 7. Ký tự NUL (\u0000) bị từ chối/loại bỏ an toàn ở tầng kiểm tra đầu vào (400/200), tuyệt đối không lọt xuống PostgreSQL gây lỗi 500
     const nulSearch = await htx.get(`/api/households?q=${encodeURIComponent("Nguyễn\u0000Văn")}`);
@@ -2354,6 +2361,253 @@ describe("kiểm thử bảo mật theo bộ kỹ năng Anthropic-Cybersecurity-
       (await deputyAgent.post(`/api/deletion-requests/${hhDelReq2.body.request.id}/approve`).send({})).status,
     ).toBe(200);
     expect((await headAgent.get(`/api/households/${tempHh.body.id}`)).status).toBe(404);
+
+    // 2b. Trưởng HTX và Phó HTX đồng thuận xóa hộ ĐÃ CÓ ĐẦY ĐỦ LỊCH SỬ (tài khoản nông hộ, thửa đất, nhật ký, phun thuốc,
+    // kiểm nghiệm, biên bản, tem trái, mốc quy trình chăm sóc có ảnh RESTRICT và đóng góp lô hàng) -> xóa sạch 100% dữ liệu của hộ
+    const histStamp = Date.now();
+    const histPlotCode = `KB-DEL-P${String(histStamp).slice(-5)}`;
+    const histPhone = `0971${String(histStamp).slice(-6)}`;
+    const histHh = await headAgent.post("/api/households").send({
+      code: `KB-VT-001-H${String(histStamp).slice(-4)}`,
+      name: "Hộ Kiểm Thử Xóa Toàn Bộ Lịch Sử",
+      cccd: `261${String(histStamp).slice(-9)}`,
+      phone: histPhone,
+      villageId: 1,
+      plotCount: 0,
+      areaHa: 0,
+    });
+    expect(histHh.status).toBe(201);
+    const histHhId = Number(histHh.body.id);
+
+    const issuedFarmerAcc = await headAgent
+      .post(`/api/households/${histHhId}/issue-account`)
+      .send({ username: histPhone, password: "SafeFarmer#2026!Pq" });
+    expect([200, 201]).toContain(issuedFarmerAcc.status);
+    const histFarmerUserId = Number(issuedFarmerAcc.body.accountId ?? issuedFarmerAcc.body.account?.id ?? issuedFarmerAcc.body.id);
+    expect(histFarmerUserId).toBeGreaterThan(0);
+
+    const pestRes = await db.query<{ id: number }>("SELECT id FROM pesticides ORDER BY id ASC LIMIT 1");
+    const pestId = Number(pestRes.rows[0]!.id);
+
+    const attRes = await db.query<{ id: number }>(
+      `INSERT INTO attachments (owner_user_id, household_id, purpose, storage_key, original_name, mime_type, size_bytes)
+       VALUES ($1, $2, 'journal', $3, 'evidence.jpg', 'image/jpeg', 128)
+       RETURNING id`,
+      [histFarmerUserId, histHhId, `households/test-purge-${histStamp}/journal/evidence.jpg`],
+    );
+    const histAttId = Number(attRes.rows[0]!.id);
+
+    const hasPlotsTblRes = await db.query<{ ok: boolean }>(
+      "SELECT to_regclass('public.plots') IS NOT NULL AS ok",
+    );
+    const hasPlotsTbl = Boolean(hasPlotsTblRes.rows[0]?.ok);
+    let histPlotId: number | null = null;
+    if (hasPlotsTbl) {
+      const plotIns = await db.query<{ id: number }>(
+        `INSERT INTO plots (code, household_id, owner_name, village, area_ha, geom)
+         VALUES (
+           $1, $2, 'Hộ Kiểm Thử Xóa Toàn Bộ Lịch Sử', 'Thôn 1', 1.25,
+           ST_GeomFromText('MULTIPOLYGON(((108.21 12.88, 108.211 12.88, 108.211 12.881, 108.21 12.881, 108.21 12.88)))', 4326)
+         )
+         RETURNING id`,
+        [histPlotCode, histHhId],
+      );
+      histPlotId = Number(plotIns.rows[0]!.id);
+    }
+
+    await db.query(
+      `INSERT INTO plot_signboard_tokens (plot_code, qr_token, household_id, area_ha)
+       VALUES ($1, $2, $3, 1.25)`,
+      [histPlotCode, `SBTEST${String(histStamp).slice(-8)}`, histHhId],
+    );
+    await db.query(
+      `INSERT INTO plot_season_quotas (season_year, household_id, plot_code, area_ha, max_quota_kg)
+       VALUES (2026, $1, $2, 1.25, 15000)`,
+      [histHhId, histPlotCode],
+    );
+    const planIns = await db.query<{ id: number }>(
+      `INSERT INTO plot_care_plans (household_id, plot_code, season)
+       VALUES ($1, $2, '2026-2027')
+       RETURNING id`,
+      [histHhId, histPlotCode],
+    );
+    await db.query(
+      `INSERT INTO care_milestone_declarations (
+         plan_id, household_id, plot_code, stage_code, milestone_code,
+         performed_on, expected_tree_state, actual_tree_state, actual_dosage,
+         field_photo_id, compliance_status
+       )
+       VALUES ($1, $2, $3, 'S1', 'M1', CURRENT_DATE, 'Cây khỏe', 'Đạt yêu cầu', 'Đúng liều', $4, 'compliant')`,
+      [planIns.rows[0]!.id, histHhId, histPlotCode, histAttId],
+    );
+    await db.query(
+      `INSERT INTO journal_entries (entry_on, household_id, plot_code, activity, recorder, photo_id, photo_ids)
+       VALUES (CURRENT_DATE, $1, $2, 'Tỉa cành tạo tán sau thu hoạch', 'Chủ hộ', $3, ARRAY[$3]::bigint[])`,
+      [histHhId, histPlotCode, histAttId],
+    );
+    await db.query(
+      `INSERT INTO spray_records (sprayed_on, household_id, plot_code, pesticide_id, dose, area_ha, isolation_days, mrl_status)
+       VALUES (CURRENT_DATE, $1, $2, $3, '20ml/16L', 1.25, 14, 'pass')`,
+      [histHhId, histPlotCode, pestId],
+    );
+    await db.query(
+      `INSERT INTO lab_tests (code, household_id, plot_code, sampled_on, cd_mg_kg, residue_mg_kg, result, lab)
+       VALUES ($1, $2, $3, CURRENT_DATE, 0.01, 0.005, 'pass', 'Trung tâm Kiểm nghiệm Vùng')`,
+      [`LAB-DEL-${String(histStamp).slice(-6)}`, histHhId, histPlotCode],
+    );
+    await db.query(
+      `INSERT INTO inspection_minutes (code, household_id, plot_code, held_on, location, officer, result)
+       VALUES ($1, $2, $3, CURRENT_DATE, 'Thôn 1', 'Kiểm tra viên', 'pass')`,
+      [`BB-DEL-${String(histStamp).slice(-6)}`, histHhId, histPlotCode],
+    );
+    await db.query(
+      `INSERT INTO approvals (code, household_id, plot_code, applicant_name, request_type, submitted_on)
+       VALUES ($1, $2, $3, 'Hộ Kiểm Thử Xóa Toàn Bộ Lịch Sử', 'Xét duyệt vùng trồng', CURRENT_DATE)`,
+      [`HS-DEL-${String(histStamp).slice(-6)}`, histHhId, histPlotCode],
+    );
+    await db.query(
+      `INSERT INTO violations (household_id, plot_code, severity, title, household_label, detected_on)
+       VALUES ($1, $2, 'warning', 'Nhắc nhở bổ sung sổ ghi chép', 'Hộ Kiểm Thử Xóa Toàn Bộ Lịch Sử', CURRENT_DATE)`,
+      [histHhId, histPlotCode],
+    );
+    const allocIns = await db.query<{ id: number }>(
+      `INSERT INTO farmer_stamp_allocations (
+         allocation_code, household_id, plot_id, max_quota_stamps, quantity_allocated, from_serial, to_serial
+       )
+       VALUES ($1, $2, $3, 100, 2, $4, $5)
+       RETURNING id`,
+      [
+        `CAP-DEL-${String(histStamp).slice(-6)}`,
+        histHhId,
+        histPlotId,
+        `SR-DEL-${String(histStamp).slice(-5)}-001`,
+        `SR-DEL-${String(histStamp).slice(-5)}-002`,
+      ],
+    );
+    await db.query(
+      `INSERT INTO farmer_stamps (allocation_id, household_id, plot_code, serial_code)
+       VALUES ($1, $2, $3, $4)`,
+      [allocIns.rows[0]!.id, histHhId, histPlotCode, `SR-DEL-${String(histStamp).slice(-5)}-001`],
+    );
+    await db.query(
+      `INSERT INTO harvest_declarations (household_id, plot_code, weight_kg)
+       VALUES ($1, $2, 350)`,
+      [histHhId, histPlotCode],
+    );
+    const lotIns = await db.query<{ id: number }>(
+      `INSERT INTO harvest_lots (code, harvested_on, weight_tons, household_count, buyer, market, status)
+       VALUES ($1, CURRENT_DATE, 1.2, 1, 'Đối tác Kiểm thử', 'Nội địa', 'sampling')
+       RETURNING id`,
+      [`LOT-DEL-${String(histStamp).slice(-6)}`],
+    );
+    const tempLotId = Number(lotIns.rows[0]!.id);
+    await db.query(
+      `INSERT INTO harvest_contributions (lot_id, household_id, plot_code, weight_kg)
+       VALUES ($1, $2, $3, 1200)`,
+      [tempLotId, histHhId, histPlotCode],
+    );
+
+    try {
+      const histDelReq1 = await headAgent.post("/api/deletion-requests").send({
+        targetType: "household",
+        targetId: histHhId,
+        reason: "Nông hộ có nguyện vọng rút toàn bộ hồ sơ khỏi hợp tác xã",
+      });
+      expect(histDelReq1.status).toBe(201);
+      expect(histDelReq1.body.pendingApproval).toBe(true);
+
+      // Khi Phó HTX từ chối: toàn bộ lịch sử, thửa đất và tài khoản nông hộ vẫn được bảo toàn nguyên vẹn
+      const rejectHist = await deputyAgent
+        .post(`/api/deletion-requests/${histDelReq1.body.request.id}/reject`)
+        .send({ note: "Chờ đối chiếu biên bản thanh lý liên kết" });
+      expect(rejectHist.status).toBe(200);
+      expect((await headAgent.get(`/api/households/${histHhId}`)).status).toBe(200);
+
+      // Khi Trưởng HTX đề nghị lại và Phó HTX đồng thuận phê duyệt -> xóa sạch 100% hồ sơ hộ và toàn bộ dữ liệu liên đới
+      const histDelReq2 = await headAgent.post("/api/deletion-requests").send({
+        targetType: "household",
+        targetId: histHhId,
+        reason: "Đã ký biên bản thanh lý, Trưởng và Phó HTX thống nhất xóa toàn bộ dữ liệu hộ",
+      });
+      expect(histDelReq2.status).toBe(201);
+
+      const approveHist = await deputyAgent
+        .post(`/api/deletion-requests/${histDelReq2.body.request.id}/approve`)
+        .send({ note: "Đồng ý xóa toàn bộ hồ sơ và lịch sử của hộ" });
+      expect(approveHist.status).toBe(200);
+
+      expect((await headAgent.get(`/api/households/${histHhId}`)).status).toBe(404);
+
+      const plotCntSql = hasPlotsTbl
+        ? "(SELECT count(*)::int FROM plots WHERE id = $3 OR household_id = $1)"
+        : "($3::bigint IS NULL)::int * 0";
+      const remainCheck = await db.query<{
+        hh_cnt: number;
+        user_cnt: number;
+        plot_cnt: number;
+        sb_cnt: number;
+        quota_cnt: number;
+        plan_cnt: number;
+        ms_cnt: number;
+        journal_cnt: number;
+        spray_cnt: number;
+        lab_cnt: number;
+        min_cnt: number;
+        app_cnt: number;
+        vio_cnt: number;
+        alloc_cnt: number;
+        stamp_cnt: number;
+        hdecl_cnt: number;
+        hcontrib_cnt: number;
+        att_cnt: number;
+        lot_hh_count: number;
+      }>(
+        `SELECT
+           (SELECT count(*)::int FROM households WHERE id = $1) AS hh_cnt,
+           (SELECT count(*)::int FROM users WHERE id = $2) AS user_cnt,
+           ${plotCntSql} AS plot_cnt,
+           (SELECT count(*)::int FROM plot_signboard_tokens WHERE household_id = $1 OR upper(btrim(plot_code)) = upper($4)) AS sb_cnt,
+           (SELECT count(*)::int FROM plot_season_quotas WHERE household_id = $1) AS quota_cnt,
+           (SELECT count(*)::int FROM plot_care_plans WHERE household_id = $1) AS plan_cnt,
+           (SELECT count(*)::int FROM care_milestone_declarations WHERE household_id = $1) AS ms_cnt,
+           (SELECT count(*)::int FROM journal_entries WHERE household_id = $1) AS journal_cnt,
+           (SELECT count(*)::int FROM spray_records WHERE household_id = $1) AS spray_cnt,
+           (SELECT count(*)::int FROM lab_tests WHERE household_id = $1) AS lab_cnt,
+           (SELECT count(*)::int FROM inspection_minutes WHERE household_id = $1) AS min_cnt,
+           (SELECT count(*)::int FROM approvals WHERE household_id = $1) AS app_cnt,
+           (SELECT count(*)::int FROM violations WHERE household_id = $1) AS vio_cnt,
+           (SELECT count(*)::int FROM farmer_stamp_allocations WHERE household_id = $1) AS alloc_cnt,
+           (SELECT count(*)::int FROM farmer_stamps WHERE household_id = $1) AS stamp_cnt,
+           (SELECT count(*)::int FROM harvest_declarations WHERE household_id = $1) AS hdecl_cnt,
+           (SELECT count(*)::int FROM harvest_contributions WHERE household_id = $1) AS hcontrib_cnt,
+           (SELECT count(*)::int FROM attachments WHERE id = $5 OR household_id = $1) AS att_cnt,
+           COALESCE((SELECT household_count FROM harvest_lots WHERE id = $6), -1) AS lot_hh_count`,
+        [histHhId, histFarmerUserId, histPlotId, histPlotCode, histAttId, tempLotId],
+      );
+      expect(remainCheck.rows[0]).toEqual({
+        hh_cnt: 0,
+        user_cnt: 0,
+        plot_cnt: 0,
+        sb_cnt: 0,
+        quota_cnt: 0,
+        plan_cnt: 0,
+        ms_cnt: 0,
+        journal_cnt: 0,
+        spray_cnt: 0,
+        lab_cnt: 0,
+        min_cnt: 0,
+        app_cnt: 0,
+        vio_cnt: 0,
+        alloc_cnt: 0,
+        stamp_cnt: 0,
+        hdecl_cnt: 0,
+        hcontrib_cnt: 0,
+        att_cnt: 0,
+        lot_hh_count: 0,
+      });
+    } finally {
+      await db.query("DELETE FROM harvest_lots WHERE id = $1", [tempLotId]);
+    }
 
     // 3. Phó HTX soạn thông báo gửi toàn thể nông hộ -> nông hộ VÀ Trưởng HTX đều nhận được; và ngược lại!
     const farmerAn = await loggedIn(USERS.farmerAn);

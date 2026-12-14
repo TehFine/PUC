@@ -159,6 +159,11 @@ export default function DeletionRequestsTab({
     setReviewNote("");
     notifyCountsChanged();
     invalidateQueries(NOTIFICATIONS_PATH);
+    refreshMountedApiQueries("/households");
+    refreshMountedApiQueries("/accounts");
+    refreshMountedApiQueries("/plots");
+    refreshMountedApiQueries("/harvest");
+    refreshMountedApiQueries("/stamp-allocations");
     void list.refresh();
     onReviewed?.();
   };
