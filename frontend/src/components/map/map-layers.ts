@@ -976,7 +976,7 @@ function buildGoogle512TileOptions(
   return {
     scaleParam: "&scale=2",
     tileOpts: {
-      ...buildTilePerfOptions(lowEnd, 22, targetMax, keepBufferOverride ?? 2),
+      ...buildTilePerfOptions(lowEnd, 22, targetMax, keepBufferOverride ?? (lowEnd ? 2 : 3)),
       minZoom: 8,
       minNativeZoom: 9,
       tileSize: 512,
