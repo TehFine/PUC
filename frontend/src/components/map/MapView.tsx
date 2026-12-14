@@ -95,6 +95,7 @@ export default function MapView({
   onPendingEditHandled,
   pendingPlotAction,
   onPendingPlotActionHandled,
+  onOpenOverview,
 }: MapViewProps) {
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<Leaflet.Map | null>(null);
@@ -1251,6 +1252,14 @@ export default function MapView({
         onDraw={startDraw}
         onGps={startGps}
         onOpenDrawMenu={() => setSelectedCode(null)}
+        onOpenOverview={
+          onOpenOverview
+            ? () => {
+                setSelectedCode(null);
+                onOpenOverview();
+              }
+            : undefined
+        }
       />
 
       {mode !== "idle" && (

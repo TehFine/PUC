@@ -308,17 +308,6 @@ export default function Zones() {
             )}
           </div>
 
-          {isMobile && !sheet && (
-            <button
-              type="button"
-              className="map-sheet-btn"
-              onClick={() => setSheet("overview")}
-              aria-label="Mở tổng quan vùng trồng"
-            >
-              Tổng quan
-            </button>
-          )}
-
           {!isMobile && sidebarCollapsed && (
             <button
               type="button"
@@ -339,6 +328,7 @@ export default function Zones() {
               onChanged={refresh}
               pendingPlotAction={pendingPlotAction}
               onPendingPlotActionHandled={() => setPendingPlotAction(null)}
+              onOpenOverview={isMobile && !sheet ? () => setSheet("overview") : undefined}
             />
           </div>
         </div>

@@ -869,10 +869,15 @@
   .zones-map-area .plotmap-zoom {
     top: auto;
     right: calc(max(10px, env(safe-area-inset-right, 10px)) + 46px);
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     max-width: calc(100% - 68px);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .zones-map-area .plotmap-shell:has(.plotmap-popup, .plotmap-panel) .plotmap-zoom {
+    opacity: 0;
+    pointer-events: none;
   }
 
   .zones-map-area .plotmap-zoom::-webkit-scrollbar {
@@ -1034,47 +1039,17 @@
     padding: 2px 2px 0;
   }
 
-  .map-sheet-btn {
-    --dock-blur-r: var(--r-btn);
-    position: fixed;
-    left: auto;
-    right: calc(max(10px, env(safe-area-inset-right, 10px)) + 46px);
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    z-index: 645;
-    isolation: isolate;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 38px;
-    padding: 0 15px;
-    border: 0 !important;
-    outline: none !important;
-    border-radius: var(--r-btn);
-    background: transparent !important;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    box-shadow: 0 4px 16px rgba(20, 55, 47, 0.14);
-    cursor: pointer;
-  }
-
-  .map-sheet-btn::before {
-    background: rgba(242, 245, 243, 0.78);
-  }
-
   .map-sheet-btn.is-desktop-restore {
     display: none !important;
   }
 
-  .zones-left-col.sheet-open~.map-sheet-btn,
-  .zones-workspace:has(.plotmap-popup, .plotmap-panel) .map-sheet-btn,
   .zones-left-col.sheet-open~.zones-map-area .plotmap-mode-stack {
     opacity: 0;
     pointer-events: none;
+  }
+
+  .zones-workspace:has(.plotmap-popup, .plotmap-panel, .plotmap-hint) .zones-map-area .plotmap-mode-wrap.is-overview-trigger {
+    display: none;
   }
 
   .zones-workspace:has(.plotmap-popup, .plotmap-panel) .zones-map-area .plotmap-mode-stack {
@@ -1329,10 +1304,6 @@
     bottom: 0;
     left: 0;
     right: 0;
-  }
-
-  .map-sheet-btn {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .zones-map-area .plotmap-panel,
@@ -2399,11 +2370,6 @@
   .zones-map-area .plotmap-mode-btn {
     width: 34px;
     height: 34px;
-  }
-
-  .map-sheet-btn {
-    height: 34px;
-    right: calc(max(10px, env(safe-area-inset-right, 10px)) + 42px);
   }
 
   .zones-map-area .plotmap-shell:has(.plotmap-hint, .plotmap-popup, .plotmap-panel) .plotmap-zoom {

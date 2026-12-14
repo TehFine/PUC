@@ -47,6 +47,7 @@ interface MapModeControlProps {
   onDraw: () => void;
   onGps: () => void;
   onOpenDrawMenu?: () => void;
+  onOpenOverview?: () => void;
 }
 
 export default function MapModeControl({
@@ -57,6 +58,7 @@ export default function MapModeControl({
   onDraw,
   onGps,
   onOpenDrawMenu,
+  onOpenOverview,
 }: MapModeControlProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenuKind>(null);
   const stackRef = useRef<HTMLDivElement>(null);
@@ -231,6 +233,23 @@ export default function MapModeControl({
 
   return (
     <div ref={stackRef} className="plotmap-mode-stack">
+      {onOpenOverview && (
+        <div className="plotmap-mode-wrap is-overview-trigger">
+          <button
+            type="button"
+            className="plotmap-mode-btn"
+            aria-label="Mở tổng quan vùng trồng"
+            title="Tổng quan vùng trồng"
+            onClick={() => {
+              setOpenMenu(null);
+              onOpenOverview();
+            }}
+          >
+            <PublicIcon src="/pie-chart.png" size={20} />
+          </button>
+        </div>
+      )}
+
       <div className={`plotmap-mode-wrap${drawOpen ? " is-open" : ""}`}>
         <button
           ref={drawTriggerRef}
