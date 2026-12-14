@@ -180,21 +180,22 @@
 }
 
 .pt-offline-feature-title {
-  font-size: 16px;
+  font-size: 17.5px;
   font-weight: 700;
   color: #121212;
-  line-height: 1.28;
-  letter-spacing: -0.01em;
+  line-height: 1.26;
+  letter-spacing: -0.018em;
   margin-bottom: 1px;
   overflow-wrap: break-word;
 }
 
 .pt-offline-feature-meta,
 .pt-offline-feature-status {
-  font-size: 13.5px;
-  font-weight: 450;
+  font-size: 15px;
+  font-weight: 400;
   color: #6e6e73;
-  line-height: 1.42;
+  line-height: 1.38;
+  letter-spacing: -0.008em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: break-word;
 }
@@ -301,12 +302,12 @@
   }
 
   .pt-offline-feature-title {
-    font-size: 15.5px;
+    font-size: 17px;
   }
 
   .pt-offline-feature-meta,
   .pt-offline-feature-status {
-    font-size: 13px;
+    font-size: 15px;
   }
 
   .pt-offline-feature-media {
@@ -320,6 +321,15 @@
   .pt-offline-feature-hit {
     padding: 10px 10px 10px 12px;
     gap: 10px;
+  }
+
+  .pt-offline-feature-title {
+    font-size: 15.5px;
+  }
+
+  .pt-offline-feature-meta,
+  .pt-offline-feature-status {
+    font-size: 13.5px;
   }
 
   .pt-offline-feature-media {
@@ -558,6 +568,38 @@
   font-variant-numeric: tabular-nums;
 }
 
+.pt-diary-history-section .pt-diary-item-body {
+  gap: 3px;
+}
+
+.pt-diary-history-section .pt-diary-item-title {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: #121212;
+  line-height: 1.26;
+  letter-spacing: -0.018em;
+}
+
+.pt-diary-history-section .pt-diary-item-plot-sub {
+  font-size: 15px;
+  font-weight: 400;
+  color: #6e6e73;
+  line-height: 1.38;
+  letter-spacing: -0.008em;
+}
+
+.pt-diary-history-section .pt-diary-item-sub {
+  font-size: 14.5px;
+  font-weight: 450;
+  line-height: 1.38;
+}
+
+.pt-diary-history-section .pt-diary-item-plot {
+  font-size: 14.5px;
+  font-weight: 400;
+  color: #6e6e73;
+}
+
 .pt-diary-day-row .pt-widget-item-arrow {
   margin-top: 0;
   --detail-arrow-fg: #c5cbc8;
@@ -636,6 +678,37 @@
 
   .pt-diary-item-plot {
     font-size: 13px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-title {
+    font-size: 17px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-plot-sub {
+    font-size: 15px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-sub {
+    font-size: 14.5px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-plot {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 359px) {
+  .pt-diary-history-section .pt-diary-item-title {
+    font-size: 16px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-plot-sub {
+    font-size: 14px;
+  }
+
+  .pt-diary-history-section .pt-diary-item-sub,
+  .pt-diary-history-section .pt-diary-item-plot {
+    font-size: 13.5px;
   }
 }
 
