@@ -45,15 +45,15 @@ export function EnterpriseFormModal({
       }),
       ...(initial
         ? {
-            gaccCode: toText(gaccCode) ?? null,
-            mardApprovedOn: toText(mardApprovedOn) ?? null,
-            gaccApprovedOn: toText(gaccApprovedOn) ?? null,
-          }
+          gaccCode: toText(gaccCode) ?? null,
+          mardApprovedOn: toText(mardApprovedOn) ?? null,
+          gaccApprovedOn: toText(gaccApprovedOn) ?? null,
+        }
         : compact({
-            gaccCode: toText(gaccCode),
-            mardApprovedOn: toText(mardApprovedOn),
-            gaccApprovedOn: toText(gaccApprovedOn),
-          })),
+          gaccCode: toText(gaccCode),
+          mardApprovedOn: toText(mardApprovedOn),
+          gaccApprovedOn: toText(gaccApprovedOn),
+        })),
     };
     return initial ? api.patch(`/enterprises/${initial.id}`, body) : api.post("/enterprises", body);
   });

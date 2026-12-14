@@ -261,13 +261,13 @@ export default function MinuteFormModal({
           payload: basePayload,
           mediaGroups: media.hasFiles
             ? [
-                {
-                  slotKey: "photos",
-                  purpose: "inspection",
-                  items: media.items,
-                  binding: { arrayField: "photoIds", primaryField: "photoId" },
-                },
-              ]
+              {
+                slotKey: "photos",
+                purpose: "inspection",
+                items: media.items,
+                binding: { arrayField: "photoIds", primaryField: "photoId" },
+              },
+            ]
             : [],
           onProgress: media.setUploadProgress,
         });
