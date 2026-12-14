@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import type { SectionId } from "@/lib/route-validation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { onAdminNavigate } from "@/components/admin/shared/counts-events";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
@@ -352,19 +351,6 @@ export default function Sidebar({ active, onNavigate }: Props) {
             <div ref={sheetRef} className="pt-radial-sheet">
               <div ref={headRef} className="pt-radial-sheet-head">
                 <h2 className="pt-radial-sheet-title">Điều hướng</h2>
-                <button
-                  type="button"
-                  className="pt-radial-close-btn"
-                  data-no-sheet-drag
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleClose();
-                  }}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Đóng"
-                >
-                  <CloseCircleIcon size={34} />
-                </button>
               </div>
 
               <div className="pt-radial-card-list" role="radiogroup" aria-label="Danh mục chức năng">
