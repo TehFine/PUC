@@ -176,35 +176,3 @@ export interface PlotSeasonQuotaDto {
   assessedOn: string | null;
   note: string | null;
 }
-
-export interface FieldAuditPassDto {
-  id: number;
-  code: string;
-  passToken?: string | null;
-  delegationName: string;
-  organization: string | null;
-  allowedZoneCode: string | null;
-  defaultLang: "vi" | "en" | "zh";
-  expiresAt: string;
-  status: "active" | "revoked" | "expired" | string;
-  isValidNow: boolean;
-  accessCount: number;
-  lastAccessedAt: string | null;
-  issuedByName: string;
-  note: string | null;
-  createdAt: string;
-}
-
-export interface EndorsementConfigDto {
-  programTitle: string;
-  directiveNo: string;
-  communeAuthority: string;
-  provincialAuthority: string;
-  officialPortalUrl: string;
-  officialDomain: string;
-  inspectionUnit: string;
-  coopLegalName?: string;
-  coopTaxCode?: string | null;
-  coopAddress?: string;
-  updatedAt?: string;
-}

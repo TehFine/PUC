@@ -44,7 +44,7 @@ export default function TraceAccessLogsModal({
       <div
         style={{
           padding: "10px 13px",
-          borderRadius: 8,
+          borderRadius: "var(--r-md)",
           background: "var(--bg-card, #f8f8f8)",
           border: "none",
           fontSize: 12.5,

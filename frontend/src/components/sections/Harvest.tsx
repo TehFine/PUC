@@ -21,7 +21,6 @@ import LotContributionsModal from "@/components/admin/harvest/LotContributionsMo
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
-import { isCoopStaffRole } from "@/constants/roles";
 import { api, errorMessage } from "@/lib/api-client";
 import {
   ADMIN_LAST_URL_KEY,
@@ -39,9 +38,7 @@ import {
 } from "@/lib/notification-badges";
 
 const BatchQrModal = dynamic(() => import("@/components/harvest/BatchQrModal"), { ssr: false });
-const TraceAccessLogsModal = dynamic(() => import("@/components/admin/harvest/TraceAccessLogsModal"), { ssr: false });
 const PlotQuotasModal = dynamic(() => import("@/components/admin/harvest/PlotQuotasModal"), { ssr: false });
-const FieldAuditPassesModal = dynamic(() => import("@/components/admin/harvest/FieldAuditPassesModal"), { ssr: false });
 import { useApi, useApiList } from "@/hooks/use-api";
 import type {
   ContractRecord,
@@ -90,10 +87,8 @@ const PLAN_STATUS_BADGE: Record<HarvestPlanStatus, { label: string; cls: string 
 };
 
 export default function Harvest() {
-  const { can, session } = useAuth();
+  const { can } = useAuth();
   const canReadHouseholds = can("households", "read");
-  const canReadApprovals = can("approvals", "read");
-  const canEditEndorsement = isCoopStaffRole(session?.user.role);
   const canReadStamps = can("stamps", "read");
   const canCreateHarvest = can("harvest", "create");
   const canUpdateHarvest = can("harvest", "update");
@@ -186,9 +181,7 @@ export default function Harvest() {
     null,
     (v): v is string | null => v === null || typeof v === "string",
   );
-  const [viewingTraceLogs, setViewingTraceLogs] = usePersistedState("admin:harvest:trace-logs", false);
   const [viewingPlotQuotas, setViewingPlotQuotas] = usePersistedState("admin:harvest:plot-quotas", false);
-  const [viewingFieldPasses, setViewingFieldPasses] = usePersistedState("admin:harvest:field-passes", false);
   const harvestTabBarRef = useAutoCenterDock<HTMLDivElement>(tab);
 
   // 2. Dự báo & tính lịch thu hoạch từ nhật ký chăm sóc
@@ -395,7 +388,6 @@ export default function Harvest() {
     (tab === "enterprises" && canCreateEnterprise);
   const hasHeaderActions =
     canReadHouseholds ||
-    canReadApprovals ||
     Boolean(tab === "lots" && lots.rows[0]) ||
     hasPrimaryAction;
 
@@ -407,16 +399,6 @@ export default function Harvest() {
             {canReadHouseholds && (
               <button type="button" className="btn btn-outline" onClick={() => setViewingPlotQuotas(true)}>
                 <span>Hạn ngạch vườn</span>
-              </button>
-            )}
-            {canReadApprovals && (
-              <button type="button" className="btn btn-outline" onClick={() => setViewingFieldPasses(true)}>
-                <span>Thẻ thẩm định</span>
-              </button>
-            )}
-            {canReadApprovals && (
-              <button type="button" className="btn btn-outline" onClick={() => setViewingTraceLogs(true)}>
-                <span>Nhật ký quét QR</span>
               </button>
             )}
             {canReadHouseholds && (
@@ -1344,16 +1326,8 @@ export default function Harvest() {
         />
       )}
 
-      {viewingTraceLogs && <TraceAccessLogsModal onClose={() => setViewingTraceLogs(false)} />}
       {viewingPlotQuotas && (
         <PlotQuotasModal canEdit={canUpdateHarvest} onClose={() => setViewingPlotQuotas(false)} />
-      )}
-      {viewingFieldPasses && (
-        <FieldAuditPassesModal
-          canEdit={canUpdateHarvest}
-          canEditEndorsement={canEditEndorsement}
-          onClose={() => setViewingFieldPasses(false)}
-        />
       )}
       {editingZone && (
         <GrowingZoneEditModal
