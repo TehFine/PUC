@@ -49,13 +49,13 @@ function canScrollWithinDialog(
       const style = window.getComputedStyle(el);
 
       if (deltaY !== 0 && isScrollableOverflow(style.overflowY) && el.scrollHeight > el.clientHeight + 1) {
-        if (deltaY < 0 && el.scrollTop > 0) return true;
-        if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 0.5) return true;
+        if (deltaY < 0 && el.scrollTop > 0.5) return true;
+        if (deltaY > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
       }
 
       if (deltaX !== 0 && isScrollableOverflow(style.overflowX) && el.scrollWidth > el.clientWidth + 1) {
-        if (deltaX < 0 && el.scrollLeft > 0) return true;
-        if (deltaX > 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 0.5) return true;
+        if (deltaX < 0 && el.scrollLeft > 0.5) return true;
+        if (deltaX > 0 && el.scrollLeft + el.clientWidth < el.scrollWidth - 1) return true;
       }
     }
 
@@ -256,7 +256,7 @@ function attachRootScrollLock(): () => void {
  */
 export function lockRootScroll(): () => void {
   if (typeof window === "undefined" || typeof document === "undefined") {
-    return () => {};
+    return () => { };
   }
 
   const triggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;

@@ -856,7 +856,7 @@ export function KeyboardScrollGuard() {
     };
 
     const isInsideDialog = (el: Element) =>
-      Boolean(el.closest('[role="dialog"], [aria-modal="true"]'));
+      Boolean(el.closest('[role="dialog"], [aria-modal="true"], [data-scroll-lock-allow]'));
 
     const isKbOpenNow = () => {
       if (!vv || vv.scale > 1.02) return false;
