@@ -119,7 +119,9 @@ export default function PlotPopup({
       role="dialog"
       aria-modal="false"
       aria-label={`Thông tin hộ ${props.owner || props.code}`}
+      data-scroll-lock-allow=""
       onClick={(event) => event.stopPropagation()}
+      onWheel={(event) => event.stopPropagation()}
     >
       {/* Phần đầu cố định: Chỉ hiển thị tên nông hộ và nút đóng */}
       <div ref={headRef} className="pt-sheet-topbar pp-topbar">

@@ -116,7 +116,13 @@ export default function DrawHint({
   if (collapsed) {
     const canSaveQuick = !saving && preview.points >= 3 && preview.selfIntersections === 0;
     return (
-      <div className="plotmap-hint is-collapsed" role="region" aria-label={title}>
+      <div
+        className="plotmap-hint is-collapsed"
+        role="region"
+        aria-label={title}
+        data-scroll-lock-allow=""
+        onWheel={(event) => event.stopPropagation()}
+      >
         <div className="plotmap-hint-collapsed-bar">
           <div className="plotmap-hint-collapsed-info">
             <strong>{title}</strong>
@@ -160,7 +166,13 @@ export default function DrawHint({
   }
 
   return (
-    <div className="plotmap-hint" role="region" aria-label={title}>
+    <div
+      className="plotmap-hint"
+      role="region"
+      aria-label={title}
+      data-scroll-lock-allow=""
+      onWheel={(event) => event.stopPropagation()}
+    >
       <div className="plotmap-hint-toprow">
         <strong className="plotmap-hint-title">{title}</strong>
         <button

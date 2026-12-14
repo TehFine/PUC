@@ -23,6 +23,7 @@ export interface MapViewProps {
   plots: PlotCollection | null;
   loading?: boolean;
   canEditShape?: boolean;
+  interactionLocked?: boolean;
   onChanged?: () => void;
   pendingEditCode?: string | null;
   onPendingEditHandled?: () => void;

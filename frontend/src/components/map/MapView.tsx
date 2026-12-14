@@ -20,6 +20,7 @@ import {
 } from "@/lib/fullscreen";
 import { isLowEndDevice } from "@/lib/network";
 import { animatePopupExit } from "@/lib/popup-motion";
+import { lockRootScroll } from "@/lib/scroll-lock";
 import {
   createPlot,
   updatePlotGeometry,
@@ -90,6 +91,7 @@ export default function MapView({
   plots,
   loading = false,
   canEditShape = false,
+  interactionLocked = false,
   onChanged,
   pendingEditCode,
   onPendingEditHandled,
@@ -122,6 +124,25 @@ export default function MapView({
   const keyZoomHoldingRef = useRef(false);
   const defaultZoomSnapRef = useRef(0);
   const smoothZoomRef = useRef<SmoothMapZoomHandle | null>(null);
+  const interactionLockedRef = useRef(interactionLocked);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 900px)").matches
+      : false,
+  );
+
+  useEffect(() => {
+    interactionLockedRef.current = interactionLocked;
+  }, [interactionLocked]);
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(max-width: 900px)");
+    const sync = () => setIsMobileViewport(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
 
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>("idle");
@@ -224,7 +245,9 @@ export default function MapView({
     if (next === "idle") {
       drawStyleRef.current = "point";
       setDrawStyle("point");
-      mapRef.current?.dragging.enable();
+      if (!interactionLockedRef.current) {
+        mapRef.current?.dragging.enable();
+      }
     }
   }, []);
 
@@ -233,7 +256,7 @@ export default function MapView({
     setDrawStyle(next);
     const map = mapRef.current;
     if (!map) return;
-    if (modeRef.current !== "idle" && next === "freehand") {
+    if (interactionLockedRef.current || (modeRef.current !== "idle" && next === "freehand")) {
       map.dragging.disable();
     } else {
       map.dragging.enable();
@@ -694,7 +717,12 @@ export default function MapView({
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
           const activeMap = mapRef.current;
-          if (!disposed && activeMap && !activeMap.getContainer().classList.contains("is-map-zooming")) {
+          if (
+            !disposed &&
+            activeMap &&
+            !interactionLockedRef.current &&
+            !activeMap.getContainer().classList.contains("is-map-zooming")
+          ) {
             activeMap.invalidateSize({ pan: false, animate: false });
           }
         }, 140);
@@ -1152,6 +1180,7 @@ export default function MapView({
       scheduleLeafletResize(mapRef.current);
     };
     const onViewportSync = () => {
+      if (interactionLockedRef.current) return;
       scheduleLeafletResize(mapRef.current);
     };
     const onEsc = (e: KeyboardEvent) => {
@@ -1208,6 +1237,33 @@ export default function MapView({
     enabled: showPanel,
   });
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map) return;
+    if (interactionLocked) {
+      smoothZoomRef.current?.cancel();
+      map.stop();
+      map.dragging.disable();
+      map.touchZoom.disable();
+      map.doubleClickZoom.disable();
+      map.boxZoom.disable();
+      map.keyboard.disable();
+      return;
+    }
+    if (!(modeRef.current !== "idle" && drawStyleRef.current === "freehand")) {
+      map.dragging.enable();
+    }
+    map.touchZoom.enable();
+    map.boxZoom.enable();
+    map.keyboard.enable();
+    return scheduleLeafletResize(map);
+  }, [ready, interactionLocked]);
+
+  useEffect(() => {
+    if (!isMobileViewport || (!showPopup && !showPanel && mode === "idle")) return;
+    return lockRootScroll();
+  }, [isMobileViewport, showPopup, showPanel, mode]);
+
   const closeSelectedPopup = useCallback(() => {
     setSelectedCode(null);
   }, [setSelectedCode]);
@@ -1255,9 +1311,9 @@ export default function MapView({
         onOpenOverview={
           onOpenOverview
             ? () => {
-                setSelectedCode(null);
-                onOpenOverview();
-              }
+              setSelectedCode(null);
+              onOpenOverview();
+            }
             : undefined
         }
       />
@@ -1293,7 +1349,14 @@ export default function MapView({
       {loading && <LoadingToastBridge label="Đang tải dữ liệu thửa…" />}
 
       {showPanel && (
-        <aside ref={panelRef} className="plotmap-panel">
+        <aside
+          ref={panelRef}
+          className="plotmap-panel"
+          role="dialog"
+          aria-label={panelTitle}
+          data-scroll-lock-allow=""
+          onWheel={(e) => e.stopPropagation()}
+        >
           <div ref={panelHeadRef} className="pt-sheet-topbar">
             <div className="plotmap-panel-head">
               <div>

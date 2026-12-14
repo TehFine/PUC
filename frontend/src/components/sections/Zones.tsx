@@ -26,6 +26,7 @@ import {
 } from "@/lib/back-navigation";
 import { animatePopupExit } from "@/lib/popup-motion";
 import { useAutoCenterDock } from "@/lib/dock-scroll";
+import { lockRootScroll } from "@/lib/scroll-lock";
 
 const MapView = dynamic(() => import("@/components/map/MapView"), {
   ssr: false,
@@ -59,7 +60,11 @@ export default function Zones() {
     (v): v is boolean => typeof v === "boolean",
   );
   const [pendingPlotAction, setPendingPlotAction] = useState<PendingPlotAction | null>(null);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 900px)").matches
+      : false,
+  );
   const sheetRef = useRef<HTMLDivElement>(null);
   const sheetBackdropRef = useRef<HTMLDivElement>(null);
   const sheetHeadRef = useRef<HTMLDivElement>(null);
@@ -85,6 +90,7 @@ export default function Zones() {
 
   useEffect(() => {
     if (!isMobile || !sheet) return;
+    const unlockScroll = lockRootScroll();
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.stopPropagation();
@@ -92,7 +98,10 @@ export default function Zones() {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      unlockScroll();
+    };
   }, [isMobile, sheet, closeSheet]);
 
   const selectZoneView = useUrlSubTab<ZoneView>(
@@ -125,7 +134,10 @@ export default function Zones() {
     el.style.removeProperty("transform");
     el.style.removeProperty("opacity");
     el.style.removeProperty("pointer-events");
-  }, [sheet]);
+    if (isMobile && sheet) {
+      el.scrollTop = 0;
+    }
+  }, [isMobile, sheet]);
 
   useSheetSwipe({
     sheetRef,
@@ -233,6 +245,19 @@ export default function Zones() {
             ref={sheetRef}
             className={`zones-left-col${sheet ? " sheet-open" : ""}`}
             data-sheet={sheet ?? "none"}
+            role={isMobile && sheet ? "dialog" : undefined}
+            aria-modal={isMobile && sheet ? "true" : undefined}
+            aria-label={
+              isMobile && sheet
+                ? sheet === "list"
+                  ? "Danh sách thửa"
+                  : sheet === "zone"
+                    ? activeZoneRow?.code ?? "Chi tiết vùng"
+                    : "Tổng quan vùng trồng"
+                : undefined
+            }
+            data-scroll-lock-allow={isMobile && sheet ? "" : undefined}
+            onWheel={isMobile && sheet ? (e) => e.stopPropagation() : undefined}
           >
             <div ref={sheetHeadRef} className="sheet-head pt-sheet-topbar">
               <div className="sheet-head-row">
@@ -325,6 +350,7 @@ export default function Zones() {
               plots={plots}
               loading={loading}
               canEditShape={canEditPlotShape}
+              interactionLocked={isMobile && Boolean(sheet)}
               onChanged={refresh}
               pendingPlotAction={pendingPlotAction}
               onPendingPlotActionHandled={() => setPendingPlotAction(null)}
