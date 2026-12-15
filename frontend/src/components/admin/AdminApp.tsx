@@ -18,7 +18,7 @@ import {
 import Dashboard from "@/components/sections/Dashboard";
 import OfflineSyncBar from "@/components/ui/OfflineSyncBar";
 import ResponsiveTables from "@/components/ui/ResponsiveTables";
-import { PageSkeleton, SkeletonCards, SkeletonStats } from "@/components/ui/Skeleton";
+import { MapSkeleton, PageSkeleton, SkeletonCards, SkeletonStats } from "@/components/ui/Skeleton";
 import { prefetchApi } from "@/hooks/use-api";
 import {
   ADMIN_LAST_URL_KEY,
@@ -54,7 +54,10 @@ const Harvest = dynamic(() => lazyChunk(() => import("@/components/sections/Harv
 const Catalog = dynamic(() => lazyChunk(() => import("@/components/sections/Catalog")), { loading: TabLoading });
 const SystemSettings = dynamic(() => lazyChunk(() => import("@/components/sections/SystemSettings")), { loading: TabLoading });
 
-const Zones = dynamic(() => lazyChunk(() => import("@/components/sections/Zones")), { ssr: false, loading: TabLoading });
+const Zones = dynamic(() => lazyChunk(() => import("@/components/sections/Zones")), {
+  ssr: false,
+  loading: () => <MapSkeleton />,
+});
 const NewsAdmin = dynamic(() => lazyChunk(() => import("@/components/sections/NewsAdmin")), { ssr: false, loading: TabLoading });
 const Reports = dynamic(() => lazyChunk(() => import("@/components/sections/Reports")), { ssr: false, loading: TabLoading });
 
@@ -335,7 +338,12 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
     const timer = window.setTimeout(() => {
       prefetchApi("/plots");
       void import("@/components/sections/Zones");
-      void import("@/components/map/MapView");
+      void import("@/components/sections/Reports");
+      void import("@/components/sections/Households");
+      void import("@/components/sections/Journal");
+      void import("@/components/sections/Testing");
+      void import("@/components/sections/Harvest");
+      void import("@/components/sections/Catalog");
       warmSatelliteTilesAt(MAP_CENTER[0], MAP_CENTER[1], 13);
     }, 450);
     return () => window.clearTimeout(timer);

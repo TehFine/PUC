@@ -1,13 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ADMIN_EDIT_PLOT_EVENT, hasPendingEditPlotCode } from "@/components/admin/shared/counts-events";
-import type { PendingPlotAction } from "@/components/map/MapView";
+import MapView, { type PendingPlotAction } from "@/components/map/MapView";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { MapSkeleton } from "@/components/ui/Skeleton";
 import AllPlotsCard from "@/components/zones/AllPlotsCard";
 import PlotsTable from "@/components/zones/PlotsTable";
 import ZoneDetailCard from "@/components/zones/ZoneDetailCard";
@@ -27,11 +25,6 @@ import {
 import { animatePopupExit } from "@/lib/popup-motion";
 import { useAutoCenterDock } from "@/lib/dock-scroll";
 import { lockRootScroll } from "@/lib/scroll-lock";
-
-const MapView = dynamic(() => import("@/components/map/MapView"), {
-  ssr: false,
-  loading: () => <MapSkeleton />,
-});
 
 type ZoneView = "map" | "list";
 type SheetMode = "overview" | "zone" | "list" | null;
