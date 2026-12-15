@@ -44,12 +44,12 @@
 .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-mode-stack {
   top: auto !important;
   right: max(14px, env(safe-area-inset-right, 14px)) !important;
-  bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 14px)) + 50px) !important;
 }
 
 .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-zoom {
   top: auto !important;
-  right: calc(max(14px, env(safe-area-inset-right, 14px)) + 50px) !important;
+  right: max(14px, env(safe-area-inset-right, 14px)) !important;
   bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
 }
 
@@ -62,8 +62,8 @@
   .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
     top: max(14px, env(safe-area-inset-top, 14px)) !important;
     right: max(14px, env(safe-area-inset-right, 14px)) !important;
-    max-height: calc(100vh - 132px) !important;
-    max-height: calc(var(--app-vh, 100dvh) - 132px) !important;
+    max-height: calc(100vh - 182px) !important;
+    max-height: calc(var(--app-vh, 100dvh) - 182px) !important;
   }
 }
 
@@ -144,7 +144,7 @@
 .plotmap-zoom {
   --dock-blur-r: var(--r-btn-lg);
   position: absolute;
-  right: 64px;
+  right: 14px;
   bottom: 14px;
   z-index: 640;
   isolation: isolate;
@@ -167,7 +167,7 @@
 .plotmap-mode-stack {
   position: absolute;
   right: 14px;
-  bottom: 14px;
+  bottom: 64px;
   z-index: 760;
   display: flex;
   flex-direction: column;
@@ -336,7 +336,7 @@
   z-index: 660;
   isolation: isolate;
   width: 336px;
-  max-height: calc(100% - 124px);
+  max-height: calc(100% - 174px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -405,7 +405,7 @@
   gap: 0;
   width: 360px;
   max-width: calc(100% - 20px);
-  max-height: calc(100% - 124px);
+  max-height: calc(100% - 174px);
   overflow: hidden;
   overscroll-behavior: contain;
   padding: 0;
@@ -1166,7 +1166,7 @@
   z-index: 720;
   isolation: isolate;
   width: min(376px, calc(100% - 20px));
-  max-height: calc(100% - 124px);
+  max-height: calc(100% - 174px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2610,7 +2610,7 @@
 
   .zones-map-area .plotmap-zoom {
     --dock-blur-r: var(--r-btn-lg);
-    right: calc(var(--zones-edge-x, 20px) + 40px + var(--zones-dock-gap, 10px));
+    right: var(--zones-edge-x, 20px);
     bottom: var(--zones-edge-b, 16px);
     height: 40px;
     border-radius: var(--r-btn-lg);
@@ -2620,7 +2620,7 @@
 
   .zones-map-area .plotmap-mode-stack {
     right: var(--zones-edge-x, 20px);
-    bottom: var(--zones-edge-b, 16px);
+    bottom: calc(var(--zones-edge-b, 16px) + 40px + var(--zones-dock-gap, 10px));
     gap: var(--zones-dock-gap, 10px);
   }
 
@@ -2645,8 +2645,8 @@
     top: calc(76px + env(safe-area-inset-top, 0px));
     right: var(--zones-edge-x, 20px);
     width: 360px;
-    max-height: calc(100vh - 194px);
-    max-height: calc(var(--app-vh, 100dvh) - 194px);
+    max-height: calc(100vh - 244px);
+    max-height: calc(var(--app-vh, 100dvh) - 244px);
   }
 
   .zones-map-area .plotmap-hint {
@@ -2655,8 +2655,8 @@
     left: auto;
     width: 360px;
     max-width: calc(100% - 404px);
-    max-height: calc(100vh - 194px);
-    max-height: calc(var(--app-vh, 100dvh) - 194px);
+    max-height: calc(100vh - 244px);
+    max-height: calc(var(--app-vh, 100dvh) - 244px);
     transform: none;
   }
 }

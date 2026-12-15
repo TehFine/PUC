@@ -14,24 +14,18 @@ export default function MapZoomControls({
   onZoomOut,
   onFit,
   onFocusSelected,
-  zoomLevel,
   drawingActive = false,
   isFullscreen = false,
   onToggleFullscreen,
 }: MapZoomControlsProps) {
   return (
-    <div className="plotmap-zoom">
-      {typeof zoomLevel === "number" && (
-        <span className="map-zoom-badge" title="Mức thu phóng hiện tại (tối đa Z22)">
-          Z{zoomLevel.toFixed(1).replace(/\.0$/, "")}
-        </span>
-      )}
+    <div className="plotmap-zoom" role="toolbar" aria-label="Điều khiển khung nhìn bản đồ">
       {onFocusSelected && (
         <button
           type="button"
           className="map-tool"
           onClick={onFocusSelected}
-          title="Phóng sát tới thửa đất đang chọn để xem kích thước các cạnh (mét)"
+          title="Phóng sát tới thửa đang chọn"
         >
           Sát thửa
         </button>
@@ -40,7 +34,7 @@ export default function MapZoomControls({
         type="button"
         className="map-tool"
         onClick={onZoomIn}
-        title={drawingActive ? "Phóng to bản đồ (Phím F1, bấm hoặc nhấn giữ)" : "Phóng to bản đồ"}
+        title={drawingActive ? "Phóng to bản đồ, phím F1" : "Phóng to bản đồ"}
       >
         Phóng to
       </button>
@@ -48,7 +42,7 @@ export default function MapZoomControls({
         type="button"
         className="map-tool"
         onClick={onZoomOut}
-        title={drawingActive ? "Thu nhỏ bản đồ (Phím F2, bấm hoặc nhấn giữ)" : "Thu nhỏ bản đồ"}
+        title={drawingActive ? "Thu nhỏ bản đồ, phím F2" : "Thu nhỏ bản đồ"}
       >
         Thu nhỏ
       </button>
@@ -59,12 +53,9 @@ export default function MapZoomControls({
         <button
           type="button"
           className={`map-tool ${isFullscreen ? "active" : ""}`}
+          aria-pressed={isFullscreen}
           onClick={onToggleFullscreen}
-          title={
-            isFullscreen
-              ? "Thoát chế độ bản đồ toàn màn hình (Phím Esc)"
-              : "Mở rộng bản đồ phủ kín toàn màn hình"
-          }
+          title={isFullscreen ? "Thoát toàn màn hình" : "Mở toàn màn hình"}
         >
           {isFullscreen ? "Thu gọn" : "Toàn màn"}
         </button>
