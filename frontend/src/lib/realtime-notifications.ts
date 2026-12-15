@@ -37,6 +37,10 @@ interface RealtimeNotificationPayload {
   link: string | null;
   readAt: null;
   createdAt: string;
+  householdId?: number | null;
+  householdCode?: string | null;
+  householdName?: string | null;
+  householdAvatarUrl?: string | null;
 }
 
 export const SESSIONS_SYNC_EVENT = "puc:sessions-sync";

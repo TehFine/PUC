@@ -1,9 +1,7 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { useAuth } from "@/components/auth/AuthProvider";
 import { Bell, PublicIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -15,7 +13,9 @@ import {
   requestSystemTab,
   requestTestingTab,
 } from "@/components/admin/shared/counts-events";
+import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
 import { DrawerSummaryFooter, EmptyState, Sheet } from "@/components/portal/ui";
+import { getZoneColor } from "@/components/zones/zone-data";
 import { refreshMountedApiQueries } from "@/hooks/use-api";
 import {
   invalidateQueries,
@@ -25,9 +25,10 @@ import {
 } from "@/hooks/use-portal";
 import { api } from "@/lib/api-client";
 import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
-import { lazyChunk } from "@/lib/lazy-chunk";
 import { markNotificationsReadBatch } from "@/lib/notification-badges";
 import {
+  isDiaryReminderNotification,
+  isFarmerDiaryNotification,
   isPlotMapUpdateNotification,
   isSecurityWarningNotification,
   resolveNotificationIcon,
@@ -39,22 +40,188 @@ import { formatDate, formatTime, groupNotificationsByDay } from "@/utils/format"
 
 function formatDiaryNotificationBody(item: NotificationItem): string | null {
   if (!item.body) return null;
-  if (item.kind !== "protocol" && !item.title.includes("nhật ký")) {
+  const lowerTitle = item.title.toLowerCase();
+  const lowerLink = (item.link || "").toLowerCase();
+  if (
+    item.kind !== "protocol" &&
+    !lowerTitle.includes("nhật ký") &&
+    !lowerLink.includes("section=journal") &&
+    !lowerLink.includes("spray")
+  ) {
     return item.body;
   }
-  const trailingDateOnly = /^(.*?)\s*\((\d{2}\/\d{2}\/\d{4})\)$/.exec(item.body.trim());
-  if (!trailingDateOnly) return item.body;
+  const trimmed = item.body.trim();
   const createdDate = formatDate(item.createdAt);
-  const [, prefix, workDate] = trailingDateOnly;
-  return workDate === createdDate
-    ? prefix.trim()
-    : `${prefix.trim()}, ngày thực hiện ${workDate}`;
+
+  const trailingDateClock = /^(.*?)\s*\((\d{2}\/\d{2}\/\d{4})(?:\s+\d{1,2}:\d{2})?\)\.?$/.exec(trimmed);
+  if (trailingDateClock) {
+    const [, prefix, workDate] = trailingDateClock;
+    return workDate === createdDate
+      ? prefix.trim()
+      : `${prefix.trim()}, ngày thực hiện ${workDate}`;
+  }
+
+  const backdatedClock = /^(.*?)\s*\((làm|phun)\s+(\d{2}\/\d{2}\/\d{4}),\s*cập nhật\s+\d{2}\/\d{2}\/\d{4}(?:\s+\d{1,2}:\d{2})?\)\.?$/i.exec(
+    trimmed,
+  );
+  if (backdatedClock) {
+    const [, prefix, verb, workDate] = backdatedClock;
+    return `${prefix.trim()}, ${verb.toLowerCase()} ngày ${workDate}`;
+  }
+
+  const staffRecordedClock = /^(.*?)\s*\(([^()]+?),\s*(\d{2}\/\d{2}\/\d{4})(?:\s+\d{1,2}:\d{2})?\)\.?$/.exec(
+    trimmed,
+  );
+  if (staffRecordedClock) {
+    const [, prefix, recorderLabel, workDate] = staffRecordedClock;
+    return workDate === createdDate
+      ? `${prefix.trim()}, ${recorderLabel.trim()}`
+      : `${prefix.trim()}, ${recorderLabel.trim()}, ngày ${workDate}`;
+  }
+
+  return trimmed;
 }
 
-const BroadcastNoticeModal = dynamic(
-  () => lazyChunk(() => import("@/components/admin/households/BroadcastNoticeModal")),
-  { ssr: false },
-);
+interface DiaryHouseholdActorDisplay {
+  name: string;
+  avatarUrl: string | null;
+  bg: string;
+  fg: string;
+  prefixText: string;
+  messageText: string;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function stripLeadingHouseholdPrefix(raw: string): string {
+  return raw.trim().replace(/^hộ\s+/i, "").trim();
+}
+
+function isAdminHouseholdDiaryNotification(item: NotificationItem): boolean {
+  if (isSecurityWarningNotification(item) || isPlotMapUpdateNotification(item)) {
+    return false;
+  }
+  const link = (item.link || "").toLowerCase();
+  const title = (item.title || "").toLowerCase();
+  if (
+    link.includes("sub=trace-requests") ||
+    link.includes("sub=deletions") ||
+    link.includes("sub=stamps") ||
+    link.includes("section=system") ||
+    link.includes("section=news") ||
+    link.includes("section=catalog") ||
+    link.includes("section=harvest") ||
+    link.includes("section=approval") ||
+    link.includes("section=registrations") ||
+    link.startsWith("/trace/")
+  ) {
+    return false;
+  }
+  return (
+    isFarmerDiaryNotification(item) ||
+    isDiaryReminderNotification(item) ||
+    item.kind === "protocol" ||
+    link.includes("section=journal") ||
+    link.includes("section=spray") ||
+    link.includes("sub=spray") ||
+    title.includes("nhật ký canh tác") ||
+    title.includes("nhật ký phun thuốc") ||
+    title.includes("lộ trình chăm sóc")
+  );
+}
+
+function extractFallbackHouseholdName(displayTitle: string, bodyText: string | null): string {
+  const leadVerbMatch = /^(?:hộ\s+)?(.+?)\s+(?:mới cập nhật|vừa xóa|vừa cập nhật|đã phản hồi|trễ\s+\d+\s+ngày)\b/i.exec(
+    displayTitle,
+  );
+  if (leadVerbMatch?.[1]) {
+    return stripLeadingHouseholdPrefix(leadVerbMatch[1]);
+  }
+  const alertMatch = /^(?:cảnh báo|lưu ý)[^:]*:\s*(?:hộ\s+)?(.+?)\s+(?:khai báo|phun thuốc|ghi nhận|thực hiện|-)\b/i.exec(
+    displayTitle,
+  );
+  if (alertMatch?.[1]) {
+    return stripLeadingHouseholdPrefix(alertMatch[1]);
+  }
+  const parenMatch = /\(([^()]+)\)\s+đã hoàn tất quy trình/i.exec(displayTitle);
+  if (parenMatch?.[1]) {
+    return stripLeadingHouseholdPrefix(parenMatch[1]);
+  }
+  if (bodyText) {
+    const bodyHouseholdMatch = /^hộ\s+(.+?)\s+(?:khai báo|phun thuốc|ghi nhận)\b/i.exec(bodyText);
+    if (bodyHouseholdMatch?.[1]) {
+      return stripLeadingHouseholdPrefix(bodyHouseholdMatch[1]);
+    }
+  }
+  return "";
+}
+
+function resolveDiaryHouseholdActor(
+  item: NotificationItem,
+  displayTitle: string,
+  bodyText: string | null,
+): DiaryHouseholdActorDisplay | null {
+  if (!isAdminHouseholdDiaryNotification(item)) {
+    return null;
+  }
+  const cleanName = item.householdName
+    ? stripLeadingHouseholdPrefix(item.householdName)
+    : extractFallbackHouseholdName(displayTitle, bodyText);
+  if (!cleanName) {
+    return null;
+  }
+
+  const plotMatch = /\bthửa\s+([A-Za-z0-9_-]+)/i.exec(`${item.title} ${item.body ?? ""}`);
+  const zc = getZoneColor(item.householdCode || plotMatch?.[1] || cleanName);
+
+  const namePattern = new RegExp(`^(?:hộ\\s+)?${escapeRegExp(cleanName)}\\b\\s*`, "i");
+  const alertPrefixPattern = new RegExp(
+    `^((?:cảnh báo|lưu ý)[^:]*:\\s*)(?:hộ\\s+)?${escapeRegExp(cleanName)}\\b\\s*`,
+    "i",
+  );
+
+  let prefixText = "";
+  let actionPart = displayTitle.trim();
+
+  if (namePattern.test(actionPart)) {
+    actionPart = actionPart.replace(namePattern, "").trim();
+  } else {
+    const alertMatched = alertPrefixPattern.exec(actionPart);
+    if (alertMatched) {
+      prefixText = alertMatched[1].trim() + " ";
+      actionPart = actionPart.slice(alertMatched[0].length).trim();
+    }
+  }
+
+  let cleanBody = bodyText ? bodyText.replace(/\s+/g, " ").trim() : "";
+  if (cleanBody) {
+    const redundantBodyLead = new RegExp(`^(?:hộ\\s+)?${escapeRegExp(cleanName)}\\s*(?:[-,:]\\s*)`, "i");
+    cleanBody = cleanBody.replace(redundantBodyLead, "").trim();
+  }
+
+  const normalizedAction = actionPart.replace(/[.!?]+$/, "").trim();
+  const normalizedBody = cleanBody.replace(/[.]+$/, "").trim();
+
+  let messageText = "";
+  if (normalizedAction && normalizedBody) {
+    messageText = `${normalizedAction}: ${normalizedBody}.`;
+  } else if (normalizedAction) {
+    messageText = `${normalizedAction}.`;
+  } else if (normalizedBody) {
+    messageText = `${normalizedBody}.`;
+  }
+
+  return {
+    name: cleanName,
+    avatarUrl: item.householdAvatarUrl ?? null,
+    bg: zc.gradient,
+    fg: zc.onGradient,
+    prefixText,
+    messageText,
+  };
+}
 
 function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
   if (isSecurityWarningNotification(item)) {
@@ -249,15 +416,12 @@ function navigateAdminNotification(
 
 export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
   const router = useRouter();
-  const { can } = useAuth();
-  const canBroadcastNotice = can("system-alerts", "create");
   const [open, setOpen] = usePersistedState("admin:notif:open", false);
   const [selectedNotifId, setSelectedNotifId] = usePersistedState<number | null>(
     "admin:notif:selected-id",
     null,
     (v): v is number | null => v === null || (typeof v === "number" && Number.isInteger(v)),
   );
-  const [composingNotice, setComposingNotice] = useState(false);
   const [filter, setFilter] = usePersistedState<"unread" | "read">(
     "admin:notif:filter",
     "unread",
@@ -383,6 +547,9 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
         const selectedMeta = selectedNotif ? kindMeta(selectedNotif) : null;
         const selectedIcon = selectedNotif ? resolveNotificationIcon(selectedNotif) : null;
         const selectedBody = selectedNotif ? formatDiaryNotificationBody(selectedNotif) : null;
+        const selectedDiaryActor = selectedNotif
+          ? resolveDiaryHouseholdActor(selectedNotif, selectedNotif.title.trim(), selectedBody)
+          : null;
         const selectedActionLabel = selectedNotif ? resolveAdminActionLabel(selectedNotif) : null;
         const selectedTime = selectedNotif ? formatTime(selectedNotif.createdAt) : "";
         const selectedDate = selectedNotif ? formatDate(selectedNotif.createdAt) : "";
@@ -420,12 +587,23 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
               <article className="notif-detail-surface">
                 <div className="notif-detail-head">
                   <span className="notif-detail-category" style={{ color: toneTextColor(selectedMeta.tone) }}>
-                    <PublicIcon
-                      src={selectedIcon.src}
-                      size={selectedIcon.detailSize ?? 19}
-                      color={selectedIcon.color}
-                      aria-hidden="true"
-                    />
+                    {selectedDiaryActor ? (
+                      <span className="notif-detail-avatar" aria-hidden="true">
+                        <HouseholdAvatar
+                          name={selectedDiaryActor.name}
+                          avatarUrl={selectedDiaryActor.avatarUrl}
+                          bg={selectedDiaryActor.bg}
+                          fg={selectedDiaryActor.fg}
+                        />
+                      </span>
+                    ) : (
+                      <PublicIcon
+                        src={selectedIcon.src}
+                        size={selectedIcon.detailSize ?? 19}
+                        color={selectedIcon.color}
+                        aria-hidden="true"
+                      />
+                    )}
                     <span>{selectedMeta.label}</span>
                   </span>
                   <span className="notif-detail-timestamp">
@@ -445,20 +623,6 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                  {canBroadcastNotice && (
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={() => {
-                        setSelectedNotifId(null);
-                        setComposingNotice(true);
-                      }}
-                      style={{ width: "100%", justifyContent: "center", minHeight: 38 }}
-                    >
-                      Soạn thông báo
-                    </button>
-                  )}
-
                   <div className="tab-bar" role="tablist" aria-label="Bộ lọc thông báo" style={{ marginBottom: 0 }}>
                     <button
                       type="button"
@@ -525,32 +689,64 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                             const singleLinePreview = bodyText
                               ? bodyText.replace(/\s+/g, " ").trim()
                               : meta.label;
+                            const diaryActor = resolveDiaryHouseholdActor(item, displayTitle, bodyText);
                             return (
                               <button
                                 key={item.id}
                                 type="button"
-                                className={`admin-notif-card has-lead-icon ${item.readAt ? "is-read" : "is-unread"
+                                className={`admin-notif-card has-lead-icon${diaryActor ? " is-diary-actor" : ""} ${item.readAt ? "is-read" : "is-unread"
                                   }${isSecurityWarningNotification(item) ? " is-security" : ""}`}
                                 onClick={() => handleSelect(item)}
                               >
-                                <span
-                                  className={`admin-notif-lead-slot${notifIcon.isIllustration ? " is-illustration" : ""}`}
-                                  aria-hidden="true"
-                                >
-                                  <PublicIcon
-                                    src={notifIcon.src}
-                                    size={notifIcon.size ?? 22}
-                                    color={notifIcon.color}
-                                    className="admin-notif-lead-icon"
-                                  />
-                                </span>
-                                <span className="admin-notif-card-content">
-                                  <span className="admin-notif-card-top">
-                                    <strong className="admin-notif-card-title">{displayTitle}</strong>
-                                    {timeLabel && <span className="admin-notif-card-time">{timeLabel}</span>}
+                                {diaryActor ? (
+                                  <span className="admin-notif-lead-slot is-avatar" aria-hidden="true">
+                                    <HouseholdAvatar
+                                      name={diaryActor.name}
+                                      avatarUrl={diaryActor.avatarUrl}
+                                      bg={diaryActor.bg}
+                                      fg={diaryActor.fg}
+                                    />
                                   </span>
-                                  <p className="admin-notif-card-body">{singleLinePreview}</p>
-                                </span>
+                                ) : (
+                                  <span
+                                    className={`admin-notif-lead-slot${notifIcon.isIllustration ? " is-illustration" : ""}`}
+                                    aria-hidden="true"
+                                  >
+                                    <PublicIcon
+                                      src={notifIcon.src}
+                                      size={notifIcon.size ?? 22}
+                                      color={notifIcon.color}
+                                      className="admin-notif-lead-icon"
+                                    />
+                                  </span>
+                                )}
+                                {diaryActor ? (
+                                  <span className="admin-notif-card-content is-actor-flow">
+                                    <p className="admin-notif-actor-copy">
+                                      {diaryActor.prefixText && (
+                                        <span className="admin-notif-actor-prefix">{diaryActor.prefixText}</span>
+                                      )}
+                                      <strong className="admin-notif-actor-name" data-no-translate="true">
+                                        {diaryActor.name}
+                                      </strong>
+                                      {diaryActor.messageText ? ` ${diaryActor.messageText}` : ""}
+                                      {timeLabel && (
+                                        <>
+                                          {" "}
+                                          <span className="admin-notif-actor-time">{timeLabel}</span>
+                                        </>
+                                      )}
+                                    </p>
+                                  </span>
+                                ) : (
+                                  <span className="admin-notif-card-content">
+                                    <span className="admin-notif-card-top">
+                                      <strong className="admin-notif-card-title">{displayTitle}</strong>
+                                      {timeLabel && <span className="admin-notif-card-time">{timeLabel}</span>}
+                                    </span>
+                                    <p className="admin-notif-card-body">{singleLinePreview}</p>
+                                  </span>
+                                )}
                               </button>
                             );
                           })}
@@ -564,10 +760,6 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
           </Sheet>
         );
       })()}
-
-      {composingNotice && (
-        <BroadcastNoticeModal onClose={() => setComposingNotice(false)} />
-      )}
     </>
   );
 }

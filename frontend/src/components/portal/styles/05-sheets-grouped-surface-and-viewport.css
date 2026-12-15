@@ -1009,16 +1009,30 @@ html:has(.pt-app) .pt-support-box {
 html:has(.app-shell) .pt-sheet .pt-notif-item,
 html:has(.pt-app) .pt-notif-item,
 html:has(.pt-app) .pt-list>li.pt-notif-item:first-child {
-  background: var(--bg-card, #f8f8f8) !important;
+  background: transparent !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-md);
-  box-shadow: var(--shadow-card) !important;
+  box-shadow: none !important;
 }
 
 html:has(.app-shell) .pt-sheet .pt-notif-item.is-read,
 html:has(.pt-app) .pt-notif-item.is-read {
-  background: var(--bg-card, #f8f8f8) !important;
+  background: transparent !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html:has(.app-shell) .pt-sheet .pt-notif-item:hover,
+  html:has(.pt-app) .pt-notif-item:hover,
+  html:has(.pt-app) .pt-list>li.pt-notif-item:first-child:hover {
+    background: #f6f7f6 !important;
+  }
+}
+
+html:has(.app-shell) .pt-sheet .pt-notif-item:active,
+html:has(.pt-app) .pt-notif-item:active,
+html:has(.pt-app) .pt-list>li.pt-notif-item:first-child:active {
+  background: #eff1f0 !important;
 }
 
 html:has(.app-shell) .pt-sheet.pt-profile-sheet .pt-profile-logout-btn,

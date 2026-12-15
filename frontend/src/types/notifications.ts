@@ -18,6 +18,10 @@ export interface NotificationItem {
   link: string | null;
   readAt: string | null;
   createdAt: string;
+  householdId?: number | null;
+  householdCode?: string | null;
+  householdName?: string | null;
+  householdAvatarUrl?: string | null;
 }
 
 export interface NotificationList {
