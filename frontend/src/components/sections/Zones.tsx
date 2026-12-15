@@ -183,11 +183,12 @@ export default function Zones() {
     <div className={`zones-page${!isMobile && view === "map" && sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
       {error && <div className="plotmap-note plotmap-note-error">{error}</div>}
 
-      <div className="zones-topbar">
+      <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
         <div className="zone-view-tabs">
           <button
             type="button"
             className={`zone-view-tab ${listActive ? "" : "active"}`}
+            aria-pressed={!listActive}
             onClick={() => {
               clearPersistedUiValue("admin:map:selected-plot");
               selectZoneView("map");
@@ -199,6 +200,7 @@ export default function Zones() {
           <button
             type="button"
             className={`zone-view-tab ${listActive ? "active" : ""}`}
+            aria-pressed={listActive}
             onClick={() => {
               if (isMobile) {
                 selectZoneView("map");
