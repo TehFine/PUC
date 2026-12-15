@@ -4855,9 +4855,12 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
       scale 0.09s cubic-bezier(0.2, 0, 0, 1);
   }
 
-  /* 4. Neo tâm biến dạng cho menu nổi & đồng bộ lò xo Anime.js lên các lớp Sheet / Popup */
+  /* 4. Menu nổi & Sheet/Popup bung đồng bộ nguyên khối ở ngay Frame 0 trước khi vẽ (không lệch nhịp từng nút, không nháy) */
   .plotmap-mode-menu {
     transform-origin: bottom right;
+    animation:
+      puc-ios-popover-scale var(--ios-popover-ms, 240ms) var(--ios-popover-spring, cubic-bezier(0.22, 1.2, 0.36, 1)) both,
+      puc-ios-popover-fade 120ms ease-out both;
   }
 
   .zones-workspace:has(.plotmap-popup, .plotmap-panel) .zones-map-area .plotmap-mode-menu {
@@ -4867,6 +4870,9 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
   .admin-notif-dropdown,
   .user-menu-panel {
     transform-origin: top right;
+    animation:
+      puc-ios-popover-scale var(--ios-popover-ms, 240ms) var(--ios-popover-spring, cubic-bezier(0.22, 1.2, 0.36, 1)) both,
+      puc-ios-popover-fade 120ms ease-out both;
   }
 
   .modal:not(.modal-confirm-sheet),
@@ -4875,5 +4881,25 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
   .media-bottom-sheet {
     animation-duration: var(--ios-sheet-ms, 380ms);
     animation-timing-function: var(--ios-sheet-spring, cubic-bezier(0.32, 0.72, 0, 1));
+  }
+}
+
+@keyframes puc-ios-popover-scale {
+  from {
+    scale: 0.93;
+  }
+
+  to {
+    scale: 1;
+  }
+}
+
+@keyframes puc-ios-popover-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }

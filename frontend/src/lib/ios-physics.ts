@@ -2,26 +2,21 @@
 
 import { useEffect } from "react";
 import { spring, type Spring } from "animejs/easings/spring";
-import { stagger } from "animejs/utils";
 import { waapi, type WAAPIAnimation } from "animejs/waapi";
 
 /**
- * Hệ thống điều phối chuyển động Keyframe & Vật lý Lò xo chuẩn Apple iOS / SwiftUI dựa trên Anime.js (animejs.com):
+ * Hệ thống vật lý tương tác & phản hồi xúc giác chuẩn Apple iOS dựa trên Anime.js (animejs.com):
  *
  * 1. Bộ giải lò xo vi phân Apple WebKit / WWDC SwiftUI (`spring({ bounce, duration })` + vận tốc thực `velocity`):
- *    Tự động tính toán độ cứng (stiffness), hệ số tắt dần (damping), thời gian hội tụ thực (`settlingDuration`)
- *    và biên dịch sang đường cong `linear()` 84 điểm chạy trực tiếp trên luồng phần cứng WAAPI GPU Compositor.
+ *    Biên dịch trực tiếp đường cong `linear()` chạy trên luồng phần cứng WAAPI GPU Compositor.
  * 2. Chuỗi Keyframe nhấn khựng xúc giác (Multi-Keyframe Press Detent -> Spring Release):
- *    - Nhấn xuống (`pointerdown`): chuỗi keyframe 3 điểm `[1 -> nén vượt ngưỡng -> giữ sàn khựng]` trong 90ms,
- *      giữ tối thiểu 95ms để cả cú chạm lướt cực nhanh vẫn cảm nhận rõ điểm khựng cơ học.
- *    - Nhả tay (`pointerup`): bung hồi vị bằng lò xo `APPLE_SPRING_SNAPPY`, kèm keyframe nảy nhẹ biểu tượng
- *      trên các thanh tab điều hướng giống thanh Tab Bar của iOS.
+ *    Chỉ tác động lên đúng nút / thẻ đang được người dùng bấm vào (giữ sàn khựng 95ms rồi bung lò xo).
  * 3. Kháng lực dây thun `UIScrollView` & Hồi vị theo vận tốc vuốt (`Velocity-Aware Spring Rebound`):
- *    Đo vận tốc ngón tay / trackpad tại thời điểm rời ranh giới để nạp vào lò xo `animejs`, tạo nhịp nhấp nhô
- *    tự nhiên tương xứng với lực vuốt rồi trả sạch 100% style nội tuyến (`self.revert()`) khi đứng yên ở 0px.
- * 4. Sắp xếp chuyển động phân tầng (`waapi.animate` + `stagger`):
- *    Khi người dùng chuyển tab, mở menu nổi hoặc mở ngăn kéo chi tiết, các khối nội dung xuất hiện nối tiếp
- *    theo nhịp `stagger` ngắn (16ms - 22ms, điểm đầu 0ms không trễ), giữ nguyên cơ chế đồng bộ ngầm SSE không nháy.
+ *    Vuốt chạm ranh giới sẽ khựng lại phi tuyến và bật hồi vị nhấp nhô theo đúng vận tốc thả tay,
+ *    tự thu dọn 100% style nội tuyến (`self.revert()`) ngay khi dừng ở 0px.
+ * 4. Kỷ luật hiển thị đồng bộ chuẩn iOS:
+ *    Tuyệt đối không dùng MutationObserver hay stagger làm ẩn/hiện lệch nhịp từng thẻ hay từng nút trên dock;
+ *    mọi thẻ và cụm nút trong cùng khung nhìn luôn xuất hiện đồng thời 100% ở ngay frame đầu tiên, không nháy.
  */
 
 export interface ComputedAppleSpring {
@@ -49,15 +44,12 @@ export function createAppleSpring(options: {
   };
 }
 
-// Các cấu hình lò xo chuẩn Apple SwiftUI được biên dịch sẵn cho thao tác tức thời
 const SPRING_PRESS_ICON = spring({ bounce: 0.34, duration: 330 });
 const SPRING_PRESS_BTN = spring({ bounce: 0.28, duration: 310 });
 const SPRING_PRESS_CARD = spring({ bounce: 0.2, duration: 320 });
-const SPRING_STAGGER_ITEM = spring({ bounce: 0.18, duration: 340 });
-const SPRING_MENU_POP = spring({ bounce: 0.28, duration: 270 });
-const SPRING_MENU_OPTION = spring({ bounce: 0.16, duration: 240 });
 const SPRING_SHEET_OPEN = createAppleSpring({ bounce: 0.12, duration: 390 });
 const SPRING_ALERT_OPEN = createAppleSpring({ bounce: 0.26, duration: 275 });
+const SPRING_POPOVER_OPEN = createAppleSpring({ bounce: 0.24, duration: 250 });
 const SPRING_DEFAULT_REBOUND = createAppleSpring({ bounce: 0.34, duration: 420 });
 
 export const IOS_SPRING_REBOUND_FALLBACK = "cubic-bezier(0.22, 1.24, 0.36, 1)";
@@ -65,7 +57,6 @@ export const IOS_SPRING_REBOUND_FALLBACK = "cubic-bezier(0.22, 1.24, 0.36, 1)";
 const PRESS_DETENT_HOLD_MS = 95;
 const WHEEL_IDLE_RELEASE_MS = 85;
 const TOUCH_SLOP_PX = 8;
-const NAV_INTENT_WINDOW_MS = 520;
 
 const ICON_PRESS_SELECTOR = [
   ".pt-icon-btn",
@@ -100,11 +91,8 @@ const TAB_HOP_SELECTOR = [
   ".pt-pest-filter-chip",
   ".dash-chart-tab",
   ".nav-item",
-  ".map-tool",
   "[role='tab']",
 ].join(", ");
-
-const NAV_TRIGGER_SELECTOR = `${TAB_HOP_SELECTOR}, .pg-btn, .pt-radial-option-card, .pt-quick-btn`;
 
 const PRESSABLE_SELECTOR = [
   "button:not(:disabled):not([aria-disabled='true'])",
@@ -141,9 +129,6 @@ const MOBILE_SWIPE_SHEET_SELECTOR =
 
 const PAGE_CONTENT_SELECTOR =
   ".pt-main, .app-shell:not(.is-zones) .content-area, .tr-page-wrap, .auth-shell, .auth-card";
-
-const FLOATING_MENU_SELECTOR =
-  ".plotmap-mode-menu, .admin-notif-dropdown, .user-menu-panel";
 
 let cachedLinearSupport: boolean | null = null;
 let lastDetentAt = 0;
@@ -188,10 +173,6 @@ export function resolveIosReboundMotion(
     ease: computed.cssLinear,
     durationMs: computed.settlingMs,
   };
-}
-
-export function getIosSpringReboundEase(): string {
-  return supportsCssLinear() ? SPRING_DEFAULT_REBOUND.cssLinear : IOS_SPRING_REBOUND_FALLBACK;
 }
 
 export function prefersReducedMotion(): boolean {
@@ -258,8 +239,6 @@ interface OverscrollTarget {
 
 const activeOverscrollAnims = new WeakMap<HTMLElement, WAAPIAnimation>();
 const activePressAnims = new WeakMap<HTMLElement, WAAPIAnimation>();
-const activeChoreoAnims = new WeakMap<HTMLElement, WAAPIAnimation>();
-const choreographedNodes = new WeakSet<Element>();
 
 function stopAnim(map: WeakMap<HTMLElement, WAAPIAnimation>, el: HTMLElement): void {
   const prev = map.get(el);
@@ -336,7 +315,6 @@ function releaseOverscrollTarget(target: OverscrollTarget | null, velocityPxPerM
     return;
   }
 
-  // Gỡ biến tĩnh trước khi giao quyền hoàn toàn cho keyframe WAAPI của Anime.js
   delete el.dataset.iosOverscroll;
   el.style.removeProperty("--ios-ox");
   el.style.removeProperty("--ios-oy");
@@ -453,146 +431,20 @@ function isAtBoundary(target: OverscrollTarget, pullDelta: number): boolean {
   return sc.scrollTop >= maxY - 1.5;
 }
 
-/**
- * Thu thập các khối con hiển thị trong tầm mắt để sắp xếp chuyển động nối tiếp (`stagger`) bằng Anime.js.
- */
-function collectVisibleBlocks(container: HTMLElement, maxItems = 8): HTMLElement[] {
-  if (
-    container.closest(".tr-doc-a4-deck, .tr-doc-a4-page, .leaflet-container, .qr-scanner-modal")
-  ) {
-    return [];
-  }
-
-  let candidates: HTMLElement[] = [];
-  const stackOrGrid = container.querySelector<HTMLElement>(
-    ":scope > .pt-stack, :scope > .kpi-grid, :scope > .kpi-grid-4, :scope > .catalog-cards, :scope > .report-grid",
-  );
-
-  if (stackOrGrid && container.childElementCount <= 3) {
-    candidates = Array.from(stackOrGrid.children).filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement && !el.classList.contains("pt-section-divider"),
-    );
-  } else {
-    candidates = Array.from(container.children).filter(
-      (el): el is HTMLElement =>
-        el instanceof HTMLElement &&
-        !el.classList.contains("pt-section-divider") &&
-        !el.classList.contains("offline-sync-bar"),
-    );
-  }
-
-  const viewportH = window.innerHeight || 800;
-  const visible: HTMLElement[] = [];
-  for (let i = 0; i < candidates.length && visible.length < maxItems; i++) {
-    const item = candidates[i];
-    if (
-      item.tagName === "SCRIPT" ||
-      item.tagName === "STYLE" ||
-      item.querySelector(".leaflet-container, video")
-    ) {
-      continue;
-    }
-    const cs = window.getComputedStyle(item);
-    if (cs.display === "none" || cs.visibility === "hidden" || cs.position === "fixed") {
-      continue;
-    }
-    const rect = item.getBoundingClientRect();
-    if (rect.height <= 2 || rect.top > viewportH + 80) continue;
-    visible.push(item);
-  }
-  return visible;
-}
-
-function choreographBlocksStagger(
-  container: HTMLElement,
-  blocks: HTMLElement[],
-  options: { offsetY: number; stepMs: number; startDelayMs?: number },
-): void {
-  if (blocks.length === 0 || prefersReducedMotion()) return;
-  stopAnim(activeChoreoAnims, container);
-
-  const anim = waapi.animate(blocks, {
-    opacity: {
-      from: 0.01,
-      to: 1,
-      duration: 165,
-      ease: "outQuad",
-    },
-    translate: {
-      from: `0px ${options.offsetY}px`,
-      to: "0px 0px",
-      ease: SPRING_STAGGER_ITEM,
-    },
-    scale: {
-      from: 0.988,
-      to: 1,
-      ease: SPRING_STAGGER_ITEM,
-    },
-    delay: stagger(options.stepMs, { start: options.startDelayMs ?? 0 }),
-    onComplete: (self) => {
-      if (activeChoreoAnims.get(container) === self) {
-        activeChoreoAnims.delete(container);
-      }
-      self.revert();
-    },
-  });
-
-  activeChoreoAnims.set(container, anim);
-}
-
-function choreographFloatingMenu(menuEl: HTMLElement): void {
-  if (prefersReducedMotion() || choreographedNodes.has(menuEl)) return;
-  choreographedNodes.add(menuEl);
-  stopAnim(activeChoreoAnims, menuEl);
-
-  // Keyframe 1: Khung menu bung lò xo từ góc nút kích hoạt
-  const shellAnim = waapi.animate(menuEl, {
-    opacity: { from: 0, to: 1, duration: 125, ease: "outQuad" },
-    scale: [0.9, 1.022, 1],
-    ease: SPRING_MENU_POP,
-    onComplete: (self) => {
-      if (activeChoreoAnims.get(menuEl) === self) {
-        activeChoreoAnims.delete(menuEl);
-      }
-      self.revert();
-    },
-  });
-  activeChoreoAnims.set(menuEl, shellAnim);
-
-  // Keyframe 2: Các mục chọn bên trong lướt xuống theo tầng stagger(16ms) như UIMenu của iOS
-  const items = Array.from(
-    menuEl.querySelectorAll<HTMLElement>(
-      ".plotmap-mode-option, .admin-notif-item, :scope > button, :scope > a",
-    ),
-  ).slice(0, 8);
-
-  if (items.length > 1) {
-    waapi.animate(items, {
-      opacity: { from: 0.01, to: 1, duration: 135, ease: "outQuad" },
-      translate: { from: "0px 5px", to: "0px 0px", ease: SPRING_MENU_OPTION },
-      delay: stagger(16, { start: 18 }),
-      onComplete: (self) => {
-        self.revert();
-      },
-    });
-  }
-}
-
 export function IosPhysicsGuard() {
   useEffect(() => {
     if (typeof window === "undefined" || typeof document === "undefined") return;
 
-    // Gắn đường cong lò xo Apple được Anime.js giải tích sẵn lên :root cho mọi sheet/popup/alert CSS
+    // Cung cấp sẵn các đường cong lò xo Apple được Anime.js giải tích lên :root để CSS áp ngay trước khi vẽ Frame 0 (không nháy)
     const root = document.documentElement;
     if (supportsCssLinear()) {
       root.style.setProperty("--ios-sheet-spring", SPRING_SHEET_OPEN.cssLinear);
       root.style.setProperty("--ios-sheet-ms", `${SPRING_SHEET_OPEN.settlingMs}ms`);
       root.style.setProperty("--ios-alert-spring", SPRING_ALERT_OPEN.cssLinear);
       root.style.setProperty("--ios-alert-ms", `${SPRING_ALERT_OPEN.settlingMs}ms`);
+      root.style.setProperty("--ios-popover-spring", SPRING_POPOVER_OPEN.cssLinear);
+      root.style.setProperty("--ios-popover-ms", `${SPRING_POPOVER_OPEN.settlingMs}ms`);
     }
-
-    let lastNavIntentAt = performance.now();
 
     // ─── 1. CHUỖI KEYFRAME NHẤN KHỰNG 3 ĐIỂM & BẬT LÒ XO KHI NHẢ (ANIME.JS WAAPI) ───
     let pressedEl: HTMLElement | null = null;
@@ -623,7 +475,6 @@ export function IosPhysicsGuard() {
             ? SPRING_PRESS_CARD
             : SPRING_PRESS_BTN;
 
-      // Keyframe nhả lò xo có đỉnh nảy cực nhẹ đặc trưng của nút bấm iOS
       const peakScale = tier === "icon" ? 1.028 : tier === "card" ? 1.006 : 1.016;
       const releaseAnim = waapi.animate(el, {
         scale: [floorScale, peakScale, 1],
@@ -637,7 +488,6 @@ export function IosPhysicsGuard() {
       });
       activePressAnims.set(el, releaseAnim);
 
-      // Nếu là nút Tab điều hướng có biểu tượng bên trong: chạy keyframe phụ nhún nhẹ biểu tượng như Tab Bar iOS
       if (animateHop && el.matches(TAB_HOP_SELECTOR)) {
         const iconEl = el.querySelector<HTMLElement>(".pub-icon, svg");
         if (iconEl) {
@@ -693,14 +543,9 @@ export function IosPhysicsGuard() {
 
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
+      if (prefersReducedMotion()) return;
       const target = e.target instanceof Element ? e.target : null;
-      if (!target) return;
-
-      if (target.closest(NAV_TRIGGER_SELECTOR)) {
-        lastNavIntentAt = performance.now();
-      }
-
-      if (prefersReducedMotion() || target.closest(PRESS_SKIP_SELECTOR)) return;
+      if (!target || target.closest(PRESS_SKIP_SELECTOR)) return;
 
       const control = target.closest<HTMLElement>(PRESSABLE_SELECTOR);
       if (!control) return;
@@ -721,7 +566,6 @@ export function IosPhysicsGuard() {
           ? "card"
           : "btn";
 
-      // Keyframe 3 điểm nhấn khựng: chạm điểm nén sâu trong khoảnh khắc rồi khóa ở sàn khựng vật lý
       const dipScale = tier === "icon" ? 0.902 : tier === "card" ? 0.979 : 0.954;
       const floorScale = tier === "icon" ? 0.918 : tier === "card" ? 0.985 : 0.966;
 
@@ -754,15 +598,6 @@ export function IosPhysicsGuard() {
     const onPointerUpOrCancel = (e: PointerEvent) => {
       if (!pressedEl) return;
       clearPressedElement(e.type === "pointercancel");
-    };
-
-    const onKeyDownNav = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " " || e.key.startsWith("Arrow")) {
-        const active = document.activeElement;
-        if (active && active.closest(NAV_TRIGGER_SELECTOR)) {
-          lastNavIntentAt = performance.now();
-        }
-      }
     };
 
     // ─── 2. KHÁNG LỰC BIÊN & LÒ XO HỒI VỊ THEO VẬN TỐC VUỐT (TOUCH RUBBER-BAND) ───
@@ -1015,110 +850,10 @@ export function IosPhysicsGuard() {
       wheelReleaseTimer = window.setTimeout(releaseWheelOverscroll, WHEEL_IDLE_RELEASE_MS);
     };
 
-    // ─── 4. SẮP XẾP CHUYỂN ĐỘNG PHÂN TẦNG (ANIME.JS STAGGER & KEYFRAMES) ───
-    const pendingContainers = new Set<HTMLElement>();
-    let choreoRaf = 0;
-
-    const flushChoreography = () => {
-      choreoRaf = 0;
-      if (prefersReducedMotion()) {
-        pendingContainers.clear();
-        return;
-      }
-      const now = performance.now();
-      const hasRecentNavIntent = now - lastNavIntentAt <= NAV_INTENT_WINDOW_MS;
-
-      pendingContainers.forEach((node) => {
-        if (!node.isConnected) return;
-
-        if (node.matches(FLOATING_MENU_SELECTOR)) {
-          choreographFloatingMenu(node);
-          return;
-        }
-
-        if (node.matches(".modal-body, .pt-sheet-body")) {
-          if (choreographedNodes.has(node)) return;
-          const dialog = node.closest(".modal, .pt-sheet");
-          if (dialog?.classList.contains("modal-confirm-sheet")) return;
-          choreographedNodes.add(node);
-          const blocks = collectVisibleBlocks(node, 6);
-          if (blocks.length > 1) {
-            choreographBlocksStagger(node, blocks, {
-              offsetY: 7,
-              stepMs: 18,
-              startDelayMs: 24,
-            });
-          }
-          return;
-        }
-
-        // Khung chuyển Tab / Phân mục: chỉ chạy khi có thao tác điều hướng thực của người dùng (bảo toàn đồng bộ ngầm SSE)
-        if (!hasRecentNavIntent || choreographedNodes.has(node)) return;
-        choreographedNodes.add(node);
-        const blocks = collectVisibleBlocks(node, 8);
-        if (blocks.length > 0) {
-          choreographBlocksStagger(node, blocks, {
-            offsetY: 9,
-            stepMs: 22,
-            startDelayMs: 0,
-          });
-        }
-      });
-
-      pendingContainers.clear();
-    };
-
-    const enqueueChoreography = (el: HTMLElement) => {
-      pendingContainers.add(el);
-      if (!choreoRaf) {
-        choreoRaf = window.requestAnimationFrame(flushChoreography);
-      }
-    };
-
-    const observer = new MutationObserver((mutations) => {
-      if (prefersReducedMotion()) return;
-      for (let i = 0; i < mutations.length; i++) {
-        const added = mutations[i].addedNodes;
-        for (let j = 0; j < added.length; j++) {
-          const n = added[j];
-          if (!(n instanceof HTMLElement)) continue;
-
-          if (n.matches(FLOATING_MENU_SELECTOR)) {
-            enqueueChoreography(n);
-            continue;
-          }
-
-          const innerMenu = n.querySelector<HTMLElement>(FLOATING_MENU_SELECTOR);
-          if (innerMenu) {
-            enqueueChoreography(innerMenu);
-          }
-
-          if (n.matches(".pt-tab-pane.is-active")) {
-            enqueueChoreography(n);
-          } else if (
-            n.parentElement?.classList.contains("content-area") &&
-            !n.classList.contains("offline-sync-bar")
-          ) {
-            enqueueChoreography(n);
-          }
-
-          if (n.matches(".modal-overlay, .pt-sheet-backdrop")) {
-            const body = n.querySelector<HTMLElement>(".modal-body, .pt-sheet-body");
-            if (body) enqueueChoreography(body);
-          } else if (n.matches(".modal-body, .pt-sheet-body")) {
-            enqueueChoreography(n);
-          }
-        }
-      }
-    });
-
-    observer.observe(document.body, { childList: true, subtree: true });
-
     document.addEventListener("pointerdown", onPointerDown, { passive: true, capture: true });
     document.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
     document.addEventListener("pointerup", onPointerUpOrCancel, { passive: true, capture: true });
     document.addEventListener("pointercancel", onPointerUpOrCancel, { passive: true, capture: true });
-    document.addEventListener("keydown", onKeyDownNav, { passive: true, capture: true });
 
     document.addEventListener("touchstart", onTouchStart, { passive: true });
     document.addEventListener("touchmove", onTouchMove, { passive: false });
@@ -1128,9 +863,6 @@ export function IosPhysicsGuard() {
     document.addEventListener("wheel", onWheel, { passive: true });
 
     return () => {
-      observer.disconnect();
-      if (choreoRaf) window.cancelAnimationFrame(choreoRaf);
-      pendingContainers.clear();
       clearPressedElement(true);
       abortTouchOverscroll();
       releaseWheelOverscroll();
@@ -1138,7 +870,6 @@ export function IosPhysicsGuard() {
       document.removeEventListener("pointermove", onPointerMove, true);
       document.removeEventListener("pointerup", onPointerUpOrCancel, true);
       document.removeEventListener("pointercancel", onPointerUpOrCancel, true);
-      document.removeEventListener("keydown", onKeyDownNav, true);
       document.removeEventListener("touchstart", onTouchStart);
       document.removeEventListener("touchmove", onTouchMove);
       document.removeEventListener("touchend", onTouchEnd);
