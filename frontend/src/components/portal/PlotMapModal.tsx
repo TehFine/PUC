@@ -617,7 +617,7 @@ export default function PlotMapModal({
         L.marker([lat, lng], { icon: pinIcon }).addTo(map).bindPopup(
           `
           <div class="pt-leaflet-card pt-leaflet-card-pin">
-            <strong class="pt-leaflet-pin-title">Vị trí trung tâm thửa đất ${escapeHtml(plot.code)}</strong>
+            <strong class="pt-leaflet-pin-title">Tâm thửa ${escapeHtml(plot.code)}</strong>
             <span class="pt-leaflet-pin-coords">Tọa độ: ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}</span>
           </div>
         `,
@@ -768,9 +768,9 @@ export default function PlotMapModal({
                   type="button"
                   className={`pt-mapmodal-pill-btn ${layerMode === "satellite-google" ? "is-active" : ""}`}
                   onClick={() => switchLayer("satellite-google")}
-                  title="Ảnh vệ tinh Google độ nét cao"
+                  title="Ảnh vệ tinh thực tế"
                 >
-                  Google HD
+                  Vệ tinh
                 </button>
                 <button
                   type="button"
@@ -900,10 +900,10 @@ export default function PlotMapModal({
                 </div>
 
                 <div className="pt-mapmodal-popup-stat">
-                  <span className="pt-mapmodal-stat-label">Số thửa / Tờ bản đồ</span>
+                  <span className="pt-mapmodal-stat-label">Số thửa, tờ</span>
                   <div className="pt-mapmodal-stat-right">
                     <strong className="pt-mapmodal-stat-val">
-                      Thửa #{plot.parcel || "-"} - Tờ #{plot.sheet || "-"}
+                      Thửa {plot.parcel || "-"}, Tờ {plot.sheet || "-"}
                     </strong>
                     <span className="pt-mapmodal-stat-sub">
                       Nguồn: {SOURCE_LABEL[plot.source] ?? "Khảo sát thực địa"}
@@ -917,23 +917,21 @@ export default function PlotMapModal({
                     <strong className="pt-mapmodal-stat-val">
                       {plot.zoneCode || "Chưa có mã vùng"}
                     </strong>
-                    <span className="pt-mapmodal-stat-sub">
-                      {plot.plantedYear ? `Trồng năm ${plot.plantedYear}` : "Năm trồng: Chưa cập nhật"}
-                    </span>
+                    {plot.plantedYear ? (
+                      <span className="pt-mapmodal-stat-sub">Trồng năm {plot.plantedYear}</span>
+                    ) : null}
                   </div>
                 </div>
 
                 <div className="pt-mapmodal-popup-stat">
-                  <span className="pt-mapmodal-stat-label">Tọa độ tâm WGS84</span>
+                  <span className="pt-mapmodal-stat-label">Tọa độ GPS</span>
                   <div className="pt-mapmodal-stat-right">
                     <strong className="pt-mapmodal-stat-val pt-mapmodal-coords-text">
                       {`${lat.toFixed(7).replace(/0+$/, "").replace(/\.(\d{0,4})$/, (_, d: string) => `.${d.padEnd(5, "0")}`)}, ${lng.toFixed(7).replace(/0+$/, "").replace(/\.(\d{0,4})$/, (_, d: string) => `.${d.padEnd(5, "0")}`)}`}
                     </strong>
-                    <span className="pt-mapmodal-stat-sub">
-                      {chinaSafe && imageryDateLabel
-                        ? `Ảnh vệ tinh chụp ${imageryDateLabel}`
-                        : "Định vị vệ tinh GPS"}
-                    </span>
+                    {chinaSafe && imageryDateLabel ? (
+                      <span className="pt-mapmodal-stat-sub">Ảnh chụp {imageryDateLabel}</span>
+                    ) : null}
                   </div>
                 </div>
               </div>
@@ -947,10 +945,10 @@ export default function PlotMapModal({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="pt-mapmodal-popup-action-btn pt-mapmodal-action-gmaps"
-                      title="Mở ứng dụng Google Maps để nhận chỉ đường tới tận thửa đất"
+                      title="Mở chỉ đường tới thửa đất"
                     >
                       <ExternalLink size={15} strokeWidth={2.2} />
-                      <span>Chỉ đường Google Maps</span>
+                      <span>Chỉ đường tới vườn</span>
                     </a>
                   )}
 

@@ -19,6 +19,7 @@ import { DiaryActivityVisual } from "./diary/DiaryActivityVisual";
 import { PortalOfflineQueueSection } from "./diary/PortalOfflineQueueSection";
 import {
   buildCombinedDiaryItems,
+  formatDiaryActivityDisplay,
   getSprayPhiStatus,
   groupDiaryItemsByDay,
   prefetchDiaryActivityVisuals,
@@ -126,7 +127,7 @@ export default function DiaryTab({
             title="Ghi công việc chăm sóc hoặc phun thuốc mới"
           >
             <PublicIcon src="/writing.png" size={16} aria-hidden="true" />
-            <span>Ghi nhật ký mới</span>
+            <span>Ghi nhật ký</span>
           </button>
         </div>
       </section>
@@ -145,8 +146,8 @@ export default function DiaryTab({
         {hasLoadedOnce && combinedItems.length === 0 && (
           <EmptyState icon="diary" variant="journal">
             {hasPendingOfflineItems
-              ? "Chưa có bản ghi đã đồng bộ. Bản ghi trong hàng đợi sẽ tự chuyển xuống đây khi có mạng."
-              : "Chưa có nhật ký nào. Bấm “Ghi nhật ký mới” để lưu công việc đầu tiên."}
+              ? "Bản ghi đang chờ mạng tự gửi lên."
+              : "Chưa có nhật ký"}
           </EmptyState>
         )}
 
@@ -167,10 +168,10 @@ export default function DiaryTab({
                           entry.serverRecordedAt || entry.clientCapturedAt || entry.createdAt,
                         );
                         const subNotes: string[] = [];
-                        if (entry.trustLevel === 3) subNotes.push("Cần cán bộ xác minh");
+                        if (entry.trustLevel === 3) subNotes.push("Chờ cán bộ duyệt");
                         if (lateDays > 0) subNotes.push(`Khai chậm ${lateDays} ngày`);
                         if (entry.updatedByName) {
-                          subNotes.push(`Đã sửa bởi ${formatDiaryEditor(entry.updatedByName, entry.updatedByRole)}`);
+                          subNotes.push(`Sửa bởi ${formatDiaryEditor(entry.updatedByName, entry.updatedByRole)}`);
                         }
 
                         return (
@@ -190,7 +191,7 @@ export default function DiaryTab({
                             >
                               <DiaryActivityVisual activity={entry.activity} variant="list" />
                               <span className="pt-diary-item-body">
-                                <span className="pt-diary-item-title">{entry.activity}</span>
+                                <span className="pt-diary-item-title">{formatDiaryActivityDisplay(entry.activity)}</span>
                                 {entry.plotCode && (
                                   <span className="pt-diary-item-plot-sub">Thửa {entry.plotCode}</span>
                                 )}
@@ -214,14 +215,14 @@ export default function DiaryTab({
                         record.serverRecordedAt || record.clientCapturedAt || record.createdAt,
                       );
                       const subNotes: string[] = [];
-                      if (record.trustLevel === 3) subNotes.push("Cần cán bộ xác minh");
+                      if (record.trustLevel === 3) subNotes.push("Chờ cán bộ duyệt");
                       if (inPhi) {
                         subNotes.push(`Cách ly còn ${remPhi} ngày`);
                       } else if (lateDays > 0) {
                         subNotes.push(`Khai chậm ${lateDays} ngày`);
                       }
                       if (record.updatedByName) {
-                        subNotes.push(`Đã sửa bởi ${formatDiaryEditor(record.updatedByName, record.updatedByRole)}`);
+                        subNotes.push(`Sửa bởi ${formatDiaryEditor(record.updatedByName, record.updatedByRole)}`);
                       }
 
                       return (

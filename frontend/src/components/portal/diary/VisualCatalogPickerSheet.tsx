@@ -20,7 +20,7 @@ export interface VisualPickerOption {
 
 export interface VisualCatalogPickerProps {
   title: string;
-  hint: string;
+  hint?: string;
   searchPlaceholder: string;
   options: VisualPickerOption[];
   selectedId: string;
@@ -85,7 +85,7 @@ function VisualCatalogPickerBody({
 
   return (
     <div className="pt-vpicker-body">
-      <p className="pt-vpicker-hint">{hint}</p>
+      {hint ? <p className="pt-vpicker-hint">{hint}</p> : null}
 
       <div className="pt-vpicker-search-wrap">
         <Search size={16} className="pt-vpicker-search-icon" aria-hidden="true" />
@@ -112,7 +112,7 @@ function VisualCatalogPickerBody({
       {loading && options.length === 0 ? (
         <div className="pt-vpicker-empty" style={{ display: "grid", gap: 14, width: "100%" }}>
           <div style={{ textAlign: "center" }}>
-            <IosLoadingRow label="Đang tải danh mục hình ảnh…" size={18} />
+            <IosLoadingRow label="Đang tải danh sách…" size={18} />
           </div>
           <div
             aria-hidden="true"
@@ -144,7 +144,7 @@ function VisualCatalogPickerBody({
         </div>
       ) : filtered.length === 0 ? (
         <EmptyState icon="search" variant="catalogLens" compact>
-          Không tìm thấy sản phẩm phù hợp với từ khóa.
+          Không tìm thấy sản phẩm
         </EmptyState>
       ) : (
         <div className="pt-vpicker-carousel" data-no-sheet-drag="true">

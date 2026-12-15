@@ -7,7 +7,6 @@ import { api, errorMessage } from "@/lib/api-client";
 import { toNumber } from "@/lib/portal-labels";
 import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryRole } from "@/utils/format";
-import { formatMediaSubjectNoun } from "@/components/ui/MediaBottomSheet";
 import { ConfirmButton, InlineError, StoredMediaGallery } from "../shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "../shared/FieldEvidenceCapture";
 import { useSheetClose } from "../ui";
@@ -15,6 +14,7 @@ import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import {
   canDeleteEntry,
   canDeleteSpray,
+  formatDiaryActivityDisplay,
   getSprayPhiStatus,
   SPRAY_ACTIVITY_NAME,
 } from "./diary-helpers";
@@ -66,29 +66,29 @@ export function JournalDetailModal({
       <div className="pt-detail-hero">
         <DiaryActivityVisual activity={entry.activity} variant="detail" />
         <div className="pt-detail-hero-info">
-          <h3 className="pt-detail-hero-title">{entry.activity}</h3>
+          <h3 className="pt-detail-hero-title">{formatDiaryActivityDisplay(entry.activity)}</h3>
         </div>
       </div>
 
       <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Thửa canh tác</dt>
+          <dt className="pt-detail-cell-label">Thửa đất</dt>
           <dd className="pt-detail-cell-value">Thửa {entry.plotCode}</dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Ngày thực hiện tại vườn</dt>
+          <dt className="pt-detail-cell-label">Ngày thực hiện</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(entry.entryOn)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Thời điểm khai báo thực tế</dt>
+          <dt className="pt-detail-cell-label">Giờ ghi sổ</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDateTime(entry.serverRecordedAt || entry.createdAt)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Độ trễ khai báo</dt>
+          <dt className="pt-detail-cell-label">Tiến độ ghi</dt>
           <dd
             className="pt-detail-cell-value"
             style={{
@@ -97,20 +97,20 @@ export function JournalDetailModal({
             }}
           >
             {(entry.lateDeclarationDays ?? 0) > 0
-              ? `Khai báo chậm ${entry.lateDeclarationDays} ngày`
-              : "Khai báo đúng trong ngày"}
+              ? `Chậm ${entry.lateDeclarationDays} ngày`
+              : "Đúng ngày"}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Người ghi ban đầu</dt>
+          <dt className="pt-detail-cell-label">Người ghi</dt>
           <dd className="pt-detail-cell-value">{entry.recorder || "Chủ hộ"}</dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Mã ghi nhận</dt>
-          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>#NK-{entry.id}</dd>
+          <dt className="pt-detail-cell-label">Mã nhật ký</dt>
+          <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>NK-{entry.id}</dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Mức tin cậy thực địa</dt>
+          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
           <dd className="pt-detail-cell-value">
             <FieldTrustBadge
               trustLevel={entry.trustLevel}
@@ -133,19 +133,19 @@ export function JournalDetailModal({
             </div>
             {formatDiaryRole(entry.updatedByRole) && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Vai trò người sửa</dt>
+                <dt className="pt-detail-cell-label">Vai trò</dt>
                 <dd className="pt-detail-cell-value">{formatDiaryRole(entry.updatedByRole)}</dd>
               </div>
             )}
             {(entry.editCount ?? 0) > 1 && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Số lần chỉnh sửa</dt>
+                <dt className="pt-detail-cell-label">Số lần sửa</dt>
                 <dd className="pt-detail-cell-value">{entry.editCount} lần</dd>
               </div>
             )}
             {entry.updatedAt && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Thời điểm chỉnh sửa</dt>
+                <dt className="pt-detail-cell-label">Giờ chỉnh sửa</dt>
                 <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(entry.updatedAt)}
                 </dd>
@@ -155,7 +155,7 @@ export function JournalDetailModal({
         )}
         {trustInfo.evidenceNotes.length > 0 && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</dt>
+            <dt className="pt-detail-cell-label">Chi tiết xác thực</dt>
             <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
               {trustInfo.evidenceNotes.join(", ")}
             </dd>
@@ -163,27 +163,27 @@ export function JournalDetailModal({
         )}
         {entry.lateReason && entry.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Lý do ghi bổ sung</dt>
+            <dt className="pt-detail-cell-label">Lý do ghi muộn</dt>
             <dd className="pt-detail-cell-value">{entry.lateReason}</dd>
           </div>
         )}
         {hasRealCoords && (
           <>
             <div className="pt-detail-cell">
-              <dt className="pt-detail-cell-label">Tọa độ GPS thực địa</dt>
+              <dt className="pt-detail-cell-label">Tọa độ GPS</dt>
               <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                 {lat.toFixed(5)}, {lng.toFixed(5)}
               </dd>
             </div>
             {(entry.gpsVerified || entry.gpsDistanceM != null) && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Đối chiếu ranh giới</dt>
+                <dt className="pt-detail-cell-label">Vị trí vườn</dt>
                 <dd
                   className="pt-detail-cell-value"
                   style={{ color: entry.gpsVerified ? "#15803d" : "#9a6712" }}
                 >
                   {entry.gpsVerified
-                    ? "Khớp ranh giới thửa vườn"
+                    ? "Trong ranh giới thửa"
                     : `Cách ranh giới ${Math.round(Number(entry.gpsDistanceM))} m`}
                 </dd>
               </div>
@@ -194,32 +194,29 @@ export function JournalDetailModal({
 
       <div className="pt-detail-section">
         <div className="pt-detail-section-header">
-          <h4 className="pt-detail-section-title">Minh chứng hiện trường vườn</h4>
-          {(entry.photoUrls?.length || entry.photoUrl) && (
-            <span className="pt-detail-photo-tag">Đã xác thực thực địa</span>
-          )}
+          <h4 className="pt-detail-section-title">Hình ảnh tại vườn</h4>
         </div>
         {entry.photoUrls?.length || entry.photoUrl ? (
           <StoredMediaGallery
             urls={entry.photoUrls}
             fallbackUrl={entry.photoUrl}
-            altPrefix={`Hiện trường ${entry.activity}`}
+            altPrefix={`Tại vườn ${formatDiaryActivityDisplay(entry.activity)}`}
             caption={`Thửa ${entry.plotCode} - Ngày ${formatDate(entry.entryOn)}`}
           />
         ) : (
           <div className="pt-detail-no-photo">
-            <span>Bản ghi này không có hình ảnh hoặc video đính kèm trên máy chủ.</span>
+            <span>Chưa có hình ảnh</span>
           </div>
         )}
       </div>
 
       <div className="pt-detail-section">
-        <h4 className="pt-detail-section-title">Nội dung công việc & vật tư sử dụng</h4>
+        <h4 className="pt-detail-section-title">Ghi chú công việc</h4>
         <div className="pt-detail-content-box">
           {entry.detail ? (
             <p className="pt-detail-text">{entry.detail}</p>
           ) : (
-            <p className="pt-detail-empty">Không có ghi chú thêm cho lần canh tác này.</p>
+            <p className="pt-detail-empty">Không có ghi chú</p>
           )}
         </div>
       </div>
@@ -229,9 +226,9 @@ export function JournalDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa bản ghi trong 24 giờ"
-            title="Xóa nhật ký canh tác"
-            question="Xác nhận xóa bản ghi nhật ký canh tác này? Thao tác không thể hoàn tác."
+            label="Xóa nhật ký"
+            title="Xóa nhật ký"
+            question="Xóa bản ghi nhật ký này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa nhật ký"
             className="pt-btn pt-btn-danger pt-btn-block"
             busy={deleting}
@@ -239,7 +236,7 @@ export function JournalDetailModal({
           />
         )}
         <button type="button" className="pt-btn pt-btn-primary pt-btn-block" onClick={closeModal} disabled={deleting}>
-          Đóng chi tiết
+          Đóng
         </button>
       </div>
     </div>
@@ -302,19 +299,19 @@ export function SprayDetailModal({
 
       <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Ngày phun tại vườn</dt>
+          <dt className="pt-detail-cell-label">Ngày phun</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(record.sprayedOn)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Thời điểm khai báo thực tế</dt>
+          <dt className="pt-detail-cell-label">Giờ ghi sổ</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDateTime(record.serverRecordedAt || record.createdAt)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Độ trễ khai báo</dt>
+          <dt className="pt-detail-cell-label">Tiến độ ghi</dt>
           <dd
             className="pt-detail-cell-value"
             style={{
@@ -323,12 +320,12 @@ export function SprayDetailModal({
             }}
           >
             {(record.lateDeclarationDays ?? 0) > 0
-              ? `Khai báo chậm ${record.lateDeclarationDays} ngày`
-              : "Khai báo đúng trong ngày"}
+              ? `Chậm ${record.lateDeclarationDays} ngày`
+              : "Đúng ngày"}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Liều lượng sử dụng</dt>
+          <dt className="pt-detail-cell-label">Liều lượng</dt>
           <dd className="pt-detail-cell-value">{record.dose}</dd>
         </div>
         <div className="pt-detail-cell">
@@ -338,17 +335,17 @@ export function SprayDetailModal({
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Cách ly trước thu hoạch</dt>
+          <dt className="pt-detail-cell-label">Thời gian cách ly</dt>
           <dd className="pt-detail-cell-value">{record.isolationDays} ngày</dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Được phép thu hái từ</dt>
+          <dt className="pt-detail-cell-label">Ngày được thu hái</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {safeDateIso ? formatDate(safeDateIso) : formatDate(record.sprayedOn)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Mức tin cậy thực địa</dt>
+          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
           <dd className="pt-detail-cell-value">
             <FieldTrustBadge
               trustLevel={record.trustLevel}
@@ -363,7 +360,7 @@ export function SprayDetailModal({
         </div>
         {record.recordedByRole && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Người ghi ban đầu</dt>
+            <dt className="pt-detail-cell-label">Người ghi</dt>
             <dd className="pt-detail-cell-value">{formatDiaryRole(record.recordedByRole) || "Chủ hộ"}</dd>
           </div>
         )}
@@ -377,19 +374,19 @@ export function SprayDetailModal({
             </div>
             {formatDiaryRole(record.updatedByRole) && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Vai trò người sửa</dt>
+                <dt className="pt-detail-cell-label">Vai trò</dt>
                 <dd className="pt-detail-cell-value">{formatDiaryRole(record.updatedByRole)}</dd>
               </div>
             )}
             {(record.editCount ?? 0) > 1 && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Số lần chỉnh sửa</dt>
+                <dt className="pt-detail-cell-label">Số lần sửa</dt>
                 <dd className="pt-detail-cell-value">{record.editCount} lần</dd>
               </div>
             )}
             {record.updatedAt && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Thời điểm chỉnh sửa</dt>
+                <dt className="pt-detail-cell-label">Giờ chỉnh sửa</dt>
                 <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(record.updatedAt)}
                 </dd>
@@ -399,7 +396,7 @@ export function SprayDetailModal({
         )}
         {sprayTrustInfo.evidenceNotes.length > 0 && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Chi tiết bằng chứng hiện trường</dt>
+            <dt className="pt-detail-cell-label">Chi tiết xác thực</dt>
             <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
               {sprayTrustInfo.evidenceNotes.join(", ")}
             </dd>
@@ -407,27 +404,27 @@ export function SprayDetailModal({
         )}
         {record.lateReason && record.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Lý do khai báo bổ sung</dt>
+            <dt className="pt-detail-cell-label">Lý do ghi muộn</dt>
             <dd className="pt-detail-cell-value">{record.lateReason}</dd>
           </div>
         )}
         {hasSprayCoords && (
           <>
             <div className="pt-detail-cell">
-              <dt className="pt-detail-cell-label">Tọa độ GPS thực địa</dt>
+              <dt className="pt-detail-cell-label">Tọa độ GPS</dt>
               <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                 {sLat.toFixed(5)}, {sLng.toFixed(5)}
               </dd>
             </div>
             {(record.gpsVerified || record.gpsDistanceM != null) && (
               <div className="pt-detail-cell">
-                <dt className="pt-detail-cell-label">Đối chiếu ranh giới</dt>
+                <dt className="pt-detail-cell-label">Vị trí vườn</dt>
                 <dd
                   className="pt-detail-cell-value"
                   style={{ color: record.gpsVerified ? "#15803d" : "#9a6712" }}
                 >
                   {record.gpsVerified
-                    ? "Khớp ranh giới thửa vườn"
+                    ? "Trong ranh giới thửa"
                     : `Cách ranh giới ${Math.round(Number(record.gpsDistanceM))} m`}
                 </dd>
               </div>
@@ -437,10 +434,10 @@ export function SprayDetailModal({
       </dl>
 
       <div className="pt-detail-section">
-        <h4 className="pt-detail-section-title">Nguồn gốc và ghi chú</h4>
+        <h4 className="pt-detail-section-title">Nơi mua, ghi chú</h4>
         <div className="pt-detail-content-box">
           <p className="pt-detail-text">
-            {record.source ? `Đại lý cung cấp: ${record.source}` : "Chưa ghi nhận đại lý cung cấp"}
+            {record.source ? `Nơi mua: ${record.source}` : "Chưa ghi nơi mua"}
           </p>
           {record.note && (
             <p className="pt-detail-text" style={{ marginTop: 6 }}>
@@ -452,12 +449,11 @@ export function SprayDetailModal({
 
       {(record.photoUrls?.length || record.photoUrl) && (
         <div className="pt-detail-section">
-          <h4 className="pt-detail-section-title">Minh chứng hiện trường</h4>
+          <h4 className="pt-detail-section-title">Hình ảnh tại vườn</h4>
           <StoredMediaGallery
             urls={record.photoUrls}
             fallbackUrl={record.photoUrl}
-            altPrefix={`Hiện trường phun thuốc ${record.pesticide}`}
-            caption={`${formatMediaSubjectNoun(record.photoUrls, record.photoUrl)} hiện trường phun thuốc ngày ${formatDate(record.sprayedOn)}`}
+            altPrefix={`Tại vườn phun thuốc ${record.pesticide}`}
           />
         </div>
       )}
@@ -465,19 +461,19 @@ export function SprayDetailModal({
       <div className={`pt-detail-compliance-box ${isPass && !isBanned ? "is-safe" : "is-warning"}`}>
         <div className="pt-detail-compliance-title">
           {isBanned
-            ? "Cảnh báo hoạt chất cấm xuất khẩu"
+            ? "Cảnh báo thuốc cấm"
             : inIsolation
-              ? `Đang trong thời gian cách ly, còn ${remainingPhiDays} ngày`
+              ? `Cách ly còn ${remainingPhiDays} ngày`
               : isPass
-                ? "Đáp ứng tiêu chuẩn an toàn VietGAP & GACC"
-                : "Cảnh báo an toàn dư lượng"}
+                ? "Đạt chuẩn an toàn"
+                : "Cảnh báo dư lượng"}
         </div>
         <div className="pt-detail-compliance-desc">
           {isBanned
-            ? "Hoạt chất nằm trong danh mục cấm sử dụng. Thông tin đã được chuyển tới cán bộ kỹ thuật HTX để hỗ trợ khoanh vùng xử lý."
+            ? "Thuốc cấm sử dụng, đã báo cán bộ HTX hỗ trợ xử lý."
             : inIsolation && safeDateIso
-              ? `Tuyệt đối chưa thu hái hoặc kích hoạt tem quả trên thửa này trước ngày ${formatDate(safeDateIso)}.`
-              : `Đã đảm bảo thời gian cách ly tối thiểu ${record.isolationDays} ngày trước thu hoạch.`}
+              ? `Chưa thu hái trên thửa này trước ngày ${formatDate(safeDateIso)}.`
+              : `Đảm bảo cách ly tối thiểu ${record.isolationDays} ngày trước thu hoạch.`}
         </div>
       </div>
 
@@ -486,9 +482,9 @@ export function SprayDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa bản ghi trong 24 giờ"
+            label="Xóa bản ghi"
             title="Xóa nhật ký phun thuốc"
-            question="Xác nhận xóa bản ghi phun thuốc nhập nhầm này? Thao tác không thể hoàn tác."
+            question="Xóa bản ghi phun thuốc này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa bản ghi"
             className="pt-btn pt-btn-danger pt-btn-block"
             busy={deleting}
@@ -496,7 +492,7 @@ export function SprayDetailModal({
           />
         )}
         <button type="button" className="pt-btn pt-btn-primary pt-btn-block" onClick={closeModal} disabled={deleting}>
-          Đóng chi tiết
+          Đóng
         </button>
       </div>
     </div>

@@ -38,19 +38,19 @@ export interface TrustTierSummary {
 }
 
 const FLAG_LABELS_VI: Record<string, string> = {
-  staff_verified: "Cán bộ HTX đã xác minh",
-  in_app_camera: "Chụp trực tiếp trên ứng dụng",
-  signboard_qr: "Đã quét khớp biển QR tại thửa",
-  inside_plot: "Định vị GPS nằm trong ranh giới thửa",
-  time_anchored: "Đối chiếu khớp mốc giờ máy chủ",
-  offline_sync: "Ghi ngoại tuyến tại rẫy, đồng bộ tự động",
-  missing_gps: "Chưa có tọa độ GPS lúc lưu",
-  low_gps_accuracy: "Tín hiệu vệ tinh dưới tán cây sai số lớn",
-  late_sync: "Đồng bộ sau thời điểm thực hiện",
-  outside_plot: "Tọa độ GPS nằm ngoài ranh giới thửa đăng ký",
-  clock_skew: "Đồng hồ thiết bị lệch so với mốc giờ máy chủ",
-  invalid_signboard_qr: "Mã biển QR không khớp thửa đất đã chọn",
-  gallery_upload: "Tệp chọn từ thư viện máy",
+  staff_verified: "Cán bộ đã duyệt",
+  in_app_camera: "Chụp trực tiếp",
+  signboard_qr: "Khớp biển QR vườn",
+  inside_plot: "Đúng vị trí vườn",
+  time_anchored: "Đúng giờ thực tế",
+  offline_sync: "Lưu khi mất sóng",
+  missing_gps: "Chưa có vị trí",
+  low_gps_accuracy: "Tín hiệu GPS yếu",
+  late_sync: "Gửi sau khi làm",
+  outside_plot: "Ngoài ranh giới thửa",
+  clock_skew: "Lệch giờ điện thoại",
+  invalid_signboard_qr: "Lệch mã biển QR",
+  gallery_upload: "Chọn từ thư viện",
 };
 
 /**
@@ -98,8 +98,8 @@ export function describeFieldEvidence(input: {
   if (level === 1) {
     return {
       level: 1,
-      shortLabel: "Xác thực thực địa cao",
-      fullLabel: "Mức 1: Xác thực thực địa cao",
+      shortLabel: "Độ tin cậy cao",
+      fullLabel: "Độ tin cậy cao",
       tone: "ok",
       evidenceNotes,
     };
@@ -107,16 +107,16 @@ export function describeFieldEvidence(input: {
   if (level === 3) {
     return {
       level: 3,
-      shortLabel: "Cần cán bộ xác minh",
-      fullLabel: "Mức 3: Cần cán bộ HTX đối chiếu thực địa",
+      shortLabel: "Chờ cán bộ duyệt",
+      fullLabel: "Chờ cán bộ duyệt",
       tone: "warn",
       evidenceNotes,
     };
   }
   return {
     level: 2,
-    shortLabel: "Đã ghi nhận hợp lệ",
-    fullLabel: "Mức 2: Đã ghi nhận hợp lệ",
+    shortLabel: "Đã ghi nhận",
+    fullLabel: "Đã ghi nhận",
     tone: "neutral",
     evidenceNotes,
   };
@@ -392,10 +392,6 @@ function InAppCameraBody({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.48, color: "#5f6d66" }}>
-        Hướng ống kính vào gốc cây, cơi đọt, béc tưới hoặc nhãn chai thuốc tại vườn. Ảnh được nén nhẹ và tính mã kiểm chứng ngay trên điện thoại, hoạt động bình thường cả khi rẫy không có sóng 4G.
-      </p>
-
       {!cameraUnavailableReason ? (
         <div
           style={{
@@ -439,7 +435,7 @@ function InAppCameraBody({
               }}
             >
               <IosSpinner size={24} color="#ffffff" />
-              <span>Đang mở ống kính sau…</span>
+              <span>Đang mở máy ảnh…</span>
             </div>
           )}
           <div
@@ -457,7 +453,7 @@ function InAppCameraBody({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            Đã có {totalNow}/{maxFiles} ảnh
+            {totalNow}/{maxFiles} ảnh
           </div>
         </div>
       ) : (
@@ -502,8 +498,8 @@ function InAppCameraBody({
                 : remainingSlots <= 0
                   ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
                   : hasCapturedPhotos
-                    ? "Mở máy ảnh chụp thêm góc khác"
-                    : "Mở máy ảnh điện thoại để chụp"}
+                    ? "Chụp thêm ảnh"
+                    : "Mở máy ảnh"}
             </span>
           </label>
         </div>
@@ -532,7 +528,7 @@ function InAppCameraBody({
           }}
           disabled={capturing}
         >
-          {hasCapturedPhotos ? `Xong (${donePhotoCount} ảnh)` : "Đóng"}
+          {hasCapturedPhotos ? `Xong, ${donePhotoCount} ảnh` : "Đóng"}
         </button>
 
         {!cameraUnavailableReason && (
@@ -547,8 +543,8 @@ function InAppCameraBody({
               : remainingSlots <= 0
                 ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
                 : hasCapturedPhotos
-                  ? "Chụp thêm góc khác"
-                  : "Bấm chụp hiện trường"}
+                  ? "Chụp thêm"
+                  : "Chụp ảnh"}
           </button>
         )}
       </div>
@@ -569,7 +565,7 @@ function InAppCameraBody({
               const storageText = item.uploadedId
                 ? "đã tải sẵn"
                 : item.bgStatus === "uploading"
-                  ? "đang tải nền"
+                  ? "đang gửi"
                   : "đã lưu máy";
               const metaParts = [clockText, sizeText, storageText].filter(Boolean);
               const isConfirmingDelete = confirmDeleteKey === item.key;
@@ -658,7 +654,7 @@ export function FieldCameraCaptureModal({
   onClose: () => void;
 }) {
   return (
-    <Sheet title="Chụp ảnh hiện trường" className="pt-diary-sheet" onClose={onClose}>
+    <Sheet title="Chụp ảnh tại vườn" className="pt-diary-sheet" onClose={onClose}>
       <InAppCameraBody
         remainingSlots={remainingSlots}
         currentCount={currentCount}
@@ -719,7 +715,7 @@ export function IosPwaInstallGuideBanner() {
       aria-label="Hướng dẫn ghim ứng dụng ra Màn hình chính"
     >
       <div className="pt-pwa-guide-head">
-        <strong className="pt-pwa-guide-title">Ghim ra Màn hình chính</strong>
+        <strong className="pt-pwa-guide-title">Ghim ra màn hình</strong>
         <button
           type="button"
           className="pt-pwa-guide-dismiss"
@@ -729,7 +725,7 @@ export function IosPwaInstallGuideBanner() {
         </button>
       </div>
       <p className="pt-pwa-guide-desc">
-        Mở menu trình duyệt (dấu 3 chấm trên Android hoặc Chia sẻ trên iPhone), chọn Thêm vào Màn hình chính để ghi nhật ký an toàn ngay cả khi mất sóng.
+        Mở menu trình duyệt, chọn Thêm vào màn hình chính để dùng khi mất sóng.
       </p>
     </section>
   );

@@ -523,11 +523,9 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       const readKey = hashReminderReadKey(r.kind, r.title, r.date);
       const isRead = localReadKeys.includes(readKey);
       const prefix =
-        r.kind === "violation" || r.kind === "journal"
-          ? "Cảnh báo vi phạm: "
-          : r.kind === "schedule"
-            ? "Lịch kiểm tra: "
-            : "";
+        r.kind === "schedule"
+          ? "Lịch kiểm tra: "
+          : "";
       const title = prefix && !r.title.startsWith(prefix) ? `${prefix}${r.title}` : r.title;
       return {
         id,
@@ -622,7 +620,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
   }
 
   if (status === "loading") {
-    return <PageSkeleton label="Đang kiểm tra phiên đăng nhập…" />;
+    return <PageSkeleton label="Đang mở cổng…" />;
   }
 
   if (status !== "authenticated" || session?.user.role !== "farmer") {
@@ -941,7 +939,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       {passwordOpen && (
         <PortalChangePasswordSheet
           onSuccess={() => {
-            toast.exit(t("Đã đổi mật khẩu, vui lòng đăng nhập lại"));
+            toast.exit(t("Đã đổi mật khẩu"));
             setPasswordOpen(false);
             setProfileOpen(false);
             setSearchOpen(false);

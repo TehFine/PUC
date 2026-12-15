@@ -137,7 +137,7 @@ export default function LabTestCertificateModal({
         .then((url) => {
           if (active) setQrDataUrl(url);
         })
-        .catch(() => {});
+        .catch(() => { });
     }
     return () => {
       active = false;
@@ -247,21 +247,21 @@ export default function LabTestCertificateModal({
                 className={`cert-view-mode-btn ${effectiveViewMode === "both" ? "is-active" : ""}`}
                 onClick={() => setViewMode("both")}
               >
-                Song song 2 bản
+                Xem cả 2 bản
               </button>
               <button
                 type="button"
                 className={`cert-view-mode-btn ${effectiveViewMode === "system" ? "is-active" : ""}`}
                 onClick={() => setViewMode("system")}
               >
-                Phiếu A4 hệ thống
+                Phiếu điện tử
               </button>
               <button
                 type="button"
                 className={`cert-view-mode-btn ${effectiveViewMode === "original" ? "is-active" : ""}`}
                 onClick={() => setViewMode("original")}
               >
-                Bản PDF gốc
+                Bản chụp gốc
               </button>
             </div>
           ) : (
@@ -275,10 +275,10 @@ export default function LabTestCertificateModal({
                 className="cert-btn-action"
                 onClick={() => void handleDownloadPdf()}
                 disabled={downloading}
-                title="Tải file PDF phiếu trích xuất khổ A4 về máy"
+                title="Tải phiếu PDF khổ A4"
               >
                 <Download size={15} />
-                <span>{downloading ? "Đang tải…" : "Tải PDF phiếu A4"}</span>
+                <span>{downloading ? "Đang tải…" : "Tải phiếu PDF"}</span>
               </button>
             )}
             <button
@@ -305,329 +305,329 @@ export default function LabTestCertificateModal({
 
         {/* 1. BẢN DESKTOP & PRINT: 1 TỜ GIẤY A4 CHUẨN PHẲNG (790 x 1117) */}
         {showSystemA4 && (
-        <div className="cert-paper-shadow-wrap cert-desktop-only">
-          <div ref={paperRef} className="cert-paper">
-            <div className="cert-watermark" aria-hidden="true">
-              <WatermarkStamp
-                topText="HTX NÔNG NGHIỆP CƯ NÉ"
-                centerText={watermarkCenterText}
-                bottomText="ĐỐI CHIẾU BẢN SCAN LAB"
-              />
-            </div>
+          <div className="cert-paper-shadow-wrap cert-desktop-only">
+            <div ref={paperRef} className="cert-paper">
+              <div className="cert-watermark" aria-hidden="true">
+                <WatermarkStamp
+                  topText="HTX NÔNG NGHIỆP CƯ NÉ"
+                  centerText={watermarkCenterText}
+                  bottomText="ĐỐI CHIẾU BẢN SCAN LAB"
+                />
+              </div>
 
-            <div className="cert-header-row">
-              <div className="cert-org-col">
-                <div className="cert-org-text">
-                  <div className="cert-ministry">
-                    HỆ THỐNG QUẢN LÝ VÙNG TRỒNG VÀ TRUY XUẤT NGUỒN GỐC PUC
+              <div className="cert-header-row">
+                <div className="cert-org-col">
+                  <div className="cert-org-text">
+                    <div className="cert-ministry">
+                      HỆ THỐNG QUẢN LÝ VÙNG TRỒNG VÀ TRUY XUẤT NGUỒN GỐC PUC
+                    </div>
+                    <div className="cert-center-name">
+                      HỢP TÁC XÃ NÔNG NGHIỆP CƯ NÉ - XÃ KRÔNG BÚK, TỈNH ĐẮK LẮK
+                    </div>
+                    <div className="cert-lab-branch">
+                      Đơn vị thử nghiệm thực hiện: {test.lab}
+                      {test.labAccreditationCode ? `, ${test.labAccreditationCode}` : ""}
+                    </div>
                   </div>
-                  <div className="cert-center-name">
-                    HỢP TÁC XÃ NÔNG NGHIỆP CƯ NÉ - XÃ KRÔNG BÚK, TỈNH ĐẮK LẮK
+                </div>
+
+                <div className="cert-meta-col">
+                  <div className="cert-doc-number">
+                    <span>Số hồ sơ: </span>
+                    <strong>
+                      LAB-{test.code}/PKN-{year}
+                    </strong>
                   </div>
-                  <div className="cert-lab-branch">
-                    Đơn vị thử nghiệm thực hiện: {test.lab}
-                    {test.labAccreditationCode ? `, ${test.labAccreditationCode}` : ""}
+                  <div className="cert-puc-code">
+                    <span>Mã PUC: </span>
+                    <strong>{pucCodeDisplay}</strong>
                   </div>
-                </div>
-              </div>
-
-              <div className="cert-meta-col">
-                <div className="cert-doc-number">
-                  <span>Số hồ sơ: </span>
-                  <strong>
-                    LAB-{test.code}/PKN-{year}
-                  </strong>
-                </div>
-                <div className="cert-puc-code">
-                  <span>Mã PUC: </span>
-                  <strong>{pucCodeDisplay}</strong>
-                </div>
-                {qrDataUrl && (
-                  <a
-                    href={`/trace/${encodeURIComponent(plotCode)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="cert-qr-wrap"
-                    style={{ textDecoration: "none", color: "inherit", cursor: "pointer" }}
-                    title={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plotCode}`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={qrDataUrl} alt="Mã QR tra cứu truy xuất" className="cert-qr-img" />
-                    <span className="cert-qr-caption">Quét tra cứu thửa</span>
-                  </a>
-                )}
-              </div>
-            </div>
-
-            <div className="cert-double-divider" />
-
-            <div className="cert-title-section">
-              <h1 className="cert-main-title">PHIẾU TRÍCH XUẤT KẾT QUẢ KIỂM NGHIỆM</h1>
-              <h2 className="cert-sub-title">CHẤT LƯỢNG NÔNG SẢN VÀ DƯ LƯỢNG THUỐC BVTV</h2>
-              <div className="cert-protocol-badge">
-                (Theo Nghị định thư GACC Lệnh 248/249 và Quy chuẩn Kỹ thuật Quốc gia VietGAP)
-              </div>
-            </div>
-
-            <div className="cert-info-block">
-              <div className="cert-info-grid">
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Tên chủ hộ sản xuất:</span>
-                  <span className="cert-val cert-bold">{householdName}</span>
-                </div>
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Mã số vùng trồng (PUC) và Thửa:</span>
-                  <span className="cert-val cert-bold">
-                    {hasRealPuc
-                      ? `${pucCodeDisplay} - Thửa ${plotCode}`
-                      : `Thửa ${plotCode} (Mã PUC: Chưa cập nhật)`}
-                  </span>
-                </div>
-
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Địa chỉ canh tác:</span>
-                  <span className="cert-val">{cultivationAddress}</span>
-                </div>
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Đối tượng mẫu thử:</span>
-                  <span className="cert-val">
-                    Quả sầu riêng tươi (<em>Durio zibethinus</em> - Monthong, Ri6)
-                  </span>
-                </div>
-
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Đơn vị quản lý gửi mẫu:</span>
-                  <span className="cert-val">Ban Kiểm soát Kỹ thuật HTX Nông nghiệp Cư Né</span>
-                </div>
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Ngày lấy mẫu:</span>
-                  <span className="cert-val cert-bold">{formatDate(test.sampledOn)}</span>
-                </div>
-
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Đơn vị kiểm nghiệm (Lab):</span>
-                  <span className="cert-val">{test.lab}</span>
-                </div>
-                <div className="cert-info-row">
-                  <span className="cert-lbl">Mã nhận diện mẫu thử:</span>
-                  <span className="cert-val">Mẫu đại diện nguyên quả, mã hồ sơ {test.code}</span>
-                </div>
-
-                <div className="cert-info-row cert-col-full">
-                  <span className="cert-lbl">Chỉ tiêu theo dõi:</span>
-                  <span className="cert-val">
-                    Kim loại nặng Cadimi (Cd), Tổng dư lượng BVTV, Hoạt chất cấm Chlorpyrifos, Phẩm
-                    nhuộm Vàng O (Auramine O).
-                  </span>
-                </div>
-
-                <div className="cert-info-row cert-col-full">
-                  <span className="cert-lbl">Phương pháp phân tích tham chiếu:</span>
-                  <span className="cert-val">
-                    Sắc ký khí và lỏng khối phổ (GC-MS/MS, LC-MS/MS), Quang phổ hấp thụ nguyên tử
-                    AAS (AOAC 2007.01, TCVN 7602:2007).
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="cert-table-section">
-              <div className="cert-table-heading">
-                <strong>KẾT QUẢ THỬ NGHIỆM:</strong>
-              </div>
-
-              <div className="cert-table-wrapper">
-                <table className="cert-table">
-                  <thead>
-                    <tr>
-                      <th style={{ width: "5%" }}>STT</th>
-                      <th style={{ width: "32%" }}>TÊN CHỈ TIÊU KIỂM NGHIỆM</th>
-                      <th style={{ width: "23%" }}>PHƯƠNG PHÁP THỬ</th>
-                      <th style={{ width: "10%" }}>ĐƠN VỊ</th>
-                      <th style={{ width: "14%" }}>KẾT QUẢ</th>
-                      <th style={{ width: "16%" }}>NGƯỠNG CHO PHÉP</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td className="text-center">01</td>
-                      <td>
-                        <strong>Hàm lượng Cadimi (Cd)</strong>
-                        <div className="cert-sub-note">Kim loại nặng theo Lệnh 248/249</div>
-                      </td>
-                      <td>TCVN 7602:2007 (F-AAS)</td>
-                      <td className="text-center">mg/kg</td>
-                      <td className="text-center font-bold">
-                        <span className={isCadmiumPass ? "val-ok" : "val-exceed"}>
-                          {test.cdMgKg}
-                        </span>
-                      </td>
-                      <td className="text-center">
-                        &le; 0.05 mg/kg
-                        <div className="cert-tag-pass">&le; GACC</div>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td className="text-center">02</td>
-                      <td>
-                        <strong>Tổng dư lượng hóa chất BVTV</strong>
-                        <div className="cert-sub-note">Nhóm Phospho &amp; Cúc tổng hợp</div>
-                      </td>
-                      <td>AOAC 2007.01 (LC-MS/MS)</td>
-                      <td className="text-center">mg/kg</td>
-                      <td className="text-center font-bold">
-                        <span className={isResiduePass ? "val-ok" : "val-exceed"}>
-                          {test.residueMgKg}
-                        </span>
-                      </td>
-                      <td className="text-center">
-                        &le; 0.10 mg/kg
-                        <div className="cert-tag-pass">VietGAP</div>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td className="text-center">03</td>
-                      <td>
-                        <strong>Hoạt chất Chlorpyrifos Ethyl</strong>
-                        <div className="cert-sub-note">Danh mục cấm theo TT 10/2024</div>
-                      </td>
-                      <td>TCVN 8938:2011 (GC-MS)</td>
-                      <td className="text-center">mg/kg</td>
-                      <td className="text-center font-bold">
-                        <span className={isChlorpyrifosPass ? "val-ok" : "val-exceed"}>
-                          {chlorpyrifosDisplay}
-                        </span>
-                      </td>
-                      <td className="text-center">
-                        KPH (Cấm tuyệt đối)
-                        <div className="cert-tag-zero">LOD: 0.01</div>
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <td className="text-center">04</td>
-                      <td>
-                        <strong>Chất cấm Vàng O (Auramine O)</strong>
-                        <div className="cert-sub-note">Phẩm nhuộm công nghiệp cấm</div>
-                      </td>
-                      <td>Phương pháp LC-MS/MS</td>
-                      <td className="text-center">Định tính</td>
-                      <td className="text-center font-bold">
-                        <span className={isYellowOPass ? "val-ok" : "val-exceed"}>
-                          {yellowODisplay}
-                        </span>
-                      </td>
-                      <td className="text-center">
-                        Âm tính (Cấm tuyệt đối)
-                        <div className="cert-tag-zero">Zero-tolerance</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="cert-conclusion-block">
-              <div className="cert-conclusion-line">
-                <span className="cert-concl-title">KẾT LUẬN ĐỐI CHIẾU NGƯỠNG: </span>
-                {isPass ? (
-                  <strong className="cert-concl-pass">
-                    Mẫu sầu riêng ĐẠT NGƯỠNG AN TOÀN VỆ SINH THỰC PHẨM theo tiêu chí theo dõi vùng
-                    trồng xuất khẩu sang thị trường Trung Quốc (Lệnh 248/249 GACC và tiêu chuẩn
-                    VietGAP).
-                  </strong>
-                ) : (
-                  <strong className="cert-concl-fail">
-                    MẪU KIỂM NGHIỆM KHÔNG ĐẠT NGƯỠNG AN TOÀN. Tồn tại chỉ số vượt mức cho phép, tạm
-                    dừng thu hoạch tại thửa {plotCode} để xử lý khoanh vùng.
-                  </strong>
-                )}
-              </div>
-
-              <div className="cert-notes-line">
-                <span className="cert-notes-lbl">Ghi chú: </span>
-                <em>
-                  (1) KPH: Không phát hiện (dưới giới hạn định lượng LOD = 0.01 mg/kg). (2) Số liệu
-                  trên được trích xuất nguyên trạng từ hồ sơ mẫu {test.code} ghi nhận trên hệ thống
-                  PUC của HTX Nông nghiệp Cư Né.
-                </em>
-              </div>
-
-              <div className="cert-dispatch-time">
-                <span>Ngày lấy mẫu ghi nhận: </span>
-                <strong>{formatDate(test.sampledOn)}</strong>
-              </div>
-            </div>
-
-            <div className="cert-verify-summary-box">
-              <div className="cert-verify-summary-head">
-                THÔNG TIN ĐỐI CHIẾU PHIẾU KẾT QUẢ GỐC CỦA PHÒNG THỬ NGHIỆM
-              </div>
-              <div className="cert-verify-summary-grid">
-                <div className="cert-verify-summary-item">
-                  <span className="cert-verify-lbl">Đơn vị thử nghiệm thực hiện:</span>
-                  <strong className="cert-verify-val">
-                    {test.lab}
-                    {test.labAccreditationCode ? `, ${test.labAccreditationCode}` : ""}
-                  </strong>
-                </div>
-                <div className="cert-verify-summary-item">
-                  <span className="cert-verify-lbl">Ngày lấy mẫu kiểm định:</span>
-                  <strong className="cert-verify-val">{formatDate(test.sampledOn)}</strong>
-                </div>
-                <div className="cert-verify-summary-item">
-                  <span className="cert-verify-lbl">Mã đối chiếu phòng Lab:</span>
-                  <strong className="cert-verify-val">
-                    {test.externalVerifyCode || "Đối chiếu theo số phiếu gốc"}
-                  </strong>
-                </div>
-              </div>
-              <div className="cert-verify-summary-note">
-                Tài liệu này là bản trích xuất dữ liệu từ Hệ thống Quản lý Vùng trồng PUC của HTX
-                Nông nghiệp Cư Né, không thay thế chữ ký và con dấu pháp nhân trên phiếu kết quả
-                gốc. Khi làm thủ tục kiểm dịch hoặc thông quan, vui lòng đối chiếu trực tiếp bản
-                scan PDF gốc do phòng thử nghiệm ISO/IEC 17025 phát hành
-                {safeScanUrl ? (
-                  <>
-                    {" "}(
-                    <button
-                      type="button"
-                      onClick={scrollToOriginalPdf}
-                      className="cert-verify-inline-link no-print"
-                      style={{
-                        border: "none",
-                        background: "none",
-                        padding: 0,
-                        font: "inherit",
-                        cursor: "pointer",
-                      }}
+                  {qrDataUrl && (
+                    <a
+                      href={`/trace/${encodeURIComponent(plotCode)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-qr-wrap"
+                      style={{ textDecoration: "none", color: "inherit", cursor: "pointer" }}
+                      title={`Bấm vào mã QR để mở trang truy xuất nguồn gốc thửa ${plotCode}`}
                     >
-                      xem bản PDF gốc đính kèm bên dưới
-                    </button>
-                    ).
-                  </>
-                ) : (
-                  "."
-                )}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={qrDataUrl} alt="Mã QR tra cứu truy xuất" className="cert-qr-img" />
+                      <span className="cert-qr-caption">Quét tra cứu thửa</span>
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="cert-footer-row">
-              <div>
-                Đơn vị quản lý hồ sơ:{" "}
-                <strong>HTX Nông nghiệp Cư Né - Xã Krông Búk, Tỉnh Đắk Lắk</strong>
+              <div className="cert-double-divider" />
+
+              <div className="cert-title-section">
+                <h1 className="cert-main-title">PHIẾU TRÍCH XUẤT KẾT QUẢ KIỂM NGHIỆM</h1>
+                <h2 className="cert-sub-title">CHẤT LƯỢNG NÔNG SẢN VÀ DƯ LƯỢNG THUỐC BVTV</h2>
+                <div className="cert-protocol-badge">
+                  (Theo Nghị định thư GACC Lệnh 248/249 và Quy chuẩn Kỹ thuật Quốc gia VietGAP)
+                </div>
               </div>
-              <div className="cert-security-hash">
-                <span>Mã hồ sơ: </span>
-                <code>
-                  LAB-{test.code}/PKN-{year}
-                </code>
+
+              <div className="cert-info-block">
+                <div className="cert-info-grid">
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Tên chủ hộ sản xuất:</span>
+                    <span className="cert-val cert-bold">{householdName}</span>
+                  </div>
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Mã số vùng trồng (PUC) và Thửa:</span>
+                    <span className="cert-val cert-bold">
+                      {hasRealPuc
+                        ? `${pucCodeDisplay} - Thửa ${plotCode}`
+                        : `Thửa ${plotCode} (Mã PUC: Chưa cập nhật)`}
+                    </span>
+                  </div>
+
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Địa chỉ canh tác:</span>
+                    <span className="cert-val">{cultivationAddress}</span>
+                  </div>
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Đối tượng mẫu thử:</span>
+                    <span className="cert-val">
+                      Quả sầu riêng tươi (<em>Durio zibethinus</em> - Monthong, Ri6)
+                    </span>
+                  </div>
+
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Đơn vị quản lý gửi mẫu:</span>
+                    <span className="cert-val">Ban Kiểm soát Kỹ thuật HTX Nông nghiệp Cư Né</span>
+                  </div>
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Ngày lấy mẫu:</span>
+                    <span className="cert-val cert-bold">{formatDate(test.sampledOn)}</span>
+                  </div>
+
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Đơn vị kiểm nghiệm (Lab):</span>
+                    <span className="cert-val">{test.lab}</span>
+                  </div>
+                  <div className="cert-info-row">
+                    <span className="cert-lbl">Mã nhận diện mẫu thử:</span>
+                    <span className="cert-val">Mẫu đại diện nguyên quả, mã hồ sơ {test.code}</span>
+                  </div>
+
+                  <div className="cert-info-row cert-col-full">
+                    <span className="cert-lbl">Chỉ tiêu theo dõi:</span>
+                    <span className="cert-val">
+                      Kim loại nặng Cadimi (Cd), Tổng dư lượng BVTV, Hoạt chất cấm Chlorpyrifos, Phẩm
+                      nhuộm Vàng O (Auramine O).
+                    </span>
+                  </div>
+
+                  <div className="cert-info-row cert-col-full">
+                    <span className="cert-lbl">Phương pháp phân tích tham chiếu:</span>
+                    <span className="cert-val">
+                      Sắc ký khí và lỏng khối phổ (GC-MS/MS, LC-MS/MS), Quang phổ hấp thụ nguyên tử
+                      AAS (AOAC 2007.01, TCVN 7602:2007).
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="cert-table-section">
+                <div className="cert-table-heading">
+                  <strong>KẾT QUẢ THỬ NGHIỆM:</strong>
+                </div>
+
+                <div className="cert-table-wrapper">
+                  <table className="cert-table">
+                    <thead>
+                      <tr>
+                        <th style={{ width: "5%" }}>STT</th>
+                        <th style={{ width: "32%" }}>TÊN CHỈ TIÊU KIỂM NGHIỆM</th>
+                        <th style={{ width: "23%" }}>PHƯƠNG PHÁP THỬ</th>
+                        <th style={{ width: "10%" }}>ĐƠN VỊ</th>
+                        <th style={{ width: "14%" }}>KẾT QUẢ</th>
+                        <th style={{ width: "16%" }}>NGƯỠNG CHO PHÉP</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="text-center">01</td>
+                        <td>
+                          <strong>Hàm lượng Cadimi (Cd)</strong>
+                          <div className="cert-sub-note">Kim loại nặng theo Lệnh 248/249</div>
+                        </td>
+                        <td>TCVN 7602:2007 (F-AAS)</td>
+                        <td className="text-center">mg/kg</td>
+                        <td className="text-center font-bold">
+                          <span className={isCadmiumPass ? "val-ok" : "val-exceed"}>
+                            {test.cdMgKg}
+                          </span>
+                        </td>
+                        <td className="text-center">
+                          &le; 0.05 mg/kg
+                          <div className="cert-tag-pass">&le; GACC</div>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="text-center">02</td>
+                        <td>
+                          <strong>Tổng dư lượng hóa chất BVTV</strong>
+                          <div className="cert-sub-note">Nhóm Phospho &amp; Cúc tổng hợp</div>
+                        </td>
+                        <td>AOAC 2007.01 (LC-MS/MS)</td>
+                        <td className="text-center">mg/kg</td>
+                        <td className="text-center font-bold">
+                          <span className={isResiduePass ? "val-ok" : "val-exceed"}>
+                            {test.residueMgKg}
+                          </span>
+                        </td>
+                        <td className="text-center">
+                          &le; 0.10 mg/kg
+                          <div className="cert-tag-pass">VietGAP</div>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="text-center">03</td>
+                        <td>
+                          <strong>Hoạt chất Chlorpyrifos Ethyl</strong>
+                          <div className="cert-sub-note">Danh mục cấm theo TT 10/2024</div>
+                        </td>
+                        <td>TCVN 8938:2011 (GC-MS)</td>
+                        <td className="text-center">mg/kg</td>
+                        <td className="text-center font-bold">
+                          <span className={isChlorpyrifosPass ? "val-ok" : "val-exceed"}>
+                            {chlorpyrifosDisplay}
+                          </span>
+                        </td>
+                        <td className="text-center">
+                          KPH (Cấm tuyệt đối)
+                          <div className="cert-tag-zero">LOD: 0.01</div>
+                        </td>
+                      </tr>
+
+                      <tr>
+                        <td className="text-center">04</td>
+                        <td>
+                          <strong>Chất cấm Vàng O (Auramine O)</strong>
+                          <div className="cert-sub-note">Phẩm nhuộm công nghiệp cấm</div>
+                        </td>
+                        <td>Phương pháp LC-MS/MS</td>
+                        <td className="text-center">Định tính</td>
+                        <td className="text-center font-bold">
+                          <span className={isYellowOPass ? "val-ok" : "val-exceed"}>
+                            {yellowODisplay}
+                          </span>
+                        </td>
+                        <td className="text-center">
+                          Âm tính (Cấm tuyệt đối)
+                          <div className="cert-tag-zero">Zero-tolerance</div>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div className="cert-conclusion-block">
+                <div className="cert-conclusion-line">
+                  <span className="cert-concl-title">KẾT LUẬN ĐỐI CHIẾU NGƯỠNG: </span>
+                  {isPass ? (
+                    <strong className="cert-concl-pass">
+                      Mẫu sầu riêng ĐẠT NGƯỠNG AN TOÀN VỆ SINH THỰC PHẨM theo tiêu chí theo dõi vùng
+                      trồng xuất khẩu sang thị trường Trung Quốc (Lệnh 248/249 GACC và tiêu chuẩn
+                      VietGAP).
+                    </strong>
+                  ) : (
+                    <strong className="cert-concl-fail">
+                      MẪU KIỂM NGHIỆM KHÔNG ĐẠT NGƯỠNG AN TOÀN. Tồn tại chỉ số vượt mức cho phép, tạm
+                      dừng thu hoạch tại thửa {plotCode} để xử lý khoanh vùng.
+                    </strong>
+                  )}
+                </div>
+
+                <div className="cert-notes-line">
+                  <span className="cert-notes-lbl">Ghi chú: </span>
+                  <em>
+                    (1) KPH: Không phát hiện (dưới giới hạn định lượng LOD = 0.01 mg/kg). (2) Số liệu
+                    trên được trích xuất nguyên trạng từ hồ sơ mẫu {test.code} ghi nhận trên hệ thống
+                    PUC của HTX Nông nghiệp Cư Né.
+                  </em>
+                </div>
+
+                <div className="cert-dispatch-time">
+                  <span>Ngày lấy mẫu ghi nhận: </span>
+                  <strong>{formatDate(test.sampledOn)}</strong>
+                </div>
+              </div>
+
+              <div className="cert-verify-summary-box">
+                <div className="cert-verify-summary-head">
+                  THÔNG TIN ĐỐI CHIẾU PHIẾU KẾT QUẢ GỐC CỦA PHÒNG THỬ NGHIỆM
+                </div>
+                <div className="cert-verify-summary-grid">
+                  <div className="cert-verify-summary-item">
+                    <span className="cert-verify-lbl">Đơn vị thử nghiệm thực hiện:</span>
+                    <strong className="cert-verify-val">
+                      {test.lab}
+                      {test.labAccreditationCode ? `, ${test.labAccreditationCode}` : ""}
+                    </strong>
+                  </div>
+                  <div className="cert-verify-summary-item">
+                    <span className="cert-verify-lbl">Ngày lấy mẫu kiểm định:</span>
+                    <strong className="cert-verify-val">{formatDate(test.sampledOn)}</strong>
+                  </div>
+                  <div className="cert-verify-summary-item">
+                    <span className="cert-verify-lbl">Mã đối chiếu phòng Lab:</span>
+                    <strong className="cert-verify-val">
+                      {test.externalVerifyCode || "Đối chiếu theo số phiếu gốc"}
+                    </strong>
+                  </div>
+                </div>
+                <div className="cert-verify-summary-note">
+                  Tài liệu này là bản trích xuất dữ liệu từ Hệ thống Quản lý Vùng trồng PUC của HTX
+                  Nông nghiệp Cư Né, không thay thế chữ ký và con dấu pháp nhân trên phiếu kết quả
+                  gốc. Khi làm thủ tục kiểm dịch hoặc thông quan, vui lòng đối chiếu trực tiếp bản
+                  scan PDF gốc do phòng thử nghiệm ISO/IEC 17025 phát hành
+                  {safeScanUrl ? (
+                    <>
+                      {" "}(
+                      <button
+                        type="button"
+                        onClick={scrollToOriginalPdf}
+                        className="cert-verify-inline-link no-print"
+                        style={{
+                          border: "none",
+                          background: "none",
+                          padding: 0,
+                          font: "inherit",
+                          cursor: "pointer",
+                        }}
+                      >
+                        xem bản PDF gốc đính kèm bên dưới
+                      </button>
+                      ).
+                    </>
+                  ) : (
+                    "."
+                  )}
+                </div>
+              </div>
+
+              <div className="cert-footer-row">
+                <div>
+                  Đơn vị quản lý hồ sơ:{" "}
+                  <strong>HTX Nông nghiệp Cư Né - Xã Krông Búk, Tỉnh Đắk Lắk</strong>
+                </div>
+                <div className="cert-security-hash">
+                  <span>Mã hồ sơ: </span>
+                  <code>
+                    LAB-{test.code}/PKN-{year}
+                  </code>
+                </div>
               </div>
             </div>
           </div>
-        </div>
         )}
 
         {/* 2. BẢN MOBILE (< 760PX): 2 TỜ GIẤY CHUẨN TỶ LỆ A4 (210 : 297) LIỀN MẠCH */}

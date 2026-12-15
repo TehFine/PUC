@@ -35,7 +35,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "home",
     label: "Trang chủ",
-    desc: "Tổng quan nông hộ và nhắc nhở.",
+    desc: "Tổng quan, nhắc việc",
     icon: HouseCircleCheckIcon,
     color: "#111827",
     activeColor: "#e05a2b",
@@ -45,7 +45,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "diary",
     label: "Nhật ký",
-    desc: "Ghi chép canh tác và phun thuốc.",
+    desc: "Ghi việc chăm vườn",
     icon: DocumentWriterIcon,
     color: "#111827",
     activeColor: "#e05a2b",
@@ -55,7 +55,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "plots",
     label: "Thửa đất",
-    desc: "Bản đồ ranh giới các thửa vườn.",
+    desc: "Bản đồ, biển QR",
     icon: LandLayerLocationIcon,
     color: "#111827",
     activeColor: "#e05a2b",
@@ -65,7 +65,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "learn",
     label: "Kiến thức",
-    desc: "Tra cứu thuốc BVTV, phân bón và giống cây.",
+    desc: "Quy trình, vật tư",
     icon: BrainQuestionMarkIcon,
     color: "#111827",
     activeColor: "#e05a2b",
@@ -75,7 +75,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "inspection",
     label: "Kiểm nghiệm",
-    desc: "Lịch lấy mẫu và phiếu kiểm định.",
+    desc: "Phiếu mẫu, lịch hẹn",
     icon: AuditIcon,
     color: "#111827",
     activeColor: "#e05a2b",
@@ -85,7 +85,7 @@ export const NAV_ITEMS: NavItemConfig[] = [
   {
     id: "stamps",
     label: "Thu hoạch",
-    desc: "Theo dõi lô xuất kho và tem truy xuất.",
+    desc: "Lô hàng, mã QR",
     icon: QrTagIcon,
     color: "#111827",
     activeColor: "#e05a2b",

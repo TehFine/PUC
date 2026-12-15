@@ -165,16 +165,16 @@ export function VarietyDetailModal({
       <div className="pt-pesticide-header-info">
         <div className="pt-modal-meta-stack">
           <span className={`pt-modal-meta-line ${isExport || isPremium ? "is-ok" : "is-warn"}`}>
-            {isExport ? "Chuẩn xuất khẩu GACC & VietGAP" : "Khuyến khích mở rộng vùng trồng"}
+            {isExport ? "Chuẩn xuất khẩu" : "Giống khuyến khích"}
           </span>
           <span className="pt-modal-meta-sub">
             {item.category === "export"
-              ? "Giống xuất khẩu chủ lực"
+              ? "Giống xuất khẩu"
               : item.category === "native"
-                ? "Giống bản địa chất lượng cao"
+                ? "Giống bản địa"
                 : item.category === "premium"
-                  ? "Giống nhập khẩu cao cấp"
-                  : "Giống mới tiềm năng"}
+                  ? "Giống cao cấp"
+                  : "Giống mới"}
           </span>
         </div>
         <h3 className="pt-pesticide-modal-title">{item.name}</h3>
@@ -185,13 +185,13 @@ export function VarietyDetailModal({
 
       <div className="pt-pesticide-efficacy-card">
         <div className="pt-efficacy-row">
-          <span className="pt-efficacy-label">Đặc tính chất lượng nổi bật</span>
+          <span className="pt-efficacy-label">Đặc tính giống</span>
           <p className="pt-efficacy-desc">{item.description}</p>
         </div>
 
         {item.morphology && item.morphology.length > 0 && (
           <div className="pt-efficacy-row">
-            <span className="pt-efficacy-label">Đặc điểm hình thái & Nhận diện quả</span>
+            <span className="pt-efficacy-label">Cách nhận diện trái</span>
             <ul className="pt-efficacy-bullet-list">
               {item.morphology.map((m, idx) => (
                 <li key={idx} className="pt-efficacy-bullet-item">
@@ -203,7 +203,7 @@ export function VarietyDetailModal({
         )}
 
         <div className="pt-efficacy-timing">
-          <span>Màu sắc cơm & Múi:</span>
+          <span>Màu cơm:</span>
           <strong>{item.fleshColor || "Vàng đậm, cơm dày hạt lép"}</strong>
         </div>
 
@@ -214,41 +214,40 @@ export function VarietyDetailModal({
 
         <div className="pt-efficacy-timing">
           <span>Độ ngọt Brix:</span>
-          <strong style={{ color: "#2563eb" }}>{item.brix || "32 – 36%"}</strong>
+          <strong style={{ color: "#2563eb" }}>{item.brix || "32 - 36%"}</strong>
         </div>
       </div>
 
       <div className="pt-pesticide-modal-specs">
-        <h4 className="pt-pesticide-modal-section-title">Thông số nông học & Năng suất</h4>
+        <h4 className="pt-pesticide-modal-section-title">Thông số giống</h4>
         <div className="pt-pesticide-specs-grid">
           <div className="pt-pesticide-spec-card">
             <span className="pt-pesticide-spec-label">Trọng lượng trái</span>
-            <strong className="pt-pesticide-spec-value">{item.weightRange || "2.5 – 4.5 kg/trái"}</strong>
-            <span className="pt-pesticide-spec-hint">Chuẩn loại 1 xuất khẩu</span>
+            <strong className="pt-pesticide-spec-value">{item.weightRange || "2.5 - 4.5 kg/trái"}</strong>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Thời gian sinh trưởng</span>
+            <span className="pt-pesticide-spec-label">Tuổi cắt trái</span>
             <strong className="pt-pesticide-spec-value pt-spec-highlight">
-              {item.harvestYears || "110 – 125 ngày"}
+              {item.harvestYears || "110 - 125 ngày"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Từ ngày xả nhụy đến cắt già</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
             <span className="pt-pesticide-spec-label">Năng suất bình quân</span>
             <strong className="pt-pesticide-spec-value">
-              {item.yieldPerHa || "18 – 25 tấn/ha"}
+              {item.yieldPerHa || "18 - 25 tấn/ha"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Giai đoạn kinh doanh ổn định</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Tiềm năng thị trường</span>
+            <span className="pt-pesticide-spec-label">Thị trường</span>
             <strong className="pt-pesticide-spec-value">
-              {isExport ? "Xuất khẩu số 1 TQ" : isPremium ? "Giá bán vượt trội" : "Tiêu thụ nội địa mạnh"}
+              {isExport ? "Chủ lực xuất khẩu" : isPremium ? "Giá bán cao" : "Ưa chuộng nội địa"}
             </strong>
-            <span className="pt-pesticide-spec-hint">{item.marketPotential || "Được thị trường ưa chuộng"}</span>
+            {item.marketPotential ? (
+              <span className="pt-pesticide-spec-hint">{item.marketPotential}</span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -256,35 +255,26 @@ export function VarietyDetailModal({
       {item.farmingTechniques && (
         <div className="pt-instruction-dosage-box">
           <div className="pt-instruction-title">
-            <span>Kỹ thuật canh tác & Chăm sóc giống sầu riêng</span>
+            <span>Kỹ thuật chăm sóc</span>
           </div>
           <div className="pt-instruction-item">
-            <span className="pt-instruction-step-lbl">Mật độ & Khoảng cách trồng:</span>
+            <span className="pt-instruction-step-lbl">Khoảng cách trồng:</span>
             <span className="pt-instruction-step-val">{item.farmingTechniques.density}</span>
           </div>
           <div className="pt-instruction-item">
-            <span className="pt-instruction-step-lbl">Kỹ thuật thụ phấn bổ sung:</span>
+            <span className="pt-instruction-step-lbl">Thụ phấn:</span>
             <span className="pt-instruction-step-val">{item.farmingTechniques.pollination}</span>
           </div>
           <div className="pt-instruction-item">
-            <span className="pt-instruction-step-lbl">Quy trình tỉa hoa & Nuôi trái:</span>
+            <span className="pt-instruction-step-lbl">Tỉa bông, nuôi trái:</span>
             <span className="pt-instruction-step-val">{item.farmingTechniques.thinning}</span>
           </div>
           <div className="pt-instruction-item">
-            <span className="pt-instruction-step-lbl">Lưu ý sinh lý & Phòng sượng cơm:</span>
+            <span className="pt-instruction-step-lbl">Phòng sượng cơm:</span>
             <span className="pt-instruction-step-val">{item.farmingTechniques.specialNotes}</span>
           </div>
         </div>
       )}
-
-      <div className="pt-pesticide-alert-box pt-pesticide-alert-allowed">
-        <div className="pt-pesticide-alert-content">
-          <strong>Khuyến cáo đăng ký Mã số vùng trồng PUC xuất khẩu</strong>
-          <p>
-            Giống {item.name} đã được cấp phép trong danh mục cây trồng được bảo hộ và đủ điều kiện cấp mã số vùng trồng xuất khẩu chính ngạch sang Trung Quốc theo Lệnh 248/249 GACC. Bà con cần lưu ý ghi chép nhật ký nông hộ từ giai đoạn thụ phấn đến thu hoạch để phục vụ truy xuất nguồn gốc.
-          </p>
-        </div>
-      </div>
 
       <div className="pt-training-modal-actions">
         <button
@@ -293,7 +283,7 @@ export function VarietyDetailModal({
           style={{ width: "100%", justifyContent: "center" }}
           onClick={closeModal}
         >
-          Đã hiểu & Đóng
+          Đóng
         </button>
       </div>
     </div>
@@ -386,7 +376,7 @@ export function VarietiesList() {
     <section className="pt-pest-section" aria-labelledby="variety-heading">
       <div className="pt-pest-header">
         <h2 id="variety-heading" className="pt-pest-title">
-          Danh mục giống sầu riêng
+          Giống sầu riêng
         </h2>
       </div>
 
@@ -396,10 +386,10 @@ export function VarietiesList() {
           <input
             className="pt-pest-search-input"
             type="search"
-            placeholder="Tìm theo tên giống, xuất xứ hoặc đặc tính cơm..."
+            placeholder="Tìm tên giống..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm kiếm giống sầu riêng"
+            aria-label="Tìm giống sầu riêng"
           />
           {query && (
             <button
@@ -426,28 +416,28 @@ export function VarietiesList() {
             className={`pt-pest-filter-chip is-export ${categoryFilter === "export" ? "is-active" : ""}`}
             onClick={() => setCategoryFilter("export")}
           >
-            Xuất khẩu chủ lực <span className="pt-pest-filter-count">{counts.export}</span>
+            Xuất khẩu <span className="pt-pest-filter-count">{counts.export}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-native ${categoryFilter === "native" ? "is-active" : ""}`}
             onClick={() => setCategoryFilter("native")}
           >
-            Bản địa chất lượng <span className="pt-pest-filter-count">{counts.native}</span>
+            Bản địa <span className="pt-pest-filter-count">{counts.native}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-premium ${categoryFilter === "premium" ? "is-active" : ""}`}
             onClick={() => setCategoryFilter("premium")}
           >
-            Nhập khẩu cao cấp <span className="pt-pest-filter-count">{counts.premium}</span>
+            Cao cấp <span className="pt-pest-filter-count">{counts.premium}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-new ${categoryFilter === "new" ? "is-active" : ""}`}
             onClick={() => setCategoryFilter("new")}
           >
-            Giống mới tiềm năng <span className="pt-pest-filter-count">{counts.new}</span>
+            Giống mới <span className="pt-pest-filter-count">{counts.new}</span>
           </button>
         </FadeFilterBar>
 
@@ -498,12 +488,12 @@ export function VarietiesList() {
         />
 
         {shown.length === 0 && (
-          <EmptyState icon="search" variant="seedling">Không tìm thấy giống sầu riêng phù hợp với tiêu chí lọc.</EmptyState>
+          <EmptyState icon="search" variant="seedling">Không tìm thấy giống</EmptyState>
         )}
 
         {selectedVariety && (
           <Sheet
-            title="Chi tiết giống sầu riêng"
+            title="Chi tiết giống"
             className="pt-learn-sheet"
             onClose={() => setSelectedVariety(null)}
           >

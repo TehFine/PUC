@@ -45,29 +45,23 @@ export function ProtocolStageModal({
       <div className="pt-pesticide-modal-header">
         <div className="pt-modal-meta-stack">
           <span className="pt-modal-meta-line is-ok">
-            {isSenPro ? "Hướng dẫn điều tiết đọt non" : stage.duration}
+            {isSenPro ? "Điều tiết đọt non" : stage.duration}
           </span>
-          <span className="pt-modal-meta-sub">Bảo chứng thu mua giá cao</span>
         </div>
         <h3 className="pt-pesticide-modal-title">
           {stage.order}. {stage.name}
         </h3>
-        <p className="pt-pesticide-modal-mfg">
-          Quy trình chăm sóc sầu riêng chuẩn HTX Cư Né niên vụ 2026-2027
-        </p>
       </div>
 
       <div className="pt-pesticide-efficacy-card">
         <div className="pt-efficacy-row">
-          <span className="pt-efficacy-label">Mục tiêu kỹ thuật giai đoạn</span>
+          <span className="pt-efficacy-label">Mục tiêu giai đoạn</span>
           <p className="pt-efficacy-desc">{stage.summary}</p>
         </div>
 
         <div className="pt-efficacy-row">
           <span className="pt-efficacy-label" style={{ color: "#15803d" }}>
-            {isSenPro
-              ? "Tỷ lệ pha SenPro theo từng trạng thái đọt non"
-              : "Lịch trình thực hành trên vườn (Ngày dự kiến - Trạng thái - Sản phẩm)"}
+            {isSenPro ? "Tỷ lệ pha SenPro" : "Lịch chăm sóc vườn"}
           </span>
           <div className="pt-protocol-milestone-list">
             {stage.milestones.map((m, idx) => (
@@ -86,7 +80,7 @@ export function ProtocolStageModal({
       <div className="pt-pesticide-efficacy-card">
         <div className="pt-efficacy-row">
           <span className="pt-efficacy-label" style={{ color: "#14372f" }}>
-            Nguyên tắc tuân thủ bắt buộc tại vườn
+            Nguyên tắc tại vườn
           </span>
           <ul className="pt-efficacy-bullet-list">
             {stage.keyRules.map((rule, idx) => (
@@ -100,10 +94,10 @@ export function ProtocolStageModal({
 
       <div className="pt-pesticide-safety-tips">
         <h4 className="pt-pesticide-modal-section-title">
-          Yêu cầu ghi nhật ký và cam kết thu mua đúng giá, giá cao
+          Yêu cầu ghi nhật ký
         </h4>
         <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.6, color: "#334155" }}>
-          {stage.diaryRequirement} Chỉ khi hộ thành viên tuân thủ đúng quy trình chuẩn 2026-2027 và cập nhật nhật ký đầy đủ, HTX Cư Né mới đủ cơ sở bảo chứng chất lượng xuất khẩu và cam kết thu mua sản phẩm đúng giá, giá cao.
+          {stage.diaryRequirement}
         </p>
       </div>
 
@@ -114,7 +108,7 @@ export function ProtocolStageModal({
           style={{ width: "100%", justifyContent: "center" }}
           onClick={closeModal}
         >
-          Đã nắm rõ quy trình
+          Đóng
         </button>
       </div>
     </div>
@@ -171,7 +165,7 @@ export function Protocol2026View() {
     <section className="pt-pest-section" aria-labelledby="protocol-2026-heading">
       <div className="pt-pest-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
         <h2 id="protocol-2026-heading" className="pt-pest-title">
-          Khuyến nghị quy trình chăm sóc sầu riêng chuẩn 2026-2027
+          Quy trình chuẩn 2026-2027
         </h2>
       </div>
 
@@ -181,10 +175,10 @@ export function Protocol2026View() {
           <input
             className="pt-pest-search-input"
             type="search"
-            placeholder="Tìm giai đoạn, trạng thái (trứng gà, cái chén...), số ngày, Brixup, Kali Bo, SenPro..."
+            placeholder="Tìm giai đoạn, tuổi trái, vật tư..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm kiếm trong quy trình chăm sóc sầu riêng 2026–2027"
+            aria-label="Tìm quy trình chăm sóc"
           />
           {query && (
             <button
@@ -211,21 +205,21 @@ export function Protocol2026View() {
             className={`pt-pest-filter-chip is-allowed ${groupFilter === "recovery" ? "is-active" : ""}`}
             onClick={() => setGroupFilter("recovery")}
           >
-            Phục hồi & Cơi đọt <span className="pt-pest-filter-count">{counts.recovery}</span>
+            Phục hồi, cơi đọt <span className="pt-pest-filter-count">{counts.recovery}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-restricted ${groupFilter === "flowering" ? "is-active" : ""}`}
             onClick={() => setGroupFilter("flowering")}
           >
-            Tạo mầm & Nuôi bông <span className="pt-pest-filter-count">{counts.flowering}</span>
+            Tạo mầm, nuôi bông <span className="pt-pest-filter-count">{counts.flowering}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-allowed ${groupFilter === "fruiting" ? "is-active" : ""}`}
             onClick={() => setGroupFilter("fruiting")}
           >
-            Nuôi trái & Làm cơm <span className="pt-pest-filter-count">{counts.fruiting}</span>
+            Nuôi trái, làm cơm <span className="pt-pest-filter-count">{counts.fruiting}</span>
           </button>
           <button
             type="button"
@@ -277,7 +271,7 @@ export function Protocol2026View() {
                   </p>
                   {matchedMilestone ? (
                     <div className="pt-protocol-match-hint">
-                      {matchedMilestone.targetDay} ({matchedMilestone.treeState}): {matchedMilestone.action}
+                      {matchedMilestone.targetDay}, {matchedMilestone.treeState}: {matchedMilestone.action}
                     </div>
                   ) : (
                     <div className="pt-pest-card-metric">
@@ -301,7 +295,7 @@ export function Protocol2026View() {
 
         {shown.length === 0 && (
           <EmptyState icon="search" variant="protocol">
-            Không tìm thấy giai đoạn hoặc sản phẩm phù hợp với từ khóa.
+            Không tìm thấy giai đoạn
           </EmptyState>
         )}
 

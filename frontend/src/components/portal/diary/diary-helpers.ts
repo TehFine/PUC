@@ -10,14 +10,19 @@ export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
   "Tưới nước": "/watering.png",
   "Bón phân": "/npk.png",
   "Phun thuốc BVTV": "/pest-control.png",
+  "Làm đất, cải tạo": "/gardening-tools.png",
+  "Ra hoa, nuôi đọt": "/flowerTakeCare.png",
+  "Thụ phấn": "/nectar.png",
+  "Tỉa cành, tỉa trái": "/pruning-shears.png",
+  "Bao trái": "/packaging.png",
+  "Cắt cỏ, dọn vườn": "/lawnmower.png",
+  "Thu hoạch": "/harvesting.png",
+  "Khác": "/note.png",
   "Làm đất & Cải tạo đất": "/gardening-tools.png",
   "Xử lý ra hoa & Nuôi đọt": "/flowerTakeCare.png",
-  "Thụ phấn": "/nectar.png",
   "Tỉa cành & Tỉa quả non": "/pruning-shears.png",
   "Bao trái sầu riêng": "/packaging.png",
   "Cắt cỏ & Dọn vườn": "/lawnmower.png",
-  "Thu hoạch": "/harvesting.png",
-  "Khác": "/note.png",
 };
 
 /**
@@ -30,14 +35,19 @@ export const JOURNAL_ACTIVITY_PICTURES: Record<string, string> = {
   "Tưới nước": "/activities/voinuoc.webp?v=5",
   "Bón phân": "/activities/baophan.webp?v=5",
   "Phun thuốc BVTV": "/activities/binhxit.webp?v=5",
+  "Làm đất, cải tạo": "/activities/quocxoi.webp?v=5",
+  "Ra hoa, nuôi đọt": "/activities/bupdot.webp?v=5",
+  "Thụ phấn": "/activities/quetphan.webp?v=5",
+  "Tỉa cành, tỉa trái": "/activities/keoquanon.webp?v=5",
+  "Bao trái": "/activities/cotqua.webp?v=5",
+  "Cắt cỏ, dọn vườn": "/activities/catco.webp?v=5",
+  "Thu hoạch": "/activities/xerua.webp?v=5",
+  "Khác": "/activities/tonghop.webp?v=5",
   "Làm đất & Cải tạo đất": "/activities/quocxoi.webp?v=5",
   "Xử lý ra hoa & Nuôi đọt": "/activities/bupdot.webp?v=5",
-  "Thụ phấn": "/activities/quetphan.webp?v=5",
   "Tỉa cành & Tỉa quả non": "/activities/keoquanon.webp?v=5",
   "Bao trái sầu riêng": "/activities/cotqua.webp?v=5",
   "Cắt cỏ & Dọn vườn": "/activities/catco.webp?v=5",
-  "Thu hoạch": "/activities/xerua.webp?v=5",
-  "Khác": "/activities/tonghop.webp?v=5",
 };
 
 const PREBUILT_WEBP_ACTIVITY_BASENAMES = new Set([
@@ -58,12 +68,12 @@ const ACTIVITY_KEYWORD_RULES: ReadonlyArray<{ canonical: string; keywords: reado
   { canonical: SPRAY_ACTIVITY_NAME, keywords: ["phun thuốc", "bvtv", "sâu bệnh", "trừ sâu", "trừ nấm"] },
   { canonical: "Tưới nước", keywords: ["tưới"] },
   { canonical: FERTILIZE_ACTIVITY_NAME, keywords: ["bón phân"] },
-  { canonical: "Làm đất & Cải tạo đất", keywords: ["làm đất", "cải tạo đất"] },
-  { canonical: "Xử lý ra hoa & Nuôi đọt", keywords: ["ra hoa", "nuôi đọt"] },
+  { canonical: "Làm đất, cải tạo", keywords: ["làm đất", "cải tạo"] },
+  { canonical: "Ra hoa, nuôi đọt", keywords: ["ra hoa", "nuôi đọt"] },
   { canonical: "Thụ phấn", keywords: ["thụ phấn"] },
-  { canonical: "Tỉa cành & Tỉa quả non", keywords: ["tỉa"] },
-  { canonical: "Bao trái sầu riêng", keywords: ["bao trái", "cột quả", "cột trái"] },
-  { canonical: "Cắt cỏ & Dọn vườn", keywords: ["cắt cỏ", "dọn vườn", "làm cỏ"] },
+  { canonical: "Tỉa cành, tỉa trái", keywords: ["tỉa"] },
+  { canonical: "Bao trái", keywords: ["bao trái", "cột quả", "cột trái"] },
+  { canonical: "Cắt cỏ, dọn vườn", keywords: ["cắt cỏ", "dọn vườn", "làm cỏ"] },
   { canonical: "Thu hoạch", keywords: ["thu hoạch", "cắt sầu", "hái"] },
 ];
 
@@ -101,7 +111,7 @@ export function resolveCanonicalDiaryActivityName(rawActivity: string | null | u
 
   const primary =
     trimmed
-      .replace(/\s*\(cùng\s+\d+\s+việc\)\s*$/i, "")
+      .replace(/\s*(?:\(cùng\s+\d+\s+việc\)|,\s*thêm\s+\d+\s+việc)\s*$/i, "")
       .split(/\s*(?:,|và\s+\d+\s+việc\s+khác)\s*/i)[0]
       ?.trim() || trimmed;
 
@@ -165,7 +175,7 @@ let fallbackDiskFetchChain: Promise<void> = Promise.resolve();
  * - Với máy cấu hình khá và mạng tốt (`includeFullRes = true`), nối tiếp thêm 11 bản `480x480` (`~328 KB`).
  */
 export function getDiaryActivityPreloadUrls(includeFullRes: boolean): string[] {
-  const pictures = Object.values(JOURNAL_ACTIVITY_PICTURES);
+  const pictures = Array.from(new Set(Object.values(JOURNAL_ACTIVITY_PICTURES)));
   const smallUrls = pictures.map((src) => {
     const small = activityPictureSmallSrc(src);
     return activityPictureWebpSrc(small) ?? small;
@@ -280,8 +290,27 @@ export function getSprayPhiStatus(record: Pick<PortalSprayRecord, "sprayedOn" | 
   return { safeDateIso, remainingPhiDays, inIsolation };
 }
 
-function normalizeLegacyDiaryActivityLabel(label: string): string {
-  return label === "Thụ phấn bổ sung" ? "Thụ phấn" : label;
+const LEGACY_ACTIVITY_MAP: Record<string, string> = {
+  "Thụ phấn bổ sung": "Thụ phấn",
+  "Làm đất & Cải tạo đất": "Làm đất, cải tạo",
+  "Xử lý ra hoa & Nuôi đọt": "Ra hoa, nuôi đọt",
+  "Tỉa cành & Tỉa quả non": "Tỉa cành, tỉa trái",
+  "Bao trái sầu riêng": "Bao trái",
+  "Cắt cỏ & Dọn vườn": "Cắt cỏ, dọn vườn",
+};
+
+export function normalizeLegacyDiaryActivityLabel(label: string): string {
+  return LEGACY_ACTIVITY_MAP[label] ?? label;
+}
+
+export function formatDiaryActivityDisplay(rawActivity: string): string {
+  const trimmed = rawActivity.trim();
+  if (!trimmed) return rawActivity;
+  const normalized = trimmed.replace(/\s*\(cùng\s+(\d+)\s+việc\)\s*$/i, ", thêm $1 việc");
+  return normalized
+    .split(/\s*,\s*/)
+    .map((part) => LEGACY_ACTIVITY_MAP[part] ?? part)
+    .join(", ");
 }
 
 export function resolveInitialActivities(
@@ -321,7 +350,7 @@ export function summarizeSelectedActivities(activities: string[]): {
   for (const item of clean) {
     const nextStr = [...kept, item].join(", ");
     const remaining = clean.length - (kept.length + 1);
-    const suffix = remaining > 0 ? ` (cùng ${remaining} việc)` : "";
+    const suffix = remaining > 0 ? `, thêm ${remaining} việc` : "";
     if (nextStr.length + suffix.length <= 100 || kept.length === 0) {
       kept.push(item);
     } else {
@@ -330,7 +359,7 @@ export function summarizeSelectedActivities(activities: string[]): {
   }
   const restCount = clean.length - kept.length;
   const title =
-    restCount > 0 ? `${kept.join(", ")} (cùng ${restCount} việc)`.slice(0, 100) : kept.join(", ").slice(0, 100);
+    restCount > 0 ? `${kept.join(", ")}, thêm ${restCount} việc`.slice(0, 100) : kept.join(", ").slice(0, 100);
   return {
     title,
     overflowNote: restCount > 0 ? `Công việc thực hiện: ${fullJoined}` : null,

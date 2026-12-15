@@ -49,7 +49,7 @@ interface SearchEntry {
 const ENTRIES: SearchEntry[] = [
   {
     id: "journal-add",
-    title: "Ghi nhật ký canh tác",
+    title: "Ghi nhật ký",
     where: "Nhật ký",
     keywords: "ghi nhat ky canh tac cong viec bon phan tuoi nuoc thu phan lam co cat tia cham soc vuon chup anh them moi",
     target: { kind: "tab", tab: "diary", action: "journal-add" },
@@ -57,7 +57,7 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "spray-add",
-    title: "Ghi phun thuốc bảo vệ thực vật",
+    title: "Ghi phun thuốc",
     where: "Nhật ký",
     keywords: "phun thuoc xit sau benh bvtv bao ve thuc vat tru sau nam benh ghi them moi",
     target: { kind: "tab", tab: "diary", action: "spray-add" },
@@ -65,14 +65,14 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "journal-list",
-    title: "Xem nhật ký đã ghi & thời gian cách ly",
+    title: "Lịch sử nhật ký",
     where: "Nhật ký",
     keywords: "xem lich su nhat ky da ghi danh sach xoa sua phun thuoc cach ly ngay thu hoach an toan",
     target: { kind: "tab", tab: "diary", action: "journal-list" },
   },
   {
     id: "harvest-lots",
-    title: "Lô hàng, tem & mã QR",
+    title: "Lô hàng, mã QR",
     where: "Thu hoạch",
     keywords: "thu hoach hai trai san luong lo hang tem ma qr truy xuat nguon goc kich hoat xuat khau",
     target: { kind: "tab", tab: "stamps", action: "harvest-lots" },
@@ -80,7 +80,7 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "plots",
-    title: "Xem thửa đất trên bản đồ",
+    title: "Bản đồ thửa đất",
     where: "Thửa đất",
     keywords: "thua dat ban do vuon dien tich ranh gioi vi tri dinh vi gps ve tinh",
     target: { kind: "tab", tab: "plots" },
@@ -88,14 +88,14 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "signboard",
-    title: "Bảng tên vườn & mã QR thửa",
+    title: "Biển QR cắm vườn",
     where: "Thửa đất",
     keywords: "bang ten bien vuon ma qr thua in",
     target: { kind: "tab", tab: "plots" },
   },
   {
     id: "lab-tests",
-    title: "Kết quả kiểm nghiệm, in phiếu",
+    title: "Phiếu kiểm nghiệm",
     where: "Kiểm nghiệm",
     keywords: "ket qua kiem nghiem xet nghiem du luong mau phieu chung nhan dat in pdf",
     target: { kind: "tab", tab: "inspection" },
@@ -103,15 +103,15 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "schedule",
-    title: "Lịch kiểm tra, lấy mẫu",
+    title: "Lịch kiểm tra",
     where: "Kiểm nghiệm",
     keywords: "lich kiem tra lay mau can bo den ngay hen phuc tra",
     target: { kind: "tab", tab: "inspection" },
   },
   {
     id: "care-protocol-2026",
-    title: "Quy trình chăm sóc chuẩn 2026–2027",
-    where: "Kiến thức › Quy trình chăm sóc",
+    title: "Quy trình chăm sóc",
+    where: "Kiến thức, Quy trình",
     keywords:
       "quy trinh cham soc sau rieng 2026 2027 khuyen nghi mua vu coi dot tao mam nuoi bong nuoi trai keo coi lam com senpro amino magic brixup kali bo thu mua dung gia gia cao bao tieu htx",
     target: { kind: "tab", tab: "learn", action: "learn-protocol" },
@@ -119,29 +119,29 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "pesticides",
-    title: "Thuốc được phép / bị cấm",
-    where: "Kiến thức › Thuốc BVTV",
+    title: "Danh mục thuốc BVTV",
+    where: "Kiến thức, Thuốc BVTV",
     keywords: "danh muc thuoc bvtv duoc phep bi cam han che hoat chat mrl",
     target: { kind: "tab", tab: "learn", action: "learn-pesticides" },
   },
   {
     id: "fertilizers",
     title: "Phân bón khuyến cáo",
-    where: "Kiến thức › Phân bón",
+    where: "Kiến thức, Phân bón",
     keywords: "phan bon npk huu co la vi sinh lieu luong",
     target: { kind: "tab", tab: "learn", action: "learn-fertilizers" },
   },
   {
     id: "varieties",
     title: "Giống sầu riêng",
-    where: "Kiến thức › Giống cây",
+    where: "Kiến thức, Giống cây",
     keywords: "giong sau rieng cay musang king ri6 monthong dona",
     target: { kind: "tab", tab: "learn", action: "learn-varieties" },
   },
   {
     id: "diseases-ipm",
-    title: "Sâu bệnh hại & IPM VietGAP",
-    where: "Kiến thức › Sâu bệnh & IPM",
+    title: "Phòng trị sâu bệnh",
+    where: "Kiến thức, Sâu bệnh",
     keywords: "sau benh hai ipm xi mu heo ngon rep sap ray nhay sau duc qua",
     target: { kind: "tab", tab: "learn", action: "learn-diseases" },
   },
@@ -154,14 +154,14 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "notifications",
-    title: "Xem thông báo từ HTX",
+    title: "Thông báo HTX",
     where: "Thông báo",
     keywords: "thong bao tin nhan chuong moi",
     target: { kind: "global", action: "notifications" },
   },
   {
     id: "profile",
-    title: "Thông tin tài khoản, hộ",
+    title: "Hồ sơ tài khoản",
     where: "Tài khoản",
     keywords: "tai khoan ho so ca nhan ten so dien thoai cccd thong tin ho",
     target: { kind: "global", action: "profile" },
@@ -175,14 +175,14 @@ const ENTRIES: SearchEntry[] = [
   },
   {
     id: "language",
-    title: "Đổi ngôn ngữ (Tiếng Việt / English / 中文)",
+    title: "Đổi ngôn ngữ",
     where: "Tài khoản",
     keywords: "doi ngon ngu tieng trung tieng anh tieng viet english chinese zhongwen yuyan language 中文 语言 切换语言",
     target: { kind: "global", action: "profile" },
   },
   {
     id: "support",
-    title: "Gọi hỗ trợ, hotline HTX",
+    title: "Gọi hỗ trợ HTX",
     where: "Hỗ trợ",
     keywords: "ho tro giup do goi dien hotline lien he can bo thac mac 帮助 支持 热线",
     target: { kind: "global", action: "support" },
@@ -339,7 +339,7 @@ function SearchPanel({
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder={t("Tìm kiếm chức năng...")}
+          placeholder={t("Tìm chức năng...")}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -370,17 +370,11 @@ function SearchPanel({
       {hasQuery && results.length === 0 && (
         <EmptyState icon="search" variant="searchLens" compact>
           {isZh ? (
-            <>
-              未找到与“<strong>{query.trim()}</strong>”匹配的功能。请尝试其他关键词，或从下方推荐中选择：
-            </>
+            <>未找到匹配项</>
           ) : isEn ? (
-            <>
-              No feature matched “<strong>{query.trim()}</strong>”. Try another keyword or pick a suggestion below:
-            </>
+            <>No matching item found</>
           ) : (
-            <>
-              Chưa tìm thấy “<strong>{query.trim()}</strong>”. Bà con thử gõ chữ khác, hoặc chọn gợi ý bên dưới:
-            </>
+            <>Không thấy mục khớp từ khóa</>
           )}
         </EmptyState>
       )}
@@ -436,7 +430,7 @@ function SearchDrawerFooter({
             className="pt-drawer-cta"
             onClick={() => trigger({ kind: "global", action: "support" })}
           >
-            <span>{t("Liên hệ hỗ trợ HTX")}</span>
+            <span>{t("Gọi hỗ trợ HTX")}</span>
           </button>
         )
       }

@@ -94,7 +94,7 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           <section className="pt-harvest-notices-section" aria-labelledby="harvest-notices-heading">
             <div className="pt-schedule-header pt-harvest-lots-header">
               <h2 id="harvest-notices-heading" className="pt-schedule-title">
-                Lịch thu hoạch dự kiến từ HTX
+                Lịch thu hoạch HTX
               </h2>
               <span className="pt-harvest-lots-count">{notices.length} thông báo</span>
             </div>
@@ -134,7 +134,7 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           <StateBlock loading={harvest.loading} error={harvest.error} />
           {harvest.data && harvest.data.data.length === 0 && (
             <EmptyState icon="harvest" variant="box">
-              Chưa có lô thu hoạch nào được xuất kho.
+              Chưa có lô hàng
             </EmptyState>
           )}
           {harvest.data && harvest.data.data.length > 0 && (

@@ -238,7 +238,7 @@ export function PortalProfileDrawerSheet({
   return (
     <Sheet
       variant="drawer"
-      title={t("Thông tin tài khoản")}
+      title={t("Tài khoản")}
       onClose={onClose}
       className="pt-profile-sheet"
     >
@@ -262,7 +262,7 @@ export function PortalProfileDrawerSheet({
             externalError={avatarError}
             labels={{
               title: t("Chỉnh ảnh đại diện"),
-              hint: t("Kéo ảnh để chọn góc hiển thị đẹp nhất, bấm hoặc nhấn giữ nút cộng trừ để thu phóng."),
+              hint: "",
               zoomLabel: t("Thu phóng"),
               zoomOutLabel: t("Thu nhỏ ảnh"),
               zoomInLabel: t("Phóng to ảnh"),
@@ -277,11 +277,11 @@ export function PortalProfileDrawerSheet({
             onRequestRemove={
               avatarUrl
                 ? () => {
-                    if (!uploadingAvatar) {
-                      setPendingAvatarFile(null);
-                      setConfirmRemoveAvatar(true);
-                    }
+                  if (!uploadingAvatar) {
+                    setPendingAvatarFile(null);
+                    setConfirmRemoveAvatar(true);
                   }
+                }
                 : undefined
             }
             onCancel={() => {
@@ -305,7 +305,7 @@ export function PortalProfileDrawerSheet({
           addAvatarLabel={t("Thêm ảnh đại diện")}
           changeAvatarLabel={t("Đổi ảnh đại diện")}
           uploadingAvatarLabel={t("Đang tải ảnh…")}
-          publicConsentLabel={t("Hiển thị công khai ảnh")}
+          publicConsentLabel={t("Công khai ảnh hộ")}
           publicConsentActiveLabel={t("Đang công khai ảnh")}
           savingConsentLabel={t("Đang lưu…")}
           adjustAvatarLabel={t("Chỉnh ảnh")}
@@ -319,7 +319,7 @@ export function PortalProfileDrawerSheet({
         {confirmRemoveAvatar && (
           <ConfirmDialog
             title={t("Xóa ảnh đại diện")}
-            message={t("Xác nhận xóa ảnh đại diện hiện tại của hộ nông dân?")}
+            message={t("Xóa ảnh đại diện hiện tại?")}
             confirmLabel={t("Xóa ảnh")}
             cancelLabel={t("Hủy")}
             danger
@@ -350,20 +350,6 @@ export function PortalProfileDrawerSheet({
               </div>
 
               <div className="pt-profile-row">
-                <RadialPngIcon
-                  src={publicTraceConsent ? "/unlock.png" : "/lock.png"}
-                  size={22}
-                  className="pt-profile-icon"
-                />
-                <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">{t("Hiển thị công khai ảnh")}</span>
-                  <strong className={`pt-profile-val ${publicTraceConsent ? "is-tone-ok" : ""}`.trim()}>
-                    {publicTraceConsent ? t("Đang bật trên hồ sơ QR") : t("Đang ẩn mặc định")}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="pt-profile-row">
                 <RadialPngIcon src="/call.png" size={22} className="pt-profile-icon" />
                 <div className="pt-profile-row-content">
                   <span className="pt-profile-label">{t("Số điện thoại")}</span>
@@ -378,7 +364,7 @@ export function PortalProfileDrawerSheet({
                   <Mail size={20} />
                 </span>
                 <div className="pt-profile-row-content">
-                  <span className="pt-profile-label">{t("Email liên kết Google")}</span>
+                  <span className="pt-profile-label">{t("Email đăng nhập")}</span>
                   <strong className="pt-profile-val" data-no-translate={linkedEmail ? "true" : undefined}>
                     {linkedEmail || t("Chưa liên kết")}
                   </strong>
@@ -438,7 +424,7 @@ export function PortalProfileDrawerSheet({
           </section>
 
           <section className="pt-profile-section">
-            <h3 className="pt-profile-section-title">{t("Tài khoản và bảo mật")}</h3>
+            <h3 className="pt-profile-section-title">{t("Cài đặt bảo mật")}</h3>
             <div className="pt-profile-action-card">
               <div className="pt-profile-lang-row" role="group" aria-label={t("Ngôn ngữ")}>
                 <span className="pt-profile-action-icon" aria-hidden="true">
@@ -482,7 +468,7 @@ export function PortalProfileDrawerSheet({
                   <RadialPngIcon src="/face-id.png" size={22} />
                 </span>
                 <span className="pt-profile-action-title">
-                  {twoFactorEnabled ? t("Xác thực 2 lớp OTP - Đang bật") : t("Xác thực 2 lớp OTP")}
+                  {twoFactorEnabled ? t("Xác thực 2 lớp: Bật") : t("Xác thực 2 lớp")}
                 </span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
@@ -495,7 +481,7 @@ export function PortalProfileDrawerSheet({
                 <span className="pt-profile-action-icon" aria-hidden="true">
                   <RadialPngIcon src="/signal.png" size={22} />
                 </span>
-                <span className="pt-profile-action-title">{t("Phiên đăng nhập và đăng xuất từ xa")}</span>
+                <span className="pt-profile-action-title">{t("Thiết bị đăng nhập")}</span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
 
@@ -507,7 +493,7 @@ export function PortalProfileDrawerSheet({
                 <span className="pt-profile-action-icon" aria-hidden="true">
                   <RadialPngIcon src="/update.png" size={22} />
                 </span>
-                <span className="pt-profile-action-title">{t("Cập nhật Email Google và Tài khoản")}</span>
+                <span className="pt-profile-action-title">{t("Sửa tên, email")}</span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
               </button>
 
@@ -608,7 +594,7 @@ export function PortalEditAccountSheet({
       return;
     }
     if (accountEmailChanged && !accountPasswordInput) {
-      setAccountError("Vui lòng nhập mật khẩu hiện tại để xác nhận thay đổi địa chỉ email liên kết.");
+      setAccountError("Nhập mật khẩu hiện tại để đổi email.");
       return;
     }
     setSavingAccount(true);
@@ -638,7 +624,7 @@ export function PortalEditAccountSheet({
       className="pt-password-sheet"
     >
       <form className="pt-form" autoComplete="off" data-form-type="other" onSubmit={handleSaveAccount}>
-        <Field label="Tên hiển thị tài khoản" htmlFor="pt-acc-name">
+        <Field label={t("Tên hiển thị")} htmlFor="pt-acc-name">
           <input
             id="pt-acc-name"
             type="text"
@@ -648,7 +634,7 @@ export function PortalEditAccountSheet({
             required
           />
         </Field>
-        <Field label="Email liên kết đăng nhập Google" htmlFor="pt-acc-email">
+        <Field label={t("Email đăng nhập")} htmlFor="pt-acc-email">
           <input
             id="pt-acc-email"
             type="email"
@@ -659,7 +645,7 @@ export function PortalEditAccountSheet({
           />
         </Field>
         {accountEmailChanged && (
-          <Field label="Mật khẩu hiện tại để xác nhận đổi email" htmlFor="pt-acc-current-password">
+          <Field label={t("Mật khẩu hiện tại")} htmlFor="pt-acc-current-password">
             <input
               id="pt-acc-current-password"
               type="password"
@@ -669,16 +655,13 @@ export function PortalEditAccountSheet({
               autoCapitalize="off"
               data-lpignore="true"
               data-1p-ignore="true"
-              placeholder="Nhập mật khẩu hiện tại của bạn"
+              placeholder={t("Nhập mật khẩu")}
               value={accountPasswordInput}
               onChange={(e) => setAccountPasswordInput(e.target.value)}
               required
             />
           </Field>
         )}
-        <p className="pt-hint">
-          Email này giúp bạn đăng nhập 1 chạm bằng nút <strong>Tiếp tục với Google</strong> trên màn hình đăng nhập. Các thông tin pháp lý hộ canh tác gồm CCCD, diện tích và thửa đất do Ban quản trị HTX thiết lập và quản lý.
-        </p>
         <InlineError message={accountError} />
         <div className="pt-form-actions">
           <button
@@ -762,7 +745,7 @@ export function PortalNotificationsDrawerSheet({
         await api.post("/notifications/read-all");
         invalidateQueries(NOTIFICATIONS_PATH, portalPath("overview"));
       }
-      toast.success(t("Đã đánh dấu đã đọc tất cả"));
+      toast.success(t("Đã đọc tất cả"));
     } catch {
       // Ignore
     } finally {
@@ -775,7 +758,7 @@ export function PortalNotificationsDrawerSheet({
       variant="drawer"
       title={selectedNotif ? t("Chi tiết thông báo") : t("Thông báo")}
       onBack={selectedNotif ? () => onSelectNotif(null) : undefined}
-      backLabel={t("Quay lại danh sách")}
+      backLabel={t("Quay lại")}
       onClose={() => {
         onSelectNotif(null);
         onClose();
@@ -809,10 +792,10 @@ export function PortalNotificationsDrawerSheet({
                   busyLabel={t("Đang đánh dấu…")}
                   onClick={() => void handleMarkAllRead()}
                 >
-                  <span>{t("Đánh dấu đọc hết")}</span>
+                  <span>{t("Đọc hết")}</span>
                 </BusyButton>
               ) : (
-                <DrawerCloseCta label={t("Đã nắm thông tin")} />
+                <DrawerCloseCta label={t("Đóng")} />
               )
             }
           />
@@ -837,17 +820,15 @@ export function PortalNotificationsDrawerSheet({
           </div>
 
           <h3
-            className={`notif-detail-title ${
-              isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
-            }`.trim()}
+            className={`notif-detail-title ${isSecurityWarningNotification(selectedNotif) ? "is-danger" : ""
+              }`.trim()}
           >
             {selectedNotif.title}
           </h3>
 
-          <p className="notif-detail-body">
-            {selectedNotif.body ||
-              t("Thông báo từ Hợp tác xã Nông nghiệp Công nghệ cao Cư Né. Bạn có thể bấm nút bên dưới để mở trực tiếp mục liên quan.")}
-          </p>
+          {selectedNotif.body ? (
+            <p className="notif-detail-body">{selectedNotif.body}</p>
+          ) : null}
         </article>
       ) : (
         <div className="pt-stack" style={{ gap: 14 }}>
@@ -895,10 +876,10 @@ export function PortalNotificationsDrawerSheet({
               variant={notifItems.length > 0 && notifFilter === "read" ? "inboxRead" : "notify"}
             >
               {notifItems.length === 0
-                ? t("Hiện chưa có thông báo mới nào từ HTX.")
+                ? t("Chưa có thông báo")
                 : notifFilter === "unread"
-                  ? t("Bạn đã đọc hết tất cả thông báo.")
-                  : t("Chưa có thông báo nào đã đọc.")}
+                  ? t("Không còn tin mới")
+                  : t("Chưa có tin cũ")}
             </EmptyState>
           )}
 

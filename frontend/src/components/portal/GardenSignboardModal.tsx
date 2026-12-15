@@ -760,7 +760,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
               onClick={() => void handleDownloadPng()}
               disabled={!qrDataUrl || downloadingPng}
             >
-              <span>{downloadingPng ? "Đang tạo ảnh…" : "Tải ảnh PNG"}</span>
+              <span>{downloadingPng ? "Đang tạo ảnh…" : "Tải ảnh biển"}</span>
             </button>
             <button
               type="button"
@@ -768,7 +768,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
               onClick={handlePrint}
               disabled={!qrDataUrl}
             >
-              <span>In biển cắm vườn</span>
+              <span>In biển QR</span>
             </button>
           </div>
         </div>

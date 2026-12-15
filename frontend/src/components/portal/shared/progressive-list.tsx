@@ -100,7 +100,7 @@ export function ProgressiveListFooter({
           cursor: "pointer",
         }}
       >
-        Xem thêm (còn {remainingCount} {unitLabel})
+        Xem thêm {remainingCount} {unitLabel}
       </button>
     </div>
   );

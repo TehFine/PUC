@@ -218,7 +218,7 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
             {/* eslint-disable-next-line @next/next/no-img-element -- ảnh chụp khung hình tạm thời dạng Data URL */}
             <img
               src={thumbUrl}
-              alt={caption || "Video minh chứng hiện trường"}
+              alt={caption || "Video tại vườn"}
               className="pt-lazy-video-thumb"
               draggable={false}
               decoding="async"
@@ -230,7 +230,7 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
             type="button"
             className="pt-lazy-video-copy"
             onClick={() => setPlaying(true)}
-            aria-label={caption ? `Phát ${caption}` : "Phát video minh chứng hiện trường"}
+            aria-label={caption ? `Phát ${caption}` : "Phát video tại vườn"}
           >
             <PublicIcon
               src="/video.png"
@@ -238,7 +238,7 @@ function LazyVideoCard({ url, caption }: { url: string; caption?: string }) {
               color="#000000"
               className="pt-lazy-video-fallback-icon"
             />
-            <strong>Video minh chứng hiện trường</strong>
+            <strong>Video tại vườn</strong>
             {caption && <span className="pt-lazy-video-caption">{caption}</span>}
           </button>
         )}
@@ -286,11 +286,8 @@ function MissingStoredImageCard({ caption }: { caption?: string }) {
       }}
     >
       <strong style={{ fontSize: 13.5, fontWeight: 600, color: "#14372f" }}>
-        Không tải được tệp ảnh gốc trên máy chủ
+        Ảnh cũ không còn
       </strong>
-      <span style={{ fontSize: 12.5, color: "#5f6d66", lineHeight: 1.5 }}>
-        Ảnh của bản ghi cũ được tải lên trước khi bật lưu trữ bền vững trong CSDL nên không còn trên ổ đĩa tạm của máy chủ. Các ảnh tải lên mới sẽ được lưu giữ cố định.
-      </span>
       {caption && <span style={{ fontSize: 12, color: "#8a968f" }}>{caption}</span>}
     </div>
   );

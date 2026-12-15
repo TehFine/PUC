@@ -52,12 +52,12 @@ export default function PlotsTab() {
             <div className="pt-plots-header">
               <div className="pt-plots-header-info">
                 <h2 id="plots-heading" className="pt-plots-title">
-                  Thửa đất của tôi
+                  Danh sách thửa đất
                 </h2>
               </div>
             </div>
             <EmptyState icon="map" variant="mapCompass">
-              Dữ liệu bản đồ thửa đất chưa được bật trên hệ thống. Vui lòng liên hệ cán bộ HTX.
+              Chưa có bản đồ. Vui lòng báo cán bộ HTX.
             </EmptyState>
           </>
         )}
@@ -66,12 +66,12 @@ export default function PlotsTab() {
             <div className="pt-plots-header">
               <div className="pt-plots-header-info">
                 <h2 id="plots-heading" className="pt-plots-title">
-                  Thửa đất của tôi
+                  Danh sách thửa đất
                 </h2>
               </div>
             </div>
             <EmptyState icon="plot" variant="parcelGrid">
-              Chưa có thửa đất nào được ghi nhận cho hộ của bạn. Vui lòng liên hệ cán bộ HTX để được hướng dẫn đăng ký thửa đất.
+              Chưa có thửa đất. Vui lòng báo cán bộ HTX.
             </EmptyState>
           </>
         )}
@@ -80,7 +80,7 @@ export default function PlotsTab() {
             <div className="pt-plots-header">
               <div className="pt-plots-header-info">
                 <h2 id="plots-heading" className="pt-plots-title">
-                  Thửa đất của tôi
+                  Danh sách thửa đất
                 </h2>
               </div>
             </div>

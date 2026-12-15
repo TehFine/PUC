@@ -191,10 +191,10 @@ export function portalNotificationCategory(item: AppNotification): { label: stri
     return { label: "Bản đồ thửa đất", color: "#15803d" };
   }
   if (kind === "harvest" || link.includes("harvest") || link.includes("stamp")) {
-    return { label: "Thu hoạch và tem QR", color: "#15803d" };
+    return { label: "Lô hàng, tem QR", color: "#15803d" };
   }
   if (kind === "schedule" || kind === "lab" || link.includes("inspection")) {
-    return { label: "Kiểm tra và kiểm nghiệm", color: "#14372f" };
+    return { label: "Kiểm nghiệm", color: "#14372f" };
   }
   if (kind === "training" || link.includes("learn")) {
     return { label: "Tập huấn kỹ thuật", color: "#15803d" };
@@ -202,7 +202,7 @@ export function portalNotificationCategory(item: AppNotification): { label: stri
   if (kind === "approval") {
     return { label: "Phê duyệt hồ sơ", color: "#14372f" };
   }
-  return { label: "Thông báo từ Hợp tác xã", color: "#14372f" };
+  return { label: "Thông báo HTX", color: "#14372f" };
 }
 
 export function resolvePortalActionLabel(item: AppNotification): string | null {
@@ -210,13 +210,13 @@ export function resolvePortalActionLabel(item: AppNotification): string | null {
   const lowerTitle = (item.title || "").toLowerCase();
   if (item.kind === "system") {
     if (lowerTitle.includes("xác thực 2 lớp") || lowerTitle.includes("otp")) {
-      return "Cài đặt xác thực 2 lớp";
+      return "Xác thực 2 lớp";
     }
     if (rawLink === "/login" || lowerTitle.includes("phiên đăng nhập")) {
-      return "Quản lý phiên đăng nhập";
+      return "Thiết bị đăng nhập";
     }
     if (rawLink.startsWith("/#") || rawLink.startsWith("/gioi-thieu")) {
-      return "Xem trang giới thiệu";
+      return "Trang giới thiệu";
     }
     if (rawLink.startsWith("/portal")) {
       const target = resolveNotificationTarget(item);

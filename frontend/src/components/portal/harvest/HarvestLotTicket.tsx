@@ -142,10 +142,6 @@ export function HarvestAssetTagCard({
 
       <div className="pt-asset-left">
         <div className="pt-asset-sub-title">
-          <span>SẦU RIÊNG TƯƠI</span>
-          <span className="pt-asset-dot">-</span>
-          <span className="pt-asset-hide-mobile">HTX CƯ NÉ</span>
-          <span className="pt-asset-dot pt-asset-hide-mobile">-</span>
           <span data-no-translate={pucCode?.trim() ? "true" : undefined}>{displayPucCode}</span>
         </div>
 
@@ -165,7 +161,7 @@ export function HarvestAssetTagCard({
         <div className="pt-asset-meta">
           <span>Ngày thu: {formatDate(lot.harvestedOn)}</span>
           <span className="pt-asset-meta-dot">-</span>
-          <span>{lot.buyer}, {lot.market === "Trung Quốc" ? "Xuất khẩu Trung Quốc" : lot.market}</span>
+          <span>{lot.buyer}, {lot.market}</span>
         </div>
       </div>
 
@@ -269,7 +265,7 @@ export function HarvestLotQrModal({
   const cleanPucCode = pucCode?.trim() || "";
 
   return (
-    <Sheet title="Tem điện tử lô hàng" onClose={onClose}>
+    <Sheet title="Mã QR lô hàng" onClose={onClose}>
       <div className="pt-qr-modal-body">
         <div className="pt-ticket-container">
           <div className="pt-ticket-card">
@@ -277,11 +273,10 @@ export function HarvestLotQrModal({
               {isRevoked ? (
                 <>
                   <h3 className="pt-ticket-title" style={{ color: "#b91c1c" }}>
-                    Lô hàng đã bị thu hồi
+                    Lô bị thu hồi
                   </h3>
                   <p className="pt-ticket-sub">
-                    {lot.revokedReason?.trim() ||
-                      "Mã truy xuất của lô hàng này đã ngừng hiệu lực lưu hành"}
+                    {lot.revokedReason?.trim() || "Mã QR đã ngưng hiệu lực"}
                   </p>
                 </>
               ) : (
@@ -294,10 +289,7 @@ export function HarvestLotQrModal({
                       className="pt-ticket-check-icon"
                     />
                   </div>
-                  <h3 className="pt-ticket-title">Tem điện tử hợp lệ!</h3>
-                  <p className="pt-ticket-sub">
-                    Lô sầu riêng đã được cấp mã truy xuất nguồn gốc chính thức
-                  </p>
+                  <h3 className="pt-ticket-title">Mã QR hợp lệ</h3>
                 </>
               )}
             </div>
@@ -307,13 +299,13 @@ export function HarvestLotQrModal({
             <div className="pt-ticket-body">
               <div className="pt-ticket-grid">
                 <div className="pt-ticket-col">
-                  <span className="pt-ticket-label">MÃ LÔ HÀNG</span>
+                  <span className="pt-ticket-label">MÃ LÔ</span>
                   <strong className="pt-ticket-val" style={{ fontVariantNumeric: "tabular-nums" }}>
                     {lot.lotCode}
                   </strong>
                 </div>
                 <div className="pt-ticket-col pt-ticket-col-right">
-                  <span className="pt-ticket-label">SẢN LƯỢNG HỘ GÓP</span>
+                  <span className="pt-ticket-label">SẢN LƯỢNG GÓP</span>
                   <strong
                     className="pt-ticket-val pt-ticket-val-accent"
                     style={{ fontVariantNumeric: "tabular-nums" }}
@@ -325,7 +317,7 @@ export function HarvestLotQrModal({
                 {lot.lotWeightKg != null && lot.lotWeightKg > 0 && (
                   <>
                     <div className="pt-ticket-col">
-                      <span className="pt-ticket-label">TỔNG KHỐI LƯỢNG LÔ</span>
+                      <span className="pt-ticket-label">TỔNG CẢ LÔ</span>
                       <strong className="pt-ticket-val" style={{ fontVariantNumeric: "tabular-nums" }}>
                         {formatKg(Number(lot.lotWeightKg))}
                       </strong>
@@ -389,9 +381,6 @@ export function HarvestLotQrModal({
                 <div className="pt-ticket-barcode-num">
                   <span>{lot.qrCode || lot.lotCode}</span>
                 </div>
-                <p className="pt-ticket-scan-hint">
-                  Quét hoặc chạm trực tiếp vào mã QR để kiểm tra nguồn gốc và nhật ký canh tác
-                </p>
               </div>
             </div>
 
@@ -431,7 +420,7 @@ export function HarvestLotQrModal({
               rel="noopener noreferrer"
               className="pt-btn pt-btn-primary pt-ticket-open-btn"
             >
-              <span>Xem toàn bộ hồ sơ truy xuất</span>
+              <span>Xem hồ sơ truy xuất</span>
               <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden="true" />
             </a>
           </div>

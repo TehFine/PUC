@@ -209,9 +209,9 @@ export function UnifiedDiaryForm({
       return `Đã định vị: ${initialDraft.coords.latitude.toFixed(5)}, ${initialDraft.coords.longitude.toFixed(5)}`;
     }
     if (typeof navigator !== "undefined" && navigator.geolocation) {
-      return "Đang bắt tín hiệu vệ tinh GPS tại vườn (không cần sóng 4G)...";
+      return "Đang lấy vị trí...";
     }
-    return "Thiết bị không hỗ trợ định vị vệ tinh GPS";
+    return "Không hỗ trợ GPS";
   });
   const [locating, setLocating] = useState(
     () => !initialDraft?.coords && typeof navigator !== "undefined" && Boolean(navigator.geolocation),
@@ -279,8 +279,8 @@ export function UnifiedDiaryForm({
           setGpsAccuracyM(acc);
           setGpsStatus(
             acc !== null
-              ? `Đã khóa vệ tinh: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} (sai số ${Math.round(acc)} m)`
-              : `Đã định vị: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
+              ? `${latitude.toFixed(5)}, ${longitude.toFixed(5)}, lệch ${Math.round(acc)}m`
+              : `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`,
           );
         }
         // Khi độ chính xác đạt dưới 18m dưới tán cây thì dừng thu vệ tinh để tiết kiệm pin cho điện thoại
@@ -294,8 +294,8 @@ export function UnifiedDiaryForm({
           if (!prev) {
             setGpsStatus(
               err.code === err.PERMISSION_DENIED
-                ? "Chưa cấp quyền vị trí GPS trên trình duyệt"
-                : "Chưa khóa được vệ tinh GPS dưới tán cây, có thể quét bảng QR tại thửa vườn",
+                ? "Chưa bật vị trí"
+                : "Tín hiệu GPS yếu",
             );
           }
           return prev;
@@ -311,14 +311,14 @@ export function UnifiedDiaryForm({
 
   const startGpsWatch = (resetBest = false) => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setGpsStatus("Thiết bị không hỗ trợ định vị vệ tinh GPS");
+      setGpsStatus("Không hỗ trợ GPS");
       return;
     }
     if (resetBest) {
       bestAccuracyRef.current = Number.POSITIVE_INFINITY;
     }
     setLocating(true);
-    setGpsStatus("Đang bắt tín hiệu vệ tinh GPS tại vườn (không cần sóng 4G)...");
+    setGpsStatus("Đang lấy vị trí...");
     attachGpsSatelliteSubscription();
   };
 
@@ -481,10 +481,10 @@ export function UnifiedDiaryForm({
           item.status === "warning" ? "danger" : item.status === "encouraged" ? "ok" : "muted";
         const metaText =
           item.status === "warning"
-            ? "Không dùng cho sầu riêng"
+            ? "Cấm bón sầu riêng"
             : item.status === "encouraged"
               ? "Khuyến khích dùng"
-              : "Được phép sử dụng";
+              : "Được phép dùng";
         return {
           id: String(item.id),
           name: item.name,
@@ -749,7 +749,7 @@ export function UnifiedDiaryForm({
               >
                 {plotsList.map((p) => (
                   <option key={p.code} value={p.code}>
-                    Thửa {p.code}{p.areaHa ? ` (${p.areaHa} ha)` : ""}
+                    Thửa {p.code}{p.areaHa ? `, ${p.areaHa} ha` : ""}
                   </option>
                 ))}
               </select>
@@ -779,17 +779,13 @@ export function UnifiedDiaryForm({
 
         {selectedDelayDays >= 1 && (
           <Field
-            label={
-              isLateOver48h
-                ? `Lý do ghi bổ sung chậm ${selectedDelayDays} ngày (bắt buộc)`
-                : `Ghi chú lý do khai báo chậm ${selectedDelayDays} ngày (không bắt buộc)`
-            }
+            label="Lý do ghi muộn"
             htmlFor="pj-late-reason"
           >
             <input
               id="pj-late-reason"
               maxLength={250}
-              placeholder="Ví dụ: Vườn xa mất sóng 4G nên về nhà mới tải ảnh lên..."
+              placeholder="Ví dụ: Vườn mất sóng, về nhà mới ghi"
               value={lateReason}
               onChange={(e) => setLateReason(e.target.value)}
               required={isLateOver48h}
@@ -799,7 +795,7 @@ export function UnifiedDiaryForm({
 
         <div className="pt-field">
           <div className="pt-diary-task-header">
-            <span className="pt-field-label">Công việc thực hiện</span>
+            <span className="pt-field-label">Chọn công việc</span>
             <span className="pt-diary-task-count" style={{ fontVariantNumeric: "tabular-nums" }}>
               {selectedActivities.length > 0
                 ? `Đã chọn ${selectedActivities.length} việc`
@@ -833,7 +829,7 @@ export function UnifiedDiaryForm({
 
         {isFertilizeActivity && (
           <>
-            <Field label="Loại phân bón đã dùng (không bắt buộc)" htmlFor="pf-fertilizer-trigger">
+            <Field label="Phân bón đã dùng" htmlFor="pf-fertilizer-trigger">
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <button
                   id="pf-fertilizer-trigger"
@@ -869,8 +865,8 @@ export function UnifiedDiaryForm({
                     <>
                       <span className="pt-vpicker-trigger-placeholder">
                         {fertilizersCatalog.loading
-                          ? "Đang tải danh mục phân bón…"
-                          : "Bấm chọn loại phân bón (bỏ qua nếu không nhớ tên)"}
+                          ? "Đang tải phân bón…"
+                          : "Chọn loại phân bón"}
                       </span>
                       <DetailArrowIcon className="pt-vpicker-trigger-arrow" size={20} />
                     </>
@@ -882,7 +878,7 @@ export function UnifiedDiaryForm({
                     className="pt-diary-clear-choice"
                     onClick={() => setFertilizerId("")}
                   >
-                    Bỏ chọn loại phân bón
+                    Bỏ chọn phân bón
                   </button>
                 )}
               </div>
@@ -890,7 +886,7 @@ export function UnifiedDiaryForm({
 
             {chosenFertilizer?.status === "warning" && (
               <p className="pt-form-error" role="alert">
-                Loại phân này chứa hàm lượng Clo cao, không dùng cho sầu riêng theo tiêu chuẩn VietGAP. Nếu đã bón, vui lòng vẫn lưu trung thực để cán bộ kỹ thuật HTX hướng dẫn xử lý rửa mặn.
+                Phân chứa Clo cấm bón sầu riêng. Nếu lỡ bón, vẫn lưu để cán bộ HTX hỗ trợ.
               </p>
             )}
 
@@ -900,7 +896,7 @@ export function UnifiedDiaryForm({
               </p>
             )}
 
-            <Field label="Liều lượng bón thực tế (không bắt buộc)" htmlFor="pf-dose">
+            <Field label="Liều lượng bón" htmlFor="pf-dose">
               <input
                 id="pf-dose"
                 placeholder="Ví dụ: 5 kg/gốc hoặc 1 kg/cây"
@@ -913,7 +909,7 @@ export function UnifiedDiaryForm({
 
         {isSprayActivity && (
           <>
-            <Field label="Loại thuốc BVTV đã dùng (không bắt buộc)" htmlFor="ps-pesticide-trigger">
+            <Field label="Thuốc BVTV đã phun" htmlFor="ps-pesticide-trigger">
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <button
                   id="ps-pesticide-trigger"
@@ -950,7 +946,7 @@ export function UnifiedDiaryForm({
                             }`}
                         >
                           {chosenPesticide.status === "banned"
-                            ? "Danh mục cấm sử dụng"
+                            ? "Cấm sử dụng"
                             : chosenPesticide.status === "restricted"
                               ? `Hạn chế, cách ly ${chosenPesticide.isolationDays ?? 0} ngày`
                               : `Cách ly ${chosenPesticide.isolationDays ?? 0} ngày`}
@@ -962,8 +958,8 @@ export function UnifiedDiaryForm({
                     <>
                       <span className="pt-vpicker-trigger-placeholder">
                         {pesticides.loading
-                          ? "Đang tải danh mục thuốc…"
-                          : "Bấm chọn loại thuốc (bỏ qua nếu không nhớ tên)"}
+                          ? "Đang tải thuốc…"
+                          : "Chọn loại thuốc phun"}
                       </span>
                       <DetailArrowIcon className="pt-vpicker-trigger-arrow" size={20} />
                     </>
@@ -975,7 +971,7 @@ export function UnifiedDiaryForm({
                     className="pt-diary-clear-choice"
                     onClick={() => setPesticideId("")}
                   >
-                    Bỏ chọn loại thuốc
+                    Bỏ chọn thuốc
                   </button>
                 )}
               </div>
@@ -983,7 +979,7 @@ export function UnifiedDiaryForm({
 
             {chosenPesticide?.status === "banned" && (
               <p className="pt-form-error" role="alert">
-                Thuốc này nằm trong danh mục cấm sử dụng cho sầu riêng xuất khẩu. Nếu đã phun, vui lòng vẫn lưu lại trung thực để cán bộ kỹ thuật HTX kịp thời hỗ trợ khoanh vùng xử lý.
+                Thuốc cấm dùng cho sầu riêng. Nếu lỡ phun, vẫn lưu để cán bộ HTX hỗ trợ.
               </p>
             )}
 
@@ -1000,35 +996,35 @@ export function UnifiedDiaryForm({
                   padding: "8px 10px",
                 }}
               >
-                Hoạt chất kiểm soát đặc biệt: chỉ dùng theo hướng dẫn kỹ thuật của HTX và tuân thủ thời gian cách ly {chosenPesticide.isolationDays ?? 0} ngày.
+                Thuốc hạn chế: chỉ phun theo hướng dẫn HTX, cách ly đủ {chosenPesticide.isolationDays ?? 0} ngày.
               </p>
             )}
 
             {chosenPesticide && chosenPesticide.status !== "banned" && (
               <p className="pt-hint" style={{ fontVariantNumeric: "tabular-nums" }}>
-                Thời gian cách ly tự động: <strong>{chosenPesticide.isolationDays ?? 0} ngày</strong> trước thu hoạch
-                {safeFromIso ? ` (được phép thu hái từ ngày ${formatDate(safeFromIso)})` : ""}.
+                Cách ly <strong>{chosenPesticide.isolationDays ?? 0} ngày</strong>
+                {safeFromIso ? `, thu hái từ ${formatDate(safeFromIso)}` : ""}.
               </p>
             )}
 
             <div className="pt-field-row">
-              <Field label="Liều lượng pha phun (không bắt buộc)" htmlFor="ps-dose">
+              <Field label="Liều lượng pha" htmlFor="ps-dose">
                 <input
                   id="ps-dose"
-                  placeholder="Ví dụ: 100 ml / bình 20L"
+                  placeholder="Ví dụ: 100 ml cho bình 20L"
                   value={dose}
                   onChange={(e) => setDose(e.target.value)}
                 />
               </Field>
-              <Field label="Diện tích phun (ha, không bắt buộc)" htmlFor="ps-area">
+              <Field label="Diện tích phun, ha" htmlFor="ps-area">
                 <input
                   id="ps-area"
                   type="text"
                   inputMode="decimal"
                   placeholder={
                     selectedPlotAreaText
-                      ? `Để trống lấy theo thửa (${selectedPlotAreaText} ha)`
-                      : "Để trống nếu phun toàn thửa"
+                      ? `Mặc định cả thửa ${selectedPlotAreaText} ha`
+                      : "Để trống lấy cả thửa"
                   }
                   value={areaHa}
                   onChange={(e) => {
@@ -1039,10 +1035,10 @@ export function UnifiedDiaryForm({
               </Field>
             </div>
 
-            <Field label="Cửa hàng / Đại lý cung cấp thuốc (không bắt buộc)" htmlFor="ps-source">
+            <Field label="Nơi mua thuốc" htmlFor="ps-source">
               <input
                 id="ps-source"
-                placeholder="Tên đại lý vật tư nông nghiệp"
+                placeholder="Tên cửa hàng vật tư"
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
               />
@@ -1051,7 +1047,7 @@ export function UnifiedDiaryForm({
         )}
 
         <Field
-          label={isSprayActivity ? "Ghi chú tình trạng sâu bệnh (không bắt buộc)" : "Ghi chú công việc và vật tư"}
+          label={isSprayActivity ? "Tình trạng sâu bệnh" : "Ghi chú thêm"}
           htmlFor="pj-detail"
         >
           <textarea
@@ -1060,8 +1056,8 @@ export function UnifiedDiaryForm({
             maxLength={500}
             placeholder={
               isSprayActivity
-                ? "Ví dụ: Phun phòng rầy xanh trên cơi đọt 2 vào sáng sớm..."
-                : "Mô tả công việc"
+                ? "Ví dụ: Phun phòng rầy xanh cơi đọt 2"
+                : "Mô tả ngắn công việc"
             }
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
@@ -1070,11 +1066,11 @@ export function UnifiedDiaryForm({
 
         <div className="pt-journal-gps-card">
           <div className="pt-journal-gps-text">
-            <span className="pt-journal-gps-title">Tọa độ vệ tinh GPS tại vườn</span>
+            <span className="pt-journal-gps-title">Vị trí tại vườn</span>
             <span className="pt-journal-gps-desc" style={{ fontVariantNumeric: "tabular-nums" }}>
               {coords
-                ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}${gpsAccuracyM != null ? ` (sai số ${Math.round(gpsAccuracyM)} m)` : ""}`
-                : gpsStatus || "Đang chờ tín hiệu vệ tinh GPS"}
+                ? `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}${gpsAccuracyM != null ? `, lệch ${Math.round(gpsAccuracyM)}m` : ""}`
+                : gpsStatus || "Đang lấy vị trí"}
             </span>
           </div>
           <button
@@ -1082,21 +1078,21 @@ export function UnifiedDiaryForm({
             className={`pt-gps-btn ${coords ? "is-active" : ""}`}
             onClick={getGps}
             disabled={locating || saving}
-            title={coords ? `Đã định vị: ${coords.latitude}, ${coords.longitude}` : "Bắt lại tín hiệu định vị vệ tinh tại vườn"}
+            title={coords ? `Đã định vị: ${coords.latitude}, ${coords.longitude}` : "Lấy lại vị trí tại vườn"}
           >
             <RadialPngIcon src="/location-pin.png" size={16} className="pt-gps-icon" />
-            <span>{locating ? "Đang dò vệ tinh…" : coords ? "Lấy lại GPS" : "Định vị vườn"}</span>
+            <span>{locating ? "Đang định vị…" : coords ? "Định vị lại" : "Lấy vị trí"}</span>
           </button>
         </div>
 
         <MultiPhotoField
           id="pj-photo-input"
-          label={isSprayActivity ? "Hình ảnh hiện trường phun thuốc và công việc" : "Hình ảnh, video thực hiện công việc"}
+          label="Ảnh, video tại vườn"
           picker={media}
           required
           liveCamera
-          cameraLabel="Chụp ảnh hiện trường"
-          galleryLabel="Chọn từ bộ sưu tập"
+          cameraLabel="Chụp ảnh"
+          galleryLabel="Chọn ảnh trong máy"
           videoLabel="Thêm video"
           disabled={saving}
         />
@@ -1107,8 +1103,7 @@ export function UnifiedDiaryForm({
       {pickerMode === "pesticide" && (
         <VisualCatalogPickerSheet
           title="Chọn thuốc BVTV"
-          hint="Vuốt sang ngang và chạm vào đúng hình chai hoặc gói thuốc đã dùng"
-          searchPlaceholder="Tìm nhanh tên thuốc hoặc hoạt chất..."
+          searchPlaceholder="Tìm tên thuốc..."
           options={pesticidePickerOptions}
           selectedId={pesticideId}
           loading={pesticides.loading}
@@ -1123,8 +1118,7 @@ export function UnifiedDiaryForm({
       {pickerMode === "fertilizer" && (
         <VisualCatalogPickerSheet
           title="Chọn phân bón"
-          hint="Vuốt sang ngang và chạm vào đúng hình bao hoặc chai phân bón đã dùng"
-          searchPlaceholder="Tìm nhanh tên phân bón hoặc công thức..."
+          searchPlaceholder="Tìm tên phân bón..."
           options={fertilizerPickerOptions}
           selectedId={fertilizerId}
           loading={fertilizersCatalog.loading}

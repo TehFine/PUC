@@ -49,7 +49,7 @@ export function DiseaseDetailModal({
       <div className="pt-pesticide-header-info" style={{ paddingTop: 4 }}>
         <div className="pt-modal-meta-stack">
           <span className={`pt-modal-meta-line ${isVeryCommon ? "is-danger" : "is-warn"}`}>
-            Mức độ phổ biến: {item.prevalenceLabel}
+            {item.prevalenceLabel}
           </span>
           <span className="pt-modal-meta-sub">
             {isDisease ? "Bệnh hại sầu riêng" : "Sâu hại sầu riêng"}
@@ -57,28 +57,28 @@ export function DiseaseDetailModal({
         </div>
         <h3 className="pt-pesticide-modal-title">{item.name}</h3>
         <p className="pt-pesticide-modal-mfg">
-          Tác nhân khoa học: <em>{item.scientificName}</em>
+          Tên khoa học: <em>{item.scientificName}</em>
         </p>
       </div>
 
       <div className="pt-pesticide-efficacy-card">
         <div className="pt-efficacy-row">
-          <span className="pt-efficacy-label">Tổng quan mức độ nguy hại</span>
+          <span className="pt-efficacy-label">Mức độ gây hại</span>
           <p className="pt-efficacy-desc">{item.summary}</p>
         </div>
 
         <div className="pt-efficacy-timing">
-          <span>Bộ phận bị hại chính:</span>
+          <span>Bộ phận bị hại:</span>
           <strong>{item.affectedParts}</strong>
         </div>
 
         <div className="pt-efficacy-timing">
-          <span>Thời điểm bùng phát mạnh:</span>
+          <span>Mùa bùng phát:</span>
           <strong style={{ color: "#b45309" }}>{item.peakSeason}</strong>
         </div>
 
         <div className="pt-efficacy-row" style={{ marginTop: 6 }}>
-          <span className="pt-efficacy-label">Triệu chứng nhận diện thực địa</span>
+          <span className="pt-efficacy-label">Dấu hiệu nhận biết</span>
           <ul className="pt-efficacy-bullet-list">
             {item.symptoms.map((sym, idx) => (
               <li key={idx} className="pt-efficacy-bullet-item">
@@ -92,7 +92,7 @@ export function DiseaseDetailModal({
       <div className="pt-pesticide-efficacy-card">
         <div className="pt-efficacy-row">
           <span className="pt-efficacy-label" style={{ color: "#15803d" }}>
-            1. Biện pháp Canh tác & Sinh học (Ưu tiên theo IPM 2026)
+            Canh tác và sinh học
           </span>
           <ul className="pt-efficacy-bullet-list">
             {item.culturalAndBioControl.map((step, idx) => (
@@ -105,7 +105,7 @@ export function DiseaseDetailModal({
 
         <div className="pt-efficacy-row" style={{ marginTop: 8 }}>
           <span className="pt-efficacy-label" style={{ color: "#1d4ed8" }}>
-            2. Biện pháp Hóa học & Luân phiên hoạt chất (Nguyên tắc 4 đúng)
+            Phun thuốc 4 đúng
           </span>
           <ul className="pt-efficacy-bullet-list">
             {item.chemicalControl.map((step, idx) => (
@@ -118,7 +118,7 @@ export function DiseaseDetailModal({
       </div>
 
       <div className="pt-pesticide-safety-tips">
-        <h4 className="pt-pesticide-modal-section-title">Thuốc & Chế phẩm khuyến cáo trong danh mục</h4>
+        <h4 className="pt-pesticide-modal-section-title">Thuốc khuyên dùng</h4>
         <div className="pt-pesticide-recommended-pills">
           {item.recommendedProducts.map((prod) => (
             <Pill key={prod} tone="green">
@@ -135,7 +135,7 @@ export function DiseaseDetailModal({
           style={{ width: "100%", justifyContent: "center" }}
           onClick={closeModal}
         >
-          Đã hiểu & Đóng
+          Đóng
         </button>
       </div>
     </div>
@@ -187,7 +187,7 @@ export function DiseasesAndCareView() {
     <section className="pt-pest-section" aria-labelledby="ipm-heading">
       <div className="pt-pest-header">
         <h2 id="ipm-heading" className="pt-pest-title">
-          Sâu bệnh hại & Quy trình IPM VietGAP 2026
+          Phòng trị sâu bệnh
         </h2>
       </div>
 
@@ -197,10 +197,10 @@ export function DiseasesAndCareView() {
           <input
             className="pt-pest-search-input"
             type="search"
-            placeholder="Tìm bệnh xì mủ, héo ngọn, rệp sáp, rầy nhảy, hoạt chất..."
+            placeholder="Tìm tên sâu bệnh..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm kiếm sâu bệnh hại và quy trình IPM"
+            aria-label="Tìm sâu bệnh hại"
           />
           {query && (
             <button
@@ -227,28 +227,28 @@ export function DiseasesAndCareView() {
             className={`pt-pest-filter-chip is-banned ${kindFilter === "disease" ? "is-active" : ""}`}
             onClick={() => setKindFilter("disease")}
           >
-            10 Bệnh hại <span className="pt-pest-filter-count">{counts.disease}</span>
+            Bệnh hại <span className="pt-pest-filter-count">{counts.disease}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-restricted ${kindFilter === "pest" ? "is-active" : ""}`}
             onClick={() => setKindFilter("pest")}
           >
-            Sâu hại chính <span className="pt-pest-filter-count">{counts.pest}</span>
+            Sâu hại <span className="pt-pest-filter-count">{counts.pest}</span>
           </button>
           <button
             type="button"
             className={`pt-pest-filter-chip is-allowed ${kindFilter === "care" ? "is-active" : ""}`}
             onClick={() => setKindFilter("care")}
           >
-            Quy trình chăm sóc & IPM <span className="pt-pest-filter-count">{counts.care}</span>
+            Vệ sinh vườn <span className="pt-pest-filter-count">{counts.care}</span>
           </button>
         </FadeFilterBar>
 
         {(kindFilter === "all" || kindFilter === "care") && !query && (
           <section className="pt-ipm-inline-section" aria-labelledby="ipm-principles-heading">
             <h3 id="ipm-principles-heading" className="pt-ipm-inline-title">
-              4 nguyên tắc IPM
+              Nguyên tắc phòng bệnh
             </h3>
             <div className="pt-ipm-inline-list">
               {IPM_2026_PRINCIPLES.map((p) => (
@@ -264,13 +264,13 @@ export function DiseasesAndCareView() {
         {kindFilter === "care" && (
           <section className="pt-ipm-inline-section" aria-labelledby="ipm-care-process-heading">
             <h3 id="ipm-care-process-heading" className="pt-ipm-inline-title">
-              Quy trình chăm sóc và vệ sinh vườn
+              Lịch vệ sinh vườn
             </h3>
             <div className="pt-ipm-inline-list">
               {CARE_PROCESS_2026.map((step) => (
                 <div key={step.phase} className="pt-ipm-inline-item">
                   <strong>
-                    {step.title} ({step.timing})
+                    {step.title}, {step.timing}
                   </strong>
                   <ul className="pt-efficacy-bullet-list" style={{ marginTop: 6 }}>
                     {step.actions.map((act, i) => (
@@ -336,12 +336,12 @@ export function DiseasesAndCareView() {
         )}
 
         {kindFilter !== "care" && shown.length === 0 && (
-          <EmptyState icon="search" variant="ipmShield">Không tìm thấy sâu bệnh hại phù hợp với từ khóa.</EmptyState>
+          <EmptyState icon="search" variant="ipmShield">Không thấy sâu bệnh</EmptyState>
         )}
 
         {selectedItem && (
           <Sheet
-            title="Phác đồ dịch hại IPM"
+            title="Chi tiết sâu bệnh"
             className="pt-learn-sheet"
             onClose={() => setSelectedItem(null)}
           >

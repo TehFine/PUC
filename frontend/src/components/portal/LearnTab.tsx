@@ -104,11 +104,11 @@ export default function LearnTab({
     isLearnView,
   );
   const items: { id: View; label: string }[] = [
-    { id: "protocol", label: "Quy trình chăm sóc" },
+    { id: "protocol", label: "Quy trình" },
     { id: "pesticides", label: "Thuốc BVTV" },
     { id: "fertilizers", label: "Phân bón" },
     { id: "varieties", label: "Giống cây" },
-    { id: "diseases", label: "Sâu bệnh & IPM" },
+    { id: "diseases", label: "Sâu bệnh" },
   ];
 
   return (

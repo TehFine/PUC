@@ -111,7 +111,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           data-lpignore="true"
           data-1p-ignore="true"
           minLength={8}
-          placeholder={t("Tối thiểu 8 ký tự, gồm chữ và số")}
+          placeholder={t("Từ 8 ký tự chữ, số")}
           value={newPassword}
           onChange={(e) => {
             setNewPassword(e.target.value);
@@ -120,7 +120,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           required
         />
       </Field>
-      <Field label={t("Nhập lại mật khẩu mới")} htmlFor="cp-confirm">
+      <Field label={t("Nhập lại mật khẩu")} htmlFor="cp-confirm">
         <input
           id="cp-confirm"
           type={inputType}
@@ -159,9 +159,6 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
         />
         <span>{t("Hiện mật khẩu")}</span>
       </label>
-      <p className="pt-hint">
-        {t("Sau khi đổi mật khẩu thành công, hệ thống sẽ đăng xuất để bạn đăng nhập lại bằng mật khẩu mới.")}
-      </p>
       <InlineError message={error} />
       <div className="pt-form-actions">
         <button type="button" className="pt-btn pt-btn-ghost" onClick={handleClose} disabled={saving}>
@@ -174,7 +171,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           busyLabel={t("Đang cập nhật…")}
           disabled={!currentPassword || !newPassword || !confirmPassword}
         >
-          {t("Lưu mật khẩu mới")}
+          {t("Lưu mật khẩu")}
         </BusyButton>
       </div>
     </form>

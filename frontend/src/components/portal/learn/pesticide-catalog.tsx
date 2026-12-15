@@ -571,7 +571,7 @@ export function PesticideDetailModal({
         </div>
 
         <div className="pt-efficacy-row">
-          <span className="pt-efficacy-label">Đối tượng phòng trừ & Bệnh hại</span>
+          <span className="pt-efficacy-label">Sâu bệnh phòng trừ</span>
           <ul className="pt-efficacy-bullet-list">
             {efficacy.targets.map((target) => (
               <li key={target} className="pt-efficacy-bullet-item">
@@ -583,15 +583,15 @@ export function PesticideDetailModal({
 
         {efficacy.stage && (
           <div className="pt-efficacy-timing">
-            <span>Thời điểm khuyến nghị:</span>
+            <span>Thời điểm phun:</span>
             <strong>{efficacy.stage}</strong>
           </div>
         )}
 
         <div className="pt-efficacy-row" style={{ marginTop: "6px" }}>
-          <span className="pt-efficacy-label">Hướng dẫn sử dụng & Liều lượng pha phun</span>
+          <span className="pt-efficacy-label">Cách pha và phun</span>
           <div className="pt-instruction-dosage-box">
-            <span className="pt-instruction-dosage-label">Liều lượng khuyến cáo:</span>
+            <span className="pt-instruction-dosage-label">Liều pha:</span>
             <strong className="pt-instruction-dosage-val">{efficacy.dosage}</strong>
           </div>
           <ul className="pt-efficacy-bullet-list">
@@ -605,10 +605,10 @@ export function PesticideDetailModal({
       </div>
 
       <div className="pt-pesticide-modal-specs">
-        <h4 className="pt-pesticide-modal-section-title">Thông số kỹ thuật & Tiêu chuẩn</h4>
+        <h4 className="pt-pesticide-modal-section-title">Thông số thuốc</h4>
         <div className="pt-pesticide-specs-grid">
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Hoạt chất chính</span>
+            <span className="pt-pesticide-spec-label">Hoạt chất</span>
             <strong className="pt-pesticide-spec-value">{item.activeIngredient}</strong>
             <span className="pt-pesticide-spec-hint">Hàm lượng: {item.concentration ?? "Đạt chuẩn đăng ký"}</span>
           </div>
@@ -618,23 +618,20 @@ export function PesticideDetailModal({
             <strong className="pt-pesticide-spec-value pt-spec-highlight">
               {item.isolationDays != null ? `${item.isolationDays} ngày` : "Không áp dụng"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Ngừng phun trước khi thu hoạch</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Mức dư lượng tối đa</span>
+            <span className="pt-pesticide-spec-label">Ngưỡng dư lượng</span>
             <strong className="pt-pesticide-spec-value">
-              {item.mrlMgKg != null ? `${item.mrlMgKg} mg/kg` : "—"}
+              {item.mrlMgKg != null ? `${item.mrlMgKg} mg/kg` : "Không cho phép"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Chuẩn VietGAP & Nghị định thư GACC</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Tình trạng kiểm soát</span>
+            <span className="pt-pesticide-spec-label">Phân loại</span>
             <strong className="pt-pesticide-spec-value">
-              {isAllowed ? "Được phép sử dụng" : isRestricted ? "Kiểm soát đặc biệt" : "Cấm lưu hành"}
+              {isAllowed ? "Được phép dùng" : isRestricted ? "Hạn chế dùng" : "Cấm lưu hành"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Thông tư 10/2024/TT-BNNPTNT</span>
           </div>
         </div>
       </div>
@@ -643,27 +640,27 @@ export function PesticideDetailModal({
         <div className="pt-pesticide-alert-content">
           <strong>
             {isAllowed
-              ? "Quy định canh tác an toàn sinh học VietGAP"
+              ? "Lưu ý khi phun"
               : isRestricted
-                ? "Cảnh báo kiểm soát dư lượng nghiêm ngặt"
-                : "Cảnh báo đỏ: Nghiêm cấm tuyệt đối"}
+                ? "Thuốc kiểm soát chặt"
+                : "Cấm dùng tuyệt đối"}
           </strong>
           <p>
             {isAllowed
               ? "Thuốc nằm trong danh mục được phép sử dụng phòng trừ sâu rầy trên sầu riêng. Bà con cần tuân thủ đúng liều lượng khuyến cáo, ghi chép nhật ký phun và đảm bảo đủ thời gian cách ly trước ngày thu hoạch."
               : isRestricted
-                ? "Hoạt chất có nguy cơ tồn dư kéo dài. Chỉ sử dụng khi dịch hại bùng phát mạnh và có sự đồng ý của cán bộ kỹ thuật HTX hoặc Chi cục Trồng trọt & BVTV."
-                : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc GACC và Bộ Nông nghiệp & PTNT cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
+                ? "Hoạt chất có nguy cơ tồn dư kéo dài. Chỉ sử dụng khi dịch hại bùng phát mạnh và có sự đồng ý của cán bộ kỹ thuật HTX hoặc Chi cục Trồng trọt và BVTV."
+                : "Hoạt chất Carbaryl đã bị Hải quan Trung Quốc GACC và Bộ Nông nghiệp cấm hoàn toàn. Bất kỳ lô hàng nào phát hiện tồn dư sẽ bị tiêu hủy và đình chỉ mã vùng trồng."}
           </p>
         </div>
       </div>
 
       <div className="pt-pesticide-safety-tips">
-        <h4 className="pt-pesticide-modal-section-title">Nguyên tắc an toàn & bảo vệ môi trường</h4>
+        <h4 className="pt-pesticide-modal-section-title">An toàn khi phun</h4>
         <ul className="pt-pesticide-safety-list">
           <li>Trang bị đầy đủ khẩu trang, kính chắn giọt bắn, găng tay và ủng bảo hộ khi pha chế và phun thuốc.</li>
           <li>Không phun ngược hướng gió, không phun vào những ngày nắng gắt trên 35°C hoặc khi trời sắp có mưa.</li>
-          <li>Vỏ chai, bao bì sau khi dùng phải súc rửa 3 lần, thu gom về đúng bể chứa rác nguy hại của thôn/xã.</li>
+          <li>Vỏ chai, bao bì sau khi dùng phải súc rửa 3 lần, thu gom về đúng bể chứa rác nguy hại của thôn, xã.</li>
         </ul>
       </div>
 
@@ -674,7 +671,7 @@ export function PesticideDetailModal({
           style={{ width: "100%", justifyContent: "center" }}
           onClick={closeModal}
         >
-          Đã hiểu & Đóng
+          Đóng
         </button>
       </div>
     </div>
@@ -684,7 +681,7 @@ export function PesticideDetailModal({
 const DEFAULT_PESTICIDES: PesticideDto[] = [
   {
     id: 1,
-    name: "ABT 2WP (Sinh học Bt + Abamectin)",
+    name: "ABT 2WP Sinh học",
     activeIngredient: "Abamectin 9g/kg + Bacillus thuringiensis var. kurstaki 11g/kg",
     concentration: "9 g/kg + 11 g/kg",
     manufacturer: "Viện Bảo vệ thực vật / Sinh học VN",
@@ -694,7 +691,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 2,
-    name: "Trắng xanh WP (Nấm xanh – Nấm trắng)",
+    name: "Trắng xanh WP Sinh học",
     activeIngredient: "Beauveria bassiana 1×10⁹ bào tử/g + Metarhizium anisopliae 0,5×10⁹ bào tử/g",
     concentration: "1,5×10⁹ bào tử/g",
     manufacturer: "Viện Bảo vệ thực vật (PPRI)",
@@ -704,7 +701,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 3,
-    name: "Bitadin WP (Sinh học Bt + Granulosis virus)",
+    name: "Bitadin WP Sinh học",
     activeIngredient: "Bacillus thuringiensis var. kurstaki 16.000 IU + Granulosis virus 10⁸ PIB",
     concentration: "16.000 IU + 10⁸ PIB",
     manufacturer: "Viện Bảo vệ thực vật (PPRI)",
@@ -714,7 +711,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 4,
-    name: "Chế phẩm Vi sinh Trichoderma – Bacillus – Streptomyces",
+    name: "Vi sinh Trichoderma, Bacillus, Streptomyces",
     activeIngredient: "Trichoderma spp. + Bacillus spp. + Streptomyces spp.",
     concentration: "≥ 10⁸ bào tử/g(ml)",
     manufacturer: "Viện Khoa học Nông nghiệp Việt Nam (VAAS)",
@@ -754,7 +751,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 8,
-    name: "Anvil 5SC (Huivil)",
+    name: "Anvil 5SC, Huivil",
     activeIngredient: "Hexaconazole ≥ 85%",
     concentration: "50 g/l",
     manufacturer: "Syngenta",
@@ -814,7 +811,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 14,
-    name: "Confidor 200SL + Dầu khoáng SK Enspray 99EC",
+    name: "Confidor 200SL và Dầu khoáng 99EC",
     activeIngredient: "Imidacloprid ≥ 96% + Petroleum spray oil",
     concentration: "200 g/l + 99% EC",
     manufacturer: "Bayer / SK Energy",
@@ -834,7 +831,7 @@ const DEFAULT_PESTICIDES: PesticideDto[] = [
   },
   {
     id: 16,
-    name: "Acnipyram / Nitensuper + Applaud / Butyl",
+    name: "Acnipyram, Nitensuper kết hợp Applaud",
     activeIngredient: "Nitenpyram + Buprofezin",
     concentration: "500 g/kg",
     manufacturer: "Nihon Nohyaku / BVTV",
@@ -965,10 +962,10 @@ export function PesticidesList() {
           <input
             className="pt-pest-search-input"
             type="search"
-            placeholder="Tìm theo tên thuốc, hoạt chất hoặc hãng..."
+            placeholder="Tìm tên thuốc..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm kiếm thuốc bảo vệ thực vật"
+            aria-label="Tìm thuốc BVTV"
           />
           {query && (
             <button
@@ -1058,7 +1055,7 @@ export function PesticidesList() {
         />
 
         {shown.length === 0 && (
-          <EmptyState icon="search" variant="pesticide">Không tìm thấy thuốc phù hợp với tiêu chí lọc.</EmptyState>
+          <EmptyState icon="search" variant="pesticide">Không tìm thấy thuốc</EmptyState>
         )}
 
         {selectedPesticide && (

@@ -19,7 +19,7 @@ import {
 import { formatDate, formatTime } from "@/utils/format";
 import { Sheet, useSheetClose } from "../ui";
 import { DiaryActivityVisual } from "./DiaryActivityVisual";
-import { SPRAY_ACTIVITY_NAME } from "./diary-helpers";
+import { formatDiaryActivityDisplay, SPRAY_ACTIVITY_NAME } from "./diary-helpers";
 
 interface PendingDisplayInfo {
   activityForVisual: string;
@@ -78,7 +78,7 @@ function resolvePendingDisplayInfo(item: OfflineOutboxItem): PendingDisplayInfo 
     activityForVisual: rawActivity || cleanLabel || "Khác",
     workTitle: item.label.startsWith("Bón phân ")
       ? item.label.replace(/\s*-\s*Thửa\s+.+$/i, "").trim()
-      : rawActivity || cleanLabel || item.label,
+      : formatDiaryActivityDisplay(rawActivity || cleanLabel || item.label),
     plotLabel: plotCode ? `Thửa ${plotCode}` : null,
     workDateIso,
     detailText,
@@ -122,23 +122,23 @@ function OfflineQueueDetailBody({
 
       <dl className="pt-detail-grid">
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Thửa canh tác</dt>
+          <dt className="pt-detail-cell-label">Thửa đất</dt>
           <dd className="pt-detail-cell-value">{info.plotLabel ?? "Toàn vườn"}</dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Ngày thực hiện tại vườn</dt>
+          <dt className="pt-detail-cell-label">Ngày thực hiện</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatDate(info.workDateIso)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Thời điểm lưu trên máy</dt>
+          <dt className="pt-detail-cell-label">Giờ lưu máy</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {formatSyncTimestamp(item.capturedAtIso)}
           </dd>
         </div>
         <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Trạng thái đồng bộ</dt>
+          <dt className="pt-detail-cell-label">Trạng thái gửi</dt>
           <dd
             className="pt-detail-cell-value"
             style={{
@@ -152,15 +152,15 @@ function OfflineQueueDetailBody({
             }}
           >
             {item.status === "failed"
-              ? "Cần kiểm tra kết nối"
+              ? "Chưa gửi được"
               : item.status === "syncing"
-                ? "Đang gửi lên máy chủ"
-                : "Đang chờ mạng để tự động gửi"}
+                ? "Đang gửi lên"
+                : "Chờ mạng tự gửi"}
           </dd>
         </div>
         {info.dosage && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Liều lượng pha phun</dt>
+            <dt className="pt-detail-cell-label">Liều lượng</dt>
             <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
               {info.dosage}
             </dd>
@@ -168,13 +168,13 @@ function OfflineQueueDetailBody({
         )}
         {info.purpose && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Đối tượng phòng trừ</dt>
+            <dt className="pt-detail-cell-label">Phòng trừ</dt>
             <dd className="pt-detail-cell-value">{info.purpose}</dd>
           </div>
         )}
         {info.lateReason && info.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Lý do ghi bổ sung</dt>
+            <dt className="pt-detail-cell-label">Lý do ghi muộn</dt>
             <dd className="pt-detail-cell-value">{info.lateReason}</dd>
           </div>
         )}
@@ -188,10 +188,10 @@ function OfflineQueueDetailBody({
 
       <div className="pt-detail-section">
         <div className="pt-detail-section-header">
-          <h4 className="pt-detail-section-title">Minh chứng hiện trường vườn</h4>
+          <h4 className="pt-detail-section-title">Hình ảnh tại vườn</h4>
           {totalMedia > 0 && (
             <span className="pt-detail-photo-tag" style={{ fontVariantNumeric: "tabular-nums" }}>
-              {uploadedCount > 0 ? `${uploadedCount}/${totalMedia} tệp đã tải sẵn` : `${totalMedia} tệp lưu trong máy`}
+              {uploadedCount > 0 ? `${uploadedCount}/${totalMedia} đã tải` : `${totalMedia} tệp lưu máy`}
             </span>
           )}
         </div>
@@ -207,18 +207,18 @@ function OfflineQueueDetailBody({
           </div>
         ) : (
           <div className="pt-detail-no-photo">
-            <span>Bản ghi này không có hình ảnh hoặc video đính kèm.</span>
+            <span>Chưa có hình ảnh</span>
           </div>
         )}
       </div>
 
       <div className="pt-detail-section">
-        <h4 className="pt-detail-section-title">Nội dung công việc & vật tư sử dụng</h4>
+        <h4 className="pt-detail-section-title">Ghi chú công việc</h4>
         <div className="pt-detail-content-box">
           {info.detailText ? (
             <p className="pt-detail-text">{info.detailText}</p>
           ) : (
-            <p className="pt-detail-empty">Không có ghi chú thêm cho bản ghi này.</p>
+            <p className="pt-detail-empty">Không có ghi chú</p>
           )}
         </div>
       </div>
@@ -235,7 +235,7 @@ function OfflineQueueDetailBody({
               ? "Đang gửi..."
               : item.status === "failed"
                 ? "Thử gửi lại"
-                : "Gửi lên máy chủ ngay"}
+                : "Gửi ngay"}
           </button>
         )}
         <button
@@ -244,14 +244,14 @@ function OfflineQueueDetailBody({
           disabled={item.status === "syncing" || isSyncing}
           onClick={onRequestCancel}
         >
-          Hủy bản chờ
+          Xóa bản chờ
         </button>
         <button
           type="button"
           className="pt-btn pt-btn-ghost pt-btn-block"
           onClick={closeModal}
         >
-          Đóng chi tiết
+          Đóng
         </button>
       </div>
     </div>
@@ -312,7 +312,7 @@ export function PortalOfflineQueueSection({
     <section className="pt-offline-section" aria-labelledby="portal-offline-queue-heading">
       <div className="pt-offline-section-head">
         <h2 id="portal-offline-queue-heading" className="pt-plots-title">
-          Hàng đợi ngoại tuyến
+          Bản ghi chờ gửi
         </h2>
       </div>
 
@@ -330,15 +330,15 @@ export function PortalOfflineQueueSection({
             metaParts.push(info.plotLabel ? `lưu lúc ${capturedTime}` : `Lưu lúc ${capturedTime}`);
           }
           if (totalMedia > 1) {
-            metaParts.push(`${totalMedia} tệp minh chứng`);
+            metaParts.push(`${totalMedia} hình ảnh`);
           }
           const metaLine = metaParts.join(", ");
           const statusNote =
             item.status === "failed"
-              ? "Chưa gửi được, bấm để kiểm tra hoặc gửi lại."
+              ? "Chưa gửi được"
               : item.status === "syncing"
-                ? "Đang tự động gửi lên hệ thống..."
-                : "Tự động gửi lên hệ thống khi có mạng.";
+                ? "Đang gửi lên..."
+                : "Chờ mạng tự gửi";
           const statusClass =
             item.status === "failed"
               ? " is-error"
@@ -406,10 +406,10 @@ export function PortalOfflineQueueSection({
 
       {deletingItem && (
         <ConfirmDialog
-          title="Hủy bản ghi chờ gửi"
+          title="Xóa bản chờ gửi"
           message={
             <>
-              Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên điện thoại? Hình ảnh đính kèm của bản ghi này sẽ không được tải lên máy chủ.
+              Xóa <strong>{deletingItem.label}</strong> khỏi điện thoại? Bản ghi chưa gửi này sẽ mất.
             </>
           }
           confirmLabel="Xóa bản ghi"

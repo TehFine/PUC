@@ -82,13 +82,13 @@ export const SENPRO_SHOOT_PROTOCOL: readonly SenProRule[] = [
   {
     ratio: "1/400",
     shootState: "Mũi giáo",
-    effect: "Già lá 7–10 ngày (chặn đọt 7–10 ngày)",
-    note: "Phun sương đều ngoài tán lá non khi mũi giáo vừa phóng để chuyển nhanh sang lá lụa, giữ dinh dưỡng nuôi bông/trái.",
+    effect: "Già lá, chặn đọt 7-10 ngày",
+    note: "Phun sương đều ngoài tán lá non khi mũi giáo vừa phóng để chuyển nhanh sang lá lụa, giữ dinh dưỡng nuôi bông, trái.",
   },
   {
     ratio: "1/800",
     shootState: "Hạt gạo",
-    effect: "Già lá 7–10 ngày (chặn đọt 7–10 ngày)",
+    effect: "Già lá, chặn đọt 7-10 ngày",
     note: "Áp dụng liều nhẹ khi mầm đọt mới nhú hạt gạo giúp hãm tốc độ bung đọt êm, không gây sốc sinh lý cây.",
   },
   {
@@ -106,7 +106,7 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     group: "recovery",
     name: "Chuẩn bị vườn",
     duration: "30 ngày",
-    cardSubtitle: "30 ngày - Rửa vườn, vôi, hữu cơ & vi sinh",
+    cardSubtitle: "Rửa vườn, vôi, hữu cơ vi sinh",
     imageSrc: "/stages/stage-01-dat.jpg",
     imageAlt:
       "Vệ sinh vườn sầu riêng sau thu hoạch, kiểm tra độ pH đất đỏ bazan và xử lý vôi, hữu cơ vi sinh phục hồi nền đất",
@@ -138,7 +138,7 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     group: "recovery",
     name: "Cơi đọt 1",
     duration: "45 ngày",
-    cardSubtitle: "45 ngày - Kích rễ tơ & kéo cơi lá đầu vụ",
+    cardSubtitle: "Kích rễ tơ, kéo cơi đầu vụ",
     imageSrc: "/stages/stage-02-giong.jpg",
     imageAlt:
       "Cơi đọt non sầu riêng phóng đồng đều trên nền đất đỏ bazan được tưới dưỡng rễ và giữ ẩm tiêu chuẩn",
@@ -176,7 +176,7 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     group: "recovery",
     name: "Cơi đọt 2",
     duration: "60 ngày",
-    cardSubtitle: "60 ngày - Mở khóa Lân & tích lũy lá lụa",
+    cardSubtitle: "Mở khóa Lân, tích lũy lá lụa",
     imageSrc: "/stages/stage-03-phan.jpg",
     imageAlt:
       "Nhà vườn bón bổ sung hữu cơ và lân nung chảy Văn Điển quanh rãnh chiếu mép tán chuẩn bị trước giai đoạn làm bông",
@@ -219,8 +219,8 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     order: "04",
     group: "flowering",
     name: "Tạo mầm hoa",
-    duration: "15–30 ngày",
-    cardSubtitle: "15–30 ngày - Xiết nước & phân hóa mầm hoa",
+    duration: "15-30 ngày",
+    cardSubtitle: "Xiết nước, phân hóa mầm hoa",
     imageSrc: "/landing/real-seasonal-care-orchard.jpg",
     imageAlt:
       "Cán bộ kỹ thuật HTX và nhà vườn kiểm tra mầm mắt cua dưới dạ cành lớn trong giai đoạn xiết nước ủ hoa",
@@ -247,8 +247,8 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     order: "05",
     group: "flowering",
     name: "Nuôi bông",
-    duration: "50–60 ngày",
-    cardSubtitle: "50–60 ngày - Mắt cua 1 cm đến trước xả nhụy",
+    duration: "50-60 ngày",
+    cardSubtitle: "Mắt cua 1 cm đến trước xả nhụy",
     imageSrc: "/stages/stage-04-nuoc.jpg",
     imageAlt:
       "Chùm nụ mắt cua và bông sầu riêng phát triển mập khỏe dưới cành gỗ lớn cùng hệ thống tưới nhấp nước giữ ẩm",
@@ -297,7 +297,7 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     group: "fruiting",
     name: "Nuôi trái",
     duration: "60 ngày",
-    cardSubtitle: "60 ngày - Từ đuôi chuột đến trái bằng cái chén",
+    cardSubtitle: "Đuôi chuột đến trái bằng cái chén",
     imageSrc: "/landing/cune-diary-phi-check.jpg",
     imageAlt:
       "Nhà vườn Cư Né kiểm tra trái non sầu riêng và cập nhật nhật ký chăm bón trên điện thoại theo đúng mốc tuổi trái",
@@ -354,9 +354,9 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     id: "nuoi-trai-keo-coi",
     order: "07",
     group: "fruiting",
-    name: "Nuôi trái – Kéo cơi theo bông",
-    duration: "30 ngày",
-    cardSubtitle: "Ngày 65–90 - Thúc trọng lượng trái 2–3,5 kg",
+    name: "Nuôi trái, kéo cơi",
+    duration: "Ngày 65-90",
+    cardSubtitle: "Thúc trọng lượng trái 2-3,5 kg",
     imageSrc: "/landing/cune-orchard-village.jpg",
     imageAlt:
       "Chùm trái sầu riêng 2 đến 3,5 kg phát triển đồng đều dưới tán lá xanh khỏe tại vùng trồng HTX Cư Né",
@@ -392,8 +392,8 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     order: "08",
     group: "fruiting",
     name: "Làm cơm",
-    duration: "45 ngày",
-    cardSubtitle: "Ngày 105–120 - Cơm vàng ráo, ngọt đậm 3–4 kg",
+    duration: "Ngày 105-120",
+    cardSubtitle: "Cơm vàng ráo, ngọt đậm 3-4 kg",
     imageSrc: "/stages/stage-06-thu-hoach.jpg",
     imageAlt:
       "Trái sầu riêng 3–4 kg đạt độ chín chuẩn, cơm vàng ráo dẻo béo sẵn sàng kiểm nghiệm và thu hoạch xuất khẩu giá cao",
@@ -425,7 +425,7 @@ export const DURIAN_PROTOCOL_2026_2027: readonly DurianProtocolStage[] = [
     group: "senpro",
     name: "Quản lý đọt SenPro",
     duration: "Theo trạng thái đọt",
-    cardSubtitle: "Mũi giáo 1/400 - Hạt gạo 1/800 - Đuôi tôm 1/300",
+    cardSubtitle: "Mũi giáo 1/400, Hạt gạo 1/800, Đuôi tôm 1/300",
     imageSrc: "/stages/stage-05-sau-benh.jpg",
     imageAlt:
       "Kỹ thuật viên và nhà vườn kiểm tra trạng thái mầm đọt mũi giáo, hạt gạo và đuôi tôm để điều tiết đọt non đúng tỷ lệ",

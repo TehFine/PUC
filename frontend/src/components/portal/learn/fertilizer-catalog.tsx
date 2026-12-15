@@ -17,7 +17,7 @@ type FertilizerFilter = "all" | "organic" | "npk" | "foliar" | "microbial" | "re
 export const DEFAULT_FERTILIZERS: FertilizerDto[] = [
   {
     id: 1,
-    name: "Phân chuồng hoai mục ủ Vi sinh đối kháng (Trichoderma – Bacillus – Streptomyces)",
+    name: "Phân chuồng hoai mục ủ vi sinh",
     category: "organic",
     formula: "Phân chuồng hoai mục (độ ẩm 50–60%) + Trichoderma spp., Bacillus spp., Streptomyces spp. (≥ 10⁸ bào tử/g)",
     manufacturer: "Quy trình Viện Bảo vệ Thực vật (PPRI 2026)",
@@ -58,7 +58,7 @@ export const DEFAULT_FERTILIZERS: FertilizerDto[] = [
   },
   {
     id: 4,
-    name: "NPK 12-12-17+TE Gốc Sunfat (Bio-Agri)",
+    name: "NPK 12-12-17 TE Gốc Sunfat",
     category: "npk",
     formula: "Đạm (N): 12% - Lân (P₂O₅): 12% - Kali Sunfat (K₂SO₄): 17% - TE (Bo, Mg, Zn)",
     manufacturer: "Bio-Agri Systems International",
@@ -84,7 +84,7 @@ export const DEFAULT_FERTILIZERS: FertilizerDto[] = [
   },
   {
     id: 6,
-    name: "Gói Axit Humic Đậm Đặc & Trichoderma (Duri-Root)",
+    name: "Axit Humic và Trichoderma",
     category: "microbial",
     formula: "Axit Humic: 85% - Axit Fulvic: 10% - Kali hữu hiệu: 10% - Trichoderma: 2×10⁹ CFU/g",
     manufacturer: "Duri-Root Bio Sciences",
@@ -97,7 +97,7 @@ export const DEFAULT_FERTILIZERS: FertilizerDto[] = [
   },
   {
     id: 7,
-    name: "NPK 20-20-15+TE Đầu Trâu Chuyên Đọt",
+    name: "NPK 20-20-15 TE Đầu Trâu",
     category: "npk",
     formula: "Đạm (N): 20% - Lân (P₂O₅): 20% - Kali (K₂O): 15% - Vi lượng Bo, Kẽm, Đồng",
     manufacturer: "Công ty CP Phân bón Bình Điền",
@@ -111,7 +111,7 @@ export const DEFAULT_FERTILIZERS: FertilizerDto[] = [
   },
   {
     id: 8,
-    name: "Kali Clorua (KCl / Muối Ớt Đỏ) — Cảnh báo cấm",
+    name: "Kali Clorua, Muối ớt đỏ - Cấm bón",
     category: "restricted",
     formula: "Kali (K₂O): 60% - Hàm lượng Clo (Cl⁻): > 45%",
     manufacturer: "Nhập khẩu Belarus / Canada",
@@ -270,17 +270,17 @@ export function FertilizerDetailModal({
       <div className="pt-pesticide-header-info">
         <div className="pt-modal-meta-stack">
           <span className={`pt-modal-meta-line ${isWarning ? "is-danger" : "is-ok"}`}>
-            {isEncouraged ? "Khuyến khích VietGAP" : isWarning ? "Cảnh báo: Không sử dụng" : "Được phép sử dụng"}
+            {isEncouraged ? "Khuyến khích dùng" : isWarning ? "Cấm bón sầu riêng" : "Được phép dùng"}
           </span>
           <span className="pt-modal-meta-sub">
             {item.category === "organic"
               ? "Hữu cơ vi sinh"
               : item.category === "npk"
-                ? "Khoáng NPK cao cấp"
+                ? "Khoáng NPK"
                 : item.category === "foliar"
-                  ? "Trung vi lượng qua lá"
+                  ? "Phân bón lá"
                   : item.category === "microbial"
-                    ? "Vi sinh & Rễ"
+                    ? "Vi sinh, kích rễ"
                     : "Kiểm soát đặc biệt"}
           </span>
         </div>
@@ -295,7 +295,7 @@ export function FertilizerDetailModal({
         </div>
 
         <div className="pt-efficacy-row">
-          <span className="pt-efficacy-label">Giai đoạn cây trồng & Hiệu quả trọng tâm</span>
+          <span className="pt-efficacy-label">Hiệu quả chính</span>
           <ul className="pt-efficacy-bullet-list">
             {efficacy.targets.map((target) => (
               <li key={target} className="pt-efficacy-bullet-item">
@@ -306,47 +306,43 @@ export function FertilizerDetailModal({
         </div>
 
         <div className="pt-efficacy-timing">
-          <span>Thời điểm bón khuyến nghị:</span>
+          <span>Thời điểm bón:</span>
           <strong>{efficacy.timing}</strong>
         </div>
 
         <div className="pt-efficacy-timing">
-          <span>Liều lượng khuyến cáo:</span>
+          <span>Liều bón:</span>
           <strong style={{ color: "#2563eb" }}>{efficacy.dosageAdvice}</strong>
         </div>
       </div>
 
       <div className="pt-pesticide-modal-specs">
-        <h4 className="pt-pesticide-modal-section-title">Thông số kỹ thuật & Tiêu chuẩn</h4>
+        <h4 className="pt-pesticide-modal-section-title">Thông số phân bón</h4>
         <div className="pt-pesticide-specs-grid">
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Thành phần / Công thức</span>
+            <span className="pt-pesticide-spec-label">Công thức</span>
             <strong className="pt-pesticide-spec-value">{item.formula}</strong>
-            <span className="pt-pesticide-spec-hint">Hàm lượng dinh dưỡng đăng ký</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Phương thức bón</span>
+            <span className="pt-pesticide-spec-label">Cách bón</span>
             <strong className="pt-pesticide-spec-value pt-spec-highlight">
               {item.applicationMethod}
             </strong>
-            <span className="pt-pesticide-spec-hint">Bón theo hình chiếu mép tán</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
-            <span className="pt-pesticide-spec-label">Định mức sử dụng</span>
+            <span className="pt-pesticide-spec-label">Định mức</span>
             <strong className="pt-pesticide-spec-value">
               {item.dosage}
             </strong>
-            <span className="pt-pesticide-spec-hint">Chuẩn VietGAP HTX Cư Né</span>
           </div>
 
           <div className="pt-pesticide-spec-card">
             <span className="pt-pesticide-spec-label">Tiêu chuẩn áp dụng</span>
             <strong className="pt-pesticide-spec-value">
-              {isEncouraged ? "VietGAP & Hữu cơ GACC" : isWarning ? "Nghiêm cấm theo GACC" : "QCVN 01-189:2019/BNNPTNT"}
+              {isEncouraged ? "Chuẩn VietGAP, GACC" : isWarning ? "Nghiêm cấm theo GACC" : "QCVN 01-189:2019/BNNPTNT"}
             </strong>
-            <span className="pt-pesticide-spec-hint">Bộ Nông nghiệp & PTNT</span>
           </div>
         </div>
       </div>
@@ -355,23 +351,23 @@ export function FertilizerDetailModal({
         <div className="pt-pesticide-alert-content">
           <strong>
             {isWarning
-              ? "Cảnh báo đỏ: Nghiêm cấm bón phân chứa Clo trên sầu riêng"
+              ? "Cấm phân chứa Clo"
               : isEncouraged
-                ? "Khuyến khích canh tác hữu cơ bền vững VietGAP"
-                : "Quy chuẩn bón phân cân đối & Quản lý dinh dưỡng"}
+                ? "Khuyến khích bón định kỳ"
+                : "Lưu ý khi bón"}
           </strong>
           <p>
             {isWarning
-              ? "Phân Kali đỏ (KCl) chứa hàm lượng ion Clorua trên 45% làm tế bào cơm sầu riêng ngậm nước, gây hiện tượng sượng cơm, nhão thịt và làm chua đất. Toàn bộ sầu riêng phục vụ xuất khẩu bắt buộc phải dùng Kali Sunfat (K2SO4)."
+              ? "Phân Kali đỏ chứa hàm lượng ion Clorua trên 45% làm tế bào cơm sầu riêng ngậm nước, gây hiện tượng sượng cơm, nhão thịt và làm chua đất. Toàn bộ sầu riêng xuất khẩu bắt buộc phải dùng Kali Sunfat."
               : isEncouraged
                 ? "Khuyến khích tăng cường bón phân hữu cơ vi sinh và Axit Humic hàng năm giúp đất tơi xốp, kích thích giun đất và vi sinh vật đối kháng tự nhiên bảo vệ bộ rễ sầu riêng bền lực qua nhiều mùa vụ."
-                : "Bón phân đúng thời điểm sinh trưởng của cây, kết hợp tưới đủ ẩm. Bắt buộc ghi chép ngày bón, tên phân và khối lượng vào Cổng nhật ký điện tử PUC HTX Cư Né."}
+                : "Bón phân đúng thời điểm sinh trưởng của cây, kết hợp tưới đủ ẩm. Bắt buộc ghi chép ngày bón, tên phân và khối lượng vào sổ nhật ký của hộ."}
           </p>
         </div>
       </div>
 
       <div className="pt-pesticide-safety-tips">
-        <h4 className="pt-pesticide-modal-section-title">Nguyên tắc canh tác an toàn sinh học</h4>
+        <h4 className="pt-pesticide-modal-section-title">Nguyên tắc bón phân</h4>
         <ul className="pt-pesticide-safety-list">
           <li>Phân chuồng bón cho sầu riêng bắt buộc phải được ủ hoai mục bằng nấm Trichoderma tối thiểu 45 ngày.</li>
           <li>Không bón phân hóa học sát gốc cây; rải phân theo mép tán nơi có nhiều đầu rễ tơ hút dinh dưỡng nhất.</li>
@@ -386,7 +382,7 @@ export function FertilizerDetailModal({
           style={{ width: "100%", justifyContent: "center" }}
           onClick={closeModal}
         >
-          Đã hiểu & Đóng
+          Đóng
         </button>
       </div>
     </div>
@@ -458,10 +454,10 @@ export function FertilizersList() {
           <input
             className="pt-pest-search-input"
             type="search"
-            placeholder="Tìm theo tên phân bón, thành phần dinh dưỡng hoặc hãng..."
+            placeholder="Tìm tên phân bón..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm kiếm phân bón"
+            aria-label="Tìm phân bón"
           />
           {query && (
             <button
@@ -509,7 +505,7 @@ export function FertilizersList() {
             className={`pt-pest-filter-chip is-organic ${categoryFilter === "microbial" ? "is-active" : ""}`}
             onClick={() => setCategoryFilter("microbial")}
           >
-            Cải tạo đất & Rễ <span className="pt-pest-filter-count">{counts.microbial}</span>
+            Cải tạo đất <span className="pt-pest-filter-count">{counts.microbial}</span>
           </button>
           <button
             type="button"
@@ -567,7 +563,7 @@ export function FertilizersList() {
         />
 
         {shown.length === 0 && (
-          <EmptyState icon="search" variant="fertilizer">Không tìm thấy phân bón phù hợp với tiêu chí lọc.</EmptyState>
+          <EmptyState icon="search" variant="fertilizer">Không tìm thấy phân bón</EmptyState>
         )}
 
         {selectedFertilizer && (

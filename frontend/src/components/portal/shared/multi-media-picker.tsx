@@ -758,7 +758,7 @@ export function MultiPhotoField({
                   />
                 ) : (
                   <div className="pt-multi-media-video-placeholder">
-                    <strong>{item.isVideo ? "Video hiện trường" : "Ảnh đính kèm"}</strong>
+                    <strong>{item.isVideo ? "Video tại vườn" : "Ảnh đính kèm"}</strong>
                     {item.durationSec ? (
                       <span style={{ fontVariantNumeric: "tabular-nums" }}>{Math.round(item.durationSec)} giây</span>
                     ) : null}
@@ -778,7 +778,7 @@ export function MultiPhotoField({
                   {item.uploadedId
                     ? "Đã tải sẵn"
                     : item.bgStatus === "uploading"
-                      ? "Đang tải nền..."
+                      ? "Đang gửi..."
                       : item.sizeBytes
                         ? `${formatBytesCompact(item.sizeBytes)}, lưu máy`
                         : "Lưu trong máy"}
@@ -807,7 +807,7 @@ export function MultiPhotoField({
               disabled={disabled}
               onClick={() => setLiveCameraOpen(true)}
             >
-              <span>{picker.count > 0 ? "Chụp thêm ảnh hiện trường" : cameraLabel}</span>
+              <span>{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
             </button>
           ) : (
             <label className={`pt-multi-media-btn is-primary ${disabled ? "is-disabled" : ""}`.trim()} htmlFor={`${id}-camera`}>
@@ -891,13 +891,13 @@ export function MultiPhotoField({
 
       {picker.compressing && !picker.progress && (
         <div className="pt-multi-media-progress" role="status" style={{ fontVariantNumeric: "tabular-nums" }}>
-          Đang nén tuần tự ảnh {picker.compressing.done}/{picker.compressing.total} để tiết kiệm bộ nhớ...
+          Đang xử lý ảnh {picker.compressing.done}/{picker.compressing.total}...
         </div>
       )}
 
       {picker.progress && (
         <div className="pt-multi-media-progress" role="status" style={{ fontVariantNumeric: "tabular-nums" }}>
-          Đang nén tối ưu và tải lên {picker.progress.done}/{picker.progress.total} tệp...
+          Đang gửi {picker.progress.done}/{picker.progress.total} tệp...
         </div>
       )}
 
@@ -909,13 +909,9 @@ export function MultiPhotoField({
 
       {removingItem && (
         <ConfirmDialog
-          title="Xóa tệp minh chứng"
-          message={
-            <>
-              Xác nhận xóa <strong>{removingItem.name}</strong> khỏi danh sách minh chứng hiện trường?
-            </>
-          }
-          confirmLabel="Xóa tệp"
+          title="Xóa hình ảnh"
+          message="Xóa hình này khỏi nhật ký?"
+          confirmLabel="Xóa"
           danger
           onConfirm={() => {
             picker.removeKey(removingItem.key);

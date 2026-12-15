@@ -99,15 +99,15 @@ export function LateDeclarationNotice({
     <div className="pt-late-decl-box" role="status">
       <div className="pt-late-decl-grid">
         <div className="pt-late-decl-cell">
-          <span>Ngày thực hiện muốn khai báo</span>
+          <span>Ngày thực hiện</span>
           <strong>{formatShortVnDate(selectedDate)}</strong>
         </div>
         <div className="pt-late-decl-cell">
-          <span>Thời điểm khai báo thực tế</span>
-          <strong>{formatShortVnDate(todayDate)} (hôm nay)</strong>
+          <span>Ngày ghi sổ</span>
+          <strong>Hôm nay, {formatShortVnDate(todayDate)}</strong>
         </div>
         <div className="pt-late-decl-cell is-highlight">
-          <span>Độ trễ khai báo</span>
+          <span>Ghi bổ sung</span>
           <strong>Chậm {delayDays} ngày</strong>
         </div>
       </div>
