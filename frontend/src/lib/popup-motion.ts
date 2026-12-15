@@ -481,7 +481,7 @@ export function attachSmoothSheetSettle(
   };
 
   panel.addEventListener("animationend", handleAnimationEnd);
-  const fallbackTimer = window.setTimeout(settle, POPUP_OPEN_MS + 160);
+  const fallbackTimer = window.setTimeout(settle, POPUP_OPEN_MS + 360);
 
   return () => {
     settled = true;

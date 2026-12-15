@@ -8,6 +8,7 @@ import NetworkStatus from "@/components/ui/NetworkStatus";
 import SystemAlertBanner from "@/components/ui/SystemAlertBanner";
 import { Toaster } from "@/components/ui/Toast";
 import { DockScrollCenterGuard } from "@/lib/dock-scroll";
+import { IosPhysicsGuard } from "@/lib/ios-physics";
 import { KeyboardScrollGuard } from "@/lib/keyboard-scroll";
 import { PERF_BOOTSTRAP_SCRIPT } from "@/lib/perf-bootstrap";
 import { COOP_BRAND, CORE_SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
@@ -101,6 +102,7 @@ export default async function RootLayout({
         <NetworkStatus />
         <KeyboardScrollGuard />
         <DockScrollCenterGuard />
+        <IosPhysicsGuard />
         <AuthProvider>
           <DevToolsSecurityGuard />
           <SystemAlertBanner />

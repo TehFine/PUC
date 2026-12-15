@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import {
+  appleRubberBand,
+  resolveIosReboundMotion,
+  triggerTactileDetent,
+} from "@/lib/ios-physics";
 import { syncViewportTopSurfaceColor } from "@/lib/popup-motion";
 
 /**
@@ -36,8 +41,6 @@ const NO_DRAG_SELECTOR =
   "input, textarea, select, [contenteditable='true'], .leaflet-container, [data-no-sheet-drag]";
 
 const START_SLOP = 6; // px: ngưỡng phân biệt chạm nhẹ với vuốt
-const SNAP_BACK_MS = 360;
-const SNAP_BACK_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 const KNOWN_SCROLL_CLASSES = [
   "pt-sheet-body",
@@ -93,6 +96,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
     let lockedScroller: HTMLElement | null = null;
     let samples: { y: number; t: number }[] = [];
     let snapTimer: ReturnType<typeof setTimeout> | null = null;
+    let boundaryTicked = false;
+    let dismissDetentTicked = false;
 
     const isPinchZoomed = () =>
       typeof window !== "undefined" && Boolean(window.visualViewport && window.visualViewport.scale > 1.02);
@@ -144,6 +149,8 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       mode = "drag";
       originY = y;
       offset = 0;
+      boundaryTicked = false;
+      dismissDetentTicked = false;
       samples = [{ y, t: performance.now() }];
       delete sheet.dataset.animating;
       sheet.dataset.dragging = "true";
@@ -156,8 +163,12 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
       lockScroller();
     };
 
-    const snapBack = () => {
-      sheet.style.transition = `transform ${SNAP_BACK_MS}ms ${SNAP_BACK_EASE}`;
+    const snapBack = (releaseVelocity = 0) => {
+      const { ease, durationMs } = resolveIosReboundMotion(releaseVelocity, {
+        bounce: 0.28,
+        duration: 400,
+      });
+      sheet.style.transition = `transform ${durationMs}ms ${ease}`;
       sheet.style.transform = "translate3d(0, 0, 0)";
       snapTimer = setTimeout(() => {
         delete sheet.dataset.dragging;
@@ -168,13 +179,13 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
         sheet.style.transform = "";
         snapTimer = null;
         syncViewportTopSurfaceColor();
-      }, SNAP_BACK_MS + 20);
+      }, durationMs + 24);
     };
 
     const finishDrag = (cancelled: boolean) => {
       unlockScroller();
       const now = performance.now();
-      // Vận tốc tính trên ~100ms cuối để nhận diện cú vuốt nhanh (flick)
+      // Vận tốc tính trên ~100ms cuối để nhận diện cú vuốt nhanh (flick) và nạp vào lò xo Anime.js
       const recent = samples.filter((s) => now - s.t <= 100);
       const first = recent[0] ?? samples[0];
       const last = samples[samples.length - 1];
@@ -185,7 +196,7 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
         delete sheet.dataset.dragging;
         dismissRef.current();
       } else if (offset !== 0) {
-        snapBack();
+        snapBack(velocity);
       } else {
         delete sheet.dataset.dragging;
         sheet.style.willChange = "auto";
@@ -281,7 +292,19 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
             lastY = y;
             return;
           }
-          next *= 0.15; // Kháng lực đàn hồi khi kéo lên ở thanh tiêu đề
+          next = appleRubberBand(next, 220, 0.24); // Kháng lực dây thun iOS khi kéo ngược lên kịch trần
+          if (!boundaryTicked && next <= -6) {
+            boundaryTicked = true;
+            triggerTactileDetent("boundary");
+          }
+        } else {
+          const distanceThreshold = Math.min(140, sheet.offsetHeight * 0.28);
+          if (!dismissDetentTicked && next >= distanceThreshold) {
+            dismissDetentTicked = true;
+            triggerTactileDetent("snap");
+          } else if (dismissDetentTicked && next < distanceThreshold - 12) {
+            dismissDetentTicked = false;
+          }
         }
         offset = next;
         setTransform(next);
@@ -357,7 +380,7 @@ export function useSheetSwipe({ sheetRef, handleRef, onDismiss, enabled = true }
 
       if (mode === "drag") {
         const next = y - originY;
-        offset = next < 0 ? next * 0.15 : next;
+        offset = next < 0 ? appleRubberBand(next, 220, 0.24) : next;
         setTransform(offset);
         samples.push({ y, t: performance.now() });
         if (samples.length > 12) samples.shift();

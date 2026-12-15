@@ -1450,10 +1450,10 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   overflow: hidden;
 }
 
-.pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
-.pt-sheet-backdrop:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay),
-.modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
-.modal-overlay:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay) {
+.pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop),
+.pt-sheet-backdrop:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop),
+.modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop),
+.modal-overlay:not(.is-confirm-overlay)~.modal-overlay:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop) {
   background: transparent !important;
   box-shadow: none !important;
 }
@@ -1503,13 +1503,23 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 @keyframes puc-confirm-enter {
   from {
+    scale: 0.94;
+    transform: translate3d(0, calc(var(--kb-shift-y, 0px) + 6px), 0);
+  }
+
+  to {
+    scale: 1;
+    transform: translate3d(0, var(--kb-shift-y, 0px), 0);
+  }
+}
+
+@keyframes puc-confirm-fade {
+  from {
     opacity: 0;
-    transform: translate3d(0, calc(var(--kb-shift-y, 0px) + 8px), 0);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, var(--kb-shift-y, 0px), 0);
   }
 }
 
@@ -1560,7 +1570,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   background: rgba(255, 255, 255, 0.996) !important;
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.2) !important;
   overflow: hidden !important;
-  animation: puc-confirm-enter 0.18s cubic-bezier(0.16, 1, 0.3, 1) backwards !important;
+  animation:
+    puc-confirm-enter 0.24s cubic-bezier(0.22, 1.24, 0.36, 1) backwards,
+    puc-confirm-fade 0.14s ease-out backwards !important;
+  animation:
+    puc-confirm-enter 0.26s linear(0, 0.48 13%, 0.88 26%, 1.038 42%, 1.046 52%, 1.014 68%, 0.997 84%, 1) backwards,
+    puc-confirm-fade 0.14s ease-out backwards !important;
 }
 
 .modal.pt-sheet.modal-confirm-sheet:not(.broadcast-notice-modal):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing) {

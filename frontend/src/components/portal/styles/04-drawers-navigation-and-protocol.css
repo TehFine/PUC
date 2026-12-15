@@ -4188,11 +4188,6 @@ html[data-perf="lite"] .pt-topbar {
   background: transparent !important;
 }
 
-html[data-perf="lite"] :is(.pt-tab-pane, .pt-tab, .pt-pest-filter-chip) {
-  animation-duration: 0.14s !important;
-  transition-duration: 0.14s !important;
-}
-
 html[data-perf="lite"] :is(.pt-asset-card, .pt-card, .pt-pest-card, .pt-diary-day-card, .pt-offline-feature-card, .pt-notif-item, .pt-training-clean-card, .pt-lab-test-row, .pt-plot-card, .pt-search-field, .pt-pest-search-input, .pt-vpicker-search-input, .pt-search) {
   box-shadow: none !important;
 }

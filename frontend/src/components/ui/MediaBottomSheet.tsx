@@ -14,6 +14,11 @@ import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import {
+  appleRubberBand,
+  resolveIosReboundMotion,
+  triggerTactileDetent,
+} from "@/lib/ios-physics";
+import {
   animatePopupExit,
   attachSmoothSheetSettle,
   spawnExitCloneIfNeeded,
@@ -675,9 +680,6 @@ export function MediaBottomSheet({
       | "ignore";
     const TOUCH_SLOP_PX = 10;
     const MOUSE_SLOP_PX = 7;
-    const SNAP_BACK_MS = 340;
-    const EDGE_SNAP_MS = 240;
-    const SNAP_BACK_EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
     let axis: GestureAxis = "idle";
     let startX = 0;
@@ -779,7 +781,7 @@ export function MediaBottomSheet({
 
     const updateVerticalDrag = (currentY: number) => {
       const raw = currentY - originY;
-      verticalOffset = raw < 0 ? raw * 0.12 : raw;
+      verticalOffset = raw < 0 ? appleRubberBand(raw, 200, 0.24) : raw;
       setVerticalVisuals(verticalOffset);
       samplesY.push({ y: currentY, t: performance.now() });
       if (samplesY.length > 12) samplesY.shift();
@@ -806,12 +808,16 @@ export function MediaBottomSheet({
       syncViewportTopSurfaceColor();
     };
 
-    const snapVerticalBack = () => {
-      panel.style.transition = `transform ${SNAP_BACK_MS}ms ${SNAP_BACK_EASE}`;
+    const snapVerticalBack = (releaseVelocity = 0) => {
+      const { ease, durationMs } = resolveIosReboundMotion(releaseVelocity, {
+        bounce: 0.28,
+        duration: 395,
+      });
+      panel.style.transition = `transform ${durationMs}ms ${ease}`;
       panel.style.transform = "translate3d(0, 0, 0)";
       const bd = backdropRef.current;
       if (bd) {
-        bd.style.transition = `opacity ${SNAP_BACK_MS}ms ease`;
+        bd.style.transition = `opacity ${Math.min(280, durationMs)}ms ease`;
         bd.style.opacity = "1";
       }
       snapBackTimerRef.current = window.setTimeout(() => {
@@ -827,7 +833,7 @@ export function MediaBottomSheet({
           bd.style.opacity = "1";
         }
         syncViewportTopSurfaceColor();
-      }, SNAP_BACK_MS + 24);
+      }, durationMs + 24);
     };
 
     const finishVerticalDrag = (cancelled: boolean) => {
@@ -848,7 +854,7 @@ export function MediaBottomSheet({
         delete panel.dataset.dragging;
         handleClose();
       } else if (verticalOffset !== 0) {
-        snapVerticalBack();
+        snapVerticalBack(velocityY);
       } else {
         abortVerticalDrag();
       }
@@ -872,14 +878,18 @@ export function MediaBottomSheet({
       track.style.transform = px === 0 ? "" : `translate3d(${px.toFixed(1)}px, 0, 0)`;
     };
 
-    const snapTrackEdgeBack = () => {
+    const snapTrackEdgeBack = (releaseVelocity = 0) => {
       const track = trackRef.current;
       if (!track || edgeOffsetX === 0) {
         edgeOffsetX = 0;
         return;
       }
       clearEdgeSnapTimer();
-      track.style.transition = `transform ${EDGE_SNAP_MS}ms ${SNAP_BACK_EASE}`;
+      const { ease, durationMs } = resolveIosReboundMotion(releaseVelocity, {
+        bounce: 0.32,
+        duration: 385,
+      });
+      track.style.transition = `transform ${durationMs}ms ${ease}`;
       track.style.transform = "translate3d(0, 0, 0)";
       edgeOffsetX = 0;
       edgeSnapTimerRef.current = window.setTimeout(() => {
@@ -888,7 +898,7 @@ export function MediaBottomSheet({
           trackRef.current.style.transition = "";
           trackRef.current.style.transform = "";
         }
-      }, EDGE_SNAP_MS + 20);
+      }, durationMs + 24);
     };
 
     // 1. Luồng cảm ứng trên điện thoại & máy tính bảng
@@ -1026,16 +1036,26 @@ export function MediaBottomSheet({
 
         const hasMulti = itemsRef.current.length > 1;
         if ((hasMulti || startedInThumbBar) && Math.abs(dx) >= Math.abs(dy) * 0.85) {
-          // Khóa sang trục ngang: nhường 100% cho cuộn phần cứng scroll-snap của trình duyệt
-          axis = "horizontal";
-          detachTouchMove();
-          return;
-        }
-
-        if (!hasMulti && !startedInThumbBar && Math.abs(dx) > Math.abs(dy) * 1.45) {
-          // Bản ghi chỉ có 1 ảnh: phản hồi đàn hồi nhẹ sang ngang để báo hết danh sách ảnh
+          const track = trackRef.current;
+          const maxScroll = track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0;
+          const atStartEdge = !track || track.scrollLeft <= 1;
+          const atEndEdge = !track || track.scrollLeft >= maxScroll - 1;
+          if (!startedInThumbBar && ((dx > 0 && atStartEdge) || (dx < 0 && atEndEdge))) {
+            // Đang ở ảnh đầu hoặc ảnh cuối mà vuốt vượt biên -> tạo kháng lực dây thun iOS Photos
+            axis = "horizontal-edge";
+            originX = touch.clientX;
+            triggerTactileDetent("boundary");
+          } else {
+            // Khóa sang trục ngang: nhường 100% cho cuộn phần cứng scroll-snap của trình duyệt
+            axis = "horizontal";
+            detachTouchMove();
+            return;
+          }
+        } else if (!hasMulti && !startedInThumbBar && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          // Bản ghi chỉ có 1 ảnh: phản hồi đàn hồi dây thun sang ngang để báo hết danh sách ảnh
           axis = "horizontal-edge";
           originX = touch.clientX;
+          triggerTactileDetent("boundary");
         } else {
           const verticalRatio = startedInThumbBar ? 1.35 : hasMulti ? 1.08 : 0.68;
           if (dy > 0 && dy >= Math.abs(dx) * verticalRatio) {
@@ -1052,7 +1072,20 @@ export function MediaBottomSheet({
         updateVerticalDrag(touch.clientY);
         if (e.cancelable) e.preventDefault();
       } else if (axis === "horizontal-edge") {
-        const elastic = Math.max(-26, Math.min(26, (touch.clientX - originX) * 0.16));
+        const pullDx = touch.clientX - originX;
+        const track = trackRef.current;
+        if (itemsRef.current.length > 1 && track) {
+          const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+          const canScrollRight = pullDx < 0 && track.scrollLeft < maxScroll - 1;
+          const canScrollLeft = pullDx > 0 && track.scrollLeft > 1;
+          if (canScrollRight || canScrollLeft) {
+            setTrackEdgeOffset(0);
+            axis = "horizontal";
+            detachTouchMove();
+            return;
+          }
+        }
+        const elastic = appleRubberBand(pullDx, 180, 0.28);
         setTrackEdgeOffset(elastic);
         if (e.cancelable) e.preventDefault();
       }
@@ -1221,10 +1254,10 @@ export function MediaBottomSheet({
         const rawScroll = startScrollLeft - moveDx;
         if (rawScroll < 0) {
           track.scrollLeft = 0;
-          setTrackEdgeOffset(Math.min(28, -rawScroll * 0.18));
+          setTrackEdgeOffset(appleRubberBand(-rawScroll, 180, 0.28));
         } else if (rawScroll > maxScroll) {
           track.scrollLeft = maxScroll;
-          setTrackEdgeOffset(Math.max(-28, -(rawScroll - maxScroll) * 0.18));
+          setTrackEdgeOffset(appleRubberBand(-(rawScroll - maxScroll), 180, 0.28));
         } else {
           if (edgeOffsetX !== 0) setTrackEdgeOffset(0);
           track.scrollLeft = rawScroll;
@@ -1239,7 +1272,7 @@ export function MediaBottomSheet({
           onIndexChangeRef.current?.(liveIdx);
         }
       } else if (axis === "horizontal-edge") {
-        setTrackEdgeOffset(Math.max(-26, Math.min(26, (e.clientX - originX) * 0.16)));
+        setTrackEdgeOffset(appleRubberBand(e.clientX - originX, 180, 0.28));
       } else if (axis === "vertical") {
         updateVerticalDrag(e.clientY);
       }

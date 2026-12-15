@@ -834,7 +834,7 @@
   .zones-map-area .plotmap-mode-stack {
     position: fixed;
     right: max(12px, env(safe-area-inset-right, 12px));
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     gap: 8px;
     z-index: 760;
   }
@@ -853,11 +853,11 @@
   .zones-map-area .plotmap-zoom {
     --dock-blur-r: var(--r-btn-lg);
     top: auto;
-    right: calc(max(12px, env(safe-area-inset-right, 12px)) + 46px);
+    right: max(12px, env(safe-area-inset-right, 12px));
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     height: 38px;
     border-radius: var(--r-btn-lg);
-    max-width: calc(100% - 70px);
+    max-width: calc(100% - 24px);
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -1038,7 +1038,8 @@
     touch-action: none !important;
   }
 
-  .zones-left-col.sheet-open~.zones-map-area .plotmap-mode-stack {
+  .zones-left-col.sheet-open~.zones-map-area .plotmap-mode-stack,
+  .zones-left-col.sheet-open~.zones-map-area .plotmap-zoom {
     opacity: 0;
     pointer-events: none;
   }
@@ -2192,6 +2193,11 @@
 
   .zones-map-area .plotmap-mode-stack {
     right: max(10px, env(safe-area-inset-right, 10px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .zones-map-area .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-mode-stack {
+    bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
   }
 
   .zones-map-area .leaflet-bottom.leaflet-left {
@@ -2388,6 +2394,10 @@
 
   .zones-map-area .plotmap-shell:has(.plotmap-hint, .plotmap-popup, .plotmap-panel) .plotmap-zoom {
     display: none;
+  }
+
+  .zones-map-area .plotmap-shell:has(.plotmap-hint):not(:has(.plotmap-popup, .plotmap-panel)) .plotmap-mode-stack {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 
   .zones-map-area .plotmap-hint {
@@ -3404,11 +3414,6 @@ html[data-net="slow"] *::after {
 
 html[data-perf="lite"] *:not([data-animating="true"]):not([data-dragging="true"]) {
   will-change: auto !important;
-}
-
-html[data-perf="lite"] :is(.tab-btn, .btn) {
-  animation-duration: 0.14s !important;
-  transition-duration: 0.14s !important;
 }
 
 html[data-perf="lite"] :is(.card, .chart-card, .report-card, .catalog-card, .variety-card, .schedule-card, .training-card, .violation-item, .table-wrap .responsive-table tbody tr, .puc-sfb-input, .puc-sfb-filter-btn, #section-catalog .pt-pest-search-input) {

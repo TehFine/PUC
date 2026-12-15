@@ -24,7 +24,6 @@ const recentScrollCommand = new WeakMap<HTMLElement, { target: number; at: numbe
 
 function prefersInstantScroll(): boolean {
   if (typeof window === "undefined") return true;
-  if (document.documentElement.dataset.perf === "lite") return true;
   if (
     typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches

@@ -2122,8 +2122,8 @@
   overflow: hidden;
 }
 
-.pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay),
-.modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay) {
+.pt-sheet-backdrop:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop),
+.modal-overlay:not(.is-confirm-overlay)~.pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop) {
   background: transparent !important;
   box-shadow: none !important;
 }
