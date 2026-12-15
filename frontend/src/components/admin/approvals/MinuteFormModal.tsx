@@ -96,15 +96,15 @@ export function MinuteDetailModal({
             <div className="admin-detail-list-value">{formatDate(minute.heldOn)}</div>
           </div>
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Địa điểm và phạm vi</span>
+            <span className="admin-detail-list-label">Địa điểm</span>
             <div className="admin-detail-list-value">{minute.location}</div>
           </div>
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thửa vườn kiểm tra</span>
+            <span className="admin-detail-list-label">Mã thửa</span>
             <div className="admin-detail-list-value is-code">{minute.plotCode || "Toàn vùng"}</div>
           </div>
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Cán bộ kiểm tra</span>
+            <span className="admin-detail-list-label">Cán bộ</span>
             <div className="admin-detail-list-value">{minute.officer}</div>
           </div>
           <div className="admin-detail-list-row">
@@ -114,31 +114,31 @@ export function MinuteDetailModal({
             </div>
           </div>
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thời hạn ghi nhận</span>
+            <span className="admin-detail-list-label">Thời hạn nhập</span>
             <div className="admin-detail-list-value">
               {minute.isLateEntry ? (
-                <span className="badge badge-gold">Ghi nhận bổ sung sau 48 giờ</span>
+                <span className="badge badge-gold">Nhập sau 48 giờ</span>
               ) : (
-                <span className="badge badge-green">Đúng hạn thời gian thực</span>
+                <span className="badge badge-green">Ghi nhận đúng hạn</span>
               )}
             </div>
           </div>
           {hasCoords && (
             <>
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Tọa độ GPS hiện trường</span>
+                <span className="admin-detail-list-label">Tọa độ thực địa</span>
                 <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {Number(minute.latitude).toFixed(5)}, {Number(minute.longitude).toFixed(5)}
                 </div>
               </div>
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Đối chiếu ranh giới GIS</span>
+                <span className="admin-detail-list-label">Đối chiếu ranh giới</span>
                 <div className={`admin-detail-list-value ${minute.gpsVerified ? "is-ok" : ""}`}>
                   {minute.gpsVerified
-                    ? "Khớp ranh giới thửa đất đăng ký"
+                    ? "Khớp ranh giới thửa"
                     : minute.gpsDistanceM != null
-                      ? `Cách ranh giới thửa khoảng ${Math.round(minute.gpsDistanceM)} m`
-                      : "Đã lưu tọa độ định vị thực địa"}
+                      ? `Cách ranh giới ${Math.round(minute.gpsDistanceM)} m`
+                      : "Đã lưu tọa độ"}
                 </div>
               </div>
             </>
@@ -148,7 +148,7 @@ export function MinuteDetailModal({
         {hasMedia && (
           <div>
             <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginBottom: 6 }}>
-              Minh chứng hiện trường kiểm tra
+              Ảnh, video thực địa
             </div>
             <StoredMediaGallery
               urls={minute.photoUrls}
@@ -333,7 +333,7 @@ export default function MinuteFormModal({
             Hủy
           </button>
           <button type="submit" form="minute-form" className="btn btn-primary" disabled={save.pending || busy}>
-            {busy ? "Đang nén và tải tệp..." : save.pending ? "Đang lưu..." : isEdit ? "Lưu thay đổi" : "Tạo biên bản"}
+            {busy ? "Đang tải tệp…" : save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Tạo biên bản"}
           </button>
         </>
       }
@@ -360,16 +360,16 @@ export default function MinuteFormModal({
 
         <FormGrid>
           <TextField
-            label="Địa điểm và phạm vi"
+            label="Địa điểm"
             required
             value={location}
             onChange={setLocation}
-            placeholder="Ví dụ: Thôn 2, 12 hộ vùng trồng xuất khẩu"
+            placeholder="Ví dụ: Thôn 2, 12 hộ vùng trồng"
             maxLength={200}
             error={fieldErrors.location}
           />
           <TextField
-            label="Mã thửa kiểm tra"
+            label="Mã thửa"
             value={plotCode}
             onChange={setPlotCode}
             placeholder="Ví dụ: CN-T1-01"
@@ -388,7 +388,7 @@ export default function MinuteFormModal({
             error={fieldErrors.officer}
           />
           <SelectField
-            label="Kết quả đánh giá"
+            label="Kết quả"
             value={result}
             onChange={(val) => setResult(val as MinuteResult)}
             options={RESULT_OPTIONS}
@@ -397,10 +397,10 @@ export default function MinuteFormModal({
 
         {isBackdatedOver48h && (
           <TextField
-            label="Lý do nhập biên bản sau 48 giờ"
+            label="Lý do nhập muộn"
             value={lateReason}
             onChange={setLateReason}
-            placeholder="Ví dụ: Nhập lại từ biên bản giấy do vùng sâu mất sóng di động"
+            placeholder="Ví dụ: Nhập lại từ biên bản giấy do mất sóng"
             maxLength={250}
           />
         )}
@@ -429,9 +429,8 @@ export default function MinuteFormModal({
         <div className="admin-media-field-section">
           <MultiPhotoField
             id="minute-field-photos"
-            label="Ảnh, video hiện trường"
+            label="Ảnh, video thực địa"
             picker={media}
-            description="Tối đa 8 ảnh hoặc video dưới 90 giây."
             cameraLabel="Chụp ảnh"
             galleryLabel="Chọn nhiều ảnh"
             videoLabel="Thêm video"

@@ -41,35 +41,20 @@ export default function TraceAccessLogsModal({
         </button>
       }
     >
-      <div
-        style={{
-          padding: "10px 13px",
-          borderRadius: "var(--r-md)",
-          background: "var(--bg-card, #f8f8f8)",
-          border: "none",
-          fontSize: 12.5,
-          lineHeight: 1.5,
-          color: "#1f2937",
-          marginBottom: 14,
-        }}
-      >
-        Mọi lượt quét hoặc tra cứu mã QR có đăng nhập đều được hệ thống ghi nhận tự động gồm người xem, vai trò, mã lô, thời điểm và kết quả kiểm tra phạm vi để làm bằng chứng đối chiếu minh bạch.
-      </div>
-
       <SearchFilterBar
         value={q}
         onChange={setQ}
-        placeholder="Tìm theo mã lô, họ tên hoặc tài khoản người quét…"
+        placeholder="Tìm mã lô, họ tên, tài khoản…"
         filterModalTitle="Lọc lượt quét QR"
         filters={[
           {
             id: "scopeGranted",
             label: "Kết quả phạm vi",
             value: scopeFilter,
-            allLabel: "Tất cả kết quả phạm vi",
+            allLabel: "Mọi kết quả",
             options: [
-              { value: "true", label: "Đúng phạm vi, cấp chi tiết" },
-              { value: "false", label: "Ngoài phạm vi, từ chối chi tiết" },
+              { value: "true", label: "Đúng phạm vi" },
+              { value: "false", label: "Ngoài phạm vi" },
             ],
             onChange: (next) => setScopeFilter(next as "" | "true" | "false"),
           },
@@ -83,9 +68,9 @@ export default function TraceAccessLogsModal({
               <th>Thời điểm</th>
               <th>Người quét</th>
               <th>Vai trò</th>
-              <th>Mã lô / Token</th>
-              <th>Cấp trả về</th>
-              <th>Kết quả phạm vi</th>
+              <th>Mã hồ sơ</th>
+              <th>Mức hiển thị</th>
+              <th>Kết quả</th>
             </tr>
           </thead>
           <tbody>
@@ -94,7 +79,7 @@ export default function TraceAccessLogsModal({
               loading={logsApi.loading}
               error={logsApi.error}
               empty={rows.length === 0}
-              emptyText="Chưa có lượt quét tra cứu nào được ghi nhận."
+              emptyText="Chưa có lượt quét QR"
               variant="qrNotFound"
               onRetry={logsApi.refresh}
             />
@@ -112,7 +97,7 @@ export default function TraceAccessLogsModal({
                 </td>
                 <td style={{ fontSize: 12 }}>
                   {r.userRole === "field_auditor"
-                    ? "Đoàn Thẩm định Thực địa"
+                    ? "Đoàn thẩm định"
                     : (ROLE_LABELS[r.userRole] ?? r.userRole)}
                 </td>
                 <td style={{ fontSize: 12.5 }}>
@@ -122,7 +107,7 @@ export default function TraceAccessLogsModal({
                   {r.viewerTier === "authority"
                     ? "Cấp 3, Quản lý"
                     : r.viewerTier === "enterprise"
-                      ? "Cấp 2, Doanh nghiệp"
+                      ? "Cấp 2, Đối tác"
                       : r.viewerTier === "field_audit"
                         ? "Thẩm định thực địa"
                         : "Cấp 1, Công khai"}
@@ -130,7 +115,7 @@ export default function TraceAccessLogsModal({
                 <td>
                   <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
                     <span className={`badge ${r.scopeGranted ? "badge-green" : "badge-gold"}`}>
-                      {r.scopeGranted ? "Được xem chi tiết" : "Từ chối ngoài phạm vi"}
+                      {r.scopeGranted ? "Đúng phạm vi" : "Ngoài phạm vi"}
                     </span>
                     {r.scopeReason && (
                       <span style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>

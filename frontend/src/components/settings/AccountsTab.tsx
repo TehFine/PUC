@@ -222,7 +222,7 @@ export default function AccountsTab({
                       <span className="admin-audit-row-sub">
                         {a.username}
                         {isLocked ? ", Đã khóa" : ""}
-                        {pendingDel ? ", Chờ Phó HTX duyệt xóa" : ""}
+                        {pendingDel ? ", Chờ duyệt xóa" : ""}
                       </span>
                     </span>
                     <span className="admin-diary-right admin-hh-right">
@@ -399,7 +399,7 @@ export default function AccountsTab({
                   className="btn btn-danger is-lock-danger account-detail-sec-btn"
                   onClick={() => setRevokingAccount(viewing)}
                 >
-                  Xóa các phiên đang mở
+                  Thu hồi mọi phiên
                 </button>
               )}
               {viewing.twoFactorEnabled && (
@@ -408,7 +408,7 @@ export default function AccountsTab({
                   className="btn btn-outline account-detail-sec-btn"
                   onClick={() => setResetting2faAccount(viewing)}
                 >
-                  Đặt lại xác thực 2 lớp
+                  Đặt lại mã OTP
                 </button>
               )}
             </div>
@@ -481,7 +481,7 @@ export default function AccountsTab({
 
       {resetting2faAccount && (
         <ConfirmAction
-          title="Đặt lại xác thực 2 lớp"
+          title="Đặt lại mã OTP"
           message={
             <>
               Xác nhận xóa cấu hình xác thực 2 lớp hiện tại của tài khoản <strong>{resetting2faAccount.fullName}</strong>, tên đăng nhập{" "}

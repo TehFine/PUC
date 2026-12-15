@@ -357,12 +357,9 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
             border: "none",
           }}
         >
-          <h2 style={{ fontSize: 16, fontWeight: 600, color: "#14372f", margin: "0 0 8px" }}>
-            Không có quyền truy cập phân mục {SECTION_TITLES[active]}
+          <h2 style={{ fontSize: 16, fontWeight: 600, color: "#14372f", margin: "0 0 14px" }}>
+            Không có quyền xem
           </h2>
-          <p style={{ fontSize: 13.5, color: "#5f6d66", margin: "0 0 16px", lineHeight: 1.5 }}>
-            Tài khoản hiện tại không được phân quyền xem phân mục này.
-          </p>
           <div style={{ display: "flex", justifyContent: "center" }}>
             <button type="button" className="btn btn-primary" onClick={() => navigate(fallbackSection)}>
               Về {SECTION_TITLES[fallbackSection]}
@@ -403,7 +400,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   }
 
   if (status === "loading") {
-    return <PageSkeleton label="Đang kiểm tra phiên đăng nhập…" />;
+    return <PageSkeleton label="Đang tải trang…" />;
   }
 
   if (status !== "authenticated" || isFarmer) {

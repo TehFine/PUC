@@ -37,9 +37,9 @@ const REPORTS: ReportSpec[] = [
   {
     id: "household-logbook",
     type: "household-logbook",
-    title: "Sổ nhật ký hộ dân",
-    docTitle: "Sổ nhật ký canh tác điện tử nông hộ (VietGAP / GACC)",
-    desc: "Tổng hợp sổ nhật ký theo hộ kèm phụ lục ảnh thực địa chuẩn khổ A4 dọc.",
+    title: "Sổ nhật ký hộ",
+    docTitle: "Sổ nhật ký canh tác điện tử nông hộ theo VietGAP và GACC",
+    desc: "Nhật ký kèm ảnh",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -47,8 +47,8 @@ const REPORTS: ReportSpec[] = [
     id: "households",
     type: "households",
     title: "Hộ vùng trồng",
-    docTitle: "Báo cáo danh sách hộ vùng trồng (VietGAP / GACC)",
-    desc: "Danh sách chủ hộ, số thửa thực tế, diện tích và đường dẫn hồ sơ số.",
+    docTitle: "Báo cáo danh sách hộ vùng trồng theo VietGAP và GACC",
+    desc: "Hồ sơ, diện tích hộ",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
@@ -56,7 +56,7 @@ const REPORTS: ReportSpec[] = [
     type: "journal",
     title: "Nhật ký canh tác",
     docTitle: "Báo cáo nhật ký canh tác điện tử",
-    desc: "Lịch sử chăm sóc, bón phân, tưới nước và trạng thái xác minh thực tế.",
+    desc: "Chăm sóc, bón phân",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -65,7 +65,7 @@ const REPORTS: ReportSpec[] = [
     type: "spray",
     title: "Nhật ký phun thuốc",
     docTitle: "Báo cáo nhật ký phun thuốc BVTV",
-    desc: "Thuốc sử dụng, liều pha, ngày cách ly và minh chứng tại vườn.",
+    desc: "Thuốc, cách ly, ảnh",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -74,7 +74,7 @@ const REPORTS: ReportSpec[] = [
     type: "lab-tests",
     title: "Kiểm nghiệm mẫu",
     docTitle: "Báo cáo kết quả kiểm nghiệm an toàn thực phẩm",
-    desc: "Kết quả tồn dư BVTV, Cadimi và Vàng O.",
+    desc: "Cadimi, Vàng O, BVTV",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
@@ -82,7 +82,7 @@ const REPORTS: ReportSpec[] = [
     type: "violations",
     title: "Vi phạm quy trình",
     docTitle: "Báo cáo vi phạm và kết quả khắc phục",
-    desc: "Cảnh báo sai phạm, phản hồi hộ dân và ảnh khắc phục.",
+    desc: "Cảnh báo, khắc phục",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -91,7 +91,7 @@ const REPORTS: ReportSpec[] = [
     type: "harvest",
     title: "Lô hàng xuất khẩu",
     docTitle: "Báo cáo thống kê lô thu hoạch và xuất khẩu",
-    desc: "Sản lượng thu mua, đóng gói và xuất khẩu thực tế.",
+    desc: "Thu mua, xuất khẩu",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
   {
@@ -99,7 +99,7 @@ const REPORTS: ReportSpec[] = [
     type: "training-registrations",
     title: "Điểm danh tập huấn",
     docTitle: "Báo cáo đăng ký và điểm danh lớp tập huấn",
-    desc: "Danh sách đăng ký và điểm danh tập huấn.",
+    desc: "Đăng ký, điểm danh",
     formats: ["Xuất Excel", "Xuất PDF"],
   },
 ];
@@ -156,7 +156,7 @@ export default function Reports() {
   }, [householdId, filteredHouseholds, households.loading, households.rows.length]);
 
   const selectedVillageName = useMemo(
-    () => villages.rows.find((v) => String(v.id) === villageId)?.name || "Tất cả thôn / tổ",
+    () => villages.rows.find((v) => String(v.id) === villageId)?.name || "Tất cả thôn tổ",
     [villages.rows, villageId],
   );
 
@@ -336,7 +336,7 @@ export default function Reports() {
       : filteredHouseholds;
     return ordered.map((h) => {
       const plotPart = h.plotCodesSummary ? `, Thửa ${h.plotCodesSummary}` : "";
-      const countPart = h.diaryCount !== undefined ? ` (${h.diaryCount} bản ghi)` : "";
+      const countPart = h.diaryCount !== undefined ? `, ${h.diaryCount} bản ghi` : "";
       return {
         value: String(h.id),
         label: `${h.name}${plotPart}${countPart} - ${h.code}`,
@@ -356,11 +356,11 @@ export default function Reports() {
   const exportButtonLabel = () => {
     if (downloading) {
       if (photoProgress && photoProgress.total > 0) {
-        return `Đang chuẩn bị ảnh (${photoProgress.done}/${photoProgress.total})...`;
+        return `Đang nạp ảnh ${photoProgress.done}/${photoProgress.total}…`;
       }
-      return "Đang xuất...";
+      return "Đang xuất…";
     }
-    return format === "PDF" ? "Xuất PDF khổ A4" : "Xuất Excel";
+    return format === "PDF" ? "Xuất PDF" : "Xuất Excel";
   };
 
   return (
@@ -454,17 +454,17 @@ export default function Reports() {
           )}
           <FormGrid>
             <SelectField
-              label="Thôn / Tổ"
+              label="Địa bàn thôn"
               value={villageId}
               onChange={handleVillageChange}
-              placeholder="Tất cả thôn / tổ"
+              placeholder="Tất cả thôn tổ"
               options={villages.rows.map((v) => ({ value: String(v.id), label: v.name }))}
             />
             <SelectField
-              label="Phạm vi nông hộ"
+              label="Nông hộ"
               value={effectiveHouseholdId}
               onChange={setHouseholdId}
-              placeholder="Tất cả nông hộ (Báo cáo tổng hợp)"
+              placeholder="Tất cả nông hộ"
               options={householdOptions}
             />
           </FormGrid>
@@ -478,7 +478,7 @@ export default function Reports() {
                   onChange={(e) => setIncludePhotos(e.target.checked)}
                 />
                 <span>
-                  Đính kèm phụ lục minh chứng thực địa (hình ảnh và ghi nhận video trên khổ A4 dọc)
+                  Kèm phụ lục minh chứng
                 </span>
               </label>
               {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (
@@ -489,7 +489,7 @@ export default function Reports() {
                     onChange={(e) => setIncludeInvoices(e.target.checked)}
                   />
                   <span>
-                    Bao gồm ảnh chứng từ, hóa đơn vật tư lưu nội bộ HTX (chỉ dành cho kiểm toán nội bộ)
+                    Kèm hóa đơn nội bộ
                   </span>
                 </label>
               )}

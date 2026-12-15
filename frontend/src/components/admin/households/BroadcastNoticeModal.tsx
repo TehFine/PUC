@@ -137,7 +137,7 @@ export default function BroadcastNoticeModal({
             setTitle(v);
             if (localError) setLocalError(null);
           }}
-          placeholder="Ví dụ: Lịch họp xã viên hoặc hướng dẫn chăm sóc vụ mới"
+          placeholder="Ví dụ: Lịch họp xã viên"
         />
 
         <TextAreaField
@@ -150,7 +150,7 @@ export default function BroadcastNoticeModal({
             setMessage(v);
             if (localError) setLocalError(null);
           }}
-          placeholder="Nhập nội dung chi tiết gửi đến tất cả các hộ thành viên..."
+          placeholder="Nhập nội dung gửi nông hộ…"
         />
 
         <FormError message={localError ?? sendMut.error} />

@@ -50,7 +50,7 @@ const TEMPLATES: {
         "Vui lòng lưu lại nội dung đang nhập và quay lại sau ít phút.",
     },
     {
-      label: "Tạm ngưng cấp tem mới",
+      label: "Tạm ngưng cấp tem",
       severity: "critical",
       audience: "farmer",
       title: "Tạm ngưng cấp mã tem mới để rà soát",
@@ -61,8 +61,8 @@ const TEMPLATES: {
 
 const AUDIENCE_LABELS: Record<SystemAlertAudience, string> = {
   all: "Toàn bộ người dùng",
-  farmer: "Toàn thể nông hộ và Ban điều hành HTX",
-  staff: "Cán bộ quản trị HTX",
+  farmer: "Toàn thể nông hộ",
+  staff: "Cán bộ quản trị",
 };
 
 const SEVERITY_META: Record<
@@ -285,7 +285,7 @@ export default function SystemAlertsTab() {
                     setMessage(tpl.message);
                   }}
                 >
-                  Mẫu: {tpl.label}
+                  {tpl.label}
                 </button>
               ))}
             </div>
@@ -301,37 +301,37 @@ export default function SystemAlertsTab() {
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as SystemAlertSeverity)}
               >
-                <option value="info">Thông báo Ban điều hành gửi nông hộ / cập nhật</option>
-                <option value="warning">Cảnh báo, bảo trì kỹ thuật</option>
-                <option value="critical">Khẩn cấp, sự cố hệ thống</option>
+                <option value="info">Thông báo chung</option>
+                <option value="warning">Cảnh báo bảo trì</option>
+                <option value="critical">Sự cố khẩn cấp</option>
               </select>
             </div>
 
             <div>
               <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-                Đối tượng nhận thông báo
+                Đối tượng nhận
               </label>
               <select
                 className="form-input"
                 value={audience}
                 onChange={(e) => setAudience(e.target.value as SystemAlertAudience)}
               >
-                <option value="farmer">Toàn thể nông hộ (đồng gửi Trưởng HTX và Phó HTX)</option>
-                <option value="all">Toàn bộ người dùng (Hộ nông dân và Cán bộ)</option>
-                <option value="staff">Chỉ cán bộ quản trị HTX</option>
+                <option value="farmer">Toàn thể nông hộ</option>
+                <option value="all">Toàn bộ người dùng</option>
+                <option value="staff">Cán bộ quản trị</option>
               </select>
             </div>
           </div>
 
           <div>
             <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-              Tiêu đề ngắn gọn
+              Tiêu đề
             </label>
             <input
               type="text"
               className="form-input"
               maxLength={160}
-              placeholder="Ví dụ: Thông báo lịch họp xã viên hoặc hướng dẫn chăm sóc vụ mới"
+              placeholder="Ví dụ: Lịch họp xã viên"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
@@ -340,13 +340,13 @@ export default function SystemAlertsTab() {
 
           <div>
             <label style={{ display: "block", fontSize: 12.5, fontWeight: 600, marginBottom: 6 }}>
-              Nội dung chi tiết gửi tới người dùng
+              Nội dung thông báo
             </label>
             <textarea
               className="form-input"
               rows={3}
               maxLength={600}
-              placeholder="Nhập nội dung chi tiết gửi đến tất cả các hộ thành viên…"
+              placeholder="Nhập nội dung gửi tới người dùng…"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               required
@@ -355,7 +355,7 @@ export default function SystemAlertsTab() {
 
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Đang phát thông báo…" : "Gửi thông báo ngay"}
+              {submitting ? "Đang phát…" : "Phát thông báo"}
             </button>
           </div>
         </form>
@@ -387,7 +387,7 @@ export default function SystemAlertsTab() {
                 marginBottom: 4,
               }}
             >
-              ĐANG PHÁT TRÊN MÀN HÌNH NGƯỜI DÙNG - {AUDIENCE_LABELS[activeAlert.audience]}
+              ĐANG PHÁT - {AUDIENCE_LABELS[activeAlert.audience]}
             </div>
             <div style={{ fontSize: 15.5, fontWeight: 600, color: "#14372f", marginBottom: 4 }}>
               {activeAlert.title}
@@ -404,8 +404,8 @@ export default function SystemAlertsTab() {
               {resolvingId === activeAlert.id
                 ? "Đang cập nhật…"
                 : activeAlert.severity === "info"
-                  ? "Đóng dải thông báo"
-                  : "Đánh dấu đã khắc phục"}
+                  ? "Đóng thông báo"
+                  : "Đã khắc phục"}
             </button>
           )}
         </div>
@@ -431,17 +431,14 @@ export default function SystemAlertsTab() {
             }}
           >
             {isCheckingHealth
-              ? "Đang kiểm tra kết nối máy chủ và cơ sở dữ liệu…"
+              ? "Đang kiểm tra kết nối…"
               : isHealthy
-                ? "Máy chủ và cơ sở dữ liệu hoạt động ổn định"
+                ? "Hệ thống ổn định"
                 : liveHealth.phase === "db_down"
-                  ? "Cảnh báo: Máy chủ phản hồi nhưng mất kết nối cơ sở dữ liệu"
+                  ? "Lỗi kết nối dữ liệu"
                   : liveHealth.phase === "offline"
-                    ? "Thiết bị hiện đang mất kết nối mạng"
-                    : "Cảnh báo: Không kết nối được tới máy chủ ứng dụng"}
-          </div>
-          <div style={{ fontSize: 13, color: "#5f6d66", lineHeight: 1.5, marginTop: 4 }}>
-            Tự động hiện cảnh báo trên đầu màn hình khi máy chủ mất kết nối.
+                    ? "Mất kết nối mạng"
+                    : "Mất kết nối máy chủ"}
           </div>
           {liveHealth.checkedAt && (
             <div
@@ -470,12 +467,12 @@ export default function SystemAlertsTab() {
               </span>
               {liveHealth.apiLatencyMs !== null && (
                 <span>
-                  Phản hồi máy chủ: <strong style={{ color: "#14372f" }}>{liveHealth.apiLatencyMs} ms</strong>
+                  Máy chủ: <strong style={{ color: "#14372f" }}>{liveHealth.apiLatencyMs} ms</strong>
                 </span>
               )}
               {liveHealth.dbLatencyMs !== null && (
                 <span>
-                  Truy vấn CSDL: <strong style={{ color: "#14372f" }}>{liveHealth.dbLatencyMs} ms</strong>
+                  Cơ sở dữ liệu: <strong style={{ color: "#14372f" }}>{liveHealth.dbLatencyMs} ms</strong>
                 </span>
               )}
             </div>
@@ -491,7 +488,7 @@ export default function SystemAlertsTab() {
               void refresh();
             }}
           >
-            {isCheckingHealth ? "Đang kiểm tra…" : "Kiểm tra lại ngay"}
+            {isCheckingHealth ? "Đang kiểm tra…" : "Kiểm tra lại"}
           </button>
         </footer>
       </div>

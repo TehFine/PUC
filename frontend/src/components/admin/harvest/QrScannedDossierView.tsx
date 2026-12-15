@@ -95,11 +95,11 @@ export default function QrScannedDossierView({
         {result.accessControl.scopeDenied && (
           <div role="alert" className="qr-scanner-scope-notice">
             <strong>
-              {result.accessControl.scopeDeniedMessage || "Ngoài phạm vi địa bàn được phân công"}
+              {result.accessControl.scopeDeniedMessage || "Ngoài phạm vi phụ trách"}
             </strong>
             <span>
               Tài khoản {result.accessControl.viewerName}
-              {result.accessControl.viewerRole ? `, vai trò ${ROLE_LABELS[result.accessControl.viewerRole]}` : ""} chỉ xem được tầng công khai của hồ sơ này.
+              {result.accessControl.viewerRole ? `, vai trò ${ROLE_LABELS[result.accessControl.viewerRole]}` : ""} chỉ xem được thông tin công khai của hồ sơ này.
             </span>
           </div>
         )}

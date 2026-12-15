@@ -19,10 +19,10 @@ export function useHouseholdOptions(enabled = true) {
     () =>
       rows.map((h) => {
         const plotPart = h.plotCodesSummary ? `, Thửa ${h.plotCodesSummary}` : "";
-        const villagePart = h.villageName ? ` - ${cleanAdminLabelDash(h.villageName)}` : "";
+        const villagePart = h.villageName ? `, ${cleanAdminLabelDash(h.villageName)}` : "";
         return {
           value: String(h.id),
-          label: `${h.name}${plotPart} (${h.code})${villagePart}`,
+          label: `${h.name}${plotPart}, ${h.code}${villagePart}`,
         };
       }),
     [rows],
@@ -39,8 +39,8 @@ export function useVillageOptions(enabled = true) {
 
 const PESTICIDE_STATUS_LABEL: Record<PesticideDto["status"], string> = {
   allowed: "",
-  restricted: " (hạn chế)",
-  banned: " (CẤM)",
+  restricted: ", hạn chế",
+  banned: ", cấm dùng",
 };
 
 /** Danh mục thuốc BVTV cho biểu mẫu phun thuốc. */
@@ -50,7 +50,7 @@ export function usePesticideOptions(enabled = true) {
     () =>
       rows.map((p) => ({
         value: String(p.id),
-        label: `${p.name}${p.activeIngredient ? ` – ${p.activeIngredient}` : ""}${PESTICIDE_STATUS_LABEL[p.status] ?? ""}`,
+        label: `${p.name}${p.activeIngredient ? `, ${p.activeIngredient}` : ""}${PESTICIDE_STATUS_LABEL[p.status] ?? ""}`,
       })),
     [rows],
   );

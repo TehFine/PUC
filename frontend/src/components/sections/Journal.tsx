@@ -306,7 +306,7 @@ export default function Journal() {
   const tabs: TabItem<Tab>[] = [
     {
       id: "journal",
-      label: "Lịch sử nhật ký",
+      label: "Canh tác",
       badge: combinedTotal,
       pendingBadge: getSubBadge("journal", "journal"),
     },
@@ -430,7 +430,7 @@ export default function Journal() {
             )}
             {canReadViolations && canCreateViolation && (
               <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
-                Ghi nhận vi phạm
+                Báo vi phạm
               </button>
             )}
           </div>
@@ -454,14 +454,14 @@ export default function Journal() {
               setJSearch(next);
               setJPage(1);
             }}
-            placeholder="Tìm theo hộ, mã thửa, hoạt động, tên thuốc…"
+            placeholder="Tìm hộ, mã thửa, công việc…"
             filterModalTitle="Lọc nhật ký"
             filters={[
               {
                 id: "household",
-                label: "Hộ nông dân",
+                label: "Nông hộ",
                 value: jHouseholdId,
-                allLabel: "Tất cả hộ nông dân",
+                allLabel: "Tất cả nông hộ",
                 options: householdOptions,
                 onChange: (next) => {
                   setJHouseholdId(next);
@@ -474,7 +474,7 @@ export default function Journal() {
           {jHouseholdId ? (
             <div className="admin-diary-active-filter">
               <span className="admin-diary-active-filter-text">
-                Đang lọc theo hộ:{" "}
+                Lọc theo hộ:{" "}
                 <strong>
                   {householdById.get(Number(jHouseholdId))?.name ?? `Mã hộ ${jHouseholdId}`}
                 </strong>
@@ -487,7 +487,7 @@ export default function Journal() {
                   setJPage(1);
                 }}
               >
-                Xem tất cả hộ
+                Bỏ lọc hộ
               </button>
             </div>
           ) : null}
@@ -514,7 +514,7 @@ export default function Journal() {
             loading={journalList.loading || sprayList.loading}
             error={combinedDiaryItems.length === 0 ? (journalList.error || sprayList.error) : null}
             empty={combinedDiaryItems.length === 0}
-            emptyText="Chưa có nhật ký canh tác nào phù hợp."
+            emptyText="Chưa có nhật ký"
             variant="journal"
             onRetry={() => {
               void journalList.refresh();
@@ -573,7 +573,7 @@ export default function Journal() {
                                     <strong className="admin-diary-hh">{j.householdName}</strong>
                                     <span className="admin-diary-plot">
                                       {isBackdatedGroup
-                                        ? `${plotAndTask} (làm ${formatDate(j.entryOn)})`
+                                        ? `${plotAndTask}, làm ${formatDate(j.entryOn)}`
                                         : plotAndTask}
                                     </span>
                                   </span>
@@ -587,15 +587,15 @@ export default function Journal() {
                                         }`.trim()}
                                     >
                                       {j.verificationStatus === "verified"
-                                        ? "HTX đã xác minh"
+                                        ? "Đã xác minh"
                                         : j.trustLevel === 3
                                           ? lateDays > 0
                                             ? `Cần xác minh, chậm ${lateDays} ngày`
-                                            : "Cần đối chiếu thực địa"
+                                            : "Cần xác minh"
                                           : j.trustLevel === 1
                                             ? lateDays > 0
                                               ? `Xác thực cao, chậm ${lateDays} ngày`
-                                              : "Xác thực thực địa cao"
+                                              : "Xác thực cao"
                                             : lateDays > 0
                                               ? `Tự khai báo, chậm ${lateDays} ngày`
                                               : "Tự khai báo"}
@@ -641,7 +641,7 @@ export default function Journal() {
                                   <strong className="admin-diary-hh">{s.householdName}</strong>
                                   <span className="admin-diary-plot">
                                     {isBackdatedGroup
-                                      ? `${sprayPlotAndTask} (phun ${formatDate(s.sprayedOn)})`
+                                      ? `${sprayPlotAndTask}, phun ${formatDate(s.sprayedOn)}`
                                       : sprayPlotAndTask}
                                   </span>
                                 </span>
@@ -655,15 +655,15 @@ export default function Journal() {
                                       }`.trim()}
                                   >
                                     {s.verificationStatus === "verified"
-                                      ? "HTX đã xác minh"
+                                      ? "Đã xác minh"
                                       : s.trustLevel === 3
                                         ? lateDays > 0
                                           ? `Cần xác minh, chậm ${lateDays} ngày`
-                                          : "Cần đối chiếu thực địa"
+                                          : "Cần xác minh"
                                         : s.trustLevel === 1
                                           ? lateDays > 0
                                             ? `Xác thực cao, chậm ${lateDays} ngày`
-                                            : "Xác thực thực địa cao"
+                                            : "Xác thực cao"
                                           : lateDays > 0
                                             ? `Tự khai báo, chậm ${lateDays} ngày`
                                             : "Tự khai báo"}
@@ -700,12 +700,12 @@ export default function Journal() {
               setVSearch(next);
               setVPage(1);
             }}
-            placeholder="Tìm theo tiêu đề vi phạm, hộ, mã thửa…"
+            placeholder="Tìm vi phạm, hộ, mã thửa…"
             filterModalTitle="Lọc vi phạm"
             filters={[
               {
                 id: "severity",
-                label: "Mức độ vi phạm",
+                label: "Mức độ",
                 value: vSeverity,
                 allLabel: "Mọi mức độ",
                 options: SEVERITY_OPTIONS,
@@ -716,7 +716,7 @@ export default function Journal() {
               },
               {
                 id: "status",
-                label: "Trạng thái xử lý",
+                label: "Trạng thái",
                 value: vStatus,
                 allLabel: "Mọi trạng thái",
                 options: VIOLATION_STATUS_OPTIONS,
@@ -732,7 +732,7 @@ export default function Journal() {
             loading={violationsList.loading}
             error={violationsList.error}
             empty={violationsList.rows.length === 0}
-            emptyText="Không có vi phạm nào phù hợp."
+            emptyText="Không có vi phạm"
             variant="warningFlag"
             onRetry={() => void violationsList.refresh()}
           />
@@ -791,7 +791,7 @@ export default function Journal() {
                         )}
                         {v.resolutionNotes && (
                           <div style={{ marginTop: 6, fontSize: 12.5, color: "#277a48" }}>
-                            <strong>Kết quả xử lý ({formatDate(v.resolvedOn)}):</strong> {v.resolutionNotes}
+                            <strong>Xử lý ngày {formatDate(v.resolvedOn)}:</strong> {v.resolutionNotes}
                           </div>
                         )}
                         <div className="violation-meta">
@@ -927,7 +927,7 @@ export default function Journal() {
           title="Xóa vi phạm"
           message={
             <>
-              Xóa cảnh báo vi phạm <strong>{deletingViolation.title}</strong> ({deletingViolation.householdLabel})?
+              Xóa vi phạm <strong>{deletingViolation.title}</strong> của {deletingViolation.householdLabel}?
             </>
           }
           path={`/violations/${deletingViolation.id}`}

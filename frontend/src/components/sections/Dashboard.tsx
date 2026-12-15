@@ -347,7 +347,7 @@ export default function Dashboard() {
 
       {loading && !summary ? (
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <SkeletonStats count={3} label="Đang tải số liệu tổng quan…" />
+          <SkeletonStats count={3} label="Đang tải tổng quan…" />
           <SkeletonCards count={2} showSpinner={false} />
         </div>
       ) : (
@@ -546,7 +546,7 @@ export default function Dashboard() {
               harvestCells.push(
                 {
                   key: "harv-tons",
-                  label: "Sản lượng thu hoạch",
+                  label: "Tổng sản lượng",
                   value: formatVn(smoothHarvestTons, 1),
                   unit: "TẤN",
                   tone: "is-gold",
@@ -571,7 +571,7 @@ export default function Dashboard() {
                 },
                 {
                   key: "lab-pass",
-                  label: "Mẫu đạt chuẩn MRL",
+                  label: "Mẫu đạt chuẩn",
                   value: labPassPct !== null ? String(labPassPct) : "0",
                   unit: labPassPct !== null ? "%" : "PHIẾU",
                   tone: labPassPct !== null && labPassPct < 75 ? "is-gold" : "is-green",
@@ -599,7 +599,7 @@ export default function Dashboard() {
             if (canReadSchedule) {
               scheduleCells.push({
                 key: "sched-upcoming",
-                label: "Đợt kiểm tra sắp tới",
+                label: "Kiểm tra sắp tới",
                 value: formatVn(upcomingScheduleCount),
                 unit: "ĐỢT",
                 tone: "is-blue",
@@ -660,7 +660,7 @@ export default function Dashboard() {
             } else if (canReadViolations && !canViewHarvestCard) {
               scheduleCells.push({
                 key: "sched-vio",
-                label: "Vi phạm cần hậu kiểm",
+                label: "Chờ hậu kiểm",
                 value: formatVn(openViolations),
                 unit: "VỤ",
                 tone: "is-crimson",
@@ -722,7 +722,7 @@ export default function Dashboard() {
                     <header className="dash-bento-head">
                       <h2 className="dash-bento-title">
                         {canReadHarvest && canReadTesting
-                          ? "Sản lượng và kiểm nghiệm"
+                          ? "Sản lượng, kiểm nghiệm"
                           : canReadHarvest
                             ? "Sản lượng thu hoạch"
                             : "Kiểm nghiệm an toàn"}
@@ -763,7 +763,7 @@ export default function Dashboard() {
                 >
                   <div className="dash-bento-body">
                     <header className="dash-bento-head">
-                      <h2 className="dash-bento-title">Lịch kiểm tra thực địa</h2>
+                      <h2 className="dash-bento-title">Kiểm tra thực địa</h2>
                     </header>
 
                     {renderMetricGrid(scheduleCells, "Thống kê kiểm tra thực địa và xét duyệt")}
@@ -805,7 +805,7 @@ export default function Dashboard() {
                         className="dash-bento-footer-btn is-primary"
                         onClick={() => requestTestingTab("schedule")}
                       >
-                        {canReadApprovals ? "Lịch kiểm tra" : "Xem lịch kiểm tra"}
+                        Lịch kiểm tra
                       </button>
                     )}
                   </footer>

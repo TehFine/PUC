@@ -61,10 +61,10 @@ interface StandardDoc {
 
 const STANDARDS: StandardDoc[] = [
   {
-    title: "Quy trình Chăm sóc Sầu riêng chuẩn HTX Cư Né niên vụ 2026-2027",
+    title: "Quy trình chăm sóc sầu riêng chuẩn HTX Cư Né 2026-2027",
     modalTitle: "Quy trình chăm sóc",
-    desc: "Tài liệu kỹ thuật chuẩn gồm 8 giai đoạn sinh trưởng (Chuẩn bị vườn, Cơi đọt 1, Cơi đọt 2, Tạo mầm, Nuôi bông, Nuôi trái, Kéo cơi theo bông, Làm cơm) và phác đồ điều tiết đọt SenPro. Chỉ khi nông hộ tuân thủ đúng quy trình này và ghi nhật ký đầy đủ, HTX mới đảm bảo sản phẩm được thu mua đúng giá, giá cao.",
-    tags: ["Bắt buộc", "Chuẩn 2026-2027", "Bảo chứng thu mua giá cao"],
+    desc: "Tài liệu kỹ thuật gồm 8 giai đoạn sinh trưởng và phác đồ điều tiết đọt SenPro áp dụng thống nhất tại vùng trồng.",
+    tags: ["Bắt buộc", "Chuẩn 2026-2027", "Thu mua giá cao"],
     details: [
       "Giai đoạn Chuẩn bị (30 ngày) và Cơi đọt 1-2 (45-60 ngày): Rửa vườn, bón vôi, hữu cơ, Trichoderma, Soil Harmony; đổ gốc 25-30L Amino X kết hợp Magic One (1:1000), bón NPK 2:2:1 (1 kg/gốc), phun Grapo kết hợp Amino Ca; dự trữ 3-5 kg lân nung chảy Văn Điển và già hóa lá lụa bằng Brixup (1:400) kết hợp MKP (Bo, Mg).",
       "Giai đoạn Tạo mầm (15-30 ngày) và Nuôi bông (50-60 ngày): Xiết nước kết hợp phun 10:60:10 / MKP cùng Combi; nhấp nước khi mắt cua 1 cm, phun Bloom (1:400) cùng 500g KNO₃; bông 3 cm bón NPK 2:1:1 (1 kg/gốc); bông 7-12 cm phun Bloom kết hợp Amino Ca; bông 15-20 cm đổ gốc Magic One cùng 1 kg K₂SO₄ và phun 500 ml Brixup cùng 500g Kali Bo / 200L nước.",
@@ -74,10 +74,10 @@ const STANDARDS: StandardDoc[] = [
     ],
   },
   {
-    title: "Quy trình Quản lý dịch hại tổng hợp (IPM) Cây Sầu riêng theo VietGAP 2026",
-    modalTitle: "Phác đồ IPM VietGAP",
-    desc: "Tài liệu kỹ thuật của Viện Khoa học Nông nghiệp Việt Nam (VAAS) và Viện Bảo vệ Thực vật (PPRI) năm 2026 áp dụng cho vùng trồng sầu riêng Đắk Lắk, Đắk Nông gắn với liên kết tiêu thụ chuỗi.",
-    tags: ["Bắt buộc", "Viện BVTV 2026", "VietGAP và IPM"],
+    title: "Quy trình quản lý dịch hại tổng hợp cây sầu riêng VietGAP 2026",
+    modalTitle: "Phác đồ sâu bệnh",
+    desc: "Tài liệu kỹ thuật của Viện Khoa học Nông nghiệp Việt Nam và Viện Bảo vệ Thực vật áp dụng cho vùng trồng sầu riêng Đắk Lắk.",
+    tags: ["Bắt buộc", "Viện BVTV 2026", "Chuẩn VietGAP"],
     details: [
       "Thực hiện 4 nguyên tắc IPM: Trồng cây khỏe, bảo vệ thiên địch (bọ mắt vàng, bọ rùa, nhện, ong ký sinh), thăm đồng thường xuyên và nông dân trở thành chuyên gia.",
       "Quản lý trọng điểm 10 bệnh hại (đặc biệt bệnh xì mủ Phytophthora palmivora và bệnh héo ngọn Diaporthe durionigena) và 21 loài sâu hại (đặc biệt rệp sáp bột hai tua dài Ferrisia virgata, rầy nhảy Allocaridara malayensis, sâu đục quả Conogethes punctiferalis).",
@@ -112,7 +112,7 @@ const STANDARDS: StandardDoc[] = [
     title: "GlobalGAP - Tiêu chuẩn nông nghiệp toàn cầu",
     modalTitle: "Tiêu chuẩn GlobalGAP",
     desc: "Tiêu chuẩn tư nhân quốc tế về an toàn thực phẩm, truy xuất nguồn gốc và bền vững. Ưu tiên cho thị trường EU, Nhật Bản.",
-    tags: ["Tự nguyện", "EU/Nhật", "Đang triển khai"],
+    tags: ["Tự nguyện", "EU và Nhật", "Đang triển khai"],
     details: [
       "Quản lý dịch hại tổng hợp (IPM), ưu tiên chế phẩm sinh học và bảo tồn thiên địch.",
       "An toàn lao động, phúc lợi người lao động và bảo vệ môi trường sinh thái nông hộ.",
@@ -392,12 +392,12 @@ export default function Catalog() {
     <div id="section-catalog" className="admin-catalog-section">
       <div ref={catalogTabBarRef} className="tab-bar" role="tablist" aria-label="Danh mục hệ thống">
         {[
-          { id: "protocol", label: "Quy trình 2026-2027" },
+          { id: "protocol", label: "Quy trình" },
           { id: "pesticide", label: "Thuốc BVTV" },
           { id: "fertilizer", label: "Phân bón" },
           { id: "variety", label: "Giống cây" },
-          { id: "diseases", label: "Sâu bệnh và IPM" },
-          { id: "village", label: "Thôn / Tổ" },
+          { id: "diseases", label: "Sâu bệnh" },
+          { id: "village", label: "Thôn, tổ" },
           { id: "standards", label: "Tiêu chuẩn" },
         ].map(({ id, label }) => {
           const badge = getSubBadge("catalog", id);
@@ -432,7 +432,7 @@ export default function Catalog() {
               <input
                 className="pt-pest-search-input"
                 type="search"
-                placeholder="Tìm theo tên thuốc, hoạt chất hoặc hãng..."
+                placeholder="Tìm tên thuốc, hoạt chất, hãng…"
                 value={pestQ}
                 onChange={(e) => setPestQ(e.target.value)}
                 aria-label="Tìm kiếm thuốc bảo vệ thực vật"
@@ -493,7 +493,7 @@ export default function Catalog() {
             loading={pesticides.loading}
             error={pesticides.error}
             empty={shownPesticides.length === 0}
-            emptyText="Không tìm thấy thuốc BVTV phù hợp với tiêu chí lọc."
+            emptyText="Không tìm thấy thuốc BVTV"
             variant="pesticide"
             onRetry={pesticides.refresh}
           />
@@ -539,7 +539,7 @@ export default function Catalog() {
 
                         <p className="pt-pest-card-sub">
                           Hoạt chất: <strong>{p.activeIngredient}</strong>
-                          {p.concentration ? ` (${p.concentration})` : ""}
+                          {p.concentration ? `, ${p.concentration}` : ""}
                           {p.manufacturer ? `, ${p.manufacturer}` : ""}
                         </p>
 
@@ -551,7 +551,7 @@ export default function Catalog() {
                             </span>
                             {p.mrlMgKg !== null && (
                               <span className="admin-catalog-metric-item">
-                                MRL: <strong>{formatVn(p.mrlMgKg, 3)} mg/kg</strong>
+                                Ngưỡng: <strong>{formatVn(p.mrlMgKg, 3)} mg/kg</strong>
                               </span>
                             )}
                           </div>
@@ -599,7 +599,7 @@ export default function Catalog() {
               <input
                 className="pt-pest-search-input"
                 type="search"
-                placeholder="Tìm theo tên phân bón, thành phần dinh dưỡng hoặc hãng..."
+                placeholder="Tìm tên phân bón, thành phần, hãng…"
                 value={fertQ}
                 onChange={(e) => setFertQ(e.target.value)}
                 aria-label="Tìm kiếm phân bón"
@@ -659,7 +659,7 @@ export default function Catalog() {
               className={`pt-pest-filter-chip is-organic ${fertCategory === "microbial" ? "is-active" : ""}`}
               onClick={() => setFertCategory("microbial")}
             >
-              Cải tạo đất và rễ <span className="pt-pest-filter-count">{fertCounts.microbial}</span>
+              Cải tạo rễ <span className="pt-pest-filter-count">{fertCounts.microbial}</span>
             </button>
             <button
               type="button"
@@ -674,7 +674,7 @@ export default function Catalog() {
             loading={fertilizers.loading}
             error={fertilizers.error}
             empty={shownFertilizers.length === 0}
-            emptyText="Không tìm thấy phân bón phù hợp với tiêu chí lọc."
+            emptyText="Không tìm thấy phân bón"
             variant="fertilizer"
             onRetry={fertilizers.refresh}
           />
@@ -783,7 +783,7 @@ export default function Catalog() {
               <input
                 className="pt-pest-search-input"
                 type="search"
-                placeholder="Tìm theo tên giống sầu riêng, xuất xứ hoặc đặc tính cơm..."
+                placeholder="Tìm tên giống, xuất xứ, đặc tính…"
                 value={varQ}
                 onChange={(e) => setVarQ(e.target.value)}
                 aria-label="Tìm kiếm giống sầu riêng"
@@ -851,7 +851,7 @@ export default function Catalog() {
             loading={varieties.loading}
             error={varieties.error}
             empty={shownVarieties.length === 0}
-            emptyText="Không tìm thấy giống sầu riêng phù hợp với tiêu chí lọc."
+            emptyText="Không tìm thấy giống cây"
             variant="seedling"
             onRetry={varieties.refresh}
           />
@@ -954,7 +954,7 @@ export default function Catalog() {
               <input
                 className="pt-pest-search-input"
                 type="search"
-                placeholder="Tìm theo tên thôn, trưởng thôn..."
+                placeholder="Tìm tên thôn, trưởng thôn…"
                 value={vilQ}
                 onChange={(e) => setVilQ(e.target.value)}
                 aria-label="Tìm kiếm thôn tổ"
@@ -976,7 +976,7 @@ export default function Catalog() {
               className="btn btn-primary"
               onClick={() => setEditingVillage("new")}
             >
-              <span>Thêm thôn / tổ</span>
+              <span>Thêm thôn, tổ</span>
             </button>
           </div>
 
@@ -984,7 +984,7 @@ export default function Catalog() {
             loading={villages.loading}
             error={villages.error}
             empty={shownVillages.length === 0}
-            emptyText="Không tìm thấy thôn / tổ phù hợp."
+            emptyText="Không tìm thấy thôn, tổ"
             variant="villageMap"
             onRetry={villages.refresh}
           />
@@ -1246,7 +1246,7 @@ export default function Catalog() {
               </span>
             ))}
           </div>
-          <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Yêu cầu trọng tâm áp dụng tại vùng trồng:</h4>
+          <h4 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Yêu cầu áp dụng</h4>
           <ul style={{ paddingLeft: 18, margin: 0, lineHeight: 1.65, fontSize: 13.5 }}>
             {viewingStandard.details.map((item, idx) => (
               <li key={idx} style={{ marginBottom: 6 }}>

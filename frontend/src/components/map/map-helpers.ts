@@ -85,7 +85,7 @@ export function populatePlotTooltip(
   const titleEl = document.createElement("strong");
   titleEl.className = "plot-tooltip-title";
   titleEl.textContent =
-    props.code && props.code !== shortLabel ? `${props.code} (${shortLabel})` : shortLabel;
+    props.code && props.code !== shortLabel ? `${props.code}, ${shortLabel}` : shortLabel;
 
   const metaEl = document.createElement("span");
   metaEl.className = "plot-tooltip-meta";

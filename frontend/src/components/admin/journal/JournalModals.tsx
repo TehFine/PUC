@@ -82,7 +82,7 @@ export function JournalDetailModal({
       }
     >
       <div className="admin-diary-media-lead">
-        <div className="admin-diary-section-label">Minh chứng hiện trường</div>
+        <div className="admin-diary-section-label">Minh chứng</div>
         {hasMedia ? (
           <StoredMediaGallery
             urls={entry.photoUrls}
@@ -92,11 +92,11 @@ export function JournalDetailModal({
           />
         ) : entry.hasPhoto ? (
           <div className="admin-diary-empty-media">
-            Đã xác nhận có ảnh hiện trường lưu tại hồ sơ hộ.
+            Ảnh lưu tại hồ sơ
           </div>
         ) : (
           <div className="admin-diary-empty-media">
-            Chưa đính kèm hình ảnh hoặc video hiện trường.
+            Chưa có ảnh, video
           </div>
         )}
       </div>
@@ -104,15 +104,15 @@ export function JournalDetailModal({
       <div style={{ marginBottom: 14 }}>
         <div className="admin-diary-section-label">Chi tiết công việc</div>
         <div className="admin-diary-note-box">
-          {entry.detail || "Không có mô tả chi tiết."}
+          {entry.detail || "Không có ghi chú."}
         </div>
       </div>
 
       <div className="admin-detail-list-card" style={{ marginBottom: 0 }}>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Trạng thái kiểm chứng</span>
+          <span className="admin-detail-list-label">Xác minh</span>
           <div className={`admin-detail-list-value ${isVerified ? "is-ok" : ""}`}>
-            {isVerified ? "HTX đã xác minh" : "Nông hộ tự khai báo"}
+            {isVerified ? "Đã xác minh" : "Tự khai báo"}
           </div>
         </div>
         {isVerified && entry.verifiedByName && (
@@ -123,12 +123,12 @@ export function JournalDetailModal({
         )}
         {isVerified && entry.verifiedAt && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thời điểm xác minh</span>
+            <span className="admin-detail-list-label">Lúc xác minh</span>
             <div className="admin-detail-list-value">{formatDateTime(entry.verifiedAt)}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Mức tin cậy thực địa</span>
+          <span className="admin-detail-list-label">Mức tin cậy</span>
           <div className="admin-detail-list-value">
             <FieldTrustBadge
               trustLevel={entry.trustLevel}
@@ -143,30 +143,30 @@ export function JournalDetailModal({
         </div>
         {trustInfo.evidenceNotes.length > 0 && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Bằng chứng đối chiếu</span>
+            <span className="admin-detail-list-label">Đối chiếu</span>
             <div className="admin-detail-list-value">{trustInfo.evidenceNotes.join(", ")}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Ngày thực hiện tại vườn</span>
+          <span className="admin-detail-list-label">Ngày thực hiện</span>
           <div className="admin-detail-list-value">{formatDate(entry.entryOn)}</div>
         </div>
         {entry.serverRecordedAt && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thời điểm khai báo thực tế</span>
+            <span className="admin-detail-list-label">Lúc khai báo</span>
             <div className="admin-detail-list-value">{formatDateTime(entry.serverRecordedAt)}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Độ trễ khai báo</span>
+          <span className="admin-detail-list-label">Độ trễ</span>
           <div className={`admin-detail-list-value ${(entry.lateDeclarationDays ?? 0) > 0 ? "is-warn" : "is-ok"}`}>
             {(entry.lateDeclarationDays ?? 0) > 0
-              ? `Khai báo chậm ${entry.lateDeclarationDays} ngày`
+              ? `Chậm ${entry.lateDeclarationDays} ngày`
               : "Đúng trong ngày"}
           </div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Hộ nông dân</span>
+          <span className="admin-detail-list-label">Nông hộ</span>
           <div className="admin-detail-list-value">{entry.householdName}</div>
         </div>
         <div className="admin-detail-list-row">
@@ -174,36 +174,36 @@ export function JournalDetailModal({
           <div className="admin-detail-list-value is-code">{entry.plotCode}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Hoạt động</span>
+          <span className="admin-detail-list-label">Công việc</span>
           <div className="admin-detail-list-value">{entry.activity}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Người ghi ban đầu</span>
+          <span className="admin-detail-list-label">Người ghi</span>
           <div className="admin-detail-list-value">{entry.recorder}</div>
         </div>
         {(Boolean(entry.updatedByName) || (entry.editCount ?? 0) > 0) && (
           <>
             <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Người chỉnh sửa</span>
+              <span className="admin-detail-list-label">Người sửa</span>
               <div className="admin-detail-list-value is-warn">
                 {entry.updatedByName?.trim() || "Đã chỉnh sửa"}
               </div>
             </div>
             {formatDiaryRole(entry.updatedByRole) && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Vai trò người sửa</span>
+                <span className="admin-detail-list-label">Vai trò sửa</span>
                 <div className="admin-detail-list-value">{formatDiaryRole(entry.updatedByRole)}</div>
               </div>
             )}
             {(entry.editCount ?? 0) > 1 && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Số lần chỉnh sửa</span>
+                <span className="admin-detail-list-label">Số lần sửa</span>
                 <div className="admin-detail-list-value">{entry.editCount} lần</div>
               </div>
             )}
             {entry.updatedAt && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Thời điểm chỉnh sửa</span>
+                <span className="admin-detail-list-label">Lúc chỉnh sửa</span>
                 <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(entry.updatedAt)}
                 </div>
@@ -221,17 +221,17 @@ export function JournalDetailModal({
             </div>
             {entry.gpsAccuracyM != null && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Sai số định vị</span>
+                <span className="admin-detail-list-label">Sai số GPS</span>
                 <div className="admin-detail-list-value">{Math.round(entry.gpsAccuracyM)} m</div>
               </div>
             )}
             {(entry.gpsVerified || entry.gpsDistanceM != null) && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Đối chiếu ranh giới</span>
+                <span className="admin-detail-list-label">Ranh giới</span>
                 <div className={`admin-detail-list-value ${entry.gpsVerified ? "is-ok" : "is-warn"}`}>
                   {entry.gpsVerified
-                    ? "Khớp ranh giới thửa"
-                    : `Cách ranh giới ${Math.round(entry.gpsDistanceM ?? 0)} m`}
+                    ? "Khớp ranh giới"
+                    : `Cách ${Math.round(entry.gpsDistanceM ?? 0)} m`}
                 </div>
               </div>
             )}
@@ -425,7 +425,7 @@ export function HouseholdLogbookExportModal({
     () => ({
       from: effectiveFrom,
       to: effectiveTo,
-      villageName: previewData?.householdMeta?.villageName || "Tất cả thôn / tổ",
+      villageName: previewData?.householdMeta?.villageName || "Tất cả thôn tổ",
     }),
     [effectiveFrom, effectiveTo, previewData?.householdMeta?.villageName],
   );
@@ -476,7 +476,7 @@ export function HouseholdLogbookExportModal({
           {
             from: effectiveFrom,
             to: effectiveTo,
-            villageName: data.householdMeta?.villageName || "Tất cả thôn / tổ",
+            villageName: data.householdMeta?.villageName || "Tất cả thôn tổ",
           },
           (done, total) => setPhotoProgress({ done, total }),
           fetchExportPayload,
@@ -508,11 +508,11 @@ export function HouseholdLogbookExportModal({
   const pdfBtnLabel =
     busyMode === "PDF"
       ? photoProgress && photoProgress.total > 0
-        ? `Đang chuẩn bị ảnh ${photoProgress.done}/${photoProgress.total}...`
-        : "Đang tạo PDF..."
+        ? `Đang nạp ảnh ${photoProgress.done}/${photoProgress.total}…`
+        : "Đang tạo PDF…"
       : isCoolingDown
         ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
-        : "Xuất PDF khổ A4";
+        : "Xuất PDF";
 
   return (
     <Modal
@@ -549,13 +549,9 @@ export function HouseholdLogbookExportModal({
         </>
       }
     >
-      <p style={{ marginTop: 0, marginBottom: 14, fontSize: 13, lineHeight: 1.5, color: "var(--text-secondary)" }}>
-        Xuất sổ nhật ký canh tác và phun thuốc chuẩn khổ A4 cho từng nông hộ hoặc bảng tổng hợp toàn vùng để kiểm tra, lưu trữ và phục vụ đoàn thẩm định.
-      </p>
-
       {(households?.length ?? householdOptions.length) > 5 && (
         <div className="form-group">
-          <label htmlFor="logbook-export-hh-search">Tìm nhanh nông hộ hoặc mã thửa</label>
+          <label htmlFor="logbook-export-hh-search">Tìm hộ, mã thửa</label>
           <div className="puc-sfb-box">
             <Search className="puc-sfb-icon" aria-hidden="true" />
             <input
@@ -581,7 +577,7 @@ export function HouseholdLogbookExportModal({
                   }
                 }
               }}
-              placeholder="Nhập tên hộ, mã thửa hoặc mã hộ..."
+              placeholder="Tên hộ, mã thửa, mã hộ…"
               autoComplete="off"
               spellCheck={false}
               disabled={busyMode !== null}
@@ -602,14 +598,14 @@ export function HouseholdLogbookExportModal({
       )}
 
       <SelectField
-        label="Nông hộ cần xuất sổ"
+        label="Chọn nông hộ"
         value={householdId}
         onChange={setHouseholdId}
-        placeholder="Tất cả hộ nông dân, bảng tổng hợp toàn vùng"
+        placeholder="Tất cả nông hộ"
         options={sortedExportOptions}
       />
 
-      {selectedHousehold && (
+      {selectedHousehold && sameNameAlternativeWithLogs && (
         <div
           style={{
             marginTop: -4,
@@ -618,57 +614,33 @@ export function HouseholdLogbookExportModal({
             border: "none",
             outline: "none",
             borderRadius: "var(--r-md)",
-            background: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--bg-card, #f8f8f8)" : "#fdf8ee",
+            background: "#fdf8ee",
             boxShadow: "none",
-            color: (selectedHousehold.diaryCount ?? 0) > 0 ? "var(--ink)" : "#9a6712",
+            color: "#9a6712",
             fontSize: 12.5,
             lineHeight: 1.48,
             fontVariantNumeric: "tabular-nums",
           }}
         >
-          {(selectedHousehold.diaryCount ?? 0) > 0 ? (
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <span>
-              Hộ đang chọn{" "}
+              Hộ đang chọn chưa có nhật ký. Hộ trùng tên{" "}
               <strong>
-                {selectedHousehold.name}
-                {selectedHousehold.plotCodesSummary ? `, Thửa ${selectedHousehold.plotCodesSummary}` : ""}
+                {sameNameAlternativeWithLogs.plotCodesSummary
+                  ? `Thửa ${sameNameAlternativeWithLogs.plotCodesSummary}`
+                  : sameNameAlternativeWithLogs.code}
               </strong>{" "}
-              hiện có <strong>{selectedHousehold.diaryCount} bản ghi</strong> nhật ký.
+              có <strong>{sameNameAlternativeWithLogs.diaryCount} bản ghi</strong>.
             </span>
-          ) : sameNameAlternativeWithLogs ? (
-            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-              <span>
-                Hộ <strong>{selectedHousehold.name}</strong> tại{" "}
-                {selectedHousehold.plotCodesSummary
-                  ? `Thửa ${selectedHousehold.plotCodesSummary}, ${cleanVillageLabel(selectedHousehold.villageName)}`
-                  : cleanVillageLabel(selectedHousehold.villageName)}{" "}
-                chưa có nhật ký. Phát hiện hộ trùng tên tại{" "}
-                <strong>
-                  {sameNameAlternativeWithLogs.plotCodesSummary
-                    ? `Thửa ${sameNameAlternativeWithLogs.plotCodesSummary}`
-                    : sameNameAlternativeWithLogs.code}
-                </strong>{" "}
-                đang có <strong>{sameNameAlternativeWithLogs.diaryCount} bản ghi</strong>.
-              </span>
-              <button
-                type="button"
-                className="btn btn-primary"
-                style={{ height: 30, padding: "0 10px", fontSize: 12 }}
-                onClick={() => setHouseholdId(String(sameNameAlternativeWithLogs.id))}
-              >
-                Chọn hộ có {sameNameAlternativeWithLogs.diaryCount} bản ghi
-              </button>
-            </div>
-          ) : (
-            <span>
-              Hộ đang chọn{" "}
-              <strong>
-                {selectedHousehold.name}
-                {selectedHousehold.plotCodesSummary ? `, Thửa ${selectedHousehold.plotCodesSummary}` : ""}
-              </strong>{" "}
-              hiện có <strong>0 bản ghi</strong> nhật ký trên hệ thống.
-            </span>
-          )}
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ height: 30, padding: "0 10px", fontSize: 12 }}
+              onClick={() => setHouseholdId(String(sameNameAlternativeWithLogs.id))}
+            >
+              Đổi sang hộ này
+            </button>
+          </div>
         </div>
       )}
 
@@ -728,7 +700,7 @@ export function HouseholdLogbookExportModal({
               disabled={busyMode !== null}
             />
             <span>
-              Đính kèm phụ lục ảnh và ghi nhận video thực địa trên khổ A4
+              Kèm phụ lục minh chứng
             </span>
           </label>
           {canExportAudit && includePhotos && (
@@ -740,7 +712,7 @@ export function HouseholdLogbookExportModal({
                 disabled={busyMode !== null}
               />
               <span>
-                Kèm ảnh chứng từ và hóa đơn vật tư nội bộ
+                Kèm hóa đơn nội bộ
               </span>
             </label>
           )}

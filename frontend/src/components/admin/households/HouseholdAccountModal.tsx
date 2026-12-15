@@ -333,9 +333,6 @@ export default function HouseholdAccountModal({
             </div>
           )}
         </div>
-        <p className="hh-acc-slip-note">
-          Tài khoản đã kích hoạt cho hộ <strong>{household.code}</strong>. Chủ hộ có thể đăng nhập ngay và tự đổi mật khẩu sau khi nhận bàn giao.
-        </p>
       </Modal>
     );
   }
@@ -353,7 +350,7 @@ export default function HouseholdAccountModal({
             Hủy
           </button>
           <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
-            {busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Ban hành tài khoản"}
+            {busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Cấp tài khoản"}
           </button>
         </>
       }
@@ -396,7 +393,7 @@ export default function HouseholdAccountModal({
               setUsername(e.target.value);
               if (error) setError(null);
             }}
-            placeholder="Số điện thoại chủ hộ, VD: 0974564405"
+            placeholder="Số điện thoại chủ hộ"
           />
         </div>
 
@@ -427,7 +424,7 @@ export default function HouseholdAccountModal({
 
         <div className="form-group" style={{ marginBottom: 0 }}>
           <div className="hh-acc-pwd-head">
-            <label htmlFor="issue-acc-password">Mật khẩu ban hành</label>
+            <label htmlFor="issue-acc-password">Mật khẩu khởi tạo</label>
             <button
               type="button"
               className="hh-acc-gen-btn"
@@ -475,7 +472,7 @@ export default function HouseholdAccountModal({
               id={pwdHintId}
               className={`hh-acc-pwd-hint${showPwdInvalid ? " is-err" : !passwordIssue ? " is-ok" : ""}`}
             >
-              {showPwdInvalid ? passwordIssue : "Từ 8 ký tự, gồm chữ và số, không khoảng trắng"}
+              {showPwdInvalid ? passwordIssue : "Tối thiểu 8 ký tự chữ và số"}
             </span>
 
             <label className="hh-acc-show-pwd">

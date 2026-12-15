@@ -26,7 +26,7 @@ export default function NewsPreviewModal({
       footer={
         <>
           <button type="button" className="btn btn-outline" onClick={onClose}>
-            Đóng xem trước
+            Đóng
           </button>
           <button
             type="button"
@@ -36,7 +36,7 @@ export default function NewsPreviewModal({
               onEdit(article);
             }}
           >
-            Chỉnh sửa bài này
+            Sửa bài viết
           </button>
         </>
       }

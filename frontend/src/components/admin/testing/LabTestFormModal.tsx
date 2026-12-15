@@ -16,8 +16,8 @@ import { isSafeMediaUrl } from "@/utils/url-safety";
 
 const RESULT_OPTIONS = optionsOf(LAB_RESULT);
 const RECORD_STATUS_OPTIONS: Option[] = [
-  { value: "verified", label: "Đã kiểm chứng (hiển thị QR)" },
-  { value: "draft", label: "Bản nháp nội bộ" },
+  { value: "verified", label: "Công bố trên QR" },
+  { value: "draft", label: "Bản nháp" },
 ];
 
 export default function LabTestFormModal({
@@ -161,7 +161,7 @@ export default function LabTestFormModal({
 
   return (
     <Modal
-      title={isEdit ? "Sửa phiếu kiểm nghiệm" : "Thêm phiếu kiểm nghiệm"}
+      title={isEdit ? "Sửa phiếu" : "Thêm phiếu"}
       onClose={save.pending || uploadingScan ? () => undefined : onClose}
       width={600}
       footer={
@@ -218,35 +218,35 @@ export default function LabTestFormModal({
 
         <FormGrid>
           <NumberField
-            label="Cadimi (mg/kg)"
+            label="Cadimi, mg/kg"
             required
             value={cdMgKg}
             onChange={setCdMgKg}
             min={0}
             step={0.001}
-            hint="Ngưỡng chuẩn ≤ 0.05"
+            hint="Ngưỡng ≤ 0,05"
             error={fieldErrors.cdMgKg}
           />
           <NumberField
-            label="Dư lượng BVTV (mg/kg)"
+            label="Dư lượng BVTV, mg/kg"
             required
             value={residueMgKg}
             onChange={setResidueMgKg}
             min={0}
             step={0.001}
-            hint="Ngưỡng chuẩn ≤ 0.10"
+            hint="Ngưỡng ≤ 0,10"
             error={fieldErrors.residueMgKg}
           />
         </FormGrid>
 
         <FormGrid>
           <NumberField
-            label="Chlorpyrifos (mg/kg)"
+            label="Chlorpyrifos, mg/kg"
             value={chlorpyrifosMgKg}
             onChange={setChlorpyrifosMgKg}
             min={0}
             step={0.001}
-            placeholder="Trống nếu không phát hiện"
+            placeholder="Để trống nếu không có"
             error={fieldErrors.chlorpyrifosMgKg}
           />
           <SelectField
@@ -267,10 +267,10 @@ export default function LabTestFormModal({
             error={fieldErrors.lab}
           />
           <TextField
-            label="Mã công nhận Lab"
+            label="Mã số công nhận"
             value={labAccreditationCode}
             onChange={setLabAccreditationCode}
-            placeholder="VD: ISO/IEC 17025 - VILAS 238"
+            placeholder="VD: VILAS 238"
             maxLength={140}
           />
         </FormGrid>
@@ -283,7 +283,7 @@ export default function LabTestFormModal({
         />
 
         <div className="form-group">
-          <label>Tệp kết quả kiểm nghiệm gốc (PDF hoặc ảnh scan tự chuyển sang PDF A4)</label>
+          <label>Tệp phiếu gốc PDF</label>
           <input
             ref={scanInputRef}
             type="file"
@@ -364,8 +364,8 @@ export default function LabTestFormModal({
           )}
           {confirmRemoveScan && (
             <ConfirmDialog
-              title="Xóa bản scan"
-              message="Xác nhận xóa tệp scan đã đính kèm khỏi phiếu kiểm nghiệm này?"
+              title="Xóa tệp đính kèm"
+              message="Xác nhận xóa tệp đã đính kèm khỏi phiếu kiểm nghiệm này?"
               confirmLabel="Xóa tệp"
               danger
               onConfirm={() => {
@@ -383,7 +383,7 @@ export default function LabTestFormModal({
           )}
         </div>
 
-        <CheckboxField label="Phát hiện dương tính chất cấm Vàng O" checked={yellowOPositive} onChange={setYellowOPositive} />
+        <CheckboxField label="Dương tính Vàng O" checked={yellowOPositive} onChange={setYellowOPositive} />
 
         <FormError message={save.error} />
       </form>

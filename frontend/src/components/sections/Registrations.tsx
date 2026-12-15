@@ -278,19 +278,19 @@ export default function Registrations({
           }}
         >
           <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--green-900)" }}>
-            Yêu cầu cấp lại mật khẩu chờ duyệt
+            Cấp lại mật khẩu
           </h3>
         </div>
         <div className="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>Người yêu cầu</th>
-                <th>Tài khoản / SĐT</th>
-                <th>Hồ sơ hệ thống</th>
-                <th>Thôn / Hộ</th>
-                <th>Ghi chú đối chiếu</th>
-                <th>Thời gian gửi</th>
+                <th>Người gửi</th>
+                <th>Tên đăng nhập</th>
+                <th>Chủ tài khoản</th>
+                <th>Thôn và hộ</th>
+                <th>Ghi chú</th>
+                <th>Ngày gửi</th>
                 <th>Thao tác</th>
               </tr>
             </thead>
@@ -300,7 +300,7 @@ export default function Registrations({
                 loading={loading}
                 error={error}
                 empty={filteredResets.length === 0}
-                emptyText="Không có yêu cầu cấp lại mật khẩu nào đang chờ duyệt."
+                emptyText="Không có yêu cầu cấp mật khẩu"
                 variant="keyReset"
                 onRetry={() => void load()}
               />
@@ -321,9 +321,9 @@ export default function Registrations({
                     <td>
                       {row.householdCode
                         ? `${row.householdCode} - ${row.householdName}${row.villageName ? `, ${row.villageName}` : ""}`
-                        : (row.villageName ?? "—")}
+                        : (row.villageName ?? "-")}
                     </td>
-                    <td>{row.note ?? "—"}</td>
+                    <td>{row.note ?? "-"}</td>
                     <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(row.createdAt)}</td>
                     <td>
                       <div style={{ display: "flex", gap: 5 }}>
@@ -365,14 +365,14 @@ export default function Registrations({
             }}
           >
             <h3 style={{ margin: 0, fontSize: 15, fontWeight: 600, color: "var(--green-900)" }}>
-              Hồ sơ đăng ký tài khoản chờ gắn hộ
+              Đăng ký chờ duyệt
             </h3>
           </div>
           <div className="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Họ và tên</th>
+                  <th>Họ tên</th>
                   <th>Số điện thoại</th>
                   <th>Thôn</th>
                   <th>Ghi chú</th>
@@ -387,7 +387,7 @@ export default function Registrations({
                   loading={loading}
                   error={error}
                   empty={filteredRows.length === 0}
-                  emptyText="Không có yêu cầu đăng ký tài khoản nào đang chờ duyệt."
+                  emptyText="Không có đơn đăng ký mới"
                   variant="userBadge"
                   onRetry={() => void load()}
                 />
@@ -395,10 +395,10 @@ export default function Registrations({
                   <tr key={row.id}>
                     <td style={{ fontWeight: 500 }}>{row.fullName}</td>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 13 }}>{row.phone}</td>
-                    <td>{row.villageName ?? "—"}</td>
-                    <td>{row.note ?? "—"}</td>
+                    <td>{row.villageName ?? "-"}</td>
+                    <td>{row.note ?? "-"}</td>
                     <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(row.createdAt)}</td>
-                    <td>{row.suggestedHouseholdId ? `${row.suggestedHouseholdCode} - ${row.suggestedHouseholdName}` : "—"}</td>
+                    <td>{row.suggestedHouseholdId ? `${row.suggestedHouseholdCode} - ${row.suggestedHouseholdName}` : "-"}</td>
                     <td>
                       <div style={{ display: "flex", gap: 5 }}>
                         <button type="button" className="btn btn-primary btn-sm" onClick={() => open(row)}>
@@ -433,18 +433,25 @@ export default function Registrations({
             </>
           }
         >
-          <p style={{ fontSize: 13.5, color: "var(--text-secondary)", marginBottom: 14, lineHeight: 1.5 }}>
-            Chọn hộ cho tài khoản <strong>{target.fullName}</strong>, số điện thoại <strong>{target.phone}</strong>. Chỉ hiện các hộ chưa có tài khoản.
-          </p>
+          <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Người đăng ký</span>
+              <div className="admin-detail-list-value">{target.fullName}</div>
+            </div>
+            <div className="admin-detail-list-row">
+              <span className="admin-detail-list-label">Số điện thoại</span>
+              <div className="admin-detail-list-value is-code">{target.phone}</div>
+            </div>
+          </div>
           <div className="form-group">
-            <label htmlFor="registration-search">Tìm hộ theo tên, mã hộ hoặc số điện thoại</label>
+            <label htmlFor="registration-search">Tìm nông hộ</label>
             <div className="puc-sfb-box">
               <Search className="puc-sfb-icon" aria-hidden="true" />
               <input
                 id="registration-search"
                 type="search"
                 className={`puc-sfb-input ${query ? "has-value" : ""}`.trim()}
-                placeholder="Nhập tên hộ, mã hộ hoặc số điện thoại..."
+                placeholder="Tên hộ, mã hộ, số điện thoại…"
                 autoComplete="off"
                 spellCheck={false}
                 value={query}
@@ -464,7 +471,7 @@ export default function Registrations({
             </div>
           </div>
           <div className="form-group">
-            <label htmlFor="registration-household">Hộ</label>
+            <label htmlFor="registration-household">Hộ gắn tài khoản</label>
             <select
               id="registration-household"
               className="form-input"
@@ -570,14 +577,14 @@ export default function Registrations({
                   });
                 }}
               >
-                {copiedTempPassword ? "Đã sao chép mật khẩu" : "Sao chép mật khẩu"}
+                {copiedTempPassword ? "Đã sao chép" : "Sao chép"}
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => setIssuedTempPassword(null)}
               >
-                Đã ghi lại, đóng
+                Đóng
               </button>
             </>
           }
@@ -592,9 +599,6 @@ export default function Registrations({
               <div className="admin-detail-list-value is-code">{issuedTempPassword.username}</div>
             </div>
           </div>
-          <p style={{ fontSize: 13, color: "var(--text-secondary)", margin: "0 0 10px", lineHeight: 1.5 }}>
-            Cung cấp mật khẩu tạm thời dưới đây để người dùng đăng nhập và đổi sang mật khẩu riêng. Mật khẩu này chỉ hiển thị một lần.
-          </p>
           <div
             style={{
               padding: "12px 14px",

@@ -107,7 +107,7 @@ function ChangePasswordFormContent({
           required
         />
       </Field>
-      <Field label="Nhập lại mật khẩu mới" htmlFor="admin-cp-confirm">
+      <Field label="Xác nhận mật khẩu" htmlFor="admin-cp-confirm">
         <input
           id="admin-cp-confirm"
           type={inputType}
@@ -144,9 +144,6 @@ function ChangePasswordFormContent({
         />
         <span>Hiện mật khẩu</span>
       </label>
-      <p className="pt-hint">
-        Sau khi đổi mật khẩu thành công, hệ thống sẽ đăng xuất để bạn đăng nhập lại bằng mật khẩu mới.
-      </p>
       <InlineError message={error} />
       <div className="pt-form-actions">
         <button type="button" className="pt-btn pt-btn-ghost" onClick={sheetClose ?? onClose} disabled={saving}>
@@ -159,7 +156,7 @@ function ChangePasswordFormContent({
           busyLabel="Đang cập nhật…"
           disabled={!currentPassword || !newPassword || !confirmPassword}
         >
-          Lưu mật khẩu mới
+          Lưu mật khẩu
         </BusyButton>
       </div>
     </form>

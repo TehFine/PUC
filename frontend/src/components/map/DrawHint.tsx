@@ -68,24 +68,24 @@ export default function DrawHint({
         ? "Đo GPS"
         : plotCode
           ? ownerName
-            ? `Sửa ${plotCode} (${ownerName})`
+            ? `Sửa ${plotCode}, ${ownerName}`
             : `Sửa ${plotCode}`
           : "Sửa ranh giới";
 
   const guideText =
     mode === "gps"
       ? gpsAccuracy !== null
-        ? "Đi dọc bờ thửa hoặc chạm bản đồ để thêm đỉnh."
-        : "Đang dò GPS, có thể chạm bản đồ để đặt đỉnh."
+        ? "Đi dọc bờ thửa"
+        : "Đang định vị GPS"
       : drawStyle === "freehand"
-        ? "Nhấn giữ rồi rê theo bờ cong để vẽ nét mượt."
+        ? "Nhấn giữ để vẽ"
         : preview.points === 0
-          ? "Chạm các góc thửa trên bản đồ để bắt đầu."
+          ? "Chạm chọn góc thửa"
           : preview.points < 3
-            ? "Chấm thêm góc để tạo vùng, kéo đỉnh để chỉnh."
+            ? "Chấm thêm góc thửa"
             : mode === "edit"
-              ? "Kéo đỉnh để chỉnh góc, kéo chấm giữa cạnh để thêm đỉnh."
-              : "Kéo đỉnh để chỉnh góc, chạm đỉnh #1 để khép vùng.";
+              ? "Kéo đỉnh chỉnh ranh"
+              : "Chạm đỉnh 1 đóng";
 
   const canDeleteSelected =
     selectedVertexIndex !== null &&
@@ -100,7 +100,7 @@ export default function DrawHint({
       .split(/[\s,;]+/)
       .map((item) => Number.parseFloat(item));
     if (parts.length < 2 || !Number.isFinite(parts[0]) || !Number.isFinite(parts[1])) {
-      setCoordError("Nhập đúng định dạng: Vĩ độ, Kinh độ (VD: 13.1254, 108.1852).");
+      setCoordError("Nhập đúng dạng vĩ độ, kinh độ.");
       return;
     }
     const [lat, lng] = parts;
@@ -127,7 +127,7 @@ export default function DrawHint({
           <div className="plotmap-hint-collapsed-info">
             <strong>{title}</strong>
             <span>
-              {preview.points} đỉnh, {formatHa(preview.areaHa)} ({formatAreaSqm(preview.areaHa)})
+              {preview.points} đỉnh, {formatHa(preview.areaHa)}
             </span>
           </div>
           <div className="plotmap-hint-collapsed-actions">
@@ -237,14 +237,14 @@ export default function DrawHint({
           <span className="plotmap-hint-sub">
             {mode === "edit" && declaredAreaHa != null
               ? `Gốc: ${formatHa(declaredAreaHa)}`
-              : "Chuẩn WGS84"}
+              : "Thực địa"}
           </span>
         </div>
       </div>
 
       {preview.selfIntersections > 0 && (
         <div className="plotmap-inline-alert is-error" role="alert">
-          Có {preview.selfIntersections} cạnh cắt chéo nhau. Hãy kéo chỉnh lại đỉnh trước khi lưu.
+          Cạnh cắt chéo, cần chỉnh đỉnh
         </div>
       )}
 
@@ -332,7 +332,7 @@ export default function DrawHint({
             type="text"
             value={coordInput}
             onChange={(e) => setCoordInput(e.target.value)}
-            placeholder="Vĩ độ, Kinh độ (VD: 13.1254, 108.1852)"
+            placeholder="Vĩ độ, kinh độ: 13.1254, 108.1852"
             className="plotmap-coord-input"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -369,16 +369,9 @@ export default function DrawHint({
             checked={updateArea}
             onChange={(e) => onUpdateAreaChange(e.target.checked)}
           />
-          <span>Cập nhật diện tích hồ sơ theo ranh giới mới</span>
+          <span>Cập nhật diện tích hồ sơ</span>
         </label>
       )}
-
-        <div className="plotmap-kbd-hint" aria-label="Phím tắt bổ trợ trên máy tính">
-          <span>Phím tắt:</span>
-          <span><kbd>F1</kbd> phóng to</span>
-          <span><kbd>F2</kbd> thu nhỏ</span>
-          <span><kbd>F3</kbd> hoàn tác</span>
-        </div>
       </div>
 
       <footer className="plotmap-hint-actions">
@@ -394,7 +387,7 @@ export default function DrawHint({
           {saving
             ? "Đang lưu…"
             : mode === "edit"
-              ? "Lưu hình dạng"
+              ? "Lưu ranh giới"
               : "Hoàn tất"}
         </button>
       </footer>

@@ -256,7 +256,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         .then((mod) => {
           jsQrDecodeFn = mod.default ?? mod;
         })
-        .catch(() => {});
+        .catch(() => { });
     }
 
     navigator.mediaDevices
@@ -680,9 +680,8 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
 
       <Modal
         title="Quét mã QR"
-        className={`qr-scanner-modal ${
-          result ? "has-dossier-result" : isCameraStageActive ? "is-camera-stage" : ""
-        }`.trim()}
+        className={`qr-scanner-modal ${result ? "has-dossier-result" : isCameraStageActive ? "is-camera-stage" : ""
+          }`.trim()}
         onClose={() => {
           stopCamera();
           onClose();
@@ -793,7 +792,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                     <>
                       <div aria-hidden="true" className="qr-scanner-reticle" />
                       <div className="qr-scanner-caption">
-                        Đưa mã QR vào khung để tự động nhận diện
+                        Đưa mã QR vào khung
                       </div>
                     </>
                   )}
@@ -811,7 +810,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   spellCheck={false}
                   className="filter-input"
                   style={{ width: "100%", minWidth: 0, minHeight: 42 }}
-                  placeholder="Dán đường dẫn QR hoặc nhập mã lô (VD: LH-2024-038)"
+                  placeholder="Nhập mã lô hoặc dán liên kết QR…"
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}
                 />

@@ -255,7 +255,7 @@ export default function Testing() {
       label: r.plotCode || r.code,
       value: Number(r.residueMgKg) || 0,
     }));
-    if (base.length === 1) return [base[0], { label: `${base[0].label} (2)`, value: base[0].value }];
+    if (base.length === 1) return [base[0], { label: `${base[0].label} - 2`, value: base[0].value }];
     return base;
   }, [list.rows]);
 
@@ -296,7 +296,7 @@ export default function Testing() {
       ? [
         {
           id: "tests" as const,
-          label: "Phiếu kiểm nghiệm",
+          label: "Kiểm nghiệm",
           badge: list.total,
           pendingBadge: getSubBadge("testing", "tests"),
         },
@@ -316,7 +316,7 @@ export default function Testing() {
       ? [
         {
           id: "minutes" as const,
-          label: "Biên bản kiểm tra",
+          label: "Biên bản",
           badge: minutes.total,
           pendingBadge: getSubBadge("testing", "minutes"),
         },
@@ -358,7 +358,7 @@ export default function Testing() {
                 className={`btn ${!canCreate && !canCreateMinute ? "btn-primary" : "btn-outline"}`}
                 onClick={() => setEditingSchedule("new")}
               >
-                Lên lịch kiểm tra
+                Lên lịch
               </button>
             )}
             {canCreateMinute && (
@@ -372,7 +372,7 @@ export default function Testing() {
             )}
             {canCreate && (
               <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                Thêm phiếu kiểm nghiệm
+                Thêm phiếu
               </button>
             )}
           </div>
@@ -394,15 +394,10 @@ export default function Testing() {
             <section className="admin-empty-stage" aria-label="Trạng thái phiếu kiểm nghiệm">
               <EmptyStateArt variant="labFlask" />
               <h2 className="admin-empty-stage-title">Chưa có phiếu kiểm nghiệm</h2>
-              <p className="admin-empty-stage-desc">
-                {canCreate
-                  ? "Lưu và theo dõi kết quả phân tích mẫu trước thu hoạch."
-                  : "Kết quả phân tích mẫu sẽ hiển thị tại đây."}
-              </p>
               {canCreate && !hasHeaderActions && (
                 <div className="admin-empty-stage-actions">
                   <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                    Thêm phiếu kiểm nghiệm
+                    Thêm phiếu
                   </button>
                 </div>
               )}
@@ -412,7 +407,7 @@ export default function Testing() {
           {list.rows.length > 0 && (
         <div className="charts-row-3">
           <div className="chart-card">
-            <div className="chart-title">Cadmium (Cd), mg/kg</div>
+            <div className="chart-title">Cadimi, mg/kg</div>
             {chartsReady ? (
               <ResponsiveContainer width="100%" height={180} debounce={120}>
                 <BarChart data={cdData} margin={{ left: -20, right: 12, top: 8, bottom: 0 }}>
@@ -451,7 +446,7 @@ export default function Testing() {
                   />
                   <Bar
                     dataKey="cd"
-                    name="Cd (mg/kg)"
+                    name="Cadimi, mg/kg"
                     barSize={14}
                     radius={[4, 4, 0, 0]}
                     background={{ fill: "rgba(20, 55, 47, 0.04)", radius: 4 }}
@@ -478,14 +473,14 @@ export default function Testing() {
                 marginTop: 8,
               }}
             >
-              <span style={{ color: "#15803d", fontWeight: 500 }}>Đạt chuẩn (&le; 0.05)</span>
-              <span style={{ color: "#b91c1c", fontWeight: 500 }}>Vượt chuẩn (&gt; 0.05)</span>
-              <span style={{ color: "#9a6712", fontWeight: 500 }}>Ngưỡng GACC: 0.05 mg/kg</span>
+              <span style={{ color: "#15803d", fontWeight: 500 }}>Đạt chuẩn</span>
+              <span style={{ color: "#b91c1c", fontWeight: 500 }}>Vượt ngưỡng</span>
+              <span style={{ color: "#9a6712", fontWeight: 500 }}>Ngưỡng 0,05 mg/kg</span>
             </div>
           </div>
 
           <div className="chart-card">
-            <div className="chart-title">Dư lượng thuốc BVTV, ppm</div>
+            <div className="chart-title">Dư lượng BVTV, ppm</div>
             {chartsReady ? (
               <AreaTrend
                 data={residuePoints}
@@ -493,11 +488,7 @@ export default function Testing() {
                 formatValue={(v) => v.toFixed(2)}
                 highlight="max"
                 height={190}
-                caption={
-                  maxResidue.val > 0
-                    ? `Mẫu hiển thị gần nhất, cao nhất tại ${maxResidue.code}: ${maxResidue.val.toFixed(2)} ppm`
-                    : `Theo ${Math.min(8, list.rows.length)} mẫu hiển thị trên trang hiện tại`
-                }
+                caption={maxResidue.val > 0 ? `Cao nhất: ${maxResidue.code}` : undefined}
                 ariaLabel="Dư lượng thuốc BVTV theo mẫu hiển thị"
               />
             ) : (
@@ -506,7 +497,7 @@ export default function Testing() {
           </div>
 
           <div className="chart-card">
-            <div className="chart-title">Tỷ lệ mẫu đạt và không đạt</div>
+            <div className="chart-title">Tỷ lệ đạt chuẩn</div>
             {chartsReady ? (
               <CapsuleDonutChart data={passData} unit=" mẫu" ariaLabel="Tỷ lệ mẫu kiểm nghiệm đạt chuẩn xuất khẩu" />
             ) : (
@@ -523,8 +514,8 @@ export default function Testing() {
               }}
             >
               {summaryTotal > 0
-                ? `${formatVn(passRate, 1)}% mẫu đạt tiêu chuẩn xuất khẩu (${summaryTotal} mẫu xác thực)`
-                : "Chưa có mẫu kiểm nghiệm đã xác thực"}
+                ? `${formatVn(passRate, 1)}% đạt, ${summaryTotal} mẫu`
+                : "Chưa có mẫu"}
             </div>
           </div>
         </div>
@@ -538,12 +529,12 @@ export default function Testing() {
               setSearch(next);
               setPage(1);
             }}
-            placeholder="Tìm theo mã mẫu, tên hộ, mã thửa, phòng lab…"
-            filterModalTitle="Lọc phiếu kiểm nghiệm"
+            placeholder="Tìm mã mẫu, tên hộ, mã thửa…"
+            filterModalTitle="Lọc kiểm nghiệm"
             filters={[
               {
                 id: "result",
-                label: "Kết quả kiểm nghiệm",
+                label: "Kết quả",
                 value: resultFilter,
                 allLabel: "Mọi kết quả",
                 options: RESULT_OPTIONS,
@@ -557,22 +548,22 @@ export default function Testing() {
 
           <div className="card">
             <div className="card-header">
-              <div className="card-header-left">Kết quả kiểm nghiệm gần đây</div>
-              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{list.total} mẫu kiểm nghiệm</span>
+              <div className="card-header-left">Phiếu kiểm nghiệm</div>
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{list.total} mẫu</span>
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>
                 <thead>
                   <tr>
                     <th>Mã mẫu</th>
-                    <th>Hộ / Thửa</th>
-                    <th>Ngày lấy mẫu</th>
-                    <th>Cd (mg/kg)</th>
+                    <th>Hộ và thửa</th>
+                    <th>Ngày mẫu</th>
+                    <th>Cadimi, mg/kg</th>
                     <th>Vàng O</th>
-                    <th>Dư lượng TBV</th>
+                    <th>Dư lượng BVTV</th>
                     <th>Chlorpyrifos</th>
                     <th>Kết quả</th>
-                    <th>Đơn vị lab</th>
+                    <th>Đơn vị kiểm nghiệm</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -582,7 +573,7 @@ export default function Testing() {
                     loading={list.loading}
                     error={list.error}
                     empty={list.rows.length === 0}
-                    emptyText="Không tìm thấy phiếu kiểm nghiệm nào"
+                    emptyText="Không có phiếu kiểm nghiệm"
                     variant="labFlask"
                     onRetry={() => void list.refresh()}
                   />
@@ -621,7 +612,7 @@ export default function Testing() {
                         </td>
                         <td style={{ textAlign: "center" }}>
                           <span className={`badge ${chlorAbsent ? "badge-green" : "badge-red"}`}>
-                            {chlorAbsent ? "KPH" : `${formatVn(t.chlorpyrifosMgKg, 3)}`}
+                            {chlorAbsent ? "Không có" : `${formatVn(t.chlorpyrifosMgKg, 3)}`}
                           </span>
                         </td>
                         <td>
@@ -700,12 +691,12 @@ export default function Testing() {
               setSchedSearch(next);
               setSchedPage(1);
             }}
-            placeholder="Tìm theo tiêu đề lịch, cán bộ kiểm tra…"
+            placeholder="Tìm tiêu đề lịch, cán bộ…"
             filterModalTitle="Lọc lịch kiểm tra"
             filters={[
               {
                 id: "kind",
-                label: "Hình thức kiểm tra",
+                label: "Hình thức",
                 value: schedKind,
                 allLabel: "Mọi hình thức",
                 options: SCHEDULE_KIND_OPTIONS,
@@ -721,7 +712,7 @@ export default function Testing() {
             loading={schedules.loading}
             error={schedules.error}
             empty={schedules.rows.length === 0}
-            emptyText="Chưa có lịch kiểm tra nào."
+            emptyText="Chưa có lịch kiểm tra"
             variant="schedule"
             onRetry={() => void schedules.refresh()}
           />
@@ -744,7 +735,7 @@ export default function Testing() {
                         <div className="schedule-card-meta">
                           Cán bộ: <strong>{s.officer}</strong>
                           <br />
-                          Quy mô: <strong>{s.plotCount} thửa</strong> cần kiểm tra
+                          Quy mô: <strong>{s.plotCount} thửa</strong>
                         </div>
                       </div>
                       {(canUpdateSchedule || canDeleteSchedule) && (
@@ -795,12 +786,12 @@ export default function Testing() {
               setMinSearch(next);
               setMinPage(1);
             }}
-            placeholder="Tìm theo số biên bản, địa điểm, cán bộ…"
+            placeholder="Tìm số biên bản, địa điểm, cán bộ…"
             filterModalTitle="Lọc biên bản"
             filters={[
               {
                 id: "result",
-                label: "Kết quả biên bản",
+                label: "Kết quả",
                 value: minResult,
                 allLabel: "Mọi kết quả",
                 options: MINUTE_RESULT_OPTIONS,
@@ -818,8 +809,8 @@ export default function Testing() {
                 <tr>
                   <th>Số biên bản</th>
                   <th>Ngày kiểm tra</th>
-                  <th>Địa điểm / Phạm vi</th>
-                  <th>Cán bộ kiểm tra</th>
+                  <th>Địa điểm</th>
+                  <th>Cán bộ</th>
                   <th>Kết quả</th>
                   <th>Thao tác</th>
                 </tr>
@@ -830,7 +821,7 @@ export default function Testing() {
                   loading={minutes.loading}
                   error={minutes.error}
                   empty={minutes.rows.length === 0}
-                  emptyText="Chưa có biên bản kiểm tra nào."
+                  emptyText="Chưa có biên bản"
                   variant="clipboard"
                   onRetry={() => void minutes.refresh()}
                 />

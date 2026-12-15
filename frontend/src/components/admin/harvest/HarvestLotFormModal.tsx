@@ -112,15 +112,15 @@ export default function HarvestLotFormModal({
       }),
       ...(initial
         ? {
-            brandName: toText(brandName) ?? null,
-            expiryOn: toText(expiryOn) ?? null,
-            storageCondition: toText(storageCondition) ?? null,
-          }
+          brandName: toText(brandName) ?? null,
+          expiryOn: toText(expiryOn) ?? null,
+          storageCondition: toText(storageCondition) ?? null,
+        }
         : compact({
-            brandName: toText(brandName),
-            expiryOn: toText(expiryOn),
-            storageCondition: toText(storageCondition),
-          })),
+          brandName: toText(brandName),
+          expiryOn: toText(expiryOn),
+          storageCondition: toText(storageCondition),
+        })),
       ...(uploadedProductImageId !== undefined ? { productImageId: uploadedProductImageId } : {}),
     };
     return initial ? api.patch(`/harvest/${initial.id}`, body) : api.post("/harvest", body);
@@ -156,7 +156,7 @@ export default function HarvestLotFormModal({
       <FormGrid>
         <TextField label="Mã lô hàng" required value={code} onChange={setCode} maxLength={40} placeholder="VD: LO-2026-009" />
         <TextField label="Giống sầu riêng" value={variety} onChange={setVariety} maxLength={120} placeholder="VD: Ri6, Monthong Dona" />
-        <NumberField label="Khối lượng tính bằng tấn" required value={weightTons} onChange={setWeightTons} min={0.1} step={0.1} placeholder="VD: 18.5" />
+        <NumberField label="Khối lượng, tấn" required value={weightTons} onChange={setWeightTons} min={0.1} step={0.1} placeholder="VD: 18.5" />
         <SelectField
           label="Trạng thái lô hàng"
           required
@@ -165,24 +165,24 @@ export default function HarvestLotFormModal({
           options={Object.entries(LOT_STATUS_LABELS).map(([value, info]) => ({ value, label: info.label }))}
         />
         <TextField label="Ngày thu hoạch" type="date" required value={harvestedOn} onChange={setHarvestedOn} />
-        <TextField label="Ngày sơ chế và đóng gói" type="date" value={packedOn} onChange={setPackedOn} />
-        <TextField label="Ngày xuất lô và thông quan" type="date" value={exportedOn} onChange={setExportedOn} />
-        <TextField label="Mã QR Lô" value={qrCode} onChange={setQrCode} maxLength={100} placeholder="Mặc định lấy theo mã lô" />
+        <TextField label="Ngày đóng gói" type="date" value={packedOn} onChange={setPackedOn} />
+        <TextField label="Ngày xuất khẩu" type="date" value={exportedOn} onChange={setExportedOn} />
+        <TextField label="Mã QR lô" value={qrCode} onChange={setQrCode} maxLength={100} placeholder="Mặc định lấy theo mã lô" />
         <SelectField
-          label="Doanh nghiệp và cơ sở đóng gói liên kết"
+          label="Doanh nghiệp liên kết"
           value={enterpriseId}
           onChange={handleEnterpriseChange}
           placeholder="Chọn doanh nghiệp"
           options={enterprises.map((e) => ({ value: String(e.id), label: `${e.code} - ${e.name}` }))}
         />
         <SelectField
-          label="Hợp đồng bao tiêu nội bộ"
+          label="Hợp đồng bao tiêu"
           value={contractId}
           onChange={setContractId}
           placeholder="Chọn hợp đồng"
           options={contracts.map((c) => ({ value: String(c.id), label: `${c.code} - ${c.title}` }))}
         />
-        <TextField label="Đơn vị thu mua thương mại" required value={buyer} onChange={setBuyer} maxLength={200} />
+        <TextField label="Đơn vị thu mua" required value={buyer} onChange={setBuyer} maxLength={200} />
         <SelectField
           label="Thị trường"
           required
@@ -191,36 +191,36 @@ export default function HarvestLotFormModal({
           options={MARKET_SUGGESTIONS.map((m) => ({ value: m, label: m }))}
         />
         <TextField
-          label="Mã số cơ sở đóng gói PHC"
+          label="Mã nhà đóng gói"
           value={packhouseCode}
           onChange={setPackhouseCode}
           maxLength={50}
-          placeholder="VD: VN-DLPH-..."
+          placeholder="VD: VN-DLPH-0089"
         />
-        <TextField label="Tên cơ sở đóng gói hiển thị QR" value={packhouseName} onChange={setPackhouseName} maxLength={250} placeholder="Mặc định theo CSĐG liên kết" />
-        <TextField label="Địa chỉ cơ sở đóng gói" value={packhouseAddress} onChange={setPackhouseAddress} maxLength={250} placeholder="Xã, tỉnh" />
-        <TextField label="Số giấy chứng nhận kiểm dịch thực vật" value={phytosanitaryCertNo} onChange={setPhytosanitaryCertNo} maxLength={80} placeholder="VD: KDTV-VN-2026-0128" />
-        <TextField label="Ngày cấp giấy kiểm dịch" type="date" value={phytosanitaryIssuedOn} onChange={setPhytosanitaryIssuedOn} />
-        <NumberField label="Tỷ lệ hạng A theo %" value={gradeAPct} onChange={setGradeAPct} min={0} max={100} />
-        <NumberField label="Độ ngọt Brix trung bình" value={avgBrix} onChange={setAvgBrix} min={0} max={50} />
+        <TextField label="Tên nhà đóng gói" value={packhouseName} onChange={setPackhouseName} maxLength={250} placeholder="Mặc định theo đối tác liên kết" />
+        <TextField label="Địa chỉ đóng gói" value={packhouseAddress} onChange={setPackhouseAddress} maxLength={250} placeholder="Xã, tỉnh" />
+        <TextField label="Số giấy kiểm dịch" value={phytosanitaryCertNo} onChange={setPhytosanitaryCertNo} maxLength={80} placeholder="VD: KDTV-VN-2026-0128" />
+        <TextField label="Ngày cấp kiểm dịch" type="date" value={phytosanitaryIssuedOn} onChange={setPhytosanitaryIssuedOn} />
+        <NumberField label="Tỷ lệ hạng A, %" value={gradeAPct} onChange={setGradeAPct} min={0} max={100} />
+        <NumberField label="Độ ngọt Brix" value={avgBrix} onChange={setAvgBrix} min={0} max={50} />
         <TextField label="Đơn vị vận chuyển" value={transporter} onChange={setTransporter} maxLength={200} />
         <TextField label="Biển số xe lạnh" value={vehiclePlate} onChange={setVehiclePlate} maxLength={50} />
-        <NumberField label="Nhiệt độ bảo quản theo °C" value={temperatureC} onChange={setTemperatureC} step={0.5} />
+        <NumberField label="Nhiệt độ xe lạnh, °C" value={temperatureC} onChange={setTemperatureC} step={0.5} />
         <TextField
-          label="Thương hiệu sản phẩm theo Nghị định 37"
+          label="Thương hiệu sản phẩm"
           value={brandName}
           onChange={setBrandName}
           maxLength={160}
           placeholder="VD: Sầu riêng Cư Né VietGAP"
         />
         <TextField
-          label="Hạn sử dụng tốt nhất đến ngày"
+          label="Hạn sử dụng"
           type="date"
           value={expiryOn}
           onChange={setExpiryOn}
         />
         <TextField
-          label="Điều kiện bảo quản khuyến nghị"
+          label="Điều kiện bảo quản"
           value={storageCondition}
           onChange={setStorageCondition}
           maxLength={240}
@@ -232,7 +232,7 @@ export default function HarvestLotFormModal({
         <div style={{ marginTop: 10, marginBottom: 10 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
             <span style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)" }}>
-              Ảnh đại diện sản phẩm đang hiển thị trên QR
+              Ảnh sản phẩm hiện tại
             </span>
             <button
               type="button"
@@ -253,9 +253,8 @@ export default function HarvestLotFormModal({
       <div style={{ marginTop: 8 }}>
         <MultiPhotoField
           id="harvest-lot-product-image"
-          label="Ảnh sản phẩm thực tế của lô hàng (công khai theo Điều 23 NĐ 37/2026)"
+          label="Ảnh thực tế lô hàng"
           picker={productImagePicker}
-          description="Chọn 1 ảnh chụp thực tế sản phẩm hoặc thùng đóng gói của lô để người tiêu dùng đối chiếu."
           cameraLabel="Chụp ảnh lô"
           galleryLabel="Chọn ảnh sản phẩm"
           disabled={pending}
@@ -263,7 +262,7 @@ export default function HarvestLotFormModal({
       </div>
       {status === "revoked" && (
         <TextField
-          label="Lý do thu hồi lô hàng (hiển thị cảnh báo khi quét QR)"
+          label="Lý do thu hồi"
           value={revokedReason}
           onChange={setRevokedReason}
           maxLength={300}

@@ -201,7 +201,7 @@ export default function Zones() {
               setSheet(null);
             }}
           >
-            Bản đồ toàn cảnh
+            Bản đồ
           </button>
           <button
             type="button"

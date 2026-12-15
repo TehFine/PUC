@@ -138,19 +138,16 @@ export default function LotContributionsModal({
             borderBottom: "1px solid var(--border)",
           }}
         >
-          <div style={{ fontWeight: 600, fontSize: 13.5, color: "#14372f", marginBottom: 2 }}>
+          <div style={{ fontWeight: 600, fontSize: 13.5, color: "#14372f", marginBottom: 10 }}>
             Thêm hộ đóng góp
-          </div>
-          <div style={{ fontSize: 12.5, color: "#5f6d66", marginBottom: 12 }}>
-            Chọn hộ dân, thửa vườn và khối lượng gom vào lô.
           </div>
           <FormGrid>
             <SelectField
-              label="Hộ nông dân"
+              label="Nông hộ"
               required
               value={householdId}
               onChange={handleHouseholdChange}
-              placeholder="Chọn hộ dân"
+              placeholder="Chọn nông hộ"
               options={households.rows.map((h) => ({
                 value: String(h.id),
                 label: `${h.code} - ${h.name}${h.villageName ? `, ${h.villageName}` : ""}`,
@@ -176,7 +173,7 @@ export default function LotContributionsModal({
               />
             )}
             <NumberField
-              label="Khối lượng tính bằng kg"
+              label="Khối lượng, kg"
               required
               value={weightKg}
               onChange={setWeightKg}
@@ -237,7 +234,7 @@ export default function LotContributionsModal({
               loading={contribState.loading}
               error={contribState.error}
               empty={!contribState.loading && !contribState.error && rows.length === 0}
-              emptyText="Chưa có hộ đóng góp nào trong lô này."
+              emptyText="Chưa có hộ đóng góp"
               variant="folder"
             />
             {!contribState.loading &&
@@ -289,7 +286,7 @@ export default function LotContributionsModal({
       </div>
       {deletingItem && (
         <ConfirmDialog
-          title="Xóa đóng góp sản lượng"
+          title="Xóa hộ đóng góp"
           message={
             <>
               Xác nhận xóa khoản đóng góp{" "}

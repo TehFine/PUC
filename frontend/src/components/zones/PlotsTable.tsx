@@ -57,7 +57,7 @@ export default function PlotsTable({
   return (
     <div className="card zones-list-card">
       <div className="card-header">
-        <span>Danh sách thửa đất</span>
+        <span>Thửa đất vùng trồng</span>
       </div>
       <div className="table-wrap zones-table">
         <table>
@@ -66,12 +66,12 @@ export default function PlotsTable({
               <th>Mã thửa</th>
               <th>Số tờ</th>
               <th>Số thửa</th>
-              <th>Hộ sở hữu</th>
+              <th>Chủ hộ</th>
               <th>Diện tích</th>
-              <th>Định vị (Vĩ độ, Kinh độ)</th>
+              <th>Tọa độ</th>
               <th>Mã vùng</th>
               <th>Giống</th>
-              <th>Nguồn dữ liệu</th>
+              <th>Nguồn đo</th>
               <th>Trạng thái</th>
               <th>Thao tác</th>
             </tr>
@@ -92,7 +92,7 @@ export default function PlotsTable({
               <tr>
                 <td colSpan={11} style={emptyCellStyle}>
                   <ContextualEmptyBox variant="parcelGrid">
-                    Chưa có thửa đất. Dùng nút “Vẽ thửa” trên bản đồ hoặc nhập GeoJSON địa chính.
+                    Chưa có thửa đất
                   </ContextualEmptyBox>
                 </td>
               </tr>
@@ -182,16 +182,16 @@ export default function PlotsTable({
                         }
                       >
                         <QrCode size={13} />
-                        <span>Biển QR Vườn</span>
+                        <span>Biển QR</span>
                       </button>
                       {onRedrawPlot && (
                         <button
                           type="button"
                           className="btn btn-primary btn-sm"
                           onClick={() => onRedrawPlot(props.code)}
-                          title="Mở bản đồ vệ tinh và tiến hành vẽ lại ranh giới thửa đất từ đầu"
+                          title="Mở bản đồ vệ tinh để vẽ lại ranh giới thửa đất"
                         >
-                          Vẽ lại hình dạng
+                          Vẽ lại thửa
                         </button>
                       )}
                       {onEditPlot && (
@@ -199,9 +199,9 @@ export default function PlotsTable({
                           type="button"
                           className="btn btn-outline btn-sm"
                           onClick={() => onEditPlot(props.code)}
-                          title="Mở bản đồ để chỉnh sửa các đỉnh ranh giới hiện có của thửa đất"
+                          title="Mở bản đồ để chỉnh sửa các đỉnh ranh giới thửa đất"
                         >
-                          Sửa hình dạng
+                          Sửa ranh giới
                         </button>
                       )}
                     </div>

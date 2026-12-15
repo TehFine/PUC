@@ -89,13 +89,13 @@ export default function UserMenu({
   const scopeSummary =
     role === "enterprise"
       ? enterpriseId
-        ? `Doanh nghiệp liên kết (#${enterpriseId})`
+        ? `Doanh nghiệp mã ${enterpriseId}`
         : "Chưa gắn doanh nghiệp"
       : role === "village_officer"
         ? assignedCommune || "Xã Krông Búk"
         : role === "inspector"
           ? assignedRegion || "Tỉnh Đắk Lắk"
-          : `${coopCode || "HTX-CUNE"} (HTX Cư Né, Đắk Lắk)`;
+          : `${coopCode || "HTX-CUNE"}, HTX Cư Né`;
   const title = `${fullName} - ${ROLE_LABELS[role]}`;
   const normalizedCurrentEmail = email ? email.trim().toLowerCase() : null;
   const normalizedNextEmail = emailInput.trim() ? emailInput.trim().toLowerCase() : null;
@@ -351,7 +351,7 @@ export default function UserMenu({
                   <div className="pt-profile-row">
                     <RadialPngIcon src="/id-card.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
-                      <span className="pt-profile-label">Tài khoản đăng nhập</span>
+                      <span className="pt-profile-label">Tên đăng nhập</span>
                       <strong className="pt-profile-val">{username}</strong>
                     </div>
                   </div>
@@ -359,7 +359,7 @@ export default function UserMenu({
                   <div className="pt-profile-row">
                     <RadialPngIcon src="/leader.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
-                      <span className="pt-profile-label">Vai trò phân quyền</span>
+                      <span className="pt-profile-label">Vai trò</span>
                       <strong className="pt-profile-val">{ROLE_LABELS[role]}</strong>
                     </div>
                   </div>
@@ -377,7 +377,7 @@ export default function UserMenu({
                       <Mail size={20} />
                     </span>
                     <div className="pt-profile-row-content">
-                      <span className="pt-profile-label">Email liên kết Google</span>
+                      <span className="pt-profile-label">Email Google</span>
                       <strong className="pt-profile-val">{email || "Chưa liên kết"}</strong>
                     </div>
                   </div>
@@ -385,7 +385,7 @@ export default function UserMenu({
                   <div className="pt-profile-row">
                     <RadialPngIcon src="/face-id.png" size={22} className="pt-profile-icon" />
                     <div className="pt-profile-row-content">
-                      <span className="pt-profile-label">Bảo mật xác thực 2 lớp (OTP)</span>
+                      <span className="pt-profile-label">Xác thực 2 lớp</span>
                       <strong className={`pt-profile-val ${twoFactorEnabled ? "is-tone-ok" : ""}`.trim()}>
                         {twoFactorEnabled ? "Đang bật" : "Chưa bật"}
                       </strong>
@@ -395,7 +395,7 @@ export default function UserMenu({
               </section>
 
               <section className="pt-profile-section">
-                <h3 className="pt-profile-section-title">Tài khoản và bảo mật</h3>
+                <h3 className="pt-profile-section-title">Bảo mật tài khoản</h3>
                 <div className="pt-profile-action-card">
                   <button
                     type="button"
@@ -405,9 +405,7 @@ export default function UserMenu({
                     <span className="pt-profile-action-icon" aria-hidden="true">
                       <RadialPngIcon src="/face-id.png" size={22} />
                     </span>
-                    <span className="pt-profile-action-title">
-                      Xác thực 2 lớp (OTP){twoFactorEnabled ? " - Đang bật" : ""}
-                    </span>
+                    <span className="pt-profile-action-title">Xác thực 2 lớp</span>
                     <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
                   </button>
 
@@ -419,7 +417,7 @@ export default function UserMenu({
                     <span className="pt-profile-action-icon" aria-hidden="true">
                       <RadialPngIcon src="/signal.png" size={22} />
                     </span>
-                    <span className="pt-profile-action-title">Phiên đăng nhập và đăng xuất từ xa</span>
+                    <span className="pt-profile-action-title">Phiên đăng nhập</span>
                     <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
                   </button>
 
@@ -431,7 +429,7 @@ export default function UserMenu({
                     <span className="pt-profile-action-icon" aria-hidden="true">
                       <RadialPngIcon src="/update.png" size={22} />
                     </span>
-                    <span className="pt-profile-action-title">Cập nhật hồ sơ và Email Google</span>
+                    <span className="pt-profile-action-title">Cập nhật hồ sơ</span>
                     <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
                   </button>
 
@@ -493,7 +491,7 @@ export default function UserMenu({
           className="pt-password-sheet"
         >
           <form className="pt-form" autoComplete="off" data-form-type="other" onSubmit={handleSaveProfile}>
-            <Field label="Họ và tên hiển thị" htmlFor="um-fullname">
+            <Field label="Họ tên hiển thị" htmlFor="um-fullname">
               <input
                 id="um-fullname"
                 type="text"
@@ -503,7 +501,7 @@ export default function UserMenu({
                 required
               />
             </Field>
-            <Field label="Email liên kết đăng nhập Google" htmlFor="um-email">
+            <Field label="Email Google" htmlFor="um-email">
               <input
                 id="um-email"
                 type="email"
@@ -514,7 +512,7 @@ export default function UserMenu({
               />
             </Field>
             {emailChanged && (
-              <Field label="Mật khẩu hiện tại (xác nhận đổi email)" htmlFor="um-current-password">
+              <Field label="Mật khẩu hiện tại" htmlFor="um-current-password">
                 <input
                   id="um-current-password"
                   type="password"
@@ -524,16 +522,13 @@ export default function UserMenu({
                   autoCapitalize="off"
                   data-lpignore="true"
                   data-1p-ignore="true"
-                  placeholder="Nhập mật khẩu hiện tại của bạn"
+                  placeholder="Nhập mật khẩu"
                   value={profilePasswordInput}
                   onChange={(e) => setProfilePasswordInput(e.target.value)}
                   required
                 />
               </Field>
             )}
-            <p className="pt-hint">
-              Email này được dùng để đăng nhập nhanh bằng nút <strong>Tiếp tục với Google</strong> trên màn hình đăng nhập.
-            </p>
             <InlineError message={profileError} />
             <div className="pt-form-actions">
               <button

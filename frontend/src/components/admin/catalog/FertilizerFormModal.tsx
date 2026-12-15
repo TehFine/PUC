@@ -86,13 +86,13 @@ export default function FertilizerFormModal({
           onChange={(v) => setStatus(v as FertilizerStatus)}
           options={toOptions(FERTILIZER_STATUS)}
         />
-        <TextField label="Thành phần / Công thức" required value={formula} onChange={setFormula} maxLength={200} placeholder="VD: Hữu cơ 75%, Humic 3.5%" />
-        <TextField label="Định mức khuyến cáo" required value={dosage} onChange={setDosage} maxLength={100} placeholder="VD: 3 – 5 kg/gốc/lần" />
+        <TextField label="Thành phần dinh dưỡng" required value={formula} onChange={setFormula} maxLength={200} placeholder="VD: Hữu cơ 75%, Humic 3.5%" />
+        <TextField label="Định mức khuyến cáo" required value={dosage} onChange={setDosage} maxLength={100} placeholder="VD: 3 - 5 kg/gốc/lần" />
         <TextField label="Phương thức bón" required value={applicationMethod} onChange={setApplicationMethod} maxLength={150} placeholder="VD: Rải quanh tán, xới nhẹ" />
-        <TextField label="Thời điểm bón" required value={timing} onChange={setTiming} maxLength={150} placeholder="VD: Sau thu hoạch & trước phân hóa mầm hoa" />
+        <TextField label="Thời điểm bón" required value={timing} onChange={setTiming} maxLength={150} placeholder="VD: Sau thu hoạch và trước phân hóa mầm hoa" />
       </FormGrid>
       <ImageUploadField label="Ảnh minh họa" value={imageUrl} onChange={(url) => setImageUrl(url)} purpose="catalog" />
-      <TextAreaField label="Mô tả & Lưu ý sử dụng" value={description} onChange={setDescription} rows={3} maxLength={1000} />
+      <TextAreaField label="Lưu ý sử dụng" value={description} onChange={setDescription} rows={3} maxLength={1000} />
     </FormModal>
   );
 }

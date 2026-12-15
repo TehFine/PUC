@@ -62,11 +62,11 @@ export default function ZonesOverviewCard({
       <div className="zone-stats embedded">
         <div className="zs-item">
           <div className="zs-val">{plotCount}</div>
-          <div className="zs-label">Thửa hiển thị</div>
+          <div className="zs-label">Số thửa</div>
         </div>
         <div className="zs-item">
           <div className="zs-val">{formatHa(summary.totalArea)}</div>
-          <div className="zs-label">Tổng diện tích</div>
+          <div className="zs-label">Diện tích</div>
         </div>
         <div className="zs-item">
           <div className="zs-val">{summary.zones}</div>
@@ -76,7 +76,7 @@ export default function ZonesOverviewCard({
 
       {areaByZone.length > 1 && (
         <div className="zones-chart">
-          <div className="zones-chart-title">Diện tích theo mã vùng</div>
+          <div className="zones-chart-title">Diện tích theo vùng</div>
           <SmoothLineChart
             data={areaByZone}
             tone="lime"
@@ -84,7 +84,7 @@ export default function ZonesOverviewCard({
             height={142}
             highlight="max"
             formatValue={formatArea}
-            ariaLabel="Diện tích theo mã vùng"
+            ariaLabel="Diện tích theo vùng"
             activeIndex={activeIdx}
             onActiveChange={setActiveIdx}
           />
@@ -92,7 +92,7 @@ export default function ZonesOverviewCard({
       )}
 
       <div className="zones-sidebar-head zones-sidebar-head-sub">
-        <span className="zones-sidebar-title">Nhóm mã vùng</span>
+        <span className="zones-sidebar-title">Mã vùng trồng</span>
         <span className="zones-sidebar-count">{zoneRows.length}</span>
       </div>
 
@@ -100,7 +100,7 @@ export default function ZonesOverviewCard({
         {zoneRows.length === 0 && (
           <div className="zones-zone-list-empty">
             <ContextualEmptyBox variant="mapCompass" compact>
-              Chưa có dữ liệu vùng trồng.
+              Chưa có vùng trồng
             </ContextualEmptyBox>
           </div>
         )}

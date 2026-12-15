@@ -61,11 +61,11 @@ export default function VillageFormModal({
       error={localError ?? error}
     >
       <FormGrid>
-        <TextField label="Tên thôn / tổ" required value={name} onChange={setName} maxLength={100} placeholder="VD: Thôn 1" />
-        <TextField label="Trưởng thôn / Tổ trưởng" value={leader} onChange={setLeader} maxLength={100} />
+        <TextField label="Tên thôn, tổ" required value={name} onChange={setName} maxLength={100} placeholder="VD: Thôn 1" />
+        <TextField label="Trưởng thôn, tổ trưởng" value={leader} onChange={setLeader} maxLength={100} />
         <NumberField label="Số hộ đăng ký" value={householdCount} onChange={setHouseholdCount} min={0} step={1} />
         <NumberField label="Số thửa đất" value={plotCount} onChange={setPlotCount} min={0} step={1} />
-        <NumberField label="Diện tích (ha)" value={areaHa} onChange={setAreaHa} min={0} step={0.1} />
+        <NumberField label="Diện tích, ha" value={areaHa} onChange={setAreaHa} min={0} step={0.1} />
       </FormGrid>
     </FormModal>
   );

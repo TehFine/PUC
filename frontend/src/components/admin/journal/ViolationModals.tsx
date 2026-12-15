@@ -106,7 +106,7 @@ export function ViolationDetailModal({
 
       <div style={{ marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-          Phản hồi giải trình từ hộ nông dân
+          Giải trình của hộ
         </div>
         {violation.farmerResponse ? (
           <div style={{ padding: "12px 14px", borderRadius: "var(--r-md)", background: "#f0fdf4", border: "none" }}>
@@ -127,7 +127,7 @@ export function ViolationDetailModal({
             )}
           </div>
         ) : (
-          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Hộ nông dân chưa gửi phản hồi giải trình.</div>
+          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Chưa có giải trình</div>
         )}
       </div>
 
@@ -137,7 +137,7 @@ export function ViolationDetailModal({
             Kết quả xử lý
           </div>
           <div style={{ padding: "12px 14px", borderRadius: "var(--r-md)", border: "none", background: "#eef8e3", fontSize: 13.5 }}>
-            {violation.resolutionNotes || "Đã đánh dấu hoàn tất xử lý."}
+            {violation.resolutionNotes || "Đã hoàn tất xử lý"}
           </div>
         </div>
       )}
@@ -218,7 +218,7 @@ export function ViolationResolveModal({
             Hủy
           </button>
           <button type="submit" form="violation-resolve-form" className="btn btn-primary" disabled={resolve.pending}>
-            {resolve.pending ? "Đang lưu…" : "Xác nhận đã xử lý"}
+            {resolve.pending ? "Đang lưu…" : "Xác nhận xử lý"}
           </button>
         </>
       }
@@ -250,13 +250,13 @@ export function ViolationResolveModal({
         )}
         <JournalEvidence violation={violation} />
         <TextAreaField
-          label="Biên bản và biện pháp xử lý"
+          label="Biện pháp xử lý"
           required
           value={resolutionNotes}
           onChange={setResolutionNotes}
           rows={4}
           maxLength={2000}
-          placeholder="VD: Đã kiểm tra thực địa, hộ đã tiêu hủy thuốc ngoài danh mục và cam kết tuân thủ thời gian cách ly."
+          placeholder="Ghi biên bản kiểm tra và kết quả khắc phục…"
           error={notesError}
         />
         <FormError message={resolve.error} />
@@ -354,7 +354,7 @@ export function ViolationFormModal({
 
   return (
     <Modal
-      title={isEdit ? "Sửa vi phạm" : "Ghi nhận vi phạm"}
+      title={isEdit ? "Sửa vi phạm" : "Báo vi phạm"}
       onClose={save.pending ? () => undefined : onClose}
       width={560}
       footer={
@@ -363,23 +363,23 @@ export function ViolationFormModal({
             Hủy
           </button>
           <button type="submit" form="violation-form" className="btn btn-primary" disabled={save.pending}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Ghi nhận vi phạm"}
+            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu vi phạm"}
           </button>
         </>
       }
     >
       <form id="violation-form" onSubmit={(e) => void submit(e)} noValidate>
         <SelectField
-          label="Chọn hộ nông dân"
+          label="Nông hộ"
           value={householdId}
           onChange={handleHouseholdChange}
           options={householdOptions}
-          placeholder="Chọn hộ từ danh sách"
+          placeholder="Chọn nông hộ"
         />
 
         <FormGrid>
           <TextField
-            label="Nhãn hộ hiển thị"
+            label="Tên nông hộ"
             required
             value={householdLabel}
             onChange={setHouseholdLabel}
@@ -408,19 +408,12 @@ export function ViolationFormModal({
         />
 
         {isEdit ? (
-          <>
-            <SelectField
-              label="Mức độ"
-              value={severity}
-              onChange={(val) => setSeverity(val as ViolationSeverity)}
-              options={SEVERITY_OPTIONS}
-            />
-            {initial?.status === "open" && (
-              <div style={{ fontSize: 12, color: "var(--text-secondary)", marginBottom: 12 }}>
-                Để đóng cảnh báo đang mở, vui lòng dùng nút “Xử lý vi phạm” để ghi nhận biên bản khắc phục.
-              </div>
-            )}
-          </>
+          <SelectField
+            label="Mức độ"
+            value={severity}
+            onChange={(val) => setSeverity(val as ViolationSeverity)}
+            options={SEVERITY_OPTIONS}
+          />
         ) : (
           <FormGrid>
             <SelectField

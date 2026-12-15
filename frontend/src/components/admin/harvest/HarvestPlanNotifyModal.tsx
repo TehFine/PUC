@@ -71,7 +71,7 @@ export default function HarvestPlanNotifyModal({
       onSubmit={() => void submit()}
       pending={pending}
       error={localError ?? error}
-      submitLabel="Gửi thông báo qua hệ thống"
+      submitLabel="Gửi thông báo"
       width={540}
     >
       <div className="admin-detail-list-card" style={{ marginBottom: 14 }}>
@@ -107,7 +107,7 @@ export default function HarvestPlanNotifyModal({
         )}
         {plan.phiSafeOn && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Ngày hết cách ly thuốc</span>
+            <span className="admin-detail-list-label">Ngày hết cách ly</span>
             <div className={`admin-detail-list-value ${plan.inIsolation ? "is-warn" : "is-ok"}`}>
               {plan.phiSafeOn}
             </div>
@@ -116,16 +116,15 @@ export default function HarvestPlanNotifyModal({
       </div>
 
       <TextField
-        label="Ngày thu hoạch dự kiến"
+        label="Ngày cắt dự kiến"
         type="date"
         required
         value={harvestDate}
         onChange={setHarvestDate}
-        hint="Hệ thống tự động đề xuất dựa trên nhật ký chăm sóc và thời gian cách ly thuốc của hộ dân."
       />
 
       <TextField
-        label="Sản lượng dự kiến thu hái tính bằng kg"
+        label="Sản lượng dự kiến, kg"
         inputMode="numeric"
         value={estimatedYield}
         onChange={setEstimatedYield}
@@ -133,11 +132,11 @@ export default function HarvestPlanNotifyModal({
       />
 
       <TextAreaField
-        label="Ghi chú dặn dò gửi hộ dân"
+        label="Lời nhắn hộ dân"
         value={note}
         onChange={setNote}
         rows={3}
-        placeholder="VD: Đề nghị hộ ngưng tưới nước trước ngày cắt 5 ngày, chuẩn bị lối vào cho cán bộ KCS kiểm định…"
+        placeholder="VD: Ngưng tưới nước trước ngày cắt 5 ngày…"
       />
     </FormModal>
   );

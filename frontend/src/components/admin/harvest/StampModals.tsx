@@ -66,19 +66,19 @@ export function StampAllocationModal({
     >
       <FormGrid>
         <SelectField
-          label="Hộ nông dân"
+          label="Nông hộ"
           required
           value={householdId}
           onChange={setHouseholdId}
-          placeholder="— Chọn hộ dân —"
+          placeholder="Chọn nông hộ"
           options={households.rows.map((h) => ({
             value: String(h.id),
-            label: `${h.code} – ${h.name}${h.villageName ? ` (${h.villageName})` : ""}`,
+            label: `${h.code} - ${h.name}${h.villageName ? `, ${h.villageName}` : ""}`,
           }))}
         />
-        <TextField label="Mã thửa (tùy chọn)" value={plotCode} onChange={setPlotCode} maxLength={50} placeholder="VD: KB-T1-01" />
+        <TextField label="Mã thửa" value={plotCode} onChange={setPlotCode} maxLength={50} placeholder="VD: KB-T1-01" />
         <TextField label="Vụ mùa" required value={season} onChange={setSeason} maxLength={50} placeholder="VD: Vụ 2026" />
-        <NumberField label="Số lượng tem (1 – 5.000)" required value={quantity} onChange={setQuantity} min={1} max={5000} step={1} />
+        <NumberField label="Số lượng tem" required value={quantity} onChange={setQuantity} min={1} max={5000} step={1} />
       </FormGrid>
       <TextAreaField label="Ghi chú cấp phát" value={notes} onChange={setNotes} rows={2} maxLength={500} />
     </FormModal>
@@ -119,7 +119,7 @@ export function StampListModal({
           Hộ nhận: <strong>{allocation.householdName || allocation.householdCode}</strong>
         </span>
         <span>
-          Dải mã: <code>{allocation.fromSerial}</code> → <code>{allocation.toSerial}</code>
+          Dải mã: <code>{allocation.fromSerial}</code> đến <code>{allocation.toSerial}</code>
         </span>
         <span>
           Đã kích hoạt: <strong>{allocation.activatedCount}/{allocation.quantityAllocated}</strong>
@@ -152,10 +152,10 @@ export function StampListModal({
               stamps.map((s) => (
                 <tr key={s.id}>
                   <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, fontWeight: 700 }}>{s.serialCode}</td>
-                  <td>{s.plotCode || "—"}</td>
-                  <td>{s.grade ? `Hạng ${s.grade}` : "—"}</td>
-                  <td>{s.fruitWeightKg ? `${s.fruitWeightKg} kg` : "—"}</td>
-                  <td style={{ fontSize: 12 }}>{s.activatedAt ? s.activatedAt.slice(0, 10) : "—"}</td>
+                  <td>{s.plotCode || "-"}</td>
+                  <td>{s.grade ? `Hạng ${s.grade}` : "-"}</td>
+                  <td>{s.fruitWeightKg ? `${s.fruitWeightKg} kg` : "-"}</td>
+                  <td style={{ fontSize: 12 }}>{s.activatedAt ? s.activatedAt.slice(0, 10) : "-"}</td>
                   <td>
                     {isSafeMediaUrl(s.photoUrl) ? (
                       <button

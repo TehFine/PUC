@@ -124,7 +124,7 @@ export default function ApprovalFormModal({
         </FormGrid>
 
         <SelectField
-          label="Gắn với hộ nông dân"
+          label="Nông hộ"
           value={householdId}
           onChange={handleHouseholdChange}
           options={householdOptions}
@@ -133,7 +133,7 @@ export default function ApprovalFormModal({
 
         <FormGrid>
           <TextField
-            label="Tên người nộp / Chủ hộ"
+            label="Người nộp hồ sơ"
             required
             value={applicantName}
             onChange={setApplicantName}

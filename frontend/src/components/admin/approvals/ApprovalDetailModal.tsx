@@ -147,7 +147,7 @@ export default function ApprovalDetailModal({
           <div className="admin-detail-list-value is-code">{record.code}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Người nộp, hộ dân</span>
+          <span className="admin-detail-list-label">Người nộp</span>
           <div className="admin-detail-list-value">{record.applicantName}</div>
         </div>
         <div className="admin-detail-list-row">
@@ -178,7 +178,7 @@ export default function ApprovalDetailModal({
 
       <div style={{ marginBottom: 14 }}>
         <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-secondary)", marginBottom: 4 }}>
-          Ghi chú của hộ dân
+          Ghi chú hộ dân
         </div>
         <div
           style={{
@@ -227,7 +227,7 @@ export default function ApprovalDetailModal({
         )}
         {error && <FormError message={error} />}
         {!loading && attachments.length === 0 && (
-          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Không có tệp đính kèm trực tuyến.</div>
+          <div style={{ fontSize: 13, color: "var(--text-muted)" }}>Không có tệp đính kèm</div>
         )}
         {attachments.length > 0 && (
           <div style={{ display: "grid", gap: 10 }}>

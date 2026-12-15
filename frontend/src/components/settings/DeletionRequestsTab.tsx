@@ -352,7 +352,7 @@ export default function DeletionRequestsTab({
               </div>
             </div>
             <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Đối tượng đề nghị xóa</span>
+              <span className="admin-detail-list-label">Đối tượng</span>
               <div className="admin-detail-list-value" style={{ fontWeight: 600 }}>
                 {viewing.targetName}
               </div>
@@ -381,7 +381,7 @@ export default function DeletionRequestsTab({
               </div>
             </div>
             <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Chức vụ người đề nghị</span>
+              <span className="admin-detail-list-label">Vai trò người gửi</span>
               <div className="admin-detail-list-value">
                 {ROLE_LABELS[viewing.requestedByRole] ?? viewing.requestedByRole}
               </div>
@@ -437,32 +437,15 @@ export default function DeletionRequestsTab({
             Number(viewing.requestedBy) !== Number(user?.id) && (
               <div style={{ marginTop: 14 }}>
                 <TextAreaField
-                  label="Ghi chú xét duyệt của Phó HTX"
+                  label="Ghi chú xét duyệt"
                   rows={2}
                   maxLength={500}
                   value={reviewNote}
                   onChange={setReviewNote}
-                  placeholder="Ghi chú căn cứ đồng ý xóa hoặc lý do từ chối..."
+                  placeholder="Ghi chú đồng ý hoặc lý do từ chối…"
                 />
               </div>
             )}
-
-          {viewing.status === "pending" && !isDeputyReviewer && (
-            <div
-              style={{
-                marginTop: 14,
-                padding: "10px 12px",
-                borderRadius: 6,
-                border: "none",
-                background: "var(--bg-card, #f8f8f8)",
-                fontSize: 12.5,
-                color: "#5f6d66",
-                lineHeight: 1.45,
-              }}
-            >
-              Chỉ Phó HTX mới có quyền phê duyệt hoặc từ chối yêu cầu này để đảm bảo kiểm soát chéo minh bạch.
-            </div>
-          )}
 
           <FormError message={activeError} />
         </Modal>

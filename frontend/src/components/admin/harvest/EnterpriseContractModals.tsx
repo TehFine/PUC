@@ -85,29 +85,29 @@ export function EnterpriseFormModal({
         <TextField label="Người đại diện" value={representative} onChange={setRepresentative} maxLength={100} />
         <TextField label="Điện thoại" type="tel" value={phone} onChange={setPhone} maxLength={30} />
         <TextField
-          label="Mã cơ sở đóng gói PHC"
+          label="Mã nhà đóng gói"
           value={packhouseCode}
           onChange={setPackhouseCode}
           maxLength={50}
-          placeholder="VD: VN-DLPH-..."
+          placeholder="VD: VN-DLPH-0089"
         />
         <TextField
-          label="Mã Hải quan Trung Quốc GACC"
+          label="Mã đăng ký GACC"
           value={gaccCode}
           onChange={setGaccCode}
           maxLength={60}
-          placeholder="Nhập mã GACC đã được phê duyệt"
+          placeholder="Nhập mã GACC được duyệt"
         />
-        <TextField label="Ngày MARD phê duyệt" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
-        <TextField label="Ngày GACC phê duyệt" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
+        <TextField label="Ngày duyệt trong nước" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
+        <TextField label="Ngày duyệt GACC" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
         <SelectField
-          label="Trạng thái hiệu lực thời gian thực"
+          label="Trạng thái hoạt động"
           value={status}
           onChange={(v) => setStatus(v as EnterpriseStatus)}
           options={[
-            { value: "active", label: "Đang hoạt động hợp lệ" },
-            { value: "suspended", label: "Tạm dừng hiệu lực PHC" },
-            { value: "revoked", label: "Đã thu hồi mã PHC" },
+            { value: "active", label: "Đang hoạt động" },
+            { value: "suspended", label: "Tạm dừng đóng gói" },
+            { value: "revoked", label: "Đã thu hồi mã" },
             { value: "inactive", label: "Ngừng hoạt động" },
           ]}
         />
@@ -188,8 +188,8 @@ export function ContractFormModal({
         />
         <TextField label="Ngày ký" type="date" required value={signedOn} onChange={setSignedOn} />
         <TextField label="Hiệu lực đến" type="date" required value={validUntil} onChange={setValidUntil} />
-        <NumberField label="Sản lượng cam kết tính bằng tấn" value={targetTons} onChange={setTargetTons} min={0} step={1} />
-        <TextField label="Đơn giá bảo hiểm / thỏa thuận" value={priceGuarantee} onChange={setPriceGuarantee} placeholder="VD: Sàn 65.000đ/kg" />
+        <NumberField label="Sản lượng cam kết, tấn" value={targetTons} onChange={setTargetTons} min={0} step={1} />
+        <TextField label="Đơn giá cam kết" value={priceGuarantee} onChange={setPriceGuarantee} placeholder="VD: Sàn 65.000đ/kg" />
         <TextField label="Thị trường mục tiêu" value={market} onChange={setMarket} placeholder="VD: Trung Quốc" />
         <SelectField
           label="Trạng thái"
@@ -202,7 +202,7 @@ export function ContractFormModal({
           ]}
         />
       </FormGrid>
-      <TextField label="Tên hợp đồng và Nội dung chính" required value={title} onChange={setTitle} maxLength={250} />
+      <TextField label="Tên hợp đồng" required value={title} onChange={setTitle} maxLength={250} />
       <TextAreaField label="Ghi chú điều khoản" value={notes} onChange={setNotes} rows={2} maxLength={500} />
     </FormModal>
   );

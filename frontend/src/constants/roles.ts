@@ -4,11 +4,11 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Quản trị viên",
   htx_head: "Trưởng HTX",
   htx_deputy: "Phó HTX",
-  support_specialist: "Chuyên viên hỗ trợ hệ thống",
+  support_specialist: "Chuyên viên hỗ trợ",
   htx_officer: "Cán bộ HTX",
   inspector: "Kiểm tra viên",
-  village_officer: "Cán bộ Thôn",
-  enterprise: "Doanh nghiệp / CSĐG",
+  village_officer: "Cán bộ thôn",
+  enterprise: "Đối tác thu mua",
   farmer: "Nông dân",
 };
 

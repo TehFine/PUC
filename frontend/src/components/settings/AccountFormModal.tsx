@@ -119,9 +119,9 @@ export default function AccountFormModal({
       width={620}
     >
       <FormGrid>
-        <TextField label="Họ và Tên" required value={fullName} onChange={setFullName} maxLength={100} autoComplete="off" />
+        <TextField label="Họ và tên" required value={fullName} onChange={setFullName} maxLength={100} autoComplete="off" />
         <TextField
-          label="Tên đăng nhập / SĐT"
+          label="Tên đăng nhập"
           required
           value={username}
           onChange={setUsername}
@@ -130,7 +130,7 @@ export default function AccountFormModal({
           placeholder="VD: 0912345678 hoặc cb_thon1"
         />
         <TextField
-          label="Email Google liên kết (tùy chọn)"
+          label="Email liên kết"
           type="email"
           value={email}
           onChange={setEmail}
@@ -140,12 +140,12 @@ export default function AccountFormModal({
         />
         <div>
           <TextField
-            label={initial ? "Đặt lại mật khẩu (để trống nếu giữ nguyên)" : "Mật khẩu khởi tạo"}
+            label={initial ? "Mật khẩu mới" : "Mật khẩu khởi tạo"}
             type={showPassword ? "text" : "password"}
             required={!initial}
             value={password}
             onChange={setPassword}
-            placeholder="Ít nhất 8 ký tự gồm chữ và số"
+            placeholder={initial ? "Để trống nếu giữ nguyên" : "Tối thiểu 8 ký tự chữ và số"}
             autoComplete="off"
             spellCheck={false}
           />
@@ -188,14 +188,14 @@ export default function AccountFormModal({
         />
         {role === "enterprise" && (
           <SelectField
-            label="Doanh nghiệp và cơ sở đóng gói thuộc quyền"
+            label="Doanh nghiệp liên kết"
             required
             value={enterpriseId}
             onChange={setEnterpriseId}
-            placeholder="Chọn doanh nghiệp liên kết"
+            placeholder="Chọn doanh nghiệp"
             options={enterprises.rows.map((ent) => ({
               value: String(ent.id),
-              label: `${ent.code}, ${ent.name}${ent.packhouseCode ? ` - PHC: ${ent.packhouseCode}` : ""}`,
+              label: `${ent.code}, ${ent.name}${ent.packhouseCode ? ` - ${ent.packhouseCode}` : ""}`,
             }))}
           />
         )}
@@ -210,7 +210,7 @@ export default function AccountFormModal({
         )}
         {role === "inspector" && (
           <TextField
-            label="Địa bàn quản lý được giao"
+            label="Địa bàn phụ trách"
             value={assignedRegion}
             onChange={setAssignedRegion}
             maxLength={120}
@@ -240,7 +240,7 @@ export default function AccountFormModal({
         )}
         {role === "farmer" && (
           <SelectField
-            label="Gắn với hộ nông dân"
+            label="Nông hộ"
             value={householdId}
             onChange={setHouseholdId}
             placeholder="Không gắn hộ"

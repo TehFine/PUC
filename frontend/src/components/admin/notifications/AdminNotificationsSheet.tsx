@@ -70,14 +70,14 @@ function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
       item.title.startsWith("Đã cấp quyền") ||
       item.title.startsWith("Từ chối") ||
       item.title.startsWith("Đã thu hồi");
-    return { label: "Cấp quyền truy xuất QR", tone: isHandled ? "blue" : "gold" };
+    return { label: "Quyền truy xuất QR", tone: isHandled ? "blue" : "gold" };
   }
   if (link.includes("sub=deletions")) {
     const isResolved = item.title.startsWith("Đã duyệt") || item.title.startsWith("Từ chối");
-    return { label: "Duyệt xóa thành viên", tone: isResolved ? "blue" : "red" };
+    return { label: "Duyệt xóa hộ", tone: isResolved ? "blue" : "red" };
   }
   if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) {
-    return { label: "Thông báo Ban điều hành", tone: "blue" };
+    return { label: "Thông báo điều hành", tone: "blue" };
   }
   if (link.includes("sub=registrations") || link.includes("section=registrations")) {
     return { label: "Tài khoản chờ duyệt", tone: "gold" };
@@ -106,7 +106,7 @@ function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
   }
   if (item.kind === "approval") return { label: "Hồ sơ chờ duyệt", tone: "blue" };
   if (item.kind === "harvest") return { label: "Khai báo thu hoạch", tone: "green" };
-  if (item.kind === "lab" || item.kind === "schedule") return { label: "Kiểm nghiệm và Kiểm tra", tone: "blue" };
+  if (item.kind === "lab" || item.kind === "schedule") return { label: "Kiểm tra, kiểm nghiệm", tone: "blue" };
   return { label: "Hệ thống", tone: "gray" };
 }
 
@@ -121,32 +121,32 @@ function toneTextColor(tone: Tone): string {
 function resolveAdminActionLabel(item: NotificationItem): string | null {
   const rawLink = (item.link || "").trim();
   const link = rawLink.toLowerCase();
-  if (rawLink.startsWith("/trace/")) return "Mở hồ sơ truy xuất";
-  if (link.includes("sub=trace-requests")) return "Mở yêu cầu truy xuất";
-  if (link.includes("sub=deletions")) return "Mở yêu cầu xóa hồ sơ";
-  if (link.includes("sub=audit") || isSecurityWarningNotification(item)) return "Xem nhật ký bảo mật";
-  if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) return "Mở thông báo hệ thống";
-  if (link.includes("section=system")) return "Mở quản trị tài khoản";
+  if (rawLink.startsWith("/trace/")) return "Hồ sơ truy xuất";
+  if (link.includes("sub=trace-requests")) return "Yêu cầu truy xuất";
+  if (link.includes("sub=deletions")) return "Yêu cầu xóa hộ";
+  if (link.includes("sub=audit") || isSecurityWarningNotification(item)) return "Nhật ký bảo mật";
+  if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) return "Thông báo hệ thống";
+  if (link.includes("section=system")) return "Quản lý tài khoản";
   if (link.includes("section=zones") || link.includes("section=map") || isPlotMapUpdateNotification(item)) {
-    return "Mở bản đồ vùng trồng";
+    return "Bản đồ vùng trồng";
   }
-  if (link.includes("section=households")) return "Mở danh sách nông hộ";
-  if (link.includes("section=news")) return "Mở bản tin HTX";
-  if (item.kind === "training" || link.includes("section=catalog")) return "Mở danh mục tập huấn";
-  if (link.includes("sub=spray") || link.includes("section=spray")) return "Mở nhật ký phun thuốc";
-  if (item.kind === "violation" || link.includes("violation")) return "Mở cảnh báo vi phạm";
+  if (link.includes("section=households")) return "Danh sách nông hộ";
+  if (link.includes("section=news")) return "Bản tin HTX";
+  if (item.kind === "training" || link.includes("section=catalog")) return "Danh mục tập huấn";
+  if (link.includes("sub=spray") || link.includes("section=spray")) return "Nhật ký phun thuốc";
+  if (item.kind === "violation" || link.includes("violation")) return "Danh sách vi phạm";
   if (item.kind === "protocol" || link.includes("tab=protocol") || link.includes("section=journal")) {
-    return "Mở nhật ký canh tác";
+    return "Nhật ký canh tác";
   }
-  if (link.includes("registration")) return "Mở duyệt tài khoản";
-  if (link.includes("schedule")) return "Mở lịch kiểm tra";
-  if (link.includes("minutes")) return "Mở biên bản kiểm tra";
-  if (link.includes("section=approval") || item.kind === "approval") return "Mở hồ sơ chờ duyệt";
-  if (link.includes("sub=stamps")) return "Mở cấp phát tem QR";
-  if (link.includes("sub=plans")) return "Mở kế hoạch thu hoạch";
-  if (link.includes("section=harvest") || item.kind === "harvest") return "Mở quản lý thu hoạch";
-  if (link.includes("section=testing") || item.kind === "lab") return "Mở phiếu kiểm nghiệm";
-  return rawLink ? "Đi tới mục liên quan" : null;
+  if (link.includes("registration")) return "Duyệt tài khoản";
+  if (link.includes("schedule")) return "Lịch kiểm tra";
+  if (link.includes("minutes")) return "Biên bản kiểm tra";
+  if (link.includes("section=approval") || item.kind === "approval") return "Hồ sơ chờ duyệt";
+  if (link.includes("sub=stamps")) return "Cấp phát tem QR";
+  if (link.includes("sub=plans")) return "Lịch thu hoạch";
+  if (link.includes("section=harvest") || item.kind === "harvest") return "Quản lý lô hàng";
+  if (link.includes("section=testing") || item.kind === "lab") return "Phiếu kiểm nghiệm";
+  return rawLink ? "Mở mục này" : null;
 }
 
 function navigateAdminNotification(
@@ -440,10 +440,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                   {selectedNotif.title}
                 </h3>
 
-                <p className="notif-detail-body">
-                  {selectedBody ||
-                    `Thông báo thuộc nhóm ${selectedMeta.label.toLowerCase()}. Bạn có thể bấm nút bên dưới để chuyển trực tiếp tới màn hình xử lý tương ứng.`}
-                </p>
+                {selectedBody && <p className="notif-detail-body">{selectedBody}</p>}
               </article>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
@@ -502,10 +499,10 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                     variant={items.length > 0 && filter === "read" ? "inboxRead" : "notify"}
                   >
                     {items.length === 0
-                      ? "Chưa có thông báo nào."
+                      ? "Chưa có thông báo"
                       : filter === "unread"
-                        ? "Chưa có thông báo mới."
-                        : "Chưa có thông báo nào đã đọc."}
+                        ? "Không có tin mới"
+                        : "Chưa có tin đã đọc"}
                   </EmptyState>
                 ) : (
                   <div className="admin-notif-day-list">

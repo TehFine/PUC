@@ -56,7 +56,7 @@ export default function ZoneDetailCard({ zone, plots, onSelectPlot }: ZoneDetail
             {plots.length === 0 && (
               <div className="zones-zone-list-empty">
                 <ContextualEmptyBox variant="zonePin" compact>
-                  Chưa có thửa trong vùng này
+                  Chưa có thửa đất
                 </ContextualEmptyBox>
               </div>
             )}

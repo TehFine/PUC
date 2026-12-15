@@ -13,7 +13,7 @@ import { toOptions, VARIETY_CATEGORY, VARIETY_STATUS } from "./labels";
 
 const VARIETY_PRESETS = [
   { label: "Ri6", src: "/varieties/ri6.png" },
-  { label: "Monthong (Dona)", src: "/varieties/monthong.png" },
+  { label: "Monthong Dona", src: "/varieties/monthong.png" },
   { label: "Musang King", src: "/varieties/musangking.png" },
   { label: "Black Thorn", src: "/varieties/blackthorn.png" },
 ];
@@ -114,12 +114,12 @@ export default function VarietyFormModal({
           onChange={(v) => setStatus(v as VarietyStatus)}
           options={toOptions(VARIETY_STATUS)}
         />
-        <TextField label="Trọng lượng trái" value={weightRange} onChange={setWeightRange} maxLength={50} placeholder="VD: 2.0 – 3.5 kg" />
-        <TextField label="Thời gian cho thu" value={harvestYears} onChange={setHarvestYears} maxLength={50} placeholder="VD: 3.5 – 4 năm" />
-        <TextField label="Màu cơm & Đặc tính" value={fleshColor} onChange={setFleshColor} maxLength={120} placeholder="VD: Cơm vàng đậm, dẻo béo" />
+        <TextField label="Trọng lượng trái" value={weightRange} onChange={setWeightRange} maxLength={50} placeholder="VD: 2.0 - 3.5 kg" />
+        <TextField label="Thời gian cho thu" value={harvestYears} onChange={setHarvestYears} maxLength={50} placeholder="VD: 3.5 - 4 năm" />
+        <TextField label="Đặc tính cơm" value={fleshColor} onChange={setFleshColor} maxLength={120} placeholder="VD: Cơm vàng đậm, dẻo béo" />
         <TextField label="Tỷ lệ hạt lép" value={seedRate} onChange={setSeedRate} maxLength={80} placeholder="VD: Hạt lép 80%" />
-        <TextField label="Độ ngọt (Brix)" value={brix} onChange={setBrix} maxLength={50} placeholder="VD: 26 – 29%" />
-        <TextField label="Năng suất bình quân" value={yieldPerHa} onChange={setYieldPerHa} maxLength={80} placeholder="VD: 20 – 25 tấn/ha" />
+        <TextField label="Độ ngọt Brix" value={brix} onChange={setBrix} maxLength={50} placeholder="VD: 26 - 29%" />
+        <TextField label="Năng suất bình quân" value={yieldPerHa} onChange={setYieldPerHa} maxLength={80} placeholder="VD: 20 - 25 tấn/ha" />
       </FormGrid>
 
       <ImageUploadField
@@ -133,7 +133,7 @@ export default function VarietyFormModal({
       <TextField label="Tiềm năng thị trường" value={marketPotential} onChange={setMarketPotential} maxLength={300} />
       <TextAreaField label="Mô tả tổng quan" value={description} onChange={setDescription} rows={2} maxLength={1000} />
       <TextAreaField
-        label="Đặc điểm hình thái (mỗi dòng một ý)"
+        label="Đặc điểm hình thái"
         value={morphologyText}
         onChange={setMorphologyText}
         rows={3}
@@ -141,9 +141,9 @@ export default function VarietyFormModal({
       />
 
       <FormGrid>
-        <TextField label="Mật độ trồng" value={density} onChange={setDensity} placeholder="VD: 8m x 8m (156 cây/ha)" />
+        <TextField label="Mật độ trồng" value={density} onChange={setDensity} placeholder="VD: 8m x 8m, 156 cây/ha" />
         <TextField label="Thụ phấn" value={pollination} onChange={setPollination} placeholder="VD: Thụ phấn chéo ban đêm" />
-        <TextField label="Tỉa bông & trái" value={thinning} onChange={setThinning} placeholder="VD: Giữ 60 – 80 trái/cây trưởng thành" />
+        <TextField label="Tỉa bông và trái" value={thinning} onChange={setThinning} placeholder="VD: Giữ 60 - 80 trái/cây trưởng thành" />
         <TextField label="Lưu ý kỹ thuật" value={specialNotes} onChange={setSpecialNotes} placeholder="VD: Nhạy cảm úng nước mùa mưa" />
       </FormGrid>
     </FormModal>

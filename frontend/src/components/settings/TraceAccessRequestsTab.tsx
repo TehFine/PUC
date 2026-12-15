@@ -37,8 +37,8 @@ const TARGET_KIND_LABELS: Record<string, string> = {
 };
 
 const TIER_LABELS: Record<TraceAccessTier, string> = {
-  enterprise: "Cấp 2 - Đối tác và thực địa",
-  authority: "Cấp 3 - Thanh tra quản lý",
+  enterprise: "Cấp 2, đối tác",
+  authority: "Cấp 3, thanh tra",
 };
 
 const TIER_SHORT_LABELS: Record<TraceAccessTier, string> = {
@@ -47,9 +47,9 @@ const TIER_SHORT_LABELS: Record<TraceAccessTier, string> = {
 };
 
 const SCOPE_LABELS: Record<TraceAccessScopeMode, string> = {
-  record: "Chỉ hồ sơ vừa quét",
-  zone: "Toàn vùng trồng PUC",
-  coop: "Toàn bộ lô và thửa HTX",
+  record: "Hồ sơ vừa quét",
+  zone: "Toàn vùng trồng",
+  coop: "Toàn Hợp tác xã",
 };
 
 const TRACE_DURATION_OPTIONS = [
@@ -62,11 +62,11 @@ const TRACE_DURATION_OPTIONS = [
   { value: "6", label: "6 tiếng" },
   { value: "8", label: "8 tiếng" },
   { value: "12", label: "12 tiếng" },
-  { value: "24", label: "24 giờ (1 ngày)" },
-  { value: "48", label: "48 giờ (2 ngày)" },
-  { value: "72", label: "72 giờ (3 ngày)" },
-  { value: "168", label: "7 ngày (168 giờ)" },
-  { value: "336", label: "14 ngày (336 giờ)" },
+  { value: "24", label: "1 ngày" },
+  { value: "48", label: "2 ngày" },
+  { value: "72", label: "3 ngày" },
+  { value: "168", label: "7 ngày" },
+  { value: "336", label: "14 ngày" },
 ];
 
 function formatDateTimeVn(isoOrRaw: string | null | undefined): string {
@@ -316,20 +316,13 @@ export default function TraceAccessRequestsTab({
 
   return (
     <div className="trace-req-view">
-      <div className="trace-req-intro">
-        <div className="trace-req-intro-title">Duyệt cấp quyền xem hồ sơ QR</div>
-        <p className="trace-req-intro-desc">
-          Duyệt yêu cầu mở hồ sơ từ đoàn kiểm tra và đối tác quét QR ngoài thực địa.
-        </p>
-      </div>
-
       <SearchFilterBar
         value={q}
         onChange={(next) => {
           setQ(next);
           setPage(1);
         }}
-        placeholder="Tìm mã yêu cầu, tên đoàn, SĐT, mã lô..."
+        placeholder="Tìm mã yêu cầu, tên đoàn, mã lô…"
         filterModalTitle="Lọc yêu cầu QR"
         filters={[
           {
@@ -391,7 +384,7 @@ export default function TraceAccessRequestsTab({
             }}
           >
             <span style={{ fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>
-              Có {livePendingCount} yêu cầu mới đang chờ phê duyệt ngoài bộ lọc hiện tại.
+              {livePendingCount} yêu cầu chờ duyệt
             </span>
             <button
               type="button"
@@ -412,7 +405,7 @@ export default function TraceAccessRequestsTab({
         loading={list.loading && list.rows.length === 0}
         error={list.error}
         empty={!list.loading && !list.error && list.rows.length === 0}
-        emptyText="Chưa có yêu cầu cấp quyền nào."
+        emptyText="Chưa có yêu cầu cấp quyền"
         variant="envelope"
         onRetry={list.refresh}
       />
@@ -610,8 +603,8 @@ export default function TraceAccessRequestsTab({
                   value={grantedTier}
                   onChange={(val) => setGrantedTier(val as TraceAccessTier)}
                   options={[
-                    { value: "enterprise", label: "Cấp 2 - Đối tác và thẩm định vườn" },
-                    { value: "authority", label: "Cấp 3 - Thanh tra quản lý" },
+                    { value: "enterprise", label: "Cấp 2, đối tác" },
+                    { value: "authority", label: "Cấp 3, thanh tra" },
                   ]}
                 />
 
@@ -622,11 +615,11 @@ export default function TraceAccessRequestsTab({
                     onChange={(val) => setScopeMode(val as TraceAccessScopeMode)}
                     options={[
                       ...(viewing.pucCode || !currentUser?.assignedCommune?.trim()
-                        ? [{ value: "zone", label: "Toàn vùng trồng PUC" }]
+                        ? [{ value: "zone", label: "Toàn vùng trồng" }]
                         : []),
-                      { value: "record", label: "Chỉ hồ sơ vừa quét" },
+                      { value: "record", label: "Hồ sơ vừa quét" },
                       ...(canGrantCoopScope
-                        ? [{ value: "coop", label: "Toàn bộ lô và thửa HTX" }]
+                        ? [{ value: "coop", label: "Toàn Hợp tác xã" }]
                         : []),
                     ]}
                   />
@@ -699,7 +692,7 @@ export default function TraceAccessRequestsTab({
                     </div>
                     {viewing.reviewedByRoleLabel && (
                       <div className="admin-detail-list-row">
-                        <span className="admin-detail-list-label">Chức vụ người xử lý</span>
+                        <span className="admin-detail-list-label">Vai trò người duyệt</span>
                         <div className="admin-detail-list-value">{viewing.reviewedByRoleLabel}</div>
                       </div>
                     )}

@@ -160,7 +160,7 @@ export default function IncidentTraceModal({
               setError(null);
             }}
           >
-            <span>Từ thửa sang lô hàng</span>
+            <span>Từ thửa sang lô</span>
           </button>
           <button
             type="button"
@@ -171,7 +171,7 @@ export default function IncidentTraceModal({
               setError(null);
             }}
           >
-            <span>Từ lô hàng về thửa</span>
+            <span>Từ lô về thửa</span>
           </button>
         </div>
 
@@ -225,8 +225,8 @@ export default function IncidentTraceModal({
                 className={`admin-detail-list-value ${plotResult.affectedLots.length > 0 ? "is-warn" : "is-ok"}`}
               >
                 {plotResult.affectedLots.length > 0
-                  ? `${plotResult.affectedLots.length} lô thu hoạch có nguyên liệu từ thửa này`
-                  : "Chưa có lô thu hoạch nhận nguyên liệu từ thửa này"}
+                  ? `${plotResult.affectedLots.length} lô liên quan`
+                  : "Chưa có lô liên quan"}
               </div>
             </div>
           </div>
@@ -235,13 +235,13 @@ export default function IncidentTraceModal({
             <table>
               <thead>
                 <tr>
-                  <th>Mã lô bị ảnh hưởng</th>
+                  <th>Lô ảnh hưởng</th>
                   <th>Ngày thu</th>
-                  <th>SL đóng góp</th>
-                  <th>Tổng cỡ lô</th>
+                  <th>Sản lượng góp</th>
+                  <th>Khối lượng lô</th>
                   <th>Thị trường</th>
                   <th>Tem đã in</th>
-                  <th>Trạng thái lô</th>
+                  <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -250,7 +250,7 @@ export default function IncidentTraceModal({
                   <tr>
                     <td colSpan={8} className="empty-state">
                       <ContextualEmptyBox variant="box" compact>
-                        Không có lô hàng nào bị ảnh hưởng.
+                        Không có lô bị ảnh hưởng
                       </ContextualEmptyBox>
                     </td>
                   </tr>
@@ -263,7 +263,7 @@ export default function IncidentTraceModal({
                       <td>{formatVn(l.weightTons, 2)} tấn</td>
                       <td>{l.market}</td>
                       <td style={{ fontSize: 12 }}>
-                        {l.boxCount} thùng / {l.fruitStampCount} quả
+                        {l.boxCount} thùng, {l.fruitStampCount} quả
                       </td>
                       <td>
                         <span className={`badge ${l.status === "revoked" ? "badge-red" : "badge-green"}`}>
@@ -333,11 +333,11 @@ export default function IncidentTraceModal({
               <thead>
                 <tr>
                   <th>Thửa nguồn</th>
-                  <th>Mã vùng PUC</th>
+                  <th>Mã vùng</th>
                   <th>Hộ canh tác</th>
                   <th>Thôn</th>
-                  <th>SL góp</th>
-                  <th>Kiểm nghiệm Cd / Vàng O gần nhất</th>
+                  <th>Sản lượng góp</th>
+                  <th>Kiểm nghiệm gần nhất</th>
                   <th>Thao tác</th>
                 </tr>
               </thead>
@@ -346,7 +346,7 @@ export default function IncidentTraceModal({
                   <tr>
                     <td colSpan={7} className="empty-state">
                       <ContextualEmptyBox variant="parcelGrid" compact>
-                        Lô hàng này chưa ghi nhận chi tiết thửa nguồn đóng góp.
+                        Chưa ghi nhận thửa nguồn
                       </ContextualEmptyBox>
                     </td>
                   </tr>

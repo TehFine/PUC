@@ -40,7 +40,7 @@ export default function RolesTab() {
                 <div className="role-card-name">{roleItem.name}</div>
                 <div className="role-card-count">
                   {isHiddenManagementRole(roleItem.role)
-                    ? "Nhóm quản trị, ẩn ở mục Tài khoản"
+                    ? "Nhóm điều hành HTX"
                     : accounts.loading
                       ? "Đang tính…"
                       : `${count} tài khoản`}

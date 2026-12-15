@@ -61,7 +61,7 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Tìm theo tên hộ, mã thửa, thôn..."
+            placeholder="Tìm hộ, mã thửa…"
             className={`zones-sheet-search-input${query ? " has-value" : ""}`}
             aria-label="Tìm hộ hoặc mã thửa"
             autoComplete="off"
@@ -85,7 +85,7 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
         {filtered.length === 0 ? (
           <div className="zones-zone-list-empty">
             <ContextualEmptyBox variant="searchLens" compact>
-              Không tìm thấy hộ hoặc thửa đất phù hợp.
+              Không tìm thấy thửa
             </ContextualEmptyBox>
           </div>
         ) : (

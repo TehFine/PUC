@@ -227,12 +227,8 @@ export default function HouseholdImportModal({
         </>
       }
     >
-      <p className="hh-import-lead">
-        Hỗ trợ tệp CSV xuất từ Excel (mã UTF-8). Hộ trùng mã sẽ tự động cập nhật.
-      </p>
-
       <div className="form-group">
-        <label htmlFor="household-csv-file">Tệp dữ liệu CSV</label>
+        <label htmlFor="household-csv-file">Tệp CSV</label>
         <input
           ref={fileInputRef}
           id="household-csv-file"
@@ -243,7 +239,7 @@ export default function HouseholdImportModal({
         />
         <div className="hh-import-file-box">
           <span className={`hh-import-file-name ${fileName ? "has-file" : ""}`}>
-            {fileName ? `${fileName} (${parsedRows.length} hộ)` : "Chưa chọn tệp nào"}
+            {fileName ? `${fileName}, ${parsedRows.length} hộ` : "Chưa chọn tệp"}
           </span>
           <button
             type="button"
@@ -282,7 +278,7 @@ export default function HouseholdImportModal({
 
       <div className="form-group" style={{ marginBottom: 0 }}>
         <div className="hh-import-text-head">
-          <label htmlFor="household-csv-text">Dán trực tiếp dữ liệu CSV</label>
+          <label htmlFor="household-csv-text">Dán nội dung CSV</label>
           {csvText && (
             <button
               type="button"
@@ -313,7 +309,7 @@ export default function HouseholdImportModal({
           placeholder={"Mã hộ, Họ tên, CCCD, Số ĐT, Địa bàn\nKB-250, Nguyễn Văn Minh, 260123456780, 0912345670, 1"}
         />
         <small className="hh-import-count">
-          Nhận diện: <strong>{parsedRows.length}</strong> hộ hợp lệ (tối đa {MAX_IMPORT_ROWS.toLocaleString("vi-VN")} hộ mỗi lần).
+          Hợp lệ: <strong>{parsedRows.length}</strong> hộ
         </small>
       </div>
 

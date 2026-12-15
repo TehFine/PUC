@@ -129,7 +129,7 @@ export default function HouseholdFormModal({
       <form id="household-form" autoComplete="off" data-form-type="other" onSubmit={(e) => void submit(e)} noValidate>
         <FormGrid>
           <TextField
-            label="Mã vùng trồng / Mã hộ"
+            label="Mã nông hộ"
             required
             value={code}
             onChange={setCode}
@@ -138,7 +138,7 @@ export default function HouseholdFormModal({
             error={fieldErrors.code}
           />
           <TextField
-            label="Họ và tên chủ hộ"
+            label="Họ tên chủ hộ"
             required
             value={name}
             onChange={setName}
@@ -150,7 +150,7 @@ export default function HouseholdFormModal({
 
         <FormGrid>
           <TextField
-            label="Số CCCD (12 chữ số)"
+            label="Số CCCD"
             required={!isEdit}
             value={cccd}
             onChange={setCccd}
@@ -158,7 +158,7 @@ export default function HouseholdFormModal({
             maxLength={12}
             inputMode="numeric"
             autoComplete="off"
-            hint={isEdit && cccd.includes("*") ? "Giữ nguyên nếu không thay đổi CCCD." : undefined}
+            hint={isEdit && cccd.includes("*") ? "Giữ nguyên nếu không đổi" : undefined}
             error={fieldErrors.cccd}
           />
           <TextField
@@ -177,7 +177,7 @@ export default function HouseholdFormModal({
 
         <FormGrid>
           <SelectField
-            label="Thôn / Tổ"
+            label="Địa bàn thôn"
             required
             value={villageId}
             onChange={setVillageId}
@@ -195,7 +195,7 @@ export default function HouseholdFormModal({
 
         <FormGrid>
           <NumberField
-            label="Số thửa canh tác"
+            label="Số thửa"
             value={plotCount}
             onChange={setPlotCount}
             min={0}
@@ -203,7 +203,7 @@ export default function HouseholdFormModal({
             error={fieldErrors.plotCount}
           />
           <NumberField
-            label="Diện tích (ha)"
+            label="Diện tích, ha"
             value={areaHa}
             onChange={setAreaHa}
             min={0}
@@ -214,7 +214,7 @@ export default function HouseholdFormModal({
 
         {initial?.publicTraceConsent ? (
           <CheckboxField
-            label="Giữ xác nhận của chủ hộ đồng ý hiển thị họ tên trên hồ sơ QR công khai (bỏ chọn nếu chủ hộ yêu cầu thu hồi)"
+            label="Hiện tên chủ hộ trên hồ sơ QR công khai"
             checked={publicTraceConsent}
             onChange={setPublicTraceConsent}
           />

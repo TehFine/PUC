@@ -31,7 +31,7 @@ interface AuditDetailRow {
 const EXTRA_ROLE_LABELS: Record<string, string> = {
   ...ROLE_LABELS,
   delegation_guest: "Đoàn công tác",
-  field_auditor: "Đoàn thẩm định thực địa",
+  field_auditor: "Đoàn thẩm định",
 };
 
 const RAW_VALUE_TRANSLATIONS: Record<string, string> = {
@@ -224,11 +224,11 @@ function parseAuditDetailRows(detail: string | null | undefined, extraFromObject
     return rows;
   }
   if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-    rows.push({ label: "Phạm vi lọc", value: "Theo bộ lọc phạm vi quản lý" });
+    rows.push({ label: "Phạm vi lọc", value: "Theo phạm vi quản lý" });
     return rows;
   }
   if (/bộ lọc:\s*\{.*\}$/i.test(trimmed)) {
-    rows.push({ label: "Chế độ xuất", value: "Bản kiểm toán theo phạm vi quản lý" });
+    rows.push({ label: "Chế độ xuất", value: "Theo phạm vi quản lý" });
     return rows;
   }
   if (/^[a-z0-9.+-]+\/[a-z0-9.+-]+\s*\(\d+\s*bytes\)$/i.test(trimmed)) {

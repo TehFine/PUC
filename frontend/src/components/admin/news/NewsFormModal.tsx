@@ -167,16 +167,16 @@ export default function NewsFormModal({
             label: info.label,
           }))}
         />
-        <TextField label="Đơn vị hoặc người thực hiện" value={author} onChange={setAuthor} maxLength={120} />
+        <TextField label="Tác giả" value={author} onChange={setAuthor} maxLength={120} />
       </FormGrid>
 
       <FormGrid>
-        <CheckboxField label="Đánh dấu là bài viết tiêu điểm" checked={featured} onChange={setFeatured} />
-        <CheckboxField label="Xuất bản hiển thị ngay trên trang chủ" checked={publishNow} onChange={setPublishNow} />
+        <CheckboxField label="Bài viết tiêu điểm" checked={featured} onChange={setFeatured} />
+        <CheckboxField label="Xuất bản ngay" checked={publishNow} onChange={setPublishNow} />
       </FormGrid>
 
       <ImageUploadField
-        label="Hình ảnh đại diện bài viết"
+        label="Ảnh đại diện"
         value={imageUrl}
         onChange={(url) => {
           setImageUrl(url);
@@ -186,7 +186,7 @@ export default function NewsFormModal({
       />
 
       <TextAreaField
-        label="Tóm tắt ngắn (hiển thị trên thẻ bài báo ngoài trang chủ)"
+        label="Tóm tắt bài viết"
         required
         value={excerpt}
         onChange={setExcerpt}
@@ -195,7 +195,7 @@ export default function NewsFormModal({
       />
 
       <TextAreaField
-        label="Lời dẫn mở đầu bài viết"
+        label="Lời dẫn mở đầu"
         value={lead}
         onChange={setLead}
         rows={3}
@@ -204,9 +204,9 @@ export default function NewsFormModal({
 
       <div ref={sectionsContainerRef} style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid var(--border)" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-          <strong style={{ fontSize: 13.5 }}>Nội dung chi tiết từng phân đoạn</strong>
+          <strong style={{ fontSize: 13.5 }}>Các mục nội dung</strong>
           <button type="button" className="btn btn-outline btn-sm" onClick={handleAddSection}>
-            Thêm phân đoạn
+            Thêm mục
           </button>
         </div>
 
@@ -223,14 +223,14 @@ export default function NewsFormModal({
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--green-700)", fontVariantNumeric: "tabular-nums" }}>Phần {idx + 1}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: "var(--green-700)", fontVariantNumeric: "tabular-nums" }}>Mục {idx + 1}</span>
               {sections.length > 1 && (
                 <button
                   type="button"
                   className="btn btn-danger btn-sm"
                   onClick={() => setRemovingSectionIdx(idx)}
                 >
-                  Xóa phần này
+                  Xóa mục
                 </button>
               )}
             </div>
@@ -238,16 +238,16 @@ export default function NewsFormModal({
               label="Tiêu đề mục"
               value={sec.heading}
               onChange={(val) => setSections((prev) => prev.map((s, i) => (i === idx ? { ...s, heading: val } : s)))}
-              placeholder="VD: Hướng dẫn kỹ thuật tỉa chồi vượt..."
+              placeholder="VD: Hướng dẫn tỉa chồi vượt…"
             />
             <TextAreaField
-              label="Nội dung diễn giải (các đoạn văn cách nhau 1 dòng trống)"
+              label="Nội dung đoạn văn"
               value={sec.contentText}
               onChange={(val) => setSections((prev) => prev.map((s, i) => (i === idx ? { ...s, contentText: val } : s)))}
               rows={5}
             />
             <TextAreaField
-              label="Các gạch đầu dòng kỹ thuật (mỗi dòng 1 ý)"
+              label="Ý chính mỗi dòng"
               value={sec.bulletsText}
               onChange={(val) => setSections((prev) => prev.map((s, i) => (i === idx ? { ...s, bulletsText: val } : s)))}
               rows={3}
@@ -257,7 +257,7 @@ export default function NewsFormModal({
       </div>
 
       <TextAreaField
-        label="Khuyến cáo nhà nông (khung nhấn mạnh cuối bài)"
+        label="Khuyến cáo nhà nông"
         value={takeaway}
         onChange={setTakeaway}
         rows={3}
@@ -266,13 +266,13 @@ export default function NewsFormModal({
 
       {removingSectionIdx !== null && (
         <ConfirmDialog
-          title="Xóa phần nội dung"
+          title="Xóa mục nội dung"
           message={
             <>
-              Xác nhận xóa <strong>Phần {removingSectionIdx + 1}</strong> khỏi bài viết này?
+              Xác nhận xóa <strong>Mục {removingSectionIdx + 1}</strong> khỏi bài viết này?
             </>
           }
-          confirmLabel="Xóa phần này"
+          confirmLabel="Xóa mục"
           danger
           onConfirm={() => handleRemoveSection(removingSectionIdx)}
           onClose={() => setRemovingSectionIdx(null)}

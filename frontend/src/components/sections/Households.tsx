@@ -145,7 +145,7 @@ export default function Households() {
             {canCreate && (
               <>
                 <button type="button" className="btn btn-outline" onClick={() => setImporting(true)}>
-                  Import CSV/Excel
+                  Nhập danh sách
                 </button>
                 <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                   Thêm hộ mới
@@ -162,7 +162,7 @@ export default function Households() {
           setSearch(next);
           setPage(1);
         }}
-        placeholder="Tìm theo tên, CCCD, số ĐT, mã vùng…"
+        placeholder="Tìm tên, CCCD, mã vùng…"
         filterModalTitle="Lọc nông hộ"
         filters={[
           {
@@ -195,7 +195,7 @@ export default function Households() {
 
       {isLaptopOrLarger && (
         <div className="zone-legend-card">
-          <div className="zone-legend-title">Phân màu theo Mã vùng trồng</div>
+          <div className="zone-legend-title">Lọc theo mã vùng</div>
           <div className="zone-legend-grid">
             <button
               type="button"
@@ -212,7 +212,7 @@ export default function Households() {
               }}
             >
               <span className="zone-legend-code">Tất cả vùng</span>
-              <span className="zone-legend-sub">Hiển thị toàn bộ các hộ</span>
+              <span className="zone-legend-sub">Toàn bộ nông hộ</span>
             </button>
             {KNOWN_ZONES.map((z) => {
               const zc = getZoneColor(z.code);
@@ -228,7 +228,7 @@ export default function Households() {
                     setZoneFilter(active ? "" : z.code);
                     setPage(1);
                   }}
-                  title={`Lọc các hộ thuộc vùng ${z.code} (${cleanZoneLabel})`}
+                  title={`Lọc hộ vùng ${z.code}, ${cleanZoneLabel}`}
                   style={{
                     backgroundColor: zc.solid,
                     backgroundImage: zc.gradient,
@@ -248,7 +248,7 @@ export default function Households() {
         loading={list.loading}
         error={list.error}
         empty={list.rows.length === 0}
-        emptyText="Không tìm thấy hộ nông dân phù hợp."
+        emptyText="Không có hộ phù hợp"
         variant="folder"
         onRetry={() => void list.refresh()}
       />
@@ -292,7 +292,7 @@ export default function Households() {
                     </span>
                     <span className="admin-diary-right">
                       {pendingDel ? (
-                        <span className="admin-hh-pending-del">Chờ Phó HTX duyệt xóa</span>
+                        <span className="admin-hh-pending-del">Chờ duyệt xóa</span>
                       ) : null}
                       <DetailArrowIcon className="admin-diary-arrow" size={20} />
                     </span>

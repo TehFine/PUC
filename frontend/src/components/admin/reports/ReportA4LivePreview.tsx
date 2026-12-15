@@ -138,17 +138,14 @@ export function ReportA4LivePreview({
         }}
       >
         <span>
-          {hh
-            ? `Xem trước hồ sơ hộ ${hh.name}, mã ${hh.code}`
-            : "Xem trước báo cáo số liệu thực tế"}
+          {hh ? `Xem trước: ${hh.name}` : "Xem trước báo cáo"}
         </span>
 
         <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
           {loading && !previewData
-            ? "Đang tải..."
-            : `Tổng cộng: ${formatVn(previewData?.total ?? 0, 0)} bản ghi${
-                viewMode === "a4" && previewData && pageCount ? `, ${pageCount} trang A4` : ""
-              }`}
+            ? "Đang tải…"
+            : `${formatVn(previewData?.total ?? 0, 0)} bản ghi${viewMode === "a4" && previewData && pageCount ? `, ${pageCount} trang A4` : ""
+            }`}
         </span>
       </div>
 
@@ -167,7 +164,7 @@ export function ReportA4LivePreview({
             <>
               <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
-                  Bản ghi thực tế
+                  Tổng bản ghi
                 </div>
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
                   {formatVn(stats.totalRecords, 0)}
@@ -175,7 +172,7 @@ export function ReportA4LivePreview({
               </div>
               <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
-                  HTX đã xác minh
+                  Đã xác minh
                 </div>
                 <strong style={{ fontSize: 13, color: "#15803d" }}>
                   {formatVn(stats.verifiedCount, 0)}
@@ -204,9 +201,8 @@ export function ReportA4LivePreview({
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
                   {stats.fieldPhotoCount === 0 && stats.videoCount > 0
                     ? `${formatVn(stats.videoCount, 0)} video`
-                    : `${formatVn(stats.fieldPhotoCount, 0)} ảnh${
-                        stats.videoCount > 0 ? `, ${formatVn(stats.videoCount, 0)} video` : ""
-                      }`}
+                    : `${formatVn(stats.fieldPhotoCount, 0)} ảnh${stats.videoCount > 0 ? `, ${formatVn(stats.videoCount, 0)} video` : ""
+                    }`}
                 </strong>
               </div>
             </>
@@ -214,7 +210,7 @@ export function ReportA4LivePreview({
             <>
               <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
-                  Nông hộ phạm vi
+                  Số nông hộ
                 </div>
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
                   {formatVn(coop.activeHouseholdCount, 0)} hộ
@@ -222,7 +218,7 @@ export function ReportA4LivePreview({
               </div>
               <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
-                  Số thửa thực tế
+                  Tổng số thửa
                 </div>
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
                   {formatVn(coop.totalPlotCount, 0)} thửa
@@ -230,7 +226,7 @@ export function ReportA4LivePreview({
               </div>
               <div style={kpiCellStyle}>
                 <div style={{ fontSize: 10.5, color: "var(--text-muted)", fontWeight: 600 }}>
-                  Diện tích thực tế
+                  Tổng diện tích
                 </div>
                 <strong style={{ fontSize: 13, color: "var(--ink)" }}>
                   {formatVn(coop.totalAreaHa, 2)} ha
@@ -252,10 +248,10 @@ export function ReportA4LivePreview({
       {loading && !previewData ? (
         viewMode === "table" ? (
           <div style={{ padding: "14px 16px" }}>
-            <SkeletonRows count={5} label="Đang tổng hợp dữ liệu báo cáo thực tế…" />
+            <SkeletonRows count={5} label="Đang tải báo cáo…" />
           </div>
         ) : (
-          <SkeletonDocumentA4 label="Đang tổng hợp dữ liệu thực tế và dàn trang A4…" rows={5} />
+          <SkeletonDocumentA4 label="Đang dàn trang A4…" rows={5} />
         )
       ) : !previewData || previewData.rows.length === 0 ? (
         viewMode === "a4" && previewData ? (
@@ -275,7 +271,7 @@ export function ReportA4LivePreview({
           />
         ) : (
           <ContextualEmptyBox variant="reportChart" compact>
-            Chưa có bản ghi nào trong khoảng thời gian và phạm vi đã chọn.
+            Chưa có bản ghi
           </ContextualEmptyBox>
         )
       ) : viewMode === "a4" ? (
@@ -359,7 +355,7 @@ export function ReportA4LivePreview({
             fontVariantNumeric: "tabular-nums",
           }}
         >
-          Bản xem trước hiển thị {formatVn(previewData.rows.length, 0)} dòng đầu tiên để phản hồi tức thì. Khi bấm Xuất PDF hoặc Xuất Excel, hệ thống xuất đầy đủ toàn bộ {formatVn(previewData.total, 0)} bản ghi thực tế và tự động cắt trang A4.
+          Hiển thị {formatVn(previewData.rows.length, 0)} trên {formatVn(previewData.total, 0)} dòng
         </div>
       )}
     </div>

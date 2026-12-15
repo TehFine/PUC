@@ -67,8 +67,8 @@ interface GrowingZoneRow {
 
 const ENTERPRISE_STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   active: { label: "Đang hoạt động", cls: "badge-green" },
-  suspended: { label: "Tạm dừng PHC", cls: "badge-gold" },
-  revoked: { label: "Đã thu hồi PHC", cls: "badge-red" },
+  suspended: { label: "Tạm dừng đóng gói", cls: "badge-gold" },
+  revoked: { label: "Đã thu hồi mã", cls: "badge-red" },
   inactive: { label: "Ngừng hoạt động", cls: "badge-gray" },
 };
 
@@ -81,8 +81,8 @@ const CONTRACT_STATUS_BADGE: Record<string, { label: string; cls: string }> = {
 };
 
 const PLAN_STATUS_BADGE: Record<HarvestPlanStatus, { label: string; cls: string }> = {
-  ready: { label: "Đủ căn cứ tính lịch", cls: "badge-gold" },
-  notified: { label: "Đã thông báo hộ dân", cls: "badge-green" },
+  ready: { label: "Sẵn sàng báo lịch", cls: "badge-gold" },
+  notified: { label: "Đã báo hộ dân", cls: "badge-green" },
   missing_journal: { label: "Chưa có nhật ký", cls: "badge-gray" },
 };
 
@@ -350,20 +350,20 @@ export default function Harvest() {
       {
         num: String(validLots.length),
         unit: "lô",
-        label: "Lô hàng tạo ra",
-        sub: `${exportedCount} lô đã xuất hoặc giao`,
+        label: "Số lô hợp lệ",
+        sub: `${exportedCount} lô đã xuất`,
       },
       {
         num: String(activeContractCount),
-        unit: "HĐ",
+        unit: "hợp đồng",
         label: "Hợp đồng bao tiêu",
-        sub: `${formatVn(activeContractTons, 0)} tấn cam kết hiệu lực`,
+        sub: `${formatVn(activeContractTons, 0)} tấn cam kết`,
       },
       {
         num: formatVn(totalStamps, 0),
         unit: "tem",
-        label: "Tem nông hộ đã cấp",
-        sub: `${formatVn(activatedStamps, 0)} tem đã kích hoạt`,
+        label: "Tem đã cấp phát",
+        sub: `${formatVn(activatedStamps, 0)} đã kích hoạt`,
       },
     ];
   }, [
@@ -451,7 +451,7 @@ export default function Harvest() {
             selectTab("lots");
           }}
         >
-          <span>Lô thu hoạch</span>
+          <span>Lô hàng</span>
           {renderHarvestTabBadge("lots")}
         </button>
         {canReadHouseholds && (
@@ -463,7 +463,7 @@ export default function Harvest() {
               selectTab("plans");
             }}
           >
-            <span>Tính lịch thu hoạch</span>
+            <span>Lịch thu hoạch</span>
             {renderHarvestTabBadge("plans")}
           </button>
         )}
@@ -476,7 +476,7 @@ export default function Harvest() {
               selectTab("stamps");
             }}
           >
-            <span>Cấp phát tem</span>
+            <span>Cấp tem</span>
             {renderHarvestTabBadge("stamps")}
           </button>
         )}
@@ -489,7 +489,7 @@ export default function Harvest() {
               selectTab("contracts");
             }}
           >
-            <span>Hợp đồng bao tiêu</span>
+            <span>Hợp đồng</span>
             {renderHarvestTabBadge("contracts")}
           </button>
         )}
@@ -502,7 +502,7 @@ export default function Harvest() {
               selectTab("enterprises");
             }}
           >
-            <span>Doanh nghiệp và CSĐG</span>
+            <span>Đối tác đóng gói</span>
             {renderHarvestTabBadge("enterprises")}
           </button>
         )}
@@ -512,7 +512,7 @@ export default function Harvest() {
       {tab === "lots" && (
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Danh sách lô thu hoạch &amp; Xuất khẩu</div>
+            <div className="card-header-left">Lô thu hoạch</div>
             <SearchFilterBar
               compact
               value={lotQ}
@@ -559,10 +559,10 @@ export default function Harvest() {
                   <th>Ngày thu</th>
                   <th>Khối lượng</th>
                   <th>Số hộ</th>
-                  <th>Doanh nghiệp thu mua</th>
-                  <th>Mã nhà đóng gói PHC</th>
+                  <th>Đơn vị thu mua</th>
+                  <th>Mã đóng gói</th>
                   <th>Thị trường</th>
-                  <th>Tem QR Lô</th>
+                  <th>Tem QR lô</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -573,7 +573,7 @@ export default function Harvest() {
                   loading={lots.loading}
                   error={lots.error}
                   empty={lots.rows.length === 0}
-                  emptyText="Chưa có lô thu hoạch nào phù hợp."
+                  emptyText="Chưa có lô thu hoạch"
                   variant="box"
                   onRetry={lots.refresh}
                 />
@@ -584,7 +584,7 @@ export default function Harvest() {
                   return (
                     <tr key={h.id}>
                       <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 700 }}>{h.code}</td>
-                      <td>{h.harvestedOn ? h.harvestedOn.slice(0, 10) : "—"}</td>
+                      <td>{h.harvestedOn ? h.harvestedOn.slice(0, 10) : "-"}</td>
                       <td style={{ fontWeight: 600 }}>
                         {formatVn(tons, 2)} tấn
                         <div style={{ fontSize: 11, color: "var(--text-muted)", fontWeight: 400 }}>{formatVn(kg, 0)} kg</div>
@@ -594,7 +594,7 @@ export default function Harvest() {
                       </td>
                       <td style={{ fontSize: 12 }}>
                         <strong style={{ color: "#14372f" }}>{h.enterpriseName || h.buyer}</strong>
-                        {h.contractCode && <div style={{ fontSize: 11, color: "#64748b" }}>HĐ: {h.contractCode}</div>}
+                        {h.contractCode && <div style={{ fontSize: 11, color: "#64748b" }}>Hợp đồng: {h.contractCode}</div>}
                       </td>
                       <td
                         style={{
@@ -673,28 +673,28 @@ export default function Harvest() {
         </div>
       )}
 
-      {/* ─── TAB 2: TÍNH LỊCH THU HOẠCH TỪ NHẬT KÝ CHĂM SÓC & THÔNG BÁO HỘ DÂN ─── */}
+      {/* ─── TAB 2: LỊCH THU HOẠCH DỰ KIẾN ─── */}
       {tab === "plans" && canReadHouseholds && (
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
             <div className="card-header-left">
-              Tính toán ngày thu hoạch từ nhật ký chăm sóc &amp; gửi thông báo hộ dân
+              Lịch thu hoạch dự kiến
             </div>
             <SearchFilterBar
               compact
               value={planQ}
               onChange={setPlanQ}
-              placeholder="Tìm theo hộ, mã thửa, thôn…"
+              placeholder="Tìm hộ, mã thửa, thôn…"
               filterModalTitle="Lọc lịch thu hoạch"
               filters={[
                 {
                   id: "status",
-                  label: "Trạng thái lịch",
+                  label: "Trạng thái",
                   value: planStatus,
                   allLabel: "Mọi trạng thái",
                   options: [
-                    { value: "ready", label: "Đủ căn cứ tính lịch" },
-                    { value: "notified", label: "Đã thông báo hộ dân" },
+                    { value: "ready", label: "Sẵn sàng báo lịch" },
+                    { value: "notified", label: "Đã báo hộ dân" },
                     { value: "missing_journal", label: "Chưa có nhật ký" },
                   ],
                   onChange: setPlanStatus,
@@ -706,13 +706,13 @@ export default function Harvest() {
             <table>
               <thead>
                 <tr>
-                  <th>Hộ nông dân</th>
+                  <th>Nông hộ</th>
                   <th>Thôn</th>
-                  <th>Thửa / Giống</th>
-                  <th>Căn cứ nhật ký chăm sóc</th>
-                  <th>An toàn cách ly PHI</th>
+                  <th>Thửa và giống</th>
+                  <th>Căn cứ nhật ký</th>
+                  <th>Cách ly thuốc</th>
                   <th>Ngày cắt dự kiến</th>
-                  <th>SL ước tính</th>
+                  <th>Sản lượng dự kiến</th>
                   <th>Trạng thái</th>
                   {canUpdateHarvest && <th>Thao tác</th>}
                 </tr>
@@ -723,7 +723,7 @@ export default function Harvest() {
                   loading={harvestPlans.loading}
                   error={harvestPlans.error}
                   empty={harvestPlans.rows.length === 0}
-                  emptyText="Chưa có dữ liệu tính lịch thu hoạch."
+                  emptyText="Chưa có lịch thu hoạch"
                   variant="harvestCalendar"
                   onRetry={harvestPlans.refresh}
                 />
@@ -735,7 +735,7 @@ export default function Harvest() {
                         <strong style={{ color: "#14372f" }}>{p.householdName}</strong>
                         <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{p.householdCode}</div>
                       </td>
-                      <td>{p.villageName || "—"}</td>
+                      <td>{p.villageName || "-"}</td>
                       <td>
                         <div style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, fontWeight: 700, color: "#14372f" }}>
                           {p.plotCode}
@@ -747,7 +747,7 @@ export default function Harvest() {
                       <td style={{ fontSize: 12, maxWidth: 260 }}>
                         <div>{p.calculationBasis}</div>
                         <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>
-                          {p.journalCount} lượt ghi nhật ký chăm sóc
+                          {p.journalCount} nhật ký
                         </div>
                       </td>
                       <td style={{ fontSize: 12 }}>
@@ -782,7 +782,7 @@ export default function Harvest() {
                               onClick={() => setNotifyingPlan(p)}
                               title="Tính toán hoặc điều chỉnh ngày thu hoạch và gửi thông báo tới tài khoản hộ dân"
                             >
-                              <span>{p.planStatus === "notified" ? "Gửi lại lịch" : "Thông báo hộ dân"}</span>
+                              <span>{p.planStatus === "notified" ? "Gửi lại lịch" : "Báo lịch cắt"}</span>
                             </button>
                           </div>
                         </td>
@@ -800,7 +800,7 @@ export default function Harvest() {
       {tab === "stamps" && canReadStamps && (
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Quản lý cấp phát dải tem QR cho nông hộ</div>
+            <div className="card-header-left">Đợt cấp phát tem</div>
             <SearchFilterBar
               compact
               value={stampQ}
@@ -814,12 +814,12 @@ export default function Harvest() {
                 <tr>
                   <th>Mã cấp phát</th>
                   <th>Ngày cấp</th>
-                  <th>Hộ nông dân</th>
+                  <th>Nông hộ</th>
                   <th>Mã thửa</th>
                   <th>Vụ mùa</th>
                   <th>Số lượng cấp</th>
                   <th>Đã kích hoạt</th>
-                  <th>Dải Serial</th>
+                  <th>Dải mã</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
                 </tr>
@@ -830,7 +830,7 @@ export default function Harvest() {
                   loading={stampAllocations.loading}
                   error={stampAllocations.error}
                   empty={stampAllocations.rows.length === 0}
-                  emptyText="Chưa có đợt cấp phát tem nào."
+                  emptyText="Chưa có đợt cấp tem"
                   variant="tickets"
                   onRetry={stampAllocations.refresh}
                 />
@@ -839,19 +839,19 @@ export default function Harvest() {
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, fontWeight: 700, color: "#166534" }}>
                       {s.allocationCode}
                     </td>
-                    <td>{s.allocatedOn ? s.allocatedOn.slice(0, 10) : "—"}</td>
+                    <td>{s.allocatedOn ? s.allocatedOn.slice(0, 10) : "-"}</td>
                     <td>
                       <strong>{s.householdName || `#${s.householdId}`}</strong>
                       {s.householdCode && <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{s.householdCode}</div>}
                     </td>
-                    <td>{s.plotCode || "—"}</td>
+                    <td>{s.plotCode || "-"}</td>
                     <td>{s.season}</td>
                     <td style={{ fontWeight: 600, textAlign: "center" }}>{formatVn(s.quantityAllocated, 0)} tem</td>
                     <td style={{ textAlign: "center" }}>
                       <strong>{s.activatedCount ?? 0}</strong> / {s.quantityAllocated}
                     </td>
                     <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12 }}>
-                      {s.fromSerial} → {s.toSerial}
+                      {s.fromSerial} đến {s.toSerial}
                     </td>
                     <td>
                       <span
@@ -864,7 +864,7 @@ export default function Harvest() {
                     <td className="table-actions-cell">
                       <div className="table-actions">
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingStampsAllocation(s)}>
-                          Xem danh sách tem
+                          Xem dải tem
                         </button>
                         {s.status === "active" && canUpdateStamps && (
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => setRevokingAllocation(s)}>
@@ -885,7 +885,7 @@ export default function Harvest() {
       {tab === "contracts" && canReadContracts && (
         <div className="card">
           <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Hợp đồng thu mua bao tiêu nông sản giữa HTX và Doanh nghiệp</div>
+            <div className="card-header-left">Hợp đồng bao tiêu</div>
             <SearchFilterBar
               compact
               value={contractQ}
@@ -898,13 +898,13 @@ export default function Harvest() {
               <thead>
                 <tr>
                   <th>Số hợp đồng</th>
-                  <th>Tên hợp đồng &amp; Nội dung cam kết</th>
-                  <th>Doanh nghiệp đối tác</th>
-                  <th>Mã nhà đóng gói PHC</th>
+                  <th>Nội dung hợp đồng</th>
+                  <th>Đối tác thu mua</th>
+                  <th>Mã đóng gói</th>
                   <th>Ngày ký</th>
                   <th>Thời hạn</th>
                   <th>Sản lượng cam kết</th>
-                  <th>Đơn giá thỏa thuận</th>
+                  <th>Đơn giá cam kết</th>
                   <th>Thị trường</th>
                   <th>Trạng thái</th>
                   <th>Thao tác</th>
@@ -916,7 +916,7 @@ export default function Harvest() {
                   loading={contracts.loading}
                   error={contracts.error}
                   empty={contracts.rows.length === 0}
-                  emptyText="Chưa có hợp đồng bao tiêu nào."
+                  emptyText="Chưa có hợp đồng bao tiêu"
                   variant="contractDoc"
                   onRetry={contracts.refresh}
                 />
@@ -943,11 +943,11 @@ export default function Harvest() {
                       >
                         {c.packhouseCode || "VN-DLPH-0089"}
                       </td>
-                      <td>{c.signedOn ? c.signedOn.slice(0, 10) : "—"}</td>
-                      <td>{c.validUntil ? c.validUntil.slice(0, 10) : "—"}</td>
+                      <td>{c.signedOn ? c.signedOn.slice(0, 10) : "-"}</td>
+                      <td>{c.validUntil ? c.validUntil.slice(0, 10) : "-"}</td>
                       <td style={{ fontWeight: 600, color: "#0f172a" }}>{formatVn(c.targetTons, 1)} tấn</td>
                       <td style={{ color: "#b45309", fontWeight: 600 }}>{c.priceGuarantee || "Thỏa thuận"}</td>
-                      <td>{c.market || "—"}</td>
+                      <td>{c.market || "-"}</td>
                       <td>
                         <span className={`badge ${b.cls}`}>{b.label}</span>
                       </td>
@@ -980,19 +980,19 @@ export default function Harvest() {
           <div className="card" style={{ marginBottom: 18 }}>
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
               <div className="card-header-left">
-                Trạng thái thời gian thực Mã số vùng trồng PUC
+                Mã số vùng trồng
               </div>
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>
                 <thead>
                   <tr>
-                    <th>Mã số vùng trồng PUC</th>
+                    <th>Mã vùng trồng</th>
                     <th>Mã đăng ký GACC</th>
                     <th>Tên vùng</th>
-                    <th>Địa bàn hành chính</th>
+                    <th>Địa bàn</th>
                     <th>Hiệu lực đến</th>
-                    <th>Trạng thái thời gian thực</th>
+                    <th>Trạng thái</th>
                     {canUpdateHarvest && <th>Thao tác</th>}
                   </tr>
                 </thead>
@@ -1002,7 +1002,7 @@ export default function Harvest() {
                     loading={growingZones.loading}
                     error={growingZones.error}
                     empty={!growingZones.loading && !growingZones.error && zoneRows.length === 0}
-                    emptyText="Chưa có dữ liệu mã số vùng trồng."
+                    emptyText="Chưa có mã vùng trồng"
                     variant="pucSignboard"
                   />
                   {!growingZones.loading &&
@@ -1055,7 +1055,7 @@ export default function Harvest() {
                               >
                                 <option value="active">Còn hiệu lực</option>
                                 <option value="suspended">Tạm dừng hiệu lực</option>
-                                <option value="revoked">Đã thu hồi mã vùng</option>
+                                <option value="revoked">Đã thu hồi</option>
                                 <option value="pending">Đang thẩm định</option>
                               </select>
                               <button
@@ -1077,24 +1077,24 @@ export default function Harvest() {
 
           <div className="card">
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-              <div className="card-header-left">Hồ sơ pháp lý Doanh nghiệp và Cơ sở đóng gói</div>
+              <div className="card-header-left">Hồ sơ đối tác đóng gói</div>
               <SearchFilterBar
                 compact
                 value={entQ}
                 onChange={setEntQ}
-                placeholder="Tìm mã DN, tên doanh nghiệp…"
+                placeholder="Tìm mã đơn vị, tên đối tác…"
               />
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>
                 <thead>
                   <tr>
-                    <th>Mã DN</th>
-                    <th>Tên Doanh nghiệp</th>
+                    <th>Mã đơn vị</th>
+                    <th>Tên doanh nghiệp</th>
                     <th>Mã số thuế</th>
-                    <th>Đại diện pháp luật</th>
+                    <th>Người đại diện</th>
                     <th>Điện thoại</th>
-                    <th>Mã cơ sở đóng gói PHC</th>
+                    <th>Mã đóng gói</th>
                     <th>Địa chỉ cơ sở</th>
                     <th>Trạng thái</th>
                     <th>Thao tác</th>
@@ -1106,7 +1106,7 @@ export default function Harvest() {
                     loading={enterprises.loading}
                     error={enterprises.error}
                     empty={enterprises.rows.length === 0}
-                    emptyText="Chưa có hồ sơ doanh nghiệp hoặc cơ sở đóng gói."
+                    emptyText="Chưa có hồ sơ đối tác"
                     variant="packhouse"
                     onRetry={enterprises.refresh}
                   />
@@ -1118,9 +1118,9 @@ export default function Harvest() {
                         <td>
                           <strong style={{ color: "#14372f", fontSize: 13.5 }}>{e.name}</strong>
                         </td>
-                        <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>{e.taxCode || "—"}</td>
-                        <td>{e.representative || "—"}</td>
-                        <td>{e.phone || "—"}</td>
+                        <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>{e.taxCode || "-"}</td>
+                        <td>{e.representative || "-"}</td>
+                        <td>{e.phone || "-"}</td>
                         <td
                           style={{
                             fontSize: 12.5,
@@ -1137,7 +1137,7 @@ export default function Harvest() {
                             </div>
                           )}
                         </td>
-                        <td style={{ fontSize: 12, color: "#475569", maxWidth: 260 }}>{e.address || "—"}</td>
+                        <td style={{ fontSize: 12, color: "#475569", maxWidth: 260 }}>{e.address || "-"}</td>
                         <td>
                           <span className={`badge ${eb.cls}`}>{eb.label}</span>
                         </td>
@@ -1390,25 +1390,25 @@ function GrowingZoneEditModal({
     >
       <FormGrid>
         <SelectField
-          label="Trạng thái hiệu lực vùng trồng"
+          label="Trạng thái hiệu lực"
           value={status}
           onChange={(v) => setStatus(v as GrowingZoneRow["status"])}
           options={[
             { value: "active", label: "Còn hiệu lực" },
             { value: "suspended", label: "Tạm dừng hiệu lực" },
-            { value: "revoked", label: "Đã thu hồi mã vùng" },
+            { value: "revoked", label: "Đã thu hồi" },
             { value: "pending", label: "Đang thẩm định" },
           ]}
         />
         <TextField
-          label="Mã đăng ký Hải quan Trung Quốc GACC"
+          label="Mã đăng ký GACC"
           value={gaccCode}
           onChange={setGaccCode}
           maxLength={60}
-          placeholder="Nhập mã GACC được phê duyệt"
+          placeholder="Nhập mã GACC được duyệt"
         />
-        <TextField label="Ngày MARD phê duyệt" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
-        <TextField label="Ngày GACC phê duyệt" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
+        <TextField label="Ngày duyệt trong nước" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
+        <TextField label="Ngày duyệt GACC" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
         <TextField label="Hiệu lực đến ngày" type="date" value={validUntil} onChange={setValidUntil} />
         <TextField label="Ghi chú trạng thái" value={statusNote} onChange={setStatusNote} maxLength={300} />
       </FormGrid>

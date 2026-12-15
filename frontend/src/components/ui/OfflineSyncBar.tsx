@@ -209,26 +209,24 @@ export default function OfflineSyncBar() {
     const mediaStep = sync.activeMediaProgress
       ? `, tệp ${sync.activeMediaProgress.done}/${sync.activeMediaProgress.total}`
       : "";
-    headline = `Đang cập nhật dữ liệu hiện trường lên máy chủ (${sync.queuedCount} bản ghi${mediaStep})`;
-    subline = sync.activeItemLabel ?? "Vui lòng giữ trang mở trong giây lát để hoàn tất truyền tải.";
+    headline = `Đang tải lên ${sync.queuedCount} bản ghi${mediaStep}`;
+    subline = sync.activeItemLabel ?? "";
     toneClass = "is-syncing";
   } else if (sync.failedCount > 0) {
     statusTag = "CẦN KIỂM TRA";
-    headline = `Có ${sync.failedCount} bản ghi ngoại tuyến chưa đồng bộ được lên máy chủ`;
-    subline = "Mở danh sách chờ để xem chi tiết nguyên nhân, thử gửi lại hoặc hủy bản ghi.";
+    headline = `${sync.failedCount} bản ghi lỗi đồng bộ`;
+    subline = "";
     toneClass = "is-warning";
   } else if (sync.queuedCount > 0) {
-    statusTag = isOffline ? "LƯU TRÊN THIẾT BỊ" : "CHỜ SÓNG ỔN ĐỊNH";
-    const fileText = sync.pendingMediaCount > 0 ? ` kèm ${sync.pendingMediaCount} tệp minh chứng` : "";
-    headline = `Đã lưu an toàn ${sync.queuedCount} bản ghi${fileText} ngay trên điện thoại`;
-    subline = isOffline
-      ? "Khi di chuyển tới khu vực có sóng 4G hoặc Wi-Fi ổn định, hệ thống sẽ tự động cập nhật đầy đủ lên máy chủ."
-      : "Hệ thống đang kiểm tra chất lượng đường truyền để tự động tải lên máy chủ.";
+    statusTag = isOffline ? "ĐÃ LƯU MÁY" : "CHỜ MẠNG";
+    const fileText = sync.pendingMediaCount > 0 ? `, ${sync.pendingMediaCount} tệp` : "";
+    headline = `Đã lưu tạm ${sync.queuedCount} bản ghi${fileText}`;
+    subline = "";
     toneClass = "is-queued";
   } else if (sync.recentSyncedCount > 0) {
     statusTag = "HOÀN TẤT";
-    headline = `Đã cập nhật đầy đủ ${sync.recentSyncedCount} bản ghi hiện trường lên hệ thống`;
-    subline = "Toàn bộ hình ảnh minh chứng và thông tin khai báo đã được lưu trữ trên máy chủ.";
+    headline = `Đã đồng bộ ${sync.recentSyncedCount} bản ghi`;
+    subline = "";
     toneClass = "is-done";
   }
 
@@ -259,7 +257,7 @@ export default function OfflineSyncBar() {
                 className="offline-sync-btn"
                 onClick={() => setDetailOpen(true)}
               >
-                Hàng đợi ({totalPending})
+                Xem hàng đợi
               </button>
             </div>
           )}
@@ -283,7 +281,7 @@ export default function OfflineSyncBar() {
                   disabled={sync.isSyncing || manualBusy}
                   onClick={handleManualSync}
                 >
-                  {sync.isSyncing || manualBusy ? "Đang đồng bộ..." : "Đồng bộ tất cả ngay"}
+                  {sync.isSyncing || manualBusy ? "Đang đồng bộ..." : "Đồng bộ tất cả"}
                 </button>
               )}
             </>
@@ -291,7 +289,7 @@ export default function OfflineSyncBar() {
         >
           {sync.items.length === 0 ? (
             <p style={{ margin: 0, fontSize: 14, color: "#526059" }}>
-              Toàn bộ bản ghi và ảnh chụp hiện trường trên thiết bị đã được cập nhật đầy đủ lên máy chủ.
+              Đã đồng bộ hết bản ghi.
             </p>
           ) : (
             <div className="offline-queue-list">
@@ -306,23 +304,22 @@ export default function OfflineSyncBar() {
                         <strong>{item.label}</strong>
                         <span>
                           Ghi nhận lúc {formatSyncTimestamp(item.capturedAtIso)}
-                          {totalMedia > 0 ? `, tệp minh chứng: ${uploadedCount}/${totalMedia} đã tải` : ""}
+                          {totalMedia > 0 ? `, đã tải ${uploadedCount}/${totalMedia} tệp` : ""}
                         </span>
                       </div>
                       <span
-                        className={`offline-queue-badge ${
-                          item.status === "failed"
-                            ? "is-failed"
-                            : item.status === "syncing"
+                        className={`offline-queue-badge ${item.status === "failed"
+                          ? "is-failed"
+                          : item.status === "syncing"
                             ? "is-syncing"
                             : "is-queued"
-                        }`}
+                          }`}
                       >
                         {item.status === "failed"
                           ? "Cần kiểm tra"
                           : item.status === "syncing"
-                          ? "Đang tải lên"
-                          : "Chờ mạng"}
+                            ? "Đang tải lên"
+                            : "Chờ mạng"}
                       </span>
                     </div>
 
@@ -374,7 +371,7 @@ export default function OfflineSyncBar() {
 
       {deletingItem && (
         <ConfirmDialog
-          title="Hủy bản ghi chờ gửi"
+          title="Xóa bản chờ"
           message={
             <>
               Bạn có chắc chắn muốn xóa <strong>{deletingItem.label}</strong> đang lưu trên thiết bị? Hình ảnh đính kèm

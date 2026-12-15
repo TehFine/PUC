@@ -99,8 +99,8 @@ export default function SystemSettings() {
       ]
       : []),
     { id: "roles", label: "Phân quyền", badge: getSubBadge("system", "roles") },
-    { id: "alerts", label: "Phát thông báo", badge: getSubBadge("system", "alerts") },
-    { id: "audit", label: "Nhật ký thao tác", badge: getSubBadge("system", "audit") },
+    { id: "alerts", label: "Thông báo", badge: getSubBadge("system", "alerts") },
+    { id: "audit", label: "Nhật ký", badge: getSubBadge("system", "audit") },
   ];
 
   return (

@@ -92,7 +92,7 @@ export default function NewsAdmin() {
       <SearchFilterBar
         value={search}
         onChange={setSearch}
-        placeholder="Tìm kiếm bài viết theo tiêu đề, tác giả, tóm tắt..."
+        placeholder="Tìm tiêu đề, tác giả, tóm tắt…"
         filterModalTitle="Lọc bài viết"
         filters={[
           {
@@ -124,7 +124,7 @@ export default function NewsAdmin() {
           <thead>
             <tr>
               <th style={{ width: 80 }}>Hình ảnh</th>
-              <th>Tiêu đề &amp; Tóm tắt</th>
+              <th>Bài viết</th>
               <th style={{ width: 165 }}>Chuyên mục</th>
               <th style={{ width: 120 }}>Ngày đăng</th>
               <th style={{ width: 150 }}>Tác giả</th>
@@ -138,7 +138,7 @@ export default function NewsAdmin() {
               loading={newsList.loading}
               error={newsList.error}
               empty={newsList.rows.length === 0}
-              emptyText="Không tìm thấy bài viết nào phù hợp."
+              emptyText="Không có bài viết"
               variant="newspaper"
               onRetry={newsList.refresh}
             />

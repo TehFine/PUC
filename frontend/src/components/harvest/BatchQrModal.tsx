@@ -385,8 +385,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 onChange={(e) => setEccLevel(e.target.value as "Q" | "M")}
                 aria-label="Độ nét mã QR"
               >
-                <option value="Q">Mức Q, chống mờ kho lạnh</option>
-                <option value="M">Mức M, tiêu chuẩn</option>
+                <option value="Q">Chống mờ kho lạnh</option>
+                <option value="M">Độ nét tiêu chuẩn</option>
               </select>
               <button
                 type="button"
@@ -444,7 +444,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 </div>
 
                 <div className="gen-form-group gen-col-weight">
-                  <label htmlFor={`${titleId}-weight`}>Khối lượng tính bằng kg</label>
+                  <label htmlFor={`${titleId}-weight`}>Khối lượng, kg</label>
                   <input
                     id={`${titleId}-weight`}
                     type="number"
@@ -476,13 +476,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             <div className="preview-header no-print">
               <div className="preview-head-row">
                 <strong>Xem trước dải tem</strong>
-                <span className="preview-spec">
-                  {filteredItems.length} tem, tương phản cao mức {eccLevel}
-                </span>
+                <span className="preview-spec">{filteredItems.length} tem</span>
               </div>
-              <p className="preview-sub">
-                Cỡ QR tối thiểu {itemType === "fruit" ? "2,2 x 2,2 cm" : "2,8 x 2,8 cm"}, in decal nhựa chịu ẩm và quét thử trước khi in.
-              </p>
             </div>
 
             {loading ? (
@@ -600,9 +595,6 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                               )}
                               <div className="box-qr-meta">
                                 <span className="box-qr-caption">QUÉT MÃ KIỂM TRA</span>
-                                <span className="box-qr-mobile-hint no-print">
-                                  Chạm vào mã lô hoặc mã thùng bên dưới để sao chép nhanh
-                                </span>
                               </div>
                             </div>
 

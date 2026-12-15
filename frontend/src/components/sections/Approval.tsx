@@ -127,7 +127,7 @@ export default function Approval() {
       ? [
         {
           id: "pending" as const,
-          label: "Hồ sơ chờ duyệt",
+          label: "Duyệt hồ sơ",
           badge: approvals.total,
           pendingBadge: getSubBadge("approval", "pending"),
         },
@@ -137,7 +137,7 @@ export default function Approval() {
       ? [
         {
           id: "registrations" as const,
-          label: "Cấp lại mật khẩu",
+          label: "Cấp mật khẩu",
           pendingBadge: getSubBadge("approval", "registrations"),
         },
       ]
@@ -186,12 +186,12 @@ export default function Approval() {
               setAppSearch(next);
               setAppPage(1);
             }}
-            placeholder="Tìm theo mã hồ sơ, tên hộ, loại yêu cầu…"
+            placeholder="Tìm mã hồ sơ, tên hộ, yêu cầu…"
             filterModalTitle="Lọc hồ sơ"
             filters={[
               {
                 id: "status",
-                label: "Trạng thái hồ sơ",
+                label: "Trạng thái",
                 value: appStatus,
                 allLabel: "Mọi trạng thái",
                 options: APPROVAL_STATUS_OPTIONS,
@@ -219,7 +219,7 @@ export default function Approval() {
               <thead>
                 <tr>
                   <th>Mã hồ sơ</th>
-                  <th>Hộ nông dân</th>
+                  <th>Nông hộ</th>
                   <th>Loại yêu cầu</th>
                   <th>Mã thửa</th>
                   <th>Ngày nộp</th>
@@ -235,7 +235,7 @@ export default function Approval() {
                   loading={approvals.loading}
                   error={approvals.error}
                   empty={approvals.rows.length === 0}
-                  emptyText="Không có hồ sơ nào phù hợp"
+                  emptyText="Không có hồ sơ"
                   variant="stampSeal"
                   onRetry={() => void approvals.refresh()}
                 />
@@ -247,10 +247,10 @@ export default function Approval() {
                       <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 600 }}>{p.code}</td>
                       <td style={{ fontWeight: 500 }}>{p.applicantName}</td>
                       <td>{p.requestType}</td>
-                      <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5 }}>{p.plotCode || "—"}</td>
+                      <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5 }}>{p.plotCode || "-"}</td>
                       <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(p.submittedOn)}</td>
                       <td style={{ textAlign: "center", fontVariantNumeric: "tabular-nums", fontWeight: 500 }}>
-                        {p.docsCount} file
+                        {p.docsCount} tệp
                       </td>
                       <td>
                         <span className={`badge ${pr.badge}`}>{pr.label}</span>

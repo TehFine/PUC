@@ -67,7 +67,7 @@ export function SprayDetailModal({
       }
     >
       <div className="admin-diary-media-lead">
-        <div className="admin-diary-section-label">Minh chứng hiện trường</div>
+        <div className="admin-diary-section-label">Minh chứng</div>
         {hasMedia ? (
           <StoredMediaGallery
             urls={record.photoUrls}
@@ -77,24 +77,24 @@ export function SprayDetailModal({
           />
         ) : (
           <div className="admin-diary-empty-media">
-            Chưa đính kèm hình ảnh hoặc video hiện trường.
+            Chưa có ảnh, video
           </div>
         )}
       </div>
 
       <div style={{ marginBottom: 14 }}>
-        <div className="admin-diary-section-label">Nguồn gốc vật tư và ghi chú</div>
+        <div className="admin-diary-section-label">Vật tư, ghi chú</div>
         <div className="admin-diary-note-box">
-          <div>{record.source ? `Đại lý cung cấp: ${record.source}` : "Chưa ghi nhận đại lý cung cấp."}</div>
+          <div>{record.source ? `Đại lý: ${record.source}` : "Chưa rõ đại lý"}</div>
           {record.note && <div style={{ marginTop: 6 }}>Ghi chú: {record.note}</div>}
         </div>
       </div>
 
       <div className="admin-detail-list-card" style={{ marginBottom: 0 }}>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Trạng thái kiểm chứng</span>
+          <span className="admin-detail-list-label">Xác minh</span>
           <div className={`admin-detail-list-value ${isVerified ? "is-ok" : ""}`}>
-            {isVerified ? "HTX đã xác minh" : "Nông hộ tự khai báo"}
+            {isVerified ? "Đã xác minh" : "Tự khai báo"}
           </div>
         </div>
         {isVerified && record.verifiedByName && (
@@ -105,12 +105,12 @@ export function SprayDetailModal({
         )}
         {isVerified && record.verifiedAt && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thời điểm xác minh</span>
+            <span className="admin-detail-list-label">Lúc xác minh</span>
             <div className="admin-detail-list-value">{formatDateTime(record.verifiedAt)}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Mức tin cậy thực địa</span>
+          <span className="admin-detail-list-label">Mức tin cậy</span>
           <div className="admin-detail-list-value">
             <FieldTrustBadge
               trustLevel={record.trustLevel}
@@ -125,30 +125,30 @@ export function SprayDetailModal({
         </div>
         {trustInfo.evidenceNotes.length > 0 && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Bằng chứng đối chiếu</span>
+            <span className="admin-detail-list-label">Đối chiếu</span>
             <div className="admin-detail-list-value">{trustInfo.evidenceNotes.join(", ")}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Ngày phun tại vườn</span>
+          <span className="admin-detail-list-label">Ngày phun</span>
           <div className="admin-detail-list-value">{formatDate(record.sprayedOn)}</div>
         </div>
         {record.serverRecordedAt && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Thời điểm khai báo thực tế</span>
+            <span className="admin-detail-list-label">Lúc khai báo</span>
             <div className="admin-detail-list-value">{formatDateTime(record.serverRecordedAt)}</div>
           </div>
         )}
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Độ trễ khai báo</span>
+          <span className="admin-detail-list-label">Độ trễ</span>
           <div className={`admin-detail-list-value ${(record.lateDeclarationDays ?? 0) > 0 ? "is-warn" : "is-ok"}`}>
             {(record.lateDeclarationDays ?? 0) > 0
-              ? `Khai báo chậm ${record.lateDeclarationDays} ngày`
+              ? `Chậm ${record.lateDeclarationDays} ngày`
               : "Đúng trong ngày"}
           </div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Hộ nông dân</span>
+          <span className="admin-detail-list-label">Nông hộ</span>
           <div className="admin-detail-list-value">{record.householdName}</div>
         </div>
         <div className="admin-detail-list-row">
@@ -156,11 +156,11 @@ export function SprayDetailModal({
           <div className="admin-detail-list-value is-code">{record.plotCode || "Toàn vườn"}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Loại thuốc BVTV</span>
+          <span className="admin-detail-list-label">Thuốc BVTV</span>
           <div className="admin-detail-list-value">{record.pesticideName}</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Liều lượng pha phun</span>
+          <span className="admin-detail-list-label">Liều lượng</span>
           <div className="admin-detail-list-value">{record.dose}</div>
         </div>
         <div className="admin-detail-list-row">
@@ -168,44 +168,44 @@ export function SprayDetailModal({
           <div className="admin-detail-list-value">{record.areaHa} ha</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Thời gian cách ly</span>
+          <span className="admin-detail-list-label">Ngày cách ly</span>
           <div className="admin-detail-list-value is-warn">{record.isolationDays ?? 0} ngày</div>
         </div>
         <div className="admin-detail-list-row">
-          <span className="admin-detail-list-label">Trạng thái dư lượng</span>
+          <span className="admin-detail-list-label">Dư lượng</span>
           <div className="admin-detail-list-value">
             <span className={`badge ${mrl.badge}`}>{mrl.label}</span>
           </div>
         </div>
         {record.recordedByRole && (
           <div className="admin-detail-list-row">
-            <span className="admin-detail-list-label">Người ghi ban đầu</span>
+            <span className="admin-detail-list-label">Người ghi</span>
             <div className="admin-detail-list-value">{formatDiaryRole(record.recordedByRole) || record.recordedByRole}</div>
           </div>
         )}
         {(Boolean(record.updatedByName) || (record.editCount ?? 0) > 0) && (
           <>
             <div className="admin-detail-list-row">
-              <span className="admin-detail-list-label">Người chỉnh sửa</span>
+              <span className="admin-detail-list-label">Người sửa</span>
               <div className="admin-detail-list-value is-warn">
                 {record.updatedByName?.trim() || "Đã chỉnh sửa"}
               </div>
             </div>
             {formatDiaryRole(record.updatedByRole) && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Vai trò người sửa</span>
+                <span className="admin-detail-list-label">Vai trò sửa</span>
                 <div className="admin-detail-list-value">{formatDiaryRole(record.updatedByRole)}</div>
               </div>
             )}
             {(record.editCount ?? 0) > 1 && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Số lần chỉnh sửa</span>
+                <span className="admin-detail-list-label">Số lần sửa</span>
                 <div className="admin-detail-list-value">{record.editCount} lần</div>
               </div>
             )}
             {record.updatedAt && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Thời điểm chỉnh sửa</span>
+                <span className="admin-detail-list-label">Lúc chỉnh sửa</span>
                 <div className="admin-detail-list-value" style={{ fontVariantNumeric: "tabular-nums" }}>
                   {formatDateTime(record.updatedAt)}
                 </div>
@@ -223,17 +223,17 @@ export function SprayDetailModal({
             </div>
             {record.gpsAccuracyM != null && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Sai số định vị</span>
+                <span className="admin-detail-list-label">Sai số GPS</span>
                 <div className="admin-detail-list-value">{Math.round(record.gpsAccuracyM)} m</div>
               </div>
             )}
             {(record.gpsVerified || record.gpsDistanceM != null) && (
               <div className="admin-detail-list-row">
-                <span className="admin-detail-list-label">Đối chiếu ranh giới</span>
+                <span className="admin-detail-list-label">Ranh giới</span>
                 <div className={`admin-detail-list-value ${record.gpsVerified ? "is-ok" : "is-warn"}`}>
                   {record.gpsVerified
-                    ? "Khớp ranh giới thửa"
-                    : `Cách ranh giới ${Math.round(record.gpsDistanceM ?? 0)} m`}
+                    ? "Khớp ranh giới"
+                    : `Cách ${Math.round(record.gpsDistanceM ?? 0)} m`}
                 </div>
               </div>
             )}

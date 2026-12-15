@@ -82,18 +82,18 @@ export default function ScheduleFormModal({
     >
       <form id="schedule-form" onSubmit={(e) => void submit(e)} noValidate>
         <TextField
-          label="Tiêu đề đợt kiểm tra"
+          label="Tên đợt kiểm tra"
           required
           value={title}
           onChange={setTitle}
-          placeholder="VD: Kiểm tra định kỳ Thôn 1 – Đợt 2"
+          placeholder="VD: Kiểm tra định kỳ Thôn 1, Đợt 2"
           maxLength={200}
           error={fieldErrors.title}
         />
 
         <FormGrid>
           <TextField
-            label="Ngày thực hiện"
+            label="Ngày kiểm tra"
             required
             type="date"
             value={scheduledOn}
@@ -101,7 +101,7 @@ export default function ScheduleFormModal({
             error={fieldErrors.scheduledOn}
           />
           <SelectField
-            label="Hình thức kiểm tra"
+            label="Hình thức"
             value={kind}
             onChange={(val) => setKind(val as ScheduleKind)}
             options={KIND_OPTIONS}
@@ -119,7 +119,7 @@ export default function ScheduleFormModal({
             error={fieldErrors.officer}
           />
           <NumberField
-            label="Số thửa dự kiến kiểm tra"
+            label="Số thửa dự kiến"
             value={plotCount}
             onChange={setPlotCount}
             min={0}

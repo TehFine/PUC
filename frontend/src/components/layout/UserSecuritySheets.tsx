@@ -33,7 +33,7 @@ function bindWarmSessionsResetListeners(): void {
 }
 
 function summarizeUserAgent(ua: string | null | undefined): string {
-  if (!ua) return "Trình duyệt không xác định";
+  if (!ua) return "Thiết bị không rõ";
   const isMobile = /Mobile|Android|iPhone|iPad/i.test(ua);
   const os = /iPhone|iPad/i.test(ua)
     ? "iOS"
@@ -208,13 +208,11 @@ export function TwoFactorSecuritySheet({
             lineHeight: 1.45,
           }}
         >
-          <div style={{ fontWeight: 600, marginBottom: 4, color: enabled ? "#15803d" : "#14372f" }}>
-            {enabled ? "Trạng thái: Đang bật" : "Trạng thái: Chưa kích hoạt"}
+          <div style={{ fontWeight: 600, marginBottom: 2, color: enabled ? "#15803d" : "#14372f" }}>
+            {enabled ? "Đang bật" : "Chưa bật"}
           </div>
           <div style={{ color: "#5f6d66", fontSize: 12.5 }}>
-            {enabled
-              ? "Mỗi lần đăng nhập cần nhập thêm mã 6 chữ số từ ứng dụng xác thực."
-              : "Dùng ứng dụng Google Authenticator hoặc Authy để lấy mã 6 chữ số bảo vệ tài khoản khi đăng nhập."}
+            {enabled ? "Yêu cầu mã OTP khi đăng nhập" : "Bảo vệ đăng nhập bằng mã OTP"}
           </div>
         </div>
 
@@ -230,10 +228,10 @@ export function TwoFactorSecuritySheet({
             }}
           >
             <strong style={{ display: "block", fontSize: 13.5, color: "#78350f", marginBottom: 4 }}>
-              Lưu ngay 8 mã dự phòng, chỉ hiển thị một lần
+              8 mã dự phòng dùng một lần
             </strong>
             <p style={{ fontSize: 12.5, color: "#92400e", margin: "0 0 10px", lineHeight: 1.45 }}>
-              Mỗi mã dùng 1 lần để đăng nhập khi bạn mất điện thoại.
+              Lưu lại để dùng khi mất điện thoại.
             </p>
             <div
               style={{
@@ -267,7 +265,7 @@ export function TwoFactorSecuritySheet({
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8 }}>
               <button type="button" className="pt-btn pt-btn-ghost" onClick={() => void copyBackupCodes()}>
-                <span>{copiedCodes ? "Đã sao chép" : "Sao chép mã dự phòng"}</span>
+                <span>{copiedCodes ? "Đã sao chép" : "Sao chép mã"}</span>
               </button>
               <ModalDismissButton className="pt-btn pt-btn-primary" onFallbackClose={onClose}>
                 Đã lưu mã
@@ -286,7 +284,7 @@ export function TwoFactorSecuritySheet({
               busyLabel="Đang tạo mã…"
               onClick={() => void startSetup()}
             >
-              Bật xác thực 2 lớp
+              Thiết lập OTP
             </BusyButton>
           </div>
         )}
@@ -314,7 +312,7 @@ export function TwoFactorSecuritySheet({
                 />
               )}
               <div style={{ fontSize: 12, color: "#5f6d66", marginBottom: 6 }}>
-                Quét mã QR bằng ứng dụng xác thực hoặc nhập khóa:
+                Quét QR hoặc nhập khóa:
               </div>
               <code
                 data-no-translate="true"
@@ -335,7 +333,7 @@ export function TwoFactorSecuritySheet({
               </code>
             </div>
 
-            <Field label="Mã OTP 6 chữ số trên ứng dụng" htmlFor="um-2fa-code">
+            <Field label="Mã OTP 6 số" htmlFor="um-2fa-code">
               <input
                 id="um-2fa-code"
                 type="text"
@@ -368,7 +366,7 @@ export function TwoFactorSecuritySheet({
                 autoCapitalize="off"
                 data-lpignore="true"
                 data-1p-ignore="true"
-                placeholder="Nhập mật khẩu hiện tại để xác nhận"
+                placeholder="Nhập mật khẩu"
                 value={enablePassword}
                 onChange={(e) => {
                   setEnablePassword(e.target.value);
@@ -427,7 +425,7 @@ export function TwoFactorSecuritySheet({
                 required
               />
             </Field>
-            <Field label="Mã OTP 6 chữ số hoặc mã dự phòng 8 ký tự" htmlFor="um-2fa-disable-code">
+            <Field label="Mã OTP hoặc mã dự phòng" htmlFor="um-2fa-disable-code">
               <input
                 id="um-2fa-disable-code"
                 type="text"
@@ -466,7 +464,7 @@ export function TwoFactorSecuritySheet({
                 busy={busy}
                 busyLabel="Đang tắt…"
               >
-                Tắt xác thực 2 lớp
+                Tắt mã OTP
               </BusyButton>
             </div>
           </form>
@@ -659,17 +657,13 @@ export function ActiveSessionsSheet({
       className="pt-password-sheet"
     >
       <div className="pt-form" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <p className="pt-hint" style={{ margin: 0 }}>
-          Danh sách thiết bị đang đăng nhập tài khoản của bạn. Hãy xóa phiên nếu thấy thiết bị lạ hoặc quên đăng xuất.
-        </p>
-
         {otherCount > 0 && (
           <button
             type="button"
             className="pt-btn pt-btn-danger session-revoke-all-btn"
             onClick={() => setConfirmRevoke("others")}
           >
-            Xóa phiên tất cả thiết bị khác
+            Xóa các phiên khác
           </button>
         )}
 
@@ -677,11 +671,11 @@ export function ActiveSessionsSheet({
 
         {loading ? (
           <div style={{ padding: "8px 0" }}>
-            <SkeletonRows count={3} label="Đang tải danh sách thiết bị đang đăng nhập…" />
+            <SkeletonRows count={3} label="Đang tải phiên…" />
           </div>
         ) : sessions.length === 0 ? (
           <EmptyState icon="empty" variant="sessionDevices" compact>
-            Không có phiên hoạt động nào được ghi nhận.
+            Chưa có phiên nào
           </EmptyState>
         ) : (
           <div className="session-device-list">
@@ -724,7 +718,7 @@ export function ActiveSessionsSheet({
 
       {confirmRevoke && (
         <ConfirmDialog
-          title={confirmRevoke === "others" ? "Đăng xuất thiết bị khác" : "Xóa phiên đăng nhập"}
+          title={confirmRevoke === "others" ? "Xóa các phiên khác" : "Xóa phiên đăng nhập"}
           message={
             confirmRevoke === "others" ? (
               <>

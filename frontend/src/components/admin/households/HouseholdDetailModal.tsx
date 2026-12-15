@@ -236,7 +236,7 @@ export default function HouseholdDetailModal({
             <span className={`badge ${statusBadge.badge}`}>{statusBadge.label}</span>
           </div>
           {hasPendingDeletion && (
-            <p className="hh-profile-pending">Hồ sơ đang chờ Phó HTX phê duyệt yêu cầu xóa</p>
+            <p className="hh-profile-pending">Đang chờ duyệt xóa</p>
           )}
         </div>
 
@@ -250,15 +250,15 @@ export default function HouseholdDetailModal({
             <dd className="is-num">{household.cccd || "Chưa cập nhật"}</dd>
           </div>
           <div className="hh-profile-meta-item">
-            <dt>Tài khoản hộ dân</dt>
+            <dt>Tài khoản</dt>
             <dd className={`is-num ${household.accountId ? "is-ok" : "is-warn"}`.trim()}>
-              {household.accountId ? household.accountUsername || "Đã cấp tài khoản" : "Chưa cấp tài khoản"}
+              {household.accountId ? household.accountUsername || "Đã cấp" : "Chưa cấp"}
             </dd>
           </div>
           <div className="hh-profile-meta-item">
-            <dt>Hiển thị trên QR</dt>
+            <dt>Tên trên QR</dt>
             <dd className={household.publicTraceConsent ? "is-consent" : "is-muted"}>
-              {household.publicTraceConsent ? "Đồng ý công khai" : "Ẩn danh mặc định"}
+              {household.publicTraceConsent ? "Công khai" : "Ẩn danh"}
             </dd>
           </div>
         </dl>
@@ -267,7 +267,7 @@ export default function HouseholdDetailModal({
           <div className="hh-profile-actions">
             {onEdit && (
               <button type="button" className="hh-profile-action-btn" onClick={onEdit}>
-                Chỉnh sửa hồ sơ
+                Sửa hồ sơ
               </button>
             )}
             {onIssueAccount && (
@@ -276,7 +276,7 @@ export default function HouseholdDetailModal({
                 className={`hh-profile-action-btn ${household.accountId ? "" : "is-primary"}`.trim()}
                 onClick={onIssueAccount}
               >
-                {household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản mới"}
+                {household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản"}
               </button>
             )}
           </div>
@@ -305,7 +305,7 @@ export default function HouseholdDetailModal({
                 loading={plotsLoading}
                 error={plotsError}
                 empty={householdPlots.length === 0}
-                emptyText="Chưa có thửa đất nào được gán cho hộ này."
+                emptyText="Chưa gán thửa đất"
                 variant="parcelGrid"
                 onRetry={() => void refreshPlots()}
               />
@@ -374,7 +374,7 @@ export default function HouseholdDetailModal({
                 loading={journal.loading}
                 error={journal.error}
                 empty={journal.rows.length === 0}
-                emptyText="Chưa có nhật ký canh tác nào của hộ này."
+                emptyText="Chưa có nhật ký"
                 variant="journal"
                 onRetry={() => void journal.refresh()}
               />
@@ -443,7 +443,7 @@ export default function HouseholdDetailModal({
                 loading={violations.loading}
                 error={violations.error}
                 empty={violations.rows.length === 0}
-                emptyText="Không có vi phạm nào được ghi nhận cho hộ này."
+                emptyText="Không có vi phạm"
                 variant="warningFlag"
                 onRetry={() => void violations.refresh()}
               />
@@ -515,7 +515,7 @@ export default function HouseholdDetailModal({
                 loading={labTests.loading}
                 error={labTests.error}
                 empty={labTests.rows.length === 0}
-                emptyText="Chưa có phiếu kiểm nghiệm nào của hộ này."
+                emptyText="Chưa có kiểm nghiệm"
                 variant="labFlask"
                 onRetry={() => void labTests.refresh()}
               />

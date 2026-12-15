@@ -37,8 +37,8 @@ export interface CreatedPlot {
 export const SOURCE_LABELS: Record<PlotSource, string> = {
   declared: "Hộ khai báo",
   measured: "Cán bộ đo",
-  cadastral: "Dữ liệu địa chính",
-  demo: "Dữ liệu mẫu",
+  cadastral: "Địa chính",
+  demo: "Thửa mẫu",
 };
 
 export const STATUS_LABELS: Record<PlotStatus, string> = {

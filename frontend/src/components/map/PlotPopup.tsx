@@ -137,24 +137,24 @@ export default function PlotPopup({
       <div ref={bodyRef} className="pp-body">
         {/* Khu vực 1: Diện tích */}
         <div className="pp-section">
-          <div className="pp-sec-head">Diện tích đo đạc</div>
+          <div className="pp-sec-head">Diện tích</div>
           <div className="pp-areas">
             <div>
-              <span>Diện tích hồ sơ</span>
+              <span>Theo hồ sơ</span>
               <strong>{formatHa(props.areaHa)}</strong>
               <small className="pp-area-sub">{formatAreaSqm(props.areaHa)}</small>
             </div>
             <div>
-              <span>Diện tích bản đồ</span>
+              <span>Trên bản đồ</span>
               <strong>{formatHa(mapAreaHa)}</strong>
               <small className="pp-area-sub">{formatAreaSqm(mapAreaHa)}</small>
             </div>
           </div>
         </div>
 
-        {/* Khu vực 2: Định danh vùng trồng */}
+        {/* Khu vực 2: Định danh thửa */}
         <div className="pp-section">
-          <div className="pp-sec-head">Định danh vùng trồng</div>
+          <div className="pp-sec-head">Định danh thửa</div>
           <dl className="pp-grid">
             <div className="pp-cell">
               <dt>Mã thửa</dt>
@@ -177,36 +177,36 @@ export default function PlotPopup({
               <dd>{props.village || "-"}</dd>
             </div>
             <div className="pp-cell">
-              <dt>Nguồn dữ liệu</dt>
+              <dt>Nguồn đo</dt>
               <dd>{SOURCE_LABELS[props.source]}</dd>
             </div>
           </dl>
         </div>
 
-        {/* Khu vực 3: Địa chính và canh tác */}
+        {/* Khu vực 3: Địa chính, canh tác */}
         <div className="pp-section">
-          <div className="pp-sec-head">Địa chính và canh tác</div>
+          <div className="pp-sec-head">Địa chính, canh tác</div>
           <dl className="pp-grid">
             <div className="pp-cell">
-              <dt>Tờ và số thửa</dt>
+              <dt>Tờ, số thửa</dt>
               <dd>{sheetParcelValue}</dd>
             </div>
             <div className="pp-cell">
-              <dt>Số đỉnh ranh giới</dt>
+              <dt>Số đỉnh</dt>
               <dd>{vertexCount} đỉnh</dd>
             </div>
             <div className={`pp-cell${props.year ? "" : " is-wide"}`}>
-              <dt>Giống cây trồng</dt>
+              <dt>Giống cây</dt>
               <dd>{props.variety || "-"}</dd>
             </div>
             {props.year ? (
               <div className="pp-cell">
                 <dt>Năm trồng</dt>
-                <dd style={{ fontVariantNumeric: "tabular-nums" }}>Năm {props.year}</dd>
+                <dd style={{ fontVariantNumeric: "tabular-nums" }}>{props.year}</dd>
               </div>
             ) : null}
             <div className="pp-cell is-wide">
-              <dt>Tọa độ tâm GPS</dt>
+              <dt>Tọa độ</dt>
               <dd>{formatCoords(center?.lat, center?.lng)}</dd>
             </div>
           </dl>
@@ -217,15 +217,14 @@ export default function PlotPopup({
           <div className="pp-sec-head">Kiểm tra ranh giới</div>
           {overlaps.length > 0 ? (
             <div className="pp-overlap danger">
-              <strong>Chồng lấn với {overlaps.length} thửa</strong>
+              <strong>Chồng lấn {overlaps.length} thửa</strong>
               <p>
                 {overlaps.map((overlap) => `${overlap.code}: ${formatHa(overlap.areaHa)}`).join(", ")}
               </p>
             </div>
           ) : (
             <div className="pp-overlap ok">
-              <strong>Không phát hiện chồng lấn</strong>
-              <p>Ranh giới thửa không giao cắt với các thửa đất khác trong hệ thống.</p>
+              <strong>Không chồng lấn</strong>
             </div>
           )}
         </div>
@@ -239,9 +238,9 @@ export default function PlotPopup({
               type="button"
               className="pp-btn pp-btn-primary"
               onClick={onRedrawShape}
-              title="Xóa khung tạm hiện tại để chấm hoặc vẽ lại ranh giới thực tế của hộ trên ảnh vệ tinh"
+              title="Vẽ lại ranh giới thực tế của thửa trên ảnh vệ tinh"
             >
-              Vẽ lại hình dạng
+              Vẽ lại thửa
             </button>
           )}
           {onEditShape && (
@@ -251,7 +250,7 @@ export default function PlotPopup({
               onClick={onEditShape}
               title="Kéo dời các đỉnh ranh giới hiện có của thửa đất"
             >
-              Sửa hình dạng
+              Sửa ranh giới
             </button>
           )}
         </div>

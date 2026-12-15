@@ -38,8 +38,8 @@ export function compact<T extends Record<string, unknown>>(input: T): Partial<T>
   return Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined)) as Partial<T>;
 }
 
-/** Định dạng số kiểu Việt Nam, rỗng → "—". */
+/** Định dạng số kiểu Việt Nam, rỗng → "-". */
 export function formatVn(value: number | null | undefined, maximumFractionDigits = 1): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  if (value === null || value === undefined || Number.isNaN(value)) return "-";
   return value.toLocaleString("vi-VN", { maximumFractionDigits });
 }

@@ -47,7 +47,7 @@ export default function DraftForm({
             onClick={onResumeEdit}
             disabled={saving}
           >
-            Sửa lại ranh giới trên bản đồ
+            Sửa lại ranh giới
           </button>
         </div>
       )}
@@ -90,7 +90,7 @@ export default function DraftForm({
           />
         </label>
         <label className="map-field">
-          <span>Nguồn dữ liệu</span>
+          <span>Nguồn đo</span>
           <select
             value={form.source}
             onChange={(event) => onChange({ ...form, source: event.target.value as PlotSource })}

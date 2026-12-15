@@ -152,21 +152,6 @@ export default function PlotQuotasModal({
           </button>
         }
       >
-        <div
-          style={{
-            padding: "10px 14px",
-            borderRadius: "var(--r-md)",
-            background: "#f4f9f5",
-            border: "none",
-            fontSize: 12.5,
-            lineHeight: 1.5,
-            color: "#1e293b",
-            marginBottom: 14,
-          }}
-        >
-          Mỗi thửa đất GIS được Tổ Giám sát Cộng đồng Xã và Ban Kỹ thuật HTX kiểm đếm số cây cho trái đầu vụ để khóa trần sản lượng tối đa. Khi sản lượng góp vào các lô xuất khẩu chạm trần này, máy chủ tự động từ chối đóng góp vượt mức để ngăn chặn triệt để việc trà trộn sầu riêng ngoài vùng vào mã PUC.
-        </div>
-
         {summary && (
           <div
             style={{
@@ -182,13 +167,13 @@ export default function PlotQuotasModal({
               <strong style={{ fontSize: 16 }}>{summary.plotCount} thửa</strong>
             </div>
             <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: "var(--r-md)", background: "var(--bg-card, #f8f8f8)" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Tổng trần sản lượng vụ</div>
+              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Trần sản lượng vụ</div>
               <strong style={{ fontSize: 16, color: "#15803d" }}>
                 {(summary.totalMaxQuotaKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn
               </strong>
             </div>
             <div style={{ padding: "10px 12px", border: "none", boxShadow: "none", borderRadius: "var(--r-md)", background: "var(--bg-card, #f8f8f8)" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Lũy kế đã xuất lô</div>
+              <div style={{ fontSize: 11.5, color: "var(--text-muted)" }}>Sản lượng đã xuất</div>
               <strong style={{ fontSize: 16 }}>
                 {(summary.totalUsedKg / 1000).toLocaleString("vi-VN", { maximumFractionDigits: 2 })} tấn, {summary.utilizationPct}%
               </strong>
@@ -205,7 +190,7 @@ export default function PlotQuotasModal({
         <SearchFilterBar
           value={q}
           onChange={setQ}
-          placeholder="Tìm theo mã thửa, tên hộ, mã hộ hoặc mã vùng PUC…"
+          placeholder="Tìm mã thửa, tên hộ, mã vùng…"
           filterModalTitle="Lọc hạn ngạch"
           filters={[
             {
@@ -223,7 +208,7 @@ export default function PlotQuotasModal({
           trailing={
             canEdit ? (
               <button type="button" className="btn btn-primary" onClick={() => openForm("new")}>
-                Thẩm định thửa mới
+                Thêm hạn ngạch
               </button>
             ) : undefined
           }
@@ -243,12 +228,12 @@ export default function PlotQuotasModal({
           >
             <div style={{ fontWeight: 700, fontSize: 13.5, marginBottom: 10 }}>
               {editingQuota === "new"
-                ? `Thẩm định hạn ngạch sản lượng thửa mới, mùa vụ ${seasonYear}`
-                : `Cập nhật hạn ngạch thửa ${editingQuota.plotCode}, mùa vụ ${seasonYear}`}
+                ? `Thêm hạn ngạch mùa vụ ${seasonYear}`
+                : `Sửa hạn ngạch thửa ${editingQuota.plotCode}`}
             </div>
             <FormGrid>
               <SelectField
-                label="Hộ thành viên"
+                label="Nông hộ"
                 required
                 value={householdId || householdOptions[0]?.value || ""}
                 onChange={setHouseholdId}
@@ -256,7 +241,7 @@ export default function PlotQuotasModal({
                 error={fieldErrors.householdId}
               />
               <TextField
-                label="Mã thửa đất"
+                label="Mã thửa"
                 required
                 value={plotCode}
                 onChange={setPlotCode}
@@ -267,13 +252,13 @@ export default function PlotQuotasModal({
             </FormGrid>
             <FormGrid>
               <TextField
-                label="Mã số vùng trồng PUC"
+                label="Mã vùng trồng"
                 value={zoneCode}
                 onChange={setZoneCode}
                 maxLength={50}
               />
               <NumberField
-                label="Diện tích thửa tính bằng ha"
+                label="Diện tích, ha"
                 required
                 value={areaHa}
                 onChange={setAreaHa}
@@ -284,7 +269,7 @@ export default function PlotQuotasModal({
             </FormGrid>
             <FormGrid>
               <NumberField
-                label="Số cây đang cho trái"
+                label="Số cây cho trái"
                 required
                 value={treeCount}
                 onChange={setTreeCount}
@@ -293,25 +278,25 @@ export default function PlotQuotasModal({
                 error={fieldErrors.treeCount}
               />
               <NumberField
-                label="Trần sản lượng tối đa cả vụ tính bằng kg"
+                label="Trần sản lượng, kg"
                 required
                 value={maxQuotaKg}
                 onChange={setMaxQuotaKg}
                 min={50}
                 step={50}
-                hint="Gợi ý: ~100 - 130 kg/cây trưởng thành"
+                hint="Gợi ý: 100 - 130 kg mỗi cây"
                 error={fieldErrors.maxQuotaKg}
               />
             </FormGrid>
             <FormGrid>
               <TextField
-                label="Đơn vị thẩm định thực địa"
+                label="Đơn vị thẩm định"
                 value={assessedBy}
                 onChange={setAssessedBy}
                 maxLength={150}
               />
               <TextField
-                label="Ngày lập biên bản thẩm định"
+                label="Ngày thẩm định"
                 type="date"
                 value={assessedOn}
                 onChange={setAssessedOn}
@@ -321,7 +306,7 @@ export default function PlotQuotasModal({
               label="Ghi chú thẩm định"
               value={note}
               onChange={setNote}
-              placeholder="VD: Kiểm đếm thực tế vườn sầu riêng năm thứ 7, cây khỏe đồng đều"
+              placeholder="VD: Kiểm đếm thực tế vườn năm thứ 7"
               maxLength={280}
             />
             <FormError message={saveQuota.error} />
@@ -335,7 +320,7 @@ export default function PlotQuotasModal({
                 Hủy
               </button>
               <button type="submit" className="btn btn-primary btn-sm" disabled={saveQuota.pending}>
-                {saveQuota.pending ? "Đang lưu…" : "Lưu hạn ngạch thửa"}
+                {saveQuota.pending ? "Đang lưu…" : "Lưu hạn ngạch"}
               </button>
             </div>
           </form>
@@ -347,9 +332,9 @@ export default function PlotQuotasModal({
               <tr>
                 <th>Mã thửa</th>
                 <th>Hộ canh tác</th>
-                <th>Mã vùng PUC</th>
+                <th>Mã vùng</th>
                 <th>Quy mô</th>
-                <th>Đã xuất / Trần vụ</th>
+                <th>Đã xuất và trần</th>
                 <th>Tỷ lệ dùng</th>
                 <th>Thao tác</th>
               </tr>
@@ -360,7 +345,7 @@ export default function PlotQuotasModal({
                 loading={quotasApi.loading}
                 error={quotasApi.error}
                 empty={rows.length === 0}
-                emptyText="Chưa có dữ liệu hạn ngạch vùng trồng."
+                emptyText="Chưa có hạn ngạch thửa"
                 variant="pucSignboard"
                 onRetry={quotasApi.refresh}
               />

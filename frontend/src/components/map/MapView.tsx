@@ -1346,7 +1346,7 @@ export default function MapView({
         />
       )}
 
-      {loading && <LoadingToastBridge label="Đang tải dữ liệu thửa…" />}
+      {loading && <LoadingToastBridge label="Đang tải thửa đất…" />}
 
       {showPanel && (
         <aside

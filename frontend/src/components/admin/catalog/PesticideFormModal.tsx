@@ -71,8 +71,8 @@ export default function PesticideFormModal({
         <TextField label="Hoạt chất" required value={activeIngredient} onChange={setActiveIngredient} maxLength={100} />
         <TextField label="Hàm lượng" value={concentration} onChange={setConcentration} maxLength={50} placeholder="VD: 250 g/l" />
         <TextField label="Nhà sản xuất" value={manufacturer} onChange={setManufacturer} maxLength={100} />
-        <NumberField label="MRL (mg/kg)" value={mrl} onChange={setMrl} min={0} />
-        <NumberField label="Thời gian cách ly (ngày)" value={isolation} onChange={setIsolation} min={0} step={1} />
+        <NumberField label="Ngưỡng dư lượng, mg/kg" value={mrl} onChange={setMrl} min={0} />
+        <NumberField label="Số ngày cách ly" value={isolation} onChange={setIsolation} min={0} step={1} />
         <SelectField
           label="Trạng thái"
           required
