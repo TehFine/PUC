@@ -10,7 +10,8 @@ import {
   matchesJurisdiction,
   villageScope,
 } from "../common/crud/village-scope";
-import { camelRows } from "../common/sql/rows";
+import { camelRows, publicAttachmentUrlSql } from "../common/sql/rows";
+import { hasPublicColumn } from "../common/sql/schema-cache";
 import { DatabaseService } from "../database/database.service";
 
 export type NotificationKind =
@@ -29,6 +30,14 @@ export interface NotificationInput {
   body?: string | null;
   /** Đường dẫn trong ứng dụng, ví dụ `/portal?tab=inspection`. */
   link?: string | null;
+  householdId?: number | null;
+}
+
+export interface NotificationHouseholdActorMeta {
+  householdId: number | null;
+  householdCode: string | null;
+  householdName: string | null;
+  householdAvatarUrl: string | null;
 }
 
 export interface RealtimeNotificationItem {
@@ -39,6 +48,10 @@ export interface RealtimeNotificationItem {
   link: string | null;
   readAt: null;
   createdAt: string;
+  householdId?: number | null;
+  householdCode?: string | null;
+  householdName?: string | null;
+  householdAvatarUrl?: string | null;
 }
 
 export type SessionRevokedReason = "remote_logout" | "security";
@@ -443,8 +456,18 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
     try {
       const [hhRes, staffRes] = await Promise.all([
-        this.db.query<{ village_id: number | null; village_name: string | null }>(
-          `SELECT h.village_id, v.name AS village_name
+        this.db.query<{
+          id: number;
+          code: string | null;
+          name: string | null;
+          village_id: number | null;
+          village_name: string | null;
+          avatar_url: string | null;
+        }>(
+          `SELECT h.id, h.code, h.name, h.village_id, v.name AS village_name,
+                  ${publicAttachmentUrlSql(
+                    "COALESCE(h.avatar_id, (SELECT u_av.avatar_id FROM users u_av WHERE u_av.household_id = h.id AND u_av.avatar_id IS NOT NULL ORDER BY u_av.id ASC LIMIT 1))",
+                  )} AS avatar_url
            FROM households h
            LEFT JOIN villages v ON v.id = h.village_id
            WHERE h.id = $1`,
@@ -503,6 +526,12 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       await this.insert(
         `SELECT unnest($5::bigint[]) AS id`,
         [input.kind, input.title, input.body ?? null, input.link ?? null, recipientIds],
+        {
+          householdId: Number(hh.id),
+          householdCode: hh.code ?? null,
+          householdName: hh.name ?? null,
+          householdAvatarUrl: hh.avatar_url ?? null,
+        },
       );
     } catch (error) {
       this.logger.error(`Không gửi được thông báo giám sát: ${error instanceof Error ? error.message : String(error)}`);
@@ -666,30 +695,70 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
+    const hasHouseholdCol = await hasPublicColumn(this.db, "notifications", "household_id");
+    const includeHouseholdActor =
+      hasHouseholdCol && (typeof userOrId === "number" || userOrId.role !== "farmer");
+
     // Tải song song tối đa $2 thông báo chưa đọc mới nhất, 100 thông báo vừa đọc gần nhất cùng tổng đếm thực tế toàn bảng
     const [listRes, countsRes] = await Promise.all([
       this.db.query(
-        `WITH unread_part AS (
-           SELECT id, kind, title, body, link, read_at, created_at
-           FROM notifications
-           WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
-           ORDER BY created_at DESC, id DESC
-           LIMIT $2
-         ),
-         read_part AS (
-           SELECT id, kind, title, body, link, read_at, created_at
-           FROM notifications
-           WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
-           ORDER BY COALESCE(read_at, created_at) DESC, id DESC
-           LIMIT 100
-         )
-         SELECT id, kind, title, body, link, read_at, created_at
-         FROM (
-           SELECT * FROM unread_part
-           UNION ALL
-           SELECT * FROM read_part
-         ) combined
-         ORDER BY created_at DESC, id DESC`,
+        includeHouseholdActor
+          ? `WITH unread_part AS (
+               SELECT id, kind, title, body, link, household_id, read_at, created_at
+               FROM notifications
+               WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
+               ORDER BY created_at DESC, id DESC
+               LIMIT $2
+             ),
+             read_part AS (
+               SELECT id, kind, title, body, link, household_id, read_at, created_at
+               FROM notifications
+               WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
+               ORDER BY COALESCE(read_at, created_at) DESC, id DESC
+               LIMIT 100
+             )
+             SELECT
+               combined.id,
+               combined.kind,
+               combined.title,
+               combined.body,
+               combined.link,
+               combined.read_at,
+               combined.created_at,
+               h.id AS household_id,
+               h.code AS household_code,
+               h.name AS household_name,
+               ${publicAttachmentUrlSql(
+                 "COALESCE(h.avatar_id, (SELECT u_av.avatar_id FROM users u_av WHERE u_av.household_id = h.id AND u_av.avatar_id IS NOT NULL ORDER BY u_av.id ASC LIMIT 1))",
+               )} AS household_avatar_url
+             FROM (
+               SELECT * FROM unread_part
+               UNION ALL
+               SELECT * FROM read_part
+             ) combined
+             LEFT JOIN households h ON h.id = combined.household_id
+             ORDER BY combined.created_at DESC, combined.id DESC`
+          : `WITH unread_part AS (
+               SELECT id, kind, title, body, link, read_at, created_at
+               FROM notifications
+               WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
+               ORDER BY created_at DESC, id DESC
+               LIMIT $2
+             ),
+             read_part AS (
+               SELECT id, kind, title, body, link, read_at, created_at
+               FROM notifications
+               WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
+               ORDER BY COALESCE(read_at, created_at) DESC, id DESC
+               LIMIT 100
+             )
+             SELECT id, kind, title, body, link, read_at, created_at
+             FROM (
+               SELECT * FROM unread_part
+               UNION ALL
+               SELECT * FROM read_part
+             ) combined
+             ORDER BY created_at DESC, id DESC`,
         [userId, limit],
       ),
       this.db.query<{ unread_cnt: number; read_cnt: number }>(
@@ -862,16 +931,21 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         }
       }
 
+      const hasHouseholdCol = await hasPublicColumn(this.db, "notifications", "household_id");
+      const hhColSql = hasHouseholdCol ? ", household_id" : "";
+      const apprHhSql = hasHouseholdCol ? ",\n             a.household_id" : "";
+      const violHhSql = hasHouseholdCol ? ",\n             v.household_id" : "";
+
       // Gộp các bước đồng bộ thông báo quản trị vào 1 câu lệnh CTE trên 1 kết nối CSDL duy nhất
       await this.db.query(
         `WITH ins_appr AS (
-           INSERT INTO notifications (user_id, kind, title, body, link, created_at)
+           INSERT INTO notifications (user_id, kind, title, body, link${hhColSql}, created_at)
            SELECT
              $1,
              'approval',
              'Hồ sơ chờ duyệt: ' || a.code || ' - ' || a.applicant_name,
              a.request_type || ' - Nộp ngày ' || to_char(a.submitted_on, 'DD/MM/YYYY'),
-             '/admin?section=approval&id=' || a.id,
+             '/admin?section=approval&id=' || a.id${apprHhSql},
              COALESCE(a.created_at, a.submitted_on::timestamptz, now())
            FROM approvals a
            WHERE $2::boolean
@@ -883,13 +957,13 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
            ORDER BY a.submitted_on ASC, a.id ASC
          ),
          ins_viol AS (
-           INSERT INTO notifications (user_id, kind, title, body, link, created_at)
+           INSERT INTO notifications (user_id, kind, title, body, link${hhColSql}, created_at)
            SELECT
              $1,
              'violation',
              'Cảnh báo vi phạm: ' || v.title,
              v.household_label || COALESCE(' - Thửa ' || v.plot_code, '') || COALESCE(' - ' || v.description, ''),
-             '/admin?section=journal&violationId=' || v.id,
+             '/admin?section=journal&violationId=' || v.id${violHhSql},
              COALESCE(v.detected_on::timestamptz, now())
            FROM violations v
            WHERE $3::boolean
@@ -1049,8 +1123,20 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     return { ok: true, deleted: res.rowCount ?? 0 };
   }
 
-  private async insert(recipientsSql: string, params: unknown[]) {
+  private async insert(
+    recipientsSql: string,
+    params: unknown[],
+    actorMeta?: NotificationHouseholdActorMeta,
+  ) {
     try {
+      const hasHouseholdCol =
+        actorMeta?.householdId !== undefined && actorMeta.householdId !== null
+          ? await hasPublicColumn(this.db, "notifications", "household_id")
+          : false;
+      const insertParams = hasHouseholdCol ? [...params, actorMeta!.householdId] : params;
+      const hhColSql = hasHouseholdCol ? ", household_id" : "";
+      const hhValSql = hasHouseholdCol ? `, $${params.length + 1}::bigint` : "";
+
       const inserted = await this.db.query<{
         user_id: number;
         id: number;
@@ -1060,10 +1146,10 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         link: string | null;
         created_at: Date | string;
       }>(
-        `INSERT INTO notifications (user_id, kind, title, body, link)
-         SELECT DISTINCT r.id, $1, $2, $3, $4 FROM (${recipientsSql}) r
+        `INSERT INTO notifications (user_id, kind, title, body, link${hhColSql})
+         SELECT DISTINCT r.id, $1, $2, $3, $4${hhValSql} FROM (${recipientsSql}) r
          RETURNING user_id, id, kind, title, body, link, created_at`,
-        params,
+        insertParams,
       );
       for (const row of inserted.rows) {
         const uid = Number(row.user_id);
@@ -1080,6 +1166,14 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
             readAt: null,
             createdAt:
               row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+            ...(actorMeta
+              ? {
+                  householdId: actorMeta.householdId,
+                  householdCode: actorMeta.householdCode,
+                  householdName: actorMeta.householdName,
+                  householdAvatarUrl: actorMeta.householdAvatarUrl,
+                }
+              : {}),
           },
         });
       }

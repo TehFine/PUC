@@ -25,8 +25,8 @@ const USERS = {
 
 const TINY_JPEG = Buffer.from(
   "ffd8ffdb004300" +
-    "08".repeat(64) +
-    "ffc0000b080001000101011100ffc40014000100000000000000000000000000000000ffc40014100100000000000000000000000000000000ffda0008010100003f003fffd9",
+  "08".repeat(64) +
+  "ffc0000b080001000101011100ffc40014000100000000000000000000000000000000ffc40014100100000000000000000000000000000000ffda0008010100003f003fffd9",
   "hex",
 );
 
@@ -235,8 +235,8 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
     let createdPlotCode = "";
     let registeredPendingUserId = 0;
     const origHh1 = (
-      await db.query<{ plot_count: number; area_ha: string }>(
-        "SELECT plot_count, area_ha::text FROM households WHERE id = 1",
+      await db.query<{ plot_count: number; area_ha: string; avatar_id: number | null }>(
+        "SELECT plot_count, area_ha::text, avatar_id FROM households WHERE id = 1",
       )
     ).rows[0];
 
@@ -251,7 +251,21 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       expect(htxEvents.some((e) => e.type === "notification")).toBe(false);
       expect(villageEvents.some((e) => e.type === "notification")).toBe(false);
 
-      // 1b. Nông hộ ghi nhật ký canh tác -> cả Cán bộ HTX và Cán bộ Thôn 1 nhận thông báo SSE tức thì
+      // 1b. Nông hộ có avatar tròn ghi nhật ký canh tác -> Cán bộ HTX và Cán bộ Thôn 1 nhận thông báo SSE + API kèm avatar trực tiếp của hộ
+      const avatarUploadRes = await farmerSession.agent
+        .post("/api/uploads")
+        .field("purpose", "avatar")
+        .attach("file", TINY_JPEG, "household-avatar-rt.jpg");
+      expect(avatarUploadRes.status).toBe(201);
+      const setAvatarRes = await farmerSession.agent
+        .patch("/api/portal/profile/avatar")
+        .send({ avatarId: avatarUploadRes.body.id });
+      expect(setAvatarRes.status).toBe(200);
+      const expectedAvatarUrl = String(setAvatarRes.body.avatarUrl || "");
+      expect(expectedAvatarUrl.length).toBeGreaterThan(0);
+
+      htxEvents.length = 0;
+      villageEvents.length = 0;
       const jPhotoRes = await farmerSession.agent
         .post("/api/uploads")
         .field("purpose", "journal")
@@ -267,14 +281,37 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       });
       expect(journalRes.status).toBe(201);
       createdJournalId = Number(journalRes.body.id);
-      expect(
-        htxEvents.some(
-          (e) => e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",
-        ),
-      ).toBe(true);
+
+      const htxDiaryPush = htxEvents.find(
+        (e): e is Extract<RealtimeStreamEvent, { type: "notification" }> =>
+          e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",
+      );
+      expect(htxDiaryPush).toBeDefined();
+      expect(Number(htxDiaryPush?.item.householdId)).toBe(1);
+      expect(htxDiaryPush?.item.householdAvatarUrl).toBe(expectedAvatarUrl);
+      expect(typeof htxDiaryPush?.item.householdName).toBe("string");
+
+      const htxNotifListRes = await htxSession.agent.get("/api/notifications");
+      expect(htxNotifListRes.status).toBe(200);
+      const listedDiaryNotif = (
+        htxNotifListRes.body.data as Array<{
+          id: number;
+          householdId?: number | null;
+          householdName?: string | null;
+          householdAvatarUrl?: string | null;
+        }>
+      ).find((n) => Number(n.id) === Number(htxDiaryPush?.item.id));
+      expect(listedDiaryNotif).toBeDefined();
+      expect(Number(listedDiaryNotif?.householdId)).toBe(1);
+      expect(listedDiaryNotif?.householdAvatarUrl).toBe(expectedAvatarUrl);
+
       expect(
         villageEvents.some(
-          (e) => e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",
+          (e) =>
+            e.type === "notification" &&
+            e.item.kind === "protocol" &&
+            e.item.link === "/admin?section=journal" &&
+            e.item.householdAvatarUrl === expectedAvatarUrl,
         ),
       ).toBe(true);
 
@@ -541,7 +578,12 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
           ]);
         }
       }
-      await db.query("UPDATE households SET public_trace_consent = false WHERE id = 1");
+      await db.query("UPDATE households SET public_trace_consent = false, avatar_id = $1 WHERE id = 1", [
+        origHh1?.avatar_id ?? null,
+      ]);
+      await db.query("UPDATE users SET avatar_id = $1 WHERE household_id = 1", [
+        origHh1?.avatar_id ?? null,
+      ]);
       if (registeredPendingUserId) {
         await db.query("DELETE FROM users WHERE id = $1 AND status = 'pending'", [
           registeredPendingUserId,
