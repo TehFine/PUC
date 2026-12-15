@@ -71,7 +71,7 @@ export function TraceTopbar({ lang }: { lang: TraceLang }) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/newlogo.png"
+            src="/logo/newlogo.png"
             alt=""
             width={22}
             height={22}

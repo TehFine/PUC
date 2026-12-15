@@ -7,13 +7,13 @@ export default function NotFoundPage() {
       <picture className="puc-err-state-bg">
         <source
           media="(min-width: 901px)"
-          srcSet="/error-404-v3-desktop.webp"
+          srcSet="/404/error-404-v3-desktop.webp"
           type="image/webp"
           width={1920}
           height={1080}
         />
         <img
-          src="/error-404-v3-mobile.webp"
+          src="/404/error-404-v3-mobile.webp"
           alt=""
           width={1080}
           height={1920}

@@ -69,6 +69,14 @@ function buildPublicCandidateSet() {
     }
   }
 
+  const fillIconDir = path.join(PUBLIC_DIR, "fill_icon");
+  if (fs.existsSync(fillIconDir)) {
+    for (const entry of fs.readdirSync(fillIconDir, { withFileTypes: true })) {
+      if (!entry.isFile() || !/\.(svg|png)$/i.test(entry.name)) continue;
+      validPublicPaths.add(`/fill_icon/${entry.name}`);
+    }
+  }
+
   return validPublicPaths;
 }
 
@@ -89,7 +97,7 @@ function walkSourceFiles(dir, out = []) {
 function scanReferencedIcons(validPublicPaths) {
   const referenced = new Set();
   const sourceFiles = walkSourceFiles(SRC_DIR);
-  const directPathRegex = /(?:["'(])(\/(?:icons\/)?[A-Za-z0-9_-]+\.(?:png|svg))(?:\?[^"')\s]+)?(?:["')])/g;
+  const directPathRegex = /(?:["'(])(\/(?:(?:icons|fill_icon)\/)?[A-Za-z0-9_-]+\.(?:png|svg))(?:\?[^"')\s]+)?(?:["')])/g;
 
   for (const filePath of sourceFiles) {
     const content = fs.readFileSync(filePath, "utf8");

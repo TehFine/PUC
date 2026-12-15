@@ -713,7 +713,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
             onClick={() => resetOverlayHistoryOnRouteLeave()}
           >
             <span className="pt-brand-mark" aria-hidden="true">
-              <Image src="/newlogo.png" alt="" width={32} height={32} />
+              <Image src="/logo/newlogo.png" alt="" width={32} height={32} />
             </span>
             <div className="pt-brand-text">
               <strong>HTX Cư Né</strong>

@@ -7,22 +7,22 @@ export const SPRAY_ACTIVITY_NAME = "Phun thuốc BVTV";
 export const FERTILIZE_ACTIVITY_NAME = "Bón phân";
 
 export const JOURNAL_ACTIVITY_ICONS: Record<string, string> = {
-  "Tưới nước": "/watering.png",
-  "Bón phân": "/npk.png",
-  "Phun thuốc BVTV": "/pest-control.png",
-  "Làm đất, cải tạo": "/gardening-tools.png",
-  "Ra hoa, nuôi đọt": "/flowerTakeCare.png",
-  "Thụ phấn": "/nectar.png",
-  "Tỉa cành, tỉa trái": "/pruning-shears.png",
-  "Bao trái": "/packaging.png",
-  "Cắt cỏ, dọn vườn": "/lawnmower.png",
-  "Thu hoạch": "/harvesting.png",
+  "Tưới nước": "/fill_icon/watering.png",
+  "Bón phân": "/fill_icon/npk.png",
+  "Phun thuốc BVTV": "/fill_icon/pest-control.png",
+  "Làm đất, cải tạo": "/fill_icon/gardening-tools.png",
+  "Ra hoa, nuôi đọt": "/fill_icon/flowerTakeCare.png",
+  "Thụ phấn": "/fill_icon/nectar.png",
+  "Tỉa cành, tỉa trái": "/fill_icon/pruning-shears.png",
+  "Bao trái": "/fill_icon/packaging.png",
+  "Cắt cỏ, dọn vườn": "/fill_icon/lawnmower.png",
+  "Thu hoạch": "/fill_icon/harvesting.png",
   "Khác": "/note.png",
-  "Làm đất & Cải tạo đất": "/gardening-tools.png",
-  "Xử lý ra hoa & Nuôi đọt": "/flowerTakeCare.png",
-  "Tỉa cành & Tỉa quả non": "/pruning-shears.png",
-  "Bao trái sầu riêng": "/packaging.png",
-  "Cắt cỏ & Dọn vườn": "/lawnmower.png",
+  "Làm đất & Cải tạo đất": "/fill_icon/gardening-tools.png",
+  "Xử lý ra hoa & Nuôi đọt": "/fill_icon/flowerTakeCare.png",
+  "Tỉa cành & Tỉa quả non": "/fill_icon/pruning-shears.png",
+  "Bao trái sầu riêng": "/fill_icon/packaging.png",
+  "Cắt cỏ & Dọn vườn": "/fill_icon/lawnmower.png",
 };
 
 /**

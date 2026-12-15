@@ -118,7 +118,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:folder(diseases|pesticides|fertilizers|varieties|training|stages|fonts|icons|activities)/:path*",
+        source: "/:folder(404|diseases|pesticides|fertilizers|fill_icon|notifications_icon|varieties|training|stages|fonts|icons|activities)/:path*",
         headers: immutableAssetHeaders,
       },
       {
@@ -126,6 +126,14 @@ const nextConfig: NextConfig = {
         headers: [
           ...immutableAssetHeaders.filter((h) => h.key !== "Cross-Origin-Resource-Policy"),
           { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        ],
+      },
+      {
+        source: "/logo/:path*",
+        headers: [
+          ...securityHeaders.filter((h) => h.key !== "Cross-Origin-Resource-Policy"),
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
         ],
       },
       {
@@ -152,7 +160,13 @@ const nextConfig: NextConfig = {
     const rawApiUrl =
       process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000";
     const normalizedApiUrl = rawApiUrl.trim().replace(/\/+$/, "").replace(/\/api$/i, "");
-    return [{ source: "/api/:path*", destination: `${normalizedApiUrl}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${normalizedApiUrl}/api/:path*` },
+      {
+        source: "/:brand(favicon\\.ico|icon\\.png|icon-48\\.png|icon-192\\.png|apple-touch-icon\\.png|newlogo\\.png)",
+        destination: "/logo/:brand",
+      },
+    ];
   },
 };
 

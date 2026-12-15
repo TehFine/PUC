@@ -245,7 +245,7 @@ export default function MapModeControl({
               onOpenOverview();
             }}
           >
-            <PublicIcon src="/pie-chart.png" size={20} />
+            <PublicIcon src="/fill_icon/pie-chart.png" size={20} />
           </button>
         </div>
       )}
@@ -271,7 +271,7 @@ export default function MapModeControl({
           onClick={toggleDrawMenu}
           onKeyDown={(e) => handleTriggerKeyDown("draw", e)}
         >
-          <PublicIcon src="/pendraw.png" size={20} />
+          <PublicIcon src="/fill_icon/pendraw.png" size={20} />
         </button>
 
         {drawOpen && (
@@ -322,7 +322,7 @@ export default function MapModeControl({
           onClick={() => setOpenMenu((prev) => (prev === "layer" ? null : "layer"))}
           onKeyDown={(e) => handleTriggerKeyDown("layer", e)}
         >
-          <PublicIcon src="/mapmode.png" size={20} />
+          <PublicIcon src="/fill_icon/mapmode.png" size={20} />
         </button>
 
         {layerOpen && (

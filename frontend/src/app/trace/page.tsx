@@ -400,7 +400,7 @@ export default function TraceLookupPage() {
       <header className="sw-trace-topbar">
         <div className="sw-trace-topbar-inner">
           <Link href={INTRO_PATH} className="sw-trace-brand">
-            <Image src="/newlogo.png" alt="" width={22} height={22} className="eh-brand-logo" />
+            <Image src="/logo/newlogo.png" alt="" width={22} height={22} className="eh-brand-logo" />
             <span>HTX Cư Né</span>
           </Link>
 

@@ -573,7 +573,7 @@ export default function FieldAuditGpsCheckCard({
         <div className="tr-doc-logo-box" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/newlogo.png"
+            src="/logo/newlogo.png"
             alt=""
             width={26}
             height={26}

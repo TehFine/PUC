@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       images: [
         `${SITE_URL}/landing/real-hero-cune.jpg`,
         `${SITE_URL}/landing/cune-orchard-village.jpg`,
-        `${SITE_URL}/newlogo.png`,
+        `${SITE_URL}/logo/newlogo.png`,
       ],
     },
     {

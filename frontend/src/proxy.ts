@@ -79,6 +79,6 @@ export const config = {
      * - /api/* (proxy sang backend, đã có helmet)
      * - tệp tĩnh đã băm của Next.js, ảnh tối ưu, Service Worker, manifest và đúng các thư mục/tệp tĩnh thực sự trong public/
      */
-    "/((?!api/|_next/static/|_next/image/|favicon\\.ico$|sw\\.js$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|(?:icon-48|icon-192|apple-touch-icon|newlogo)\\.(?:png|svg|webp|ico)$|(?:diseases|pesticides|fertilizers|varieties|training|landing|stages|fonts|icons)/.+\\.(?:png|svg|webp|ico|jpg|jpeg|avif|woff2?)$).*)",
+    "/((?!api/|_next/static/|_next/image/|favicon\\.ico$|sw\\.js$|manifest\\.webmanifest$|robots\\.txt$|sitemap\\.xml$|(?:icon-48|icon-192|apple-touch-icon|newlogo)\\.(?:png|svg|webp|ico)$|(?:404|activities|diseases|pesticides|fertilizers|fill_icon|varieties|training|landing|logo|notifications_icon|stages|fonts|icons)/.+\\.(?:png|svg|webp|ico|jpg|jpeg|avif|woff2?)$).*)",
   ],
 };

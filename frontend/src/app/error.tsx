@@ -83,13 +83,13 @@ export default function GlobalErrorPage({
       <picture className="puc-err-state-bg">
         <source
           media="(min-width: 901px)"
-          srcSet="/error-conn-v3-desktop.webp"
+          srcSet="/404/error-conn-v3-desktop.webp"
           type="image/webp"
           width={1920}
           height={1080}
         />
         <img
-          src="/error-conn-v3-mobile.webp"
+          src="/404/error-conn-v3-mobile.webp"
           alt=""
           width={1080}
           height={1920}

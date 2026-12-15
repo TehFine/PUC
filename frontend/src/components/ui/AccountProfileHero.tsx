@@ -111,7 +111,7 @@ export function AccountProfileHero({
             >
               <span className="pt-profile-hero-btn-circle" aria-hidden="true">
                 <PublicIcon
-                  src={publicConsent ? "/unlock.png" : "/lock.png"}
+                  src={publicConsent ? "/fill_icon/unlock.png" : "/fill_icon/lock.png"}
                   size={19}
                   color={publicConsent ? "#14372f" : "#ffffff"}
                 />

@@ -108,8 +108,8 @@ export function buildHomeStructuredDataJson(): string {
         logo: {
           "@type": "ImageObject",
           "@id": `${SITE_URL}/#logo`,
-          url: `${SITE_URL}/newlogo.png`,
-          contentUrl: `${SITE_URL}/newlogo.png`,
+          url: `${SITE_URL}/logo/newlogo.png`,
+          contentUrl: `${SITE_URL}/logo/newlogo.png`,
           width: 512,
           height: 512,
           caption: "Biểu trưng Hợp tác xã Cư Né - Vùng trồng sầu riêng Krông Búk, Đắk Lắk",
@@ -117,7 +117,7 @@ export function buildHomeStructuredDataJson(): string {
         image: [
           `${SITE_URL}/landing/real-hero-cune.jpg`,
           `${SITE_URL}/landing/cune-orchard-village.jpg`,
-          `${SITE_URL}/newlogo.png`,
+          `${SITE_URL}/logo/newlogo.png`,
         ],
         description:
           "Hợp tác xã Kinh doanh - Dịch vụ Tổng hợp Cư Né (HTX Cư Né - HTX Cune) quản lý vùng trồng sầu riêng liên kết chuẩn VietGAP, nhật ký canh tác điện tử, kiểm nghiệm an toàn và truy xuất nguồn gốc QR xuất khẩu chính ngạch tại xã Krông Búk, tỉnh Đắk Lắk.",

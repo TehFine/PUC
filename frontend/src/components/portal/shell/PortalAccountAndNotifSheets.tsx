@@ -518,7 +518,7 @@ export function PortalProfileDrawerSheet({
                 title={t("Về trang giới thiệu HTX Cư Né")}
               >
                 <span className="pt-profile-action-icon" aria-hidden="true">
-                  <Image src="/newlogo.png" alt="" width={24} height={24} />
+                  <Image src="/logo/newlogo.png" alt="" width={24} height={24} />
                 </span>
                 <span className="pt-profile-action-title">{t("Trang giới thiệu HTX")}</span>
                 <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />
