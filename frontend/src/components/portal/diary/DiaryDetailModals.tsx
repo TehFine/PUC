@@ -109,20 +109,6 @@ export function JournalDetailModal({
           <dt className="pt-detail-cell-label">Mã nhật ký</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>NK-{entry.id}</dd>
         </div>
-        <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
-          <dd className="pt-detail-cell-value">
-            <FieldTrustBadge
-              trustLevel={entry.trustLevel}
-              trustFlags={entry.trustFlags}
-              gpsVerified={entry.gpsVerified}
-              signboardQrVerified={entry.signboardQrVerified}
-              offlineQueued={entry.offlineQueued}
-              captureSource={entry.captureSource}
-              compact
-            />
-          </dd>
-        </div>
         {(Boolean(entry.updatedByName) || (entry.editCount ?? 0) > 0) && (
           <>
             <div className="pt-detail-cell">
@@ -153,14 +139,6 @@ export function JournalDetailModal({
             )}
           </>
         )}
-        {trustInfo.evidenceNotes.length > 0 && (
-          <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Chi tiết xác thực</dt>
-            <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
-              {trustInfo.evidenceNotes.join(", ")}
-            </dd>
-          </div>
-        )}
         {entry.lateReason && entry.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
             <dt className="pt-detail-cell-label">Lý do ghi muộn</dt>
@@ -189,6 +167,30 @@ export function JournalDetailModal({
               </div>
             )}
           </>
+        )}
+        <div className="pt-detail-cell">
+          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
+          <dd className="pt-detail-cell-value">
+            <FieldTrustBadge
+              trustLevel={entry.trustLevel}
+              trustFlags={entry.trustFlags}
+              gpsVerified={entry.gpsVerified}
+              signboardQrVerified={entry.signboardQrVerified}
+              offlineQueued={entry.offlineQueued}
+              captureSource={entry.captureSource}
+              compact
+            />
+          </dd>
+        </div>
+        {trustInfo.evidenceNotes.length > 0 && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Đối chiếu</dt>
+            <dd className="pt-detail-cell-value is-stacked">
+              {trustInfo.evidenceNotes.map((note) => (
+                <span key={note}>{note}</span>
+              ))}
+            </dd>
+          </div>
         )}
       </dl>
 
@@ -325,14 +327,18 @@ export function SprayDetailModal({
           </dd>
         </div>
         <div className="pt-detail-cell">
+          <dt className="pt-detail-cell-label">Thửa đất</dt>
+          <dd className="pt-detail-cell-value">
+            {record.plotCode ? `Thửa ${record.plotCode}` : "Toàn vườn"}
+          </dd>
+        </div>
+        <div className="pt-detail-cell">
           <dt className="pt-detail-cell-label">Liều lượng</dt>
           <dd className="pt-detail-cell-value">{record.dose}</dd>
         </div>
         <div className="pt-detail-cell">
           <dt className="pt-detail-cell-label">Diện tích phun</dt>
-          <dd className="pt-detail-cell-value">
-            {record.areaHa} ha{record.plotCode ? ` - Thửa ${record.plotCode}` : " - Toàn vườn"}
-          </dd>
+          <dd className="pt-detail-cell-value">{record.areaHa} ha</dd>
         </div>
         <div className="pt-detail-cell">
           <dt className="pt-detail-cell-label">Thời gian cách ly</dt>
@@ -342,20 +348,6 @@ export function SprayDetailModal({
           <dt className="pt-detail-cell-label">Ngày được thu hái</dt>
           <dd className="pt-detail-cell-value" style={{ fontVariantNumeric: "tabular-nums" }}>
             {safeDateIso ? formatDate(safeDateIso) : formatDate(record.sprayedOn)}
-          </dd>
-        </div>
-        <div className="pt-detail-cell">
-          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
-          <dd className="pt-detail-cell-value">
-            <FieldTrustBadge
-              trustLevel={record.trustLevel}
-              trustFlags={record.trustFlags}
-              gpsVerified={record.gpsVerified}
-              signboardQrVerified={record.signboardQrVerified}
-              offlineQueued={record.offlineQueued}
-              captureSource={record.captureSource}
-              compact
-            />
           </dd>
         </div>
         {record.recordedByRole && (
@@ -394,14 +386,6 @@ export function SprayDetailModal({
             )}
           </>
         )}
-        {sprayTrustInfo.evidenceNotes.length > 0 && (
-          <div className="pt-detail-cell">
-            <dt className="pt-detail-cell-label">Chi tiết xác thực</dt>
-            <dd className="pt-detail-cell-value" style={{ fontSize: 13, lineHeight: 1.48 }}>
-              {sprayTrustInfo.evidenceNotes.join(", ")}
-            </dd>
-          </div>
-        )}
         {record.lateReason && record.lateReason !== "Khai báo bổ sung sau thời điểm thực hiện" && (
           <div className="pt-detail-cell">
             <dt className="pt-detail-cell-label">Lý do ghi muộn</dt>
@@ -430,6 +414,30 @@ export function SprayDetailModal({
               </div>
             )}
           </>
+        )}
+        <div className="pt-detail-cell">
+          <dt className="pt-detail-cell-label">Độ tin cậy</dt>
+          <dd className="pt-detail-cell-value">
+            <FieldTrustBadge
+              trustLevel={record.trustLevel}
+              trustFlags={record.trustFlags}
+              gpsVerified={record.gpsVerified}
+              signboardQrVerified={record.signboardQrVerified}
+              offlineQueued={record.offlineQueued}
+              captureSource={record.captureSource}
+              compact
+            />
+          </dd>
+        </div>
+        {sprayTrustInfo.evidenceNotes.length > 0 && (
+          <div className="pt-detail-cell">
+            <dt className="pt-detail-cell-label">Đối chiếu</dt>
+            <dd className="pt-detail-cell-value is-stacked">
+              {sprayTrustInfo.evidenceNotes.map((note) => (
+                <span key={note}>{note}</span>
+              ))}
+            </dd>
+          </div>
         )}
       </dl>
 

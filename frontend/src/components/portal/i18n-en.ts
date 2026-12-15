@@ -1516,6 +1516,7 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Số lần sửa": "Edit count",
   "Giờ chỉnh sửa": "Edited at",
   "Chi tiết xác thực": "Verification details",
+  "Đối chiếu": "Cross-check",
   "Tọa độ GPS": "GPS coordinates",
   "Vị trí vườn": "Boundary check",
   "Trong ranh giới thửa": "Inside plot boundary",

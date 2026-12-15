@@ -2148,6 +2148,7 @@ const EXACT_MAP: Record<string, string> = {
   "Số lần sửa": "修改次数",
   "Giờ chỉnh sửa": "修改时间",
   "Chi tiết xác thực": "实地核验明细",
+  "Đối chiếu": "核对明细",
   "Tọa độ GPS": "GPS 坐标",
   "Vị trí vườn": "地块边界核对",
   "Trong ranh giới thửa": "位于地块边界内",
