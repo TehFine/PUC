@@ -384,13 +384,18 @@
   align-items: center;
 }
 
+.admin-detail-list-row:has(.is-stacked) {
+  align-items: flex-start;
+}
+
 .admin-detail-list-label {
   flex: 0 0 auto;
   max-width: 48%;
+  margin: 0;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.42;
-  color: #6e7471;
+  color: #86868b;
   letter-spacing: -0.006em;
   text-align: left;
 }
@@ -399,15 +404,22 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: 68%;
-  margin-left: auto;
+  margin: 0 0 0 auto;
   font-size: 14.5px;
-  font-weight: 650;
+  font-weight: 600;
   line-height: 1.42;
-  color: var(--ink, #14372f);
+  color: #121212;
   text-align: right;
   overflow-wrap: anywhere;
   word-break: break-word;
   font-variant-numeric: tabular-nums;
+}
+
+.admin-detail-list-value.is-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
 }
 
 .admin-detail-list-value>.badge+.badge {
@@ -848,9 +860,9 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 
 .admin-detail-list-value.is-code {
   font-family: var(--font-num-stack);
-  font-weight: 700;
-  color: #256b45;
-  letter-spacing: 0.015em;
+  font-weight: 600;
+  color: #121212;
+  letter-spacing: 0.01em;
 }
 
 /* ─── VIOLATIONS ──────────────────────────────── */

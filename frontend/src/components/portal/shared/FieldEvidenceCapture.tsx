@@ -152,7 +152,7 @@ export function FieldTrustBadge({
   });
 
   const color =
-    info.tone === "ok" ? "#15803d" : info.tone === "warn" ? "#9a6712" : "#14372f";
+    info.tone === "ok" ? "#15803d" : info.tone === "warn" ? "#9a6712" : "#121212";
 
   return (
     <span
@@ -166,7 +166,7 @@ export function FieldTrustBadge({
         background: "transparent",
         color,
         fontSize: compact ? "inherit" : 14,
-        fontWeight: 650,
+        fontWeight: 600,
         lineHeight: 1.35,
         fontVariantNumeric: "tabular-nums",
       }}

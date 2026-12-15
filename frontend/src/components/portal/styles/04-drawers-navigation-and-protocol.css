@@ -260,14 +260,14 @@
 .pt-drawer-summary-label {
   flex-shrink: 0;
   max-width: 48%;
-  font-weight: 700;
-  color: #0f172a;
+  font-weight: 400;
+  color: #86868b;
 }
 
 .pt-drawer-summary-val {
   min-width: 0;
-  font-weight: 500;
-  color: #1e293b;
+  font-weight: 600;
+  color: #121212;
   text-align: right;
   overflow-wrap: anywhere;
   word-break: break-word;
