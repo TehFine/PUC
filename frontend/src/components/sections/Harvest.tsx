@@ -19,6 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
+import { EditIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -403,11 +404,13 @@ export default function Harvest() {
             )}
             {canReadHouseholds && (
               <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
+                <Search size={15} aria-hidden="true" />
                 <span>Truy vết sự cố</span>
               </button>
             )}
             {tab === "lots" && lots.rows[0] && (
               <button type="button" className="btn btn-outline" onClick={() => setPrintingLot(lots.rows[0])}>
+                <Printer size={15} aria-hidden="true" />
                 <span>In tem lô</span>
               </button>
             )}
@@ -631,6 +634,7 @@ export default function Harvest() {
                             color: "#166534",
                           }}
                         >
+                          <QrCode size={13} aria-hidden="true" />
                           <span>{h.qrCode || h.code}</span>
                         </a>
                       </td>
@@ -645,6 +649,7 @@ export default function Harvest() {
                             title="Xem và in tem định danh thùng carton hoặc tem lô"
                             onClick={() => setPrintingLot(h)}
                           >
+                            <Printer size={14} aria-hidden="true" />
                             <span>In dải tem</span>
                           </button>
                           {canReadHouseholds && (
@@ -654,12 +659,14 @@ export default function Harvest() {
                           )}
                           {canUpdateHarvest && (
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingLot(h)}>
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteHarvest && (
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingLot(h)}>
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           )}
                         </div>
@@ -955,12 +962,14 @@ export default function Harvest() {
                         <div className="table-actions">
                           {canUpdateContract && (
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingContract(c)}>
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteContract && (
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingContract(c)}>
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           )}
                         </div>
@@ -1063,7 +1072,8 @@ export default function Harvest() {
                                 className="btn btn-outline btn-sm"
                                 onClick={() => setEditingZone(z)}
                               >
-                                Mã GACC
+                                <EditIcon size={14} aria-hidden="true" />
+                                <span>Mã GACC</span>
                               </button>
                             </div>
                           </td>
@@ -1145,12 +1155,14 @@ export default function Harvest() {
                           <div className="table-actions">
                             {canUpdateEnterprise && (
                               <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingEnterprise(e)}>
-                                Sửa
+                                <EditIcon size={14} aria-hidden="true" />
+                                <span>Sửa</span>
                               </button>
                             )}
                             {canDeleteEnterprise && (
                               <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingEnterprise(e)}>
-                                Xóa
+                                <TrashIcon size={14} aria-hidden="true" />
+                                <span>Xóa</span>
                               </button>
                             )}
                           </div>

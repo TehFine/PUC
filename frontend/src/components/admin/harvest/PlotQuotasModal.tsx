@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { QrCode } from "@/components/ui/PublicIcon";
+import { EditIcon, QrCode } from "@/components/ui/PublicIcon";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
@@ -409,7 +409,8 @@ export default function PlotQuotasModal({
                             className="btn btn-outline btn-sm"
                             onClick={() => openForm(r)}
                           >
-                            Sửa trần
+                            <EditIcon size={13} aria-hidden="true" />
+                            <span>Sửa trần</span>
                           </button>
                         )}
                       </div>

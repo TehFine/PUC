@@ -9,6 +9,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { EditIcon, LogoutIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -282,7 +283,8 @@ export default function AccountsTab({
                       setDeleting(target);
                     }}
                   >
-                    Yêu cầu xóa
+                    <TrashIcon size={15} aria-hidden="true" />
+                    <span>Yêu cầu xóa</span>
                   </button>
                 )
               )}
@@ -296,7 +298,8 @@ export default function AccountsTab({
                     setEditing(target);
                   }}
                 >
-                  Sửa
+                  <EditIcon size={15} aria-hidden="true" />
+                  <span>Sửa</span>
                 </button>
               )}
               <ModalDismissButton
@@ -399,7 +402,8 @@ export default function AccountsTab({
                   className="btn btn-danger is-lock-danger account-detail-sec-btn"
                   onClick={() => setRevokingAccount(viewing)}
                 >
-                  Thu hồi mọi phiên
+                  <LogoutIcon size={15} aria-hidden="true" />
+                  <span>Thu hồi mọi phiên</span>
                 </button>
               )}
               {viewing.twoFactorEnabled && (
@@ -408,7 +412,8 @@ export default function AccountsTab({
                   className="btn btn-outline account-detail-sec-btn"
                   onClick={() => setResetting2faAccount(viewing)}
                 >
-                  Đặt lại mã OTP
+                  <UndoIcon size={15} aria-hidden="true" />
+                  <span>Đặt lại mã OTP</span>
                 </button>
               )}
             </div>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { MapPin, RefreshIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DrawStyle, MapMessage, Mode, PreviewState } from "./map-types";
 
@@ -138,7 +139,8 @@ export default function DrawHint({
                 onClick={onUndo}
                 disabled={saving}
               >
-                Hoàn tác
+                <UndoIcon size={14} aria-hidden="true" />
+                <span>Hoàn tác</span>
               </button>
             )}
             {canSaveQuick && (
@@ -266,7 +268,8 @@ export default function DrawHint({
           disabled={!canUndo || saving}
           title="Hoàn tác thao tác vừa thực hiện (F3 hoặc Ctrl+Z)"
         >
-          Hoàn tác
+          <UndoIcon size={14} aria-hidden="true" />
+          <span>Hoàn tác</span>
         </button>
         <button
           type="button"
@@ -275,7 +278,8 @@ export default function DrawHint({
           disabled={!canRedo || saving}
           title="Làm lại thao tác vừa hoàn tác (Ctrl+Y)"
         >
-          Làm lại
+          <RefreshIcon size={14} aria-hidden="true" />
+          <span>Làm lại</span>
         </button>
         <button
           type="button"
@@ -284,7 +288,8 @@ export default function DrawHint({
           disabled={preview.points === 0 || saving}
           title="Xóa toàn bộ đỉnh đang vẽ để chấm lại từ đầu"
         >
-          Xóa vẽ lại
+          <TrashIcon size={14} aria-hidden="true" />
+          <span>Xóa vẽ lại</span>
         </button>
       </div>
 
@@ -297,7 +302,8 @@ export default function DrawHint({
               onClick={() => setConfirmKind("deleteVertex")}
               disabled={saving}
             >
-              Xóa đỉnh #{selectedVertexIndex + 1}
+              <TrashIcon size={14} aria-hidden="true" />
+              <span>Xóa đỉnh #{selectedVertexIndex + 1}</span>
             </button>
           )}
           {mode === "edit" && onResetOriginal && (
@@ -307,7 +313,8 @@ export default function DrawHint({
               onClick={onResetOriginal}
               disabled={saving}
             >
-              Khôi phục gốc
+              <UndoIcon size={14} aria-hidden="true" />
+              <span>Khôi phục gốc</span>
             </button>
           )}
           {onFlyToCoord && (
@@ -320,7 +327,8 @@ export default function DrawHint({
               }}
               disabled={saving}
             >
-              Nhập tọa độ
+              <MapPin size={14} aria-hidden="true" />
+              <span>Nhập tọa độ</span>
             </button>
           )}
         </div>

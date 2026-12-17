@@ -11,6 +11,7 @@ import {
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { EditIcon, KeyIcon, MapPin, QrCode, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
@@ -154,7 +155,8 @@ export default function HouseholdDetailModal({
           ) : (
             onDelete && (
               <button type="button" className="btn btn-danger" onClick={onDelete}>
-                Yêu cầu xóa
+                <TrashIcon size={15} aria-hidden="true" />
+                <span>Yêu cầu xóa</span>
               </button>
             )
           )}
@@ -165,7 +167,8 @@ export default function HouseholdDetailModal({
               onClick={handleOpenSignboard}
               disabled={plotsLoading}
             >
-              {plotsLoading ? "Đang tải…" : "Biển QR"}
+              <QrCode size={15} aria-hidden="true" />
+              <span>{plotsLoading ? "Đang tải…" : "Biển QR"}</span>
             </button>
           )}
           <ModalDismissButton className="btn btn-primary" onFallbackClose={onClose}>
@@ -267,7 +270,8 @@ export default function HouseholdDetailModal({
           <div className="hh-profile-actions">
             {onEdit && (
               <button type="button" className="hh-profile-action-btn" onClick={onEdit}>
-                Sửa hồ sơ
+                <EditIcon size={14} aria-hidden="true" />
+                <span>Sửa hồ sơ</span>
               </button>
             )}
             {onIssueAccount && (
@@ -276,7 +280,8 @@ export default function HouseholdDetailModal({
                 className={`hh-profile-action-btn ${household.accountId ? "" : "is-primary"}`.trim()}
                 onClick={onIssueAccount}
               >
-                {household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản"}
+                <KeyIcon size={14} aria-hidden="true" />
+                <span>{household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản"}</span>
               </button>
             )}
           </div>
@@ -333,7 +338,8 @@ export default function HouseholdDetailModal({
                           }}
                           title="Mở bản đồ để kéo chỉnh sửa hình dạng ranh giới mảnh đất này"
                         >
-                          Ranh giới
+                          <EditIcon size={13} aria-hidden="true" />
+                          <span>Ranh giới</span>
                         </button>
                         {center && (
                           <a
@@ -342,7 +348,8 @@ export default function HouseholdDetailModal({
                             rel="noopener noreferrer"
                             className="hh-profile-inline-link"
                           >
-                            Vị trí
+                            <MapPin size={13} aria-hidden="true" />
+                            <span>Vị trí</span>
                           </a>
                         )}
                       </div>

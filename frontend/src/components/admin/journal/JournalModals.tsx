@@ -6,7 +6,14 @@ import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, FormError } from "@/components/ui/Modal";
-import { Search } from "@/components/ui/PublicIcon";
+import {
+  ChangesIcon,
+  ConfirmIcon,
+  ExcelIcon,
+  PdfIcon,
+  Search,
+  UndoIcon,
+} from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -252,7 +259,12 @@ export function JournalDetailModal({
               onClick={() => void handleToggleVerify()}
               disabled={verifying}
             >
-              {verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}
+              {isVerified ? (
+                <UndoIcon size={15} aria-hidden="true" />
+              ) : (
+                <ConfirmIcon size={17} aria-hidden="true" />
+              )}
+              <span>{verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}</span>
             </button>
           )}
           {onExportHousehold && (
@@ -262,7 +274,8 @@ export function JournalDetailModal({
               onClick={onExportHousehold}
               disabled={verifying}
             >
-              Xuất PDF
+              <PdfIcon size={15} aria-hidden="true" />
+              <span>Xuất PDF</span>
             </button>
           )}
         </div>
@@ -535,11 +548,14 @@ export function HouseholdLogbookExportModal({
             disabled={busyMode !== null || isCoolingDown}
             style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
-            {busyMode === "EXCEL"
-              ? "Đang xuất..."
-              : isCoolingDown
-                ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
-                : "Xuất Excel"}
+            <ExcelIcon size={15} aria-hidden="true" />
+            <span>
+              {busyMode === "EXCEL"
+                ? "Đang xuất..."
+                : isCoolingDown
+                  ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}`
+                  : "Xuất Excel"}
+            </span>
           </button>
           <button
             type="button"
@@ -548,7 +564,8 @@ export function HouseholdLogbookExportModal({
             disabled={busyMode !== null || isCoolingDown}
             style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
-            {pdfBtnLabel}
+            <PdfIcon size={15} aria-hidden="true" />
+            <span>{pdfBtnLabel}</span>
           </button>
         </>
       }
@@ -642,7 +659,8 @@ export function HouseholdLogbookExportModal({
               style={{ height: 30, padding: "0 10px", fontSize: 12 }}
               onClick={() => setHouseholdId(String(sameNameAlternativeWithLogs.id))}
             >
-              Đổi sang hộ này
+              <ChangesIcon size={14} aria-hidden="true" />
+              <span>Đổi sang hộ này</span>
             </button>
           </div>
         </div>

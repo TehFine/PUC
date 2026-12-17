@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
+import { KeyIcon, RefreshIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
@@ -350,7 +351,8 @@ export default function HouseholdAccountModal({
             Hủy
           </button>
           <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
-            {busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Cấp tài khoản"}
+            <KeyIcon size={15} aria-hidden="true" />
+            <span>{busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Cấp tài khoản"}</span>
           </button>
         </>
       }
@@ -435,7 +437,8 @@ export default function HouseholdAccountModal({
                 setError(null);
               }}
             >
-              Tạo mới
+              <RefreshIcon size={13} aria-hidden="true" />
+              <span>Tạo mới</span>
             </button>
           </div>
 

@@ -8,6 +8,7 @@ import NewsFormModal from "@/components/admin/news/NewsFormModal";
 import NewsPreviewModal from "@/components/admin/news/NewsPreviewModal";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { NEWS_CATEGORIES } from "@/components/landing/news-data";
+import { EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { useApiList, useMutation } from "@/hooks/use-api";
@@ -223,7 +224,8 @@ export default function NewsAdmin() {
                           className="btn btn-outline btn-sm"
                           onClick={() => setEditingArticle(article)}
                         >
-                          Sửa
+                          <EditIcon size={14} aria-hidden="true" />
+                          <span>Sửa</span>
                         </button>
                       )}
                       {canDeleteNews && (
@@ -232,7 +234,8 @@ export default function NewsAdmin() {
                           className="btn btn-danger btn-sm"
                           onClick={() => setDeletingArticle(article)}
                         >
-                          Xóa
+                          <TrashIcon size={14} aria-hidden="true" />
+                          <span>Xóa</span>
                         </button>
                       )}
                     </div>

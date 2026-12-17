@@ -5,6 +5,7 @@ import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { RefreshIcon } from "@/components/ui/PublicIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import { useApi } from "@/hooks/use-api";
@@ -488,7 +489,8 @@ export default function SystemAlertsTab() {
               void refresh();
             }}
           >
-            {isCheckingHealth ? "Đang kiểm tra…" : "Kiểm tra lại"}
+            <RefreshIcon size={14} aria-hidden="true" />
+            <span>{isCheckingHealth ? "Đang kiểm tra…" : "Kiểm tra lại"}</span>
           </button>
         </footer>
       </div>

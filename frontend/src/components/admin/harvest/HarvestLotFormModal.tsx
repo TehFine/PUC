@@ -5,6 +5,7 @@ import FormModal from "@/components/admin/catalog/FormModal";
 import { compact, dateInput, str, todayIso, toNumber, toText } from "@/components/admin/catalog/form-utils";
 import { MultiPhotoField, StoredMediaGallery, useMultiPhotoPicker } from "@/components/portal/shared/controls";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -239,7 +240,8 @@ export default function HarvestLotFormModal({
               className="btn btn-outline btn-sm"
               onClick={() => setClearExistingImage(true)}
             >
-              Gỡ ảnh hiện tại
+              <TrashIcon size={14} aria-hidden="true" />
+              <span>Gỡ ảnh hiện tại</span>
             </button>
           </div>
           <StoredMediaGallery

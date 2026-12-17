@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
+import { RefreshIcon } from "@/components/ui/PublicIcon";
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
@@ -46,7 +47,8 @@ export default function BlockState({
             disabled={isCoolingDown}
             style={{ fontVariantNumeric: "tabular-nums" }}
           >
-            {isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}
+            <RefreshIcon size={14} aria-hidden="true" />
+            <span>{isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}</span>
           </button>
         )}
       </div>

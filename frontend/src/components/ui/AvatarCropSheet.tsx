@@ -5,7 +5,7 @@ import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { encodedImageName } from "@/components/portal/shared/media";
 import { Sheet } from "@/components/portal/ui";
 import { ModalDismissButton } from "@/components/ui/Modal";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { PublicIcon, TrashIcon, UndoIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { isLowEndDevice } from "@/lib/network";
 
 const HERO_CROP_ASPECT = 4 / 3;
@@ -622,7 +622,7 @@ export default function AvatarCropSheet({
               }}
               onClick={handleReset}
             >
-              <PublicIcon src="/icons/rotate-cw.svg" size={19} strokeWidth={2.1} />
+              <UndoIcon size={18} />
             </button>
 
             <button
@@ -661,7 +661,8 @@ export default function AvatarCropSheet({
             onClick={onReselect}
             disabled={busy}
           >
-            {copy.reselectLabel}
+            <UploadIcon size={15} aria-hidden="true" />
+            <span>{copy.reselectLabel}</span>
           </button>
           <ModalDismissButton
             className="pt-btn pt-btn-ghost pt-avatar-crop-cancel-btn"
@@ -677,7 +678,8 @@ export default function AvatarCropSheet({
               onClick={onRequestRemove}
               disabled={busy}
             >
-              {copy.removeLabel}
+              <TrashIcon size={15} aria-hidden="true" />
+              <span>{copy.removeLabel}</span>
             </button>
           )}
           <BusyButton

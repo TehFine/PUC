@@ -1,6 +1,7 @@
 "use client";
 
 import { Modal } from "@/components/ui/Modal";
+import { EditIcon } from "@/components/ui/PublicIcon";
 import { formatVnDate, NEWS_CATEGORY_META, sanitizeNewsContent } from "@/lib/news-store";
 import type { NewsRecord } from "@/types/news";
 import { isSafeMediaUrl } from "@/utils/url-safety";
@@ -36,7 +37,8 @@ export default function NewsPreviewModal({
               onEdit(article);
             }}
           >
-            Sửa bài viết
+            <EditIcon size={15} aria-hidden="true" />
+            <span>Sửa bài viết</span>
           </button>
         </>
       }

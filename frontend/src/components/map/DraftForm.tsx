@@ -1,3 +1,4 @@
+import { EditIcon } from "@/components/ui/PublicIcon";
 import type { PlotSource } from "@/types/geo";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DraftState, PlotForm, PreviewState } from "./map-types";
@@ -47,7 +48,8 @@ export default function DraftForm({
             onClick={onResumeEdit}
             disabled={saving}
           >
-            Sửa lại ranh giới
+            <EditIcon size={14} aria-hidden="true" />
+            <span>Sửa lại ranh giới</span>
           </button>
         </div>
       )}

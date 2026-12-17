@@ -6,6 +6,7 @@ import { formatVn, todayIso } from "@/components/admin/catalog/form-utils";
 import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { FormError, Modal } from "@/components/ui/Modal";
+import { ExcelIcon, PdfIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList } from "@/hooks/use-api";
@@ -386,7 +387,12 @@ export default function Reports() {
                       setSelectedReport(r);
                     }}
                   >
-                    {f}
+                    {isPdf ? (
+                      <PdfIcon size={16} aria-hidden="true" />
+                    ) : (
+                      <ExcelIcon size={16} aria-hidden="true" />
+                    )}
+                    <span>{f}</span>
                   </button>
                 );
               })}
@@ -417,7 +423,14 @@ export default function Reports() {
                 style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
                 onClick={() => void handleExport(selectedReport, format)}
               >
-                {isCoolingDown ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}` : exportButtonLabel()}
+                {format === "PDF" ? (
+                  <PdfIcon size={15} aria-hidden="true" />
+                ) : (
+                  <ExcelIcon size={15} aria-hidden="true" />
+                )}
+                <span>
+                  {isCoolingDown ? `Chờ ${formatShortCountdownVi(cooldownSeconds)}` : exportButtonLabel()}
+                </span>
               </button>
             </>
           }

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { Search } from "@/components/ui/PublicIcon";
+import { EditIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import ConfirmAction from "@/components/admin/catalog/ConfirmAction";
 import { formatVn } from "@/components/admin/catalog/form-utils";
@@ -562,14 +562,16 @@ export default function Catalog() {
                               className="btn btn-outline btn-sm"
                               onClick={() => setEditingPesticide(p)}
                             >
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                             <button
                               type="button"
                               className="btn btn-danger btn-sm"
                               onClick={() => setDeletingPesticide(p)}
                             >
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           </div>
                         </div>
@@ -746,14 +748,16 @@ export default function Catalog() {
                               className="btn btn-outline btn-sm"
                               onClick={() => setEditingFertilizer(f)}
                             >
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                             <button
                               type="button"
                               className="btn btn-danger btn-sm"
                               onClick={() => setDeletingFertilizer(f)}
                             >
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           </div>
                         </div>
@@ -914,14 +918,16 @@ export default function Catalog() {
                               className="btn btn-outline btn-sm"
                               onClick={() => setEditingVariety(v)}
                             >
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                             <button
                               type="button"
                               className="btn btn-danger btn-sm"
                               onClick={() => setDeletingVariety(v)}
                             >
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           </div>
                         </div>
@@ -1037,14 +1043,16 @@ export default function Catalog() {
                           className="btn btn-outline btn-sm"
                           onClick={() => setEditingVillage(v)}
                         >
-                          Sửa
+                          <EditIcon size={14} aria-hidden="true" />
+                          <span>Sửa</span>
                         </button>
                         <button
                           type="button"
                           className="btn btn-danger btn-sm"
                           onClick={() => setDeletingVillage(v)}
                         >
-                          Xóa
+                          <TrashIcon size={14} aria-hidden="true" />
+                          <span>Xóa</span>
                         </button>
                       </div>
                     </div>

@@ -6,6 +6,7 @@ import QRCode from "qrcode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { ExcelIcon, Printer } from "@/components/ui/PublicIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
@@ -394,7 +395,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 onClick={handleExportExcel}
                 disabled={filteredItems.length === 0}
               >
-                Xuất Excel
+                <ExcelIcon size={15} aria-hidden="true" />
+                <span>Xuất Excel</span>
               </button>
               <button
                 type="button"
@@ -402,7 +404,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                 onClick={handlePrint}
                 disabled={filteredItems.length === 0}
               >
-                In tem
+                <Printer size={15} aria-hidden="true" />
+                <span>In tem</span>
               </button>
             </div>
           </div>
@@ -819,6 +822,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 6px;
           cursor: pointer;
           color: #121212;
           --close-circle-bg: rgba(18, 18, 18, 0.06);
@@ -990,6 +994,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 6px;
           cursor: pointer;
           white-space: nowrap;
           box-sizing: border-box;

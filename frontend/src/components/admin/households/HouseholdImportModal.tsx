@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { ExcelIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { triggerBlobDownload } from "@/utils/download";
 import { useMutation } from "@/hooks/use-api";
@@ -218,11 +219,14 @@ export default function HouseholdImportModal({
             onClick={() => void runImport()}
             disabled={uploader.pending || parsedRows.length === 0}
           >
-            {uploader.pending
-              ? "Đang nhập…"
-              : parsedRows.length > 0
-                ? `Nhập ${parsedRows.length} hộ`
-                : "Nhập dữ liệu"}
+            <UploadIcon size={15} aria-hidden="true" />
+            <span>
+              {uploader.pending
+                ? "Đang nhập…"
+                : parsedRows.length > 0
+                  ? `Nhập ${parsedRows.length} hộ`
+                  : "Nhập dữ liệu"}
+            </span>
           </button>
         </>
       }
@@ -247,7 +251,8 @@ export default function HouseholdImportModal({
             onClick={() => fileInputRef.current?.click()}
             disabled={uploader.pending}
           >
-            Chọn tệp
+            <UploadIcon size={14} aria-hidden="true" />
+            <span>Chọn tệp</span>
           </button>
         </div>
       </div>
@@ -259,7 +264,8 @@ export default function HouseholdImportModal({
           onClick={downloadSample}
           disabled={uploader.pending}
         >
-          Tải tệp mẫu
+          <ExcelIcon size={14} aria-hidden="true" />
+          <span>Tải tệp mẫu</span>
         </button>
         <button
           type="button"
@@ -291,7 +297,8 @@ export default function HouseholdImportModal({
               }}
               disabled={uploader.pending}
             >
-              Xóa nội dung
+              <TrashIcon size={13} aria-hidden="true" />
+              <span>Xóa nội dung</span>
             </button>
           )}
         </div>

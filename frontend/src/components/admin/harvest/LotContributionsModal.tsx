@@ -6,6 +6,7 @@ import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { formatVn, toNumber } from "@/components/admin/catalog/form-utils";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApi, useApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -275,7 +276,8 @@ export default function LotContributionsModal({
                         disabled={removeMutation.pending}
                         onClick={() => setDeletingItem(item)}
                       >
-                        Xóa
+                        <TrashIcon size={14} aria-hidden="true" />
+                        <span>Xóa</span>
                       </button>
                     </td>
                   )}

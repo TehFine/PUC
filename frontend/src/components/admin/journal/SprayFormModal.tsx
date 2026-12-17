@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
+import { ConfirmIcon, PdfIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
 import { badgeOf, MRL_STATUS } from "@/components/admin/shared/labels";
@@ -254,7 +255,12 @@ export function SprayDetailModal({
               onClick={() => void handleToggleVerify()}
               disabled={verifying}
             >
-              {verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}
+              {isVerified ? (
+                <UndoIcon size={15} aria-hidden="true" />
+              ) : (
+                <ConfirmIcon size={17} aria-hidden="true" />
+              )}
+              <span>{verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}</span>
             </button>
           )}
           {onExportHousehold && (
@@ -264,7 +270,8 @@ export function SprayDetailModal({
               onClick={onExportHousehold}
               disabled={verifying}
             >
-              Xuất PDF
+              <PdfIcon size={15} aria-hidden="true" />
+              <span>Xuất PDF</span>
             </button>
           )}
         </div>

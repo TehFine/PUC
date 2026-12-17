@@ -99,6 +99,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   flex: 0 0 auto;
   height: 100%;
   border: 0;
@@ -1455,6 +1456,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   width: 100%;
   min-height: 38px;
   padding: 6px 10px;

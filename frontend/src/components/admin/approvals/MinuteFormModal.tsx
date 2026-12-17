@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
+import { EditIcon, MapPin } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -76,7 +77,8 @@ export function MinuteDetailModal({
         <>
           {onEdit && (
             <button type="button" className="btn btn-outline" onClick={onEdit}>
-              Sửa biên bản
+              <EditIcon size={15} aria-hidden="true" />
+              <span>Sửa biên bản</span>
             </button>
           )}
           <button type="button" className="btn btn-primary" onClick={onClose}>
@@ -422,7 +424,8 @@ export default function MinuteFormModal({
             onClick={handleCaptureGps}
             disabled={locating || save.pending || busy}
           >
-            {locating ? "Đang lấy GPS..." : latitude !== null ? "Cập nhật GPS" : "Lấy tọa độ GPS"}
+            <MapPin size={15} aria-hidden="true" />
+            <span>{locating ? "Đang lấy GPS..." : latitude !== null ? "Cập nhật GPS" : "Lấy tọa độ GPS"}</span>
           </button>
         </div>
 

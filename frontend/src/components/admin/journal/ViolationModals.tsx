@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
+import { ConfirmIcon, EditIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -43,12 +44,14 @@ export function ViolationDetailModal({
         <>
           {canUpdate && (
             <button type="button" className="btn btn-outline" onClick={onEdit}>
-              Sửa
+              <EditIcon size={15} aria-hidden="true" />
+              <span>Sửa</span>
             </button>
           )}
           {canUpdate && violation.status === "open" && (
             <button type="button" className="btn btn-primary" onClick={onResolve}>
-              Xử lý vi phạm
+              <ConfirmIcon size={16} aria-hidden="true" />
+              <span>Xử lý vi phạm</span>
             </button>
           )}
           <button type="button" className="btn btn-outline" onClick={onClose}>
@@ -218,7 +221,8 @@ export function ViolationResolveModal({
             Hủy
           </button>
           <button type="submit" form="violation-resolve-form" className="btn btn-primary" disabled={resolve.pending}>
-            {resolve.pending ? "Đang lưu…" : "Xác nhận xử lý"}
+            <ConfirmIcon size={16} aria-hidden="true" />
+            <span>{resolve.pending ? "Đang lưu…" : "Xác nhận xử lý"}</span>
           </button>
         </>
       }

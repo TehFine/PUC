@@ -13,6 +13,7 @@ import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
 import { useVillageOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
+import { Bell, UploadIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { ALL_ZONES_THEME, getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
 import {
@@ -139,13 +140,15 @@ export default function Households() {
           <div className="header-actions">
             {canBroadcastNotice && (
               <button type="button" className="btn btn-outline" onClick={() => setBroadcasting(true)}>
-                Thông báo toàn hộ
+                <Bell size={15} aria-hidden="true" />
+                <span>Thông báo toàn hộ</span>
               </button>
             )}
             {canCreate && (
               <>
                 <button type="button" className="btn btn-outline" onClick={() => setImporting(true)}>
-                  Nhập danh sách
+                  <UploadIcon size={15} aria-hidden="true" />
+                  <span>Nhập danh sách</span>
                 </button>
                 <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                   Thêm hộ mới

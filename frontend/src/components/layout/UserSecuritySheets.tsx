@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { EmptyState, Field, Sheet } from "@/components/portal/ui";
 import { ConfirmDialog, ModalDismissButton } from "@/components/ui/Modal";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -663,7 +664,8 @@ export function ActiveSessionsSheet({
             className="pt-btn pt-btn-danger session-revoke-all-btn"
             onClick={() => setConfirmRevoke("others")}
           >
-            Xóa các phiên khác
+            <TrashIcon size={15} aria-hidden="true" />
+            <span>Xóa các phiên khác</span>
           </button>
         )}
 
@@ -706,7 +708,8 @@ export function ActiveSessionsSheet({
                       className="btn btn-danger btn-sm session-revoke-btn"
                       onClick={() => setConfirmRevoke(s)}
                     >
-                      Xóa phiên
+                      <TrashIcon size={14} aria-hidden="true" />
+                      <span>Xóa phiên</span>
                     </button>
                   </div>
                 )}

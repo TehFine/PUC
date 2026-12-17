@@ -5426,6 +5426,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 7px;
   height: 36px;
   padding: 0 15px;
   border: none;
@@ -6057,6 +6058,10 @@ html[data-perf="lite"] .tr-req-modal-close {
 
 .tr-req-btn-secondary,
 .tr-req-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 38px;
   padding: 0 16px;
   border: none;

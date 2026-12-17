@@ -4,6 +4,7 @@ import { useState } from "react";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
+import { AcceptIcon, LinkIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
 import { useApi, useMutation } from "@/hooks/use-api";
@@ -131,7 +132,8 @@ export default function ApprovalDetailModal({
                 Từ chối
               </button>
               <button type="button" className="btn btn-primary" onClick={onApprove}>
-                Duyệt hồ sơ
+                <AcceptIcon size={15} aria-hidden="true" />
+                <span>Duyệt hồ sơ</span>
               </button>
             </>
           )}
@@ -283,7 +285,8 @@ export default function ApprovalDetailModal({
                       </div>
                     </div>
                     <a href={att.url} target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                      Mở tệp
+                      <LinkIcon size={13} aria-hidden="true" />
+                      <span>Mở tệp</span>
                     </a>
                   </div>
                 );

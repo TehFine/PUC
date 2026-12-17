@@ -13,6 +13,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField } from "@/components/ui/form/fields";
@@ -318,7 +319,8 @@ export default function DeletionRequestsTab({
                       disabled={anyPendingAction}
                       onClick={() => void handleApprove(viewing)}
                     >
-                      {approveMut.pending ? "Đang xóa..." : "Phê duyệt xóa"}
+                      <TrashIcon size={15} aria-hidden="true" />
+                      <span>{approveMut.pending ? "Đang xóa..." : "Phê duyệt xóa"}</span>
                     </button>
                   </>
                 )}

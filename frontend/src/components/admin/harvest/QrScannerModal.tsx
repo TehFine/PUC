@@ -17,6 +17,14 @@ import { ContextualEmptyBox, EmptyStateArt } from "@/components/ui/EmptyStateArt
 import { IosLoadingRow, IosSpinner } from "@/components/ui/IosSpinner";
 import { SkeletonCard, SkeletonStats } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
+import {
+  Camera,
+  PdfIcon,
+  QrCode,
+  Search,
+  UploadIcon,
+  WritingIcon,
+} from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import {
   DATA_MUTATED_EVENT,
@@ -697,9 +705,11 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   disabled={exportingPdf}
                   onClick={() => void handleExportScannedPdf()}
                 >
+                  <PdfIcon size={15} aria-hidden="true" />
                   <span>{exportingPdf ? "Đang xuất PDF…" : "Xuất PDF"}</span>
                 </button>
                 <button type="button" className="btn btn-outline" onClick={handleResetScan}>
+                  <QrCode size={15} aria-hidden="true" />
                   <span>Quét tiếp</span>
                 </button>
               </>
@@ -753,6 +763,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                         style={{ width: "100%", minHeight: 40, justifyContent: "center", padding: "0 12px" }}
                         onClick={() => fileInputRef.current?.click()}
                       >
+                        <UploadIcon size={14} aria-hidden="true" />
                         <span>Tải ảnh QR</span>
                       </button>
                       <button
@@ -767,7 +778,8 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                         }}
                         onClick={() => setMode("manual")}
                       >
-                        Nhập mã
+                        <WritingIcon size={14} aria-hidden="true" />
+                        <span>Nhập mã</span>
                       </button>
                     </div>
                   </div>
@@ -820,6 +832,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   style={{ minHeight: 42, padding: "0 18px", whiteSpace: "nowrap" }}
                   disabled={loading}
                 >
+                  <Search size={15} aria-hidden="true" />
                   <span>{loading ? "Đang tra…" : "Tra cứu"}</span>
                 </button>
               </form>
@@ -838,6 +851,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   setMode("camera");
                 }}
               >
+                <Camera size={15} aria-hidden="true" />
                 <span>Máy ảnh</span>
               </button>
               <button
@@ -851,6 +865,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   setMode("manual");
                 }}
               >
+                <WritingIcon size={15} aria-hidden="true" />
                 <span>Nhập mã</span>
               </button>
               <button
@@ -859,6 +874,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                 style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
                 onClick={() => fileInputRef.current?.click()}
               >
+                <UploadIcon size={15} aria-hidden="true" />
                 <span>Tải ảnh QR</span>
               </button>
             </div>

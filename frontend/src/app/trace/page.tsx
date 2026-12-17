@@ -492,6 +492,7 @@ export default function TraceLookupPage() {
                     )}
                   </div>
                   <button type="submit" className="sw-trace-submit">
+                    <Search size={16} aria-hidden="true" />
                     <span>Tra cứu hồ sơ</span>
                   </button>
                 </form>

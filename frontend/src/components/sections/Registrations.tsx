@@ -6,7 +6,7 @@ import TableState from "@/components/admin/shared/TableState";
 import { ROLE_LABELS } from "@/components/settings/settings-data";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { Search } from "@/components/ui/PublicIcon";
+import { AcceptIcon, KeyIcon, Search } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
@@ -333,7 +333,8 @@ export default function Registrations({
                           disabled={isRowBusy}
                           onClick={() => setConfirmResetAction({ kind: "approve", row })}
                         >
-                          {isRowBusy ? "Đang xử lý…" : "Duyệt mật khẩu"}
+                          <KeyIcon size={14} aria-hidden="true" />
+                          <span>{isRowBusy ? "Đang xử lý…" : "Duyệt mật khẩu"}</span>
                         </button>
                         <button
                           type="button"
@@ -402,7 +403,8 @@ export default function Registrations({
                     <td>
                       <div style={{ display: "flex", gap: 5 }}>
                         <button type="button" className="btn btn-primary btn-sm" onClick={() => open(row)}>
-                          Duyệt
+                          <AcceptIcon size={14} aria-hidden="true" />
+                          <span>Duyệt</span>
                         </button>
                         <button type="button" className="btn btn-danger btn-sm" onClick={() => setRejectingRow(row)}>
                           Từ chối
@@ -428,7 +430,8 @@ export default function Registrations({
                 Hủy
               </button>
               <button type="button" className="btn btn-primary" onClick={() => void approve()} disabled={busy || !householdId}>
-                {busy ? "Đang duyệt…" : "Duyệt tài khoản"}
+                <AcceptIcon size={15} aria-hidden="true" />
+                <span>{busy ? "Đang duyệt…" : "Duyệt tài khoản"}</span>
               </button>
             </>
           }

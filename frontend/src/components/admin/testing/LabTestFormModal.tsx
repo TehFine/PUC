@@ -2,6 +2,7 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
+import { PdfIcon, RefreshIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -308,7 +309,8 @@ export default function LabTestFormModal({
                 fontSize: 14,
               }}
             >
-              {uploadingScan ? "Đang tải tệp lên…" : "Tải tệp lên"}
+              <UploadIcon size={16} aria-hidden="true" />
+              <span>{uploadingScan ? "Đang tải tệp lên…" : "Tải tệp lên"}</span>
             </button>
           ) : (
             <div className={`admin-scan-actions ${isSafeMediaUrl(scanUrl) ? "has-view" : ""}`}>
@@ -327,7 +329,8 @@ export default function LabTestFormModal({
                     textDecoration: "none",
                   }}
                 >
-                  Xem bản PDF
+                  <PdfIcon size={15} aria-hidden="true" />
+                  <span>Xem bản PDF</span>
                 </a>
               )}
               <button
@@ -343,7 +346,8 @@ export default function LabTestFormModal({
                   fontWeight: 600,
                 }}
               >
-                {uploadingScan ? "Đang tải…" : "Đổi tệp"}
+                <RefreshIcon size={15} aria-hidden="true" />
+                <span>{uploadingScan ? "Đang tải…" : "Đổi tệp"}</span>
               </button>
               <button
                 type="button"
@@ -358,7 +362,8 @@ export default function LabTestFormModal({
                   fontWeight: 600,
                 }}
               >
-                Xóa tệp
+                <TrashIcon size={15} aria-hidden="true" />
+                <span>Xóa tệp</span>
               </button>
             </div>
           )}

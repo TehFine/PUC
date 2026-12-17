@@ -1,3 +1,5 @@
+import { ExpandIcon, MinimizeIcon } from "@/components/ui/PublicIcon";
+
 interface MapZoomControlsProps {
   onZoomIn: () => void;
   onZoomOut: () => void;
@@ -57,7 +59,8 @@ export default function MapZoomControls({
           onClick={onToggleFullscreen}
           title={isFullscreen ? "Thoát toàn màn hình" : "Mở toàn màn hình"}
         >
-          {isFullscreen ? "Thu gọn" : "Toàn màn"}
+          {isFullscreen ? <MinimizeIcon size={13} aria-hidden="true" /> : <ExpandIcon size={13} aria-hidden="true" />}
+          <span>{isFullscreen ? "Thu gọn" : "Toàn màn"}</span>
         </button>
       )}
     </div>

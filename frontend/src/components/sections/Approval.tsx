@@ -17,6 +17,7 @@ import {
   useAdminNotificationBadges,
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
+import { AcceptIcon, EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
@@ -270,7 +271,8 @@ export default function Approval() {
                                 className="btn btn-primary btn-sm"
                                 onClick={() => setDecisionTarget({ row: p, mode: "approve" })}
                               >
-                                Duyệt
+                                <AcceptIcon size={14} aria-hidden="true" />
+                                <span>Duyệt</span>
                               </button>
                               <button
                                 type="button"
@@ -283,12 +285,14 @@ export default function Approval() {
                           )}
                           {canUpdateApproval && (
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingApproval(p)}>
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteApproval && (
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingApproval(p)}>
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           )}
                         </div>

@@ -5,6 +5,7 @@ import FormModal from "@/components/admin/catalog/FormModal";
 import ImageUploadField from "@/components/admin/catalog/ImageUploadField";
 import { CheckboxField, FormGrid, SelectField, TextAreaField, TextField } from "@/components/ui/form/fields";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -230,7 +231,8 @@ export default function NewsFormModal({
                   className="btn btn-danger btn-sm"
                   onClick={() => setRemovingSectionIdx(idx)}
                 >
-                  Xóa mục
+                  <TrashIcon size={14} aria-hidden="true" />
+                  <span>Xóa mục</span>
                 </button>
               )}
             </div>

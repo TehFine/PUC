@@ -4,6 +4,7 @@ import { useState } from "react";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { FormError, Modal } from "@/components/ui/Modal";
+import { QrCode, Search } from "@/components/ui/PublicIcon";
 import { api, errorMessage } from "@/lib/api-client";
 
 interface AffectedLotRow {
@@ -194,6 +195,7 @@ export default function IncidentTraceModal({
             }
           />
           <button type="submit" className="btn btn-primary incident-trace-submit" disabled={loading}>
+            <Search size={15} aria-hidden="true" />
             <span>{loading ? "Đang truy vết…" : "Truy vết ngay"}</span>
           </button>
         </form>
@@ -290,6 +292,7 @@ export default function IncidentTraceModal({
                             className="btn btn-outline btn-sm"
                             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                           >
+                            <QrCode size={13} aria-hidden="true" />
                             <span>Xem QR</span>
                           </a>
                         </div>

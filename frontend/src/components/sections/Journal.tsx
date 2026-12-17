@@ -19,6 +19,14 @@ import {
 } from "@/lib/notification-badges";
 import { daysSince } from "@/lib/portal-labels";
 import BlockState from "@/components/admin/shared/BlockState";
+import {
+  ConfirmIcon,
+  EditIcon,
+  PdfIcon,
+  RefreshIcon,
+  TrashIcon,
+  UndoIcon,
+} from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_JOURNAL_TAB_EVENT,
@@ -425,7 +433,8 @@ export default function Journal() {
           <div className="header-actions">
             {canExportReports && (
               <button type="button" className="btn btn-outline" onClick={openExportModalFromCurrentFilter}>
-                Xuất PDF
+                <PdfIcon size={15} aria-hidden="true" />
+                <span>Xuất PDF</span>
               </button>
             )}
             {canReadViolations && canCreateViolation && (
@@ -487,7 +496,8 @@ export default function Journal() {
                   setJPage(1);
                 }}
               >
-                Bỏ lọc hộ
+                <UndoIcon size={14} aria-hidden="true" />
+                <span>Bỏ lọc hộ</span>
               </button>
             </div>
           ) : null}
@@ -505,7 +515,8 @@ export default function Journal() {
                   void sprayList.refresh();
                 }}
               >
-                Tải lại
+                <RefreshIcon size={14} aria-hidden="true" />
+                <span>Tải lại</span>
               </button>
             </div>
           ) : null}
@@ -806,17 +817,20 @@ export default function Journal() {
                         </button>
                         {canUpdateViolation && v.status === "open" && (
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => setResolvingViolation(v)}>
-                            Xử lý
+                            <ConfirmIcon size={15} aria-hidden="true" />
+                            <span>Xử lý</span>
                           </button>
                         )}
                         {canUpdateViolation && (
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingViolation(v)}>
-                            Sửa
+                            <EditIcon size={14} aria-hidden="true" />
+                            <span>Sửa</span>
                           </button>
                         )}
                         {canDeleteViolation && (
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingViolation(v)}>
-                            Xóa
+                            <TrashIcon size={14} aria-hidden="true" />
+                            <span>Xóa</span>
                           </button>
                         )}
                       </div>

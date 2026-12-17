@@ -2,6 +2,7 @@
 
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
+import { RefreshIcon } from "@/components/ui/PublicIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { LoadingToastBridge } from "@/components/ui/Toast";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -54,7 +55,8 @@ export default function TableState({
                 disabled={isCoolingDown}
                 style={{ fontVariantNumeric: "tabular-nums" }}
               >
-                {isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}
+                <RefreshIcon size={14} aria-hidden="true" />
+                <span>{isCoolingDown ? `Thử lại sau ${formatShortCountdownVi(remainingSeconds)}` : "Thử lại"}</span>
               </button>
             )}
           </div>

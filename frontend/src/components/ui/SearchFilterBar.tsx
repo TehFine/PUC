@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { Search, SlidersHorizontal } from "@/components/ui/PublicIcon";
+import { Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
 
 export interface SearchFilterOption {
   value: string;
@@ -131,7 +131,8 @@ export function SearchFilterBar({
                     }
                   }}
                 >
-                  Đặt lại
+                  <UndoIcon size={15} aria-hidden="true" />
+                  <span>Đặt lại</span>
                 </button>
               ) : null}
               <ModalDismissButton

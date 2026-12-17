@@ -8,6 +8,7 @@ import {
   type AdminSystemTabId,
 } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { QrCode } from "@/components/ui/PublicIcon";
 import AccountsTab from "@/components/settings/AccountsTab";
 import {
   ADMIN_LAST_URL_KEY,
@@ -124,6 +125,7 @@ export default function SystemSettings() {
                 className="btn btn-outline"
                 onClick={() => setViewingTraceLogs(true)}
               >
+                <QrCode size={15} aria-hidden="true" />
                 <span>Nhật ký quét QR</span>
               </button>
             )}

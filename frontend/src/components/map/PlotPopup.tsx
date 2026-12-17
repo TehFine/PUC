@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { EditIcon, WritingIcon } from "@/components/ui/PublicIcon";
 import { getZoneColor } from "@/components/zones/zone-data";
 import {
   animatePopupExit,
@@ -240,7 +241,8 @@ export default function PlotPopup({
               onClick={onRedrawShape}
               title="Vẽ lại ranh giới thực tế của thửa trên ảnh vệ tinh"
             >
-              Vẽ lại thửa
+              <WritingIcon size={14} aria-hidden="true" />
+              <span>Vẽ lại thửa</span>
             </button>
           )}
           {onEditShape && (
@@ -250,7 +252,8 @@ export default function PlotPopup({
               onClick={onEditShape}
               title="Kéo dời các đỉnh ranh giới hiện có của thửa đất"
             >
-              Sửa ranh giới
+              <EditIcon size={14} aria-hidden="true" />
+              <span>Sửa ranh giới</span>
             </button>
           )}
         </div>

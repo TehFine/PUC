@@ -7,7 +7,10 @@ import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
 import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import {
   AlertTriangle,
+  CheckCircle2,
+  LinkIcon,
   Lock,
+  PdfIcon,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -809,10 +812,16 @@ export function TraceExternalToolsSection({
             disabled={exportingPdf}
             onClick={onPrint}
           >
-            {exportingPdf ? t.actions.exportingPdf : t.actions.print}
+            <PdfIcon size={15} aria-hidden="true" />
+            <span>{exportingPdf ? t.actions.exportingPdf : t.actions.print}</span>
           </button>
           <button type="button" className="tr-doc-act-btn" onClick={onShare}>
-            {copied ? t.actions.copied : t.actions.share}
+            {copied ? (
+              <CheckCircle2 size={15} aria-hidden="true" />
+            ) : (
+              <LinkIcon size={15} aria-hidden="true" />
+            )}
+            <span>{copied ? t.actions.copied : t.actions.share}</span>
           </button>
         </div>
       </div>
@@ -941,7 +950,8 @@ export function TraceOverlayModals({
                   className="tr-req-btn-primary"
                   onClick={() => onConfirmSavePdf?.()}
                 >
-                  {lang === "en" ? "Save PDF" : lang === "zh" ? "保存 PDF" : "Lưu tệp PDF"}
+                  <PdfIcon size={15} aria-hidden="true" />
+                  <span>{lang === "en" ? "Save PDF" : lang === "zh" ? "保存 PDF" : "Lưu tệp PDF"}</span>
                 </button>
               </div>
             </div>

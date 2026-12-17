@@ -13,6 +13,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { AcceptIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
@@ -483,7 +484,8 @@ export default function TraceAccessRequestsTab({
                     disabled={anyPendingAction}
                     onClick={() => void handleApprove(viewing)}
                   >
-                    {approveMut.pending ? "Đang duyệt..." : "Phê duyệt"}
+                    <AcceptIcon size={15} aria-hidden="true" />
+                    <span>{approveMut.pending ? "Đang duyệt..." : "Phê duyệt"}</span>
                   </button>
                 </>
               )}

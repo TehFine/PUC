@@ -14,6 +14,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { EditIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import {
   ADMIN_LAST_URL_KEY,
   readInitialUrlSubTab,
@@ -655,17 +656,20 @@ export default function Testing() {
                                   setSelectedTest(t);
                                 }}
                               >
-                                Bản PDF gốc
+                                <PdfIcon size={14} aria-hidden="true" />
+                                <span>Bản PDF gốc</span>
                               </button>
                             )}
                             {canUpdate && (
                               <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(t)}>
-                                Sửa
+                                <EditIcon size={14} aria-hidden="true" />
+                                <span>Sửa</span>
                               </button>
                             )}
                             {canDelete && (
                               <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeleting(t)}>
-                                Xóa
+                                <TrashIcon size={14} aria-hidden="true" />
+                                <span>Xóa</span>
                               </button>
                             )}
                           </div>
@@ -746,7 +750,8 @@ export default function Testing() {
                               className="dash-bento-footer-btn"
                               onClick={() => setEditingSchedule(s)}
                             >
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteSchedule && (
@@ -755,7 +760,8 @@ export default function Testing() {
                               className="dash-bento-footer-btn is-danger"
                               onClick={() => setDeletingSchedule(s)}
                             >
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           )}
                         </footer>
@@ -843,12 +849,14 @@ export default function Testing() {
                           </button>
                           {canUpdateMinute && (
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMinute(m)}>
-                              Sửa
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteMinute && (
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingMinute(m)}>
-                              Xóa
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
                             </button>
                           )}
                         </div>
