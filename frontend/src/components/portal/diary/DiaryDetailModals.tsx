@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal } from "@/hooks/use-portal";
 import { api, errorMessage } from "@/lib/api-client";
@@ -228,7 +229,12 @@ export function JournalDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa nhật ký"
+            label={
+              <>
+                <TrashIcon size={15} aria-hidden="true" />
+                <span>Xóa nhật ký</span>
+              </>
+            }
             title="Xóa nhật ký"
             question="Xóa bản ghi nhật ký này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa nhật ký"
@@ -490,7 +496,12 @@ export function SprayDetailModal({
       <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         {allowDelete && (
           <ConfirmButton
-            label="Xóa bản ghi"
+            label={
+              <>
+                <TrashIcon size={15} aria-hidden="true" />
+                <span>Xóa bản ghi</span>
+              </>
+            }
             title="Xóa nhật ký phun thuốc"
             question="Xóa bản ghi phun thuốc này? Thao tác không thể hoàn tác."
             confirmLabel="Xóa bản ghi"

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { RefreshIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import {
   formatSyncTimestamp,
   LocalSlotPreview,
@@ -231,11 +232,18 @@ function OfflineQueueDetailBody({
             disabled={isSyncing || manualBusy}
             onClick={onSyncNow}
           >
-            {isSyncing || manualBusy
-              ? "Đang gửi..."
-              : item.status === "failed"
-                ? "Thử gửi lại"
-                : "Gửi ngay"}
+            {item.status === "failed" ? (
+              <RefreshIcon size={15} aria-hidden="true" />
+            ) : (
+              <UploadIcon size={15} aria-hidden="true" />
+            )}
+            <span>
+              {isSyncing || manualBusy
+                ? "Đang gửi..."
+                : item.status === "failed"
+                  ? "Thử gửi lại"
+                  : "Gửi ngay"}
+            </span>
           </button>
         )}
         <button
@@ -244,7 +252,8 @@ function OfflineQueueDetailBody({
           disabled={item.status === "syncing" || isSyncing}
           onClick={onRequestCancel}
         >
-          Xóa bản chờ
+          <TrashIcon size={15} aria-hidden="true" />
+          <span>Xóa bản chờ</span>
         </button>
         <button
           type="button"

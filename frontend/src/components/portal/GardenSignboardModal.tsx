@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Printer } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import type { PortalPlot } from "@/types/portal";
 import { triggerBlobDownload } from "@/utils/download";
@@ -768,6 +769,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
               onClick={handlePrint}
               disabled={!qrDataUrl}
             >
+              <Printer size={16} aria-hidden="true" />
               <span>In biển QR</span>
             </button>
           </div>

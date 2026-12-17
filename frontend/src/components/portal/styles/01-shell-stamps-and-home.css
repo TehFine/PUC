@@ -2175,6 +2175,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   min-height: 42px;
   padding: 0 14px;
   border-radius: var(--r-btn) !important;

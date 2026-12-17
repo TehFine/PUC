@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { Camera, TrashIcon, UploadIcon, VideoIcon } from "@/components/ui/PublicIcon";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
@@ -790,7 +791,8 @@ export function MultiPhotoField({
                   disabled={disabled}
                   aria-label={`Xóa ${item.name}`}
                 >
-                  Xóa
+                  <TrashIcon size={12} aria-hidden="true" />
+                  <span>Xóa</span>
                 </button>
               </div>
             </div>
@@ -807,6 +809,7 @@ export function MultiPhotoField({
               disabled={disabled}
               onClick={() => setLiveCameraOpen(true)}
             >
+              <Camera size={16} aria-hidden="true" />
               <span>{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
             </button>
           ) : (
@@ -822,6 +825,7 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
+              <Camera size={16} aria-hidden="true" />
               <span>{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
             </label>
           )}
@@ -839,6 +843,7 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
+              <UploadIcon size={16} aria-hidden="true" />
               <span>{galleryLabel}</span>
             </label>
           )}
@@ -867,6 +872,7 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
+              <VideoIcon size={16} aria-hidden="true" />
               <span>{cameraOnly ? "Quay video tại vườn" : videoLabel}</span>
             </label>
           )}

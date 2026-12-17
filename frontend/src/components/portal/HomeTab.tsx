@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortal } from "@/hooks/use-portal";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { PublicIcon, WritingIcon } from "@/components/ui/PublicIcon";
 import { resolveNotificationIcon } from "@/lib/notification-icons";
 import {
     daysSince,
@@ -389,7 +389,8 @@ export default function HomeTab({
                         onClick={() => onNavigate("diary")}
                         title="Mở nhật ký canh tác để ghi chép hoạt động"
                     >
-                        Ghi nhật ký
+                        <WritingIcon size={15} aria-hidden="true" />
+                        <span>Ghi nhật ký</span>
                     </button>
                 </div>
             </section>

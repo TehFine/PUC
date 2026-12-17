@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { Download, Printer } from "@/components/ui/PublicIcon";
+import { PdfIcon, Printer } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { WatermarkStamp } from "@/components/ui/WatermarkStamp";
 import { useBackLayer } from "@/lib/back-navigation";
@@ -277,7 +277,7 @@ export default function LabTestCertificateModal({
                 disabled={downloading}
                 title="Tải phiếu PDF khổ A4"
               >
-                <Download size={15} />
+                <PdfIcon size={15} />
                 <span>{downloading ? "Đang tải…" : "Tải phiếu PDF"}</span>
               </button>
             )}

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
+import { LinkIcon, PdfIcon } from "@/components/ui/PublicIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { isLowEndDevice } from "@/lib/network";
 import { triggerBlobDownload } from "@/utils/download";
@@ -73,6 +74,7 @@ const LAB_SCAN_PDF_DECK_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   height: 32px;
   padding: 0 12px;
   border: 1px solid transparent;
@@ -391,7 +393,8 @@ export function LabScanPdfPages({
             className="cert-scan-deck-btn"
             onClick={handleDownloadOriginalPdf}
           >
-            {copy.downloadBtn}
+            <PdfIcon size={14} aria-hidden="true" />
+            <span>{copy.downloadBtn}</span>
           </button>
           <a
             href={scanUrl}
@@ -399,7 +402,8 @@ export function LabScanPdfPages({
             rel="noopener noreferrer"
             className="cert-scan-deck-btn is-secondary"
           >
-            {copy.openTabBtn}
+            <LinkIcon size={14} aria-hidden="true" />
+            <span>{copy.openTabBtn}</span>
           </a>
         </div>
       </div>
@@ -455,7 +459,8 @@ export function LabScanPdfPages({
             rel="noopener noreferrer"
             className="cert-scan-deck-btn"
           >
-            {copy.openTabBtn}
+            <LinkIcon size={14} aria-hidden="true" />
+            <span>{copy.openTabBtn}</span>
           </a>
         </div>
       )}

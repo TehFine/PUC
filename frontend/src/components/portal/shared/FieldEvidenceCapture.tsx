@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
+import { Camera, TrashIcon } from "@/components/ui/PublicIcon";
 import { Sheet, useSheetClose } from "../ui";
 import { formatBytesCompact } from "./media";
 
@@ -492,6 +493,7 @@ function InAppCameraBody({
                 e.target.value = "";
               }}
             />
+            {remainingSlots > 0 && !capturing && <Camera size={16} aria-hidden="true" />}
             <span>
               {capturing
                 ? "Đang xử lý ảnh..."
@@ -538,13 +540,16 @@ function InAppCameraBody({
             onClick={() => void handleCaptureFrame()}
             disabled={!cameraReady || capturing || remainingSlots <= 0}
           >
-            {capturing
-              ? "Đang lưu ảnh..."
-              : remainingSlots <= 0
-                ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
-                : hasCapturedPhotos
-                  ? "Chụp thêm"
-                  : "Chụp ảnh"}
+            {remainingSlots > 0 && !capturing && <Camera size={16} aria-hidden="true" />}
+            <span>
+              {capturing
+                ? "Đang lưu ảnh..."
+                : remainingSlots <= 0
+                  ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
+                  : hasCapturedPhotos
+                    ? "Chụp thêm"
+                    : "Chụp ảnh"}
+            </span>
           </button>
         )}
       </div>
@@ -612,7 +617,8 @@ function InAppCameraBody({
                             setConfirmDeleteKey(null);
                           }}
                         >
-                          Xác nhận xóa
+                          <TrashIcon size={13} aria-hidden="true" />
+                          <span>Xác nhận xóa</span>
                         </button>
                       </div>
                     ) : (
@@ -622,7 +628,8 @@ function InAppCameraBody({
                         onClick={() => setConfirmDeleteKey(item.key)}
                         aria-label={`Xóa ${orderLabel}`}
                       >
-                        Xóa
+                        <TrashIcon size={13} aria-hidden="true" />
+                        <span>Xóa</span>
                       </button>
                     )
                   ) : null}
