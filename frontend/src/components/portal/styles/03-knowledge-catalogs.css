@@ -58,6 +58,7 @@
 }
 
 .pt-pest-search-icon {
+  --pub-icon-min: 17px;
   position: absolute;
   left: 15px;
   top: 0;
@@ -75,7 +76,7 @@
   width: 100%;
   height: 44px;
   min-height: 44px;
-  padding: 0 40px 0 44px;
+  padding: 0 40px 0 47px;
   border-radius: 999px;
   border: none;
   background: var(--bg-card, #f8f8f8);
@@ -2027,9 +2028,13 @@
   --pub-icon-size: 16px;
 }
 
-.pt-btn svg {
-  width: 16px;
-  height: 16px;
+.pt-btn:not(.pt-btn-sm) {
+  --pub-icon-min: 16px;
+}
+
+.pt-btn > svg {
+  width: calc(16px + clamp(0px, (30px - 16px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  height: calc(16px + clamp(0px, (30px - 16px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 2;
 }
 
@@ -2059,8 +2064,8 @@
 .pt-icon-btn svg,
 .pt-icon-btn .pub-icon,
 .pt-icon-btn img {
-  width: calc(20px + clamp(0px, (28px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
-  height: calc(20px + clamp(0px, (28px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  width: calc(20px + clamp(0px, (30px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  height: calc(20px + clamp(0px, (30px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 2;
 }
 

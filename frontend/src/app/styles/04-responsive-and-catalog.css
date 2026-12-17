@@ -236,9 +236,8 @@
   }
 
   :is(.admin-notif-btn, .admin-qr-btn, .header-avatar.header-zones-back) .pub-icon {
-    --pub-icon-size: 23px;
-    width: 23px !important;
-    height: 23px !important;
+    --pub-icon-size: 21px;
+    --pub-icon-min: 21px;
   }
 
   :is(.admin-notif-btn, .admin-notif-btn.pt-notif-btn, .admin-qr-btn, .header-avatar.header-zones-back):hover {
@@ -391,6 +390,32 @@
 
   body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
     filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.84));
+  }
+
+  /* Nút Quay lại và Menu nổi trên bản đồ: nền tròn cùng cỡ, cùng độ trong suốt với nút đóng nổi trên ảnh, bản đồ */
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle),
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
+    width: var(--close-btn-size, 44px) !important;
+    height: var(--close-btn-size, 44px) !important;
+    border: none !important;
+    border-radius: 50% !important;
+    background: rgba(18, 18, 18, 0.56) !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.24));
+  }
+
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle),
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
+    background: rgba(255, 255, 255, 0.76) !important;
+    box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12) !important;
+  }
+
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
+    filter: none !important;
+  }
+
+  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle):active {
+    opacity: 0.72;
   }
 
   .sidebar {
@@ -671,13 +696,43 @@
     justify-content: flex-end;
   }
 
-  /* Vùng trồng trên mobile: bản đồ tràn 100% khung nhìn (dùng position: absolute trong khung 100dvh để iOS Safari không sinh thanh màu cố định ngăn cách ở đỉnh màn hình) */
-  html:has(.app-shell.is-zones .zones-map-area),
-  html:has(.app-shell.is-zones .zones-map-area) body {
+  /* Vùng trồng trên mobile: bản đồ tràn 100% khung nhìn, thu gọn hộp .app-header cố định toàn chiều ngang về 0 để iOS Safari không tự dựng dải mờ linear-gradient ở đỉnh màn hình */
+  html:has(.app-shell.is-zones),
+  html:has(.app-shell.is-zones) body {
     overscroll-behavior: none;
+    overflow: hidden !important;
   }
 
-  .app-shell.is-zones:has(.zones-map-area) {
+  html:not([data-top-dimmed="true"]):has(.app-shell.is-zones),
+  html:not([data-top-dimmed="true"]):has(.app-shell.is-zones) body {
+    background: #15221c !important;
+    background-color: #15221c !important;
+  }
+
+  html:not([data-top-dimmed="true"]):has(.app-shell.is-zones .plotmap-shell[data-base-layer="streets"]),
+  html:not([data-top-dimmed="true"]):has(.app-shell.is-zones .plotmap-shell[data-base-layer="streets"]) body {
+    background: #f2f1ec !important;
+    background-color: #f2f1ec !important;
+  }
+
+  body:not(.nav-open) .app-shell.is-zones .app-header {
+    position: static !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: none !important;
+  }
+
+  body:not(.nav-open) .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle) {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
+    bottom: auto !important;
+    margin: 0 !important;
+  }
+
+  .app-shell.is-zones {
     position: relative;
     width: 100%;
     height: 100vh;
@@ -693,8 +748,8 @@
     background: #f2f1ec !important;
   }
 
-  .app-shell.is-zones:has(.zones-map-area) .main-content,
-  .app-shell.is-zones:has(.zones-map-area) .content-area {
+  .app-shell.is-zones .main-content,
+  .app-shell.is-zones .content-area {
     position: relative;
     width: 100%;
     height: 100%;
@@ -703,7 +758,7 @@
     margin: 0 !important;
   }
 
-  .app-shell.is-zones:has(.zones-map-area) .zones-page {
+  .app-shell.is-zones .zones-page {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -712,17 +767,7 @@
     z-index: 1;
   }
 
-  .app-shell.is-zones:not(:has(.zones-map-area)) .zones-page {
-    position: relative;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    padding-top: 8px;
-    padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
-    scroll-padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .app-shell.is-zones:has(.zones-map-area) .mobile-header-title {
+  .app-shell.is-zones .mobile-header-title {
     display: none !important;
   }
 
@@ -844,13 +889,14 @@
     top: auto;
     left: max(12px, env(safe-area-inset-left, 12px));
     right: max(12px, env(safe-area-inset-right, 12px));
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    /* Chừa chỗ cho cụm 2 nút tròn 44px (bút vẽ, chế độ bản đồ) ở góc dưới phải: 12px + 44px + 8px + 44px + 10px */
+    bottom: calc(118px + env(safe-area-inset-bottom, 0px));
     z-index: 660;
     width: auto;
     max-width: none;
-    max-height: calc(100vh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(calc(100dvh - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-        calc(var(--app-vh, 100dvh) - 210px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-height: calc(100vh - 224px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: min(calc(100dvh - 224px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 224px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     transform: none;
   }
 
@@ -1014,8 +1060,8 @@
 /* ─── MOBILE REFINEMENTS ──────────────────────── */
 @media (max-width: 900px) {
 
-  /* Dải chuyển màu đa điểm tĩnh trên di động: không dùng backdrop-filter/mask-image để nhẹ tuyệt đối trên mọi thiết bị */
-  .app-header::before {
+  /* Dải chuyển màu đa điểm tĩnh trên di động (chỉ áp dụng cho các tab khác, tuyệt đối không áp dụng cho tab Vùng trồng .is-zones) */
+  .app-shell:not(.is-zones) .app-header::before {
     top: 0;
     left: 0;
     right: 0;
@@ -2195,13 +2241,14 @@
     top: auto;
     left: max(10px, env(safe-area-inset-left, 10px));
     right: max(10px, env(safe-area-inset-right, 10px));
-    bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+    /* Chừa chỗ cho cụm 2 nút tròn 44px (bút vẽ, chế độ bản đồ) ở góc dưới phải: 12px + 44px + 8px + 44px + 10px */
+    bottom: calc(118px + env(safe-area-inset-bottom, 0px));
     z-index: 660;
     width: auto;
     max-width: none;
-    max-height: calc(100vh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(calc(100dvh - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
-        calc(var(--app-vh, 100dvh) - 174px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+    max-height: calc(100vh - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: min(calc(100dvh - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)),
+        calc(var(--app-vh, 100dvh) - 188px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     transform: none;
   }
 
@@ -2454,12 +2501,9 @@
 
   .plotmap-panel,
   .plotmap-hint,
-  .plotmap-zoom,
-  .plotmap-mode-btn,
   .plotmap-mode-menu,
   .zones-sidebar,
   .zone-source-card,
-  .map-sheet-btn,
   .modal {
     background: #ffffff;
     -webkit-backdrop-filter: none;
@@ -2734,7 +2778,7 @@
 #section-catalog .pt-pest-search-input {
   height: 42px;
   min-height: 42px;
-  padding: 0 40px 0 44px;
+  padding: 0 40px 0 47px;
   border-radius: 999px;
   border: none;
   outline: none;
@@ -3110,9 +3154,9 @@
   }
 
   #section-catalog .admin-catalog-top .pt-pest-search-input {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 38px 0 41px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 40px 0 46px;
     font-size: 16px;
     border-radius: 999px;
   }

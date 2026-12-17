@@ -158,20 +158,20 @@ body {
 }
 
 /*
- * Tỷ lệ icon theo chuẩn iOS (đo trên iPhone 12 Pro 390pt): nút tròn tiêu đề 44pt, glyph thanh công cụ 20 đến 22pt,
- * glyph trong nút có chữ khoảng 1,3 lần cỡ chữ. Icon nhỏ được bù thêm nhiều hơn, icon từ 28px trở lên giữ nguyên
- * để hình minh họa lớn và bố cục tờ A4 không đổi.
+ * Tỷ lệ icon theo chuẩn iOS (đo trên iPhone 12 Pro 390pt): nút tròn tiêu đề 44pt, glyph thanh công cụ 23 đến 25pt,
+ * kính lúp ô tìm kiếm và glyph trong nút hành động chính 21 đến 23pt (nét mực thực tế ~19.5 đến 21.5pt, cân xứng 1:1
+ * với dấu X bên trong nút đóng). Icon từ 30px trở lên và hồ sơ truy xuất khổ A4 giữ nguyên 100%.
  */
 :root {
-  --icon-boost-rate: 0.25;
-  --icon-boost-max: 3px;
+  --icon-boost-rate: 0.35;
+  --icon-boost-max: 4.5px;
   --close-btn-size: 36px;
 }
 
 @media (max-width: 900px) {
   :root {
-    --icon-boost-rate: 0.35;
-    --icon-boost-max: 4px;
+    --icon-boost-rate: 0.5;
+    --icon-boost-max: 6px;
     --close-btn-size: 44px;
   }
 }
@@ -179,17 +179,20 @@ body {
 :is(.tr-doc-a4-deck, .tr-doc-a4-page-frame, .cert-mobile-a4-frame, .tr-audit-a4-wrap, .sk-a4-wrap, .is-a4-sheet) {
   --icon-boost-rate: 0;
   --icon-boost-max: 0px;
+  --pub-icon-min: 0px;
 }
 
 @media print {
   :root {
     --icon-boost-rate: 0;
     --icon-boost-max: 0px;
+    --pub-icon-min: 0px;
   }
 }
 
 .pub-icon {
-  --pub-icon-box: calc(var(--pub-icon-size, 20px) + clamp(0px, (28px - var(--pub-icon-size, 20px)) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  --pub-icon-eff: max(var(--pub-icon-min, 0px), var(--pub-icon-size, 20px));
+  --pub-icon-box: calc(var(--pub-icon-eff) + clamp(0px, (30px - var(--pub-icon-eff)) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -395,8 +398,8 @@ body::-webkit-scrollbar,
   pointer-events: auto;
 }
 
-/* Dải chuyển màu đa điểm tĩnh liền mạch trên cả Laptop và Mobile: không viền cắt ngang, không tốn GPU blur */
-.app-header::before {
+/* Dải chuyển màu đa điểm tĩnh liền mạch trên cả Laptop và Mobile (chỉ áp dụng cho các tab nội dung thường, tuyệt đối không áp dụng cho tab Vùng trồng .is-zones hay màn hình bản đồ) */
+.app-shell:not(.is-zones) .app-header::before {
   content: "";
   position: absolute;
   top: 0;
@@ -418,7 +421,7 @@ body::-webkit-scrollbar,
       rgba(255, 255, 255, 0) 100%);
 }
 
-html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after {
+html:not([data-top-dimmed="true"]):not([data-map-bleed="true"]) .app-shell:not(.is-zones) .app-header::after {
   content: "";
   position: absolute;
   top: 0;
@@ -430,12 +433,27 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   background-color: #ffffff;
 }
 
-/* Tab Vùng trồng: bản đồ tràn toàn màn hình liền mạch, tắt hoàn toàn linear-gradient ngăn cách ở phần header */
-.app-shell.is-zones:has(.zones-map-area) .app-header::before,
-.app-shell.is-zones:has(.zones-map-area) .app-header::after {
+/* Tab Vùng trồng & màn hình Xem bản đồ: tràn toàn màn hình liền mạch, tắt hoàn toàn linear-gradient ở phần header và đồng bộ nền gốc để iOS Safari không dựng dải mờ trắng ở đỉnh */
+body:not(.nav-open) .app-shell.is-zones .app-header::before,
+.app-shell.is-zones .app-header::after,
+html[data-map-bleed="true"] .app-header::before,
+html[data-map-bleed="true"] .app-header::after {
   display: none !important;
   content: none !important;
   background: none !important;
+}
+
+html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.pt-mapmodal-fullscreen:not(.is-closing))),
+html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.pt-mapmodal-fullscreen:not(.is-closing))) body {
+  background: #15221c !important;
+  background-color: #15221c !important;
+  transition: none !important;
+}
+
+html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[data-base-layer="streets"]), :has(.pt-mapmodal-fullscreen:not(.is-closing)[data-layer-mode="streets"])),
+html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[data-base-layer="streets"]), :has(.pt-mapmodal-fullscreen:not(.is-closing)[data-layer-mode="streets"])) body {
+  background: #f2f1ec !important;
+  background-color: #f2f1ec !important;
 }
 
 @media (min-width: 901px) {
@@ -443,58 +461,61 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
     background: #ffffff;
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item {
     color: rgba(245, 250, 247, 0.92);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item:not(.active):hover,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item:not(.active):hover {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item:not(.active):hover {
     background-color: rgba(255, 255, 255, 0.14);
     color: #ffffff;
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item.active,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item.active {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item.active {
     background-color: transparent;
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .nav-item::after,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .nav-item::after {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item::after {
     background-color: var(--lime);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-brand strong,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-brand strong {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-brand strong {
     color: #ffffff;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-brand small,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-brand small {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-brand small {
     color: rgba(232, 244, 237, 0.88);
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-home-mark,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-home-mark {
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-home-mark {
     border-color: rgba(255, 255, 255, 0.22);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-avatar.header-zones-back,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-avatar.header-zones-back {
-    background: rgba(242, 246, 244, 0.92);
-    color: var(--ink);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-avatar.header-zones-back {
+    border-radius: 50%;
+    background: rgba(18, 18, 18, 0.56);
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
   }
 
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) .app-header .header-avatar.header-zones-back:hover,
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) .app-header .header-avatar.header-zones-back:hover {
-    background: #ffffff;
+  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-avatar.header-zones-back:hover {
+    background: rgba(18, 18, 18, 0.72);
+  }
+
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header .header-avatar.header-zones-back {
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.76);
+    color: #121212;
+    box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12), 0 2px 6px rgba(15, 23, 42, 0.12);
+  }
+
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header .header-avatar.header-zones-back:hover {
+    background: rgba(255, 255, 255, 0.92);
   }
 }
 
@@ -923,6 +944,10 @@ html:not([data-top-dimmed="true"]) .app-shell:not(.is-zones) .app-header::after 
   transition: background-color 0.16s ease, opacity 0.16s ease;
   white-space: nowrap;
   line-height: 1.2;
+}
+
+.btn:not(.btn-sm):not(.btn-xs) {
+  --pub-icon-min: 16px;
 }
 
 .btn > span:not(.pub-icon) {
@@ -2591,7 +2616,8 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb-icon {
-  --pub-icon-size: 16px;
+  --pub-icon-size: 17px;
+  --pub-icon-min: 17px;
   position: absolute;
   left: 15px;
   top: 0;
@@ -2606,7 +2632,8 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb.is-compact .puc-sfb-icon {
-  --pub-icon-size: 15px;
+  --pub-icon-size: 16px;
+  --pub-icon-min: 16px;
   left: 14px;
 }
 
@@ -2614,7 +2641,7 @@ input[type="date"].filter-select {
   width: 100%;
   height: 44px;
   min-height: 44px;
-  padding: 0 16px 0 41px;
+  padding: 0 16px 0 44px;
   border: none;
   border-radius: 999px;
   background: #f8f8f8;
@@ -2643,7 +2670,7 @@ input[type="date"].filter-select {
 .puc-sfb.is-compact .puc-sfb-input {
   height: 38px;
   min-height: 38px;
-  padding-left: 38px;
+  padding-left: 41px;
   border-radius: 999px;
   font-size: 13.5px;
 }
@@ -2724,7 +2751,8 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb-filter-icon {
-  --pub-icon-size: 18px;
+  --pub-icon-size: 19px;
+  --pub-icon-min: 19px;
 }
 
 .puc-sfb.is-compact .puc-sfb-filter-btn {
@@ -2736,7 +2764,8 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb.is-compact .puc-sfb-filter-icon {
-  --pub-icon-size: 17px;
+  --pub-icon-size: 18px;
+  --pub-icon-min: 18px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2815,7 +2844,8 @@ input[type="date"].filter-select {
   }
 
   .puc-sfb.is-compact .puc-sfb-icon {
-    --pub-icon-size: 16px;
+    --pub-icon-size: 17px;
+    --pub-icon-min: 17px;
     left: 15px;
   }
 
@@ -2824,7 +2854,7 @@ input[type="date"].filter-select {
     height: 44px;
     min-height: 44px;
     font-size: 16px;
-    padding-left: 45px;
+    padding-left: 47px;
     border-radius: 999px;
   }
 
@@ -2847,7 +2877,8 @@ input[type="date"].filter-select {
   }
 
   .puc-sfb.is-compact .puc-sfb-filter-icon {
-    --pub-icon-size: 18px;
+    --pub-icon-size: 19px;
+    --pub-icon-min: 19px;
   }
 
   .puc-sfb:has(.puc-sfb-trailing) {
@@ -3020,6 +3051,7 @@ input[type="date"].filter-select {
 }
 
 .news-admin-circle-btn {
+  --pub-icon-min: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

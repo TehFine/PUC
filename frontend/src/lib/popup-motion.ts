@@ -47,11 +47,14 @@ function rgbToHex(r: number, g: number, b: number): string {
     .join("")}`;
 }
 
-function isFullBleedMapActive(): boolean {
+function isFullBleedMapActive(viewportW: number): boolean {
   if (document.querySelector(".pt-mapmodal-fullscreen:not(.is-closing)")) {
     return true;
   }
-  return Boolean(document.querySelector(".app-shell.is-zones .zones-map-area .plotmap-shell"));
+  const zonesShell = document.querySelector(".app-shell.is-zones");
+  if (!zonesShell) return false;
+  if (viewportW <= 900) return true;
+  return Boolean(zonesShell.querySelector(".zones-map-area"));
 }
 
 function doesPanelCoverFullTopEdge(
@@ -97,14 +100,21 @@ function applyThemeColorMetaTags(targetColor: string | null, forceWebKitFlush: b
   let metas = Array.from(document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'));
 
   // Khi đang ở màn hình bản đồ tràn toàn khung nhìn (không có popup đè lên trên):
-  // tạm tắt hiệu lực thẻ theme-color bằng `media="not all"` (không tháo node để giữ nguyên cây React <head>)
-  // giúp trình duyệt di động không dựng khối màu đặc ngăn cách phía trên bản đồ.
+  // xóa thuộc tính `content` đồng thời gắn `media="not all"` (không tháo node để giữ nguyên cây React <head>)
+  // buộc WebKit / iOS Safari hủy màu `#ffffff` đã lưu đệm ngay lập tức và không dựng dải mờ trắng phía trên bản đồ.
   if (targetColor === null) {
     for (let i = 0; i < metas.length; i++) {
-      if (metas[i].dataset.pucMuted !== "1") {
-        metas[i].dataset.pucOrigMedia = metas[i].getAttribute("media") ?? "";
-        metas[i].dataset.pucMuted = "1";
-        metas[i].setAttribute("media", "not all");
+      const m = metas[i];
+      if (m.dataset.pucMuted !== "1") {
+        m.dataset.pucOrigMedia = m.getAttribute("media") ?? "";
+        m.dataset.pucMuted = "1";
+      }
+      if (m.hasAttribute("content")) {
+        m.setAttribute("content", "");
+        m.removeAttribute("content");
+      }
+      if (m.getAttribute("media") !== "not all") {
+        m.setAttribute("media", "not all");
       }
     }
     return;
@@ -169,7 +179,7 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
 
   const viewportW = window.innerWidth || 0;
   const basePageColor = "#ffffff";
-  const mapBleedActive = isFullBleedMapActive();
+  const mapBleedActive = isFullBleedMapActive(viewportW);
 
   let r = 255;
   let g = 255;

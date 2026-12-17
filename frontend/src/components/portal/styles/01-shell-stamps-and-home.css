@@ -64,8 +64,8 @@ body.pt-body {
   box-sizing: border-box;
 }
 
-/* Dải chuyển màu đa điểm tĩnh liền mạch trên cả Laptop và Mobile (không dùng backdrop-filter để nhẹ tuyệt đối) */
-.pt-topbar::before {
+/* Dải chuyển màu đa điểm tĩnh liền mạch trên cả Laptop và Mobile (chỉ áp dụng cho các tab thường, tắt hoàn toàn khi đang mở màn hình Xem bản đồ) */
+html:not([data-map-bleed="true"]):not(:has(.pt-mapmodal-fullscreen:not(.is-closing))) .pt-topbar::before {
   content: "";
   position: absolute;
   top: 0;
@@ -89,7 +89,7 @@ body.pt-body {
       rgba(255, 255, 255, 0) 100%);
 }
 
-html:not([data-top-dimmed="true"]) .pt-topbar::after {
+html:not([data-top-dimmed="true"]):not([data-map-bleed="true"]):not(:has(.pt-mapmodal-fullscreen:not(.is-closing))) .pt-topbar::after {
   content: "";
   position: absolute;
   top: 0;
@@ -99,6 +99,11 @@ html:not([data-top-dimmed="true"]) .pt-topbar::after {
   z-index: -1;
   pointer-events: none;
   background-color: #ffffff;
+}
+
+/* Khi đang mở màn hình Xem bản đồ toàn cảnh: ẩn hẳn thanh .pt-topbar cố định bên dưới để iOS Safari không tự dựng dải mờ linear-gradient ở đỉnh màn hình */
+html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
+  display: none !important;
 }
 
 @media (max-width: 999px) {
@@ -306,8 +311,8 @@ html:not([data-top-dimmed="true"]) .pt-topbar::after {
 
 .pt-tab svg,
 .pt-tab .pub-icon {
-  width: calc(22px + clamp(0px, (28px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
-  height: calc(22px + clamp(0px, (28px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  width: calc(22px + clamp(0px, (30px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  height: calc(22px + clamp(0px, (30px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 1.8;
   transition: color 0.2s ease;
 }

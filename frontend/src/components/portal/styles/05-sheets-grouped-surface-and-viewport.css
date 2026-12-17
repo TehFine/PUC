@@ -715,11 +715,20 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.bro
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
 body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {
-  background: transparent;
+  background: rgba(18, 18, 18, 0.06);
   border: none;
+  border-radius: 50%;
   outline: none;
   box-shadow: none;
-  color: #14372f;
+  color: #121212;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn:hover,
+  html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn:hover,
+  body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn:hover {
+    background: rgba(18, 18, 18, 0.11);
+  }
 }
 
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body,
@@ -1799,6 +1808,7 @@ body.pt-body .pt-form-actions .pt-btn {
 }
 
 .pt-vpicker-search-icon {
+  --pub-icon-min: 17px;
   position: absolute;
   left: 15px;
   top: 0;
@@ -1816,7 +1826,7 @@ body.pt-body .pt-form-actions .pt-btn {
   width: 100%;
   height: 44px;
   min-height: 44px;
-  padding: 0 40px 0 44px;
+  padding: 0 40px 0 47px;
   border-radius: 999px;
   border: none;
   outline: none;

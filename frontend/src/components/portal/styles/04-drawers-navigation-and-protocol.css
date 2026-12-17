@@ -1,31 +1,32 @@
 /* ── Ngăn kéo trượt dọc cạnh phải trên màn hình lớn / laptop (Tìm kiếm, Avatar, Thông báo) ── */
 .pt-sheet-step-back-btn {
+  --pub-icon-min: 19px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: var(--close-btn-size, 36px);
+  height: var(--close-btn-size, 36px);
   padding: 0;
   border: none;
   outline: none;
-  border-radius: var(--r-btn);
-  background: transparent;
+  border-radius: 50%;
+  background: rgba(18, 18, 18, 0.06);
   box-shadow: none;
-  color: #14372f;
+  color: #121212;
   cursor: pointer;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.16s ease;
+  transition: background-color 0.16s ease, opacity 0.16s ease;
 }
 
 .pt-sheet-step-back-btn:hover {
-  background: transparent;
-  opacity: 0.72;
+  background: rgba(18, 18, 18, 0.11);
+  opacity: 1;
 }
 
 .pt-sheet-step-back-btn:active {
-  background: transparent;
-  opacity: 0.52;
+  background: rgba(18, 18, 18, 0.15);
+  opacity: 1;
 }
 
 .pt-sheet-step-back-btn:focus-visible {
@@ -134,31 +135,31 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: var(--close-btn-size, 36px);
+    height: var(--close-btn-size, 36px);
     padding: 0;
     border: none;
     outline: none;
-    border-radius: 0;
-    background: transparent;
+    border-radius: 50%;
+    background: rgba(18, 18, 18, 0.06);
     box-shadow: none;
-    color: #111827;
+    color: #121212;
     cursor: pointer;
     flex-shrink: 0;
     -webkit-tap-highlight-color: transparent;
-    transition: opacity 0.16s ease, color 0.16s ease;
+    transition: background-color 0.16s ease, opacity 0.16s ease, color 0.16s ease;
   }
 
   .pt-sheet.is-drawer .pt-sheet-step-back-btn:hover {
-    background: transparent;
-    color: #0f172a;
+    background: rgba(18, 18, 18, 0.11);
+    color: #121212;
     box-shadow: none;
-    opacity: 0.72;
+    opacity: 1;
   }
 
   .pt-sheet.is-drawer .pt-sheet-step-back-btn:active {
-    background: transparent;
-    opacity: 0.52;
+    background: rgba(18, 18, 18, 0.15);
+    opacity: 1;
   }
 
   .pt-sheet.is-drawer .pt-sheet-head .pt-sheet-close-btn {
@@ -265,6 +266,7 @@
 }
 
 .pt-drawer-cta {
+  --pub-icon-min: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1926,7 +1928,7 @@
 .pt-mapmodal-layer-pill {
   --pt-dock-r: var(--r-btn-lg);
   --pt-dock-pad: 3px;
-  --pt-dock-bg: rgba(242, 245, 243, 0.74);
+  --pt-dock-bg: rgba(18, 18, 18, 0.56);
   position: relative;
   isolation: isolate;
   pointer-events: auto;
@@ -1946,6 +1948,11 @@
   border: 0 !important;
   outline: none !important;
   box-sizing: border-box;
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-layer-pill {
+  --pt-dock-bg: rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12), 0 4px 16px rgba(15, 23, 42, 0.12);
 }
 
 .pt-mapmodal-layer-viewport {
@@ -1996,7 +2003,7 @@
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
-  color: #2f3e38;
+  color: rgba(255, 255, 255, 0.88);
   cursor: pointer;
   box-shadow: none;
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
@@ -2010,21 +2017,35 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pt-mapmodal-pill-btn:hover:not(.is-active) {
-    background: rgba(255, 255, 255, 0.54);
-    color: #14372f;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-pill-btn:hover:not(.is-active) {
+    background: rgba(18, 18, 18, 0.06);
+    color: #121212;
   }
 }
 
 .pt-mapmodal-pill-btn.is-active {
-  background: #ffffff;
-  color: #14372f;
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
   font-weight: 600;
   box-shadow: none;
 }
 
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-pill-btn {
+  color: #2f3e38;
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-pill-btn.is-active {
+  background: #ffffff;
+  color: #121212;
+}
+
 .pt-mapmodal-round-btn {
   --pt-dock-r: var(--r-btn-sm);
-  --pt-dock-bg: rgba(245, 247, 246, 0.76);
+  --pt-dock-bg: rgba(18, 18, 18, 0.56);
   position: relative;
   isolation: isolate;
   width: 40px;
@@ -2035,7 +2056,7 @@
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  color: #0f172a;
+  color: #ffffff;
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -2044,7 +2065,17 @@
 }
 
 .pt-mapmodal-round-btn:hover::before {
-  background: #ffffff;
+  background: rgba(18, 18, 18, 0.72);
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-round-btn {
+  --pt-dock-bg: rgba(255, 255, 255, 0.76);
+  color: #121212;
+  box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12), 0 4px 16px rgba(15, 23, 42, 0.12);
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-round-btn:hover::before {
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .pt-mapmodal-close-round-btn {
@@ -2063,8 +2094,14 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: opacity 0.16s ease;
+  transition: opacity 0.16s ease, color 0.16s ease;
   flex-shrink: 0;
+}
+
+.pt-mapmodal-fullscreen[data-layer-mode="streets"] .pt-mapmodal-close-round-btn {
+  color: #121212;
+  --close-circle-bg: rgba(255, 255, 255, 0.76);
+  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
 }
 
 .pt-mapmodal-close-round-btn > svg,
@@ -2367,6 +2404,10 @@
   outline: none;
   transition: background-color 0.16s ease, opacity 0.16s ease;
   white-space: nowrap;
+}
+
+.pt-mapmodal-popup-action-btn {
+  --pub-icon-min: 16px;
 }
 
 .pt-mapmodal-popup-action-btn>span:not(.pub-icon) {
@@ -3824,6 +3865,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 }
 
 .pt-search-field-icon {
+  --pub-icon-min: 17px;
   flex-shrink: 0;
   color: #5f6d66;
 }

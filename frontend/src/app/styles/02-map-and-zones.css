@@ -76,8 +76,6 @@
   touch-action: none;
 }
 
-.plotmap-zoom::before,
-.plotmap-mode-btn::before,
 .plotmap-mode-menu::before,
 .zone-view-tabs::before,
 .map-sheet-btn::before {
@@ -95,6 +93,29 @@
   clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
 }
 
+.plotmap-zoom::before,
+.plotmap-mode-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgba(18, 18, 18, 0.56);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
+  clip-path: inset(0 round var(--dock-blur-r, var(--r-lg)));
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.plotmap-shell[data-base-layer="streets"] .plotmap-zoom::before,
+.plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn::before {
+  background: rgba(255, 255, 255, 0.76);
+  box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12);
+}
+
 .map-tool {
   display: inline-flex;
   align-items: center;
@@ -107,7 +128,7 @@
   background: transparent;
   padding: 0 14px;
   border-radius: var(--r-btn-sm);
-  color: #2f3e38;
+  color: rgba(255, 255, 255, 0.94);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -126,15 +147,29 @@
 }
 
 .map-tool:hover:not(.active):not(:disabled) {
-  background: rgba(255, 255, 255, 0.54);
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 
 .map-tool.active {
-  background: #ffffff;
-  color: var(--ink);
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
   font-weight: 600;
   box-shadow: none;
+}
+
+.plotmap-shell[data-base-layer="streets"] .map-tool {
+  color: #121212;
+}
+
+.plotmap-shell[data-base-layer="streets"] .map-tool:hover:not(.active):not(:disabled) {
+  background: rgba(18, 18, 18, 0.06);
+  color: #121212;
+}
+
+.plotmap-shell[data-base-layer="streets"] .map-tool.active {
+  background: #ffffff;
+  color: #121212;
 }
 
 .map-tool:disabled {
@@ -196,6 +231,7 @@
 
 .plotmap-mode-btn {
   --dock-blur-r: var(--r-btn-lg);
+  --pub-icon-min: 20px;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -210,7 +246,7 @@
   background: transparent !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
-  color: #1c2824;
+  color: #ffffff;
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12),
     0 1px 3px rgba(15, 23, 42, 0.06);
@@ -218,12 +254,27 @@
 }
 
 .plotmap-mode-btn:hover::before {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(18, 18, 18, 0.72);
 }
 
 .plotmap-mode-btn.active::before,
 .plotmap-mode-btn[aria-expanded="true"]::before {
+  background: rgba(18, 18, 18, 0.86);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+.plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn {
+  color: #121212;
+}
+
+.plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn:hover::before {
+  background: rgba(255, 255, 255, 0.9);
+}
+
+.plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn.active::before,
+.plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn[aria-expanded="true"]::before {
   background: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.2);
 }
 
 .plotmap-mode-menu {
@@ -1649,14 +1700,27 @@
   .plotmap-popup::before,
   .plotmap-panel::before,
   .plotmap-hint::before,
-  .plotmap-zoom::before,
-  .plotmap-mode-btn::before,
   .plotmap-mode-menu::before,
   .zone-view-tabs::before,
   .zones-sidebar::before,
   .zone-source-card::before,
-  .map-sheet-btn::before,
   .zones-left-col {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .plotmap-zoom::before,
+  .plotmap-mode-btn::before,
+  .zones-workspace:not(:has(.plotmap-shell[data-base-layer="streets"])) .map-sheet-btn.is-desktop-restore::before {
+    background: #1e2421;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .plotmap-shell[data-base-layer="streets"] .plotmap-zoom::before,
+  .plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn::before,
+  .zones-workspace:has(.plotmap-shell[data-base-layer="streets"]) .map-sheet-btn.is-desktop-restore::before {
     background: #ffffff;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2171,6 +2235,7 @@
 }
 
 .zones-sheet-search-icon {
+  --pub-icon-min: 17px;
   position: absolute;
   left: 14px;
   top: 0;
@@ -2187,7 +2252,7 @@
 .zones-sheet-search-input {
   width: 100%;
   height: 38px;
-  padding: 0 15px 0 41px;
+  padding: 0 15px 0 44px;
   border: none;
   border-radius: 999px;
   background-color: #f8f8f8;
@@ -2543,7 +2608,7 @@
     background: transparent !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    color: var(--ink);
+    color: #ffffff;
     font-family: inherit;
     font-size: 12.5px;
     font-weight: 600;
@@ -2557,7 +2622,25 @@
     transition: color 0.16s ease, box-shadow 0.16s ease;
   }
 
+  .map-sheet-btn.is-desktop-restore::before {
+    background: rgba(18, 18, 18, 0.56);
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
   .map-sheet-btn.is-desktop-restore:hover::before {
+    background: rgba(18, 18, 18, 0.72);
+  }
+
+  .zones-workspace:has(.plotmap-shell[data-base-layer="streets"]) .map-sheet-btn.is-desktop-restore {
+    color: #121212;
+  }
+
+  .zones-workspace:has(.plotmap-shell[data-base-layer="streets"]) .map-sheet-btn.is-desktop-restore::before {
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12);
+  }
+
+  .zones-workspace:has(.plotmap-shell[data-base-layer="streets"]) .map-sheet-btn.is-desktop-restore:hover::before {
     background: rgba(255, 255, 255, 0.92);
   }
 
