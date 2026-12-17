@@ -34,13 +34,45 @@ interface ReportSpec {
   supportsPhotoAppendix?: boolean;
 }
 
+type DiaryReportScope = "household-logbook" | "journal" | "spray";
+
+const DIARY_SCOPE_OPTIONS: Array<{
+  scope: DiaryReportScope;
+  buttonLabel: string;
+  exportTitle: string;
+  docTitle: string;
+  desc: string;
+}> = [
+  {
+    scope: "household-logbook",
+    buttonLabel: "Toàn bộ sổ",
+    exportTitle: "Sổ nhật ký canh tác",
+    docTitle: "Sổ nhật ký canh tác điện tử nông hộ theo VietGAP và GACC",
+    desc: "Chăm sóc, bón phân và phun thuốc BVTV",
+  },
+  {
+    scope: "journal",
+    buttonLabel: "Chăm sóc, bón phân",
+    exportTitle: "Nhật ký chăm sóc",
+    docTitle: "Báo cáo nhật ký chăm sóc và bón phân",
+    desc: "Tưới nước, tỉa cành, bón phân",
+  },
+  {
+    scope: "spray",
+    buttonLabel: "Phun thuốc BVTV",
+    exportTitle: "Nhật ký phun thuốc",
+    docTitle: "Báo cáo nhật ký phun thuốc BVTV",
+    desc: "Thuốc BVTV, hoạt chất, liều pha và thời gian cách ly",
+  },
+];
+
 const REPORTS: ReportSpec[] = [
   {
     id: "household-logbook",
     type: "household-logbook",
-    title: "Sổ nhật ký hộ",
+    title: "Nhật ký canh tác",
     docTitle: "Sổ nhật ký canh tác điện tử nông hộ theo VietGAP và GACC",
-    desc: "Nhật ký kèm ảnh",
+    desc: "Chăm sóc, bón phân, phun thuốc",
     formats: ["Xuất Excel", "Xuất PDF"],
     supportsPhotoAppendix: true,
   },
@@ -51,24 +83,6 @@ const REPORTS: ReportSpec[] = [
     docTitle: "Báo cáo danh sách hộ vùng trồng theo VietGAP và GACC",
     desc: "Hồ sơ, diện tích hộ",
     formats: ["Xuất Excel", "Xuất PDF"],
-  },
-  {
-    id: "journal",
-    type: "journal",
-    title: "Nhật ký canh tác",
-    docTitle: "Báo cáo nhật ký canh tác điện tử",
-    desc: "Chăm sóc, bón phân",
-    formats: ["Xuất Excel", "Xuất PDF"],
-    supportsPhotoAppendix: true,
-  },
-  {
-    id: "spray",
-    type: "spray",
-    title: "Nhật ký phun thuốc",
-    docTitle: "Báo cáo nhật ký phun thuốc BVTV",
-    desc: "Thuốc, cách ly, ảnh",
-    formats: ["Xuất Excel", "Xuất PDF"],
-    supportsPhotoAppendix: true,
   },
   {
     id: "lab-tests",
@@ -120,6 +134,12 @@ export default function Reports() {
   const households = useApiList<HouseholdDto>(session ? "households" : null, {
     pageSize: 500,
   });
+  const [diaryScope, setDiaryScope] = usePersistedState<DiaryReportScope>(
+    "admin:reports:diary-scope",
+    "household-logbook",
+    (v): v is DiaryReportScope =>
+      v === "household-logbook" || v === "journal" || v === "spray",
+  );
   const [from, setFrom] = usePersistedState<string>("admin:reports:from", "");
   const [to, setTo] = usePersistedState<string>("admin:reports:to-v2", "");
   const [villageId, setVillageId] = usePersistedState<string>("admin:reports:village", "");
@@ -189,12 +209,28 @@ export default function Reports() {
     return q ? `?${q}` : "";
   };
 
+  const isUnifiedDiaryCard = selectedReport?.id === "household-logbook";
+
+  const activeReport = useMemo<ReportSpec | null>(() => {
+    if (!selectedReport) return null;
+    if (selectedReport.id !== "household-logbook") return selectedReport;
+    const scopeMeta =
+      DIARY_SCOPE_OPTIONS.find((opt) => opt.scope === diaryScope) ?? DIARY_SCOPE_OPTIONS[0];
+    return {
+      ...selectedReport,
+      type: scopeMeta.scope,
+      title: scopeMeta.exportTitle,
+      docTitle: scopeMeta.docTitle,
+      desc: scopeMeta.desc,
+    };
+  }, [selectedReport, diaryScope]);
+
   const dateRangeError =
     from && to && from > to ? "Ngày bắt đầu không được lớn hơn ngày kết thúc." : null;
 
   const previewKey =
-    selectedReport && !dateRangeError
-      ? `${selectedReport.type}|${from}|${to}|${villageId}|${effectiveHouseholdId}`
+    activeReport && !dateRangeError
+      ? `${activeReport.type}|${from}|${to}|${villageId}|${effectiveHouseholdId}`
       : null;
   const [trackedPreviewKey, setTrackedPreviewKey] = useState<string | null>(previewKey);
   if (trackedPreviewKey !== previewKey) {
@@ -206,7 +242,7 @@ export default function Reports() {
 
   // Tự động tải dữ liệu xem trước khi mở hộp thoại, đổi bộ lọc hoặc nhận tín hiệu đồng bộ thời gian thực (SSE)
   useEffect(() => {
-    if (!selectedReport || dateRangeError) return;
+    if (!activeReport || dateRangeError) return;
     let active = true;
     const params = new URLSearchParams();
     if (from) params.set("from", from);
@@ -218,7 +254,7 @@ export default function Reports() {
 
     const debounceTimer = window.setTimeout(() => {
       api
-        .get<ReportDataPayload>(`/reports/${selectedReport.type}?${params.toString()}`)
+        .get<ReportDataPayload>(`/reports/${activeReport.type}?${params.toString()}`)
         .then((res) => {
           if (active) {
             setPreviewData(res);
@@ -240,7 +276,7 @@ export default function Reports() {
       active = false;
       window.clearTimeout(debounceTimer);
     };
-  }, [selectedReport, from, to, villageId, effectiveHouseholdId, dateRangeError, liveSyncTick]);
+  }, [activeReport, from, to, villageId, effectiveHouseholdId, dateRangeError, liveSyncTick]);
 
   const handleExport = async (report: ReportSpec, targetFormat: "EXCEL" | "PDF") => {
     if (from && to && from > to) {
@@ -322,11 +358,7 @@ export default function Reports() {
   };
 
   const householdOptions = useMemo(() => {
-    const isDiaryReport =
-      selectedReport?.type === "household-logbook" ||
-      selectedReport?.type === "journal" ||
-      selectedReport?.type === "spray";
-    const ordered = isDiaryReport
+    const ordered = isUnifiedDiaryCard
       ? [...filteredHouseholds].sort((a, b) => {
         const aCnt = a.diaryCount ?? 0;
         const bCnt = b.diaryCount ?? 0;
@@ -343,7 +375,7 @@ export default function Reports() {
         label: `${h.name}${plotPart}${countPart} - ${h.code}`,
       };
     });
-  }, [filteredHouseholds, selectedReport?.type]);
+  }, [filteredHouseholds, isUnifiedDiaryCard]);
 
   const previewContextMeta = useMemo(
     () => ({
@@ -401,7 +433,7 @@ export default function Reports() {
         ))}
       </div>
 
-      {selectedReport && (
+      {selectedReport && activeReport && (
         <Modal
           title={selectedReport.title}
           onClose={() => !downloading && setSelectedReport(null)}
@@ -421,7 +453,7 @@ export default function Reports() {
                 className="btn btn-primary"
                 disabled={downloading || isCoolingDown || (previewLoading && !previewData)}
                 style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
-                onClick={() => void handleExport(selectedReport, format)}
+                onClick={() => void handleExport(activeReport, format)}
               >
                 {format === "PDF" ? (
                   <PdfIcon size={15} aria-hidden="true" />
@@ -435,6 +467,23 @@ export default function Reports() {
             </>
           }
         >
+          {isUnifiedDiaryCard && (
+            <div className="form-group">
+              <label>Loại dữ liệu</label>
+              <div className="format-btns is-three">
+                {DIARY_SCOPE_OPTIONS.map((opt) => (
+                  <button
+                    key={opt.scope}
+                    type="button"
+                    className={`fmt-btn ${diaryScope === opt.scope ? "active" : ""}`}
+                    onClick={() => setDiaryScope(opt.scope)}
+                  >
+                    {opt.buttonLabel}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <div className="form-group">
             <label>Phạm vi thời gian</label>
             <div className="format-btns">
@@ -482,7 +531,7 @@ export default function Reports() {
             />
           </FormGrid>
 
-          {format === "PDF" && selectedReport.supportsPhotoAppendix && Boolean(effectiveHouseholdId) && (
+          {format === "PDF" && activeReport.supportsPhotoAppendix && Boolean(effectiveHouseholdId) && (
             <div className="report-photo-options">
               <label className="report-photo-check">
                 <input
@@ -494,7 +543,7 @@ export default function Reports() {
                   Kèm phụ lục minh chứng
                 </span>
               </label>
-              {canExportAudit && selectedReport.type === "household-logbook" && includePhotos && (
+              {canExportAudit && activeReport.type === "household-logbook" && includePhotos && (
                 <label className="report-photo-check">
                   <input
                     type="checkbox"
@@ -510,7 +559,7 @@ export default function Reports() {
           )}
 
           <ReportA4LivePreview
-            reportSpec={selectedReport}
+            reportSpec={activeReport}
             previewData={previewData}
             loading={previewLoading}
             meta={previewContextMeta}

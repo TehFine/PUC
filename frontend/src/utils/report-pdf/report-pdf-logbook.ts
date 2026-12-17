@@ -184,8 +184,8 @@ export function buildCultivationLogbookDossierHtml(
   const shortMainTitle =
     data.type === "spray"
       ? "NHẬT KÝ PHUN THUỐC"
-      : data.type === "journal" && !isHouseholdDetail
-        ? "NHẬT KÝ CANH TÁC"
+      : data.type === "journal"
+        ? "NHẬT KÝ CHĂM SÓC"
         : "SỔ NHẬT KÝ CANH TÁC";
 
   const pdfTable = selectPdfColumns(data.type, data.headers, data.rows, isHouseholdDetail);
@@ -301,7 +301,9 @@ export function buildCultivationLogbookDossierHtml(
 
   const stats = data.summaryStats;
   const summaryModeNoteHtml = !isHouseholdDetail
-    ? `<p class="dos-summary-note">Ghi chú: Báo cáo tổng hợp toàn vùng hiển thị đầy đủ chỉ số nhật ký và đường dẫn hồ sơ số của từng hộ trên khổ A4 dọc. Chọn một nông hộ cụ thể để xuất kèm phụ lục minh chứng thực địa Phần II.</p>`
+    ? data.type === "household-logbook"
+      ? `<p class="dos-summary-note">Ghi chú: Bảng tổng hợp toàn vùng thống kê tiến độ ghi chép, xác minh và đường dẫn hồ sơ số của từng hộ. Chọn một nông hộ cụ thể để xuất sổ nhật ký chi tiết kèm phụ lục minh chứng thực địa Phần II.</p>`
+      : `<p class="dos-summary-note">Ghi chú: Bảng kê toàn vùng tổng hợp các bản ghi theo trình tự thời gian. Chọn một nông hộ cụ thể để xuất hồ sơ chi tiết kèm phụ lục minh chứng thực địa Phần II.</p>`
     : "";
 
   const hatchSubLabel =
@@ -361,11 +363,20 @@ export function buildCultivationLogbookDossierHtml(
     ${summaryModeNoteHtml}
   </section>`;
 
+  const scopeLedgerNoun =
+    data.type === "spray"
+      ? "nhật ký phun thuốc BVTV"
+      : data.type === "journal"
+        ? "nhật ký chăm sóc và bón phân"
+        : "sổ nhật ký canh tác";
+
   const ledgerBaseTitle = hasAnyAppendix
-    ? "Phần I / Bảng kê nhật ký canh tác theo trình tự thời gian"
+    ? `Phần I / Bảng kê ${scopeLedgerNoun} theo trình tự thời gian`
     : isHouseholdDetail
-      ? "Bảng kê nhật ký canh tác theo trình tự thời gian"
-      : "Bảng tổng hợp nhật ký canh tác các hộ vùng trồng";
+      ? `Bảng kê ${scopeLedgerNoun} theo trình tự thời gian`
+      : data.type === "household-logbook"
+        ? "Bảng tổng hợp sổ nhật ký canh tác các hộ vùng trồng"
+        : `Bảng kê ${scopeLedgerNoun} các hộ vùng trồng`;
   const ledgerContTitle = `${ledgerBaseTitle} (tiếp theo)`;
 
   const ledgerSectionHtml = `<section class="dos-ledger" data-sec="table">

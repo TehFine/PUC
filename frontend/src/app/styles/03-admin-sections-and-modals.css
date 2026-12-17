@@ -2830,6 +2830,20 @@ select.form-input {
   box-sizing: border-box;
 }
 
+.format-btns.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 479px) {
+  .format-btns.is-three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .format-btns.is-three > .fmt-btn:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
 .fmt-btn {
   width: 100%;
   min-width: 0;
