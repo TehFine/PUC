@@ -80,7 +80,8 @@ const CARD_PRESS_SELECTOR = [
   ".pt-plot-card",
   ".pt-radial-option-card",
   ".pt-notif-item",
-  ".admin-notif-item",
+  ".admin-notif-card",
+  ".notif-ig-row",
 ].join(", ");
 
 const TAB_HOP_SELECTOR = [

@@ -341,6 +341,13 @@ export interface AppNotification {
   link: string | null;
   readAt: string | null;
   createdAt: string;
+  householdId?: number | null;
+  householdCode?: string | null;
+  householdName?: string | null;
+  householdAvatarUrl?: string | null;
+  actorName?: string | null;
+  actorAvatarUrl?: string | null;
+  mediaUrl?: string | null;
 }
 
 export interface NotificationList {

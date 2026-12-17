@@ -22,6 +22,9 @@ export interface NotificationItem {
   householdCode?: string | null;
   householdName?: string | null;
   householdAvatarUrl?: string | null;
+  actorName?: string | null;
+  actorAvatarUrl?: string | null;
+  mediaUrl?: string | null;
 }
 
 export interface NotificationList {

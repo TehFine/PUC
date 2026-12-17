@@ -315,7 +315,7 @@ export function resolveNotificationIcon(item: NotificationCandidate): Notificati
   ) {
     return { src: "/approval.png", color: "#14372f", size: 22 };
   }
-  if (link.includes("section=news")) {
+  if (link.includes("section=news") || link === "/#tin-tuc" || link.includes("tin-tuc")) {
     return { src: "/newspaper.png", color: "#15803d", size: 21 };
   }
   return { src: "/bell.png", color: "#14372f", size: 21 };

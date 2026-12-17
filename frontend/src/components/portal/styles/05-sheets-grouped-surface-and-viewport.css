@@ -768,6 +768,21 @@ html body .modal.pt-sheet.qr-scanner-modal.is-camera-stage>.modal-body.pt-sheet-
   body.pt-body .pt-sheet.is-drawer:not(.modal-confirm-sheet):not(.qr-scanner-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-body {
     padding: 20px 24px 28px;
   }
+
+  html:has(.pt-app) .pt-sheet.is-drawer.pt-notif-sheet,
+  html:has(.app-shell) .pt-sheet.is-drawer.pt-notif-sheet,
+  body.pt-body .pt-sheet.is-drawer.pt-notif-sheet {
+    width: clamp(520px, 50vw, 92vw) !important;
+    max-width: clamp(520px, 50vw, 92vw) !important;
+    background-color: #ffffff !important;
+  }
+
+  html:has(.pt-app) .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-body,
+  html:has(.app-shell) .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-body,
+  body.pt-body .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-body {
+    padding: 16px 24px 28px !important;
+    background-color: #ffffff !important;
+  }
 }
 
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.pt-signboard-sheet) .pt-sheet-footer,

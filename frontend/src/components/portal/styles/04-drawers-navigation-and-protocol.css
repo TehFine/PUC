@@ -3317,41 +3317,29 @@
 .pt-notif-day-list {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
-}
-
-@media (max-width: 640px) {
-  .pt-notif-day-list {
-    gap: 16px;
-  }
 }
 
 .pt-notif-day-group {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
   width: 100%;
 }
 
 .pt-notif-day-group + .pt-notif-day-group {
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid rgba(20, 55, 47, 0.08);
-}
-
-@media (max-width: 640px) {
-  .pt-notif-day-group + .pt-notif-day-group {
-    padding-top: 14px;
-  }
 }
 
 .pt-notif-day-heading {
   margin: 0;
-  padding: 0 4px 4px;
+  padding: 0 2px 6px;
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
   color: #121212;
   font-variant-numeric: tabular-nums;
 }
@@ -3362,7 +3350,7 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
 }
 
 .pt-notif-item,
@@ -3371,7 +3359,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 4px;
+  padding: 9px 2px;
   border-radius: var(--r-md);
   border: none !important;
   outline: none !important;
@@ -3388,25 +3376,15 @@
 
 .pt-notif-item.is-unread,
 .pt-list>li.pt-notif-item.is-unread,
-.pt-list>li.pt-notif-item.is-unread:first-child {
-  background: transparent !important;
-  border: none !important;
-}
-
+.pt-list>li.pt-notif-item.is-unread:first-child,
 .pt-notif-item.is-read,
 .pt-list>li.pt-notif-item.is-read,
-.pt-list>li.pt-notif-item.is-read:first-child {
-  background: transparent !important;
-}
-
+.pt-list>li.pt-notif-item.is-read:first-child,
 .pt-notif-item.is-system.is-unread,
 .pt-list>li.pt-notif-item.is-system.is-unread,
 .pt-list>li.pt-notif-item.is-system.is-unread:first-child {
   background: transparent !important;
-}
-
-.pt-notif-item.is-system.is-unread .pt-notif-head strong {
-  color: #991b1b;
+  border: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3431,6 +3409,7 @@
   outline: none;
 }
 
+/* Giữ lại .pt-notif-lead-slot cho danh sách nhắc việc trên trang chủ nông hộ (HomeTab) */
 .pt-notif-lead-slot {
   width: 30px;
   height: 30px;
@@ -3458,77 +3437,9 @@
   }
 }
 
-.pt-notif-item.is-read .pt-notif-lead-slot {
-  opacity: 0.78;
-}
-
-.pt-notif-item.is-read .pt-notif-lead-slot.is-illustration {
-  opacity: 0.86;
-}
-
 .pt-notif-lead-icon {
   flex-shrink: 0;
   margin-top: 0;
-}
-
-.pt-notif-content {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-}
-
-.pt-notif-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.pt-notif-head strong {
-  flex: 1;
-  min-width: 0;
-  font-size: 13.75px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: #14372f;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pt-notif-item.is-read .pt-notif-head strong {
-  font-weight: 600;
-  color: #3a4a44;
-}
-
-.pt-notif-time {
-  margin-left: auto;
-  font-size: 11.75px;
-  font-weight: 500;
-  line-height: 1.3;
-  padding-top: 0;
-  color: #5f6d66;
-  font-variant-numeric: tabular-nums;
-  flex-shrink: 0;
-  white-space: nowrap;
-}
-
-.pt-notif-body {
-  margin: 0;
-  font-size: 12.75px;
-  color: #465850;
-  line-height: 1.38;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.pt-notif-item.is-read .pt-notif-body {
-  color: #6b7872;
 }
 
 .notif-detail-surface {
@@ -3666,32 +3577,6 @@
     padding: 8px 12px;
     font-size: 13px;
     border-radius: var(--r-btn) !important;
-  }
-
-  .pt-notif-item,
-  .pt-list>li.pt-notif-item,
-  .pt-list>li.pt-notif-item:first-child {
-    padding: 10px 4px;
-    gap: 11px;
-  }
-
-  .pt-notif-head {
-    gap: 8px;
-  }
-
-  .pt-notif-head strong {
-    font-size: 13.5px;
-    line-height: 1.34;
-  }
-
-  .pt-notif-time {
-    font-size: 11.25px;
-  }
-
-  .pt-notif-body {
-    font-size: 12.5px;
-    line-height: 1.36;
-    margin-top: 0;
   }
 
   .notif-detail-surface {
