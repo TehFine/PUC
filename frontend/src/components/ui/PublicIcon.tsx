@@ -80,23 +80,41 @@ function createPublicIcon(src: string, displayName: string): LucideIcon {
 }
 
 /* ── Icon sẵn có tại gốc `public/*.png` ── */
+export const AcceptIcon = createPublicIcon("/accept.png", "AcceptIcon");
 export const Bell = createPublicIcon("/bell.png", "Bell");
 export const BookOpen = createPublicIcon("/education.png", "BookOpen");
 export const Camera = createPublicIcon("/photo-camera.png", "Camera");
+export const ChangesIcon = createPublicIcon("/changes.png", "ChangesIcon");
 export const CheckCircle2 = createPublicIcon("/check-mark.png", "CheckCircle2");
 export const CircleCheck = createPublicIcon("/check-mark.png", "CircleCheck");
 export const ClipboardCheck = createPublicIcon("/approval.png", "ClipboardCheck");
+export const ConfirmIcon = createPublicIcon("/confirm.png", "ConfirmIcon");
+export const EditIcon = createPublicIcon("/edit.png", "EditIcon");
+export const ExcelIcon = createPublicIcon("/excel.png", "ExcelIcon");
+export const ExpandIcon = createPublicIcon("/expand.png", "ExpandIcon");
 export const FileCheck2 = createPublicIcon("/approval.png", "FileCheck2");
 export const House = createPublicIcon("/home.png", "House");
+export const KeyIcon = createPublicIcon("/key.png", "KeyIcon");
+export const LinkIcon = createPublicIcon("/link.png", "LinkIcon");
+export const LogoutIcon = createPublicIcon("/logout.png", "LogoutIcon");
 export const Map = createPublicIcon("/trifold.png", "Map");
 export const MapPin = createPublicIcon("/location-pin.png", "MapPin");
+export const MinimizeIcon = createPublicIcon("/minimize.png", "MinimizeIcon");
 export const NotebookPen = createPublicIcon("/diary.png", "NotebookPen");
 export const Package = createPublicIcon("/harvest.png", "Package");
+export const PdfIcon = createPublicIcon("/pdf.png", "PdfIcon");
+export const Printer = createPublicIcon("/printer.png", "Printer");
 export const QrCode = createPublicIcon("/qr-code.png", "QrCode");
+export const RefreshIcon = createPublicIcon("/update.png", "RefreshIcon");
 export const Scale = createPublicIcon("/scale.png", "Scale");
 export const Search = createPublicIcon("/search.png", "Search");
 export const SlidersHorizontal = createPublicIcon("/filter.png", "SlidersHorizontal");
+export const TrashIcon = createPublicIcon("/trash.png", "TrashIcon");
 export const TreePine = createPublicIcon("/land.png", "TreePine");
+export const UndoIcon = createPublicIcon("/undo.png", "UndoIcon");
+export const UploadIcon = createPublicIcon("/up-loading.png", "UploadIcon");
+export const VideoIcon = createPublicIcon("/video.png", "VideoIcon");
+export const WritingIcon = createPublicIcon("/writing.png", "WritingIcon");
 
 /* ── Icon vector tĩnh tại `public/icons/*.svg` ── */
 export const AlertTriangle = createPublicIcon("/icons/alert-triangle.svg", "AlertTriangle");
@@ -115,7 +133,6 @@ export const Lock = createPublicIcon("/icons/lock.svg", "Lock");
 export const Mail = createPublicIcon("/icons/mail.svg", "Mail");
 export const Microscope = createPublicIcon("/icons/microscope.svg", "Microscope");
 export const Navigation = createPublicIcon("/icons/navigation.svg", "Navigation");
-export const Printer = createPublicIcon("/icons/printer.svg", "Printer");
 export const Send = createPublicIcon("/icons/send.svg", "Send");
 export const ShieldAlert = createPublicIcon("/icons/shield-alert.svg", "ShieldAlert");
 export const ShieldCheck = createPublicIcon("/icons/shield-check.svg", "ShieldCheck");
