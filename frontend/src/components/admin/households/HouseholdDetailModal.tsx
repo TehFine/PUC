@@ -11,7 +11,7 @@ import {
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { EditIcon, KeyIcon, MapPin, QrCode, TrashIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, KeyIcon, MapPin, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
@@ -150,12 +150,13 @@ export default function HouseholdDetailModal({
         <>
           {hasPendingDeletion && onViewPendingDeletion ? (
             <button type="button" className="btn btn-outline" onClick={onViewPendingDeletion}>
-              Xem yêu cầu xóa
+              <VoteIcon size={15} aria-hidden="true" />
+              <span>Xem yêu cầu xóa</span>
             </button>
           ) : (
             onDelete && (
               <button type="button" className="btn btn-danger" onClick={onDelete}>
-                <TrashIcon size={15} aria-hidden="true" />
+                <VoteIcon size={15} aria-hidden="true" />
                 <span>Yêu cầu xóa</span>
               </button>
             )

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { FormError } from "@/components/ui/Modal";
 import { ExcelIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { triggerBlobDownload } from "@/utils/download";
@@ -11,9 +11,7 @@ import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import type { VillageDto } from "@/types/api";
 import type { HouseholdImportResult, HouseholdInput, HouseholdStatus } from "@/types/households";
 
-const SAMPLE_CSV = `Mã hộ,Họ tên,CCCD,Số ĐT,Địa bàn,Số thửa,Diện tích,Trạng thái
-KB-250,Nguyễn Văn Minh,260123456780,0912345670,1,2,1.5,Đủ chuẩn
-KB-251,Trần Thị Lan,260123456781,0912345671,2,1,0.8,Chờ duyệt`;
+const CSV_TEMPLATE_HEADER = "Mã hộ,Họ tên,CCCD,Số ĐT,Địa bàn,Số thửa,Diện tích,Trạng thái";
 
 function splitCsvLine(line: string, delimiter: string): string[] {
   const cells: string[] = [];
@@ -138,13 +136,11 @@ export function parseHouseholdsCsv(text: string, villages: VillageDto[]): Partia
   return rows;
 }
 
-export default function HouseholdImportModal({
+export function useHouseholdCsvImport({
   villages,
-  onClose,
   onImported,
 }: {
   villages: VillageDto[];
-  onClose: () => void;
   onImported: () => void;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -180,9 +176,21 @@ export default function HouseholdImportModal({
   };
 
   const downloadSample = () => {
-    const normalizedCsv = SAMPLE_CSV.replace(/\r?\n/g, "\r\n");
-    const blob = new Blob([`\uFEFF${normalizedCsv}\r\n`], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([`\uFEFF${CSV_TEMPLATE_HEADER}\r\n`], { type: "text/csv;charset=utf-8;" });
     triggerBlobDownload(blob, "mau-nhap-ho-nong-dan.csv");
+  };
+
+  const clearCsv = () => {
+    setFileName(null);
+    setCsvText("");
+    setResult(null);
+    setLocalError(null);
+  };
+
+  const updateCsvText = (next: string) => {
+    setCsvText(next);
+    setResult(null);
+    setLocalError(null);
   };
 
   const runImport = async () => {
@@ -199,38 +207,41 @@ export default function HouseholdImportModal({
     onImported();
   };
 
+  return {
+    fileInputRef,
+    csvText,
+    fileName,
+    result,
+    parsedCount: parsedRows.length,
+    pending: uploader.pending,
+    errorMessage: localError || uploader.error,
+    handleFile,
+    downloadSample,
+    clearCsv,
+    updateCsvText,
+    runImport,
+  };
+}
+
+export type HouseholdCsvImportController = ReturnType<typeof useHouseholdCsvImport>;
+
+export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvImportController }) {
+  const {
+    fileInputRef,
+    csvText,
+    fileName,
+    result,
+    parsedCount,
+    pending,
+    errorMessage,
+    handleFile,
+    downloadSample,
+    clearCsv,
+    updateCsvText,
+  } = controller;
+
   return (
-    <Modal
-      title="Nhập danh sách hộ"
-      onClose={uploader.pending ? () => undefined : onClose}
-      width={600}
-      footer={
-        <>
-          <ModalDismissButton
-            className="btn btn-outline"
-            onFallbackClose={onClose}
-            disabled={uploader.pending}
-          >
-            Hủy
-          </ModalDismissButton>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => void runImport()}
-            disabled={uploader.pending || parsedRows.length === 0}
-          >
-            <UploadIcon size={15} aria-hidden="true" />
-            <span>
-              {uploader.pending
-                ? "Đang nhập…"
-                : parsedRows.length > 0
-                  ? `Nhập ${parsedRows.length} hộ`
-                  : "Nhập dữ liệu"}
-            </span>
-          </button>
-        </>
-      }
-    >
+    <>
       <div className="form-group">
         <label htmlFor="household-csv-file">Tệp CSV</label>
         <input
@@ -243,13 +254,13 @@ export default function HouseholdImportModal({
         />
         <div className="hh-import-file-box">
           <span className={`hh-import-file-name ${fileName ? "has-file" : ""}`}>
-            {fileName ? `${fileName}, ${parsedRows.length} hộ` : "Chưa chọn tệp"}
+            {fileName ? `${fileName}, ${parsedCount} hộ` : "Chưa chọn tệp"}
           </span>
           <button
             type="button"
             className="hh-import-primary-btn"
             onClick={() => fileInputRef.current?.click()}
-            disabled={uploader.pending}
+            disabled={pending}
           >
             <UploadIcon size={14} aria-hidden="true" />
             <span>Chọn tệp</span>
@@ -262,23 +273,10 @@ export default function HouseholdImportModal({
           type="button"
           className="hh-import-tool-btn"
           onClick={downloadSample}
-          disabled={uploader.pending}
+          disabled={pending}
         >
           <ExcelIcon size={14} aria-hidden="true" />
           <span>Tải tệp mẫu</span>
-        </button>
-        <button
-          type="button"
-          className="hh-import-tool-btn"
-          onClick={() => {
-            setFileName(null);
-            setCsvText(SAMPLE_CSV);
-            setResult(null);
-            setLocalError(null);
-          }}
-          disabled={uploader.pending}
-        >
-          Điền dữ liệu mẫu
         </button>
       </div>
 
@@ -289,13 +287,8 @@ export default function HouseholdImportModal({
             <button
               type="button"
               className="hh-import-clear-btn"
-              onClick={() => {
-                setFileName(null);
-                setCsvText("");
-                setResult(null);
-                setLocalError(null);
-              }}
-              disabled={uploader.pending}
+              onClick={clearCsv}
+              disabled={pending}
             >
               <TrashIcon size={13} aria-hidden="true" />
               <span>Xóa nội dung</span>
@@ -308,15 +301,11 @@ export default function HouseholdImportModal({
           rows={5}
           wrap="off"
           value={csvText}
-          onChange={(e) => {
-            setCsvText(e.target.value);
-            setResult(null);
-            setLocalError(null);
-          }}
+          onChange={(e) => updateCsvText(e.target.value)}
           placeholder={"Mã hộ, Họ tên, CCCD, Số ĐT, Địa bàn\nKB-250, Nguyễn Văn Minh, 260123456780, 0912345670, 1"}
         />
         <small className="hh-import-count">
-          Hợp lệ: <strong>{parsedRows.length}</strong> hộ
+          Hợp lệ: <strong>{parsedCount}</strong> hộ
         </small>
       </div>
 
@@ -339,7 +328,7 @@ export default function HouseholdImportModal({
         </div>
       )}
 
-      <FormError message={localError || uploader.error} />
-    </Modal>
+      <FormError message={errorMessage} />
+    </>
   );
 }

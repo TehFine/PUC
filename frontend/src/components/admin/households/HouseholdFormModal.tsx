@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Modal, FormError } from "@/components/ui/Modal";
+import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { AddIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -9,22 +10,28 @@ import { api } from "@/lib/api-client";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { hasErrors, numberText, parseNumber, requireFields } from "@/components/admin/shared/form-utils";
 import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
+import type { VillageDto } from "@/types/api";
 import type { HouseholdInput, HouseholdRow, HouseholdStatus } from "@/types/households";
+import { HouseholdImportPanel, useHouseholdCsvImport } from "./HouseholdImportModal";
 
 const STATUS_OPTIONS = optionsOf(HOUSEHOLD_STATUS);
+type CreateHouseholdMode = "single" | "import";
 
 export default function HouseholdFormModal({
   initial,
+  villages = [],
   villageOptions,
   onClose,
   onSaved,
 }: {
   initial?: HouseholdRow | null;
+  villages?: VillageDto[];
   villageOptions: Option[];
   onClose: () => void;
   onSaved: () => void;
 }) {
   const isEdit = Boolean(initial);
+  const [createMode, setCreateMode] = useState<CreateHouseholdMode>("single");
   const [code, setCode] = useState(initial?.code ?? "");
   const [name, setName] = useState(initial?.name ?? "");
   const [cccd, setCccd] = useState(initial?.cccd ?? "");
@@ -51,6 +58,14 @@ export default function HouseholdFormModal({
     }
     return api.post<HouseholdRow>("/households", payload);
   });
+
+  const csvImport = useHouseholdCsvImport({
+    villages,
+    onImported: onSaved,
+  });
+
+  const isImportMode = !isEdit && createMode === "import";
+  const isBusy = save.pending || csvImport.pending;
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -112,21 +127,93 @@ export default function HouseholdFormModal({
   return (
     <Modal
       title={isEdit ? "Sửa hồ sơ hộ" : "Thêm nông hộ"}
-      onClose={save.pending ? () => undefined : onClose}
-      closeOnBackdrop={!save.pending}
-      width={580}
+      onClose={isBusy ? () => undefined : onClose}
+      closeOnBackdrop={!isBusy}
+      width={600}
       footer={
-        <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={save.pending}>
-            Hủy
-          </button>
-          <button type="submit" form="household-form" className="btn btn-primary" disabled={save.pending}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm hộ mới"}
-          </button>
-        </>
+        isImportMode ? (
+          <>
+            <ModalDismissButton
+              className="btn btn-outline"
+              onFallbackClose={onClose}
+              disabled={csvImport.pending}
+            >
+              Hủy
+            </ModalDismissButton>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => void csvImport.runImport()}
+              disabled={csvImport.pending || csvImport.parsedCount === 0}
+            >
+              <UploadIcon size={15} aria-hidden="true" />
+              <span>
+                {csvImport.pending
+                  ? "Đang nhập…"
+                  : csvImport.parsedCount > 0
+                    ? `Nhập ${csvImport.parsedCount} hộ`
+                    : "Nhập dữ liệu"}
+              </span>
+            </button>
+          </>
+        ) : (
+          <>
+            <ModalDismissButton
+              className="btn btn-outline"
+              onFallbackClose={onClose}
+              disabled={save.pending}
+            >
+              Hủy
+            </ModalDismissButton>
+            <button type="submit" form="household-form" className="btn btn-primary" disabled={save.pending}>
+              {!isEdit && <AddIcon size={15} aria-hidden="true" />}
+              <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm hộ mới"}</span>
+            </button>
+          </>
+        )
       }
     >
-      <form id="household-form" autoComplete="off" data-form-type="other" onSubmit={(e) => void submit(e)} noValidate>
+      {!isEdit && (
+        <div
+          className="tab-bar"
+          role="tablist"
+          aria-label="Phương thức thêm nông hộ"
+          style={{ display: "grid", gridTemplateColumns: "1fr 1fr", width: "100%", marginBottom: 16 }}
+        >
+          <button
+            id="hh-add-tab-single"
+            type="button"
+            role="tab"
+            aria-selected={createMode === "single"}
+            className={`tab-btn ${createMode === "single" ? "active" : ""}`}
+            style={{ justifyContent: "center" }}
+            disabled={isBusy}
+            onClick={() => setCreateMode("single")}
+          >
+            <span>Thêm từng hộ</span>
+          </button>
+          <button
+            id="hh-add-tab-import"
+            type="button"
+            role="tab"
+            aria-selected={createMode === "import"}
+            className={`tab-btn ${createMode === "import" ? "active" : ""}`}
+            style={{ justifyContent: "center" }}
+            disabled={isBusy}
+            onClick={() => setCreateMode("import")}
+          >
+            <span>Nhập danh sách</span>
+          </button>
+        </div>
+      )}
+
+      {isImportMode ? (
+        <div role="tabpanel" aria-labelledby="hh-add-tab-import">
+          <HouseholdImportPanel controller={csvImport} />
+        </div>
+      ) : (
+        <div role={isEdit ? undefined : "tabpanel"} aria-labelledby={isEdit ? undefined : "hh-add-tab-single"}>
+          <form id="household-form" autoComplete="off" data-form-type="other" onSubmit={(e) => void submit(e)} noValidate>
         <FormGrid>
           <TextField
             label="Mã nông hộ"
@@ -221,7 +308,9 @@ export default function HouseholdFormModal({
         ) : null}
 
         <FormError message={save.error} />
-      </form>
+          </form>
+        </div>
+      )}
     </Modal>
   );
 }

@@ -13,7 +13,7 @@ import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
 import { useVillageOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Bell, UploadIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, AnnounceIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { ALL_ZONES_THEME, getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
 import {
@@ -32,7 +32,6 @@ const BroadcastNoticeModal = dynamic(
 const HouseholdAccountModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdAccountModal")), { ssr: false });
 const HouseholdDetailModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdDetailModal")), { ssr: false });
 const HouseholdFormModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdFormModal")), { ssr: false });
-const HouseholdImportModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdImportModal")), { ssr: false });
 
 const PAGE_SIZE = 25;
 const STATUS_OPTIONS = optionsOf(HOUSEHOLD_STATUS);
@@ -40,7 +39,7 @@ const DESKTOP_ZONE_LEGEND_QUERY = "(min-width: 901px)";
 
 function subscribeDesktopZoneLegend(onStoreChange: () => void): () => void {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return () => {};
+    return () => { };
   }
   const mql = window.matchMedia(DESKTOP_ZONE_LEGEND_QUERY);
   mql.addEventListener("change", onStoreChange);
@@ -113,7 +112,6 @@ export default function Households() {
     list.loading,
   );
   const [deleting, setDeleting] = useState<HouseholdRecord | null>(null);
-  const [importing, setImporting] = usePersistedState("admin:households:import", false);
   const [broadcasting, setBroadcasting] = useState(false);
 
   const pendingDelList = useApiList<DeletionRequestRecord>(
@@ -140,20 +138,15 @@ export default function Households() {
           <div className="header-actions">
             {canBroadcastNotice && (
               <button type="button" className="btn btn-outline" onClick={() => setBroadcasting(true)}>
-                <Bell size={15} aria-hidden="true" />
+                <AnnounceIcon size={15} aria-hidden="true" />
                 <span>Thông báo toàn hộ</span>
               </button>
             )}
             {canCreate && (
-              <>
-                <button type="button" className="btn btn-outline" onClick={() => setImporting(true)}>
-                  <UploadIcon size={15} aria-hidden="true" />
-                  <span>Nhập danh sách</span>
-                </button>
-                <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                  Thêm hộ mới
-                </button>
-              </>
+              <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm hộ mới</span>
+              </button>
             )}
           </div>
         </div>
@@ -317,32 +310,32 @@ export default function Households() {
           onEdit={
             canUpdate
               ? () => {
-                  setEditing(viewing);
-                }
+                setEditing(viewing);
+              }
               : undefined
           }
           onIssueAccount={
             canUpdate
               ? () => {
-                  setIssuingAccount(viewing);
-                }
+                setIssuingAccount(viewing);
+              }
               : undefined
           }
           onDelete={
             canDelete
               ? () => {
-                  setDeleting(viewing);
-                }
+                setDeleting(viewing);
+              }
               : undefined
           }
           hasPendingDeletion={pendingReqByHhId.has(Number(viewing.id))}
           onViewPendingDeletion={
             canReadDeletionRequests && pendingReqByHhId.has(Number(viewing.id))
               ? () => {
-                  const req = pendingReqByHhId.get(Number(viewing.id));
-                  setViewing(null);
-                  requestSystemTab("deletions", req?.id ?? null);
-                }
+                const req = pendingReqByHhId.get(Number(viewing.id));
+                setViewing(null);
+                requestSystemTab("deletions", req?.id ?? null);
+              }
               : undefined
           }
         />
@@ -351,6 +344,7 @@ export default function Households() {
       {editing && (
         <HouseholdFormModal
           initial={editing === "new" ? null : editing}
+          villages={villages}
           villageOptions={villageOptions}
           onClose={() => setEditing(null)}
           onSaved={() => void list.refresh()}
@@ -377,14 +371,6 @@ export default function Households() {
             void pendingDelList.refresh();
             void list.refresh();
           }}
-        />
-      )}
-
-      {importing && (
-        <HouseholdImportModal
-          villages={villages}
-          onClose={() => setImporting(false)}
-          onImported={() => void list.refresh()}
         />
       )}
 
