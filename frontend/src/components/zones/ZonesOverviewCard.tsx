@@ -44,20 +44,22 @@ export default function ZonesOverviewCard({
 
   return (
     <aside className="card zones-sidebar">
-      <div className="zones-sidebar-head">
-        <div className="zones-sidebar-title">Tổng quan</div>
-        {!isMobile && onMinimize && (
-          <button
-            type="button"
-            className="zones-sidebar-minimize-btn"
-            onClick={onMinimize}
-            aria-label="Thu nhỏ bảng tổng quan"
-            title="Thu nhỏ bảng tổng quan"
-          >
-            <PublicIcon src="/minimize.png" size={16} />
-          </button>
-        )}
-      </div>
+      {!isMobile && (
+        <div className="zones-sidebar-head">
+          <div className="zones-sidebar-title">Tổng quan</div>
+          {onMinimize && (
+            <button
+              type="button"
+              className="zones-sidebar-minimize-btn"
+              onClick={onMinimize}
+              aria-label="Thu nhỏ bảng tổng quan"
+              title="Thu nhỏ bảng tổng quan"
+            >
+              <PublicIcon src="/minimize.png" size={16} />
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="zone-stats embedded">
         <div className="zs-item">
