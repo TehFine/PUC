@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { ADMIN_EDIT_PLOT_EVENT, hasPendingEditPlotCode } from "@/components/admin/shared/counts-events";
+import { ADMIN_SHOW_PLOT_EVENT, hasPendingShowPlotCode } from "@/components/admin/shared/counts-events";
 import MapView, { type PendingPlotAction } from "@/components/map/MapView";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -35,7 +35,7 @@ export default function Zones() {
   const canEditPlotShape = canRedrawPlotShapeByRole(session?.user.role) && can("plots", "update");
   const { plots, loading, error, refresh } = usePlots();
   const [view, setView] = useState<ZoneView>(() =>
-    hasPendingEditPlotCode() ? "map" : readInitialUrlSubTab("sub", "map", isZoneView, ADMIN_LAST_URL_KEY),
+    hasPendingShowPlotCode() ? "map" : readInitialUrlSubTab("sub", "map", isZoneView, ADMIN_LAST_URL_KEY),
   );
   const [sheet, setSheet] = usePersistedState<SheetMode>(
     "admin:zones:sheet",
@@ -108,14 +108,14 @@ export default function Zones() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const onEditPlot = () => {
+    const onShowPlot = () => {
       setSheet(null);
       if (view !== "map") {
         selectZoneView("map");
       }
     };
-    window.addEventListener(ADMIN_EDIT_PLOT_EVENT, onEditPlot);
-    return () => window.removeEventListener(ADMIN_EDIT_PLOT_EVENT, onEditPlot);
+    window.addEventListener(ADMIN_SHOW_PLOT_EVENT, onShowPlot);
+    return () => window.removeEventListener(ADMIN_SHOW_PLOT_EVENT, onShowPlot);
   }, [selectZoneView, setSheet, view]);
 
   useEffect(() => {

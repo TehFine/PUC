@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
 import { hasPendingServerLogout, useAuth } from "@/components/auth/AuthProvider";
-import { hasPendingEditPlotCode } from "@/components/admin/shared/counts-events";
+import { hasPendingShowPlotCode } from "@/components/admin/shared/counts-events";
 import { WORKSPACE_ACTIVE_SESSION_KEY } from "@/components/landing/AutoEnter";
 import Sidebar from "@/components/layout/Sidebar";
 import UserMenu from "@/components/layout/UserMenu";
@@ -265,7 +265,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
       if (nextParsed.section !== activeRef.current) {
         if (
           (activeRef.current === "zones" && nextParsed.section !== "zones") ||
-          (nextParsed.section === "zones" && !hasPendingEditPlotCode())
+          (nextParsed.section === "zones" && !hasPendingShowPlotCode())
         ) {
           clearPersistedUiValue("admin:map:selected-plot");
           clearPersistedUiValue("admin:zones:sheet");
@@ -296,7 +296,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
       }
       if (
         (activeRef.current === "zones" && id !== "zones") ||
-        (id === "zones" && !hasPendingEditPlotCode())
+        (id === "zones" && !hasPendingShowPlotCode())
       ) {
         clearPersistedUiValue("admin:map:selected-plot");
         clearPersistedUiValue("admin:zones:sheet");

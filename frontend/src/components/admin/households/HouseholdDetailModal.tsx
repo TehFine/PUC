@@ -11,13 +11,13 @@ import {
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
 import { Modal } from "@/components/ui/Modal";
-import { EditIcon, KeyIcon, MapPin, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, EyeIcon, KeyIcon, MapPin, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import TableState from "@/components/admin/shared/TableState";
-import { requestEditPlotShape } from "@/components/admin/shared/counts-events";
+import { requestShowPlotOnMap } from "@/components/admin/shared/counts-events";
 import { formatVn } from "@/components/admin/shared/form-utils";
 import { badgeOf, HOUSEHOLD_STATUS, LAB_RESULT, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
 import { getZoneColor, plotArea } from "@/components/zones/zone-data";
@@ -337,11 +337,11 @@ export default function HouseholdDetailModal({
                           className="hh-profile-inline-link is-action"
                           onClick={() => {
                             onClose();
-                            requestEditPlotShape(p.code);
+                            requestShowPlotOnMap(p.code);
                           }}
-                          title="Mở bản đồ để kéo chỉnh sửa hình dạng ranh giới mảnh đất này"
+                          title="Mở bản đồ xem ranh giới thửa này"
                         >
-                          <EditIcon size={13} aria-hidden="true" />
+                          <EyeIcon size={13} aria-hidden="true" />
                           <span>Ranh giới</span>
                         </button>
                         {center && (
@@ -418,7 +418,8 @@ export default function HouseholdDetailModal({
                               })
                             }
                           >
-                            {formatMediaPreviewButtonLabel(rowUrls)}
+                            <EyeIcon size={14} aria-hidden="true" />
+                            <span>{formatMediaPreviewButtonLabel(rowUrls)}</span>
                           </button>
                         );
                       }
@@ -487,7 +488,8 @@ export default function HouseholdDetailModal({
                                 })
                               }
                             >
-                              {formatMediaPreviewButtonLabel(respUrls)}
+                              <EyeIcon size={14} aria-hidden="true" />
+                              <span>{formatMediaPreviewButtonLabel(respUrls)}</span>
                             </button>
                           </div>
                         );

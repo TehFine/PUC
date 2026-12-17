@@ -25,8 +25,6 @@ export interface MapViewProps {
   canEditShape?: boolean;
   interactionLocked?: boolean;
   onChanged?: () => void;
-  pendingEditCode?: string | null;
-  onPendingEditHandled?: () => void;
   pendingPlotAction?: PendingPlotAction | null;
   onPendingPlotActionHandled?: () => void;
   onOpenOverview?: () => void;

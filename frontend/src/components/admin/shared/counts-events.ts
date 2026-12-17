@@ -38,22 +38,22 @@ export function onAdminNavigate(listener: (section: string) => void): () => void
   return () => window.removeEventListener(ADMIN_NAVIGATE_EVENT, handler);
 }
 
-const EDIT_PLOT_STORAGE_KEY = "puc:pending-edit-plot-code";
-const PENDING_EDIT_PLOT_TTL_MS = 15_000;
-export const ADMIN_EDIT_PLOT_EVENT = "admin:edit-plot-shape";
+const SHOW_PLOT_STORAGE_KEY = "puc:pending-show-plot-code";
+const PENDING_SHOW_PLOT_TTL_MS = 15_000;
+export const ADMIN_SHOW_PLOT_EVENT = "admin:show-plot";
 
-interface PendingEditPlotPayload {
+interface PendingShowPlotPayload {
   code: string;
   at: number;
   u: number | null;
 }
 
-function readValidPendingEditPlotPayload(): PendingEditPlotPayload | null {
+function readValidPendingShowPlotPayload(): PendingShowPlotPayload | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = window.sessionStorage.getItem(EDIT_PLOT_STORAGE_KEY);
+    const raw = window.sessionStorage.getItem(SHOW_PLOT_STORAGE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<PendingEditPlotPayload>;
+    const parsed = JSON.parse(raw) as Partial<PendingShowPlotPayload>;
     if (
       !parsed ||
       typeof parsed !== "object" ||
@@ -61,20 +61,20 @@ function readValidPendingEditPlotPayload(): PendingEditPlotPayload | null {
       !parsed.code.trim() ||
       typeof parsed.at !== "number" ||
       !Number.isFinite(parsed.at) ||
-      Date.now() - parsed.at > PENDING_EDIT_PLOT_TTL_MS
+      Date.now() - parsed.at > PENDING_SHOW_PLOT_TTL_MS
     ) {
-      window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
+      window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
       return null;
     }
     const activeUser = getAuthScopeUser();
     if (activeUser !== null && parsed.u !== null && parsed.u !== activeUser) {
-      window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
+      window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
       return null;
     }
     return { code: parsed.code.trim(), at: parsed.at, u: parsed.u ?? null };
   } catch {
     try {
-      window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
+      window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
     } catch {
       // ignore
     }
@@ -82,33 +82,33 @@ function readValidPendingEditPlotPayload(): PendingEditPlotPayload | null {
   }
 }
 
-export function hasPendingEditPlotCode(): boolean {
-  return readValidPendingEditPlotPayload() !== null;
+export function hasPendingShowPlotCode(): boolean {
+  return readValidPendingShowPlotPayload() !== null;
 }
 
-export function requestEditPlotShape(plotCode: string): void {
+export function requestShowPlotOnMap(plotCode: string): void {
   if (typeof window === "undefined") return;
   const trimmed = plotCode.trim();
   if (!trimmed) return;
   try {
-    const payload: PendingEditPlotPayload = {
+    const payload: PendingShowPlotPayload = {
       code: trimmed,
       at: Date.now(),
       u: getAuthScopeUser(),
     };
-    window.sessionStorage.setItem(EDIT_PLOT_STORAGE_KEY, JSON.stringify(payload));
+    window.sessionStorage.setItem(SHOW_PLOT_STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // ignore storage errors
   }
   requestAdminNavigate("zones");
-  window.dispatchEvent(new CustomEvent<string>(ADMIN_EDIT_PLOT_EVENT, { detail: trimmed }));
+  window.dispatchEvent(new CustomEvent<string>(ADMIN_SHOW_PLOT_EVENT, { detail: trimmed }));
 }
 
-export function consumePendingEditPlotCode(): string | null {
+export function consumePendingShowPlotCode(): string | null {
   if (typeof window === "undefined") return null;
-  const payload = readValidPendingEditPlotPayload();
+  const payload = readValidPendingShowPlotPayload();
   try {
-    window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
+    window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
   } catch {
     // ignore storage errors
   }
@@ -346,7 +346,7 @@ export function consumePendingHarvestTab(): AdminHarvestTabId | null {
 if (typeof window !== "undefined") {
   const clearAllPendingIntents = () => {
     try {
-      window.sessionStorage.removeItem(EDIT_PLOT_STORAGE_KEY);
+      window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
       window.sessionStorage.removeItem(APPROVAL_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(TESTING_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(JOURNAL_TAB_STORAGE_KEY);

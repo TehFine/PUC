@@ -4,8 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import {
-  ADMIN_EDIT_PLOT_EVENT,
-  consumePendingEditPlotCode,
+  ADMIN_SHOW_PLOT_EVENT,
+  consumePendingShowPlotCode,
   notifyCountsChanged,
 } from "@/components/admin/shared/counts-events";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
@@ -93,8 +93,6 @@ export default function MapView({
   canEditShape = false,
   interactionLocked = false,
   onChanged,
-  pendingEditCode,
-  onPendingEditHandled,
   pendingPlotAction,
   onPendingPlotActionHandled,
   onOpenOverview,
@@ -1017,18 +1015,13 @@ export default function MapView({
       }, 0);
       return () => window.clearTimeout(timer);
     }
-    const storedEditCode = consumePendingEditPlotCode();
-    const codeToEdit = pendingEditCode || storedEditCode;
-    if (!codeToEdit) return;
-    const target = plots.features.find((f) => f.properties.code === codeToEdit);
+    // Mở từ hồ sơ hộ (nút Ranh giới): chỉ bay tới và xem thửa, muốn sửa thì bấm Sửa ranh giới trong popup thửa.
+    const storedShowCode = consumePendingShowPlotCode();
+    if (!storedShowCode) return;
+    const target = plots.features.find((f) => f.properties.code === storedShowCode);
     if (!target) return;
     const timer = window.setTimeout(() => {
-      if (canEditShape) {
-        startEditShape(target, false);
-      } else {
-        inspectPlotOnMap(target);
-      }
-      onPendingEditHandled?.();
+      inspectPlotOnMap(target);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [
@@ -1037,27 +1030,22 @@ export default function MapView({
     canEditShape,
     pendingPlotAction,
     onPendingPlotActionHandled,
-    pendingEditCode,
-    onPendingEditHandled,
     startEditShape,
     inspectPlotOnMap,
   ]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const onEditEvent = (event: Event) => {
-      const storedEditCode = consumePendingEditPlotCode();
-      const code = (event as CustomEvent<string>).detail || storedEditCode;
+    const onShowEvent = (event: Event) => {
+      const storedShowCode = consumePendingShowPlotCode();
+      const code = (event as CustomEvent<string>).detail || storedShowCode;
       if (!code || !plots) return;
       const target = plots.features.find((f) => f.properties.code === code);
-      if (target) {
-        if (canEditShape) startEditShape(target, false);
-        else inspectPlotOnMap(target);
-      }
+      if (target) inspectPlotOnMap(target);
     };
-    window.addEventListener(ADMIN_EDIT_PLOT_EVENT, onEditEvent);
-    return () => window.removeEventListener(ADMIN_EDIT_PLOT_EVENT, onEditEvent);
-  }, [canEditShape, inspectPlotOnMap, plots, startEditShape]);
+    window.addEventListener(ADMIN_SHOW_PLOT_EVENT, onShowEvent);
+    return () => window.removeEventListener(ADMIN_SHOW_PLOT_EVENT, onShowEvent);
+  }, [inspectPlotOnMap, plots]);
 
   const cancelDraft = useCallback(() => {
     resetDraftState();
