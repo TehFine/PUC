@@ -23,6 +23,7 @@ import {
   AddIcon,
   ConfirmIcon,
   EditIcon,
+  EyeIcon,
   RefreshIcon,
   TrashIcon,
   UndoIcon,
@@ -748,7 +749,7 @@ export default function Journal() {
                               return (
                                 <button
                                   type="button"
-                                  style={{ marginLeft: 8, cursor: "pointer", border: "none", fontFamily: "inherit" }}
+                                  style={{ marginLeft: 8, gap: 4, cursor: "pointer", border: "none", fontFamily: "inherit" }}
                                   className="badge badge-blue"
                                   onClick={() =>
                                     setPreviewMedia({
@@ -758,7 +759,8 @@ export default function Journal() {
                                     })
                                   }
                                 >
-                                  {formatMediaPreviewButtonLabel(respUrls)}
+                                  <EyeIcon size={13} aria-hidden="true" />
+                                  <span>{formatMediaPreviewButtonLabel(respUrls)}</span>
                                 </button>
                               );
                             })()}

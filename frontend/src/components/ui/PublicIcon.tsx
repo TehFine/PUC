@@ -98,6 +98,7 @@ export const ConfirmIcon = createPublicIcon("/confirm.png", "ConfirmIcon");
 export const EditIcon = createPublicIcon("/edit.png", "EditIcon");
 export const ExcelIcon = createPublicIcon("/excel.png", "ExcelIcon");
 export const ExpandIcon = createPublicIcon("/expand.png", "ExpandIcon");
+export const EyeIcon = createPublicIcon("/eye.png", "EyeIcon");
 export const FileCheck2 = createPublicIcon("/approval.png", "FileCheck2");
 export const FolderIcon = createPublicIcon("/newfolder.png", "FolderIcon");
 export const FolderTransferIcon = createPublicIcon("/folder-transferring.png", "FolderTransferIcon");

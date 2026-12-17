@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { AddIcon, EditIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, EyeIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import ConfirmAction from "@/components/admin/catalog/ConfirmAction";
 import { formatVn } from "@/components/admin/catalog/form-utils";
@@ -1094,7 +1094,8 @@ export default function Catalog() {
                 style={{ flexShrink: 0 }}
                 onClick={() => setViewingStandard(s)}
               >
-                Xem tài liệu
+                <EyeIcon size={14} aria-hidden="true" />
+                <span>Xem tài liệu</span>
               </button>
             </div>
           ))}

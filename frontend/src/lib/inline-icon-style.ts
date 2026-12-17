@@ -38,12 +38,43 @@ export function buildInlineSvgStyle(
 }
 
 /**
- * Bù thị giác cho các icon PNG có lề trống lớn quanh hình (hình chỉ chiếm khoảng 2/3 khung),
- * để kính lúp và dấu X trông cân bằng với các icon lấp đầy khung khác cùng kích thước.
+ * Bù thị giác cho các icon PNG và SVG có lề trống lớn quanh hình hoặc tỷ lệ khung dẹt/hẹp,
+ * đưa diện tích nét mực hiển thị thực tế về cùng ngưỡng ~92%-96% khung chứa để mọi icon
+ * cân xứng đồng đều với nút đóng (X) và các icon lấp đầy khung.
  */
 const ICON_OPTICAL_SCALE: Readonly<Record<string, number>> = {
-  "/search.png": 1.24,
-  "/close.png": 1.24,
+  "/search.png": 1.35,
+  "/close.png": 1.32,
+  "/back.png": 1.22,
+  "/menu1.png": 1.16,
+  "/vote.png": 1.15,
+  "/filter.png": 1.14,
+  "/language.png": 1.14,
+  "/save.png": 1.14,
+  "/changes.png": 1.13,
+  "/send.png": 1.12,
+  "/confirm.png": 1.1,
+  "/home.png": 1.09,
+  "/land.png": 1.09,
+  "/warning.png": 1.07,
+  "/fill_icon/pendraw.png": 1.07,
+  "/eye.png": 1.05,
+  "/icons/arrow-up-right.svg": 1.35,
+  "/icons/chevron-down.svg": 1.24,
+  "/icons/chevron-up.svg": 1.24,
+  "/icons/select-chevron.svg": 1.24,
+  "/icons/plus.svg": 1.24,
+  "/icons/minus.svg": 1.24,
+  "/icons/check.svg": 1.22,
+  "/icons/calendar.svg": 1.14,
+  "/icons/calendar-input.svg": 1.14,
+  "/icons/clock-input.svg": 1.14,
+  "/icons/navigation.svg": 1.14,
+  "/icons/compass.svg": 1.1,
+  "/icons/lock.svg": 1.1,
+  "/icons/mail.svg": 1.1,
+  "/icons/download.svg": 1.1,
+  "/icons/external-link.svg": 1.1,
 };
 
 export function opticalScaleStyle(src: string): CSSProperties | undefined {
@@ -51,8 +82,8 @@ export function opticalScaleStyle(src: string): CSSProperties | undefined {
   return scale ? { transform: `scale(${scale})` } : undefined;
 }
 
-/** Cỡ icon sau khi bù theo tỷ lệ màn hình (cùng công thức với lớp `.pub-icon`). */
+/** Cỡ icon sau khi bù theo tỷ lệ màn hình (cùng công thức ngưỡng 30px với lớp `.pub-icon`). */
 export function boostedIconSize(size: number): string {
-  return `calc(${size}px + clamp(0px, (28px - ${size}px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)))`;
+  return `calc(${size}px + clamp(0px, (30px - ${size}px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)))`;
 }
 

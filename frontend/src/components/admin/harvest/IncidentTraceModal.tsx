@@ -4,7 +4,7 @@ import { useState } from "react";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { QrCode, Search } from "@/components/ui/PublicIcon";
+import { EyeIcon, Search } from "@/components/ui/PublicIcon";
 import { api, errorMessage } from "@/lib/api-client";
 
 interface AffectedLotRow {
@@ -278,7 +278,8 @@ export default function IncidentTraceModal({
                               void runSearch("lot", l.lotCode);
                             }}
                           >
-                            Xem mọi thửa
+                            <EyeIcon size={14} aria-hidden="true" />
+                            <span>Xem mọi thửa</span>
                           </button>
                           <a
                             href={l.qrToken ? `/t/${encodeURIComponent(l.qrToken)}` : `/trace/${encodeURIComponent(l.lotCode)}`}
@@ -287,7 +288,7 @@ export default function IncidentTraceModal({
                             className="btn btn-outline btn-sm"
                             style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                           >
-                            <QrCode size={13} aria-hidden="true" />
+                            <EyeIcon size={14} aria-hidden="true" />
                             <span>Xem QR</span>
                           </a>
                         </div>

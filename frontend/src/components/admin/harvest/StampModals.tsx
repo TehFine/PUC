@@ -12,6 +12,7 @@ import { useApi, useApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
 import type { FarmerStampRecord, HouseholdOption, StampAllocationRecord } from "@/types/harvest";
 import { isSafeMediaUrl } from "@/utils/url-safety";
+import { EyeIcon } from "@/components/ui/PublicIcon";
 
 export function StampAllocationModal({
   onClose,
@@ -158,7 +159,8 @@ export function StampListModal({
                         className="btn btn-outline btn-sm"
                         onClick={() => setPreviewStamp(s)}
                       >
-                        {formatMediaPreviewButtonLabel([s.photoUrl])}
+                        <EyeIcon size={14} aria-hidden="true" />
+                        <span>{formatMediaPreviewButtonLabel([s.photoUrl])}</span>
                       </button>
                     ) : (
                       "-"

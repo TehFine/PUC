@@ -17,7 +17,7 @@ import {
   useAdminNotificationBadges,
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
-import { AcceptIcon, AddIcon, EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AcceptIcon, AddIcon, EditIcon, EyeIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
@@ -260,7 +260,8 @@ export default function Approval() {
                       <td>
                         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingApproval(p)}>
-                            Xem
+                            <EyeIcon size={14} aria-hidden="true" />
+                            <span>Xem</span>
                           </button>
                           {canUpdateApproval && p.status === "pending" && (
                             <>

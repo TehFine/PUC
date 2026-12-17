@@ -353,7 +353,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
           invalidateQueries(NOTIFICATIONS_PATH);
         }}
       >
-        <Bell size={17} />
+        <Bell size={19} />
         {unread > 0 && (
           <span className="admin-notif-badge">
             {unread > 99 ? "99+" : unread}

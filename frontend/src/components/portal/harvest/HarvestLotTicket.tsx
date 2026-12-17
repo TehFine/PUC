@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, PublicIcon, QrCode } from "@/components/ui/PublicIcon";
+import { ArrowUpRight, Download, EyeIcon, PublicIcon, QrCode } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { WatermarkStamp } from "@/components/ui/WatermarkStamp";
 import { AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT, AUTH_SCOPE_CHANGED_EVENT } from "@/lib/api-client";
@@ -420,8 +420,8 @@ export function HarvestLotQrModal({
               rel="noopener noreferrer"
               className="pt-btn pt-btn-primary pt-ticket-open-btn"
             >
+              <EyeIcon size={17} aria-hidden="true" />
               <span>Xem hồ sơ truy xuất</span>
-              <ArrowUpRight size={17} strokeWidth={2.4} aria-hidden="true" />
             </a>
           </div>
         </div>

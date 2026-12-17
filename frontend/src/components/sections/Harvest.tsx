@@ -19,7 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
-import { AddIcon, EditIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, EyeIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -859,7 +859,8 @@ export default function Harvest() {
                     <td className="table-actions-cell">
                       <div className="table-actions">
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingStampsAllocation(s)}>
-                          Xem dải tem
+                          <EyeIcon size={14} aria-hidden="true" />
+                          <span>Xem dải tem</span>
                         </button>
                         {s.status === "active" && canUpdateStamps && (
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => setRevokingAllocation(s)}>

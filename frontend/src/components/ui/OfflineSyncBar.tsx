@@ -14,6 +14,7 @@ import {
   useOfflineSyncState,
 } from "@/lib/offline-sync";
 import { isSafeMediaUrl, isSafeRasterDataUrl } from "@/utils/url-safety";
+import { EyeIcon } from "@/components/ui/PublicIcon";
 
 export function sanitizeOutboxError(message: string | null): string | null {
   if (!message) return null;
@@ -257,7 +258,8 @@ export default function OfflineSyncBar() {
                 className="offline-sync-btn"
                 onClick={() => setDetailOpen(true)}
               >
-                Xem hàng đợi
+                <EyeIcon size={15} aria-hidden="true" />
+                <span>Xem hàng đợi</span>
               </button>
             </div>
           )}

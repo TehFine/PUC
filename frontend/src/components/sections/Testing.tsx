@@ -14,7 +14,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { AddIcon, EditIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, EyeIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import {
   ADMIN_LAST_URL_KEY,
   readInitialUrlSubTab,
@@ -622,7 +622,8 @@ export default function Testing() {
                                     setSelectedTest(t);
                                   }}
                                 >
-                                  Xem phiếu
+                                  <EyeIcon size={14} aria-hidden="true" />
+                                  <span>Xem phiếu</span>
                                 </button>
                                 {isSafeMediaUrl(t.scanUrl) && (
                                   <button
@@ -838,7 +839,8 @@ export default function Testing() {
                       <td>
                         <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
                           <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingMinute(m)}>
-                            Xem
+                            <EyeIcon size={14} aria-hidden="true" />
+                            <span>Xem</span>
                           </button>
                           {canUpdateMinute && (
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMinute(m)}>

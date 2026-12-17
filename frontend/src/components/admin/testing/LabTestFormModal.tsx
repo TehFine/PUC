@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { CancelIcon, FolderIcon, PdfIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, EyeIcon, FolderIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -331,7 +331,7 @@ export default function LabTestFormModal({
                     textDecoration: "none",
                   }}
                 >
-                  <PdfIcon size={15} aria-hidden="true" />
+                  <EyeIcon size={15} aria-hidden="true" />
                   <span>Xem bản PDF</span>
                 </a>
               )}

@@ -766,7 +766,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               aria-label={unreadCount > 0 ? `Thông báo (${unreadCount} chưa đọc)` : "Thông báo"}
               title="Thông báo"
             >
-              <RadialPngIcon src="/bell.png" size={18} />
+              <RadialPngIcon src="/bell.png" size={20} />
               {unreadCount > 0 && (
                 <span className="pt-notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
               )}
@@ -782,7 +782,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               aria-label={t("Tìm chức năng")}
               title={t("Tìm chức năng")}
             >
-              <RadialPngIcon src="/search.png" size={18} />
+              <RadialPngIcon src="/search.png" size={20} />
             </button>
 
             <button
@@ -817,7 +817,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               aria-label={t("Tìm chức năng")}
               title={t("Tìm chức năng")}
             >
-              <RadialPngIcon src="/search.png" size={18} />
+              <RadialPngIcon src="/search.png" size={20} />
             </button>
             <button
               id="portal-radial-toggle"

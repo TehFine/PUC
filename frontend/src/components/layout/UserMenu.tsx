@@ -220,7 +220,7 @@ export default function UserMenu({
           onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
           onClick={() => setScanningQr(true)}
         >
-          <PublicIcon src="/qr-code.png" size={16} />
+          <PublicIcon src="/qr-code.png" size={17} />
           <span className="admin-qr-label">Quét QR</span>
         </button>
       )}
@@ -235,7 +235,7 @@ export default function UserMenu({
             onBackFromZones?.();
           }}
         >
-          <ArrowLeft size={19} />
+          <ArrowLeft size={20} />
         </button>
       ) : (
         <button

@@ -14,7 +14,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon, CancelIcon, QrCode } from "@/components/ui/PublicIcon";
+import { AcceptIcon, CancelIcon, EyeIcon, QrCode } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
@@ -414,7 +414,8 @@ export default function TraceAccessRequestsTab({
                 setPage(1);
               }}
             >
-              Xem ngay
+              <EyeIcon size={14} aria-hidden="true" />
+              <span>Xem ngay</span>
             </button>
           </div>
         )}
