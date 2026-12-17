@@ -766,7 +766,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               aria-label={unreadCount > 0 ? `Thông báo (${unreadCount} chưa đọc)` : "Thông báo"}
               title="Thông báo"
             >
-              <RadialPngIcon src="/bell.png" size={18} />
+              <RadialPngIcon src="/notification.png" size={18} />
               {unreadCount > 0 && (
                 <span className="pt-notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
               )}

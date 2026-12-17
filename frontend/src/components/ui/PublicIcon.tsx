@@ -81,7 +81,9 @@ function createPublicIcon(src: string, displayName: string): LucideIcon {
 
 /* ── Icon sẵn có tại gốc `public/*.png` ── */
 export const AcceptIcon = createPublicIcon("/accept.png", "AcceptIcon");
-export const Bell = createPublicIcon("/bell.png", "Bell");
+export const AddIcon = createPublicIcon("/add.png", "AddIcon");
+export const AnnounceIcon = createPublicIcon("/announce.png", "AnnounceIcon");
+export const Bell = createPublicIcon("/notification.png", "Bell");
 export const BookOpen = createPublicIcon("/education.png", "BookOpen");
 export const Camera = createPublicIcon("/photo-camera.png", "Camera");
 export const ChangesIcon = createPublicIcon("/changes.png", "ChangesIcon");
@@ -109,11 +111,13 @@ export const RefreshIcon = createPublicIcon("/update.png", "RefreshIcon");
 export const Scale = createPublicIcon("/scale.png", "Scale");
 export const Search = createPublicIcon("/search.png", "Search");
 export const SlidersHorizontal = createPublicIcon("/filter.png", "SlidersHorizontal");
-export const TrashIcon = createPublicIcon("/trash.png", "TrashIcon");
+export const TrashIcon = createPublicIcon("/delete.png", "TrashIcon");
 export const TreePine = createPublicIcon("/land.png", "TreePine");
 export const UndoIcon = createPublicIcon("/undo.png", "UndoIcon");
+export const UnpublishIcon = createPublicIcon("/unpublish.png", "UnpublishIcon");
 export const UploadIcon = createPublicIcon("/up-loading.png", "UploadIcon");
 export const VideoIcon = createPublicIcon("/video.png", "VideoIcon");
+export const VoteIcon = createPublicIcon("/vote.png", "VoteIcon");
 export const WritingIcon = createPublicIcon("/writing.png", "WritingIcon");
 
 /* ── Icon vector tĩnh tại `public/icons/*.svg` ── */
