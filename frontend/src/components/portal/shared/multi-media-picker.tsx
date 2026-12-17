@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { Camera, TrashIcon, UploadIcon, VideoIcon } from "@/components/ui/PublicIcon";
+import { Camera, FolderTransferIcon, TrashIcon, VideoIcon } from "@/components/ui/PublicIcon";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
@@ -843,7 +843,7 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
-              <UploadIcon size={16} aria-hidden="true" />
+              <FolderTransferIcon size={16} aria-hidden="true" />
               <span>{galleryLabel}</span>
             </label>
           )}
