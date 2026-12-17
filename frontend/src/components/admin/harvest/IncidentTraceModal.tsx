@@ -144,11 +144,6 @@ export default function IncidentTraceModal({
       title="Truy vết sự cố"
       onClose={onClose}
       width={840}
-      footer={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Đóng
-        </button>
-      }
     >
       <div className="incident-trace-controls">
         <div className="incident-trace-modes" role="group" aria-label="Chiều truy vết sự cố">

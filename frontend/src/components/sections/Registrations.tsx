@@ -566,30 +566,21 @@ export default function Registrations({
           onClose={() => setIssuedTempPassword(null)}
           width={460}
           footer={
-            <>
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => {
-                  void copySensitiveWithAutoClear(issuedTempPassword.temporaryPassword).then((ok) => {
-                    if (ok) {
-                      setCopiedTempPassword(true);
-                      toast.success("Đã sao chép mật khẩu tạm, tự xóa sau 45 giây");
-                      window.setTimeout(() => setCopiedTempPassword(false), 2400);
-                    }
-                  });
-                }}
-              >
-                {copiedTempPassword ? "Đã sao chép" : "Sao chép"}
-              </button>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setIssuedTempPassword(null)}
-              >
-                Đóng
-              </button>
-            </>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                void copySensitiveWithAutoClear(issuedTempPassword.temporaryPassword).then((ok) => {
+                  if (ok) {
+                    setCopiedTempPassword(true);
+                    toast.success("Đã sao chép mật khẩu tạm, tự xóa sau 45 giây");
+                    window.setTimeout(() => setCopiedTempPassword(false), 2400);
+                  }
+                });
+              }}
+            >
+              {copiedTempPassword ? "Đã sao chép" : "Sao chép"}
+            </button>
           }
         >
           <div className="admin-detail-list-card" style={{ marginBottom: 12 }}>

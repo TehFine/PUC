@@ -41,23 +41,20 @@ export function ViolationDetailModal({
       onClose={onClose}
       width={600}
       footer={
-        <>
-          {canUpdate && (
+        canUpdate ? (
+          <>
             <button type="button" className="btn btn-outline" onClick={onEdit}>
               <EditIcon size={15} aria-hidden="true" />
               <span>Sửa</span>
             </button>
-          )}
-          {canUpdate && violation.status === "open" && (
-            <button type="button" className="btn btn-primary" onClick={onResolve}>
-              <ConfirmIcon size={16} aria-hidden="true" />
-              <span>Xử lý vi phạm</span>
-            </button>
-          )}
-          <button type="button" className="btn btn-outline" onClick={onClose}>
-            Đóng
-          </button>
-        </>
+            {violation.status === "open" && (
+              <button type="button" className="btn btn-primary" onClick={onResolve}>
+                <ConfirmIcon size={16} aria-hidden="true" />
+                <span>Xử lý vi phạm</span>
+              </button>
+            )}
+          </>
+        ) : undefined
       }
     >
       <div className="admin-detail-list-card">

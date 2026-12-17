@@ -14,17 +14,14 @@ import {
 } from "../ipm-2026-data";
 import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { EmptyState, FadeFilterBar, Pill, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Pill, Sheet } from "../ui";
 
 export function DiseaseDetailModal({
   item,
-  onClose,
 }: {
   item: DiseaseOrPestItem;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const isDisease = item.kind === "disease";
   const isVeryCommon = item.prevalenceCode === "++++" || item.prevalenceCode === "+++";
 
@@ -126,17 +123,6 @@ export function DiseaseDetailModal({
             </Pill>
           ))}
         </div>
-      </div>
-
-      <div className="pt-training-modal-actions">
-        <button
-          type="button"
-          className="pt-btn pt-btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          onClick={closeModal}
-        >
-          Đóng
-        </button>
       </div>
     </div>
   );

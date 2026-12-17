@@ -5,7 +5,7 @@ import { useDebounced } from "@/components/admin/shared/use-debounced";
 import BlockState from "@/components/admin/shared/BlockState";
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { useApiList } from "@/hooks/use-api";
 import { daysSince } from "@/lib/portal-labels";
@@ -527,11 +527,6 @@ export default function AuditLogTab() {
             title="Chi tiết thao tác"
             onClose={() => setViewingLog(null)}
             width={540}
-            footer={
-              <ModalDismissButton className="btn btn-primary" onFallbackClose={() => setViewingLog(null)}>
-                Đóng
-              </ModalDismissButton>
-            }
           >
             <div className="admin-detail-list-card audit-log-detail-card">
               <div className="admin-detail-list-row">

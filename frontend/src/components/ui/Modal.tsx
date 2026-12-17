@@ -12,7 +12,6 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { ChevronDown } from "@/components/ui/PublicIcon";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -239,21 +238,6 @@ export function Modal({
         >
           <div ref={dragZoneRef} className="modal-topbar pt-sheet-topbar">
             <header className="modal-header pt-sheet-head">
-              {variant === "drawer" && (
-                <button
-                  type="button"
-                  className="pt-drawer-back-btn"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleClose();
-                  }}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  aria-label="Thu gọn bảng"
-                  title="Thu gọn"
-                >
-                  <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
-                </button>
-              )}
               <h2 id={titleId}>{title}</h2>
               {!hideCloseButton && (
                 <button
@@ -269,7 +253,6 @@ export function Modal({
                   <CloseCircleIcon size={34} />
                 </button>
               )}
-              {variant === "drawer" && <span className="pt-drawer-head-spacer" aria-hidden="true" />}
             </header>
           </div>
 

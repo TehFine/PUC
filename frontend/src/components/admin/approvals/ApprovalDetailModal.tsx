@@ -125,22 +125,17 @@ export default function ApprovalDetailModal({
       onClose={onClose}
       width={620}
       footer={
-        <>
-          {canUpdate && record.status === "pending" && (
-            <>
-              <button type="button" className="btn btn-danger" onClick={onReject}>
-                Từ chối
-              </button>
-              <button type="button" className="btn btn-primary" onClick={onApprove}>
-                <AcceptIcon size={15} aria-hidden="true" />
-                <span>Duyệt hồ sơ</span>
-              </button>
-            </>
-          )}
-          <button type="button" className="btn btn-outline" onClick={onClose}>
-            Đóng
-          </button>
-        </>
+        canUpdate && record.status === "pending" ? (
+          <>
+            <button type="button" className="btn btn-danger" onClick={onReject}>
+              Từ chối
+            </button>
+            <button type="button" className="btn btn-primary" onClick={onApprove}>
+              <AcceptIcon size={15} aria-hidden="true" />
+              <span>Duyệt hồ sơ</span>
+            </button>
+          </>
+        ) : undefined
       }
     >
       <div className="admin-detail-list-card" style={{ marginBottom: 16 }}>

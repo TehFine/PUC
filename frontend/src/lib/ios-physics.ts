@@ -66,7 +66,7 @@ const ICON_PRESS_SELECTOR = [
   ".media-bs-zoom-btn",
   ".pp-close",
   ".zones-sidebar-min-btn",
-  ".pt-drawer-back-btn",
+  ".pt-sheet-step-back-btn",
   ".header-avatar",
   ".pt-mapmodal-round-btn",
   ".pt-mapmodal-close-round-btn",

@@ -8,7 +8,7 @@ import { requestSystemTab } from "@/components/admin/shared/counts-events";
 import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal";
 import { EditIcon, LogoutIcon, UndoIcon, VoteIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
@@ -258,58 +258,56 @@ export default function AccountsTab({
           onClose={() => setViewingSnapshot(null)}
           width={560}
           footer={
-            <>
-              {pendingReqByAccountId.has(Number(viewing.id)) ? (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    const req = pendingReqByAccountId.get(Number(viewing.id));
-                    setViewingSnapshot(null);
-                    requestSystemTab("deletions", req?.id ?? null);
-                  }}
-                >
-                  <VoteIcon size={15} aria-hidden="true" />
-                  <span>Xem yêu cầu xóa</span>
-                </button>
-              ) : (
-                canDeleteAccount &&
-                Number(viewing.id) !== Number(currentUser?.id) && (
+            pendingReqByAccountId.has(Number(viewing.id)) ||
+            (canDeleteAccount && Number(viewing.id) !== Number(currentUser?.id)) ||
+            canUpdateAccount ? (
+              <>
+                {pendingReqByAccountId.has(Number(viewing.id)) ? (
                   <button
                     type="button"
-                    className="btn btn-danger"
+                    className="btn btn-outline"
                     onClick={() => {
-                      const target = viewing;
+                      const req = pendingReqByAccountId.get(Number(viewing.id));
                       setViewingSnapshot(null);
-                      setDeleting(target);
+                      requestSystemTab("deletions", req?.id ?? null);
                     }}
                   >
                     <VoteIcon size={15} aria-hidden="true" />
-                    <span>Yêu cầu xóa</span>
+                    <span>Xem yêu cầu xóa</span>
                   </button>
-                )
-              )}
-              {canUpdateAccount && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  onClick={() => {
-                    const target = viewing;
-                    setViewingSnapshot(null);
-                    setEditing(target);
-                  }}
-                >
-                  <EditIcon size={15} aria-hidden="true" />
-                  <span>Sửa</span>
-                </button>
-              )}
-              <ModalDismissButton
-                className="btn btn-primary"
-                onFallbackClose={() => setViewingSnapshot(null)}
-              >
-                Đóng
-              </ModalDismissButton>
-            </>
+                ) : (
+                  canDeleteAccount &&
+                  Number(viewing.id) !== Number(currentUser?.id) && (
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => {
+                        const target = viewing;
+                        setViewingSnapshot(null);
+                        setDeleting(target);
+                      }}
+                    >
+                      <VoteIcon size={15} aria-hidden="true" />
+                      <span>Yêu cầu xóa</span>
+                    </button>
+                  )
+                )}
+                {canUpdateAccount && (
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => {
+                      const target = viewing;
+                      setViewingSnapshot(null);
+                      setEditing(target);
+                    }}
+                  >
+                    <EditIcon size={15} aria-hidden="true" />
+                    <span>Sửa</span>
+                  </button>
+                )}
+              </>
+            ) : undefined
           }
         >
           <div className="admin-detail-list-card">

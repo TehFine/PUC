@@ -39,7 +39,6 @@ import {
   Sheet,
   StateBlock,
   useIsDesktopViewport,
-  useSheetClose,
 } from "../ui";
 import {
   formatHouseholdLocation,
@@ -49,19 +48,6 @@ import {
 } from "./portal-shell-helpers";
 
 const AvatarCropSheet = dynamic(() => import("@/components/ui/AvatarCropSheet"), { ssr: false });
-
-function DrawerCloseCta({ label }: { label: string }) {
-  const close = useSheetClose();
-  return (
-    <button
-      type="button"
-      className="pt-drawer-cta"
-      onClick={() => close?.()}
-    >
-      <span>{label}</span>
-    </button>
-  );
-}
 
 export function PortalProfileDrawerSheet({
   profile,
@@ -794,26 +780,22 @@ export function PortalNotificationsDrawerSheet({
               }
             />
           ) : undefined
-        ) : (
+        ) : unreadCount > 0 ? (
           <DrawerSummaryFooter
             actions={
-              unreadCount > 0 ? (
-                <BusyButton
-                  type="button"
-                  className="pt-drawer-cta"
-                  busy={markingAll}
-                  busyLabel={t("Đang đánh dấu…")}
-                  onClick={() => void handleMarkAllRead()}
-                >
-                  <CheckCircle2 size={15} aria-hidden="true" />
-                  <span>{t("Đọc hết")}</span>
-                </BusyButton>
-              ) : (
-                <DrawerCloseCta label={t("Đóng")} />
-              )
+              <BusyButton
+                type="button"
+                className="pt-drawer-cta"
+                busy={markingAll}
+                busyLabel={t("Đang đánh dấu…")}
+                onClick={() => void handleMarkAllRead()}
+              >
+                <CheckCircle2 size={15} aria-hidden="true" />
+                <span>{t("Đọc hết")}</span>
+              </BusyButton>
             }
           />
-        )
+        ) : undefined
       }
     >
       {selectedNotif && selectedCategory && selectedPresentation ? (

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ChevronDown } from "@/components/ui/PublicIcon";
+import { ArrowLeft } from "@/components/ui/PublicIcon";
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { SkeletonCards, SkeletonRows, SkeletonStats } from "@/components/ui/Skeleton";
@@ -305,7 +305,7 @@ export function Sheet({
           {/* Vùng tiêu đề (hỗ trợ kéo xuống để đóng) */}
           <div ref={dragZoneRef} className="pt-sheet-topbar">
             <header className={`pt-sheet-head ${onBack ? "has-step-back" : ""}`.trim()}>
-              {onBack ? (
+              {onBack && (
                 <button
                   type="button"
                   className="pt-sheet-step-back-btn"
@@ -320,22 +320,6 @@ export function Sheet({
                 >
                   <ArrowLeft size={20} color="#14372f" aria-hidden="true" />
                 </button>
-              ) : (
-                variant === "drawer" && (
-                  <button
-                    type="button"
-                    className="pt-drawer-back-btn"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleClose();
-                    }}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    aria-label="Thu gọn bảng"
-                    title="Thu gọn"
-                  >
-                    <ChevronDown size={18} strokeWidth={2} aria-hidden="true" />
-                  </button>
-                )
               )}
               <h2 id={titleId}>{title}</h2>
               {!hideCloseButton && (
@@ -353,7 +337,6 @@ export function Sheet({
                   <CloseCircleIcon size={34} />
                 </button>
               )}
-              {variant === "drawer" && <span className="pt-drawer-head-spacer" aria-hidden="true" />}
             </header>
           </div>
 

@@ -18,7 +18,7 @@ import {
   useOfflineSyncState,
 } from "@/lib/offline-sync";
 import { formatDate, formatTime } from "@/utils/format";
-import { Sheet, useSheetClose } from "../ui";
+import { Sheet } from "../ui";
 import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import { formatDiaryActivityDisplay, SPRAY_ACTIVITY_NAME } from "./diary-helpers";
 
@@ -96,7 +96,6 @@ function OfflineQueueDetailBody({
   manualBusy,
   onSyncNow,
   onRequestCancel,
-  onClose,
 }: {
   item: OfflineOutboxItem;
   isOffline: boolean;
@@ -104,10 +103,8 @@ function OfflineQueueDetailBody({
   manualBusy: boolean;
   onSyncNow: () => void;
   onRequestCancel: () => void;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const info = resolvePendingDisplayInfo(item);
   const uploadedCount = item.mediaSlots.filter((m) => Boolean(m.uploadedId)).length;
   const totalMedia = item.mediaSlots.length;
@@ -254,13 +251,6 @@ function OfflineQueueDetailBody({
         >
           <TrashIcon size={15} aria-hidden="true" />
           <span>Xóa bản chờ</span>
-        </button>
-        <button
-          type="button"
-          className="pt-btn pt-btn-ghost pt-btn-block"
-          onClick={closeModal}
-        >
-          Đóng
         </button>
       </div>
     </div>

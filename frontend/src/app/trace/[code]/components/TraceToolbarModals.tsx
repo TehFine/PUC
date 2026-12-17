@@ -940,13 +940,6 @@ export function TraceOverlayModals({
               <div className="tr-req-modal-actions">
                 <button
                   type="button"
-                  className="tr-req-btn-secondary"
-                  onClick={() => onClosePendingPdfSave?.()}
-                >
-                  {lang === "en" ? "Close" : lang === "zh" ? "关闭" : "Đóng"}
-                </button>
-                <button
-                  type="button"
                   className="tr-req-btn-primary"
                   onClick={() => onConfirmSavePdf?.()}
                 >

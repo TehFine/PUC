@@ -146,11 +146,6 @@ export default function PlotQuotasModal({
         title="Hạn ngạch thửa đất"
         onClose={onClose}
         width={940}
-        footer={
-          <button type="button" className="btn btn-outline" onClick={onClose}>
-            Đóng
-          </button>
-        }
       >
         {summary && (
           <div

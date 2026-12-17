@@ -105,11 +105,6 @@ export function StampListModal({
       title="Danh sách tem cấp"
       onClose={onClose}
       width={720}
-      footer={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Đóng
-        </button>
-      }
     >
       <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 12, fontSize: 13 }}>
         <span>

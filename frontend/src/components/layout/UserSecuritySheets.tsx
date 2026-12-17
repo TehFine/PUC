@@ -452,13 +452,6 @@ export function TwoFactorSecuritySheet({
             <InlineError message={err} />
 
             <div className="pt-form-actions">
-              <ModalDismissButton
-                className="pt-btn pt-btn-ghost"
-                onFallbackClose={onClose}
-                disabled={busy}
-              >
-                Đóng
-              </ModalDismissButton>
               <BusyButton
                 type="submit"
                 className="pt-btn pt-btn-primary"

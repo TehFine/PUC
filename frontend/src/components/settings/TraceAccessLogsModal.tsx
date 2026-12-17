@@ -35,11 +35,6 @@ export default function TraceAccessLogsModal({
       title="Nhật ký quét QR"
       onClose={onClose}
       width={860}
-      footer={
-        <button type="button" className="btn btn-outline" onClick={onClose}>
-          Đóng
-        </button>
-      }
     >
       <SearchFilterBar
         value={q}

@@ -1879,7 +1879,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   grid-column: 1;
 }
 
-.modal-header button:not(.pt-drawer-back-btn) {
+.modal-header button:not(.pt-sheet-step-back-btn) {
   grid-column: 3;
   justify-self: end;
   background: transparent !important;
@@ -1898,19 +1898,19 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   transition: opacity 0.16s ease;
 }
 
-.modal-header button:not(.pt-drawer-back-btn) svg,
-.modal-header button:not(.pt-drawer-back-btn) .pub-icon {
+.modal-header button:not(.pt-sheet-step-back-btn) svg,
+.modal-header button:not(.pt-sheet-step-back-btn) .pub-icon {
   width: 24px;
   height: 24px;
 }
 
-.modal-header button:not(.pt-drawer-back-btn) img {
+.modal-header button:not(.pt-sheet-step-back-btn) img {
   width: 28px;
   height: 28px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .modal-header button:not(.pt-drawer-back-btn):hover {
+  .modal-header button:not(.pt-sheet-step-back-btn):hover {
     background: transparent !important;
     color: #1c1c1e;
     opacity: 0.76;
@@ -2074,11 +2074,6 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   cursor: not-allowed;
 }
 
-.pt-drawer-back-btn,
-.pt-drawer-head-spacer {
-  display: none;
-}
-
 @media screen and (min-width: 760px) {
 
   .modal-overlay,
@@ -2168,10 +2163,6 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 
-  .modal.pt-sheet.is-drawer .pt-sheet-close-btn {
-    display: none !important;
-  }
-
   .modal.pt-sheet.is-drawer .modal-header {
     display: grid;
     grid-template-columns: 38px minmax(0, 1fr) 38px;
@@ -2182,50 +2173,9 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     border-bottom: none;
   }
 
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn {
-    grid-column: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    border: none;
-    border-radius: var(--r-btn);
-    background: transparent;
-    box-shadow: none;
-    color: #1c1c1e;
-    cursor: pointer;
-    flex-shrink: 0;
-    transition: opacity 0.16s ease, color 0.16s ease;
-  }
-
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn svg,
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn .pub-icon {
-    transition: transform 0.16s ease;
-  }
-
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn:hover {
-    background: transparent;
-    color: #0f172a;
-    opacity: 0.72;
-  }
-
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn:hover svg,
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn:hover .pub-icon {
-    transform: translateY(1.5px);
-  }
-
-  .modal.pt-sheet.is-drawer .pt-drawer-back-btn:active {
-    background: transparent;
-    opacity: 0.52;
-  }
-
-  .modal.pt-sheet.is-drawer .pt-drawer-head-spacer {
+  .modal.pt-sheet.is-drawer:not(.modal-confirm-sheet) .modal-header .pt-sheet-close-btn {
     grid-column: 3;
-    display: block;
-    width: 38px;
-    height: 38px;
+    justify-self: end;
   }
 
   .modal.pt-sheet.is-drawer .modal-header h2 {

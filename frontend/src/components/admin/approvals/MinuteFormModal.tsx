@@ -74,17 +74,12 @@ export function MinuteDetailModal({
       onClose={onClose}
       width={580}
       footer={
-        <>
-          {onEdit && (
-            <button type="button" className="btn btn-outline" onClick={onEdit}>
-              <EditIcon size={15} aria-hidden="true" />
-              <span>Sửa biên bản</span>
-            </button>
-          )}
-          <button type="button" className="btn btn-primary" onClick={onClose}>
-            Đóng
+        onEdit ? (
+          <button type="button" className="btn btn-outline" onClick={onEdit}>
+            <EditIcon size={15} aria-hidden="true" />
+            <span>Sửa biên bản</span>
           </button>
-        </>
+        ) : undefined
       }
     >
       <div style={{ display: "grid", gap: 12 }}>

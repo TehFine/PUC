@@ -125,11 +125,6 @@ export default function LotContributionsModal({
       title={`Hộ góp lô ${lot.code}`}
       onClose={onClose}
       width={740}
-      footer={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Đóng
-        </button>
-      }
     >
       {canEdit && (
         <div

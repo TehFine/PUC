@@ -712,9 +712,6 @@ body.pt-body .pt-sheet:not(.modal-confirm-sheet):not(.hh-profile-sheet):not(.bro
   border-bottom: none;
 }
 
-html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
-html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
-body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-drawer-back-btn,
 html:has(.pt-app) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
 html:has(.app-shell) .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn,
 body.pt-body .pt-sheet:not(.modal-confirm-sheet) .pt-sheet-step-back-btn {

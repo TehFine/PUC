@@ -513,46 +513,50 @@ function InAppCameraBody({
         </p>
       )}
 
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: !cameraUnavailableReason ? (hasCapturedPhotos ? "1fr 1fr" : "1fr 1.4fr") : "1fr",
-          gap: 10,
-          paddingTop: 4,
-        }}
-      >
-        <button
-          type="button"
-          className={`pt-btn pt-btn-ghost ${hasCapturedPhotos ? "pt-camera-done-btn" : ""}`.trim()}
-          onClick={() => {
-            stopStream();
-            closeSheet();
+      {(hasCapturedPhotos || !cameraUnavailableReason) && (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: hasCapturedPhotos && !cameraUnavailableReason ? "1fr 1fr" : "1fr",
+            gap: 10,
+            paddingTop: 4,
           }}
-          disabled={capturing}
         >
-          {hasCapturedPhotos ? `Xong, ${donePhotoCount} ảnh` : "Đóng"}
-        </button>
+          {hasCapturedPhotos && (
+            <button
+              type="button"
+              className="pt-btn pt-btn-ghost pt-camera-done-btn"
+              onClick={() => {
+                stopStream();
+                closeSheet();
+              }}
+              disabled={capturing}
+            >
+              {`Xong, ${donePhotoCount} ảnh`}
+            </button>
+          )}
 
-        {!cameraUnavailableReason && (
-          <button
-            type="button"
-            className="pt-btn pt-btn-primary"
-            onClick={() => void handleCaptureFrame()}
-            disabled={!cameraReady || capturing || remainingSlots <= 0}
-          >
-            {remainingSlots > 0 && !capturing && <Camera size={16} aria-hidden="true" />}
-            <span>
-              {capturing
-                ? "Đang lưu ảnh..."
-                : remainingSlots <= 0
-                  ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
-                  : hasCapturedPhotos
-                    ? "Chụp thêm"
-                    : "Chụp ảnh"}
-            </span>
-          </button>
-        )}
-      </div>
+          {!cameraUnavailableReason && (
+            <button
+              type="button"
+              className="pt-btn pt-btn-primary"
+              onClick={() => void handleCaptureFrame()}
+              disabled={!cameraReady || capturing || remainingSlots <= 0}
+            >
+              {remainingSlots > 0 && !capturing && <Camera size={16} aria-hidden="true" />}
+              <span>
+                {capturing
+                  ? "Đang lưu ảnh..."
+                  : remainingSlots <= 0
+                    ? `Đã đủ ${maxFiles}/${maxFiles} ảnh`
+                    : hasCapturedPhotos
+                      ? "Chụp thêm"
+                      : "Chụp ảnh"}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
 
       {orderedPhotosDesc.length > 0 && (
         <div className="pt-camera-captured-section" aria-live="polite">

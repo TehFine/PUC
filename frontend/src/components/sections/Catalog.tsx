@@ -1240,11 +1240,6 @@ export default function Catalog() {
           title={viewingStandard.modalTitle}
           onClose={() => setViewingStandard(null)}
           width={560}
-          footer={
-            <button type="button" className="btn btn-primary" onClick={() => setViewingStandard(null)}>
-              Đóng
-            </button>
-          }
         >
           <div style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", lineHeight: 1.4, marginBottom: 8 }}>
             {viewingStandard.title}

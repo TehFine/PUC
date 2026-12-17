@@ -10,7 +10,7 @@ import type { ListResponse, VarietyDto } from "@/types/api";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Sheet } from "../ui";
 
 type VarietyFilter = "all" | "export" | "native" | "premium" | "new";
 
@@ -141,13 +141,10 @@ export function getVarietyImage(v: VarietyDto): string {
 
 export function VarietyDetailModal({
   item,
-  onClose,
 }: {
   item: VarietyDto;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const imgSrc = getVarietyImage(item);
   const isExport = item.category === "export";
   const isPremium = item.category === "premium" || item.category === "new";
@@ -275,17 +272,6 @@ export function VarietyDetailModal({
           </div>
         </div>
       )}
-
-      <div className="pt-training-modal-actions">
-        <button
-          type="button"
-          className="pt-btn pt-btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          onClick={closeModal}
-        >
-          Đóng
-        </button>
-      </div>
     </div>
   );
 }

@@ -696,35 +696,23 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
         }}
         width={result ? 868 : 680}
         footer={
-          <>
-            {result && (
-              <>
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  disabled={exportingPdf}
-                  onClick={() => void handleExportScannedPdf()}
-                >
-                  <PdfIcon size={15} aria-hidden="true" />
-                  <span>{exportingPdf ? "Đang xuất PDF…" : "Xuất PDF"}</span>
-                </button>
-                <button type="button" className="btn btn-outline" onClick={handleResetScan}>
-                  <QrCode size={15} aria-hidden="true" />
-                  <span>Quét tiếp</span>
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={() => {
-                stopCamera();
-                onClose();
-              }}
-            >
-              Đóng
-            </button>
-          </>
+          result ? (
+            <>
+              <button
+                type="button"
+                className="btn btn-outline"
+                disabled={exportingPdf}
+                onClick={() => void handleExportScannedPdf()}
+              >
+                <PdfIcon size={15} aria-hidden="true" />
+                <span>{exportingPdf ? "Đang xuất PDF…" : "Xuất PDF"}</span>
+              </button>
+              <button type="button" className="btn btn-outline" onClick={handleResetScan}>
+                <QrCode size={15} aria-hidden="true" />
+                <span>Quét tiếp</span>
+              </button>
+            </>
+          ) : undefined
         }
       >
         {!result && (

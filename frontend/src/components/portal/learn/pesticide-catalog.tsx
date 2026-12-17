@@ -11,7 +11,7 @@ import type { ListResponse, PesticideDto } from "@/types/api";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Sheet } from "../ui";
 
 type StatusFilter = "all" | "allowed" | "restricted" | "banned";
 
@@ -522,13 +522,10 @@ export function getPesticideEfficacy(item: PesticideDto): PesticideEfficacy {
 
 export function PesticideDetailModal({
   item,
-  onClose,
 }: {
   item: PesticideDto;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const status = PESTICIDE_STATUS[item.status];
   const isAllowed = item.status === "allowed";
   const isRestricted = item.status === "restricted";
@@ -662,17 +659,6 @@ export function PesticideDetailModal({
           <li>Không phun ngược hướng gió, không phun vào những ngày nắng gắt trên 35°C hoặc khi trời sắp có mưa.</li>
           <li>Vỏ chai, bao bì sau khi dùng phải súc rửa 3 lần, thu gom về đúng bể chứa rác nguy hại của thôn, xã.</li>
         </ul>
-      </div>
-
-      <div className="pt-training-modal-actions">
-        <button
-          type="button"
-          className="pt-btn pt-btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          onClick={closeModal}
-        >
-          Đóng
-        </button>
       </div>
     </div>
   );

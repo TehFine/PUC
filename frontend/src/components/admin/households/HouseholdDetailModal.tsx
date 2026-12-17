@@ -10,7 +10,7 @@ import {
   formatMediaSubjectNoun,
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
-import { Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { Modal } from "@/components/ui/Modal";
 import { EditIcon, KeyIcon, MapPin, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
@@ -140,6 +140,9 @@ export default function HouseholdDetailModal({
     { id: "testing", label: "Kiểm nghiệm", badge: labTests.total },
   ];
 
+  const hasDeleteFooterBtn = Boolean((hasPendingDeletion && onViewPendingDeletion) || onDelete);
+  const hasFooter = hasDeleteFooterBtn || canReadPlots;
+
   return (
     <Modal
       title="Hồ sơ nông hộ"
@@ -147,35 +150,34 @@ export default function HouseholdDetailModal({
       width={780}
       className="hh-profile-sheet"
       footer={
-        <>
-          {hasPendingDeletion && onViewPendingDeletion ? (
-            <button type="button" className="btn btn-outline" onClick={onViewPendingDeletion}>
-              <VoteIcon size={15} aria-hidden="true" />
-              <span>Xem yêu cầu xóa</span>
-            </button>
-          ) : (
-            onDelete && (
-              <button type="button" className="btn btn-danger" onClick={onDelete}>
+        hasFooter ? (
+          <>
+            {hasPendingDeletion && onViewPendingDeletion ? (
+              <button type="button" className="btn btn-outline" onClick={onViewPendingDeletion}>
                 <VoteIcon size={15} aria-hidden="true" />
-                <span>Yêu cầu xóa</span>
+                <span>Xem yêu cầu xóa</span>
               </button>
-            )
-          )}
-          {canReadPlots && (
-            <button
-              type="button"
-              className="btn btn-outline"
-              onClick={handleOpenSignboard}
-              disabled={plotsLoading}
-            >
-              <QrCode size={15} aria-hidden="true" />
-              <span>{plotsLoading ? "Đang tải…" : "Biển QR"}</span>
-            </button>
-          )}
-          <ModalDismissButton className="btn btn-primary" onFallbackClose={onClose}>
-            Đóng
-          </ModalDismissButton>
-        </>
+            ) : (
+              onDelete && (
+                <button type="button" className="btn btn-danger" onClick={onDelete}>
+                  <VoteIcon size={15} aria-hidden="true" />
+                  <span>Yêu cầu xóa</span>
+                </button>
+              )
+            )}
+            {canReadPlots && (
+              <button
+                type="button"
+                className="btn btn-outline"
+                onClick={handleOpenSignboard}
+                disabled={plotsLoading}
+              >
+                <QrCode size={15} aria-hidden="true" />
+                <span>{plotsLoading ? "Đang tải…" : "Biển QR"}</span>
+              </button>
+            )}
+          </>
+        ) : undefined
       }
     >
       <section className="hh-profile-header" aria-label="Thông tin tổng quan nông hộ">
@@ -567,11 +569,6 @@ export default function HouseholdDetailModal({
           onClose={() => setSignboardPickerOpen(false)}
           width={440}
           variant="modal"
-          footer={
-            <button type="button" className="btn btn-primary" onClick={() => setSignboardPickerOpen(false)}>
-              Đóng
-            </button>
-          }
         >
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {householdPlots.map((f) => {

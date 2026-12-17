@@ -10,7 +10,6 @@ import type { PortalJournalEntry, PortalSprayRecord } from "@/types/portal";
 import { formatDate, formatDateTime, formatDiaryRole } from "@/utils/format";
 import { ConfirmButton, InlineError, StoredMediaGallery } from "../shared/controls";
 import { describeFieldEvidence, FieldTrustBadge } from "../shared/FieldEvidenceCapture";
-import { useSheetClose } from "../ui";
 import { DiaryActivityVisual } from "./DiaryActivityVisual";
 import {
   canDeleteEntry,
@@ -22,15 +21,12 @@ import {
 
 export function JournalDetailModal({
   entry,
-  onClose,
   onDeleted,
 }: {
   entry: PortalJournalEntry;
-  onClose: () => void;
+  onClose?: () => void;
   onDeleted: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -226,8 +222,8 @@ export function JournalDetailModal({
 
       <InlineError message={deleteError} />
 
-      <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {allowDelete && (
+      {allowDelete && (
+        <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <ConfirmButton
             label={
               <>
@@ -242,26 +238,20 @@ export function JournalDetailModal({
             busy={deleting}
             onConfirm={handleDelete}
           />
-        )}
-        <button type="button" className="pt-btn pt-btn-primary pt-btn-block" onClick={closeModal} disabled={deleting}>
-          Đóng
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
 
 export function SprayDetailModal({
   record,
-  onClose,
   onDeleted,
 }: {
   record: PortalSprayRecord;
-  onClose: () => void;
+  onClose?: () => void;
   onDeleted: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
@@ -493,8 +483,8 @@ export function SprayDetailModal({
 
       <InlineError message={deleteError} />
 
-      <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {allowDelete && (
+      {allowDelete && (
+        <div className="pt-detail-footer" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <ConfirmButton
             label={
               <>
@@ -509,11 +499,8 @@ export function SprayDetailModal({
             busy={deleting}
             onConfirm={handleDelete}
           />
-        )}
-        <button type="button" className="pt-btn pt-btn-primary pt-btn-block" onClick={closeModal} disabled={deleting}>
-          Đóng
-        </button>
-      </div>
+        </div>
+      )}
     </div>
   );
 }

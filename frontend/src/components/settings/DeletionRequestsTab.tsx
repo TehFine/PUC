@@ -12,7 +12,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { FormError, Modal } from "@/components/ui/Modal";
 import { TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
@@ -300,50 +300,50 @@ export default function DeletionRequestsTab({
           onClose={anyPendingAction ? () => undefined : closeDetailModal}
           width={560}
           footer={
-            <>
-              {viewing.status === "pending" &&
-                isDeputyReviewer &&
-                Number(viewing.requestedBy) !== Number(user?.id) && (
-                  <>
+            (viewing.status === "pending" &&
+              isDeputyReviewer &&
+              Number(viewing.requestedBy) !== Number(user?.id)) ||
+            (viewing.status === "pending" &&
+              !isDeputyReviewer &&
+              (Number(viewing.requestedBy) === Number(user?.id) || user?.role === "admin")) ? (
+              <>
+                {viewing.status === "pending" &&
+                  isDeputyReviewer &&
+                  Number(viewing.requestedBy) !== Number(user?.id) && (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-outline"
+                        disabled={anyPendingAction}
+                        onClick={() => void handleReject(viewing)}
+                      >
+                        {rejectMut.pending ? "Đang xử lý..." : "Từ chối"}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        disabled={anyPendingAction}
+                        onClick={() => void handleApprove(viewing)}
+                      >
+                        <TrashIcon size={15} aria-hidden="true" />
+                        <span>{approveMut.pending ? "Đang xóa..." : "Phê duyệt xóa"}</span>
+                      </button>
+                    </>
+                  )}
+                {viewing.status === "pending" &&
+                  !isDeputyReviewer &&
+                  (Number(viewing.requestedBy) === Number(user?.id) || user?.role === "admin") && (
                     <button
                       type="button"
                       className="btn btn-outline"
                       disabled={anyPendingAction}
-                      onClick={() => void handleReject(viewing)}
+                      onClick={() => void handleCancel(viewing)}
                     >
-                      {rejectMut.pending ? "Đang xử lý..." : "Từ chối"}
+                      {cancelMut.pending ? "Đang thu hồi..." : "Thu hồi yêu cầu"}
                     </button>
-                    <button
-                      type="button"
-                      className="btn btn-danger"
-                      disabled={anyPendingAction}
-                      onClick={() => void handleApprove(viewing)}
-                    >
-                      <TrashIcon size={15} aria-hidden="true" />
-                      <span>{approveMut.pending ? "Đang xóa..." : "Phê duyệt xóa"}</span>
-                    </button>
-                  </>
-                )}
-              {viewing.status === "pending" &&
-                !isDeputyReviewer &&
-                (Number(viewing.requestedBy) === Number(user?.id) || user?.role === "admin") && (
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={anyPendingAction}
-                    onClick={() => void handleCancel(viewing)}
-                  >
-                    {cancelMut.pending ? "Đang thu hồi..." : "Thu hồi yêu cầu"}
-                  </button>
-                )}
-              <ModalDismissButton
-                className="btn btn-primary"
-                disabled={anyPendingAction}
-                onFallbackClose={closeDetailModal}
-              >
-                Đóng
-              </ModalDismissButton>
-            </>
+                  )}
+              </>
+            ) : undefined
           }
         >
           <div className="admin-detail-list-card">

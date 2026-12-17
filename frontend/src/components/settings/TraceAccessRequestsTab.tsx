@@ -12,7 +12,7 @@ import {
 } from "@/components/admin/shared/counts-events";
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { FormError, Modal } from "@/components/ui/Modal";
 import { AcceptIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
@@ -467,71 +467,63 @@ export default function TraceAccessRequestsTab({
           onClose={anyPendingAction ? () => undefined : closeDetailModal}
           width={560}
           footer={
-            <>
-              {viewing.status === "pending" && (
-                <>
+            viewing.status === "pending" || viewing.isActiveNow ? (
+              <>
+                {viewing.status === "pending" && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={anyPendingAction}
+                      onClick={() => void handleReject(viewing)}
+                    >
+                      {rejectMut.pending ? "Đang xử lý..." : "Từ chối"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={anyPendingAction}
+                      onClick={() => void handleApprove(viewing)}
+                    >
+                      <AcceptIcon size={15} aria-hidden="true" />
+                      <span>{approveMut.pending ? "Đang duyệt..." : "Phê duyệt"}</span>
+                    </button>
+                  </>
+                )}
+
+                {viewing.isActiveNow && !confirmingRevoke && (
                   <button
                     type="button"
                     className="btn btn-outline"
                     disabled={anyPendingAction}
-                    onClick={() => void handleReject(viewing)}
+                    onClick={() => setConfirmingRevoke(true)}
                   >
-                    {rejectMut.pending ? "Đang xử lý..." : "Từ chối"}
+                    Thu hồi quyền
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    disabled={anyPendingAction}
-                    onClick={() => void handleApprove(viewing)}
-                  >
-                    <AcceptIcon size={15} aria-hidden="true" />
-                    <span>{approveMut.pending ? "Đang duyệt..." : "Phê duyệt"}</span>
-                  </button>
-                </>
-              )}
+                )}
 
-              {viewing.isActiveNow && !confirmingRevoke && (
-                <button
-                  type="button"
-                  className="btn btn-outline"
-                  disabled={anyPendingAction}
-                  onClick={() => setConfirmingRevoke(true)}
-                >
-                  Thu hồi quyền
-                </button>
-              )}
-
-              {viewing.isActiveNow && confirmingRevoke && (
-                <>
-                  <button
-                    type="button"
-                    className="btn btn-outline"
-                    disabled={anyPendingAction}
-                    onClick={() => setConfirmingRevoke(false)}
-                  >
-                    Hủy
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-danger"
-                    disabled={anyPendingAction}
-                    onClick={() => void handleRevoke(viewing)}
-                  >
-                    {revokeMut.pending ? "Đang thu hồi..." : "Xác nhận thu hồi"}
-                  </button>
-                </>
-              )}
-
-              {!confirmingRevoke && (
-                <ModalDismissButton
-                  className={viewing.status === "pending" ? "btn btn-outline" : "btn btn-primary"}
-                  disabled={anyPendingAction}
-                  onFallbackClose={closeDetailModal}
-                >
-                  Đóng
-                </ModalDismissButton>
-              )}
-            </>
+                {viewing.isActiveNow && confirmingRevoke && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn btn-outline"
+                      disabled={anyPendingAction}
+                      onClick={() => setConfirmingRevoke(false)}
+                    >
+                      Hủy
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      disabled={anyPendingAction}
+                      onClick={() => void handleRevoke(viewing)}
+                    >
+                      {revokeMut.pending ? "Đang thu hồi..." : "Xác nhận thu hồi"}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : undefined
           }
         >
           <div className="trace-req-modal-stack">

@@ -25,24 +25,19 @@ export default function NewsPreviewModal({
       onClose={onClose}
       width={720}
       footer={
-        <>
-          <button type="button" className="btn btn-outline" onClick={onClose}>
-            Đóng
+        onEdit ? (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              onClose();
+              onEdit(article);
+            }}
+          >
+            <EditIcon size={15} aria-hidden="true" />
+            <span>Sửa bài viết</span>
           </button>
-          {onEdit && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                onClose();
-                onEdit(article);
-              }}
-            >
-              <EditIcon size={15} aria-hidden="true" />
-              <span>Sửa bài viết</span>
-            </button>
-          )}
-        </>
+        ) : undefined
       }
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>

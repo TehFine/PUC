@@ -10,7 +10,7 @@ import type { FertilizerDto, ListResponse } from "@/types/api";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Sheet } from "../ui";
 
 type FertilizerFilter = "all" | "organic" | "npk" | "foliar" | "microbial" | "restricted";
 
@@ -245,13 +245,10 @@ export function getFertilizerEfficacy(item: FertilizerDto): FertilizerEfficacy {
 
 export function FertilizerDetailModal({
   item,
-  onClose,
 }: {
   item: FertilizerDto;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const imgSrc = getFertilizerImage(item);
   const efficacy = getFertilizerEfficacy(item);
   const isEncouraged = item.status === "encouraged";
@@ -373,17 +370,6 @@ export function FertilizerDetailModal({
           <li>Không bón phân hóa học sát gốc cây; rải phân theo mép tán nơi có nhiều đầu rễ tơ hút dinh dưỡng nhất.</li>
           <li>Sau khi bón phân hạt cần tưới nước nhẹ để phân tan dần, tránh bón vào lúc trời nắng gắt làm bốc hơi đạm.</li>
         </ul>
-      </div>
-
-      <div className="pt-training-modal-actions">
-        <button
-          type="button"
-          className="pt-btn pt-btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          onClick={closeModal}
-        >
-          Đóng
-        </button>
       </div>
     </div>
   );

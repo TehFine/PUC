@@ -1232,11 +1232,6 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head {
   overflow: visible !important;
 }
 
-html body .pt-sheet.pt-profile-sheet .pt-drawer-back-btn,
-html body .pt-sheet.pt-profile-sheet .pt-drawer-head-spacer {
-  display: none !important;
-}
-
 html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
   display: inline-flex !important;
   align-items: center !important;

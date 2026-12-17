@@ -13,17 +13,14 @@ import {
 } from "@/lib/durian-protocol-2026-2027";
 import { CatalogImage } from "../shared/CatalogImage";
 import { ProgressiveListFooter, useProgressiveCount } from "../shared/progressive-list";
-import { EmptyState, FadeFilterBar, Sheet, useSheetClose } from "../ui";
+import { EmptyState, FadeFilterBar, Sheet } from "../ui";
 
 export function ProtocolStageModal({
   stage,
-  onClose,
 }: {
   stage: DurianProtocolStage;
-  onClose: () => void;
+  onClose?: () => void;
 }) {
-  const sheetClose = useSheetClose();
-  const closeModal = sheetClose ?? onClose;
   const isSenPro = stage.id === "senpro";
 
   return (
@@ -99,17 +96,6 @@ export function ProtocolStageModal({
         <p style={{ margin: "6px 0 0", fontSize: 13.5, lineHeight: 1.6, color: "#334155" }}>
           {stage.diaryRequirement}
         </p>
-      </div>
-
-      <div className="pt-training-modal-actions">
-        <button
-          type="button"
-          className="pt-btn pt-btn-primary"
-          style={{ width: "100%", justifyContent: "center" }}
-          onClick={closeModal}
-        >
-          Đóng
-        </button>
       </div>
     </div>
   );
