@@ -1119,19 +1119,19 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   flex-shrink: 0;
 }
 
-.report-format-btn,
-.report-formats span {
+.report-format-btn {
   width: 100%;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   height: 44px;
   min-height: 44px;
   padding: 0 14px;
   border: none;
   outline: none;
+  border-radius: 0;
   font-family: inherit;
   font-size: 14.5px;
   font-weight: 600;
@@ -1144,12 +1144,12 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.report-formats>*+* {
-  border-left: 1px solid var(--border) !important;
+.report-format-btn > span:not(.pub-icon) {
+  text-box: trim-both cap alphabetic;
 }
 
-.report-format-btn {
-  border-radius: 0;
+.report-formats>*+* {
+  border-left: 1px solid var(--border) !important;
 }
 
 .report-format-btn.is-pdf {

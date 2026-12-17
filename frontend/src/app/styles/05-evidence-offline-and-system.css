@@ -2137,7 +2137,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 
 .admin-diary-day-groups {
   --diary-row-pad-x: 4px;
-  --diary-avatar-size: 40px;
+  --diary-avatar-size: 56px;
   --diary-avatar-gap: 14px;
   --diary-hairline: var(--border);
   display: flex;
@@ -2239,7 +2239,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 .admin-diary-ledger-row .admin-hh-avatar {
   width: var(--diary-avatar-size);
   height: var(--diary-avatar-size);
-  font-size: 13.5px;
+  font-size: 16.5px;
 }
 
 .admin-diary-ledger-body {
@@ -2249,7 +2249,9 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   gap: 14px;
   flex: 1 1 auto;
   min-width: 0;
-  padding: 13px 0;
+  min-height: calc(var(--diary-avatar-size) + 20px);
+  padding: 10px 0;
+  box-sizing: border-box;
   border-bottom: 1px solid var(--diary-hairline);
 }
 
@@ -2389,7 +2391,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 @media (max-width: 680px) {
   .admin-diary-day-groups {
     --diary-row-pad-x: 2px;
-    --diary-avatar-size: 36px;
+    --diary-avatar-size: 56px;
     --diary-avatar-gap: 12px;
   }
 
@@ -2420,11 +2422,12 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   }
 
   .admin-diary-ledger-row .admin-hh-avatar {
-    font-size: 12.5px;
+    font-size: 16.5px;
   }
 
   .admin-diary-ledger-body {
-    padding: 12px 0;
+    min-height: calc(var(--diary-avatar-size) + 18px);
+    padding: 9px 0;
     gap: 10px;
   }
 
@@ -2452,10 +2455,21 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   }
 }
 
+@media (max-width: 360px) {
+  .admin-diary-day-groups {
+    --diary-avatar-size: 52px;
+    --diary-avatar-gap: 10px;
+  }
+
+  .admin-diary-ledger-row .admin-hh-avatar {
+    font-size: 15px;
+  }
+}
+
 .admin-hh-list {
   --hh-row-pad-x: 4px;
-  --hh-avatar-size: 38px;
-  --hh-avatar-gap: 12px;
+  --hh-avatar-size: 56px;
+  --hh-avatar-gap: 14px;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -2489,7 +2503,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 .admin-diary-row.admin-hh-row {
-  padding: 12px var(--hh-row-pad-x, 4px);
+  padding: 10px var(--hh-row-pad-x, 4px);
   background: transparent;
   border-radius: 8px;
 }
@@ -2497,14 +2511,14 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 .admin-hh-identity {
   display: flex;
   align-items: center;
-  gap: var(--hh-avatar-gap, 12px);
+  gap: var(--hh-avatar-gap, 14px);
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .admin-hh-avatar {
-  width: var(--hh-avatar-size, 38px);
-  height: var(--hh-avatar-size, 38px);
+  width: var(--hh-avatar-size, 56px);
+  height: var(--hh-avatar-size, 56px);
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -2513,10 +2527,11 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   overflow: hidden;
   border: none;
   outline: none;
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.01em;
   line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.08);
   user-select: none;
 }
 
@@ -2594,23 +2609,23 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 @media (max-width: 680px) {
   .admin-hh-list {
     --hh-row-pad-x: 2px;
-    --hh-avatar-size: 36px;
-    --hh-avatar-gap: 10px;
+    --hh-avatar-size: 56px;
+    --hh-avatar-gap: 12px;
   }
 
   .admin-diary-row.admin-hh-row {
-    padding: 11px var(--hh-row-pad-x, 2px);
+    padding: 9px var(--hh-row-pad-x, 2px);
     gap: 10px;
   }
 
   .admin-hh-identity {
-    gap: var(--hh-avatar-gap, 10px);
+    gap: var(--hh-avatar-gap, 12px);
   }
 
   .admin-hh-avatar {
-    width: var(--hh-avatar-size, 36px);
-    height: var(--hh-avatar-size, 36px);
-    font-size: 12.5px;
+    width: var(--hh-avatar-size, 56px);
+    height: var(--hh-avatar-size, 56px);
+    font-size: 16.5px;
   }
 
   .admin-hh-subarea {
@@ -2631,6 +2646,17 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 
   .admin-hh-pagination>.table-footer {
     padding: 12px 0 4px;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-hh-list {
+    --hh-avatar-size: 52px;
+    --hh-avatar-gap: 10px;
+  }
+
+  .admin-hh-avatar {
+    font-size: 15px;
   }
 }
 
@@ -2880,7 +2906,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 
 .hh-import-tools {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 8px;
   margin-bottom: 16px;
 }
@@ -3236,36 +3262,38 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 
 /* ─── MÀN HÌNH THÔNG BÁO TOÀN HỆ THỐNG (BỐ CỤC BA CỘT TỶ LỆ INSTAGRAM TRÊN NỀN TRẮNG PHẲNG) ─── */
 .pt-notif-sheet,
-.pt-notif-sheet > .pt-sheet-body {
+.pt-notif-sheet>.pt-sheet-body {
   background: #ffffff !important;
 }
 
 @media screen and (min-width: 760px) {
+
   .pt-sheet.is-drawer.pt-notif-sheet,
   .modal.pt-sheet.is-drawer.pt-notif-sheet {
     width: clamp(520px, 50vw, 92vw) !important;
     max-width: clamp(520px, 50vw, 92vw) !important;
   }
 
-  .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-head,
-  .modal.pt-sheet.is-drawer.pt-notif-sheet > .modal-header {
+  .pt-sheet.is-drawer.pt-notif-sheet>.pt-sheet-head,
+  .modal.pt-sheet.is-drawer.pt-notif-sheet>.modal-header {
     padding: 14px 24px !important;
   }
 
-  .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-body,
-  .modal.pt-sheet.is-drawer.pt-notif-sheet > .modal-body {
+  .pt-sheet.is-drawer.pt-notif-sheet>.pt-sheet-body,
+  .modal.pt-sheet.is-drawer.pt-notif-sheet>.modal-body {
     padding: 16px 24px 28px !important;
   }
 
-  .pt-sheet.is-drawer.pt-notif-sheet > .pt-sheet-footer,
-  .modal.pt-sheet.is-drawer.pt-notif-sheet > .modal-footer {
+  .pt-sheet.is-drawer.pt-notif-sheet>.pt-sheet-footer,
+  .modal.pt-sheet.is-drawer.pt-notif-sheet>.modal-footer {
     padding: 12px 24px calc(12px + var(--popup-box-safe-b, 0px)) !important;
   }
 }
 
 @media screen and (max-width: 759px) {
-  .pt-sheet.pt-notif-sheet > .pt-sheet-body,
-  .modal.pt-sheet.pt-notif-sheet > .modal-body {
+
+  .pt-sheet.pt-notif-sheet>.pt-sheet-body,
+  .modal.pt-sheet.pt-notif-sheet>.modal-body {
     padding: 10px 14px calc(22px + var(--popup-box-safe-b, 0px)) !important;
   }
 }
@@ -3284,7 +3312,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
   width: 100%;
 }
 
-.notif-ig-day-group + .notif-ig-day-group {
+.notif-ig-day-group+.notif-ig-day-group {
   padding-top: 14px;
   border-top: 1px solid rgba(20, 55, 47, 0.08);
 }
@@ -3313,8 +3341,8 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 .notif-ig-row,
 .admin-notif-card.notif-ig-row,
 .pt-notif-item.notif-ig-row,
-.pt-list > li.pt-notif-item.notif-ig-row,
-.pt-list > li.pt-notif-item.notif-ig-row:first-child {
+.pt-list>li.pt-notif-item.notif-ig-row,
+.pt-list>li.pt-notif-item.notif-ig-row:first-child {
   width: 100%;
   box-sizing: border-box;
   text-align: left;
@@ -3459,6 +3487,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 @media (max-width: 360px) {
+
   .notif-ig-row,
   .admin-notif-card.notif-ig-row,
   .pt-notif-item.notif-ig-row {
@@ -3500,6 +3529,7 @@ body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .notif-ig-row:hover,
   .notif-ig-row.is-read:hover {
     background: #f6f7f6 !important;
@@ -3860,41 +3890,6 @@ html[data-perf="lite"] .notif-ig-row {
 
 html[data-perf="lite"] .session-device-card {
   box-shadow: none;
-}
-
-/* ─── CỤM 2 NÚT NẰM NGANG (XÁC NHẬN & XUẤT SỔ PDF) TRONG CHI TIẾT NHẬT KÝ / PHUN THUỐC ─── */
-.diary-detail-sec-actions {
-  margin-top: 18px;
-  padding-top: 2px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: 100%;
-}
-
-.diary-detail-sec-actions:has(> :only-child) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.diary-detail-sec-actions .account-detail-sec-btn {
-  width: 100%;
-  min-width: 0;
-  min-height: 42px;
-  padding: 9px 12px;
-  white-space: nowrap;
-}
-
-@media (max-width: 640px) {
-  .diary-detail-sec-actions {
-    margin-top: 16px;
-    gap: 8px;
-  }
-
-  .diary-detail-sec-actions .account-detail-sec-btn {
-    min-height: 40px;
-    padding: 8px 10px;
-    font-size: 13px;
-  }
 }
 
 /* ─── Ô CHỌN NGÀY / GIỜ: HIỂN THỊ CON TRỎ BẤM TRÊN TOÀN BỘ PHẠM VI Ô ─── */
@@ -4794,13 +4789,13 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
    - Kháng lực biên (overscroll) bật hồi vị kèm nhịp nhấp nhô tắt dần tự nhiên như iPhone
    ═══════════════════════════════════════════════════════════════════════════ */
 
-[data-ios-overscroll="active"] > * {
+[data-ios-overscroll="active"]>* {
   translate: var(--ios-ox, 0px) var(--ios-oy, 0px);
   transition: none !important;
   will-change: translate;
 }
 
-[data-ios-overscroll="rebound"] > * {
+[data-ios-overscroll="rebound"]>* {
   translate: var(--ios-ox, 0px) var(--ios-oy, 0px);
   transition: translate 430ms cubic-bezier(0.22, 1.24, 0.36, 1) !important;
   transition: translate 430ms linear(0, 0.46 12%, 0.86 24%, 1.055 36%, 1.078 48%, 1.024 62%, 0.988 76%, 0.998 90%, 1) !important;
@@ -4813,9 +4808,9 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
 }
 
 @media (prefers-reduced-motion: no-preference) {
+
   /* 1. Nhóm nút biểu tượng gọn / nút công cụ nổi (nén sâu 0.915 tạo cảm giác khựng rõ nét) */
-  html body :is(
-    .pt-icon-btn,
+  html body :is(.pt-icon-btn,
     .plotmap-mode-btn,
     .admin-notif-btn,
     .media-bs-close,
@@ -4827,8 +4822,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .pt-mapmodal-round-btn,
     .pt-mapmodal-close-round-btn,
     .puc-sfb-filter-btn,
-    .puc-sfb-clear
-  ):not(:disabled):not([aria-disabled="true"]) {
+    .puc-sfb-clear):not(:disabled):not([aria-disabled="true"]) {
     scale: 1;
     transition:
       background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
@@ -4846,8 +4840,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
       scale 0.32s linear(0, 0.44 11%, 0.84 23%, 1.048 38%, 1.068 48%, 1.024 62%, 0.993 78%, 1);
   }
 
-  html body :is(
-    .pt-icon-btn,
+  html body :is(.pt-icon-btn,
     .plotmap-mode-btn,
     .admin-notif-btn,
     .media-bs-close,
@@ -4859,8 +4852,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .pt-mapmodal-round-btn,
     .pt-mapmodal-close-round-btn,
     .puc-sfb-filter-btn,
-    .puc-sfb-clear
-  ):not(:disabled):not([aria-disabled="true"]):is(:active, [data-ios-press="true"]) {
+    .puc-sfb-clear):not(:disabled):not([aria-disabled="true"]):is(:active, [data-ios-press="true"]) {
     scale: 0.915;
     transition:
       background-color 0.08s cubic-bezier(0.2, 0, 0, 1),
@@ -4872,8 +4864,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
   }
 
   /* 2. Nhóm nút hành động, thanh tab phân đoạn, thanh điều hướng & công cụ dock bản đồ */
-  html body :is(
-    .btn,
+  html body :is(.btn,
     .pt-btn,
     .pt-quick-btn,
     .pt-drawer-cta,
@@ -4893,8 +4884,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .plotmap-mode-option,
     .media-bs-zoom-pct,
     .tr-top-btn,
-    .tr-tier-btn
-  ):not(:disabled):not([aria-disabled="true"]):not(.modal-confirm-sheet .modal-footer > button) {
+    .tr-tier-btn):not(:disabled):not([aria-disabled="true"]):not(.modal-confirm-sheet .modal-footer > button) {
     scale: 1;
     transition:
       background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
@@ -4912,8 +4902,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
       scale 0.31s linear(0, 0.44 11%, 0.84 23%, 1.045 38%, 1.062 48%, 1.022 62%, 0.994 78%, 1);
   }
 
-  html body :is(
-    .btn,
+  html body :is(.btn,
     .pt-btn,
     .pt-quick-btn,
     .pt-drawer-cta,
@@ -4933,8 +4922,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .plotmap-mode-option,
     .media-bs-zoom-pct,
     .tr-top-btn,
-    .tr-tier-btn
-  ):not(:disabled):not([aria-disabled="true"]):not(.modal-confirm-sheet .modal-footer > button):is(:active, [data-ios-press="true"]) {
+    .tr-tier-btn):not(:disabled):not([aria-disabled="true"]):not(.modal-confirm-sheet .modal-footer > button):is(:active, [data-ios-press="true"]) {
     scale: 0.965;
     transition:
       background-color 0.08s cubic-bezier(0.2, 0, 0, 1),
@@ -4946,14 +4934,12 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
   }
 
   /* 3. Nhóm thẻ danh sách có tương tác chạm mở chi tiết (độ nén đầm 0.984 chuẩn thẻ iOS) */
-  html body :is(
-    .pt-entry-card,
+  html body :is(.pt-entry-card,
     .pt-queue-item,
     .pt-plot-card,
     .pt-radial-option-card,
     .pt-notif-item,
-    .admin-notif-item
-  ):not([aria-disabled="true"]) {
+    .admin-notif-item):not([aria-disabled="true"]) {
     scale: 1;
     transition:
       background-color 0.16s cubic-bezier(0.2, 0, 0, 1),
@@ -4965,14 +4951,12 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
       scale 0.33s linear(0, 0.45 12%, 0.85 24%, 1.036 39%, 1.048 49%, 1.016 63%, 0.996 79%, 1);
   }
 
-  html body :is(
-    .pt-entry-card,
+  html body :is(.pt-entry-card,
     .pt-queue-item,
     .pt-plot-card,
     .pt-radial-option-card,
     .pt-notif-item,
-    .admin-notif-item
-  ):not([aria-disabled="true"]):is(:active, [data-ios-press="true"]) {
+    .admin-notif-item):not([aria-disabled="true"]):is(:active, [data-ios-press="true"]) {
     scale: 0.984;
     transition:
       background-color 0.08s cubic-bezier(0.2, 0, 0, 1),
