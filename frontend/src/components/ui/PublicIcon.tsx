@@ -129,7 +129,7 @@ export const WritingIcon = createPublicIcon("/writing.png", "WritingIcon");
 
 /* ── Icon vector tĩnh tại `public/icons/*.svg` ── */
 export const AlertTriangle = createPublicIcon("/icons/alert-triangle.svg", "AlertTriangle");
-export const ArrowLeft = createPublicIcon("/icons/arrow-left.svg", "ArrowLeft");
+export const ArrowLeft = createPublicIcon("/back.png", "ArrowLeft");
 export const ArrowUpRight = createPublicIcon("/icons/arrow-up-right.svg", "ArrowUpRight");
 export const CalendarDays = createPublicIcon("/icons/calendar.svg", "CalendarDays");
 export const Check = createPublicIcon("/icons/check.svg", "Check");
