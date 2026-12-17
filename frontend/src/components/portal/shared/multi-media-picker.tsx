@@ -700,8 +700,8 @@ export function MultiPhotoField({
   liveCamera = false,
   description,
   cameraLabel = "Chụp ảnh",
-  galleryLabel = "Chọn nhiều ảnh",
-  videoLabel = "Thêm video",
+  galleryLabel = "Chọn ảnh",
+  videoLabel = "Quay video",
   disabled = false,
 }: {
   id: string;
@@ -810,9 +810,9 @@ export function MultiPhotoField({
               onClick={() => setLiveCameraOpen(true)}
             >
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <Camera size={22} aria-hidden="true" />
+                <Camera size={30} aria-hidden="true" />
               </span>
-              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
+              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </button>
           ) : (
             <label className={`pt-multi-media-btn is-primary ${disabled ? "is-disabled" : ""}`.trim()} htmlFor={`${id}-camera`}>
@@ -828,9 +828,9 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <Camera size={22} aria-hidden="true" />
+                <Camera size={30} aria-hidden="true" />
               </span>
-              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
+              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </label>
           )}
 
@@ -848,7 +848,7 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <FolderTransferIcon size={22} aria-hidden="true" />
+                <FolderTransferIcon size={30} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{galleryLabel}</span>
             </label>
@@ -860,12 +860,17 @@ export function MultiPhotoField({
                 id={`${id}-video`}
                 type="file"
                 accept="video/mp4,video/webm,video/quicktime"
-                capture={cameraOnly ? "environment" : undefined}
+                capture="environment"
                 disabled={disabled}
                 onChange={(event) => {
                   const files = event.target.files;
-                  if (cameraOnly && files?.[0]) {
-                    const f = files[0];
+                  // Nút mở thẳng máy quay ở chế độ video; máy tính không có máy quay sẽ mở hộp chọn tệp thay thế,
+                  // nên chỉ coi là quay trực tiếp khi tệp vừa được tạo trong 5 phút gần nhất.
+                  const first = files?.[0];
+                  const recordedNow =
+                    !!first && (first.lastModified <= 0 || Math.abs(Date.now() - first.lastModified) <= 5 * 60_000);
+                  if (cameraOnly && first) {
+                    const f = first;
                     if (f.lastModified > 0 && Math.abs(Date.now() - f.lastModified) > 5 * 60_000) {
                       picker.setPickerError(
                         "Chỉ nhận video vừa quay trực tiếp tại vườn, không nhận video cũ từ thư viện máy.",
@@ -874,14 +879,14 @@ export function MultiPhotoField({
                       return;
                     }
                   }
-                  void picker.addFiles(files, cameraOnly ? "camera" : "upload");
+                  void picker.addFiles(files, recordedNow ? "camera" : "upload");
                   event.target.value = "";
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <VideoIcon size={22} aria-hidden="true" />
+                <VideoIcon size={30} aria-hidden="true" />
               </span>
-              <span className="pt-multi-media-btn-label">{cameraOnly ? "Quay video tại vườn" : videoLabel}</span>
+              <span className="pt-multi-media-btn-label">{videoLabel}</span>
             </label>
           )}
         </div>

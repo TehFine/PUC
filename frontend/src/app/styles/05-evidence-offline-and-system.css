@@ -178,7 +178,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 9px;
   width: 100%;
   min-width: 0;
   min-height: 44px;
@@ -190,7 +190,7 @@
   background: transparent !important;
   color: #14372f;
   box-shadow: none !important;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.32;
   text-align: center;
@@ -211,9 +211,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 54px;
-  height: 54px;
-  flex: 0 0 54px;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
   border-radius: 50%;
   background: var(--btn-surface-bg, #f2f4f3);
   border: 1px solid rgba(20, 55, 47, 0.14);
@@ -823,14 +823,14 @@ video.pt-media-viewer-content {
 
   .pt-multi-media-btn,
   .pt-multi-media-field label.pt-multi-media-btn {
-    font-size: 12.5px;
-    gap: 7px;
+    font-size: 14px;
+    gap: 8px;
   }
 
   .pt-multi-media-icon-circle {
-    width: 52px;
-    height: 52px;
-    flex-basis: 52px;
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
   }
 }
 

@@ -432,8 +432,8 @@ export default function MinuteFormModal({
             label="Ảnh, video thực địa"
             picker={media}
             cameraLabel="Chụp ảnh"
-            galleryLabel="Chọn nhiều ảnh"
-            videoLabel="Thêm video"
+            galleryLabel="Chọn ảnh"
+            videoLabel="Quay video"
             disabled={save.pending || busy}
           />
         </div>

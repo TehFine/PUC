@@ -1709,6 +1709,8 @@ const EXACT_MAP: Record<string, string> = {
   "Chụp thêm ảnh": "继续拍照",
   "Chọn nhiều ảnh": "选择多张照片",
   "Thêm video": "添加视频",
+  "Chọn ảnh": "选择照片",
+  "Quay video": "录制视频",
   "Ngày thực hiện tại vườn": "果园实际作业日期",
   "Ngày thực hiện muốn khai báo": "申报作业日期",
   "Thời điểm khai báo thực tế": "系统实际填报时间",

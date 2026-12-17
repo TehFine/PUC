@@ -1095,8 +1095,8 @@ export function UnifiedDiaryForm({
           required
           liveCamera
           cameraLabel="Chụp ảnh"
-          galleryLabel="Chọn ảnh trong máy"
-          videoLabel="Thêm video"
+          galleryLabel="Chọn ảnh"
+          videoLabel="Quay video"
           disabled={saving}
         />
 

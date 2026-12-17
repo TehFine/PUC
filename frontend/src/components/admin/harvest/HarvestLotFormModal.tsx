@@ -257,8 +257,8 @@ export default function HarvestLotFormModal({
           id="harvest-lot-product-image"
           label="Ảnh thực tế lô hàng"
           picker={productImagePicker}
-          cameraLabel="Chụp ảnh lô"
-          galleryLabel="Chọn ảnh sản phẩm"
+          cameraLabel="Chụp ảnh"
+          galleryLabel="Chọn ảnh"
           disabled={pending}
         />
       </div>

@@ -655,6 +655,8 @@ const EXACT_EN_MAP: Record<string, string> = {
   "Chụp thêm ảnh": "Take another photo",
   "Chọn nhiều ảnh": "Select photos",
   "Thêm video": "Add video",
+  "Chọn ảnh": "Choose photo",
+  "Quay video": "Record video",
   "Ngày thực hiện tại vườn": "Field execution date",
   "Ngày thực hiện muốn khai báo": "Declared execution date",
   "Thời điểm khai báo thực tế": "Actual submission timestamp",
