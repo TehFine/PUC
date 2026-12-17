@@ -8,11 +8,10 @@ import NewsFormModal from "@/components/admin/news/NewsFormModal";
 import NewsPreviewModal from "@/components/admin/news/NewsPreviewModal";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { NEWS_CATEGORIES } from "@/components/landing/news-data";
-import { EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, TrashIcon, UnpublishIcon, UploadIcon } from "@/components/ui/PublicIcon";
+import { ConfirmDialog } from "@/components/ui/Modal";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
-import { toast } from "@/components/ui/Toast";
-import { useApiList, useMutation } from "@/hooks/use-api";
-import { api } from "@/lib/api-client";
+import { useApiList } from "@/hooks/use-api";
 import {
   usePersistedEditableSelection,
   usePersistedRecordSelection,
@@ -27,6 +26,7 @@ export default function NewsAdmin() {
   const canCreateNews = can("news", "create");
   const canUpdateNews = can("news", "update");
   const canDeleteNews = can("news", "delete");
+  const hasRowActions = canUpdateNews || canDeleteNews;
   const [search, setSearch] = useState("");
   const [selectedCat, setSelectedCat] = usePersistedState<string>("admin:news:cat", "");
   const [selectedStatus, setSelectedStatus] = usePersistedState<string>("admin:news:status", "");
@@ -54,27 +54,13 @@ export default function NewsAdmin() {
     (r) => r.id,
     allNews.loading,
   );
+  const [confirmingToggleArticle, setConfirmingToggleArticle] = useState<NewsRecord | null>(null);
+  const [confirmingEditArticle, setConfirmingEditArticle] = useState<NewsRecord | null>(null);
   const [deletingArticle, setDeletingArticle] = useState<NewsRecord | null>(null);
-
-  const togglePublish = useMutation(async (article: NewsRecord) => {
-    const action = article.status === "published" ? "unpublish" : "publish";
-    await api.post(`/news/${article.id}/${action}`);
-    return action;
-  });
 
   const refreshAllNews = () => {
     void allNews.refresh();
     if (hasFilter) void filteredNews.refresh();
-  };
-
-  const handleTogglePublish = async (article: NewsRecord) => {
-    const res = await togglePublish.run(article);
-    if (res) {
-      toast.success(res === "publish" ? "Đã xuất bản bài viết lên trang chủ." : "Đã gỡ bài viết về bản nháp.");
-      refreshAllNews();
-    } else if (togglePublish.error) {
-      toast.error(togglePublish.error);
-    }
   };
 
   return (
@@ -83,7 +69,8 @@ export default function NewsAdmin() {
         <div className="page-header">
           <div className="header-actions">
             <button type="button" className="btn btn-primary" onClick={() => setEditingArticle("new")}>
-              Đăng tin mới
+              <AddIcon size={15} aria-hidden="true" />
+              <span>Đăng tin mới</span>
             </button>
           </div>
         </div>
@@ -124,18 +111,20 @@ export default function NewsAdmin() {
         <table className="news-admin-table">
           <thead>
             <tr>
-              <th style={{ width: 80 }}>Hình ảnh</th>
-              <th>Bài viết</th>
-              <th style={{ width: 165 }}>Chuyên mục</th>
-              <th style={{ width: 120 }}>Ngày đăng</th>
-              <th style={{ width: 150 }}>Tác giả</th>
-              <th style={{ width: 120 }}>Trạng thái</th>
-              <th style={{ width: 220, textAlign: "right" }}>Thao tác</th>
+              <th scope="col" style={{ width: 80 }}>Hình ảnh</th>
+              <th scope="col">Bài viết</th>
+              <th scope="col" style={{ width: 165 }}>Chuyên mục</th>
+              <th scope="col" style={{ width: 120 }}>Ngày đăng</th>
+              <th scope="col" style={{ width: 150 }}>Tác giả</th>
+              <th scope="col" style={{ width: 120 }}>Trạng thái</th>
+              {hasRowActions && (
+                <th scope="col" style={{ width: 164, textAlign: "right" }}>Thao tác</th>
+              )}
             </tr>
           </thead>
           <tbody>
             <ListStatusRow
-              colSpan={7}
+              colSpan={hasRowActions ? 7 : 6}
               loading={newsList.loading}
               error={newsList.error}
               empty={newsList.rows.length === 0}
@@ -147,9 +136,19 @@ export default function NewsAdmin() {
               const catMeta = NEWS_CATEGORY_META[article.category] ?? NEWS_CATEGORY_META.visit;
               const imgSrc = isSafeMediaUrl(article.imageUrl) ? article.imageUrl : "/landing/news-field-visit.jpg";
               const isPublished = article.status === "published";
+              const publishActionLabel = isPublished ? "Gỡ đăng" : "Xuất bản";
 
               return (
-                <tr key={article.id}>
+                <tr
+                  key={article.id}
+                  className="news-admin-row"
+                  onClick={() => {
+                    const selectedText =
+                      typeof window !== "undefined" ? window.getSelection()?.toString().trim() : "";
+                    if (selectedText) return;
+                    setPreviewArticle(article);
+                  }}
+                >
                   <td className="news-admin-thumb-cell">
                     <div
                       style={{
@@ -163,7 +162,7 @@ export default function NewsAdmin() {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={imgSrc}
-                        alt={article.imageAlt || article.title}
+                        alt=""
                         style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       />
                     </div>
@@ -172,7 +171,7 @@ export default function NewsAdmin() {
                     <div className="news-admin-main-wrap">
                       <div className="news-admin-mobile-thumb">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={imgSrc} alt={article.imageAlt || article.title} />
+                        <img src={imgSrc} alt="" />
                       </div>
                       <div className="news-admin-main-text">
                         <div className="news-admin-title-line">
@@ -181,7 +180,16 @@ export default function NewsAdmin() {
                               Tiêu điểm
                             </span>
                           )}
-                          <span className="news-admin-title">{article.title}</span>
+                          <button
+                            type="button"
+                            className="news-admin-title-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPreviewArticle(article);
+                            }}
+                          >
+                            {article.title}
+                          </button>
                         </div>
                         <div className="news-admin-excerpt">{article.excerpt}</div>
                       </div>
@@ -199,47 +207,61 @@ export default function NewsAdmin() {
                       {isPublished ? "Đã xuất bản" : "Bản nháp"}
                     </span>
                   </td>
-                  <td style={{ textAlign: "right" }}>
-                    <div style={{ display: "inline-flex", gap: 5, flexWrap: "wrap", justifyContent: "flex-end" }}>
-                      {canUpdateNews && (
-                        <button
-                          type="button"
-                          className={`btn btn-sm ${isPublished ? "btn-outline" : "btn-primary"}`}
-                          disabled={togglePublish.pending}
-                          onClick={() => void handleTogglePublish(article)}
-                        >
-                          {isPublished ? "Gỡ đăng" : "Xuất bản"}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        onClick={() => setPreviewArticle(article)}
-                      >
-                        Xem
-                      </button>
-                      {canUpdateNews && (
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => setEditingArticle(article)}
-                        >
-                          <EditIcon size={14} aria-hidden="true" />
-                          <span>Sửa</span>
-                        </button>
-                      )}
-                      {canDeleteNews && (
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => setDeletingArticle(article)}
-                        >
-                          <TrashIcon size={14} aria-hidden="true" />
-                          <span>Xóa</span>
-                        </button>
-                      )}
-                    </div>
-                  </td>
+                  {hasRowActions && (
+                    <td
+                      className="news-admin-actions-cell"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <div className="news-admin-circle-actions">
+                        {canUpdateNews && (
+                          <button
+                            type="button"
+                            className={`news-admin-circle-btn ${isPublished ? "" : "is-publish"}`.trim()}
+                            aria-label={`${publishActionLabel}: ${article.title}`}
+                            title={publishActionLabel}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmingToggleArticle(article);
+                            }}
+                          >
+                            {isPublished ? (
+                              <UnpublishIcon size={18} aria-hidden="true" />
+                            ) : (
+                              <UploadIcon size={17} aria-hidden="true" />
+                            )}
+                          </button>
+                        )}
+                        {canUpdateNews && (
+                          <button
+                            type="button"
+                            className="news-admin-circle-btn"
+                            aria-label={`Sửa bài viết: ${article.title}`}
+                            title="Sửa bài viết"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setConfirmingEditArticle(article);
+                            }}
+                          >
+                            <EditIcon size={17} aria-hidden="true" />
+                          </button>
+                        )}
+                        {canDeleteNews && (
+                          <button
+                            type="button"
+                            className="news-admin-circle-btn is-danger"
+                            aria-label={`Xóa bài viết: ${article.title}`}
+                            title="Xóa bài viết"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setDeletingArticle(article);
+                            }}
+                          >
+                            <TrashIcon size={17} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -262,7 +284,57 @@ export default function NewsAdmin() {
         <NewsPreviewModal
           article={previewArticle}
           onClose={() => setPreviewArticle(null)}
-          onEdit={(art) => setEditingArticle(art)}
+          onEdit={canUpdateNews ? (art) => setEditingArticle(art) : undefined}
+        />
+      )}
+
+      {confirmingToggleArticle && (
+        <ConfirmAction
+          title={confirmingToggleArticle.status === "published" ? "Gỡ đăng bài viết" : "Xuất bản bài viết"}
+          message={
+            confirmingToggleArticle.status === "published" ? (
+              <>
+                Gỡ bài viết <strong>{confirmingToggleArticle.title}</strong> khỏi trang chủ và chuyển về bản nháp?
+              </>
+            ) : (
+              <>
+                Xuất bản bài viết <strong>{confirmingToggleArticle.title}</strong> công khai lên trang chủ?
+              </>
+            )
+          }
+          method="post"
+          path={`/news/${confirmingToggleArticle.id}/${confirmingToggleArticle.status === "published" ? "unpublish" : "publish"}`}
+          confirmLabel={confirmingToggleArticle.status === "published" ? "Gỡ đăng" : "Xuất bản"}
+          danger={confirmingToggleArticle.status === "published"}
+          successMessage={
+            confirmingToggleArticle.status === "published"
+              ? "Đã gỡ bài viết về bản nháp."
+              : "Đã xuất bản bài viết lên trang chủ."
+          }
+          onClose={() => setConfirmingToggleArticle(null)}
+          onDone={() => {
+            setConfirmingToggleArticle(null);
+            refreshAllNews();
+          }}
+        />
+      )}
+
+      {confirmingEditArticle && (
+        <ConfirmDialog
+          title="Sửa bài viết"
+          message={
+            <>
+              Mở biểu mẫu chỉnh sửa bài viết <strong>{confirmingEditArticle.title}</strong>?
+            </>
+          }
+          confirmLabel="Chỉnh sửa"
+          danger={false}
+          onClose={() => setConfirmingEditArticle(null)}
+          onConfirm={() => {
+            const target = confirmingEditArticle;
+            setConfirmingEditArticle(null);
+            setEditingArticle(target);
+          }}
         />
       )}
 

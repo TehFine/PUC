@@ -13,7 +13,7 @@ export default function NewsPreviewModal({
 }: {
   article: NewsRecord;
   onClose: () => void;
-  onEdit: (article: NewsRecord) => void;
+  onEdit?: (article: NewsRecord) => void;
 }) {
   const catMeta = NEWS_CATEGORY_META[article.category] ?? NEWS_CATEGORY_META.visit;
   const imgSrc = isSafeMediaUrl(article.imageUrl) ? article.imageUrl : "/landing/news-field-visit.jpg";
@@ -29,17 +29,19 @@ export default function NewsPreviewModal({
           <button type="button" className="btn btn-outline" onClick={onClose}>
             Đóng
           </button>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => {
-              onClose();
-              onEdit(article);
-            }}
-          >
-            <EditIcon size={15} aria-hidden="true" />
-            <span>Sửa bài viết</span>
-          </button>
+          {onEdit && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                onClose();
+                onEdit(article);
+              }}
+            >
+              <EditIcon size={15} aria-hidden="true" />
+              <span>Sửa bài viết</span>
+            </button>
+          )}
         </>
       }
     >

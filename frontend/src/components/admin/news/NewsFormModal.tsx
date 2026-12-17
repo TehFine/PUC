@@ -5,7 +5,7 @@ import FormModal from "@/components/admin/catalog/FormModal";
 import ImageUploadField from "@/components/admin/catalog/ImageUploadField";
 import { CheckboxField, FormGrid, SelectField, TextAreaField, TextField } from "@/components/ui/form/fields";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -207,7 +207,8 @@ export default function NewsFormModal({
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
           <strong style={{ fontSize: 13.5 }}>Các mục nội dung</strong>
           <button type="button" className="btn btn-outline btn-sm" onClick={handleAddSection}>
-            Thêm mục
+            <AddIcon size={14} aria-hidden="true" />
+            <span>Thêm mục</span>
           </button>
         </div>
 

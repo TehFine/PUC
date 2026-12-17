@@ -72,6 +72,7 @@ const ICON_PRESS_SELECTOR = [
   ".pt-mapmodal-close-round-btn",
   ".puc-sfb-filter-btn",
   ".puc-sfb-clear",
+  ".news-admin-circle-btn",
 ].join(", ");
 
 const CARD_PRESS_SELECTOR = [
