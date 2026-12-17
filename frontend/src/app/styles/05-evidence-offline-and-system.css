@@ -1802,8 +1802,8 @@ body.pt-body .offline-sync-bar.is-queued {
   top: 10px;
   right: 10px;
   z-index: 12;
-  width: 38px;
-  height: 38px;
+  width: var(--close-btn-size, 38px);
+  height: var(--close-btn-size, 38px);
   border: none;
   border-radius: 999px;
   outline: none;

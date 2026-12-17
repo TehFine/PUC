@@ -63,8 +63,6 @@
   top: 0;
   bottom: 0;
   margin: auto 0;
-  width: 16px;
-  height: 16px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -77,7 +75,7 @@
   width: 100%;
   height: 44px;
   min-height: 44px;
-  padding: 0 40px 0 41px;
+  padding: 0 40px 0 44px;
   border-radius: 999px;
   border: none;
   background: var(--bg-card, #f8f8f8);
@@ -2061,15 +2059,15 @@
 .pt-icon-btn svg,
 .pt-icon-btn .pub-icon,
 .pt-icon-btn img {
-  width: 20px;
-  height: 20px;
+  width: calc(20px + clamp(0px, (28px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  height: calc(20px + clamp(0px, (28px - 20px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 2;
 }
 
 .pt-sheet-close-btn,
 .pt-sheet-close-btn:hover {
-  width: 34px;
-  height: 34px;
+  width: var(--close-btn-size, 34px);
+  height: var(--close-btn-size, 34px);
   background: transparent !important;
   border: none !important;
   border-radius: 50% !important;
@@ -2084,8 +2082,8 @@
 }
 
 .pt-sheet-close-btn :is(img, svg) {
-  width: 34px;
-  height: 34px;
+  width: var(--close-btn-size, 34px);
+  height: var(--close-btn-size, 34px);
 }
 
 /* Bảng trượt + biểu mẫu — chỉ bật thẳng từ cạnh dưới lên, không có hoạt ảnh phụ */
@@ -2262,7 +2260,7 @@
 
 .pt-sheet-head {
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
   align-items: center;
   gap: 10px;
   padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px));
@@ -2416,7 +2414,7 @@
 
   .pt-sheet-head,
   .pt-sheet-backdrop.is-confirm-overlay>.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.qr-scanner-modal)>.pt-sheet-topbar>.pt-sheet-head {
-    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
     padding: 7px 14px;
   }
 

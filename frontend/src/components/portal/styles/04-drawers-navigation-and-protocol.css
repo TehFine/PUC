@@ -49,7 +49,7 @@
 
   .pt-sheet-head.has-step-back {
     display: grid !important;
-    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
     align-items: center;
     gap: 10px;
   }
@@ -57,8 +57,8 @@
   .pt-sheet-head.has-step-back .pt-sheet-step-back-btn {
     grid-column: 1;
     justify-self: start;
-    width: 34px;
-    height: 34px;
+    width: var(--close-btn-size, 34px);
+    height: var(--close-btn-size, 34px);
   }
 
   .pt-sheet-head.has-step-back h2 {
@@ -121,7 +121,7 @@
 
   .pt-sheet.is-drawer .pt-sheet-head {
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr) 38px;
+    grid-template-columns: max(38px, var(--close-btn-size, 34px)) minmax(0, 1fr) max(38px, var(--close-btn-size, 34px));
     align-items: center;
     gap: 12px;
     padding: 14px 24px;
@@ -2027,8 +2027,8 @@
   --pt-dock-bg: rgba(245, 247, 246, 0.76);
   position: relative;
   isolation: isolate;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--r-btn-sm);
   border: 0 !important;
   outline: none !important;
@@ -2050,8 +2050,8 @@
 .pt-mapmodal-close-round-btn {
   pointer-events: auto;
   margin-left: auto;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border-radius: 50%;
   border: none;
@@ -2065,6 +2065,12 @@
   cursor: pointer;
   transition: opacity 0.16s ease;
   flex-shrink: 0;
+}
+
+.pt-mapmodal-close-round-btn > svg,
+.media-bs-close > svg {
+  width: 100% !important;
+  height: 100% !important;
 }
 
 .pt-mapmodal-close-round-btn:hover {
@@ -2596,13 +2602,13 @@
   }
 
   .pt-mapmodal-round-btn {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
   }
 
   .pt-mapmodal-close-round-btn {
-    width: 36px;
-    height: 36px;
+    width: 42px;
+    height: 42px;
   }
 
   .pt-mapmodal-floating-popup {
@@ -2754,8 +2760,8 @@
 
   .pt-mapmodal-round-btn,
   .pt-mapmodal-close-round-btn {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
   }
 }
 
@@ -3605,7 +3611,7 @@
   /* Cụm phải (tìm kiếm + menu) chứa 2 icon đen thuần không viền */
   .pt-topbar-nav {
     width: auto !important;
-    height: 40px;
+    height: 44px;
     gap: 6px;
     justify-content: flex-end;
   }
@@ -3614,8 +3620,8 @@
   .pt-topbar .pt-notif-btn,
   .pt-topbar .pt-search-btn.is-mobile,
   .pt-topbar-nav .pt-nav-btn {
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     padding: 0;
     border-radius: var(--r-sm);
@@ -3645,14 +3651,19 @@
     opacity: 0.54;
   }
 
+  .pt-topbar .pt-search-btn.is-mobile>span {
+    width: 23px !important;
+    height: 23px !important;
+  }
+
   .pt-topbar .pt-notif-btn>span:not(.pt-notif-badge) {
-    width: 21px !important;
-    height: 21px !important;
+    width: 23px !important;
+    height: 23px !important;
   }
 
   .pt-topbar-nav .pt-nav-menu-icon {
-    width: 21px;
-    height: 21px;
+    width: 23px;
+    height: 23px;
     color: #121212;
   }
 
@@ -3814,8 +3825,6 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
 
 .pt-search-field-icon {
   flex-shrink: 0;
-  width: 16px;
-  height: 16px;
   color: #5f6d66;
 }
 

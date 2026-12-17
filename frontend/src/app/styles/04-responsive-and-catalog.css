@@ -182,8 +182,8 @@
   }
 
   .header-avatar.header-zones-back {
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     background: transparent !important;
     border: none !important;
     outline: none !important;
@@ -199,8 +199,8 @@
     bottom: 0;
     left: calc(max(16px, env(safe-area-inset-left, 16px)) + 42px);
     margin: auto 0;
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     z-index: 125;
     pointer-events: auto;
     background: transparent !important;
@@ -222,8 +222,8 @@
     bottom: 0;
     right: calc(max(16px, env(safe-area-inset-right, 16px)) + 42px);
     margin: auto 0;
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     padding: 0;
     z-index: 125;
     pointer-events: auto;
@@ -236,9 +236,9 @@
   }
 
   :is(.admin-notif-btn, .admin-qr-btn, .header-avatar.header-zones-back) .pub-icon {
-    --pub-icon-size: 21px;
-    width: 21px !important;
-    height: 21px !important;
+    --pub-icon-size: 23px;
+    width: 23px !important;
+    height: 23px !important;
   }
 
   :is(.admin-notif-btn, .admin-notif-btn.pt-notif-btn, .admin-qr-btn, .header-avatar.header-zones-back):hover {
@@ -333,8 +333,8 @@
     transform: none;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 42px;
+    height: 42px;
     padding: 0;
     border: none !important;
     outline: none !important;
@@ -789,8 +789,8 @@
 
   .zones-map-area .plotmap-mode-btn {
     --dock-blur-r: var(--r-btn-lg);
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: var(--r-btn-lg);
   }
 
@@ -799,7 +799,7 @@
     top: auto;
     right: max(12px, env(safe-area-inset-right, 12px));
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    height: 38px;
+    height: 44px;
     border-radius: var(--r-btn-lg);
     max-width: calc(100% - 24px);
     overflow-x: auto;
@@ -807,8 +807,8 @@
   }
 
   .zones-map-area .plotmap-zoom .map-zoom-badge {
-    height: 32px;
-    min-height: 32px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .zones-map-area .plotmap-shell:has(.plotmap-popup, .plotmap-panel, .plotmap-hint) .plotmap-zoom {
@@ -971,7 +971,7 @@
 
   .sheet-head-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 34px;
+    grid-template-columns: minmax(0, 1fr) var(--close-btn-size, 34px);
     align-items: center;
     gap: 10px;
     padding: 0;
@@ -2734,7 +2734,7 @@
 #section-catalog .pt-pest-search-input {
   height: 42px;
   min-height: 42px;
-  padding: 0 40px 0 41px;
+  padding: 0 40px 0 44px;
   border-radius: 999px;
   border: none;
   outline: none;
@@ -3112,7 +3112,7 @@
   #section-catalog .admin-catalog-top .pt-pest-search-input {
     height: 40px;
     min-height: 40px;
-    padding: 0 38px 0 38px;
+    padding: 0 38px 0 41px;
     font-size: 16px;
     border-radius: 999px;
   }

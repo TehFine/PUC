@@ -41,8 +41,8 @@ export const CERTIFICATE_MOBILE_CSS = `
     font-size: 11.5px;
   }
   .cert-btn-close {
-    width: 34px;
-    height: 34px;
+    width: var(--close-btn-size, 34px);
+    height: var(--close-btn-size, 34px);
     border-radius: 50%;
   }
   .cert-desktop-only {

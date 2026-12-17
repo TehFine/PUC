@@ -306,8 +306,8 @@ html:not([data-top-dimmed="true"]) .pt-topbar::after {
 
 .pt-tab svg,
 .pt-tab .pub-icon {
-  width: 21px;
-  height: 21px;
+  width: calc(22px + clamp(0px, (28px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
+  height: calc(22px + clamp(0px, (28px - 22px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 1.8;
   transition: color 0.2s ease;
 }
@@ -1240,8 +1240,8 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
   top: calc(12px + env(safe-area-inset-top, 0px)) !important;
   right: max(14px, env(safe-area-inset-right, 14px)) !important;
   z-index: 18 !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: max(38px, var(--close-btn-size, 34px)) !important;
+  height: max(38px, var(--close-btn-size, 34px)) !important;
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;
@@ -1257,8 +1257,8 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
 }
 
 html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn svg {
-  width: 34px !important;
-  height: 34px !important;
+  width: var(--close-btn-size, 34px) !important;
+  height: var(--close-btn-size, 34px) !important;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.22));
 }
 

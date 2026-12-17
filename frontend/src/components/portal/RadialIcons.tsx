@@ -1,5 +1,5 @@
 import React from "react";
-import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
+import { boostedIconSize, buildInlineSvgStyle, opticalScaleStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface RadialIconProps {
@@ -13,6 +13,7 @@ export function RadialPngIcon({
   className,
 }: RadialIconProps & { src: string }) {
   const def = getInlineIconSvg(src);
+  const box = boostedIconSize(size);
   return (
     <span
       className={className}
@@ -20,8 +21,8 @@ export function RadialPngIcon({
         display: "inline-flex",
         alignItems: "center",
         justifyContent: "center",
-        width: size,
-        height: size,
+        width: box,
+        height: box,
         flexShrink: 0,
         pointerEvents: "none",
         userSelect: "none",
@@ -34,7 +35,7 @@ export function RadialPngIcon({
           viewBox={def.v}
           focusable="false"
           aria-hidden="true"
-          style={buildInlineSvgStyle(def.a)}
+          style={{ ...buildInlineSvgStyle(def.a), ...opticalScaleStyle(src) }}
         >
           {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
         </svg>

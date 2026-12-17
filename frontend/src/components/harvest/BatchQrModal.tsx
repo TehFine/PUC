@@ -778,7 +778,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-header {
           padding: 6px 12px;
           display: grid;
-          grid-template-columns: 34px minmax(0, 1fr) 34px;
+          grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
           align-items: center;
           gap: 10px;
           background: transparent;
@@ -814,8 +814,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
         .batch-qr-close {
           grid-column: 3;
           justify-self: end;
-          width: 34px;
-          height: 34px;
+          width: var(--close-btn-size, 34px);
+          height: var(--close-btn-size, 34px);
           padding: 0;
           border-radius: 50%;
           border: none;

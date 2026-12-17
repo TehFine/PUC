@@ -1,5 +1,5 @@
 import React from "react";
-import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
+import { boostedIconSize, buildInlineSvgStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface CloseCircleIconProps
@@ -22,6 +22,13 @@ export function CloseCircleIcon({
   const cx = rawW / 2;
   const cy = rawH / 2;
   const r = Math.max(1, Math.min(cx, cy) - 2);
+  // Cỡ 34 là nút đóng đầu popup: theo biến --close-btn-size (44px trên di động, 36px trên máy tính); cỡ khác bù theo công thức icon chung.
+  const box =
+    size === 34
+      ? "var(--close-btn-size, 34px)"
+      : typeof size === "number"
+        ? boostedIconSize(size)
+        : size;
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -32,8 +39,8 @@ export function CloseCircleIcon({
       className={className}
       style={{
         ...buildInlineSvgStyle(def?.a),
-        width: size,
-        height: size,
+        width: box,
+        height: box,
         ...style,
       }}
       aria-hidden="true"

@@ -1,5 +1,5 @@
 import React, { type CSSProperties } from "react";
-import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
+import { buildInlineSvgStyle, opticalScaleStyle } from "@/lib/inline-icon-style";
 import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface PublicIconProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "color"> {
@@ -35,10 +35,13 @@ export function PublicIcon({
     ...style,
   };
 
-  const svgStyle = buildInlineSvgStyle(
-    def?.a,
-    strokeWidth !== undefined && def?.a?.stroke ? { strokeWidth: String(strokeWidth) } : undefined,
-  );
+  const svgStyle = {
+    ...buildInlineSvgStyle(
+      def?.a,
+      strokeWidth !== undefined && def?.a?.stroke ? { strokeWidth: String(strokeWidth) } : undefined,
+    ),
+    ...opticalScaleStyle(src),
+  };
 
   return (
     <span

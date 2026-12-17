@@ -168,8 +168,8 @@ export const CERTIFICATE_MODAL_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: var(--close-btn-size, 34px);
+  height: var(--close-btn-size, 34px);
   padding: 0;
   flex-shrink: 0;
   border-radius: 50%;
