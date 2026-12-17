@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { AddIcon, EditIcon, QrCode, SaveIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, EditIcon, QrCode, SaveIcon } from "@/components/ui/PublicIcon";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
@@ -309,11 +309,12 @@ export default function PlotQuotasModal({
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8, marginTop: 10 }}>
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm is-cancel-action"
                 onClick={() => setEditingQuota(null)}
                 disabled={saveQuota.pending}
               >
-                Hủy
+                <CancelIcon size={15} aria-hidden="true" />
+                <span>Hủy</span>
               </button>
               <button type="submit" className="btn btn-primary btn-sm" disabled={saveQuota.pending}>
                 {!saveQuota.pending && <SaveIcon size={14} aria-hidden="true" />}

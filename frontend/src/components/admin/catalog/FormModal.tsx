@@ -2,7 +2,7 @@
 
 import { useId, type FormEvent, type ReactNode } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { SaveIcon, Send } from "@/components/ui/PublicIcon";
+import { CancelIcon, SaveIcon, Send } from "@/components/ui/PublicIcon";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
 /**
@@ -48,11 +48,12 @@ export default function FormModal({
       footer={
         <>
           <ModalDismissButton
-            className="btn btn-outline"
+            className="btn btn-outline is-cancel-action"
             onFallbackClose={onClose}
             disabled={pending}
           >
-            Hủy
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </ModalDismissButton>
           {extraActions}
           <button

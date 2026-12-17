@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
-import { ConfirmIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, ConfirmIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -214,8 +214,9 @@ export function ViolationResolveModal({
       width={500}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={resolve.pending}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={resolve.pending}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form="violation-resolve-form" className="btn btn-primary" disabled={resolve.pending}>
             <ConfirmIcon size={16} aria-hidden="true" />
@@ -360,8 +361,9 @@ export function ViolationFormModal({
       width={560}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={save.pending}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={save.pending}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form="violation-form" className="btn btn-primary" disabled={save.pending}>
             {!save.pending && <SaveIcon size={15} aria-hidden="true" />}

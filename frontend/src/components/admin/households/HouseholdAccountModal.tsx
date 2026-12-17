@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { KeyIcon, RefreshIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, KeyIcon, RefreshIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
@@ -347,8 +347,9 @@ export default function HouseholdAccountModal({
       width={500}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={busy}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={busy}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
             <KeyIcon size={15} aria-hidden="true" />

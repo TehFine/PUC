@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { MapPin, RefreshIcon, SaveIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, MapPin, RefreshIcon, SaveIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DrawStyle, MapMessage, Mode, PreviewState } from "./map-types";
 
@@ -383,8 +383,9 @@ export default function DrawHint({
       </div>
 
       <footer className="plotmap-hint-actions">
-        <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>
-          Hủy
+        <button type="button" className="btn btn-outline is-cancel-action" onClick={onCancel} disabled={saving}>
+          <CancelIcon size={15} aria-hidden="true" />
+          <span>Hủy</span>
         </button>
         <button
           type="button"

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { Send } from "@/components/ui/PublicIcon";
+import { CancelIcon, Send } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { TextAreaField, TextField } from "@/components/ui/form/fields";
 import { refreshMountedApiQueries, useMutation } from "@/hooks/use-api";
@@ -81,11 +81,12 @@ export default function BroadcastNoticeModal({
       footer={
         <>
           <ModalDismissButton
-            className="btn btn-outline"
+            className="btn btn-outline is-cancel-action"
             disabled={sendMut.pending}
             onFallbackClose={onClose}
           >
-            Hủy
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </ModalDismissButton>
           <button
             type="submit"

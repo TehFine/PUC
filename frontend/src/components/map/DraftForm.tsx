@@ -1,4 +1,4 @@
-import { EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import type { PlotSource } from "@/types/geo";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DraftState, PlotForm, PreviewState } from "./map-types";
@@ -104,8 +104,9 @@ export default function DraftForm({
         </label>
       </div>
       <div className="plotmap-actions">
-        <button type="button" className="btn btn-outline" onClick={onCancel} disabled={saving}>
-          Hủy
+        <button type="button" className="btn btn-outline is-cancel-action" onClick={onCancel} disabled={saving}>
+          <CancelIcon size={15} aria-hidden="true" />
+          <span>Hủy</span>
         </button>
         <button type="button" className="btn btn-primary" onClick={onSave} disabled={saving}>
           {!saving && <SaveIcon size={15} aria-hidden="true" />}

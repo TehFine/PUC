@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { EmptyState, Field, Sheet } from "@/components/portal/ui";
 import { ConfirmDialog, ModalDismissButton } from "@/components/ui/Modal";
-import { TrashIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -382,7 +382,7 @@ export function TwoFactorSecuritySheet({
             <div className="pt-form-actions">
               <button
                 type="button"
-                className="pt-btn pt-btn-ghost"
+                className="pt-btn pt-btn-ghost is-cancel-action"
                 disabled={busy}
                 onClick={() => {
                   setSetupData(null);
@@ -391,7 +391,8 @@ export function TwoFactorSecuritySheet({
                   setErr(null);
                 }}
               >
-                Hủy
+                <CancelIcon size={15} aria-hidden="true" />
+                <span>Hủy</span>
               </button>
               <BusyButton
                 type="submit"

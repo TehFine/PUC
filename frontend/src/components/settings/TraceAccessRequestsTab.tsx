@@ -14,7 +14,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon, QrCode } from "@/components/ui/PublicIcon";
+import { AcceptIcon, CancelIcon, QrCode } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
@@ -527,7 +527,8 @@ export default function TraceAccessRequestsTab({
                       disabled={anyPendingAction}
                       onClick={() => setConfirmingRevoke(false)}
                     >
-                      Hủy
+                      <CancelIcon size={15} aria-hidden="true" />
+                      <span>Hủy</span>
                     </button>
                     <button
                       type="button"

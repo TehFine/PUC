@@ -15,6 +15,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { CancelIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -307,11 +308,12 @@ export function ConfirmDialog({
       footer={
         <>
           <ModalDismissButton
-            className="btn btn-confirm-cancel"
+            className={`btn btn-confirm-cancel${danger ? "" : " is-cancel-action"}`}
             onFallbackClose={onClose}
             disabled={pending}
           >
-            {cancelLabel}
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>{cancelLabel}</span>
           </ModalDismissButton>
           <button
             type="button"

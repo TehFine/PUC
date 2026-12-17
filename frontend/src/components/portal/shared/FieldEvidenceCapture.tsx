@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { Camera, TrashIcon } from "@/components/ui/PublicIcon";
+import { Camera, CancelIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { Sheet, useSheetClose } from "../ui";
 import { formatBytesCompact } from "./media";
 
@@ -611,7 +611,8 @@ function InAppCameraBody({
                           className="pt-camera-captured-cancel"
                           onClick={() => setConfirmDeleteKey(null)}
                         >
-                          Hủy
+                          <CancelIcon size={15} aria-hidden="true" />
+                          <span>Hủy</span>
                         </button>
                         <button
                           type="button"

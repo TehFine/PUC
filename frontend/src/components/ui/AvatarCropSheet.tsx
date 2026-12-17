@@ -5,7 +5,7 @@ import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { encodedImageName } from "@/components/portal/shared/media";
 import { Sheet } from "@/components/portal/ui";
 import { ModalDismissButton } from "@/components/ui/Modal";
-import { PublicIcon, TrashIcon, UndoIcon, FolderIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, FolderIcon, PublicIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { isLowEndDevice } from "@/lib/network";
 
 const HERO_CROP_ASPECT = 4 / 3;
@@ -665,11 +665,12 @@ export default function AvatarCropSheet({
             <span>{copy.reselectLabel}</span>
           </button>
           <ModalDismissButton
-            className="pt-btn pt-btn-ghost pt-avatar-crop-cancel-btn"
+            className="pt-btn pt-btn-ghost pt-avatar-crop-cancel-btn is-cancel-action"
             onFallbackClose={onCancel}
             disabled={busy}
           >
-            {copy.cancelLabel}
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>{copy.cancelLabel}</span>
           </ModalDismissButton>
           {onRequestRemove && (
             <button

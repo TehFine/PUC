@@ -6,7 +6,7 @@ import TableState from "@/components/admin/shared/TableState";
 import { ROLE_LABELS } from "@/components/settings/settings-data";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon, KeyIcon, Search } from "@/components/ui/PublicIcon";
+import { AcceptIcon, CancelIcon, KeyIcon, Search } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
@@ -426,8 +426,9 @@ export default function Registrations({
           width={520}
           footer={
             <>
-              <button type="button" className="btn btn-outline" onClick={close} disabled={busy}>
-                Hủy
+              <button type="button" className="btn btn-outline is-cancel-action" onClick={close} disabled={busy}>
+                <CancelIcon size={15} aria-hidden="true" />
+                <span>Hủy</span>
               </button>
               <button type="button" className="btn btn-primary" onClick={() => void approve()} disabled={busy || !householdId}>
                 <AcceptIcon size={15} aria-hidden="true" />

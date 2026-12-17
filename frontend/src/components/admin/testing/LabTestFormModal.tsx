@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { FolderIcon, PdfIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, FolderIcon, PdfIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -167,8 +167,9 @@ export default function LabTestFormModal({
       width={600}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={save.pending || uploadingScan}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={save.pending || uploadingScan}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form="testing-form" className="btn btn-primary" disabled={save.pending || uploadingScan}>
             {!save.pending && <SaveIcon size={15} aria-hidden="true" />}

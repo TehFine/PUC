@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { AddIcon, EditIcon, MapPin, SaveIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, EditIcon, MapPin, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -326,8 +326,9 @@ export default function MinuteFormModal({
       width={600}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={save.pending || busy}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={save.pending || busy}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form="minute-form" className="btn btn-primary" disabled={save.pending || busy}>
             {!busy && !save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}

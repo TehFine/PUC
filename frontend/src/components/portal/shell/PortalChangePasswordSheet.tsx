@@ -1,5 +1,6 @@
 "use client";
 
+import { CancelIcon } from "@/components/ui/PublicIcon";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api-client";
 import { usePortalLang } from "../i18n";
@@ -161,8 +162,9 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
       </label>
       <InlineError message={error} />
       <div className="pt-form-actions">
-        <button type="button" className="pt-btn pt-btn-ghost" onClick={handleClose} disabled={saving}>
-          {t("Hủy")}
+        <button type="button" className="pt-btn pt-btn-ghost is-cancel-action" onClick={handleClose} disabled={saving}>
+          <CancelIcon size={15} aria-hidden="true" />
+          <span>{t("Hủy")}</span>
         </button>
         <BusyButton
           type="submit"

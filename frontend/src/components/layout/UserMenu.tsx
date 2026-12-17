@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
-import { ArrowLeft, Mail, PublicIcon, SaveIcon } from "@/components/ui/PublicIcon";
+import { ArrowLeft, CancelIcon, Mail, PublicIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AdminNotificationBell } from "@/components/admin/notifications/AdminNotificationsSheet";
 import ChangePasswordModal from "@/components/admin/notifications/ChangePasswordModal";
@@ -533,14 +533,15 @@ export default function UserMenu({
             <div className="pt-form-actions">
               <button
                 type="button"
-                className="pt-btn pt-btn-ghost"
+                className="pt-btn pt-btn-ghost is-cancel-action"
                 onClick={() => {
                   setProfilePasswordInput("");
                   setEditingProfile(false);
                 }}
                 disabled={savingProfile}
               >
-                Hủy
+                <CancelIcon size={15} aria-hidden="true" />
+                <span>Hủy</span>
               </button>
               <BusyButton
                 type="submit"

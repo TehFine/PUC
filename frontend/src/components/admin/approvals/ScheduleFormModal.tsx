@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
-import { AddIcon, SaveIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -72,8 +72,9 @@ export default function ScheduleFormModal({
       width={520}
       footer={
         <>
-          <button type="button" className="btn btn-outline" onClick={onClose} disabled={save.pending}>
-            Hủy
+          <button type="button" className="btn btn-outline is-cancel-action" onClick={onClose} disabled={save.pending}>
+            <CancelIcon size={15} aria-hidden="true" />
+            <span>Hủy</span>
           </button>
           <button type="submit" form="schedule-form" className="btn btn-primary" disabled={save.pending}>
             {!save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}

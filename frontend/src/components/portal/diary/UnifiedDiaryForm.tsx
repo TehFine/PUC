@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { isConstrainedImageMemory, resolveCatalogWebpSrc } from "@/lib/network";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { SaveIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { invalidatePortal, useCatalog } from "@/hooks/use-portal";
 import { errorMessage } from "@/lib/api-client";
@@ -95,7 +95,7 @@ function DiarySheetActionFooter({
     <>
       <button
         type="button"
-        className="pt-diary-footer-btn pt-diary-footer-cancel"
+        className="pt-diary-footer-btn pt-diary-footer-cancel is-cancel-action"
         onClick={() => {
           onBeforeCancel?.();
           if (sheetClose) sheetClose();
@@ -103,7 +103,8 @@ function DiarySheetActionFooter({
         }}
         disabled={saving}
       >
-        Hủy
+        <CancelIcon size={15} aria-hidden="true" />
+        <span>Hủy</span>
       </button>
       <BusyButton
         type="submit"

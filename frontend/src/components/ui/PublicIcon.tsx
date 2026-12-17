@@ -86,6 +86,7 @@ export const AnnounceIcon = createPublicIcon("/announce.png", "AnnounceIcon");
 export const Bell = createPublicIcon("/bell.png", "Bell");
 export const BookOpen = createPublicIcon("/education.png", "BookOpen");
 export const Camera = createPublicIcon("/newCam.png", "Camera");
+export const CancelIcon = createPublicIcon("/close.png", "CancelIcon");
 export const ChangesIcon = createPublicIcon("/changes.png", "ChangesIcon");
 export const CheckCircle2 = createPublicIcon("/check-mark.png", "CheckCircle2");
 export const CircleCheck = createPublicIcon("/check-mark.png", "CircleCheck");

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { Field, Sheet, useSheetClose } from "@/components/portal/ui";
-import { SaveIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
 
@@ -147,8 +147,9 @@ function ChangePasswordFormContent({
       </label>
       <InlineError message={error} />
       <div className="pt-form-actions">
-        <button type="button" className="pt-btn pt-btn-ghost" onClick={sheetClose ?? onClose} disabled={saving}>
-          Hủy
+        <button type="button" className="pt-btn pt-btn-ghost is-cancel-action" onClick={sheetClose ?? onClose} disabled={saving}>
+          <CancelIcon size={15} aria-hidden="true" />
+          <span>Hủy</span>
         </button>
         <BusyButton
           type="submit"

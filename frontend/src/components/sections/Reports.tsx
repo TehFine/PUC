@@ -6,7 +6,7 @@ import { formatVn, todayIso } from "@/components/admin/catalog/form-utils";
 import { ReportA4LivePreview } from "@/components/admin/reports/ReportA4LivePreview";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { ExcelIcon, PdfIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, ExcelIcon, PdfIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList } from "@/hooks/use-api";
@@ -442,11 +442,12 @@ export default function Reports() {
             <>
               <button
                 type="button"
-                className="btn btn-outline"
+                className="btn btn-outline is-cancel-action"
                 disabled={downloading}
                 onClick={() => setSelectedReport(null)}
               >
-                Hủy
+                <CancelIcon size={15} aria-hidden="true" />
+                <span>Hủy</span>
               </button>
               <button
                 type="button"

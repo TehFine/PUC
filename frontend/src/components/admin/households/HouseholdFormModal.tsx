@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { AddIcon, SaveIcon, UploadIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, SaveIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -134,11 +134,12 @@ export default function HouseholdFormModal({
         isImportMode ? (
           <>
             <ModalDismissButton
-              className="btn btn-outline"
+              className="btn btn-outline is-cancel-action"
               onFallbackClose={onClose}
               disabled={csvImport.pending}
             >
-              Hủy
+              <CancelIcon size={15} aria-hidden="true" />
+              <span>Hủy</span>
             </ModalDismissButton>
             <button
               type="button"
@@ -159,11 +160,12 @@ export default function HouseholdFormModal({
         ) : (
           <>
             <ModalDismissButton
-              className="btn btn-outline"
+              className="btn btn-outline is-cancel-action"
               onFallbackClose={onClose}
               disabled={save.pending}
             >
-              Hủy
+              <CancelIcon size={15} aria-hidden="true" />
+              <span>Hủy</span>
             </ModalDismissButton>
             <button type="submit" form="household-form" className="btn btn-primary" disabled={save.pending}>
               {!save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}
