@@ -1110,11 +1110,12 @@
 @media (min-width: 480px) {
   .tr-search-form {
     flex-direction: row;
-    gap: 0;
+    gap: 10px;
   }
 
   .tr-search-input {
-    border-right: none;
+    flex: 1 1 auto;
+    min-width: 0;
     font-size: 14.5px;
   }
 
@@ -6495,13 +6496,18 @@ html[data-perf="lite"] .tr-req-modal-close {
   padding: 0;
   border: none;
   background: none;
-  color: #14372f;
+  color: #007aff;
   font-size: 10.5px;
   font-weight: 600;
   font-family: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.tr-doc-sub-btn:hover {
+  color: #0066d6;
 }
 
 /* Biên bản kiểm tra thực địa (716px) */
@@ -6793,7 +6799,7 @@ html[data-perf="lite"] .tr-req-modal-close {
   outline: none;
   border-radius: 5px;
   background: #f7f7f5;
-  color: #14372f;
+  color: #007aff;
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -6801,17 +6807,18 @@ html[data-perf="lite"] .tr-req-modal-close {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .tr-doc-media-btn:hover {
   background: #ecece8;
   border-color: #bcbcb8;
+  color: #0066d6;
 }
 
 .tr-doc-media-btn:focus-visible {
-  border-color: #14372f;
-  box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.14);
+  border-color: #bcbcb8;
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.22);
 }
 
 .tr-doc-media-empty {

@@ -289,7 +289,7 @@
   outline: none;
   border-radius: var(--r-btn-sm);
   background: #f8f8f8;
-  color: var(--ink, #14372f);
+  color: #007aff;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -308,6 +308,7 @@
 @media (hover: hover) and (pointer: fine) {
   .hh-profile-inline-link:hover {
     background: #f0f0f0;
+    color: #0066d6;
   }
 
   .hh-profile-inline-link.is-action:hover {
