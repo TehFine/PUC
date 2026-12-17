@@ -2412,7 +2412,6 @@
   }
 
   .zones-left-col>.sheet-head,
-  .zones-left-col>.sheet-tabs,
   .zones-left-col>.zones-sheet-card {
     display: none !important;
   }

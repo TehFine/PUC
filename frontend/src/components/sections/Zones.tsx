@@ -151,7 +151,15 @@ export default function Zones() {
   const summary = useMemo(() => summarizePlots(features), [features]);
   const zoneRows = useMemo(() => buildZoneRows(features), [features]);
 
-  const listActive = view === "list" || (isMobile && sheet === "list");
+  useEffect(() => {
+    if (!isMobile || view !== "list") return;
+    selectZoneView("map");
+    if (!sheet) {
+      setSheet("list");
+    }
+  }, [isMobile, view, sheet, selectZoneView, setSheet]);
+
+  const listActive = !isMobile && view === "list";
 
   const activeZoneRow = useMemo(
     () => zoneRows.find((zone) => zone.code === activeZone) ?? null,
@@ -183,41 +191,38 @@ export default function Zones() {
     <div className={`zones-page${!isMobile && view === "map" && sidebarCollapsed ? " is-sidebar-collapsed" : ""}`}>
       {error && <div className="plotmap-note plotmap-note-error">{error}</div>}
 
-      <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
-        <div className="zone-view-tabs">
-          <button
-            type="button"
-            className={`zone-view-tab ${listActive ? "" : "active"}`}
-            aria-pressed={!listActive}
-            onClick={() => {
-              clearPersistedUiValue("admin:map:selected-plot");
-              selectZoneView("map");
-              setSheet(null);
-            }}
-          >
-            Bản đồ
-          </button>
-          <button
-            type="button"
-            className={`zone-view-tab ${listActive ? "active" : ""}`}
-            aria-pressed={listActive}
-            onClick={() => {
-              if (isMobile) {
+      {!isMobile && (
+        <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
+          <div className="zone-view-tabs">
+            <button
+              type="button"
+              className={`zone-view-tab ${listActive ? "" : "active"}`}
+              aria-pressed={!listActive}
+              onClick={() => {
+                clearPersistedUiValue("admin:map:selected-plot");
                 selectZoneView("map");
-                setSheet("list");
-                return;
-              }
-              setSheet(null);
-              selectZoneView("list");
-            }}
-          >
-            Danh sách thửa
-            <span className="zone-view-count">{features.length}</span>
-          </button>
+                setSheet(null);
+              }}
+            >
+              Bản đồ
+            </button>
+            <button
+              type="button"
+              className={`zone-view-tab ${listActive ? "active" : ""}`}
+              aria-pressed={listActive}
+              onClick={() => {
+                setSheet(null);
+                selectZoneView("list");
+              }}
+            >
+              Danh sách thửa
+              <span className="zone-view-count">{features.length}</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
-      {view === "map" ? (
+      {isMobile || view === "map" ? (
         <div className="zones-workspace">
           {isMobile && sheet && (
             <div
@@ -254,52 +259,49 @@ export default function Zones() {
             data-scroll-lock-allow={isMobile && sheet ? "" : undefined}
             onWheel={isMobile && sheet ? (e) => e.stopPropagation() : undefined}
           >
-            <div ref={sheetHeadRef} className="sheet-head pt-sheet-topbar">
-              <div className="sheet-head-row">
-                <span className="sheet-title">
-                  {sheet === "list"
-                    ? "Danh sách thửa"
-                    : sheet === "zone"
-                      ? activeZoneRow?.code ?? "Chi tiết vùng"
-                      : "Tổng quan vùng"}
-                </span>
-                <button type="button" className="pp-close" onClick={closeSheet} aria-label="Đóng">
-                  <CloseCircleIcon size={34} />
-                </button>
-              </div>
-            </div>
-
             {sheet && (
-              <div ref={sheetTabsRef} className="sheet-tabs" role="tablist" aria-label="Nội dung bảng điều khiển">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sheet === "overview"}
-                  className={`sheet-tab ${sheet === "overview" ? "active" : ""}`}
-                  onClick={() => setSheet("overview")}
-                >
-                  Tổng quan
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sheet === "list"}
-                  className={`sheet-tab ${sheet === "list" ? "active" : ""}`}
-                  onClick={() => setSheet("list")}
-                >
-                  Danh sách
-                </button>
-                {activeZoneRow && (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={sheet === "zone"}
-                    className={`sheet-tab ${sheet === "zone" ? "active" : ""}`}
-                    onClick={() => setSheet("zone")}
+              <div ref={sheetHeadRef} className="sheet-head pt-sheet-topbar">
+                <div className="sheet-head-row">
+                  <div
+                    ref={sheetTabsRef}
+                    className="sheet-tabs"
+                    role="tablist"
+                    aria-label="Nội dung bảng điều khiển"
                   >
-                    Vùng
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={sheet === "overview"}
+                      className={`sheet-tab ${sheet === "overview" ? "active" : ""}`}
+                      onClick={() => setSheet("overview")}
+                    >
+                      Tổng quan
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={sheet === "list"}
+                      className={`sheet-tab ${sheet === "list" ? "active" : ""}`}
+                      onClick={() => setSheet("list")}
+                    >
+                      Danh sách
+                    </button>
+                    {activeZoneRow && (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={sheet === "zone"}
+                        className={`sheet-tab ${sheet === "zone" ? "active" : ""}`}
+                        onClick={() => setSheet("zone")}
+                      >
+                        Vùng
+                      </button>
+                    )}
+                  </div>
+                  <button type="button" className="pp-close" onClick={closeSheet} aria-label="Đóng">
+                    <CloseCircleIcon size={34} />
                   </button>
-                )}
+                </div>
               </div>
             )}
 
