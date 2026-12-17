@@ -188,6 +188,8 @@ export class HarvestService {
       title: `Hộ ${householdName} khai báo thu hái ${dto.weightKg} kg`,
       body: `Thửa ${plotCode}, ngày ${harvestedOn}.`,
       link: `${ADMIN_LINKS.harvest}&id=${id}`,
+      actorUserId: user.id,
+      mediaAttachmentId: photoId ?? null,
     });
 
     const { rows } = await this.db.query(`SELECT ${DECLARATION_COLUMNS} FROM harvest_declarations d WHERE d.id = $1`, [id]);
@@ -221,6 +223,7 @@ export class HarvestService {
       title: `Hộ ${user.fullName} đã rút khai báo thu hái`,
       body: `Thửa ${row.plot_code}, sản lượng ${row.weight_kg} kg.`,
       link: ADMIN_LINKS.harvest,
+      actorUserId: user.id,
     });
     return { ok: true };
   }

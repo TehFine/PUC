@@ -282,6 +282,7 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       expect(journalRes.status).toBe(201);
       createdJournalId = Number(journalRes.body.id);
 
+      const expectedMediaUrl = `/api/uploads/${jPhotoRes.body.id}`;
       const htxDiaryPush = htxEvents.find(
         (e): e is Extract<RealtimeStreamEvent, { type: "notification" }> =>
           e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",
@@ -290,6 +291,7 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       expect(Number(htxDiaryPush?.item.householdId)).toBe(1);
       expect(htxDiaryPush?.item.householdAvatarUrl).toBe(expectedAvatarUrl);
       expect(typeof htxDiaryPush?.item.householdName).toBe("string");
+      expect(htxDiaryPush?.item.mediaUrl).toBe(expectedMediaUrl);
 
       const htxNotifListRes = await htxSession.agent.get("/api/notifications");
       expect(htxNotifListRes.status).toBe(200);
@@ -299,11 +301,13 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
           householdId?: number | null;
           householdName?: string | null;
           householdAvatarUrl?: string | null;
+          mediaUrl?: string | null;
         }>
       ).find((n) => Number(n.id) === Number(htxDiaryPush?.item.id));
       expect(listedDiaryNotif).toBeDefined();
       expect(Number(listedDiaryNotif?.householdId)).toBe(1);
       expect(listedDiaryNotif?.householdAvatarUrl).toBe(expectedAvatarUrl);
+      expect(listedDiaryNotif?.mediaUrl).toBe(expectedMediaUrl);
 
       expect(
         villageEvents.some(
@@ -311,25 +315,43 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
             e.type === "notification" &&
             e.item.kind === "protocol" &&
             e.item.link === "/admin?section=journal" &&
-            e.item.householdAvatarUrl === expectedAvatarUrl,
+            e.item.householdAvatarUrl === expectedAvatarUrl &&
+            e.item.mediaUrl === expectedMediaUrl,
         ),
       ).toBe(true);
 
-      // 1c. Cán bộ HTX đánh dấu xác nhận nhật ký -> Nông hộ nhận ngay SSE xác nhận, bấm lặp không bắn trùng
+      // 1c. Cán bộ HTX đánh dấu xác nhận nhật ký -> Nông hộ nhận ngay SSE xác nhận kèm tên tác nhân & ảnh thu nhỏ, bấm lặp không bắn trùng
+      const htxUserRow = (
+        await db.query<{ full_name: string }>("SELECT full_name FROM users WHERE id = $1", [htxSession.user.id])
+      ).rows[0];
       farmerEvents.length = 0;
       const verifyJournalRes = await htxSession.agent
         .post(`/api/journal/${createdJournalId}/verify`)
         .send({ verified: true });
       expect(verifyJournalRes.status).toBe(200);
-      expect(
-        farmerEvents.some(
-          (e) =>
-            e.type === "notification" &&
-            e.item.kind === "protocol" &&
-            e.item.title === "Nhật ký canh tác đã được HTX xác nhận" &&
-            e.item.link === "/portal?tab=diary",
-        ),
-      ).toBe(true);
+      const farmerVerifyPush = farmerEvents.find(
+        (e): e is Extract<RealtimeStreamEvent, { type: "notification" }> =>
+          e.type === "notification" &&
+          e.item.kind === "protocol" &&
+          e.item.title === "Nhật ký canh tác đã được HTX xác nhận" &&
+          e.item.link === "/portal?tab=diary",
+      );
+      expect(farmerVerifyPush).toBeDefined();
+      expect(farmerVerifyPush?.item.mediaUrl).toBe(expectedMediaUrl);
+      expect(farmerVerifyPush?.item.actorName).toBe(htxUserRow.full_name);
+
+      const farmerNotifListRes = await farmerSession.agent.get("/api/notifications");
+      expect(farmerNotifListRes.status).toBe(200);
+      const listedFarmerVerifyNotif = (
+        farmerNotifListRes.body.data as Array<{
+          id: number;
+          actorName?: string | null;
+          mediaUrl?: string | null;
+        }>
+      ).find((n) => Number(n.id) === Number(farmerVerifyPush?.item.id));
+      expect(listedFarmerVerifyNotif).toBeDefined();
+      expect(listedFarmerVerifyNotif?.mediaUrl).toBe(expectedMediaUrl);
+      expect(listedFarmerVerifyNotif?.actorName).toBe(htxUserRow.full_name);
 
       farmerEvents.length = 0;
       const repeatVerifyRes = await htxSession.agent

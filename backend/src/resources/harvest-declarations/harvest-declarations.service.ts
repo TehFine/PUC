@@ -90,6 +90,7 @@ export class HarvestDeclarationsService extends BaseCrudService {
           : `Khai báo thu hoạch thửa ${row.plot_code} bị từ chối`,
       body: note ?? null,
       link: "/portal?tab=harvest",
+      actorUserId: user.id,
     });
     return this.findOne(id, user);
   }

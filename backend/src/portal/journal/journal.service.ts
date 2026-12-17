@@ -197,6 +197,8 @@ export class JournalService {
         title: `Ghi nhận nhật ký khai báo chậm ${backdatedDays} ngày (Thửa ${plotCode})`,
         body: `Hệ thống đã lưu đồng thời ngày làm thực tế ${ed}/${em}/${ey} và thời điểm khai báo ${td}/${tm}/${ty}. Lần sau bạn vui lòng chụp ảnh và ghi nhật ký ngay trong ngày làm vườn.`,
         link: "/portal?tab=diary&sub=journal",
+        mediaAttachmentIds: media.ids,
+        mediaAttachmentId: photoId,
       });
     }
 
@@ -225,6 +227,9 @@ export class JournalService {
       title: `${farmerName} mới cập nhật nhật ký canh tác`,
       body: `${dto.activity}, thửa ${plotCode} (${timeNote})`,
       link: ADMIN_LINKS.journal,
+      actorUserId: user.id,
+      mediaAttachmentIds: media.ids,
+      mediaAttachmentId: photoId,
     });
 
     const { rows } = await this.db.query(`SELECT ${JOURNAL_COLUMNS} FROM journal_entries j WHERE j.id = $1`, [id]);
@@ -554,6 +559,9 @@ export class JournalService {
         title: `Hộ ${user.fullName} đã phản hồi vi phạm`,
         body: `${violation.title}: ${dto.note.slice(0, 200)}`,
         link: ADMIN_LINKS.violations,
+        actorUserId: user.id,
+        mediaAttachmentIds: respMedia.ids,
+        mediaAttachmentId: respMedia.primaryId,
       },
       { excludeUserId: user.id },
     );

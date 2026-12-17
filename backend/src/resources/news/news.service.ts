@@ -146,15 +146,17 @@ export class NewsService extends BaseCrudService {
     let prevStatus: string | null = null;
     let prevTitle = "";
     let prevExcerpt = "";
+    let prevImageUrl: string | null = null;
     if (context.method === "PATCH" && context.id !== undefined) {
-      const ex = await this.db.query<{ status: string; title: string; excerpt: string }>(
-        "SELECT status, title, excerpt FROM news_articles WHERE id = $1",
+      const ex = await this.db.query<{ status: string; title: string; excerpt: string; image_url: string | null }>(
+        "SELECT status, title, excerpt, image_url FROM news_articles WHERE id = $1",
         [context.id],
       );
       if (ex.rows[0]) {
         prevStatus = ex.rows[0].status;
         prevTitle = ex.rows[0].title;
         prevExcerpt = ex.rows[0].excerpt;
+        prevImageUrl = ex.rows[0].image_url;
       }
     }
 
@@ -176,10 +178,17 @@ export class NewsService extends BaseCrudService {
 
     const effectiveStatus = String(out.status ?? prevStatus ?? "draft");
     if (effectiveStatus === "published") {
+      const resolvedImg =
+        out.imageUrl !== undefined
+          ? typeof out.imageUrl === "string" && out.imageUrl.trim()
+            ? out.imageUrl.trim()
+            : null
+          : prevImageUrl;
       out._notifyNews = {
         isNew: context.method === "POST" || prevStatus !== "published",
         title: String(out.title ?? prevTitle).trim(),
         excerpt: String(out.excerpt ?? prevExcerpt).trim(),
+        imageUrl: resolvedImg,
         actorId: context.user.id,
         actorName: context.user.fullName,
       };
@@ -190,7 +199,14 @@ export class NewsService extends BaseCrudService {
 
   protected override async afterWrite(_id: number, input: Record<string, unknown>) {
     const info = input._notifyNews as
-      | { isNew: boolean; title: string; excerpt: string; actorId?: number; actorName?: string }
+      | {
+          isNew: boolean;
+          title: string;
+          excerpt: string;
+          imageUrl?: string | null;
+          actorId?: number;
+          actorName?: string;
+        }
       | undefined;
     if (!info || !this.notifications || !info.title) return;
     const notifTitle = info.isNew
@@ -203,6 +219,8 @@ export class NewsService extends BaseCrudService {
         title: notifTitle,
         body: cleanExcerpt,
         link: "/#tin-tuc",
+        actorUserId: info.actorId ?? null,
+        mediaUrl: info.imageUrl ?? null,
       }),
       this.notifications.notifyRoles(
         ["htx_head", "htx_deputy", "admin"],
@@ -213,6 +231,8 @@ export class NewsService extends BaseCrudService {
             ? `${info.actorName} đã đăng tải tới nông hộ${cleanExcerpt ? `: ${cleanExcerpt}` : ""}`
             : cleanExcerpt,
           link: "/admin?section=news",
+          actorUserId: info.actorId ?? null,
+          mediaUrl: info.imageUrl ?? null,
         },
         { excludeUserId: info.actorId },
       ),
@@ -230,11 +250,17 @@ export class NewsService extends BaseCrudService {
     if (!isStaffInCuneCoopScope(user, false)) {
       throw forbidden("Chỉ Ban điều hành hoặc Cán bộ trung tâm HTX Cư Né mới được xuất bản bản tin.");
     }
-    const { rows } = await this.db.query<{ id: number; title: string; excerpt: string; was_published: boolean }>(
+    const { rows } = await this.db.query<{
+      id: number;
+      title: string;
+      excerpt: string;
+      image_url: string | null;
+      was_published: boolean;
+    }>(
       `UPDATE news_articles
        SET status = 'published', published_on = COALESCE(published_on, ${TODAY_VN_SQL})
        WHERE id = $1
-       RETURNING id, title, excerpt, (status = 'published') AS was_published`,
+       RETURNING id, title, excerpt, image_url, (status = 'published') AS was_published`,
       [id],
     );
     if (rows.length === 0) throw notFound("Không tìm thấy bản tin.");
@@ -251,6 +277,8 @@ export class NewsService extends BaseCrudService {
               title: `Bản tin mới từ HTX: ${rows[0].title}`,
               body: cleanExcerpt,
               link: "/#tin-tuc",
+              actorUserId: user.id,
+              mediaUrl: rows[0].image_url ?? null,
             }),
             this.notifications.notifyRoles(
               ["htx_head", "htx_deputy", "admin"],
@@ -259,6 +287,8 @@ export class NewsService extends BaseCrudService {
                 title: `Bản tin mới từ HTX: ${rows[0].title}`,
                 body: `${user.fullName} đã xuất bản tới nông hộ${cleanExcerpt ? `: ${cleanExcerpt}` : ""}`,
                 link: "/admin?section=news",
+                actorUserId: user.id,
+                mediaUrl: rows[0].image_url ?? null,
               },
               { excludeUserId: user.id },
             ),

@@ -142,12 +142,17 @@ export class SprayService extends BaseCrudService {
 
       const isHazardous = pesticide.status === "banned" || pesticide.status === "restricted";
       const resolvedPlotCode = (out.plotCode as string | null | undefined) ?? null;
+      const resolvedPhotoId = typeof out.photoId === "number" ? out.photoId : null;
+      const resolvedPhotoIds = Array.isArray(out.photoIds) ? (out.photoIds as number[]) : [];
       if (isHazardous) {
         out._notifyAlert = {
           pesticideName: pesticide.name,
           pesticideStatus: pesticide.status,
           householdId: effectiveHouseholdId,
           plotCode: resolvedPlotCode,
+          actorId: context.user.id,
+          photoId: resolvedPhotoId,
+          photoIds: resolvedPhotoIds,
         };
       }
 
@@ -161,6 +166,8 @@ export class SprayService extends BaseCrudService {
           actorId: context.user.id,
           actorName: context.user.fullName,
           actorRole: context.user.role,
+          photoId: resolvedPhotoId,
+          photoIds: resolvedPhotoIds,
         };
       }
     }
@@ -198,6 +205,8 @@ export class SprayService extends BaseCrudService {
         actorId: number;
         actorName: string;
         actorRole: string;
+        photoId?: number | null;
+        photoIds?: number[];
       }
       | undefined;
     let resolvedFarmerName: string | null = null;
@@ -219,6 +228,9 @@ export class SprayService extends BaseCrudService {
           title: "Cán bộ vừa ghi nhận nhật ký phun thuốc mới",
           body: `${roleLabel} ${changeInfo.actorName} đã ghi nhận "${changeInfo.pesticideName}"${plotText} cho hộ của bạn.`,
           link: "/portal?tab=diary",
+          actorUserId: changeInfo.actorId,
+          mediaAttachmentIds: changeInfo.photoIds,
+          mediaAttachmentId: changeInfo.photoId ?? null,
         });
       }
 
@@ -234,6 +246,9 @@ export class SprayService extends BaseCrudService {
                 ? `Phun thuốc ${changeInfo.pesticideName}${shortPlot} (${clock.dmyHm})`
                 : `Phun thuốc ${changeInfo.pesticideName}${shortPlot} (${roleLabel} ${changeInfo.actorName}, ${clock.dmyHm})`,
             link: "/admin?section=journal&sub=spray",
+            actorUserId: changeInfo.actorId,
+            mediaAttachmentIds: changeInfo.photoIds,
+            mediaAttachmentId: changeInfo.photoId ?? null,
           },
           { excludeUserId: changeInfo.actorId },
         );
@@ -241,7 +256,15 @@ export class SprayService extends BaseCrudService {
     }
 
     const alert = input._notifyAlert as
-      | { pesticideName: string; pesticideStatus: string; householdId: number; plotCode: string | null }
+      | {
+          pesticideName: string;
+          pesticideStatus: string;
+          householdId: number;
+          plotCode: string | null;
+          actorId?: number;
+          photoId?: number | null;
+          photoIds?: number[];
+        }
       | undefined;
     if (!alert) return;
 
@@ -260,6 +283,9 @@ export class SprayService extends BaseCrudService {
       title: `Cảnh báo: ${resolvedFarmerName} ghi nhận thuốc ${statusLabel}`,
       body: `Phun thuốc ${alert.pesticideName}${plotText} (#${id})`,
       link: "/admin?section=journal&sub=spray",
+      actorUserId: alert.actorId,
+      mediaAttachmentIds: alert.photoIds,
+      mediaAttachmentId: alert.photoId ?? null,
     });
   }
 
@@ -282,8 +308,10 @@ export class SprayService extends BaseCrudService {
       plot_code: string | null;
       pesticide_name: string;
       verification_status: string | null;
+      photo_id: number | null;
+      photo_ids: number[] | null;
     }>(
-      `SELECT sr.id, sr.household_id, sr.plot_code, p.name AS pesticide_name, sr.verification_status
+      `SELECT sr.id, sr.household_id, sr.plot_code, p.name AS pesticide_name, sr.verification_status, sr.photo_id, sr.photo_ids
        FROM spray_records sr
        JOIN pesticides p ON p.id = sr.pesticide_id
        WHERE sr.id = $1`,
@@ -347,6 +375,9 @@ export class SprayService extends BaseCrudService {
         title: "Nhật ký phun thuốc đã được HTX xác nhận",
         body: `Bản ghi phun "${existing.pesticide_name}"${plotText} đã được ${roleLabel} ${user.fullName} kiểm tra và xác nhận hợp lệ.`,
         link: "/portal?tab=diary",
+        actorUserId: user.id,
+        mediaAttachmentIds: existing.photo_ids ?? undefined,
+        mediaAttachmentId: existing.photo_id ?? null,
       });
     }
 

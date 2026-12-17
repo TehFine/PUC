@@ -31,13 +31,22 @@ export interface NotificationInput {
   /** Đường dẫn trong ứng dụng, ví dụ `/portal?tab=inspection`. */
   link?: string | null;
   householdId?: number | null;
+  actorUserId?: number | null;
+  mediaAttachmentId?: number | null;
+  mediaAttachmentIds?: readonly number[] | null;
+  mediaUrl?: string | null;
 }
 
 export interface NotificationHouseholdActorMeta {
-  householdId: number | null;
-  householdCode: string | null;
-  householdName: string | null;
-  householdAvatarUrl: string | null;
+  householdId?: number | null;
+  householdCode?: string | null;
+  householdName?: string | null;
+  householdAvatarUrl?: string | null;
+  actorUserId?: number | null;
+  actorName?: string | null;
+  actorAvatarUrl?: string | null;
+  mediaAttachmentId?: number | null;
+  mediaUrl?: string | null;
 }
 
 export interface RealtimeNotificationItem {
@@ -52,6 +61,9 @@ export interface RealtimeNotificationItem {
   householdCode?: string | null;
   householdName?: string | null;
   householdAvatarUrl?: string | null;
+  actorName?: string | null;
+  actorAvatarUrl?: string | null;
+  mediaUrl?: string | null;
 }
 
 export type SessionRevokedReason = "remote_logout" | "security";
@@ -346,12 +358,77 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  private async resolveInputExtraMeta(
+    input: NotificationInput,
+    base?: NotificationHouseholdActorMeta,
+  ): Promise<NotificationHouseholdActorMeta> {
+    const out: NotificationHouseholdActorMeta = { ...base };
+    const candidateMediaIds = [
+      ...(Array.isArray(input.mediaAttachmentIds) ? input.mediaAttachmentIds : []),
+      ...(input.mediaAttachmentId ? [input.mediaAttachmentId] : []),
+    ]
+      .map((v) => Number(v))
+      .filter((n) => Number.isInteger(n) && n > 0);
+
+    const actorUid =
+      input.actorUserId && Number.isInteger(Number(input.actorUserId)) && Number(input.actorUserId) > 0
+        ? Number(input.actorUserId)
+        : null;
+
+    const [mediaRes, actorRes] = await Promise.all([
+      candidateMediaIds.length > 0
+        ? this.db
+            .query<{ id: number }>(
+              `SELECT a.id
+               FROM unnest($1::bigint[]) WITH ORDINALITY AS u_cand(att_id, ord)
+               JOIN attachments a ON a.id = u_cand.att_id
+               WHERE a.mime_type LIKE 'image/%'
+               ORDER BY u_cand.ord ASC
+               LIMIT 1`,
+              [candidateMediaIds],
+            )
+            .catch(() => ({ rows: [] as Array<{ id: number }> }))
+        : Promise.resolve({ rows: [] as Array<{ id: number }> }),
+      actorUid
+        ? this.db
+            .query<{ full_name: string | null; avatar_url: string | null }>(
+              `SELECT u.full_name,
+                      ${publicAttachmentUrlSql(
+                        "COALESCE(u.avatar_id, (SELECT h_av.avatar_id FROM households h_av WHERE h_av.id = u.household_id))",
+                      )} AS avatar_url
+               FROM users u
+               WHERE u.id = $1`,
+              [actorUid],
+            )
+            .catch(() => ({ rows: [] as Array<{ full_name: string | null; avatar_url: string | null }> }))
+        : Promise.resolve({ rows: [] as Array<{ full_name: string | null; avatar_url: string | null }> }),
+    ]);
+
+    const matchedMediaId = mediaRes.rows[0]?.id ? Number(mediaRes.rows[0].id) : null;
+    out.mediaAttachmentId = matchedMediaId;
+    out.mediaUrl = matchedMediaId
+      ? `/api/uploads/${matchedMediaId}`
+      : input.mediaUrl && input.mediaUrl.trim().length > 0
+        ? input.mediaUrl.trim()
+        : null;
+
+    if (actorUid) {
+      out.actorUserId = actorUid;
+      out.actorName = actorRes.rows[0]?.full_name ?? null;
+      out.actorAvatarUrl = actorRes.rows[0]?.avatar_url ?? null;
+    }
+
+    return out;
+  }
+
   /** Gửi tới tài khoản (đang hoạt động) gắn với hộ. */
   async notifyHousehold(householdId: number | null | undefined, input: NotificationInput): Promise<void> {
     if (!householdId) return;
+    const meta = await this.resolveInputExtraMeta(input);
     await this.insert(
       `SELECT id FROM users WHERE household_id = $5 AND status = 'active'`,
       [input.kind, input.title, input.body ?? null, input.link ?? null, householdId],
+      meta,
     );
   }
 
@@ -361,9 +438,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       new Set(userIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)),
     );
     if (uniqueIds.length === 0) return;
+    const meta = await this.resolveInputExtraMeta(input);
     await this.insert(
       `SELECT id FROM users WHERE id = ANY($5::bigint[]) AND status = 'active'`,
       [input.kind, input.title, input.body ?? null, input.link ?? null, uniqueIds],
+      meta,
     );
   }
 
@@ -410,9 +489,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         })
         .map((r) => Number(r.id));
       if (recipientIds.length === 0) return;
+      const meta = await this.resolveInputExtraMeta(input);
       await this.insert(
         `SELECT unnest($5::bigint[]) AS id`,
         [input.kind, input.title, input.body ?? null, input.link ?? null, recipientIds],
+        meta,
       );
     } catch (error) {
       this.logger.error(`Không gửi được thông báo: ${error instanceof Error ? error.message : String(error)}`);
@@ -523,15 +604,16 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         .map((u) => Number(u.id));
       if (recipientIds.length === 0) return;
 
+      const meta = await this.resolveInputExtraMeta(input, {
+        householdId: Number(hh.id),
+        householdCode: hh.code ?? null,
+        householdName: hh.name ?? null,
+        householdAvatarUrl: hh.avatar_url ?? null,
+      });
       await this.insert(
         `SELECT unnest($5::bigint[]) AS id`,
         [input.kind, input.title, input.body ?? null, input.link ?? null, recipientIds],
-        {
-          householdId: Number(hh.id),
-          householdCode: hh.code ?? null,
-          householdName: hh.name ?? null,
-          householdAvatarUrl: hh.avatar_url ?? null,
-        },
+        meta,
       );
     } catch (error) {
       this.logger.error(`Không gửi được thông báo giám sát: ${error instanceof Error ? error.message : String(error)}`);
@@ -586,9 +668,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         })
         .map((u) => Number(u.id));
       if (recipientIds.length === 0) return;
+      const meta = await this.resolveInputExtraMeta(input);
       await this.insert(
         `SELECT unnest($5::bigint[]) AS id`,
         [input.kind, input.title, input.body ?? null, input.link ?? null, recipientIds],
+        meta,
       );
     } catch (error) {
       this.logger.error(`Không gửi được thông báo theo thôn: ${error instanceof Error ? error.message : String(error)}`);
@@ -602,9 +686,11 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
 
   /** Gửi tới toàn bộ tài khoản đang hoạt động trên hệ thống (thông báo khẩn / bảo trì). */
   async notifyAllUsers(input: NotificationInput): Promise<void> {
+    const meta = await this.resolveInputExtraMeta(input);
     await this.insert(
       `SELECT id FROM users WHERE status = 'active'`,
       [input.kind, input.title, input.body ?? null, input.link ?? null],
+      meta,
     );
   }
 
@@ -695,70 +781,82 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       }
     }
 
-    const hasHouseholdCol = await hasPublicColumn(this.db, "notifications", "household_id");
-    const includeHouseholdActor =
-      hasHouseholdCol && (typeof userOrId === "number" || userOrId.role !== "farmer");
+    const [hasHouseholdCol, hasMediaCol] = await Promise.all([
+      hasPublicColumn(this.db, "notifications", "household_id"),
+      hasPublicColumn(this.db, "notifications", "media_attachment_id"),
+    ]);
+    const isStaffViewer = typeof userOrId === "number" || userOrId.role !== "farmer";
 
-    // Tải song song tối đa $2 thông báo chưa đọc mới nhất, 100 thông báo vừa đọc gần nhất cùng tổng đếm thực tế toàn bảng
-    const [listRes, countsRes] = await Promise.all([
-      this.db.query(
-        includeHouseholdActor
-          ? `WITH unread_part AS (
-               SELECT id, kind, title, body, link, household_id, read_at, created_at
-               FROM notifications
-               WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
-               ORDER BY created_at DESC, id DESC
-               LIMIT $2
-             ),
-             read_part AS (
-               SELECT id, kind, title, body, link, household_id, read_at, created_at
-               FROM notifications
-               WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
-               ORDER BY COALESCE(read_at, created_at) DESC, id DESC
-               LIMIT 100
-             )
-             SELECT
-               combined.id,
-               combined.kind,
-               combined.title,
-               combined.body,
-               combined.link,
-               combined.read_at,
-               combined.created_at,
+    const extraSubCols = [
+      hasHouseholdCol && isStaffViewer ? "household_id" : null,
+      hasMediaCol ? "actor_user_id, media_attachment_id, media_url" : null,
+    ]
+      .filter(Boolean)
+      .join(", ");
+    const subColList = extraSubCols ? `, ${extraSubCols}` : "";
+
+    const hhSelectSql =
+      hasHouseholdCol && isStaffViewer
+        ? `,
                h.id AS household_id,
                h.code AS household_code,
                h.name AS household_name,
                ${publicAttachmentUrlSql(
                  "COALESCE(h.avatar_id, (SELECT u_av.avatar_id FROM users u_av WHERE u_av.household_id = h.id AND u_av.avatar_id IS NOT NULL ORDER BY u_av.id ASC LIMIT 1))",
-               )} AS household_avatar_url
-             FROM (
-               SELECT * FROM unread_part
-               UNION ALL
-               SELECT * FROM read_part
-             ) combined
-             LEFT JOIN households h ON h.id = combined.household_id
-             ORDER BY combined.created_at DESC, combined.id DESC`
-          : `WITH unread_part AS (
-               SELECT id, kind, title, body, link, read_at, created_at
-               FROM notifications
-               WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
-               ORDER BY created_at DESC, id DESC
-               LIMIT $2
-             ),
-             read_part AS (
-               SELECT id, kind, title, body, link, read_at, created_at
-               FROM notifications
-               WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
-               ORDER BY COALESCE(read_at, created_at) DESC, id DESC
-               LIMIT 100
-             )
-             SELECT id, kind, title, body, link, read_at, created_at
-             FROM (
-               SELECT * FROM unread_part
-               UNION ALL
-               SELECT * FROM read_part
-             ) combined
-             ORDER BY created_at DESC, id DESC`,
+               )} AS household_avatar_url`
+        : "";
+    const hhJoinSql =
+      hasHouseholdCol && isStaffViewer ? "\n             LEFT JOIN households h ON h.id = combined.household_id" : "";
+
+    const mediaSelectSql = hasMediaCol
+      ? `,
+               u_act.full_name AS actor_name,
+               ${publicAttachmentUrlSql(
+                 "COALESCE(u_act.avatar_id, (SELECT h_act.avatar_id FROM households h_act WHERE h_act.id = u_act.household_id))",
+               )} AS actor_avatar_url,
+               COALESCE(
+                 (
+                   SELECT '/api/uploads/' || a_m.id
+                   FROM attachments a_m
+                   WHERE a_m.id = combined.media_attachment_id
+                     AND a_m.mime_type LIKE 'image/%'
+                 ),
+                 combined.media_url
+               ) AS media_url`
+      : "";
+    const mediaJoinSql = hasMediaCol ? "\n             LEFT JOIN users u_act ON u_act.id = combined.actor_user_id" : "";
+
+    // Tải song song tối đa $2 thông báo chưa đọc mới nhất, 100 thông báo vừa đọc gần nhất cùng tổng đếm thực tế toàn bảng
+    const [listRes, countsRes] = await Promise.all([
+      this.db.query(
+        `WITH unread_part AS (
+           SELECT id, kind, title, body, link${subColList}, read_at, created_at
+           FROM notifications
+           WHERE user_id = $1 AND read_at IS NULL${rbacFilterSql}
+           ORDER BY created_at DESC, id DESC
+           LIMIT $2
+         ),
+         read_part AS (
+           SELECT id, kind, title, body, link${subColList}, read_at, created_at
+           FROM notifications
+           WHERE user_id = $1 AND read_at IS NOT NULL${rbacFilterSql}
+           ORDER BY COALESCE(read_at, created_at) DESC, id DESC
+           LIMIT 100
+         )
+         SELECT
+           combined.id,
+           combined.kind,
+           combined.title,
+           combined.body,
+           combined.link,
+           combined.read_at,
+           combined.created_at${hhSelectSql}${mediaSelectSql}
+         FROM (
+           SELECT * FROM unread_part
+           UNION ALL
+           SELECT * FROM read_part
+         ) combined${hhJoinSql}${mediaJoinSql}
+         ORDER BY combined.created_at DESC, combined.id DESC`,
         [userId, limit],
       ),
       this.db.query<{ unread_cnt: number; read_cnt: number }>(
@@ -1129,13 +1227,40 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     actorMeta?: NotificationHouseholdActorMeta,
   ) {
     try {
-      const hasHouseholdCol =
-        actorMeta?.householdId !== undefined && actorMeta.householdId !== null
-          ? await hasPublicColumn(this.db, "notifications", "household_id")
-          : false;
-      const insertParams = hasHouseholdCol ? [...params, actorMeta!.householdId] : params;
-      const hhColSql = hasHouseholdCol ? ", household_id" : "";
-      const hhValSql = hasHouseholdCol ? `, $${params.length + 1}::bigint` : "";
+      const hasHouseholdId = actorMeta?.householdId !== undefined && actorMeta.householdId !== null;
+      const hasExtraMediaOrActor =
+        (actorMeta?.actorUserId !== undefined && actorMeta.actorUserId !== null) ||
+        (actorMeta?.mediaAttachmentId !== undefined && actorMeta.mediaAttachmentId !== null) ||
+        (actorMeta?.mediaUrl !== undefined && actorMeta.mediaUrl !== null);
+
+      const [hasHouseholdCol, hasMediaCol] = await Promise.all([
+        hasHouseholdId ? hasPublicColumn(this.db, "notifications", "household_id") : Promise.resolve(false),
+        hasExtraMediaOrActor
+          ? hasPublicColumn(this.db, "notifications", "media_attachment_id")
+          : Promise.resolve(false),
+      ]);
+
+      const insertParams = [...params];
+      let extraColSql = "";
+      let extraValSql = "";
+
+      if (hasHouseholdCol) {
+        insertParams.push(actorMeta!.householdId);
+        extraColSql += ", household_id";
+        extraValSql += `, $${insertParams.length}::bigint`;
+      }
+      if (hasMediaCol) {
+        insertParams.push(
+          actorMeta?.actorUserId ?? null,
+          actorMeta?.mediaAttachmentId ?? null,
+          actorMeta?.mediaUrl ?? null,
+        );
+        const pActor = insertParams.length - 2;
+        const pMediaAtt = insertParams.length - 1;
+        const pMediaUrl = insertParams.length;
+        extraColSql += ", actor_user_id, media_attachment_id, media_url";
+        extraValSql += `, $${pActor}::bigint, $${pMediaAtt}::bigint, $${pMediaUrl}::text`;
+      }
 
       const inserted = await this.db.query<{
         user_id: number;
@@ -1146,8 +1271,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
         link: string | null;
         created_at: Date | string;
       }>(
-        `INSERT INTO notifications (user_id, kind, title, body, link${hhColSql})
-         SELECT DISTINCT r.id, $1, $2, $3, $4${hhValSql} FROM (${recipientsSql}) r
+        `INSERT INTO notifications (user_id, kind, title, body, link${extraColSql})
+         SELECT DISTINCT r.id, $1, $2, $3, $4${extraValSql} FROM (${recipientsSql}) r
          RETURNING user_id, id, kind, title, body, link, created_at`,
         insertParams,
       );
@@ -1168,10 +1293,21 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
               row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
             ...(actorMeta
               ? {
-                  householdId: actorMeta.householdId,
-                  householdCode: actorMeta.householdCode,
-                  householdName: actorMeta.householdName,
-                  householdAvatarUrl: actorMeta.householdAvatarUrl,
+                  ...(actorMeta.householdId !== undefined
+                    ? {
+                        householdId: actorMeta.householdId ?? null,
+                        householdCode: actorMeta.householdCode ?? null,
+                        householdName: actorMeta.householdName ?? null,
+                        householdAvatarUrl: actorMeta.householdAvatarUrl ?? null,
+                      }
+                    : {}),
+                  ...(actorMeta.actorName || actorMeta.actorAvatarUrl
+                    ? {
+                        actorName: actorMeta.actorName ?? null,
+                        actorAvatarUrl: actorMeta.actorAvatarUrl ?? null,
+                      }
+                    : {}),
+                  ...(actorMeta.mediaUrl ? { mediaUrl: actorMeta.mediaUrl } : {}),
                 }
               : {}),
           },

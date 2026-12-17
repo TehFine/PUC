@@ -202,12 +202,17 @@ export class ViolationsService extends BaseCrudService {
     if (input._method === "POST" && input.householdId) {
       const hhId = Number(input.householdId);
       const actorId = typeof input._actorId === "number" ? input._actorId : undefined;
+      const photoId = typeof input.photoId === "number" ? input.photoId : null;
+      const photoIds = Array.isArray(input.photoIds) ? (input.photoIds as number[]) : undefined;
       await Promise.all([
         this.notifications.notifyHousehold(hhId, {
           kind: "violation",
           title: `Cảnh báo vi phạm: ${String(input.title)}`,
           body: input.description ? String(input.description) : null,
           link: `/portal?tab=diary&violationId=${id}`,
+          actorUserId: actorId,
+          mediaAttachmentIds: photoIds,
+          mediaAttachmentId: photoId,
         }),
         this.notifications.notifyOversightForHousehold(
           hhId,
@@ -216,6 +221,9 @@ export class ViolationsService extends BaseCrudService {
             title: `Cảnh báo vi phạm: ${String(input.title)}`,
             body: `${String(input.householdLabel ?? "")}${input.plotCode ? ` - Thửa ${String(input.plotCode)}` : ""}${input.description ? ` - ${String(input.description)}` : ""}`,
             link: `/admin?section=journal&violationId=${id}`,
+            actorUserId: actorId,
+            mediaAttachmentIds: photoIds,
+            mediaAttachmentId: photoId,
           },
           actorId !== undefined ? { excludeUserId: actorId } : undefined,
         ),
@@ -223,6 +231,7 @@ export class ViolationsService extends BaseCrudService {
     }
     const resolved = input._notifyResolved as { householdId: number; title: string; notes: string } | undefined;
     if (resolved?.householdId) {
+      const actorId = typeof input._actorId === "number" ? input._actorId : undefined;
       await this.notifications.resolveByLinks([
         `/admin?section=journal&violationId=${id}`,
         `/portal?tab=diary&violationId=${id}`,
@@ -232,6 +241,7 @@ export class ViolationsService extends BaseCrudService {
         title: `Vi phạm đã được xác nhận khắc phục: ${resolved.title}`,
         body: resolved.notes,
         link: "/portal?tab=diary",
+        actorUserId: actorId,
       });
     }
   }
@@ -285,6 +295,7 @@ export class ViolationsService extends BaseCrudService {
       title: `Vi phạm đã được xác nhận khắc phục: ${row.title}`,
       body: dto.resolutionNotes,
       link: "/portal?tab=diary",
+      actorUserId: user.id,
     });
     return this.findOne(id, user);
   }

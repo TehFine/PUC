@@ -50,7 +50,7 @@ export class MinutesService extends BaseCrudService {
       search: ["t.code", "t.location", "t.officer", "t.plot_code"],
       filters: { result: "t.result", plotCode: "t.plot_code", villageId: "t.village_id" },
       scope: villageScope("t.village_id"),
-      virtual: ["_method"],
+      virtual: ["_method", "_actorId"],
     });
   }
 
@@ -153,14 +153,14 @@ export class MinutesService extends BaseCrudService {
 
     let existing:
       | {
-          household_id: number | null;
-          village_id: number | null;
-          location: string | null;
-          plot_code: string | null;
-          latitude: number | null;
-          longitude: number | null;
-          server_recorded_at: Date | string | null;
-        }
+        household_id: number | null;
+        village_id: number | null;
+        location: string | null;
+        plot_code: string | null;
+        latitude: number | null;
+        longitude: number | null;
+        server_recorded_at: Date | string | null;
+      }
       | undefined;
 
     const officerVillageName =
@@ -430,7 +430,7 @@ export class MinutesService extends BaseCrudService {
       }
     }
 
-    return { ...out, _method: context.method };
+    return { ...out, _method: context.method, _actorId: context.user.id };
   }
 
   protected override async afterWrite(_id: number, input: Record<string, unknown>) {
@@ -446,6 +446,9 @@ export class MinutesService extends BaseCrudService {
         title: `Biên bản kiểm tra thực địa ${String(input.code)}: ${resLabel}`,
         body: `${input.plotCode ? `Thửa ${String(input.plotCode)} - ` : ""}Cán bộ kiểm tra: ${String(input.officer ?? "")}`,
         link: "/portal?tab=inspection",
+        actorUserId: typeof input._actorId === "number" ? input._actorId : null,
+        mediaAttachmentIds: Array.isArray(input.photoIds) ? (input.photoIds as number[]) : undefined,
+        mediaAttachmentId: typeof input.photoId === "number" ? input.photoId : null,
       });
     }
   }

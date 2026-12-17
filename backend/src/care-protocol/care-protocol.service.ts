@@ -1107,6 +1107,8 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
     }
 
     const { compliance, nextReminderLeadDays } = txResult;
+    const declMediaIds = [...fieldMedia.ids, ...invoiceMedia.ids];
+    const declPrimaryMediaId = primaryFieldPhotoId ?? primaryInvoicePhotoId ?? null;
 
     // 7. Gửi cảnh báo tức thời tới CẢ Hộ nông dân VÀ Quản trị viên HTX nếu phát hiện sai lệch hoặc trễ hạn
     if (pesticideInfo && (pesticideInfo.status === "banned" || pesticideInfo.status === "restricted")) {
@@ -1118,6 +1120,9 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
           title: `Cảnh báo thuốc BVTV ${pestLabel}: ${pesticideInfo.name}`,
           body: `Hộ ${plan.household_name} khai báo mốc ${stageLabel} tại Thửa ${plotCode} có sử dụng ${pesticideInfo.name}.`,
           link: "/admin?section=spray",
+          actorUserId: user.id,
+          mediaAttachmentIds: declMediaIds,
+          mediaAttachmentId: declPrimaryMediaId,
         },
         { excludeUserId: user.id },
       );
@@ -1135,6 +1140,8 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
             : `Lưu ý kỹ thuật tại Thửa ${plotCode}`,
           body: `${stageLabel}: ${issueText} Cán bộ kỹ thuật HTX đã nhận thông tin để hỗ trợ điều chỉnh.`,
           link: `${PORTAL_PROTOCOL_LINK}&plotCode=${encodeURIComponent(plotCode)}`,
+          mediaAttachmentIds: declMediaIds,
+          mediaAttachmentId: declPrimaryMediaId,
         }),
         this.notifications.notifyOversightForHousehold(householdId, {
           kind: isSevere ? "violation" : "protocol",
@@ -1145,6 +1152,9 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
           link: txResult.createdViolationId
             ? `${ADMIN_LINKS.journal}&violationId=${txResult.createdViolationId}`
             : ADMIN_PROTOCOL_LINK,
+          actorUserId: user.id,
+          mediaAttachmentIds: declMediaIds,
+          mediaAttachmentId: declPrimaryMediaId,
         }),
       ]);
     } else if (txResult.nextPlanStatus !== "completed") {
@@ -1159,6 +1169,9 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
         title: `${shortName} mới cập nhật nhật ký canh tác`,
         body: `${stageLabel}, thửa ${plotCode} (${timeNote})`,
         link: ADMIN_PROTOCOL_LINK,
+        actorUserId: user.id,
+        mediaAttachmentIds: declMediaIds,
+        mediaAttachmentId: declPrimaryMediaId,
       });
     }
 
@@ -1197,6 +1210,9 @@ export class CareProtocolService implements OnModuleInit, OnModuleDestroy {
             title: `Thửa ${plotCode} (${plan.household_name}) đã hoàn tất quy trình 2026-2027`,
             body: "Đủ điều kiện xếp lịch lấy mẫu kiểm nghiệm Cadimi và dư lượng trước thu hoạch.",
             link: ADMIN_PROTOCOL_LINK,
+            actorUserId: user.id,
+            mediaAttachmentIds: declMediaIds,
+            mediaAttachmentId: declPrimaryMediaId,
           }),
         ]);
       }

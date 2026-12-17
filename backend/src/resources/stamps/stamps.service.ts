@@ -348,6 +348,7 @@ export class StampsService extends BaseCrudService {
       title: `HTX đã cấp ${dto.quantity} tem truy xuất mới`,
       body: `Dải tem từ ${fromSerial} đến ${toSerial}`,
       link: "/portal?tab=harvest",
+      actorUserId: user.id,
     });
 
     return this.findOne(allocId, user);
@@ -403,6 +404,7 @@ export class StampsService extends BaseCrudService {
         title: `Đợt tem ${rows[0].allocation_code} đã bị thu hồi`,
         body: "HTX đã thu hồi dải tem này. Vui lòng kiểm tra mục Thu hoạch hoặc liên hệ cán bộ HTX.",
         link: "/portal?tab=stamps",
+        actorUserId: user.id,
       });
     }
     return this.findOne(id, user);

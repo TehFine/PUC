@@ -164,6 +164,7 @@ export class ApprovalsService extends BaseCrudService {
       title: status === "approved" ? `Hồ sơ ${row.code} đã được duyệt` : `Hồ sơ ${row.code} bị từ chối`,
       body: note ?? row.request_type,
       link: "/portal?tab=home",
+      actorUserId: user.id,
     });
     return this.findOne(id, user);
   }
@@ -233,6 +234,7 @@ export class ApprovalsService extends BaseCrudService {
           requestType: current.request_type,
           status: input.status,
           reviewNote: typeof input.reviewNote === "string" && input.reviewNote.trim() ? input.reviewNote.trim() : null,
+          actorId: context.user.id,
         };
       }
       return out;
@@ -304,6 +306,7 @@ export class ApprovalsService extends BaseCrudService {
         requestType: string;
         status: "approved" | "rejected";
         reviewNote: string | null;
+        actorId?: number;
       }
       | undefined;
     if (!notify) return;
@@ -314,6 +317,7 @@ export class ApprovalsService extends BaseCrudService {
       title: notify.status === "approved" ? `Hồ sơ ${notify.code} đã được duyệt` : `Hồ sơ ${notify.code} bị từ chối`,
       body: notify.reviewNote ?? notify.requestType,
       link: "/portal?tab=home",
+      actorUserId: notify.actorId ?? null,
     });
   }
 

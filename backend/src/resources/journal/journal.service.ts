@@ -145,6 +145,8 @@ export class JournalService extends BaseCrudService {
         actorId: context.user.id,
         actorName: context.user.fullName,
         actorRole: context.user.role,
+        photoId: typeof out.photoId === "number" ? out.photoId : null,
+        photoIds: Array.isArray(out.photoIds) ? (out.photoIds as number[]) : [],
       };
     }
 
@@ -181,6 +183,8 @@ export class JournalService extends BaseCrudService {
         actorId: number;
         actorName: string;
         actorRole: string;
+        photoId?: number | null;
+        photoIds?: number[];
       }
       | undefined;
     if (!changeInfo) return;
@@ -201,6 +205,9 @@ export class JournalService extends BaseCrudService {
         title: "Cán bộ vừa ghi nhận nhật ký canh tác mới",
         body: `${roleLabel} ${changeInfo.actorName} đã ghi nhận "${changeInfo.activity}"${plotText} cho hộ của bạn.`,
         link: "/portal?tab=diary",
+        actorUserId: changeInfo.actorId,
+        mediaAttachmentIds: changeInfo.photoIds,
+        mediaAttachmentId: changeInfo.photoId ?? null,
       });
     }
 
@@ -215,6 +222,9 @@ export class JournalService extends BaseCrudService {
             ? `${changeInfo.activity}${shortPlot} (${clock.dmyHm})`
             : `${changeInfo.activity}${shortPlot} (${roleLabel} ${changeInfo.actorName}, ${clock.dmyHm})`,
         link: "/admin?section=journal",
+        actorUserId: changeInfo.actorId,
+        mediaAttachmentIds: changeInfo.photoIds,
+        mediaAttachmentId: changeInfo.photoId ?? null,
       },
       { excludeUserId: changeInfo.actorId },
     );
@@ -240,7 +250,12 @@ export class JournalService extends BaseCrudService {
       plot_code: string | null;
       activity: string;
       verification_status: string | null;
-    }>("SELECT id, household_id, plot_code, activity, verification_status FROM journal_entries WHERE id = $1", [id]);
+      photo_id: number | null;
+      photo_ids: number[] | null;
+    }>(
+      "SELECT id, household_id, plot_code, activity, verification_status, photo_id, photo_ids FROM journal_entries WHERE id = $1",
+      [id],
+    );
     const existing = exRes.rows[0];
     if (!existing) throw notFound("Không tìm thấy bản ghi nhật ký canh tác.");
 
@@ -299,6 +314,9 @@ export class JournalService extends BaseCrudService {
         title: "Nhật ký canh tác đã được HTX xác nhận",
         body: `Bản ghi "${existing.activity}"${plotText} đã được ${roleLabel} ${user.fullName} kiểm tra và xác nhận hợp lệ.`,
         link: "/portal?tab=diary",
+        actorUserId: user.id,
+        mediaAttachmentIds: existing.photo_ids ?? undefined,
+        mediaAttachmentId: existing.photo_id ?? null,
       });
     }
 

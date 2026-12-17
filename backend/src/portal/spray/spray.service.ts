@@ -242,6 +242,8 @@ export class SprayService {
         title: `Ghi nhận khai báo phun thuốc chậm ${backdatedDays} ngày`,
         body: `${plotCode ? `Thửa ${plotCode}: ` : ""}Đã lưu đồng thời ngày phun ${sd}/${sm}/${sy} và ngày khai báo ${td}/${tm}/${ty}. Thời gian cách ly PHI vẫn tính chính xác từ ngày phun ${sd}/${sm}/${sy}. Lần tới vui lòng cập nhật ngay trong ngày phun.`,
         link: "/portal?tab=diary",
+        mediaAttachmentIds: media.ids,
+        mediaAttachmentId: media.primaryId,
       });
     }
 
@@ -275,6 +277,9 @@ export class SprayService {
             : `Lưu ý: ${farmerName} phun thuốc hạn chế`,
         body: `${pesticide.name}${plotCode ? `, thửa ${plotCode}` : ""}, liều ${resolvedDose} (${sprayTimeNote})`,
         link: `${ADMIN_LINKS.journal}&sub=spray`,
+        actorUserId: user.id,
+        mediaAttachmentIds: media.ids,
+        mediaAttachmentId: media.primaryId,
       });
     } else {
       await this.notifications.notifyOversightForHousehold(householdId, {
@@ -282,6 +287,9 @@ export class SprayService {
         title: `${farmerName} mới cập nhật nhật ký canh tác`,
         body: `Phun thuốc ${pesticide.name}${plotCode ? `, thửa ${plotCode}` : ""} (${sprayTimeNote})`,
         link: `${ADMIN_LINKS.journal}&sub=spray`,
+        actorUserId: user.id,
+        mediaAttachmentIds: media.ids,
+        mediaAttachmentId: media.primaryId,
       });
     }
 
