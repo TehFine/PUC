@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
-import { ConfirmIcon, EditIcon } from "@/components/ui/PublicIcon";
+import { ConfirmIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -364,7 +364,8 @@ export function ViolationFormModal({
             Hủy
           </button>
           <button type="submit" form="violation-form" className="btn btn-primary" disabled={save.pending}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu vi phạm"}
+            {!save.pending && <SaveIcon size={15} aria-hidden="true" />}
+            <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu vi phạm"}</span>
           </button>
         </>
       }

@@ -1,4 +1,4 @@
-import { EditIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import type { PlotSource } from "@/types/geo";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DraftState, PlotForm, PreviewState } from "./map-types";
@@ -108,7 +108,8 @@ export default function DraftForm({
           Hủy
         </button>
         <button type="button" className="btn btn-primary" onClick={onSave} disabled={saving}>
-          {saving ? "Đang lưu…" : "Lưu thửa"}
+          {!saving && <SaveIcon size={15} aria-hidden="true" />}
+          <span>{saving ? "Đang lưu…" : "Lưu thửa"}</span>
         </button>
       </div>
     </>

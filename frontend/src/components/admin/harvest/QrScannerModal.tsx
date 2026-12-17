@@ -22,7 +22,7 @@ import {
   PdfIcon,
   QrCode,
   Search,
-  UploadIcon,
+  FolderIcon,
   WritingIcon,
 } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
@@ -751,7 +751,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                         style={{ width: "100%", minHeight: 40, justifyContent: "center", padding: "0 12px" }}
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        <UploadIcon size={14} aria-hidden="true" />
+                        <FolderIcon size={14} aria-hidden="true" />
                         <span>Tải ảnh QR</span>
                       </button>
                       <button
@@ -862,7 +862,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                 style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <UploadIcon size={15} aria-hidden="true" />
+                <FolderIcon size={15} aria-hidden="true" />
                 <span>Tải ảnh QR</span>
               </button>
             </div>

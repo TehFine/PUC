@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { Field, Sheet, useSheetClose } from "@/components/portal/ui";
+import { SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
 
@@ -156,7 +157,8 @@ function ChangePasswordFormContent({
           busyLabel="Đang cập nhật…"
           disabled={!currentPassword || !newPassword || !confirmPassword}
         >
-          Lưu mật khẩu
+          <SaveIcon size={15} aria-hidden="true" />
+          <span>Lưu mật khẩu</span>
         </BusyButton>
       </div>
     </form>

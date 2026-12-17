@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
-import { ArrowLeft, Mail, PublicIcon } from "@/components/ui/PublicIcon";
+import { ArrowLeft, Mail, PublicIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AdminNotificationBell } from "@/components/admin/notifications/AdminNotificationsSheet";
 import ChangePasswordModal from "@/components/admin/notifications/ChangePasswordModal";
@@ -548,7 +548,8 @@ export default function UserMenu({
                 busy={savingProfile}
                 busyLabel="Đang lưu…"
               >
-                Lưu thay đổi
+                <SaveIcon size={15} aria-hidden="true" />
+                <span>Lưu thay đổi</span>
               </BusyButton>
             </div>
           </form>

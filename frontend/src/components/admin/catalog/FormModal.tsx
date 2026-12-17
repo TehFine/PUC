@@ -2,6 +2,7 @@
 
 import { useId, type FormEvent, type ReactNode } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
+import { SaveIcon, Send } from "@/components/ui/PublicIcon";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 
 /**
@@ -32,6 +33,7 @@ export default function FormModal({
   const formId = useId();
   const { remainingSeconds } = useLiveCountdownText(error);
   const isCoolingDown = !pending && remainingSeconds > 0;
+  const SubmitIcon = submitLabel.startsWith("Lưu") ? SaveIcon : submitLabel.startsWith("Gửi") ? Send : null;
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!pending && !isCoolingDown) onSubmit();
@@ -60,11 +62,14 @@ export default function FormModal({
             disabled={pending || isCoolingDown}
             style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
-            {pending
-              ? "Đang lưu…"
-              : isCoolingDown
-                ? `Chờ ${formatShortCountdownVi(remainingSeconds)}`
-                : submitLabel}
+            {!pending && !isCoolingDown && SubmitIcon && <SubmitIcon size={15} aria-hidden="true" />}
+            <span>
+              {pending
+                ? "Đang lưu…"
+                : isCoolingDown
+                  ? `Chờ ${formatShortCountdownVi(remainingSeconds)}`
+                  : submitLabel}
+            </span>
           </button>
         </>
       }

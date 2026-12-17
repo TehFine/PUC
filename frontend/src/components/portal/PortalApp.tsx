@@ -766,7 +766,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               aria-label={unreadCount > 0 ? `Thông báo (${unreadCount} chưa đọc)` : "Thông báo"}
               title="Thông báo"
             >
-              <RadialPngIcon src="/notification.png" size={18} />
+              <RadialPngIcon src="/bell.png" size={18} />
               {unreadCount > 0 && (
                 <span className="pt-notif-badge">{unreadCount > 99 ? "99+" : unreadCount}</span>
               )}
@@ -829,7 +829,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               title="Mở menu điều hướng"
               aria-label="Mở menu điều hướng"
             >
-              <PublicIcon src="/menu.png" size={20} className="pt-nav-icon pt-nav-menu-icon" />
+              <PublicIcon src="/menu1.png" size={20} className="pt-nav-icon pt-nav-menu-icon" />
             </button>
           </div>
         </div>

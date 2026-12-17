@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
+import { AddIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, NumberField, SelectField, TextAreaField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -98,7 +99,8 @@ export default function ApprovalFormModal({
             Hủy
           </button>
           <button type="submit" form="approval-form" className="btn btn-primary" disabled={save.pending}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm hồ sơ"}
+            {!save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}
+            <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm hồ sơ"}</span>
           </button>
         </>
       }

@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { AddIcon, EditIcon, QrCode } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, QrCode, SaveIcon } from "@/components/ui/PublicIcon";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
@@ -316,7 +316,8 @@ export default function PlotQuotasModal({
                 Hủy
               </button>
               <button type="submit" className="btn btn-primary btn-sm" disabled={saveQuota.pending}>
-                {saveQuota.pending ? "Đang lưu…" : "Lưu hạn ngạch"}
+                {!saveQuota.pending && <SaveIcon size={14} aria-hidden="true" />}
+                <span>{saveQuota.pending ? "Đang lưu…" : "Lưu hạn ngạch"}</span>
               </button>
             </div>
           </form>

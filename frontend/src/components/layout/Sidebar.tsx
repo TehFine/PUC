@@ -278,7 +278,7 @@ export default function Sidebar({ active, onNavigate }: Props) {
         aria-controls="admin-radial-drawer"
         onClick={() => (isOpen ? handleClose() : handleOpen())}
       >
-        <PublicIcon src="/menu.png" size={21} className="nav-toggle-icon" />
+        <PublicIcon src="/menu1.png" size={21} className="nav-toggle-icon" />
       </button>
 
       <nav

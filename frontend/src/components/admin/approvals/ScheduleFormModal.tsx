@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
+import { AddIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -75,7 +76,8 @@ export default function ScheduleFormModal({
             Hủy
           </button>
           <button type="submit" form="schedule-form" className="btn btn-primary" disabled={save.pending}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lên lịch"}
+            {!save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}
+            <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lên lịch"}</span>
           </button>
         </>
       }

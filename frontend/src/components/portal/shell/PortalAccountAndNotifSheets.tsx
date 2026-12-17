@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
-import { CheckCircle2, Mail } from "@/components/ui/PublicIcon";
+import { CheckCircle2, Mail, SaveIcon } from "@/components/ui/PublicIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import {
@@ -671,7 +671,8 @@ export function PortalEditAccountSheet({
             busy={savingAccount}
             busyLabel="Đang lưu…"
           >
-            Lưu thay đổi
+            <SaveIcon size={15} aria-hidden="true" />
+            <span>Lưu thay đổi</span>
           </BusyButton>
         </div>
       </form>

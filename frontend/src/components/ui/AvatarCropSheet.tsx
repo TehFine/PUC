@@ -5,7 +5,7 @@ import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { encodedImageName } from "@/components/portal/shared/media";
 import { Sheet } from "@/components/portal/ui";
 import { ModalDismissButton } from "@/components/ui/Modal";
-import { PublicIcon, TrashIcon, UndoIcon, UploadIcon } from "@/components/ui/PublicIcon";
+import { PublicIcon, TrashIcon, UndoIcon, FolderIcon } from "@/components/ui/PublicIcon";
 import { isLowEndDevice } from "@/lib/network";
 
 const HERO_CROP_ASPECT = 4 / 3;
@@ -661,7 +661,7 @@ export default function AvatarCropSheet({
             onClick={onReselect}
             disabled={busy}
           >
-            <UploadIcon size={15} aria-hidden="true" />
+            <FolderIcon size={15} aria-hidden="true" />
             <span>{copy.reselectLabel}</span>
           </button>
           <ModalDismissButton

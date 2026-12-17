@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { EditIcon, MapPin } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, MapPin, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -330,7 +330,8 @@ export default function MinuteFormModal({
             Hủy
           </button>
           <button type="submit" form="minute-form" className="btn btn-primary" disabled={save.pending || busy}>
-            {busy ? "Đang tải tệp…" : save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Tạo biên bản"}
+            {!busy && !save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}
+            <span>{busy ? "Đang tải tệp…" : save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Tạo biên bản"}</span>
           </button>
         </>
       }

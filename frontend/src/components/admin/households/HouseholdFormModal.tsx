@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FormError, Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { AddIcon, UploadIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, SaveIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -166,7 +166,7 @@ export default function HouseholdFormModal({
               Hủy
             </ModalDismissButton>
             <button type="submit" form="household-form" className="btn btn-primary" disabled={save.pending}>
-              {!isEdit && <AddIcon size={15} aria-hidden="true" />}
+              {!save.pending && (isEdit ? <SaveIcon size={15} aria-hidden="true" /> : <AddIcon size={15} aria-hidden="true" />)}
               <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Thêm hộ mới"}</span>
             </button>
           </>

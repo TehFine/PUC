@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { PdfIcon, RefreshIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
+import { FolderIcon, PdfIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -171,7 +171,8 @@ export default function LabTestFormModal({
             Hủy
           </button>
           <button type="submit" form="testing-form" className="btn btn-primary" disabled={save.pending || uploadingScan}>
-            {save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu phiếu"}
+            {!save.pending && <SaveIcon size={15} aria-hidden="true" />}
+            <span>{save.pending ? "Đang lưu…" : isEdit ? "Lưu thay đổi" : "Lưu phiếu"}</span>
           </button>
         </>
       }
@@ -309,7 +310,7 @@ export default function LabTestFormModal({
                 fontSize: 14,
               }}
             >
-              <UploadIcon size={16} aria-hidden="true" />
+              <FolderIcon size={16} aria-hidden="true" />
               <span>{uploadingScan ? "Đang tải tệp lên…" : "Tải tệp lên"}</span>
             </button>
           ) : (

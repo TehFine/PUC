@@ -5,7 +5,7 @@ import { notifyCountsChanged } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
-import { RefreshIcon } from "@/components/ui/PublicIcon";
+import { RefreshIcon, Send } from "@/components/ui/PublicIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import { useApi } from "@/hooks/use-api";
@@ -356,7 +356,8 @@ export default function SystemAlertsTab() {
 
           <div style={{ display: "flex", justifyContent: "flex-end" }}>
             <button type="submit" className="btn btn-primary" disabled={submitting}>
-              {submitting ? "Đang phát…" : "Phát thông báo"}
+              {!submitting && <Send size={15} aria-hidden="true" />}
+              <span>{submitting ? "Đang phát…" : "Phát thông báo"}</span>
             </button>
           </div>
         </form>

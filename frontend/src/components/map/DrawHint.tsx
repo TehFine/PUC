@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { MapPin, RefreshIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
+import { MapPin, RefreshIcon, SaveIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DrawStyle, MapMessage, Mode, PreviewState } from "./map-types";
 
@@ -392,11 +392,14 @@ export default function DrawHint({
           onClick={onFinish}
           disabled={saving || preview.points < 3 || preview.selfIntersections > 0}
         >
-          {saving
-            ? "Đang lưu…"
-            : mode === "edit"
-              ? "Lưu ranh giới"
-              : "Hoàn tất"}
+          {!saving && mode === "edit" && <SaveIcon size={15} aria-hidden="true" />}
+          <span>
+            {saving
+              ? "Đang lưu…"
+              : mode === "edit"
+                ? "Lưu ranh giới"
+                : "Hoàn tất"}
+          </span>
         </button>
       </footer>
 
