@@ -809,8 +809,10 @@ export function MultiPhotoField({
               disabled={disabled}
               onClick={() => setLiveCameraOpen(true)}
             >
-              <Camera size={16} aria-hidden="true" />
-              <span>{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
+              <span className="pt-multi-media-icon-circle" aria-hidden="true">
+                <Camera size={22} aria-hidden="true" />
+              </span>
+              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
             </button>
           ) : (
             <label className={`pt-multi-media-btn is-primary ${disabled ? "is-disabled" : ""}`.trim()} htmlFor={`${id}-camera`}>
@@ -825,8 +827,10 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
-              <Camera size={16} aria-hidden="true" />
-              <span>{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
+              <span className="pt-multi-media-icon-circle" aria-hidden="true">
+                <Camera size={22} aria-hidden="true" />
+              </span>
+              <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm ảnh" : cameraLabel}</span>
             </label>
           )}
 
@@ -843,8 +847,10 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
-              <FolderTransferIcon size={16} aria-hidden="true" />
-              <span>{galleryLabel}</span>
+              <span className="pt-multi-media-icon-circle" aria-hidden="true">
+                <FolderTransferIcon size={22} aria-hidden="true" />
+              </span>
+              <span className="pt-multi-media-btn-label">{galleryLabel}</span>
             </label>
           )}
 
@@ -872,8 +878,10 @@ export function MultiPhotoField({
                   event.target.value = "";
                 }}
               />
-              <VideoIcon size={16} aria-hidden="true" />
-              <span>{cameraOnly ? "Quay video tại vườn" : videoLabel}</span>
+              <span className="pt-multi-media-icon-circle" aria-hidden="true">
+                <VideoIcon size={22} aria-hidden="true" />
+              </span>
+              <span className="pt-multi-media-btn-label">{cameraOnly ? "Quay video tại vườn" : videoLabel}</span>
             </label>
           )}
         </div>

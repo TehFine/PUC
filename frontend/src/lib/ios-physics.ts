@@ -73,6 +73,7 @@ const ICON_PRESS_SELECTOR = [
   ".puc-sfb-filter-btn",
   ".puc-sfb-clear",
   ".news-admin-circle-btn",
+  ".pt-multi-media-btn",
 ].join(", ");
 
 const CARD_PRESS_SELECTOR = [
@@ -103,6 +104,7 @@ const PRESSABLE_SELECTOR = [
   "[role='menuitemradio']:not(:disabled):not([aria-disabled='true'])",
   "[role='menuitem']:not(:disabled):not([aria-disabled='true'])",
   "a.nav-item",
+  ".pt-multi-media-btn:not(.is-disabled)",
   CARD_PRESS_SELECTOR,
 ].join(", ");
 

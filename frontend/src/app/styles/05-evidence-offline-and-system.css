@@ -162,10 +162,11 @@
 .pt-multi-media-actions {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
-  gap: 12px;
+  align-items: start;
+  gap: 10px;
   width: 100%;
   margin: 0;
-  padding: 0;
+  padding: 6px 0 2px;
   border-top: none;
   box-sizing: border-box;
 }
@@ -173,30 +174,31 @@
 .pt-multi-media-btn,
 .pt-multi-media-field label.pt-multi-media-btn {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
+  min-width: 0;
   min-height: 44px;
   margin: 0;
-  padding: 8px 14px;
+  padding: 4px 4px 2px;
   border-radius: var(--r-btn);
   border: none !important;
   outline: none !important;
-  background: var(--btn-surface-bg, #f8f8f8);
+  background: transparent !important;
   color: #14372f;
-  box-shadow: var(--btn-surface-shadow, none);
-  font-size: 13.5px;
+  box-shadow: none !important;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.32;
   text-align: center;
-  text-box: trim-both cap alphabetic;
   box-sizing: border-box;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
+  transition: color 150ms ease, opacity 150ms ease;
 }
 
 .pt-multi-media-btn:focus,
@@ -205,9 +207,34 @@
   outline: none !important;
 }
 
-.pt-multi-media-btn>span:not(.pub-icon) {
+.pt-multi-media-icon-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  flex: 0 0 54px;
+  border-radius: 50%;
+  background: var(--btn-surface-bg, #f2f4f3);
+  border: 1px solid rgba(20, 55, 47, 0.14);
+  color: #14372f;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  box-sizing: border-box;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
+}
+
+:is(.card, .pt-card, .cp-zone-card, .cp-optional-wrap, [data-surface="card"]) .pt-multi-media-icon-circle {
+  background: #ffffff;
+  border-color: rgba(20, 55, 47, 0.14);
+}
+
+.pt-multi-media-btn-label {
+  display: block;
+  max-width: 100%;
   text-align: center;
-  text-box: trim-both cap alphabetic;
+  line-height: 1.32;
+  text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
 .pt-multi-media-btn input[type="file"] {
@@ -219,52 +246,37 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-
   .pt-multi-media-btn:hover:not(.is-disabled),
   .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) {
-    background: var(--btn-surface-hover, #f0f0f0);
     color: #0f2c25;
-    box-shadow: var(--btn-surface-shadow, none);
+  }
+
+  .pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle,
+  .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle {
+    background: var(--btn-surface-hover, #e8ecea);
+    border-color: rgba(20, 55, 47, 0.22);
+    color: #0f2c25;
+  }
+
+  :is(.card, .pt-card, .cp-zone-card, .cp-optional-wrap, [data-surface="card"]) .pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle,
+  :is(.card, .pt-card, .cp-zone-card, .cp-optional-wrap, [data-surface="card"]) .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle {
+    background: #f2f4f3;
   }
 }
 
-.pt-multi-media-btn.is-primary,
-.pt-multi-media-field label.pt-multi-media-btn.is-primary,
-.pt-multi-media-btn.is-tinted,
-.pt-multi-media-field label.pt-multi-media-btn.is-tinted,
-.pt-multi-media-btn.is-gray,
-.pt-multi-media-field label.pt-multi-media-btn.is-gray {
-  background: var(--btn-surface-bg, #f8f8f8);
-  color: #14372f;
-  box-shadow: var(--btn-surface-shadow, none);
+.pt-multi-media-btn:active:not(.is-disabled) .pt-multi-media-icon-circle,
+.pt-multi-media-field label.pt-multi-media-btn:active:not(.is-disabled) .pt-multi-media-icon-circle {
+  background: var(--btn-surface-active, #dfe4e2);
+  border-color: rgba(20, 55, 47, 0.26);
 }
 
-@media (hover: hover) and (pointer: fine) {
-
-  .pt-multi-media-btn.is-primary:hover:not(.is-disabled),
-  .pt-multi-media-field label.pt-multi-media-btn.is-primary:hover:not(.is-disabled),
-  .pt-multi-media-btn.is-tinted:hover:not(.is-disabled),
-  .pt-multi-media-field label.pt-multi-media-btn.is-tinted:hover:not(.is-disabled),
-  .pt-multi-media-btn.is-gray:hover:not(.is-disabled),
-  .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.is-disabled) {
-    background: var(--btn-surface-hover, #f0f0f0);
-    color: #0f2c25;
-    box-shadow: var(--btn-surface-shadow, none);
-  }
+.pt-multi-media-btn:focus-visible .pt-multi-media-icon-circle,
+.pt-multi-media-btn:has(input:focus-visible) .pt-multi-media-icon-circle {
+  box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.34);
 }
 
-.pt-multi-media-btn.is-primary:active:not(.is-disabled),
-.pt-multi-media-field label.pt-multi-media-btn.is-primary:active:not(.is-disabled),
-.pt-multi-media-btn.is-tinted:active:not(.is-disabled),
-.pt-multi-media-field label.pt-multi-media-btn.is-tinted:active:not(.is-disabled),
-.pt-multi-media-btn.is-gray:active:not(.is-disabled),
-.pt-multi-media-field label.pt-multi-media-btn.is-gray:active:not(.is-disabled) {
-  background: var(--btn-surface-active, #e8e8e8);
-  box-shadow: var(--btn-surface-shadow, none);
-}
-
-html[data-perf="lite"] .pt-multi-media-btn {
-  box-shadow: var(--btn-surface-shadow, none);
+html[data-perf="lite"] .pt-multi-media-icon-circle {
+  box-shadow: none;
 }
 
 .pt-multi-media-btn.is-disabled {
@@ -806,15 +818,19 @@ video.pt-media-viewer-content {
 
 @media (max-width: 759px) {
   .pt-multi-media-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    gap: 8px;
   }
 
-  .pt-multi-media-btn {
-    width: 100%;
-    min-height: 46px;
-    font-size: 14.5px;
+  .pt-multi-media-btn,
+  .pt-multi-media-field label.pt-multi-media-btn {
+    font-size: 12.5px;
+    gap: 7px;
+  }
+
+  .pt-multi-media-icon-circle {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
   }
 }
 
@@ -1150,29 +1166,6 @@ body.pt-body .offline-sync-bar.is-queued {
   background: var(--bg-card, #f8f8f8);
   border: none;
   box-shadow: var(--shadow-card);
-}
-
-html:has(.pt-app) .pt-multi-media-btn.is-gray,
-html:has(.pt-app) .pt-multi-media-field label.pt-multi-media-btn.is-gray,
-body.pt-body .pt-multi-media-btn.is-gray,
-body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray {
-  background: var(--btn-surface-bg, #f8f8f8);
-  border: none !important;
-  outline: none !important;
-  box-shadow: var(--btn-surface-shadow, none);
-  color: #14372f;
-}
-
-@media (hover: hover) and (pointer: fine) {
-
-  html:has(.pt-app) .pt-multi-media-btn.is-gray:hover:not(.is-disabled),
-  html:has(.pt-app) .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.is-disabled),
-  body.pt-body .pt-multi-media-btn.is-gray:hover:not(.is-disabled),
-  body.pt-body .pt-multi-media-field label.pt-multi-media-btn.is-gray:hover:not(.is-disabled) {
-    background: var(--btn-surface-hover, #f0f0f0);
-    color: #0f2c25;
-    box-shadow: var(--btn-surface-shadow, none);
-  }
 }
 
 /* ── Hàng đợi Đồng bộ Ngoại tuyến & Vùng Sóng Yếu (Swiss Editorial) ── */
