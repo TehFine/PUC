@@ -9,7 +9,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal } from "@/components/ui/Modal";
-import { EditIcon, LogoutIcon, UndoIcon, VoteIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, LogoutIcon, UndoIcon, VoteIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -66,13 +66,10 @@ function formatLastLogin(isoOrRaw: string | null | undefined): string {
   return `${hh}:${mm}:${ss}, ${dd}/${mo}/${yyyy}`;
 }
 
-export default function AccountsTab({
-  createTrigger = 0,
-}: {
-  createTrigger?: number;
-}) {
+export default function AccountsTab() {
   const { session, can } = useAuth();
   const currentUser = session?.user;
+  const canCreateAccount = can("accounts", "create");
   const canUpdateAccount = can("accounts", "update");
   const canDeleteAccount = can("accounts", "delete");
   const canReadDeletionRequests = can("deletion-requests", "read");
@@ -127,12 +124,6 @@ export default function AccountsTab({
   const [deleting, setDeleting] = useState<AccountRecord | null>(null);
   const [revokingAccount, setRevokingAccount] = useState<AccountRecord | null>(null);
   const [resetting2faAccount, setResetting2faAccount] = useState<AccountRecord | null>(null);
-  const [lastTrigger, setLastTrigger] = useState(createTrigger);
-
-  if (createTrigger !== lastTrigger) {
-    setLastTrigger(createTrigger);
-    setEditing("new");
-  }
 
   const toggleStatus = useMutation(async (account: AccountRecord) => {
     const nextStatus = account.status === "active" ? "locked" : "active";
@@ -194,6 +185,14 @@ export default function AccountsTab({
             },
           },
         ]}
+        trailing={
+          canCreateAccount ? (
+            <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+              <AddIcon size={15} aria-hidden="true" />
+              <span>Thêm tài khoản</span>
+            </button>
+          ) : undefined
+        }
       />
 
       <BlockState

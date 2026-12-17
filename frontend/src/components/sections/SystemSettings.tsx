@@ -8,12 +8,10 @@ import {
   type AdminSystemTabId,
 } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { AddIcon, QrCode } from "@/components/ui/PublicIcon";
 import AccountsTab from "@/components/settings/AccountsTab";
 import {
   ADMIN_LAST_URL_KEY,
   readInitialUrlSubTab,
-  usePersistedState,
   useUrlSubTab,
 } from "@/lib/back-navigation";
 import { useAutoCenterDock } from "@/lib/dock-scroll";
@@ -28,7 +26,6 @@ const DeletionRequestsTab = dynamic(() => import("@/components/settings/Deletion
 const RolesTab = dynamic(() => import("@/components/settings/RolesTab"));
 const SystemAlertsTab = dynamic(() => import("@/components/settings/SystemAlertsTab"));
 const TraceAccessRequestsTab = dynamic(() => import("@/components/settings/TraceAccessRequestsTab"));
-const TraceAccessLogsModal = dynamic(() => import("@/components/settings/TraceAccessLogsModal"), { ssr: false });
 
 type Tab = AdminSystemTabId;
 
@@ -42,10 +39,8 @@ const isSystemTab = (raw: string): raw is Tab =>
 
 export default function SystemSettings() {
   const { can } = useAuth();
-  const canCreateAccounts = can("accounts", "create");
   const canReadDeletionRequests = can("deletion-requests", "read");
   const canReadTraceRequests = can("trace-requests", "read");
-  const canReadApprovals = can("approvals", "read");
   const { getSubBadge } = useAdminNotificationBadges();
 
   const [tab, setTab] = useState<Tab>(
@@ -60,8 +55,6 @@ export default function SystemSettings() {
     "accounts",
     isSystemTab,
   );
-  const [createTrigger, setCreateTrigger] = useState(0);
-  const [viewingTraceLogs, setViewingTraceLogs] = usePersistedState("admin:system:trace-logs", false);
 
   useAutoAcknowledgeAdminScope("system", tab);
 
@@ -106,34 +99,6 @@ export default function SystemSettings() {
 
   return (
     <>
-      {((tab === "accounts" && canCreateAccounts) ||
-        (tab === "trace-requests" && canReadTraceRequests && canReadApprovals)) && (
-        <div className="page-header">
-          <div className="header-actions">
-            {tab === "accounts" && canCreateAccounts && (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setCreateTrigger((c) => c + 1)}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm tài khoản</span>
-              </button>
-            )}
-            {tab === "trace-requests" && canReadTraceRequests && canReadApprovals && (
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setViewingTraceLogs(true)}
-              >
-                <QrCode size={15} aria-hidden="true" />
-                <span>Nhật ký quét QR</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       <div className="tab-bar" ref={tabBarRef}>
         {tabs.map((t) => (
           <button
@@ -153,15 +118,12 @@ export default function SystemSettings() {
         ))}
       </div>
 
-      {tab === "accounts" && <AccountsTab createTrigger={createTrigger} />}
+      {tab === "accounts" && <AccountsTab />}
       {tab === "trace-requests" && canReadTraceRequests && <TraceAccessRequestsTab />}
       {tab === "deletions" && <DeletionRequestsTab />}
       {tab === "roles" && <RolesTab />}
       {tab === "alerts" && <SystemAlertsTab />}
       {tab === "audit" && <AuditLogTab />}
-      {viewingTraceLogs && canReadTraceRequests && canReadApprovals && (
-        <TraceAccessLogsModal onClose={() => setViewingTraceLogs(false)} />
-      )}
     </>
   );
 }

@@ -375,63 +375,8 @@ export default function Harvest() {
     stampSummary,
   ]);
 
-  const handlePrimaryAction = () => {
-    if (tab === "lots") setEditingLot("new");
-    else if (tab === "stamps") setCreatingStampAllocation(true);
-    else if (tab === "contracts") setEditingContract("new");
-    else if (tab === "enterprises") setEditingEnterprise("new");
-  };
-
-  const hasPrimaryAction =
-    (tab === "lots" && canCreateHarvest) ||
-    (tab === "stamps" && canCreateStamps) ||
-    (tab === "contracts" && canCreateContract) ||
-    (tab === "enterprises" && canCreateEnterprise);
-  const hasHeaderActions =
-    canReadHouseholds ||
-    Boolean(tab === "lots" && lots.rows[0]) ||
-    hasPrimaryAction;
-
   return (
     <>
-      {hasHeaderActions && (
-        <div className="page-header">
-          <div className="header-actions">
-            {canReadHouseholds && (
-              <button type="button" className="btn btn-outline" onClick={() => setViewingPlotQuotas(true)}>
-                <span>Hạn ngạch vườn</span>
-              </button>
-            )}
-            {canReadHouseholds && (
-              <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
-                <Search size={15} aria-hidden="true" />
-                <span>Truy vết sự cố</span>
-              </button>
-            )}
-            {tab === "lots" && lots.rows[0] && (
-              <button type="button" className="btn btn-outline" onClick={() => setPrintingLot(lots.rows[0])}>
-                <Printer size={15} aria-hidden="true" />
-                <span>In tem lô</span>
-              </button>
-            )}
-            {hasPrimaryAction && (
-              <button type="button" className="btn btn-primary" onClick={handlePrimaryAction}>
-                <AddIcon size={15} aria-hidden="true" />
-                <span>
-                  {tab === "lots"
-                    ? "Tạo lô mới"
-                    : tab === "stamps"
-                      ? "Cấp dải tem"
-                      : tab === "contracts"
-                        ? "Thêm hợp đồng"
-                        : "Thêm doanh nghiệp"}
-                </span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       <section className="news-summary-card" aria-label="Thống kê thu hoạch và truy xuất">
         {kpis.map(({ num, unit, label, sub }) => (
           <div key={label} className="news-summary-row">
@@ -516,47 +461,68 @@ export default function Harvest() {
 
       {/* ─── TAB 1: DANH SÁCH LÔ THU HOẠCH ─── */}
       {tab === "lots" && (
-        <div className="card">
-          <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Lô thu hoạch</div>
-            <SearchFilterBar
-              compact
-              value={lotQ}
-              onChange={setLotQ}
-              placeholder="Tìm mã lô, đơn vị mua…"
-              filterModalTitle="Lọc lô hàng"
-              filters={[
-                {
-                  id: "market",
-                  label: "Thị trường",
-                  value: lotMarket,
-                  allLabel: "Mọi thị trường",
-                  options: [
-                    { value: "Trung Quốc", label: "Trung Quốc" },
-                    { value: "Nội địa", label: "Nội địa" },
-                    { value: "Nhật Bản", label: "Nhật Bản" },
-                    { value: "Hàn Quốc", label: "Hàn Quốc" },
-                    { value: "EU", label: "EU" },
-                  ],
-                  onChange: setLotMarket,
-                },
-                {
-                  id: "status",
-                  label: "Trạng thái lô",
-                  value: lotStatus,
-                  allLabel: "Mọi trạng thái",
-                  options: [
-                    { value: "exported", label: "Đã xuất khẩu" },
-                    { value: "delivered", label: "Đã giao hàng" },
-                    { value: "in_transit", label: "Đang vận chuyển" },
-                    { value: "sampling", label: "Đang lấy mẫu" },
-                    { value: "revoked", label: "Đã thu hồi" },
-                  ],
-                  onChange: setLotStatus,
-                },
-              ]}
-            />
-          </div>
+        <>
+          <SearchFilterBar
+            value={lotQ}
+            onChange={setLotQ}
+            placeholder="Tìm mã lô, đơn vị mua…"
+            filterModalTitle="Lọc lô hàng"
+            filters={[
+              {
+                id: "market",
+                label: "Thị trường",
+                value: lotMarket,
+                allLabel: "Mọi thị trường",
+                options: [
+                  { value: "Trung Quốc", label: "Trung Quốc" },
+                  { value: "Nội địa", label: "Nội địa" },
+                  { value: "Nhật Bản", label: "Nhật Bản" },
+                  { value: "Hàn Quốc", label: "Hàn Quốc" },
+                  { value: "EU", label: "EU" },
+                ],
+                onChange: setLotMarket,
+              },
+              {
+                id: "status",
+                label: "Trạng thái lô",
+                value: lotStatus,
+                allLabel: "Mọi trạng thái",
+                options: [
+                  { value: "exported", label: "Đã xuất khẩu" },
+                  { value: "delivered", label: "Đã giao hàng" },
+                  { value: "in_transit", label: "Đang vận chuyển" },
+                  { value: "sampling", label: "Đang lấy mẫu" },
+                  { value: "revoked", label: "Đã thu hồi" },
+                ],
+                onChange: setLotStatus,
+              },
+            ]}
+            trailing={
+              canReadHouseholds || canCreateHarvest ? (
+                <>
+                  {canReadHouseholds && (
+                    <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
+                      <Search size={15} aria-hidden="true" />
+                      <span>Truy vết sự cố</span>
+                    </button>
+                  )}
+                  {canCreateHarvest && (
+                    <button type="button" className="btn btn-primary" onClick={() => setEditingLot("new")}>
+                      <AddIcon size={15} aria-hidden="true" />
+                      <span>Tạo lô mới</span>
+                    </button>
+                  )}
+                </>
+              ) : undefined
+            }
+          />
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-left">Lô thu hoạch</div>
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                {lots.rows.length} lô
+              </span>
+            </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
               <thead>
@@ -681,37 +647,44 @@ export default function Harvest() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* ─── TAB 2: LỊCH THU HOẠCH DỰ KIẾN ─── */}
       {tab === "plans" && canReadHouseholds && (
-        <div className="card">
-          <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">
-              Lịch thu hoạch dự kiến
+        <>
+          <SearchFilterBar
+            value={planQ}
+            onChange={setPlanQ}
+            placeholder="Tìm hộ, mã thửa, thôn…"
+            filterModalTitle="Lọc lịch thu hoạch"
+            filters={[
+              {
+                id: "status",
+                label: "Trạng thái",
+                value: planStatus,
+                allLabel: "Mọi trạng thái",
+                options: [
+                  { value: "ready", label: "Sẵn sàng báo lịch" },
+                  { value: "notified", label: "Đã báo hộ dân" },
+                  { value: "missing_journal", label: "Chưa có nhật ký" },
+                ],
+                onChange: setPlanStatus,
+              },
+            ]}
+            trailing={
+              <button type="button" className="btn btn-outline" onClick={() => setViewingPlotQuotas(true)}>
+                <span>Hạn ngạch vườn</span>
+              </button>
+            }
+          />
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-left">Lịch thu hoạch dự kiến</div>
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                {harvestPlans.rows.length} thửa
+              </span>
             </div>
-            <SearchFilterBar
-              compact
-              value={planQ}
-              onChange={setPlanQ}
-              placeholder="Tìm hộ, mã thửa, thôn…"
-              filterModalTitle="Lọc lịch thu hoạch"
-              filters={[
-                {
-                  id: "status",
-                  label: "Trạng thái",
-                  value: planStatus,
-                  allLabel: "Mọi trạng thái",
-                  options: [
-                    { value: "ready", label: "Sẵn sàng báo lịch" },
-                    { value: "notified", label: "Đã báo hộ dân" },
-                    { value: "missing_journal", label: "Chưa có nhật ký" },
-                  ],
-                  onChange: setPlanStatus,
-                },
-              ]}
-            />
-          </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
               <thead>
@@ -804,20 +777,32 @@ export default function Harvest() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* ─── TAB 3: CẤP PHÁT TEM NÔNG HỘ ─── */}
       {tab === "stamps" && canReadStamps && (
-        <div className="card">
-          <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Đợt cấp phát tem</div>
-            <SearchFilterBar
-              compact
-              value={stampQ}
-              onChange={setStampQ}
-              placeholder="Tìm mã đợt, hộ dân, vụ mùa…"
-            />
-          </div>
+        <>
+          <SearchFilterBar
+            value={stampQ}
+            onChange={setStampQ}
+            placeholder="Tìm mã đợt, hộ dân, vụ mùa…"
+            trailing={
+              canCreateStamps ? (
+                <button type="button" className="btn btn-primary" onClick={() => setCreatingStampAllocation(true)}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Cấp dải tem</span>
+                </button>
+              ) : undefined
+            }
+          />
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-left">Đợt cấp phát tem</div>
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                {stampAllocations.rows.length} đợt
+              </span>
+            </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
               <thead>
@@ -889,20 +874,32 @@ export default function Harvest() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* ─── TAB 4: HỢP ĐỒNG LIÊN KẾT BAO TIÊU ─── */}
       {tab === "contracts" && canReadContracts && (
-        <div className="card">
-          <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
-            <div className="card-header-left">Hợp đồng bao tiêu</div>
-            <SearchFilterBar
-              compact
-              value={contractQ}
-              onChange={setContractQ}
-              placeholder="Tìm số hợp đồng, tiêu đề…"
-            />
-          </div>
+        <>
+          <SearchFilterBar
+            value={contractQ}
+            onChange={setContractQ}
+            placeholder="Tìm số hợp đồng, tiêu đề…"
+            trailing={
+              canCreateContract ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingContract("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm hợp đồng</span>
+                </button>
+              ) : undefined
+            }
+          />
+          <div className="card">
+            <div className="card-header">
+              <div className="card-header-left">Hợp đồng bao tiêu</div>
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                {contracts.rows.length} hợp đồng
+              </span>
+            </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
             <table>
               <thead>
@@ -984,6 +981,7 @@ export default function Harvest() {
             </table>
           </div>
         </div>
+        </>
       )}
 
       {/* ─── TAB 5: DOANH NGHIỆP & CƠ SỞ ĐÓNG GÓI PHC + MÃ VÙNG PUC THỜI GIAN THỰC ─── */}
@@ -1088,15 +1086,26 @@ export default function Harvest() {
             </div>
           </div>
 
+          <SearchFilterBar
+            value={entQ}
+            onChange={setEntQ}
+            placeholder="Tìm mã đơn vị, tên đối tác…"
+            trailing={
+              canCreateEnterprise ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingEnterprise("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm doanh nghiệp</span>
+                </button>
+              ) : undefined
+            }
+          />
+
           <div className="card">
-            <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
+            <div className="card-header">
               <div className="card-header-left">Hồ sơ đối tác đóng gói</div>
-              <SearchFilterBar
-                compact
-                value={entQ}
-                onChange={setEntQ}
-                placeholder="Tìm mã đơn vị, tên đối tác…"
-              />
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
+                {enterprises.rows.length} đơn vị
+              </span>
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
               <table>

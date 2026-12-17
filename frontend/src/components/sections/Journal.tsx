@@ -402,17 +402,6 @@ export default function Journal() {
 
   return (
     <>
-      {canReadViolations && canCreateViolation && (
-        <div className="page-header">
-          <div className="header-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Báo vi phạm</span>
-            </button>
-          </div>
-        </div>
-      )}
-
       {tabs.length > 1 && (
         <TabBar
           tabs={tabs}
@@ -704,6 +693,14 @@ export default function Journal() {
                 },
               },
             ]}
+            trailing={
+              canCreateViolation ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Báo vi phạm</span>
+                </button>
+              ) : undefined
+            }
           />
 
           <BlockState

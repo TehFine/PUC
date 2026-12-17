@@ -346,43 +346,8 @@ export default function Testing() {
     }
   }, [viewingMinute?.id]);
 
-  const hasHeaderActions = canCreateSchedule || canCreateMinute || canCreate;
-
   return (
     <>
-      {hasHeaderActions && (
-        <div className="page-header">
-          <div className="header-actions">
-            {canCreateSchedule && (
-              <button
-                type="button"
-                className={`btn ${!canCreate && !canCreateMinute ? "btn-primary" : "btn-outline"}`}
-                onClick={() => setEditingSchedule("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Lên lịch</span>
-              </button>
-            )}
-            {canCreateMinute && (
-              <button
-                type="button"
-                className={`btn ${!canCreate ? "btn-primary" : "btn-outline"}`}
-                onClick={() => setEditingMinute("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Tạo biên bản</span>
-              </button>
-            )}
-            {canCreate && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm phiếu</span>
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
       {tabs.length > 1 && (
         <TabBar
           tabs={tabs}
@@ -398,7 +363,7 @@ export default function Testing() {
             <section className="admin-empty-stage" aria-label="Trạng thái phiếu kiểm nghiệm">
               <EmptyStateArt variant="labFlask" />
               <h2 className="admin-empty-stage-title">Chưa có phiếu kiểm nghiệm</h2>
-              {canCreate && !hasHeaderActions && (
+              {canCreate && (
                 <div className="admin-empty-stage-actions">
                   <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                     <AddIcon size={15} aria-hidden="true" />
@@ -549,6 +514,14 @@ export default function Testing() {
                     },
                   },
                 ]}
+                trailing={
+                  canCreate ? (
+                    <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+                      <AddIcon size={15} aria-hidden="true" />
+                      <span>Thêm phiếu</span>
+                    </button>
+                  ) : undefined
+                }
               />
 
               <div className="card">
@@ -714,6 +687,14 @@ export default function Testing() {
                 },
               },
             ]}
+            trailing={
+              canCreateSchedule ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingSchedule("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Lên lịch</span>
+                </button>
+              ) : undefined
+            }
           />
 
           <BlockState
@@ -811,6 +792,14 @@ export default function Testing() {
                 },
               },
             ]}
+            trailing={
+              canCreateMinute ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingMinute("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Tạo biên bản</span>
+                </button>
+              ) : undefined
+            }
           />
 
           <div className="table-wrap">

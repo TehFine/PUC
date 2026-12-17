@@ -2527,6 +2527,15 @@ input[type="date"].filter-select {
   margin-bottom: 0;
 }
 
+.puc-sfb.is-compact:has(.puc-sfb-trailing) {
+  max-width: none;
+  justify-content: flex-end;
+}
+
+.puc-sfb.is-compact:has(.puc-sfb-trailing) > .puc-sfb-box {
+  max-width: 320px;
+}
+
 .puc-sfb-box {
   position: relative;
   flex: 1 1 auto;
@@ -2808,10 +2817,13 @@ input[type="date"].filter-select {
 
   .puc-sfb-trailing {
     flex: 1 1 100%;
+    flex-wrap: wrap;
   }
 
   .puc-sfb-trailing > .btn {
-    width: 100%;
+    flex: 1 1 0;
+    min-width: 140px;
+    width: auto;
     height: 44px;
     min-height: 44px;
   }

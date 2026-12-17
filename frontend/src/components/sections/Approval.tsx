@@ -162,17 +162,6 @@ export default function Approval() {
 
   return (
     <>
-      {canCreateApproval && (
-        <div className="page-header">
-          <div className="header-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setEditingApproval("new")}>
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm hồ sơ</span>
-            </button>
-          </div>
-        </div>
-      )}
-
       <TabBar
         tabs={tabs}
         active={activeTab}
@@ -214,6 +203,14 @@ export default function Approval() {
                 },
               },
             ]}
+            trailing={
+              canCreateApproval ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingApproval("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm hồ sơ</span>
+                </button>
+              ) : undefined
+            }
           />
 
           <div className="table-wrap">

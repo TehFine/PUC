@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
@@ -13,7 +14,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon } from "@/components/ui/PublicIcon";
+import { AcceptIcon, QrCode } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
@@ -27,6 +28,8 @@ import type {
   TraceAccessScopeMode,
   TraceAccessTier,
 } from "@/types/trace-requests";
+
+const TraceAccessLogsModal = dynamic(() => import("./TraceAccessLogsModal"), { ssr: false });
 
 const PAGE_SIZE = 20;
 
@@ -109,14 +112,16 @@ export default function TraceAccessRequestsTab({
   onReviewed?: () => void;
   onPendingCountSync?: (count: number) => void;
 }) {
-  const { session } = useAuth();
+  const { session, can } = useAuth();
   const currentUser = session?.user;
+  const canReadApprovals = can("approvals", "read");
   const canGrantCoopScope =
     (currentUser?.role === "admin" ||
       currentUser?.role === "htx_head" ||
       currentUser?.role === "htx_deputy") &&
     !currentUser?.assignedCommune?.trim();
 
+  const [viewingTraceLogs, setViewingTraceLogs] = usePersistedState("admin:system:trace-logs", false);
   const [q, setQ] = useState("");
   const debouncedQ = useDebounced(q);
   const [statusFilter, setStatusFilter] = usePersistedState("admin:tracereq:status", "");
@@ -358,6 +363,18 @@ export default function TraceAccessRequestsTab({
             },
           },
         ]}
+        trailing={
+          canReadApprovals ? (
+            <button
+              type="button"
+              className="btn btn-outline"
+              onClick={() => setViewingTraceLogs(true)}
+            >
+              <QrCode size={15} aria-hidden="true" />
+              <span>Nhật ký quét QR</span>
+            </button>
+          ) : undefined
+        }
       />
 
       {typeof livePendingCount === "number" &&
@@ -726,6 +743,10 @@ export default function TraceAccessRequestsTab({
             )}
           </div>
         </Modal>
+      )}
+
+      {viewingTraceLogs && canReadApprovals && (
+        <TraceAccessLogsModal onClose={() => setViewingTraceLogs(false)} />
       )}
     </div>
   );
