@@ -20,9 +20,9 @@ import {
 import { daysSince } from "@/lib/portal-labels";
 import BlockState from "@/components/admin/shared/BlockState";
 import {
+  AddIcon,
   ConfirmIcon,
   EditIcon,
-  PdfIcon,
   RefreshIcon,
   TrashIcon,
   UndoIcon,
@@ -42,10 +42,7 @@ import { badgeOf, optionsOf, SEVERITY, VIOLATION_STATUS } from "@/components/adm
 import { useHouseholdOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { getZoneColor } from "@/components/zones/zone-data";
-import {
-  HouseholdLogbookExportModal,
-  JournalDetailModal,
-} from "@/components/admin/journal/JournalModals";
+import { JournalDetailModal } from "@/components/admin/journal/JournalModals";
 import { SprayDetailModal } from "@/components/admin/journal/SprayFormModal";
 import {
   ViolationDetailModal,
@@ -165,7 +162,6 @@ export default function Journal() {
   const canReadSpray = can("spray", "read");
   const canReadViolations = can("violations", "read");
   const canVerifyDiary = can("approvals", "read");
-  const canExportReports = can("reports", "read");
 
   const canCreateViolation = can("violations", "create");
   const canUpdateViolation = can("violations", "update");
@@ -275,8 +271,6 @@ export default function Journal() {
     (r) => r.id,
     journalList.loading,
   );
-  const [exportModalOpen, setExportModalOpen] = useState(false);
-  const [exportTargetHouseholdId, setExportTargetHouseholdId] = useState<string>("");
 
   // Modals for Violations
   const [viewingViolation, setViewingViolation] = usePersistedRecordSelection(
@@ -406,42 +400,15 @@ export default function Journal() {
     [pagedDiaryItems],
   );
 
-  const openExportModalFromCurrentFilter = () => {
-    if (jHouseholdId) {
-      setExportTargetHouseholdId(jHouseholdId);
-      setExportModalOpen(true);
-      return;
-    }
-    if (activeTab === "journal" && jSearch.trim() && combinedDiaryItems.length > 0) {
-      const distinctHhIds = Array.from(
-        new Set(combinedDiaryItems.map((r) => r.householdId).filter((id) => Number(id) > 0)),
-      );
-      if (distinctHhIds.length === 1) {
-        setExportTargetHouseholdId(String(distinctHhIds[0]));
-        setExportModalOpen(true);
-        return;
-      }
-    }
-    setExportTargetHouseholdId("");
-    setExportModalOpen(true);
-  };
-
   return (
     <>
-      {(canExportReports || (canReadViolations && canCreateViolation)) && (
+      {canReadViolations && canCreateViolation && (
         <div className="page-header">
           <div className="header-actions">
-            {canExportReports && (
-              <button type="button" className="btn btn-outline" onClick={openExportModalFromCurrentFilter}>
-                <PdfIcon size={15} aria-hidden="true" />
-                <span>Xuất PDF</span>
-              </button>
-            )}
-            {canReadViolations && canCreateViolation && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
-                Báo vi phạm
-              </button>
-            )}
+            <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
+              <AddIcon size={15} aria-hidden="true" />
+              <span>Báo vi phạm</span>
+            </button>
           </div>
         </div>
       )}
@@ -858,14 +825,6 @@ export default function Journal() {
           canVerify={canVerifyDiary}
           onVerified={() => void journalList.refresh()}
           onClose={() => setViewingJournal(null)}
-          onExportHousehold={
-            canExportReports && viewingJournal.householdId
-              ? () => {
-                setExportTargetHouseholdId(String(viewingJournal.householdId));
-                setExportModalOpen(true);
-              }
-              : undefined
-          }
         />
       )}
 
@@ -875,26 +834,6 @@ export default function Journal() {
           canVerify={canVerifyDiary}
           onVerified={() => void sprayList.refresh()}
           onClose={() => setViewingSpray(null)}
-          onExportHousehold={
-            canExportReports && viewingSpray.householdId
-              ? () => {
-                setExportTargetHouseholdId(String(viewingSpray.householdId));
-                setExportModalOpen(true);
-              }
-              : undefined
-          }
-        />
-      )}
-
-      {exportModalOpen && (
-        <HouseholdLogbookExportModal
-          householdOptions={householdOptions}
-          households={households}
-          initialHouseholdId={exportTargetHouseholdId || jHouseholdId}
-          onClose={() => {
-            setExportModalOpen(false);
-            setExportTargetHouseholdId("");
-          }}
         />
       )}
 

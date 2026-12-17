@@ -17,7 +17,7 @@ import {
   useAdminNotificationBadges,
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
-import { AcceptIcon, EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AcceptIcon, AddIcon, EditIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
@@ -166,7 +166,8 @@ export default function Approval() {
         <div className="page-header">
           <div className="header-actions">
             <button type="button" className="btn btn-primary" onClick={() => setEditingApproval("new")}>
-              Thêm hồ sơ
+              <AddIcon size={15} aria-hidden="true" />
+              <span>Thêm hồ sơ</span>
             </button>
           </div>
         </div>

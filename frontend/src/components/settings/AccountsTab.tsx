@@ -9,7 +9,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { EditIcon, LogoutIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, LogoutIcon, UndoIcon, VoteIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -269,7 +269,8 @@ export default function AccountsTab({
                     requestSystemTab("deletions", req?.id ?? null);
                   }}
                 >
-                  Xem yêu cầu xóa
+                  <VoteIcon size={15} aria-hidden="true" />
+                  <span>Xem yêu cầu xóa</span>
                 </button>
               ) : (
                 canDeleteAccount &&
@@ -283,7 +284,7 @@ export default function AccountsTab({
                       setDeleting(target);
                     }}
                   >
-                    <TrashIcon size={15} aria-hidden="true" />
+                    <VoteIcon size={15} aria-hidden="true" />
                     <span>Yêu cầu xóa</span>
                   </button>
                 )

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal } from "@/components/ui/Modal";
-import { ConfirmIcon, PdfIcon, UndoIcon } from "@/components/ui/PublicIcon";
+import { ConfirmIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
 import { badgeOf, MRL_STATUS } from "@/components/admin/shared/labels";
@@ -16,13 +16,11 @@ export function SprayDetailModal({
   canVerify,
   onVerified,
   onClose,
-  onExportHousehold,
 }: {
   record: SprayRow;
   canVerify?: boolean;
   onVerified?: () => void;
   onClose: () => void;
-  onExportHousehold?: () => void;
 }) {
   const mrl = badgeOf(MRL_STATUS, record.mrlStatus);
   const hasMedia = Boolean(record.photoUrls?.length || record.photoUrl);
@@ -62,9 +60,21 @@ export function SprayDetailModal({
       width="clamp(620px, 50vw, 980px)"
       className="admin-diary-drawer"
       footer={
-        <button type="button" className="btn btn-primary" onClick={onClose}>
-          Đóng
-        </button>
+        canVerify ? (
+          <button
+            type="button"
+            className={`btn ${isVerified ? "btn-outline" : "btn-primary"}`}
+            onClick={() => void handleToggleVerify()}
+            disabled={verifying}
+          >
+            {isVerified ? (
+              <UndoIcon size={15} aria-hidden="true" />
+            ) : (
+              <ConfirmIcon size={17} aria-hidden="true" />
+            )}
+            <span>{verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}</span>
+          </button>
+        ) : undefined
       }
     >
       <div className="admin-diary-media-lead">
@@ -245,37 +255,6 @@ export function SprayDetailModal({
           </div>
         )}
       </dl>
-
-      {(canVerify || onExportHousehold) && (
-        <div className="diary-detail-sec-actions">
-          {canVerify && (
-            <button
-              type="button"
-              className={`btn ${isVerified ? "btn-outline" : "btn-primary"} account-detail-sec-btn`}
-              onClick={() => void handleToggleVerify()}
-              disabled={verifying}
-            >
-              {isVerified ? (
-                <UndoIcon size={15} aria-hidden="true" />
-              ) : (
-                <ConfirmIcon size={17} aria-hidden="true" />
-              )}
-              <span>{verifying ? "Đang lưu…" : isVerified ? "Bỏ xác nhận" : "Xác nhận"}</span>
-            </button>
-          )}
-          {onExportHousehold && (
-            <button
-              type="button"
-              className="btn btn-outline account-detail-sec-btn"
-              onClick={onExportHousehold}
-              disabled={verifying}
-            >
-              <PdfIcon size={15} aria-hidden="true" />
-              <span>Xuất PDF</span>
-            </button>
-          )}
-        </div>
-      )}
     </Modal>
   );
 }

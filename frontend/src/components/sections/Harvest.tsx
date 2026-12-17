@@ -19,7 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
-import { EditIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -416,13 +416,16 @@ export default function Harvest() {
             )}
             {hasPrimaryAction && (
               <button type="button" className="btn btn-primary" onClick={handlePrimaryAction}>
-                {tab === "lots"
-                  ? "Tạo lô mới"
-                  : tab === "stamps"
-                    ? "Cấp dải tem"
-                    : tab === "contracts"
-                      ? "Thêm hợp đồng"
-                      : "Thêm doanh nghiệp"}
+                <AddIcon size={15} aria-hidden="true" />
+                <span>
+                  {tab === "lots"
+                    ? "Tạo lô mới"
+                    : tab === "stamps"
+                      ? "Cấp dải tem"
+                      : tab === "contracts"
+                        ? "Thêm hợp đồng"
+                        : "Thêm doanh nghiệp"}
+                </span>
               </button>
             )}
           </div>

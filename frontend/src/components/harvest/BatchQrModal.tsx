@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { ExcelIcon, Printer } from "@/components/ui/PublicIcon";
+import { AddIcon, ExcelIcon, Printer } from "@/components/ui/PublicIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
@@ -465,9 +465,12 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                   onClick={handleGenerate}
                   disabled={generating}
                 >
-                  {generating
-                    ? "Đang tạo..."
-                    : `Tạo ${count} tem ${itemType === "fruit" ? "quả" : "thùng"}`}
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>
+                    {generating
+                      ? "Đang tạo..."
+                      : `Tạo ${count} tem ${itemType === "fruit" ? "quả" : "thùng"}`}
+                  </span>
                 </button>
               </div>
               {error && <div className="batch-qr-error">{error}</div>}

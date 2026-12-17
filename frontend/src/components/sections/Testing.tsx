@@ -14,7 +14,7 @@ import {
   ReferenceLine,
 } from "recharts";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { EditIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import {
   ADMIN_LAST_URL_KEY,
   readInitialUrlSubTab,
@@ -359,7 +359,8 @@ export default function Testing() {
                 className={`btn ${!canCreate && !canCreateMinute ? "btn-primary" : "btn-outline"}`}
                 onClick={() => setEditingSchedule("new")}
               >
-                Lên lịch
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Lên lịch</span>
               </button>
             )}
             {canCreateMinute && (
@@ -368,12 +369,14 @@ export default function Testing() {
                 className={`btn ${!canCreate ? "btn-primary" : "btn-outline"}`}
                 onClick={() => setEditingMinute("new")}
               >
-                Tạo biên bản
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Tạo biên bản</span>
               </button>
             )}
             {canCreate && (
               <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                Thêm phiếu
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm phiếu</span>
               </button>
             )}
           </div>
@@ -398,7 +401,8 @@ export default function Testing() {
               {canCreate && !hasHeaderActions && (
                 <div className="admin-empty-stage-actions">
                   <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                    Thêm phiếu
+                    <AddIcon size={15} aria-hidden="true" />
+                    <span>Thêm phiếu</span>
                   </button>
                 </div>
               )}
@@ -406,284 +410,284 @@ export default function Testing() {
           ) : null}
 
           {list.rows.length > 0 && (
-        <div className="charts-row-3">
-          <div className="chart-card">
-            <div className="chart-title">Cadimi, mg/kg</div>
-            {chartsReady ? (
-              <ResponsiveContainer width="100%" height={180} debounce={120}>
-                <BarChart data={cdData} margin={{ left: -20, right: 12, top: 8, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="cdOkGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#48bb78" stopOpacity={1} />
-                      <stop offset="100%" stopColor="#2f855a" stopOpacity={0.88} />
-                    </linearGradient>
-                    <linearGradient id="cdBadGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#f87171" stopOpacity={1} />
-                      <stop offset="100%" stopColor="#e0674a" stopOpacity={0.92} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
-                  <XAxis dataKey="plot" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                  <YAxis
-                    domain={[0, 0.06]}
-                    ticks={[0, 0.015, 0.03, 0.045, 0.06]}
-                    tick={AXIS_TICK}
-                    axisLine={false}
-                    tickLine={false}
-                    tickFormatter={(val) => (val === 0 ? "0" : String(val))}
+            <div className="charts-row-3">
+              <div className="chart-card">
+                <div className="chart-title">Cadimi, mg/kg</div>
+                {chartsReady ? (
+                  <ResponsiveContainer width="100%" height={180} debounce={120}>
+                    <BarChart data={cdData} margin={{ left: -20, right: 12, top: 8, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="cdOkGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#48bb78" stopOpacity={1} />
+                          <stop offset="100%" stopColor="#2f855a" stopOpacity={0.88} />
+                        </linearGradient>
+                        <linearGradient id="cdBadGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="#f87171" stopOpacity={1} />
+                          <stop offset="100%" stopColor="#e0674a" stopOpacity={0.92} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke={GRID_STROKE} vertical={false} />
+                      <XAxis dataKey="plot" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                      <YAxis
+                        domain={[0, 0.06]}
+                        ticks={[0, 0.015, 0.03, 0.045, 0.06]}
+                        tick={AXIS_TICK}
+                        axisLine={false}
+                        tickLine={false}
+                        tickFormatter={(val) => (val === 0 ? "0" : String(val))}
+                      />
+                      <Tooltip
+                        contentStyle={TOOLTIP_STYLE}
+                        cursor={{ fill: "rgba(20, 55, 47, 0.04)", radius: 6 }}
+                        formatter={(val: unknown) => [`${val} mg/kg`, "Hàm lượng Cd"]}
+                        labelFormatter={(lbl) => `Khu vực: ${lbl}`}
+                      />
+                      <ReferenceLine
+                        y={0.05}
+                        stroke="#e0674a"
+                        strokeDasharray="3 3"
+                        strokeWidth={1.2}
+                        strokeOpacity={0.75}
+                      />
+                      <Bar
+                        dataKey="cd"
+                        name="Cadimi, mg/kg"
+                        barSize={14}
+                        radius={[4, 4, 0, 0]}
+                        background={{ fill: "rgba(20, 55, 47, 0.04)", radius: 4 }}
+                        isAnimationActive={perfTier !== "lite"}
+                      >
+                        {cdData.map((e, i) => (
+                          <Cell key={i} fill={e.cd > 0.05 ? "url(#cdBadGrad)" : "url(#cdOkGrad)"} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div style={{ height: 180 }} aria-hidden="true" />
+                )}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    flexWrap: "wrap",
+                    gap: 12,
+                    fontSize: 10.5,
+                    color: "var(--text-muted)",
+                    marginTop: 8,
+                  }}
+                >
+                  <span style={{ color: "#15803d", fontWeight: 500 }}>Đạt chuẩn</span>
+                  <span style={{ color: "#b91c1c", fontWeight: 500 }}>Vượt ngưỡng</span>
+                  <span style={{ color: "#9a6712", fontWeight: 500 }}>Ngưỡng 0,05 mg/kg</span>
+                </div>
+              </div>
+
+              <div className="chart-card">
+                <div className="chart-title">Dư lượng BVTV, ppm</div>
+                {chartsReady ? (
+                  <AreaTrend
+                    data={residuePoints}
+                    unit=" ppm"
+                    formatValue={(v) => v.toFixed(2)}
+                    highlight="max"
+                    height={190}
+                    caption={maxResidue.val > 0 ? `Cao nhất: ${maxResidue.code}` : undefined}
+                    ariaLabel="Dư lượng thuốc BVTV theo mẫu hiển thị"
                   />
-                  <Tooltip
-                    contentStyle={TOOLTIP_STYLE}
-                    cursor={{ fill: "rgba(20, 55, 47, 0.04)", radius: 6 }}
-                    formatter={(val: unknown) => [`${val} mg/kg`, "Hàm lượng Cd"]}
-                    labelFormatter={(lbl) => `Khu vực: ${lbl}`}
-                  />
-                  <ReferenceLine
-                    y={0.05}
-                    stroke="#e0674a"
-                    strokeDasharray="3 3"
-                    strokeWidth={1.2}
-                    strokeOpacity={0.75}
-                  />
-                  <Bar
-                    dataKey="cd"
-                    name="Cadimi, mg/kg"
-                    barSize={14}
-                    radius={[4, 4, 0, 0]}
-                    background={{ fill: "rgba(20, 55, 47, 0.04)", radius: 4 }}
-                    isAnimationActive={perfTier !== "lite"}
-                  >
-                    {cdData.map((e, i) => (
-                      <Cell key={i} fill={e.cd > 0.05 ? "url(#cdBadGrad)" : "url(#cdOkGrad)"} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            ) : (
-              <div style={{ height: 180 }} aria-hidden="true" />
-            )}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                flexWrap: "wrap",
-                gap: 12,
-                fontSize: 10.5,
-                color: "var(--text-muted)",
-                marginTop: 8,
-              }}
-            >
-              <span style={{ color: "#15803d", fontWeight: 500 }}>Đạt chuẩn</span>
-              <span style={{ color: "#b91c1c", fontWeight: 500 }}>Vượt ngưỡng</span>
-              <span style={{ color: "#9a6712", fontWeight: 500 }}>Ngưỡng 0,05 mg/kg</span>
+                ) : (
+                  <div style={{ height: 190 }} aria-hidden="true" />
+                )}
+              </div>
+
+              <div className="chart-card">
+                <div className="chart-title">Tỷ lệ đạt chuẩn</div>
+                {chartsReady ? (
+                  <CapsuleDonutChart data={passData} unit=" mẫu" ariaLabel="Tỷ lệ mẫu kiểm nghiệm đạt chuẩn xuất khẩu" />
+                ) : (
+                  <div style={{ height: 156 }} aria-hidden="true" />
+                )}
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: summaryTotal > 0 ? "#15803d" : "var(--text-muted)",
+                    textAlign: "center",
+                    fontWeight: 600,
+                    marginTop: 8,
+                    fontVariantNumeric: "tabular-nums",
+                  }}
+                >
+                  {summaryTotal > 0
+                    ? `${formatVn(passRate, 1)}% đạt, ${summaryTotal} mẫu`
+                    : "Chưa có mẫu"}
+                </div>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="chart-card">
-            <div className="chart-title">Dư lượng BVTV, ppm</div>
-            {chartsReady ? (
-              <AreaTrend
-                data={residuePoints}
-                unit=" ppm"
-                formatValue={(v) => v.toFixed(2)}
-                highlight="max"
-                height={190}
-                caption={maxResidue.val > 0 ? `Cao nhất: ${maxResidue.code}` : undefined}
-                ariaLabel="Dư lượng thuốc BVTV theo mẫu hiển thị"
-              />
-            ) : (
-              <div style={{ height: 190 }} aria-hidden="true" />
-            )}
-          </div>
-
-          <div className="chart-card">
-            <div className="chart-title">Tỷ lệ đạt chuẩn</div>
-            {chartsReady ? (
-              <CapsuleDonutChart data={passData} unit=" mẫu" ariaLabel="Tỷ lệ mẫu kiểm nghiệm đạt chuẩn xuất khẩu" />
-            ) : (
-              <div style={{ height: 156 }} aria-hidden="true" />
-            )}
-            <div
-              style={{
-                fontSize: 12,
-                color: summaryTotal > 0 ? "#15803d" : "var(--text-muted)",
-                textAlign: "center",
-                fontWeight: 600,
-                marginTop: 8,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {summaryTotal > 0
-                ? `${formatVn(passRate, 1)}% đạt, ${summaryTotal} mẫu`
-                : "Chưa có mẫu"}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!isCompletelyEmpty && (
-        <>
-          <SearchFilterBar
-            value={search}
-            onChange={(next) => {
-              setSearch(next);
-              setPage(1);
-            }}
-            placeholder="Tìm mã mẫu, tên hộ, mã thửa…"
-            filterModalTitle="Lọc kiểm nghiệm"
-            filters={[
-              {
-                id: "result",
-                label: "Kết quả",
-                value: resultFilter,
-                allLabel: "Mọi kết quả",
-                options: RESULT_OPTIONS,
-                onChange: (next) => {
-                  setResultFilter(next);
+          {!isCompletelyEmpty && (
+            <>
+              <SearchFilterBar
+                value={search}
+                onChange={(next) => {
+                  setSearch(next);
                   setPage(1);
-                },
-              },
-            ]}
-          />
+                }}
+                placeholder="Tìm mã mẫu, tên hộ, mã thửa…"
+                filterModalTitle="Lọc kiểm nghiệm"
+                filters={[
+                  {
+                    id: "result",
+                    label: "Kết quả",
+                    value: resultFilter,
+                    allLabel: "Mọi kết quả",
+                    options: RESULT_OPTIONS,
+                    onChange: (next) => {
+                      setResultFilter(next);
+                      setPage(1);
+                    },
+                  },
+                ]}
+              />
 
-          <div className="card">
-            <div className="card-header">
-              <div className="card-header-left">Phiếu kiểm nghiệm</div>
-              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{list.total} mẫu</span>
-            </div>
-            <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã mẫu</th>
-                    <th>Hộ và thửa</th>
-                    <th>Ngày mẫu</th>
-                    <th>Cadimi, mg/kg</th>
-                    <th>Vàng O</th>
-                    <th>Dư lượng BVTV</th>
-                    <th>Chlorpyrifos</th>
-                    <th>Kết quả</th>
-                    <th>Đơn vị kiểm nghiệm</th>
-                    <th>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <TableState
-                    colSpan={10}
-                    loading={list.loading}
-                    error={list.error}
-                    empty={list.rows.length === 0}
-                    emptyText="Không có phiếu kiểm nghiệm"
-                    variant="labFlask"
-                    onRetry={() => void list.refresh()}
-                  />
-                  {list.rows.map((t) => {
-                    const resBadge = badgeOf(LAB_RESULT, t.result);
-                    const chlorAbsent = t.chlorpyrifosMgKg === null || t.chlorpyrifosMgKg === undefined || Number(t.chlorpyrifosMgKg) === 0;
-                    return (
-                      <tr key={t.id}>
-                        <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 600 }}>{t.code}</td>
-                        <td style={{ fontSize: 12.5 }}>
-                          <strong>{t.householdName}</strong> - <span style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>{t.plotCode}</span>
-                        </td>
-                        <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(t.sampledOn)}</td>
-                        <td
-                          style={{
-                            textAlign: "center",
-                            color: Number(t.cdMgKg) > 0.05 ? "#c0392b" : "#256b45",
-                            fontWeight: 600,
-                          }}
-                        >
-                          {formatVn(t.cdMgKg, 3)}
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <span className={`badge ${!t.yellowOPositive ? "badge-green" : "badge-red"}`}>
-                            {t.yellowOPositive ? "Dương tính" : "Âm tính"}
-                          </span>
-                        </td>
-                        <td
-                          style={{
-                            textAlign: "center",
-                            color: Number(t.residueMgKg) > 0.1 ? "#c0392b" : "var(--text-primary)",
-                            fontWeight: 500,
-                          }}
-                        >
-                          {formatVn(t.residueMgKg, 3)}
-                        </td>
-                        <td style={{ textAlign: "center" }}>
-                          <span className={`badge ${chlorAbsent ? "badge-green" : "badge-red"}`}>
-                            {chlorAbsent ? "Không có" : `${formatVn(t.chlorpyrifosMgKg, 3)}`}
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
-                        </td>
-                        <td style={{ fontSize: 12, color: "var(--text-secondary)" }}>
-                          <div>{t.lab}</div>
-                          {t.labAccreditationCode && (
-                            <div
-                              style={{
-                                fontSize: 10.5,
-                                color: "#166534",
-                                fontFamily: "var(--font-num-stack)",
-                                fontVariantNumeric: "tabular-nums",
-                                marginTop: 2,
-                              }}
-                            >
-                              {t.labAccreditationCode}
-                            </div>
-                          )}
-                        </td>
-                        <td>
-                          <div className="table-actions">
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => {
-                                setSelectedViewMode("both");
-                                setSelectedTest(t);
-                              }}
-                            >
-                              Xem phiếu
-                            </button>
-                            {isSafeMediaUrl(t.scanUrl) && (
-                              <button
-                                type="button"
-                                className="btn btn-outline btn-sm"
-                                onClick={() => {
-                                  setSelectedViewMode("original");
-                                  setSelectedTest(t);
-                                }}
-                              >
-                                <PdfIcon size={14} aria-hidden="true" />
-                                <span>Bản PDF gốc</span>
-                              </button>
-                            )}
-                            {canUpdate && (
-                              <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(t)}>
-                                <EditIcon size={14} aria-hidden="true" />
-                                <span>Sửa</span>
-                              </button>
-                            )}
-                            {canDelete && (
-                              <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeleting(t)}>
-                                <TrashIcon size={14} aria-hidden="true" />
-                                <span>Xóa</span>
-                              </button>
-                            )}
-                          </div>
-                        </td>
+              <div className="card">
+                <div className="card-header">
+                  <div className="card-header-left">Phiếu kiểm nghiệm</div>
+                  <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>{list.total} mẫu</span>
+                </div>
+                <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Mã mẫu</th>
+                        <th>Hộ và thửa</th>
+                        <th>Ngày mẫu</th>
+                        <th>Cadimi, mg/kg</th>
+                        <th>Vàng O</th>
+                        <th>Dư lượng BVTV</th>
+                        <th>Chlorpyrifos</th>
+                        <th>Kết quả</th>
+                        <th>Đơn vị kiểm nghiệm</th>
+                        <th>Thao tác</th>
                       </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-              <Pagination page={page} pageSize={PAGE_SIZE} total={list.total} unit="mẫu" onChange={setPage} />
-            </div>
-          </div>
-        </>
-      )}
+                    </thead>
+                    <tbody>
+                      <TableState
+                        colSpan={10}
+                        loading={list.loading}
+                        error={list.error}
+                        empty={list.rows.length === 0}
+                        emptyText="Không có phiếu kiểm nghiệm"
+                        variant="labFlask"
+                        onRetry={() => void list.refresh()}
+                      />
+                      {list.rows.map((t) => {
+                        const resBadge = badgeOf(LAB_RESULT, t.result);
+                        const chlorAbsent = t.chlorpyrifosMgKg === null || t.chlorpyrifosMgKg === undefined || Number(t.chlorpyrifosMgKg) === 0;
+                        return (
+                          <tr key={t.id}>
+                            <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontSize: 12.5, color: "#256b45", fontWeight: 600 }}>{t.code}</td>
+                            <td style={{ fontSize: 12.5 }}>
+                              <strong>{t.householdName}</strong> - <span style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums" }}>{t.plotCode}</span>
+                            </td>
+                            <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(t.sampledOn)}</td>
+                            <td
+                              style={{
+                                textAlign: "center",
+                                color: Number(t.cdMgKg) > 0.05 ? "#c0392b" : "#256b45",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {formatVn(t.cdMgKg, 3)}
+                            </td>
+                            <td style={{ textAlign: "center" }}>
+                              <span className={`badge ${!t.yellowOPositive ? "badge-green" : "badge-red"}`}>
+                                {t.yellowOPositive ? "Dương tính" : "Âm tính"}
+                              </span>
+                            </td>
+                            <td
+                              style={{
+                                textAlign: "center",
+                                color: Number(t.residueMgKg) > 0.1 ? "#c0392b" : "var(--text-primary)",
+                                fontWeight: 500,
+                              }}
+                            >
+                              {formatVn(t.residueMgKg, 3)}
+                            </td>
+                            <td style={{ textAlign: "center" }}>
+                              <span className={`badge ${chlorAbsent ? "badge-green" : "badge-red"}`}>
+                                {chlorAbsent ? "Không có" : `${formatVn(t.chlorpyrifosMgKg, 3)}`}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
+                            </td>
+                            <td style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                              <div>{t.lab}</div>
+                              {t.labAccreditationCode && (
+                                <div
+                                  style={{
+                                    fontSize: 10.5,
+                                    color: "#166534",
+                                    fontFamily: "var(--font-num-stack)",
+                                    fontVariantNumeric: "tabular-nums",
+                                    marginTop: 2,
+                                  }}
+                                >
+                                  {t.labAccreditationCode}
+                                </div>
+                              )}
+                            </td>
+                            <td>
+                              <div className="table-actions">
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  onClick={() => {
+                                    setSelectedViewMode("both");
+                                    setSelectedTest(t);
+                                  }}
+                                >
+                                  Xem phiếu
+                                </button>
+                                {isSafeMediaUrl(t.scanUrl) && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    onClick={() => {
+                                      setSelectedViewMode("original");
+                                      setSelectedTest(t);
+                                    }}
+                                  >
+                                    <PdfIcon size={14} aria-hidden="true" />
+                                    <span>Bản PDF gốc</span>
+                                  </button>
+                                )}
+                                {canUpdate && (
+                                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(t)}>
+                                    <EditIcon size={14} aria-hidden="true" />
+                                    <span>Sửa</span>
+                                  </button>
+                                )}
+                                {canDelete && (
+                                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeleting(t)}>
+                                    <TrashIcon size={14} aria-hidden="true" />
+                                    <span>Xóa</span>
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <Pagination page={page} pageSize={PAGE_SIZE} total={list.total} unit="mẫu" onChange={setPage} />
+                </div>
+              </div>
+            </>
+          )}
         </>
       )}
 

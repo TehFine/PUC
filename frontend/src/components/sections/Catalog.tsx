@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { EditIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import ConfirmAction from "@/components/admin/catalog/ConfirmAction";
 import { formatVn } from "@/components/admin/catalog/form-utils";
@@ -454,6 +454,7 @@ export default function Catalog() {
               className="btn btn-primary"
               onClick={() => setEditingPesticide("new")}
             >
+              <AddIcon size={15} aria-hidden="true" />
               <span>Thêm thuốc</span>
             </button>
           </div>
@@ -623,6 +624,7 @@ export default function Catalog() {
               className="btn btn-primary"
               onClick={() => setEditingFertilizer("new")}
             >
+              <AddIcon size={15} aria-hidden="true" />
               <span>Thêm phân bón</span>
             </button>
           </div>
@@ -809,6 +811,7 @@ export default function Catalog() {
               className="btn btn-primary"
               onClick={() => setEditingVariety("new")}
             >
+              <AddIcon size={15} aria-hidden="true" />
               <span>Thêm giống cây</span>
             </button>
           </div>
@@ -982,6 +985,7 @@ export default function Catalog() {
               className="btn btn-primary"
               onClick={() => setEditingVillage("new")}
             >
+              <AddIcon size={15} aria-hidden="true" />
               <span>Thêm thôn, tổ</span>
             </button>
           </div>

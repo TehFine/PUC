@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { EditIcon, QrCode } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, QrCode } from "@/components/ui/PublicIcon";
 import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { dateText, hasErrors, numberText, parseNumber, requireFields, todayIso } from "@/components/admin/shared/form-utils";
@@ -208,7 +208,8 @@ export default function PlotQuotasModal({
           trailing={
             canEdit ? (
               <button type="button" className="btn btn-primary" onClick={() => openForm("new")}>
-                Thêm hạn ngạch
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm hạn ngạch</span>
               </button>
             ) : undefined
           }

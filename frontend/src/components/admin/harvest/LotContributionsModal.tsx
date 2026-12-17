@@ -6,7 +6,7 @@ import ListStatusRow from "@/components/admin/catalog/ListStatusRow";
 import { formatVn, toNumber } from "@/components/admin/catalog/form-utils";
 import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/form/fields";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApi, useApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
@@ -190,7 +190,8 @@ export default function LotContributionsModal({
               disabled={addMutation.pending}
               onClick={() => void handleAdd()}
             >
-              {addMutation.pending ? "Đang lưu…" : "Thêm vào lô"}
+              <AddIcon size={14} aria-hidden="true" />
+              <span>{addMutation.pending ? "Đang lưu…" : "Thêm vào lô"}</span>
             </button>
           </div>
           <FormError message={localError ?? addMutation.error ?? removeMutation.error} />

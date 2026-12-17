@@ -8,7 +8,7 @@ import {
   type AdminSystemTabId,
 } from "@/components/admin/shared/counts-events";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { QrCode } from "@/components/ui/PublicIcon";
+import { AddIcon, QrCode } from "@/components/ui/PublicIcon";
 import AccountsTab from "@/components/settings/AccountsTab";
 import {
   ADMIN_LAST_URL_KEY,
@@ -116,7 +116,8 @@ export default function SystemSettings() {
                 className="btn btn-primary"
                 onClick={() => setCreateTrigger((c) => c + 1)}
               >
-                Thêm tài khoản
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm tài khoản</span>
               </button>
             )}
             {tab === "trace-requests" && canReadTraceRequests && canReadApprovals && (
