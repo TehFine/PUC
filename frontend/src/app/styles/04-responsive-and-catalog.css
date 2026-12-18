@@ -3792,9 +3792,19 @@ html[data-perf="lite"] .zone-legend-item.is-active {
 
   #section-catalog .admin-catalog-top .catalog-tool-group {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 8px;
-    margin-right: auto;
+  }
+
+  /* Nút thêm mới nằm bên trái, kéo dài tới sát nút kính lúp và nút lọc ở bên phải */
+  #section-catalog .admin-catalog-top:not(.is-search-open) > .btn {
+    order: -1;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
   }
 
   #section-catalog .admin-catalog-top:not(.is-search-open) .pt-pest-search-box {
