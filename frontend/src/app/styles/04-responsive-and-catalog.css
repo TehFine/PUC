@@ -3037,8 +3037,8 @@
   justify-content: space-between;
   gap: 10px 16px;
   margin-top: 6px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
+  padding-top: 0;
+  border-top: 0;
   flex-wrap: wrap;
   min-width: 0;
 }
@@ -3282,7 +3282,7 @@
     align-items: stretch;
     gap: 12px;
     margin-top: 4px;
-    padding-top: 10px;
+    padding-top: 0;
   }
 
   #section-catalog .admin-catalog-card-foot .pt-pest-card-metric {
