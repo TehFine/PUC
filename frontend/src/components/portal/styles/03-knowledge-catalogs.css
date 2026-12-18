@@ -1984,7 +1984,7 @@
 
 .pt-btn-primary {
   background: var(--btn-surface-bg, #f8f8f8) !important;
-  color: #14372f !important;
+  color: #007aff !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn) !important;
@@ -1994,7 +1994,7 @@
 @media (hover: hover) and (pointer: fine) {
   .pt-btn-primary:hover:not(:disabled) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
-    color: #0f2c25 !important;
+    color: #0066d6 !important;
     box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }
@@ -2008,14 +2008,14 @@
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
-  color: #14372f !important;
+  color: #007aff !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-btn-ghost:hover:not(:disabled) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
-    color: #0f2c25 !important;
+    color: #0066d6 !important;
     box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }

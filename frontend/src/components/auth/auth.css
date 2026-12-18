@@ -1087,6 +1087,10 @@ select.auth-input {
 }
 
 .auth-google-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 38px;
   padding: 0 16px;
   border: none;

@@ -1136,9 +1136,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 }
 
 /* Nút Hủy: icon close và chữ cùng màu đỏ như nút xóa ở chân hộp thoại, nền giữ nguyên */
-:is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action,
-:is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:is(:hover, :active, :focus-visible) {
+:is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:not(:disabled) {
   color: #dc2626 !important;
+}
+
+:is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:not(:disabled):is(:hover, :active, :focus-visible) {
+  color: #b91c1c !important;
 }
 
 .is-cancel-action {

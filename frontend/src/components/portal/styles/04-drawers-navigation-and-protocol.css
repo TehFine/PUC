@@ -2104,8 +2104,8 @@
   filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.14));
 }
 
-.pt-mapmodal-close-round-btn > svg,
-.media-bs-close > svg {
+.pt-mapmodal-close-round-btn>svg,
+.media-bs-close>svg {
   width: 100% !important;
   height: 100% !important;
 }
@@ -3347,7 +3347,7 @@
   width: 100%;
 }
 
-.pt-notif-day-group + .pt-notif-day-group {
+.pt-notif-day-group+.pt-notif-day-group {
   padding-top: 14px;
   border-top: 1px solid rgba(20, 55, 47, 0.08);
 }

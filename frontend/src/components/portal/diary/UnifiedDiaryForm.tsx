@@ -881,7 +881,8 @@ export function UnifiedDiaryForm({
                     className="pt-diary-clear-choice"
                     onClick={() => setFertilizerId("")}
                   >
-                    Bỏ chọn phân bón
+                    <CancelIcon size={13} aria-hidden="true" />
+                    <span>Bỏ chọn phân bón</span>
                   </button>
                 )}
               </div>
@@ -974,7 +975,8 @@ export function UnifiedDiaryForm({
                     className="pt-diary-clear-choice"
                     onClick={() => setPesticideId("")}
                   >
-                    Bỏ chọn thuốc
+                    <CancelIcon size={13} aria-hidden="true" />
+                    <span>Bỏ chọn thuốc</span>
                   </button>
                 )}
               </div>

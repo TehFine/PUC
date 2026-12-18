@@ -2048,10 +2048,10 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     color: #007aff !important;
   }
 
-  .modal-footer:not(:has(> div))>.btn-danger:hover:not(:disabled) {
+  .modal-footer:not(:has(> div))> :is(.btn-danger, .is-cancel-action):hover:not(:disabled) {
     background: rgba(220, 38, 38, 0.06) !important;
     box-shadow: none !important;
-    color: #dc2626 !important;
+    color: #b91c1c !important;
   }
 }
 
@@ -2060,7 +2060,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   color: #007aff !important;
 }
 
-.modal-footer:not(:has(> div))>.btn-danger:active:not(:disabled) {
+.modal-footer:not(:has(> div))> :is(.btn-danger, .is-cancel-action):active:not(:disabled) {
   background: rgba(220, 38, 38, 0.12) !important;
   box-shadow: none !important;
   color: #b91c1c !important;

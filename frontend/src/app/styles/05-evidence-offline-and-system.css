@@ -138,20 +138,26 @@
   border-radius: 4px;
   border: none;
   outline: none;
-  background: var(--btn-danger-bg, #fe3a3e);
-  color: #ffffff;
+  background: #efefef;
+  color: #dc2626;
   font-size: 11.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+:is(.card, .pt-card, .cp-zone-card, .cp-optional-wrap, [data-surface="card"]) .pt-multi-media-remove {
+  background: #f3f3f3;
 }
 
 .pt-multi-media-remove:hover:not(:disabled) {
-  background: var(--btn-danger-hover, #e62e32);
+  background: #e7e7e7;
+  color: #b91c1c;
 }
 
 .pt-multi-media-remove:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529);
+  background: #dfdfdf;
+  color: #b91c1c;
 }
 
 .pt-multi-media-remove:disabled {
@@ -188,7 +194,7 @@
   border: none !important;
   outline: none !important;
   background: transparent !important;
-  color: #14372f;
+  color: #007aff;
   box-shadow: none !important;
   font-size: 14px;
   font-weight: 600;
@@ -217,7 +223,7 @@
   border-radius: 50%;
   background: var(--btn-surface-bg, #f2f4f3);
   border: 1px solid rgba(20, 55, 47, 0.14);
-  color: #14372f;
+  color: #007aff;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
   box-sizing: border-box;
   transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
@@ -246,16 +252,17 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+
   .pt-multi-media-btn:hover:not(.is-disabled),
   .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) {
-    color: #0f2c25;
+    color: #0066d6;
   }
 
   .pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle,
   .pt-multi-media-field label.pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle {
     background: var(--btn-surface-hover, #e8ecea);
     border-color: rgba(20, 55, 47, 0.22);
-    color: #0f2c25;
+    color: #0066d6;
   }
 
   :is(.card, .pt-card, .cp-zone-card, .cp-optional-wrap, [data-surface="card"]) .pt-multi-media-btn:hover:not(.is-disabled) .pt-multi-media-icon-circle,
@@ -268,11 +275,12 @@
 .pt-multi-media-field label.pt-multi-media-btn:active:not(.is-disabled) .pt-multi-media-icon-circle {
   background: var(--btn-surface-active, #dfe4e2);
   border-color: rgba(20, 55, 47, 0.26);
+  color: #0066d6;
 }
 
 .pt-multi-media-btn:focus-visible .pt-multi-media-icon-circle,
 .pt-multi-media-btn:has(input:focus-visible) .pt-multi-media-icon-circle {
-  box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.34);
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.35);
 }
 
 html[data-perf="lite"] .pt-multi-media-icon-circle {
@@ -433,6 +441,10 @@ html[data-perf="lite"] .pt-multi-media-icon-circle {
 }
 
 .pt-media-carousel-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   height: 30px;
   min-height: 30px;
   padding: 0 10px;
@@ -440,18 +452,19 @@ html[data-perf="lite"] .pt-multi-media-icon-circle {
   outline: none;
   border-radius: var(--r-btn-sm);
   background: #f8f8f8;
-  color: #14372f;
+  color: #007aff;
   box-shadow: none;
   font-family: inherit;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .pt-media-carousel-btn:hover:not(:disabled) {
   border-color: #14372f;
   background: #f0f0f0;
+  color: #0066d6;
 }
 
 :is(.card, .pt-card, .pt-detail-card, [data-surface="card"]) .pt-media-carousel-btn {
@@ -849,7 +862,7 @@ html:has(.pt-app) .pt-sheet .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-
 html:has(.pt-app) .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
 body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
 .pt-btn.pt-btn-ghost.pt-camera-done-btn {
-  color: #b91c1c !important;
+  color: #007aff !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
 }
@@ -861,12 +874,12 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
   html:has(.pt-app) .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger):hover:not(:disabled),
   body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger):hover:not(:disabled),
   .pt-btn.pt-btn-ghost.pt-camera-done-btn:hover:not(:disabled) {
-    color: #991b1b !important;
+    color: #0066d6 !important;
   }
 }
 
 .pt-btn.pt-btn-ghost.pt-camera-done-btn:focus-visible {
-  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.35) !important;
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.35) !important;
 }
 
 .pt-camera-captured-section {
@@ -1004,13 +1017,13 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
+.pt-camera-captured-del,
 .pt-camera-captured-cancel {
   background: #ffffff;
-  color: #5f6d66;
+  color: #dc2626;
   border: 1px solid var(--border);
 }
 
-.pt-camera-captured-del,
 .pt-camera-captured-confirm-del {
   background: var(--btn-danger-bg, #fe3a3e);
   color: #ffffff;
@@ -1018,13 +1031,14 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .pt-camera-captured-cancel:hover {
-    background: #f7f7f5;
-    color: #14372f;
-    border-color: rgba(20, 55, 47, 0.28);
-  }
 
   .pt-camera-captured-del:hover,
+  .pt-camera-captured-cancel:hover {
+    background: #f5f5f5;
+    color: #b91c1c;
+    border-color: rgba(20, 55, 47, 0.24);
+  }
+
   .pt-camera-captured-confirm-del:hover {
     background: var(--btn-danger-hover, #e62e32);
     border-color: var(--btn-danger-hover, #e62e32);
@@ -1032,6 +1046,11 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
 }
 
 .pt-camera-captured-del:active,
+.pt-camera-captured-cancel:active {
+  background: #ececec;
+  color: #b91c1c;
+}
+
 .pt-camera-captured-confirm-del:active {
   background: var(--btn-danger-active, #d12529);
   border-color: var(--btn-danger-active, #d12529);
@@ -2847,6 +2866,7 @@ body.pt-body .offline-sync-bar.is-queued {
   box-shadow: none;
   border-radius: var(--r-md);
   box-sizing: border-box;
+  cursor: pointer;
 }
 
 .hh-import-file-name {
@@ -2874,22 +2894,34 @@ body.pt-body .offline-sync-bar.is-queued {
   height: 34px;
   min-height: 34px;
   padding: 0 12px;
-  background: #14372f;
-  color: #ffffff;
+  background: #efefef;
+  color: #007aff;
   border: none;
   outline: none;
   border-radius: var(--r-inset);
-  box-shadow: var(--shadow-btn-dark);
+  box-shadow: none;
   font-family: var(--font-body-stack);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   cursor: pointer;
-  transition: background-color 150ms ease, opacity 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, opacity 150ms ease;
 }
 
-.hh-import-primary-btn:hover:not(:disabled) {
-  background: #0e2822;
+@media (hover: hover) and (pointer: fine) {
+  .hh-import-primary-btn:hover:not(:disabled) {
+    background: #e7e7e7;
+    color: #0066d6;
+  }
+}
+
+.hh-import-primary-btn:active:not(:disabled) {
+  background: #e0e0e0;
+  color: #0066d6;
+}
+
+.hh-import-primary-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.32);
 }
 
 .hh-import-primary-btn:disabled {
@@ -2912,7 +2944,7 @@ body.pt-body .offline-sync-bar.is-queued {
   height: 38px;
   padding: 0 14px;
   background: var(--btn-surface-bg, #f8f8f8);
-  color: #14372f;
+  color: #007aff;
   border: none;
   outline: none;
   border-radius: var(--r-btn);
@@ -2925,15 +2957,23 @@ body.pt-body .offline-sync-bar.is-queued {
   text-align: center;
   text-box: trim-both cap alphabetic;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-.hh-import-tool-btn:hover:not(:disabled) {
-  background: var(--btn-surface-hover, #f0f0f0);
+@media (hover: hover) and (pointer: fine) {
+  .hh-import-tool-btn:hover:not(:disabled) {
+    background: var(--btn-surface-hover, #f0f0f0);
+    color: #0066d6;
+  }
 }
 
 .hh-import-tool-btn:active:not(:disabled) {
   background: var(--btn-surface-active, #e8e8e8);
+  color: #0066d6;
+}
+
+.hh-import-tool-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.32);
 }
 
 .hh-import-tool-btn:disabled {
@@ -2960,22 +3000,36 @@ body.pt-body .offline-sync-bar.is-queued {
   gap: 5px;
   padding: 4px 10px;
   border-radius: var(--r-btn-sm);
-  background: var(--btn-danger-bg, #fe3a3e);
+  background: var(--btn-surface-bg, #f8f8f8);
   border: none;
-  color: #ffffff;
+  outline: none;
+  color: #dc2626;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease;
 }
 
-.hh-import-clear-btn:hover:not(:disabled) {
-  background: var(--btn-danger-hover, #e62e32);
+@media (hover: hover) and (pointer: fine) {
+  .hh-import-clear-btn:hover:not(:disabled) {
+    background: var(--btn-surface-hover, #f0f0f0);
+    color: #b91c1c;
+  }
 }
 
 .hh-import-clear-btn:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529);
+  background: var(--btn-surface-active, #e8e8e8);
+  color: #b91c1c;
+}
+
+.hh-import-clear-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.32);
+}
+
+.hh-import-clear-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .hh-import-textarea {

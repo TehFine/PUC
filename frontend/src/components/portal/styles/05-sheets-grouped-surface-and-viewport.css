@@ -1098,24 +1098,24 @@ html:has(.pt-app) .pt-attach-add {
 }
 
 /* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, .pt-notif-markall-btn, ...) tự đảo màu theo biến bề mặt --btn-surface-* */
-html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost,
-html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
-html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
-html:has(.pt-app) .pt-drawer-cta:not(.is-danger),
-html:has(.pt-app) .pt-drawer-cta-ghost,
-html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger),
+html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:not(.is-cancel-action),
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
+html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
+html:has(.pt-app) .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
+html:has(.pt-app) .pt-drawer-cta-ghost:not(.is-cancel-action),
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
 html:has(.pt-app) .pt-ticket-open-btn,
 html:has(.pt-app) .pt-notif-markall-btn,
-body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
-body.pt-body .pt-drawer-cta:not(.is-danger),
-body.pt-body .pt-drawer-cta-ghost,
-body.pt-body .pt-btn-ghost:not(.pt-btn-danger),
+body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
+body.pt-body .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
+body.pt-body .pt-drawer-cta-ghost:not(.is-cancel-action),
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
 body.pt-body .pt-ticket-open-btn,
 body.pt-body .pt-notif-markall-btn {
   background: var(--btn-surface-bg, #f8f8f8) !important;
-  color: #14372f !important;
+  color: #007aff !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   outline: none !important;
@@ -1129,24 +1129,24 @@ body.pt-body .pt-notif-markall-btn {
 
 @media (hover: hover) and (pointer: fine) {
 
-  html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
-  html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
-  html:has(.pt-app) .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-  html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
-  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
   html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
   html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
-  body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
-  body.pt-body .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
-  body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled),
-  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
+  body.pt-body .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
+  body.pt-body .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
+  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
   body.pt-body .pt-ticket-open-btn:hover:not(:disabled),
   body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
-    color: #0f2c25 !important;
+    color: #0066d6 !important;
     box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }
@@ -1537,6 +1537,11 @@ body.pt-body .pt-form-actions .pt-btn {
   border-left: 1px solid #d4d4d2 !important;
 }
 
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-cancel {
+  font-weight: 600;
+  color: #dc2626 !important;
+}
+
 .pt-sheet.pt-diary-form-sheet .pt-diary-footer-submit {
   font-weight: 600;
   color: #007aff !important;
@@ -1547,10 +1552,20 @@ body.pt-body .pt-form-actions .pt-btn {
     background: rgba(0, 122, 255, 0.05) !important;
     color: #0066d6 !important;
   }
+
+  .pt-sheet.pt-diary-form-sheet .pt-diary-footer-cancel:hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.06) !important;
+    color: #b91c1c !important;
+  }
 }
 
 .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:active:not(:disabled) {
   background: rgba(0, 122, 255, 0.1) !important;
+}
+
+.pt-sheet.pt-diary-form-sheet .pt-diary-footer-cancel:active:not(:disabled) {
+  background: rgba(220, 38, 38, 0.11) !important;
+  color: #b91c1c !important;
 }
 
 .pt-sheet.pt-diary-form-sheet .pt-diary-footer-btn:disabled {
@@ -1709,7 +1724,7 @@ body.pt-body .pt-form-actions .pt-btn {
   flex-shrink: 0;
   font-size: 13px;
   font-weight: 600;
-  color: #14372f;
+  color: #007aff;
   padding: 5px 10px;
   border-radius: var(--r-btn-sm);
   border: none;
@@ -2375,6 +2390,10 @@ html[data-perf="lite"] .pt-diary-task-label {
 }
 
 .pt-diary-clear-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   align-self: flex-start;
   min-height: 32px;
   padding: 5px 12px;
@@ -2382,7 +2401,7 @@ html[data-perf="lite"] .pt-diary-task-label {
   border: 0 !important;
   outline: none !important;
   background: var(--btn-surface-bg, #f8f8f8);
-  color: #14372f;
+  color: #dc2626;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -2399,9 +2418,14 @@ html[data-perf="lite"] .pt-diary-task-label {
 @media (hover: hover) and (pointer: fine) {
   .pt-diary-clear-choice:hover {
     background: var(--btn-surface-hover, #f0f0f0);
-    color: #0f2c25;
+    color: #b91c1c;
     box-shadow: var(--btn-surface-shadow, none);
   }
+}
+
+.pt-diary-clear-choice:active {
+  background: var(--btn-surface-active, #e8e8e8);
+  color: #b91c1c;
 }
 
 /* Thẻ hướng dẫn ghim ứng dụng ra Màn hình chính trên trình duyệt di động (Android & iPhone) */
@@ -2436,13 +2460,14 @@ html[data-perf="lite"] .pt-diary-task-label {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   min-height: 34px;
   padding: 6px 12px;
   border-radius: var(--r-btn-sm);
   border: none;
   outline: none;
   background: var(--btn-surface-bg, #ffffff);
-  color: #14372f;
+  color: #007aff;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;

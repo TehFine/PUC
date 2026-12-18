@@ -2127,20 +2127,20 @@ button.pt-profile-row.is-interactive:disabled {
   opacity: 0.34;
 }
 
-html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost,
-.pt-avatar-crop-actions .pt-btn.pt-btn-ghost {
+html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action),
+.pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action) {
   background: var(--btn-surface-bg, #f8f8f8) !important;
-  color: #14372f !important;
+  color: #007aff !important;
   border: none !important;
   border-radius: var(--r-btn) !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
   outline: none !important;
 }
 
-html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:hover:not(:disabled),
-.pt-avatar-crop-actions .pt-btn.pt-btn-ghost:hover:not(:disabled) {
+html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action):hover:not(:disabled),
+.pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action):hover:not(:disabled) {
   background: var(--btn-surface-hover, #f0f0f0) !important;
-  color: #0f2c25 !important;
+  color: #0066d6 !important;
   border: none !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
   outline: none !important;

@@ -252,14 +252,22 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
           hidden
           onChange={(e) => void handleFile(e)}
         />
-        <div className="hh-import-file-box">
+        <div
+          className="hh-import-file-box"
+          onClick={() => {
+            if (!pending) fileInputRef.current?.click();
+          }}
+        >
           <span className={`hh-import-file-name ${fileName ? "has-file" : ""}`}>
             {fileName ? `${fileName}, ${parsedCount} hộ` : "Chưa chọn tệp"}
           </span>
           <button
             type="button"
             className="hh-import-primary-btn"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={(e) => {
+              e.stopPropagation();
+              fileInputRef.current?.click();
+            }}
             disabled={pending}
           >
             <FolderIcon size={14} aria-hidden="true" />
