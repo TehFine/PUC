@@ -257,14 +257,14 @@ export class SprayService extends BaseCrudService {
 
     const alert = input._notifyAlert as
       | {
-          pesticideName: string;
-          pesticideStatus: string;
-          householdId: number;
-          plotCode: string | null;
-          actorId?: number;
-          photoId?: number | null;
-          photoIds?: number[];
-        }
+        pesticideName: string;
+        pesticideStatus: string;
+        householdId: number;
+        plotCode: string | null;
+        actorId?: number;
+        photoId?: number | null;
+        photoIds?: number[];
+      }
       | undefined;
     if (!alert) return;
 
