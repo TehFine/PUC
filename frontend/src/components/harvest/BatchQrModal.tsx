@@ -897,11 +897,11 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           height: 36px;
           padding: 0 10px;
           font-size: 13px;
-          font-weight: 600;
+          font-weight: 500;
           border: none;
           outline: none;
           background: transparent;
-          color: #6e7471;
+          color: #8b938f;
           border-radius: var(--r-btn-sm);
           cursor: pointer;
           display: inline-flex;
@@ -921,7 +921,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
         .type-btn.active {
           background: #ffffff;
-          color: #14372f;
+          color: #121212;
+          font-weight: 700;
           box-shadow: 0 1px 3px rgba(15, 23, 42, 0.11),
                       0 1px 2px rgba(15, 23, 42, 0.06);
         }

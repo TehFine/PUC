@@ -1621,12 +1621,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   border: none;
   outline: none;
   font-size: 11.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
   background: transparent;
-  color: #6e7471;
+  color: #8b938f;
   box-shadow: none;
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -1640,7 +1640,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 
 .dash-tab-btn.is-active {
   background: #ffffff;
-  color: var(--ink);
+  color: #121212;
+  font-weight: 700;
   box-shadow: var(--shadow-card-sm);
 }
 
@@ -3388,11 +3389,11 @@ input[type="date"].filter-select {
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn-sm);
-  color: #526059;
+  color: #8b938f;
   font-family: var(--font-body-stack);
   font-variation-settings: normal;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.2;
   text-align: center;
@@ -3428,8 +3429,8 @@ input[type="date"].filter-select {
 
 .tab-btn.active {
   background-color: #ffffff;
-  color: var(--ink);
-  font-weight: 600;
+  color: #121212;
+  font-weight: 700;
   border: none !important;
   outline: none !important;
   box-shadow: var(--shadow-card-sm) !important;

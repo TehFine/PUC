@@ -622,10 +622,10 @@ select.auth-input {
   outline: none;
   border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #6e7471;
+  color: #8b938f;
   font: inherit;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   text-align: center;
   cursor: pointer;
@@ -641,7 +641,7 @@ select.auth-input {
 }
 
 .auth-mode-tab strong {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .auth-mode-tab:hover:not(.is-active):not(:disabled) {
@@ -651,12 +651,13 @@ select.auth-input {
 
 .auth-root .auth-mode-tab.is-active {
   background: #ffffff;
-  color: var(--au-ink);
+  color: #121212;
+  font-weight: 700;
   box-shadow: none;
 }
 
 .auth-mode-tab.is-active strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .auth-mode-tab:disabled {

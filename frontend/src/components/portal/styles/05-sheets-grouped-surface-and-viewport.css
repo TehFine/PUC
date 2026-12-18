@@ -1174,10 +1174,10 @@ html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active,
 body.pt-body .pt-notif-filter-group .pt-btn.is-active,
 .pt-notif-filter-group .pt-btn.is-active {
   background: #ffffff !important;
-  color: #14372f !important;
+  color: #121212 !important;
   border: none !important;
   outline: none !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   box-shadow: var(--shadow-card-sm) !important;
 }
 
@@ -1185,16 +1185,16 @@ html:has(.pt-app) .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled),
 body.pt-body .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled),
 .pt-notif-filter-group .pt-btn.is-active:hover:not(:disabled) {
   background: #ffffff !important;
-  color: #14372f !important;
+  color: #121212 !important;
 }
 
 html:has(.pt-app) .pt-notif-filter-group .pt-btn:not(.is-active),
 body.pt-body .pt-notif-filter-group .pt-btn:not(.is-active) {
   background: transparent !important;
-  color: #6e7471 !important;
+  color: #8b938f !important;
   border: none !important;
   outline: none !important;
-  font-weight: 600 !important;
+  font-weight: 500 !important;
   box-shadow: none !important;
 }
 

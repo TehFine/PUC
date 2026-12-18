@@ -1717,10 +1717,10 @@
   outline: none !important;
   border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #6e7471;
+  color: #8b938f;
   font: inherit;
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   letter-spacing: normal;
   font-variant-numeric: tabular-nums;
@@ -1746,8 +1746,8 @@
 
 .pt-segmented button.active {
   background: #ffffff;
-  color: #14372f;
-  font-weight: 600;
+  color: #121212;
+  font-weight: 700;
   border: none !important;
   outline: none !important;
   box-shadow: var(--shadow-card-sm) !important;

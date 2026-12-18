@@ -2592,9 +2592,9 @@ html[data-perf="lite"] .tr-req-modal-close {
   outline: none;
   border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #6e7471;
+  color: #8b938f;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   box-shadow: none;
@@ -2613,8 +2613,8 @@ html[data-perf="lite"] .tr-req-modal-close {
 
 .tr-tier-btn.is-active {
   background: #ffffff;
-  color: var(--tr-ink);
-  font-weight: 600;
+  color: #121212;
+  font-weight: 700;
   box-shadow: none;
 }
 

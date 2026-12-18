@@ -607,10 +607,10 @@
   outline: none !important;
   border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #526059;
+  color: #8b938f;
   font-family: var(--font-display-stack);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.01em;
   line-height: 1.2;
   box-shadow: none !important;
@@ -637,8 +637,8 @@
 .plotmap-drawstyle-btn.is-active:focus-visible,
 .plotmap-drawstyle-btn.is-active:active:not(:disabled) {
   background: #ffffff;
-  color: #14372f !important;
-  font-weight: 600;
+  color: #121212 !important;
+  font-weight: 700;
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1973,10 +1973,10 @@
   outline: none;
   border-radius: var(--r-btn-sm);
   background: transparent;
-  color: #2f3e38;
+  color: #727c78;
   font-family: inherit;
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
   cursor: pointer;
   transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
@@ -1990,7 +1990,8 @@
 
 .zone-view-tab.active {
   background: #ffffff;
-  color: var(--ink);
+  color: #121212;
+  font-weight: 700;
   box-shadow: none;
 }
 

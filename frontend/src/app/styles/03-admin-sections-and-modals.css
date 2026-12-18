@@ -2856,7 +2856,7 @@ select.form-input {
   border: none;
   outline: none;
   background: transparent;
-  color: #5f6d66;
+  color: #8b938f;
   font-family: inherit;
   display: inline-flex;
   align-items: center;
@@ -2884,8 +2884,8 @@ select.form-input {
 
 .fmt-btn.active {
   background: #ffffff;
-  color: #14372f;
-  font-weight: 600;
+  color: #121212;
+  font-weight: 700;
   box-shadow: var(--shadow-card-sm);
 }
 
