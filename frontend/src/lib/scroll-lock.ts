@@ -257,6 +257,14 @@ function attachRootScrollLock(): () => void {
   };
 }
 
+export function resetLockedScrollPosition(x = 0, y = 0): void {
+  lockedScrollX = x;
+  lockedScrollY = y;
+  if (typeof window !== "undefined") {
+    window.scrollTo({ left: x, top: y, behavior: "instant" });
+  }
+}
+
 /**
  * Khóa cuộn trang nền khi mở popup / sheet / modal mà KHÔNG gán `overflow: hidden` lên `<html>` hay `<body>`.
  */

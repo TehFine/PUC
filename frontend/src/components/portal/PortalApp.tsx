@@ -40,6 +40,7 @@ import { classifyPortalNotification, markNotificationsReadBatch } from "@/lib/no
 import { isRealtimeStreamConnected, useRealtimeNotifications } from "@/lib/realtime-notifications";
 import { resolveValidPortalRoute } from "@/lib/route-validation";
 import { INTRO_PATH } from "@/lib/routes";
+import { resetLockedScrollPosition } from "@/lib/scroll-lock";
 import type { FertilizerDto, ListResponse, PesticideDto } from "@/types/api";
 import type { AppNotification, NotificationList, PortalOverview, PortalProfile } from "@/types/portal";
 import { isSafeMediaUrl } from "@/utils/url-safety";
@@ -269,7 +270,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
         startTransition(() => {
           setTab(resolved);
         });
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        resetLockedScrollPosition(0, 0);
       }
     };
 
@@ -301,7 +302,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       startTransition(() => {
         setTab(next);
       });
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      resetLockedScrollPosition(0, 0);
     },
     [activeUserId, setNavWheelOpen],
   );
@@ -323,7 +324,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
       startTransition(() => {
         setTab(target.tab);
       });
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      resetLockedScrollPosition(0, 0);
     },
     [activeUserId, setNavWheelOpen, setNotifOpen, setPasswordOpen, setProfileOpen, setSupportOpen],
   );

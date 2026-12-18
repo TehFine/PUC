@@ -434,13 +434,15 @@ html:not([data-top-dimmed="true"]):not([data-map-bleed="true"]) .app-shell:not(.
 }
 
 /* Tab Vùng trồng & màn hình Xem bản đồ: tràn toàn màn hình liền mạch, tắt hoàn toàn linear-gradient ở phần header và đồng bộ nền gốc để iOS Safari không dựng dải mờ trắng ở đỉnh */
-body:not(.nav-open) .app-shell.is-zones .app-header::before,
+.app-shell.is-zones .app-header::before,
 .app-shell.is-zones .app-header::after,
 html[data-map-bleed="true"] .app-header::before,
 html[data-map-bleed="true"] .app-header::after {
   display: none !important;
   content: none !important;
   background: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.pt-mapmodal-fullscreen:not(.is-closing))),

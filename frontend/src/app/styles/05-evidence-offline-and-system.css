@@ -4140,7 +4140,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
   /* Khi popup trắng đã trượt lên kín 100% khung nhìn (không còn đang trượt mở/kéo/đóng), đồng nhất cả lớp nền cố định phía dưới thành #ffffff để Safari PageColorSampler không lấy nhầm màu #f8f8f8 của .app-header */
   html:root:has(.modal-overlay:not(.is-closing) > .modal:is(.hh-profile-sheet, .broadcast-notice-modal):not([data-animating="true"]):not([data-dragging="true"]):not([data-closing="true"]):not(.is-closing)):not(:has(.modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .pt-sheet-backdrop:not(.is-confirm-overlay):not(.media-bottom-sheet-backdrop):not(.is-closing):not(:has(> .pt-visual-picker-sheet)),
-      .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing))) :is(.app-shell, .app-header::before, .pt-app, .pt-topbar, .pt-topbar::before) {
+      .modal-overlay:has(> .modal:is(.hh-profile-sheet, .broadcast-notice-modal)) ~ .modal-overlay:not(.is-confirm-overlay):not(.is-closing))) :is(.app-shell:not(.is-zones), .app-shell:not(.is-zones) .app-header::before, .pt-app, .pt-topbar, .pt-topbar::before) {
     background: #ffffff !important;
     background-color: #ffffff !important;
   }

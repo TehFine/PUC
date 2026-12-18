@@ -372,31 +372,19 @@
     transition: color 0.18s ease, opacity 0.15s ease, filter 0.18s ease;
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="map"]) :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon) {
+  .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon) {
     color: #ffffff !important;
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite"]) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="satellite-google"]) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="map"]) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
-    filter: drop-shadow(0 1px 2.5px rgba(0, 0, 0, 0.62));
-  }
-
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon) {
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle, .nav-toggle-icon) {
     color: #121212 !important;
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
-    filter: drop-shadow(0 1px 2px rgba(255, 255, 255, 0.84));
-  }
-
   /* Nút Quay lại và Menu nổi trên bản đồ: nền tròn cùng cỡ, cùng độ trong suốt với nút đóng nổi trên ảnh, bản đồ */
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
-    width: var(--close-btn-size, 44px) !important;
-    height: var(--close-btn-size, 44px) !important;
+  .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle),
+  .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
+    width: var(--close-btn-size, 38px) !important;
+    height: var(--close-btn-size, 38px) !important;
     border: none !important;
     border-radius: 50% !important;
     background: rgba(18, 18, 18, 0.56) !important;
@@ -404,17 +392,19 @@
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.24));
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle),
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle),
+  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) :is(.header-avatar.header-zones-back, .nav-toggle):is(:hover, :active, :focus-visible) {
     background: rgba(255, 255, 255, 0.76) !important;
     box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12) !important;
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
+  .app-shell.is-zones :is(.header-avatar.header-zones-back .pub-icon, .nav-toggle-icon) {
+    --pub-icon-size: 14px !important;
+    --pub-icon-min: 14px !important;
     filter: none !important;
   }
 
-  body:not(.nav-open) .app-shell.is-zones:has(.plotmap-shell) :is(.header-avatar.header-zones-back, .nav-toggle):active {
+  .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle):active {
     opacity: 0.72;
   }
 
@@ -696,9 +686,16 @@
     justify-content: flex-end;
   }
 
-  /* Vùng trồng trên mobile: bản đồ tràn 100% khung nhìn, thu gọn hộp .app-header cố định toàn chiều ngang về 0 để iOS Safari không tự dựng dải mờ linear-gradient ở đỉnh màn hình */
+  /* Vùng trồng trên mobile: khung cố định tràn 100% viewport giống hệt màn hình Xem bản đồ (.pt-mapmodal-fullscreen),
+     hòa tan hộp .app-header và chuyển toàn bộ nút nổi cạnh trên sang position: absolute để iOS Safari (WKScrollPocket / FixedContainerEdges)
+     không tìm thấy phần tử position: fixed nào ở đỉnh màn hình và tuyệt đối không dựng dải mờ linear-gradient */
   html:has(.app-shell.is-zones),
   html:has(.app-shell.is-zones) body {
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     overscroll-behavior: none;
     overflow: hidden !important;
   }
@@ -715,32 +712,16 @@
     background-color: #f2f1ec !important;
   }
 
-  body:not(.nav-open) .app-shell.is-zones .app-header {
-    position: static !important;
-    width: 0 !important;
-    height: 0 !important;
+  .app-shell.is-zones {
+    position: fixed !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
     min-height: 0 !important;
     padding: 0 !important;
-    overflow: visible !important;
-    background: none !important;
-  }
-
-  body:not(.nav-open) .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle) {
-    position: fixed !important;
-    top: calc(env(safe-area-inset-top, 0px) + 6px) !important;
-    bottom: auto !important;
     margin: 0 !important;
-  }
-
-  .app-shell.is-zones {
-    position: relative;
-    width: 100%;
-    height: 100vh;
-    height: var(--app-vh, 100dvh);
-    min-height: 100vh;
-    min-height: var(--app-vh, 100dvh);
-    padding: 0 !important;
-    overflow: hidden;
+    overflow: hidden !important;
+    isolation: isolate;
     background: #15221c !important;
   }
 
@@ -748,14 +729,34 @@
     background: #f2f1ec !important;
   }
 
+  .app-shell.is-zones .app-header {
+    display: contents !important;
+  }
+
+  .app-shell.is-zones :is(.header-avatar.header-zones-back, .nav-toggle) {
+    position: absolute !important;
+    top: calc(env(safe-area-inset-top, 0px) + 9px) !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    z-index: 130 !important;
+    pointer-events: auto !important;
+  }
+
   .app-shell.is-zones .main-content,
   .app-shell.is-zones .content-area {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-width: none !important;
     padding: 0 !important;
     margin: 0 !important;
+    z-index: auto;
+  }
+
+  .app-shell.is-zones .content-area>.offline-sync-bar {
+    display: none !important;
   }
 
   .app-shell.is-zones .zones-page {
@@ -764,7 +765,7 @@
     width: 100%;
     height: 100%;
     min-height: 0;
-    z-index: 1;
+    z-index: auto;
   }
 
   .app-shell.is-zones .mobile-header-title {
@@ -783,6 +784,7 @@
     display: block;
     grid-template-columns: none;
     grid-template-rows: none;
+    z-index: auto;
   }
 
   .zones-map-area {
@@ -790,10 +792,13 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 0;
+    z-index: auto;
   }
 
   .zones-map-area .plotmap-shell {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
     margin: 0;
     border: 0;
@@ -802,7 +807,22 @@
   }
 
   .zones-map-area .plotmap-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     height: 100%;
+  }
+
+  .zones-map-area .plotmap-canvas .leaflet-container {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background: #15221c;
+  }
+
+  .zones-map-area .plotmap-shell[data-base-layer="streets"] .plotmap-canvas .leaflet-container {
+    background: #f2f1ec;
   }
 
   .zones-map-loading {
@@ -821,7 +841,7 @@
   }
 
   .zones-map-area .plotmap-mode-stack {
-    position: fixed;
+    position: absolute;
     right: max(12px, env(safe-area-inset-right, 12px));
     bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     gap: 8px;
@@ -885,7 +905,7 @@
   }
 
   .zones-map-area .plotmap-hint {
-    position: fixed;
+    position: absolute;
     top: auto;
     left: max(12px, env(safe-area-inset-left, 12px));
     right: max(12px, env(safe-area-inset-right, 12px));
@@ -902,7 +922,7 @@
 
   /* Bottom sheet: tổng quan / chi tiết vùng / danh sách thửa */
   .zones-sheet-backdrop {
-    position: fixed;
+    position: absolute;
     inset: 0;
     z-index: 675;
     overflow: hidden;
@@ -914,7 +934,7 @@
   }
 
   .zones-left-col {
-    position: fixed;
+    position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
@@ -1023,7 +1043,7 @@
     padding: 0;
   }
 
-  .sheet-head-row > .pp-close {
+  .sheet-head-row>.pp-close {
     grid-column: 2;
   }
 
@@ -1083,7 +1103,7 @@
         rgba(255, 255, 255, 0) 100%);
   }
 
-  body.nav-open .app-header::before {
+  body.nav-open .app-shell:not(.is-zones) .app-header::before {
     display: block !important;
     bottom: 0;
     background: #ffffff;
@@ -1289,7 +1309,7 @@
   .zones-map-area .plotmap-panel,
   .zones-map-area .plotmap-popup {
     --dock-blur-r: var(--r-lg) var(--r-lg) 0 0;
-    position: fixed;
+    position: absolute;
     top: auto;
     left: 0;
     right: 0;
@@ -1840,7 +1860,7 @@
     display: none !important;
   }
 
-  .table-wrap .news-admin-table.responsive-table tbody td.news-admin-actions-cell > .news-admin-circle-actions {
+  .table-wrap .news-admin-table.responsive-table tbody td.news-admin-actions-cell>.news-admin-circle-actions {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -2237,7 +2257,7 @@
   }
 
   .zones-map-area .plotmap-hint {
-    position: fixed;
+    position: absolute;
     top: auto;
     left: max(10px, env(safe-area-inset-left, 10px));
     right: max(10px, env(safe-area-inset-right, 10px));

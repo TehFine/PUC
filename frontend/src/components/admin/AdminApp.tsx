@@ -36,6 +36,8 @@ import { acknowledgeAdminScope, useAutoAcknowledgeAdminScope } from "@/lib/notif
 import { useRealtimeNotifications } from "@/lib/realtime-notifications";
 import { resolveValidAdminRoute, type SectionId } from "@/lib/route-validation";
 import { INTRO_PATH } from "@/lib/routes";
+import { syncViewportTopSurfaceColor } from "@/lib/popup-motion";
+import { resetLockedScrollPosition } from "@/lib/scroll-lock";
 import "@/components/portal/portal.css";
 
 const TabLoading = () => (
@@ -193,6 +195,21 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   }, [active]);
 
   useEffect(() => {
+    if (status !== "authenticated" || isFarmer || typeof window === "undefined") return;
+    if (active === "zones") {
+      resetLockedScrollPosition(0, 0);
+    }
+    syncViewportTopSurfaceColor(true);
+    const raf = window.requestAnimationFrame(() => {
+      if (active === "zones") {
+        resetLockedScrollPosition(0, 0);
+      }
+      syncViewportTopSurfaceColor(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [status, isFarmer, active]);
+
+  useEffect(() => {
     if (status === "anonymous") {
       if (hasPendingServerLogout()) return;
       if (typeof window !== "undefined" && window.location.pathname.startsWith("/admin")) {
@@ -277,7 +294,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
             setLastNonZones(nextParsed.section);
           }
         });
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+        resetLockedScrollPosition(0, 0);
       }
     };
     window.addEventListener(PUC_URL_SYNC_EVENT, onSync);
@@ -319,7 +336,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
           setLastNonZones(id);
         }
       });
-      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      resetLockedScrollPosition(0, 0);
     },
     [activeUserId],
   );
