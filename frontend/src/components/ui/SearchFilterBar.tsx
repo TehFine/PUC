@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
+import { DoneIcon, Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
 
 export interface SearchFilterOption {
   value: string;
@@ -139,7 +139,8 @@ export function SearchFilterBar({
                 className="btn btn-primary"
                 onFallbackClose={() => setFilterOpen(false)}
               >
-                Xong
+                <DoneIcon size={15} aria-hidden="true" />
+                <span>Xong</span>
               </ModalDismissButton>
             </>
           }

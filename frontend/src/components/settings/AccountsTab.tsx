@@ -9,7 +9,7 @@ import Pagination from "@/components/admin/shared/Pagination";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { Modal } from "@/components/ui/Modal";
-import { AddIcon, EditIcon, LogoutIcon, UndoIcon, VoteIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, UndoIcon, UnpublishIcon, VoteIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
@@ -258,8 +258,8 @@ export default function AccountsTab() {
           width={560}
           footer={
             pendingReqByAccountId.has(Number(viewing.id)) ||
-            (canDeleteAccount && Number(viewing.id) !== Number(currentUser?.id)) ||
-            canUpdateAccount ? (
+              (canDeleteAccount && Number(viewing.id) !== Number(currentUser?.id)) ||
+              canUpdateAccount ? (
               <>
                 {pendingReqByAccountId.has(Number(viewing.id)) ? (
                   <button
@@ -400,7 +400,7 @@ export default function AccountsTab() {
                   className="btn btn-danger is-lock-danger account-detail-sec-btn"
                   onClick={() => setRevokingAccount(viewing)}
                 >
-                  <LogoutIcon size={15} aria-hidden="true" />
+                  <UnpublishIcon size={15} aria-hidden="true" />
                   <span>Thu hồi mọi phiên</span>
                 </button>
               )}

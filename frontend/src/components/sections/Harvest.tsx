@@ -19,7 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
-import { AddIcon, EditIcon, EyeIcon, Printer, QrCode, Search, TrashIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, EyeIcon, Printer, QrCode, Search, TrashIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -864,7 +864,8 @@ export default function Harvest() {
                         </button>
                         {s.status === "active" && canUpdateStamps && (
                           <button type="button" className="btn btn-danger btn-sm" onClick={() => setRevokingAllocation(s)}>
-                            Thu hồi
+                            <UnpublishIcon size={14} aria-hidden="true" />
+                            <span>Thu hồi</span>
                           </button>
                         )}
                       </div>

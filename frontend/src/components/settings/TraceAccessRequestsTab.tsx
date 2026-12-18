@@ -14,7 +14,7 @@ import {
 import Pagination from "@/components/admin/shared/Pagination";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon, CancelIcon, EyeIcon, QrCode } from "@/components/ui/PublicIcon";
+import { AcceptIcon, CancelIcon, EyeIcon, QrCode, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { SelectField, TextAreaField } from "@/components/ui/form/fields";
@@ -516,7 +516,8 @@ export default function TraceAccessRequestsTab({
                     disabled={anyPendingAction}
                     onClick={() => setConfirmingRevoke(true)}
                   >
-                    Thu hồi quyền
+                    <UnpublishIcon size={15} aria-hidden="true" />
+                    <span>Thu hồi quyền</span>
                   </button>
                 )}
 
@@ -537,7 +538,8 @@ export default function TraceAccessRequestsTab({
                       disabled={anyPendingAction}
                       onClick={() => void handleRevoke(viewing)}
                     >
-                      {revokeMut.pending ? "Đang thu hồi..." : "Xác nhận thu hồi"}
+                      <UnpublishIcon size={15} aria-hidden="true" />
+                      <span>{revokeMut.pending ? "Đang thu hồi..." : "Xác nhận thu hồi"}</span>
                     </button>
                   </>
                 )}
