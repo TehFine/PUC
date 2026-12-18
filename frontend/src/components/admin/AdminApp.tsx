@@ -60,7 +60,7 @@ const Zones = dynamic(() => lazyChunk(() => import("@/components/sections/Zones"
   ssr: false,
   loading: () => <MapSkeleton />,
 });
-const NewsAdmin = dynamic(() => lazyChunk(() => import("@/components/sections/NewsAdmin")), { ssr: false, loading: TabLoading });
+const Communications = dynamic(() => lazyChunk(() => import("@/components/sections/Communications")), { ssr: false, loading: TabLoading });
 const Reports = dynamic(() => lazyChunk(() => import("@/components/sections/Reports")), { ssr: false, loading: TabLoading });
 
 const SECTION_TITLES: Record<SectionId, string> = {
@@ -74,7 +74,7 @@ const SECTION_TITLES: Record<SectionId, string> = {
   reports: "Báo cáo",
   catalog: "Danh mục",
   system: "Hệ thống",
-  news: "Bản tin",
+  news: "Truyền thông",
 };
 
 const SECTION_RESOURCE: Record<SectionId, string> = {
@@ -167,6 +167,9 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
       }
       if (sec === "approval") {
         return can("approvals", "read") || can("registrations", "read");
+      }
+      if (sec === "news") {
+        return can("news", "read") || can("system-alerts", "read");
       }
       const res = SECTION_RESOURCE[sec];
       return !res || can(res, "read");
@@ -416,7 +419,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
       case "system":
         return <SystemSettings />;
       case "news":
-        return <NewsAdmin />;
+        return <Communications />;
     }
   };
 

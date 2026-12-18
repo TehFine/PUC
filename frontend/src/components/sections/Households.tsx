@@ -13,7 +13,7 @@ import { HOUSEHOLD_STATUS, optionsOf } from "@/components/admin/shared/labels";
 import { useVillageOptions } from "@/components/admin/shared/options";
 import { useDebounced } from "@/components/admin/shared/use-debounced";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { AddIcon, AnnounceIcon } from "@/components/ui/PublicIcon";
+import { AddIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { ALL_ZONES_THEME, getZoneColor, KNOWN_ZONES } from "@/components/zones/zone-data";
 import {
@@ -25,10 +25,6 @@ import { lazyChunk } from "@/lib/lazy-chunk";
 import type { DeletionRequestRecord } from "@/types/accounts";
 import type { HouseholdRecord } from "@/types/households";
 
-const BroadcastNoticeModal = dynamic(
-  () => lazyChunk(() => import("@/components/admin/households/BroadcastNoticeModal")),
-  { ssr: false },
-);
 const HouseholdAccountModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdAccountModal")), { ssr: false });
 const HouseholdDetailModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdDetailModal")), { ssr: false });
 const HouseholdFormModal = dynamic(() => lazyChunk(() => import("@/components/admin/households/HouseholdFormModal")), { ssr: false });
@@ -68,7 +64,6 @@ export default function Households() {
   const canUpdate = can("households", "update");
   const canDelete = can("households", "delete");
   const canReadDeletionRequests = can("deletion-requests", "read");
-  const canBroadcastNotice = can("system-alerts", "create");
 
   const [search, setSearch] = useState("");
   const [zoneFilter, setZoneFilter] = usePersistedState("admin:households:zone", "");
@@ -112,7 +107,6 @@ export default function Households() {
     list.loading,
   );
   const [deleting, setDeleting] = useState<HouseholdRecord | null>(null);
-  const [broadcasting, setBroadcasting] = useState(false);
 
   const pendingDelList = useApiList<DeletionRequestRecord>(
     canReadDeletionRequests ? "deletion-requests" : null,
@@ -133,21 +127,13 @@ export default function Households() {
 
   return (
     <>
-      {(canCreate || canBroadcastNotice) && (
+      {canCreate && (
         <div className="page-header">
           <div className="header-actions">
-            {canBroadcastNotice && (
-              <button type="button" className="btn btn-outline" onClick={() => setBroadcasting(true)}>
-                <AnnounceIcon size={15} aria-hidden="true" />
-                <span>Thông báo toàn hộ</span>
-              </button>
-            )}
-            {canCreate && (
-              <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm hộ mới</span>
-              </button>
-            )}
+            <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+              <AddIcon size={15} aria-hidden="true" />
+              <span>Thêm hộ mới</span>
+            </button>
           </div>
         </div>
       )}
@@ -372,10 +358,6 @@ export default function Households() {
             void list.refresh();
           }}
         />
-      )}
-
-      {broadcasting && (
-        <BroadcastNoticeModal onClose={() => setBroadcasting(false)} />
       )}
     </>
   );

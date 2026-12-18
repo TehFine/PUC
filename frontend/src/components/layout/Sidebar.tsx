@@ -185,8 +185,8 @@ export default function Sidebar({ active, onNavigate }: Props) {
       },
       {
         id: "news",
-        label: "Bản tin",
-        desc: "Thông báo và tin tức",
+        label: "Truyền thông",
+        desc: "Bản tin và thông báo",
         iconSrc: "/newspaper.png",
         resource: "news",
       },
@@ -215,6 +215,9 @@ export default function Sidebar({ active, onNavigate }: Props) {
     }
     if (item.id === "approval") {
       return can("approvals", "read") || can("registrations", "read");
+    }
+    if (item.id === "news") {
+      return can("news", "read") || can("system-alerts", "read");
     }
     return can(item.resource, "read");
   };
