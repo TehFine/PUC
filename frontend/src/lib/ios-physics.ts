@@ -123,6 +123,7 @@ const HORIZONTAL_DOCK_SELECTOR = [
   ".pt-notif-filter-group",
   ".tr-tier-switch",
   ".batch-qr-type-switch",
+  ".format-btns",
   ".plotmap-zoom",
   ".table-wrap",
   "[role='tablist']",

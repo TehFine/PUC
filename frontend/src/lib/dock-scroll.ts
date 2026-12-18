@@ -12,13 +12,14 @@ const DOCK_SELECTOR = [
   ".pt-notif-filter-group",
   ".tr-tier-switch",
   ".batch-qr-type-switch",
+  ".format-btns",
   ".auth-mode-tabs",
   ".pt-mapmodal-layer-track",
   "[role='tablist']",
 ].join(", ");
 
 const ACTIVE_ITEM_SELECTOR =
-  '[aria-selected="true"], [aria-current="page"], [aria-pressed="true"], button.active, button.is-active, .tab-btn.active, .sheet-tab.active, .pt-tab.active, .pt-pest-filter-chip.is-active';
+  '[aria-selected="true"], [aria-current="page"], [aria-pressed="true"], button.active, button.is-active, .tab-btn.active, .fmt-btn.active, .sheet-tab.active, .pt-tab.active, .pt-pest-filter-chip.is-active';
 
 const recentScrollCommand = new WeakMap<HTMLElement, { target: number; at: number }>();
 

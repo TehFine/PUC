@@ -12,6 +12,7 @@ import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
+import { useAutoCenterDock } from "@/lib/dock-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { useLiveDataSyncTick } from "@/lib/realtime-notifications";
 import type { HouseholdDto } from "@/types/api";
@@ -139,6 +140,9 @@ export default function Reports() {
     "household-logbook",
     (v): v is DiaryReportScope =>
       v === "household-logbook" || v === "journal" || v === "spray",
+  );
+  const diaryScopeDockRef = useAutoCenterDock<HTMLDivElement>(
+    `${selectedReport?.id ?? ""}:${diaryScope}`,
   );
   const [from, setFrom] = usePersistedState<string>("admin:reports:from", "");
   const [to, setTo] = usePersistedState<string>("admin:reports:to-v2", "");
@@ -470,18 +474,28 @@ export default function Reports() {
         >
           {isUnifiedDiaryCard && (
             <div className="form-group">
-              <label>Loại dữ liệu</label>
-              <div className="format-btns is-three">
-                {DIARY_SCOPE_OPTIONS.map((opt) => (
-                  <button
-                    key={opt.scope}
-                    type="button"
-                    className={`fmt-btn ${diaryScope === opt.scope ? "active" : ""}`}
-                    onClick={() => setDiaryScope(opt.scope)}
-                  >
-                    {opt.buttonLabel}
-                  </button>
-                ))}
+              <label id="report-diary-scope-label">Loại dữ liệu</label>
+              <div
+                ref={diaryScopeDockRef}
+                className="format-btns"
+                role="tablist"
+                aria-labelledby="report-diary-scope-label"
+              >
+                {DIARY_SCOPE_OPTIONS.map((opt) => {
+                  const isActive = diaryScope === opt.scope;
+                  return (
+                    <button
+                      key={opt.scope}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`fmt-btn ${isActive ? "active" : ""}`}
+                      onClick={() => setDiaryScope(opt.scope)}
+                    >
+                      {opt.buttonLabel}
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

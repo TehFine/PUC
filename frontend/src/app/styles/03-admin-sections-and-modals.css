@@ -2818,8 +2818,9 @@ select.form-input {
 }
 
 .format-btns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
   gap: 2px;
   padding: 3px;
   border-radius: calc(var(--r-btn-sm) + 3px);
@@ -2827,32 +2828,29 @@ select.form-input {
   border: none;
   outline: none;
   width: 100%;
+  max-width: 100%;
   box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 
-.format-btns.is-three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-@media (max-width: 479px) {
-  .format-btns.is-three {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .format-btns.is-three > .fmt-btn:first-child {
-    grid-column: 1 / -1;
-  }
+.format-btns::-webkit-scrollbar {
+  display: none;
 }
 
 .fmt-btn {
-  width: 100%;
-  min-width: 0;
+  flex: 1 0 auto;
+  width: auto;
+  min-width: max-content;
   margin: 0;
-  min-height: 38px;
-  padding: 8px 16px;
+  height: 36px;
+  min-height: 36px;
+  padding: 6px 14px;
   border-radius: var(--r-btn-sm);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25;
   cursor: pointer;
   border: none;
@@ -2865,18 +2863,11 @@ select.form-input {
   justify-content: center;
   text-align: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  user-select: none;
   box-shadow: none;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
-}
-
-@media (max-width: 400px) {
-  .fmt-btn {
-    padding: 7px 10px;
-    font-size: 13px;
-  }
 }
 
 .fmt-btn:focus,
