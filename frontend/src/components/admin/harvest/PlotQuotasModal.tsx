@@ -183,6 +183,7 @@ export default function PlotQuotasModal({
         )}
 
         <SearchFilterBar
+          collapseSearchOnMobile={false}
           value={q}
           onChange={setQ}
           placeholder="Tìm mã thửa, tên hộ, mã vùng…"

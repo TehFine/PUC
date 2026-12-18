@@ -125,20 +125,23 @@ export default function Households() {
     return map;
   }, [pendingDelList.rows]);
 
+  const createButton = canCreate ? (
+    <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+      <AddIcon size={15} aria-hidden="true" />
+      <span>Thêm hộ mới</span>
+    </button>
+  ) : null;
+
   return (
     <>
       {canCreate && (
-        <div className="page-header">
-          <div className="header-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm hộ mới</span>
-            </button>
-          </div>
+        <div className="page-header puc-sfb-desktop-header">
+          <div className="header-actions">{createButton}</div>
         </div>
       )}
 
       <SearchFilterBar
+        leading={createButton}
         value={search}
         onChange={(next) => {
           setSearch(next);

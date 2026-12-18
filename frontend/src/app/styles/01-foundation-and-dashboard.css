@@ -3467,3 +3467,69 @@ input[type="date"].filter-select {
   flex-shrink: 0;
 }
 
+
+/* Thanh tìm kiếm thu gọn trên điện thoại: nút hành động chính bên trái, kính lúp và bộ lọc bên phải */
+.puc-sfb-leading,
+.puc-sfb-search-btn,
+.puc-sfb-collapse-btn {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .page-header.puc-sfb-desktop-header {
+    display: none !important;
+  }
+
+  .puc-sfb.is-collapsible {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  .puc-sfb.is-collapsible:not(.is-search-open) .puc-sfb-trailing {
+    order: -1;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .puc-sfb.is-collapsible .puc-sfb-trailing > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+  }
+
+  .puc-sfb.is-collapsible.is-search-open .puc-sfb-trailing {
+    display: none;
+  }
+
+  .puc-sfb.is-collapsible:not(.is-search-open) .puc-sfb-box {
+    display: none;
+  }
+
+  .puc-sfb.is-collapsible:not(.is-search-open) .puc-sfb-leading {
+    display: flex;
+    order: -1;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .puc-sfb.is-collapsible .puc-sfb-leading > .btn {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .puc-sfb.is-collapsible:not(.is-search-open) .puc-sfb-search-btn {
+    display: inline-flex;
+  }
+
+  .puc-sfb.is-collapsible.is-search-open .puc-sfb-filter-btn:not(.puc-sfb-collapse-btn),
+  .puc-sfb.is-collapsible.is-search-open .puc-sfb-clear {
+    display: none;
+  }
+
+  .puc-sfb.is-collapsible.is-search-open .puc-sfb-collapse-btn {
+    display: inline-flex;
+  }
+}

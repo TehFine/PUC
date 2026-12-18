@@ -63,16 +63,18 @@ export default function NewsAdmin() {
     if (hasFilter) void filteredNews.refresh();
   };
 
+  const createButton = canCreateNews ? (
+    <button type="button" className="btn btn-primary" onClick={() => setEditingArticle("new")}>
+      <AddIcon size={15} aria-hidden="true" />
+      <span>Đăng tin mới</span>
+    </button>
+  ) : null;
+
   return (
     <>
       {canCreateNews && (
-        <div className="page-header">
-          <div className="header-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setEditingArticle("new")}>
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Đăng tin mới</span>
-            </button>
-          </div>
+        <div className="page-header puc-sfb-desktop-header">
+          <div className="header-actions">{createButton}</div>
         </div>
       )}
 
@@ -80,6 +82,7 @@ export default function NewsAdmin() {
       <SearchFilterBar
         value={search}
         onChange={setSearch}
+        leading={createButton}
         placeholder="Tìm tiêu đề, tác giả, tóm tắt…"
         filterModalTitle="Lọc bài viết"
         filters={[

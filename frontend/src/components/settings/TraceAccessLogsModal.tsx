@@ -37,6 +37,7 @@ export default function TraceAccessLogsModal({
       width={860}
     >
       <SearchFilterBar
+          collapseSearchOnMobile={false}
         value={q}
         onChange={setQ}
         placeholder="Tìm mã lô, họ tên, tài khoản…"

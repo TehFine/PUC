@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
 import { DoneIcon, Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
@@ -28,6 +28,10 @@ export interface SearchFilterBarProps {
   filters?: SearchFilterField[];
   filterModalTitle?: string;
   trailing?: ReactNode;
+  /** Nút hành động chính: trên điện thoại nằm bên trái và kéo dài tới sát nút kính lúp, nút lọc. */
+  leading?: ReactNode;
+  /** Trên điện thoại thu ô tìm kiếm thành nút kính lúp, bấm vào mới mở ô nhập (mặc định bật khi có bộ lọc). */
+  collapseSearchOnMobile?: boolean;
   compact?: boolean;
   className?: string;
 }
@@ -40,14 +44,24 @@ export function SearchFilterBar({
   filters,
   filterModalTitle = "Bộ lọc",
   trailing,
+  leading,
+  collapseSearchOnMobile,
   compact = false,
   className = "",
 }: SearchFilterBarProps) {
   const [filterOpen, setFilterOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const baseId = useId();
+  const isSearchExpanded = searchOpen || value.length > 0;
+
+  useEffect(() => {
+    if (searchOpen) inputRef.current?.focus();
+  }, [searchOpen]);
 
   const activeFilters = filters ?? [];
   const hasFilters = activeFilters.length > 0;
+  const collapsible = collapseSearchOnMobile ?? hasFilters;
   const activeCount = activeFilters.reduce((acc, field) => {
     const def = field.defaultValue ?? "";
     return field.value !== def ? acc + 1 : acc;
@@ -59,14 +73,24 @@ export function SearchFilterBar({
   return (
     <>
       <div
-        className={`puc-sfb ${compact ? "is-compact" : ""} ${className}`.trim()}
+        className={[
+          "puc-sfb",
+          compact ? "is-compact" : "",
+          collapsible ? "is-collapsible" : "",
+          collapsible && isSearchExpanded ? "is-search-open" : "",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
+        {leading ? <div className="puc-sfb-leading">{leading}</div> : null}
         <div className="puc-sfb-box">
           <Search
             className="puc-sfb-icon"
             aria-hidden="true"
           />
           <input
+            ref={inputRef}
             type="text"
             className={`puc-sfb-input ${value ? "has-value" : ""}`.trim()}
             placeholder={placeholder}
@@ -88,6 +112,30 @@ export function SearchFilterBar({
             </button>
           ) : null}
         </div>
+
+        {collapsible ? (
+          <>
+            <button
+              type="button"
+              className="puc-sfb-filter-btn puc-sfb-search-btn"
+              onClick={() => setSearchOpen(true)}
+              aria-label={ariaLabel ?? placeholder}
+            >
+              <Search className="puc-sfb-filter-icon" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="puc-sfb-filter-btn puc-sfb-collapse-btn"
+              onClick={() => {
+                onChange("");
+                setSearchOpen(false);
+              }}
+              aria-label="Đóng tìm kiếm"
+            >
+              <CloseCircleIcon size={18} />
+            </button>
+          </>
+        ) : null}
 
         {hasFilters ? (
           <button
