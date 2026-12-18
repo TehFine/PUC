@@ -2,8 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { AddIcon, EditIcon, EyeIcon, Search, TrashIcon } from "@/components/ui/PublicIcon";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { AddIcon, EditIcon, EyeIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import CatalogToolbar from "@/components/admin/catalog/CatalogToolbar";
 import ConfirmAction from "@/components/admin/catalog/ConfirmAction";
 import { formatVn } from "@/components/admin/catalog/form-utils";
 import { FERTILIZER_CATEGORY, FERTILIZER_STATUS, PESTICIDE_STATUS, VARIETY_CATEGORY, VARIETY_STATUS } from "@/components/admin/catalog/labels";
@@ -426,69 +426,35 @@ export default function Catalog() {
       {/* 1. THUỐC BVTV */}
       {tab === "pesticide" && (
         <div className="pt-pest-wrap">
-          <div className="admin-catalog-top">
-            <div className="pt-pest-search-box">
-              <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-              <input
-                className="pt-pest-search-input"
-                type="search"
-                placeholder="Tìm tên thuốc, hoạt chất, hãng…"
-                value={pestQ}
-                onChange={(e) => setPestQ(e.target.value)}
-                aria-label="Tìm kiếm thuốc bảo vệ thực vật"
-              />
-              {pestQ && (
-                <button
-                  type="button"
-                  className="pt-pest-search-clear"
-                  onClick={() => setPestQ("")}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                >
-                  <CloseCircleIcon size={18} />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setEditingPesticide("new")}
-            >
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm thuốc</span>
-            </button>
-          </div>
-
-          <div className="pt-pest-filter-bar" role="tablist" aria-label="Lọc theo trạng thái thuốc">
-            <button
-              type="button"
-              className={`pt-pest-filter-chip ${pestStatus === "all" ? "is-active" : ""}`}
-              onClick={() => setPestStatus("all")}
-            >
-              Tất cả <span className="pt-pest-filter-count">{pestCounts.all}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-allowed ${pestStatus === "allowed" ? "is-active" : ""}`}
-              onClick={() => setPestStatus("allowed")}
-            >
-              Được phép <span className="pt-pest-filter-count">{pestCounts.allowed}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-restricted ${pestStatus === "restricted" ? "is-active" : ""}`}
-              onClick={() => setPestStatus("restricted")}
-            >
-              Hạn chế <span className="pt-pest-filter-count">{pestCounts.restricted}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-banned ${pestStatus === "banned" ? "is-active" : ""}`}
-              onClick={() => setPestStatus("banned")}
-            >
-              Bị cấm <span className="pt-pest-filter-count">{pestCounts.banned}</span>
-            </button>
-          </div>
+          <CatalogToolbar
+            query={pestQ}
+            onQueryChange={setPestQ}
+            placeholder="Tìm tên thuốc, hoạt chất, hãng…"
+            searchAriaLabel="Tìm kiếm thuốc bảo vệ thực vật"
+            filter={{
+              title: "Lọc thuốc BVTV",
+              ariaLabel: "Lọc theo trạng thái thuốc",
+              value: pestStatus,
+              allValue: "all",
+              onChange: setPestStatus,
+              options: [
+                { value: "all", label: "Tất cả", count: pestCounts.all },
+                { value: "allowed", label: "Được phép", count: pestCounts.allowed, tone: "is-allowed" },
+                { value: "restricted", label: "Hạn chế", count: pestCounts.restricted, tone: "is-restricted" },
+                { value: "banned", label: "Bị cấm", count: pestCounts.banned, tone: "is-banned" },
+              ],
+            }}
+            action={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditingPesticide("new")}
+              >
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm thuốc</span>
+              </button>
+            }
+          />
 
           <BlockState
             loading={pesticides.loading}
@@ -596,83 +562,37 @@ export default function Catalog() {
       {/* 2. PHÂN BÓN */}
       {tab === "fertilizer" && (
         <div className="pt-pest-wrap">
-          <div className="admin-catalog-top">
-            <div className="pt-pest-search-box">
-              <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-              <input
-                className="pt-pest-search-input"
-                type="search"
-                placeholder="Tìm tên phân bón, thành phần, hãng…"
-                value={fertQ}
-                onChange={(e) => setFertQ(e.target.value)}
-                aria-label="Tìm kiếm phân bón"
-              />
-              {fertQ && (
-                <button
-                  type="button"
-                  className="pt-pest-search-clear"
-                  onClick={() => setFertQ("")}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                >
-                  <CloseCircleIcon size={18} />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setEditingFertilizer("new")}
-            >
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm phân bón</span>
-            </button>
-          </div>
-
-          <div className="pt-pest-filter-bar" role="tablist" aria-label="Lọc theo phân loại phân bón">
-            <button
-              type="button"
-              className={`pt-pest-filter-chip ${fertCategory === "all" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("all")}
-            >
-              Tất cả <span className="pt-pest-filter-count">{fertCounts.all}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-organic ${fertCategory === "organic" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("organic")}
-            >
-              Hữu cơ vi sinh <span className="pt-pest-filter-count">{fertCounts.organic}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-npk ${fertCategory === "npk" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("npk")}
-            >
-              NPK đa lượng <span className="pt-pest-filter-count">{fertCounts.npk}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-foliar ${fertCategory === "foliar" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("foliar")}
-            >
-              Trung vi lượng <span className="pt-pest-filter-count">{fertCounts.foliar}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-organic ${fertCategory === "microbial" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("microbial")}
-            >
-              Cải tạo rễ <span className="pt-pest-filter-count">{fertCounts.microbial}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-warning ${fertCategory === "restricted" ? "is-active" : ""}`}
-              onClick={() => setFertCategory("restricted")}
-            >
-              Kiểm soát Clo <span className="pt-pest-filter-count">{fertCounts.restricted}</span>
-            </button>
-          </div>
+          <CatalogToolbar
+            query={fertQ}
+            onQueryChange={setFertQ}
+            placeholder="Tìm tên phân bón, thành phần, hãng…"
+            searchAriaLabel="Tìm kiếm phân bón"
+            filter={{
+              title: "Lọc phân bón",
+              ariaLabel: "Lọc theo phân loại phân bón",
+              value: fertCategory,
+              allValue: "all",
+              onChange: setFertCategory,
+              options: [
+                { value: "all", label: "Tất cả", count: fertCounts.all },
+                { value: "organic", label: "Hữu cơ vi sinh", count: fertCounts.organic, tone: "is-organic" },
+                { value: "npk", label: "NPK đa lượng", count: fertCounts.npk, tone: "is-npk" },
+                { value: "foliar", label: "Trung vi lượng", count: fertCounts.foliar, tone: "is-foliar" },
+                { value: "microbial", label: "Cải tạo rễ", count: fertCounts.microbial, tone: "is-organic" },
+                { value: "restricted", label: "Kiểm soát Clo", count: fertCounts.restricted, tone: "is-warning" },
+              ],
+            }}
+            action={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditingFertilizer("new")}
+              >
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm phân bón</span>
+              </button>
+            }
+          />
 
           <BlockState
             loading={fertilizers.loading}
@@ -783,76 +703,36 @@ export default function Catalog() {
       {/* 3. GIỐNG SẦU RIÊNG */}
       {tab === "variety" && (
         <div className="pt-pest-wrap">
-          <div className="admin-catalog-top">
-            <div className="pt-pest-search-box">
-              <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-              <input
-                className="pt-pest-search-input"
-                type="search"
-                placeholder="Tìm tên giống, xuất xứ, đặc tính…"
-                value={varQ}
-                onChange={(e) => setVarQ(e.target.value)}
-                aria-label="Tìm kiếm giống sầu riêng"
-              />
-              {varQ && (
-                <button
-                  type="button"
-                  className="pt-pest-search-clear"
-                  onClick={() => setVarQ("")}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                >
-                  <CloseCircleIcon size={18} />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setEditingVariety("new")}
-            >
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm giống cây</span>
-            </button>
-          </div>
-
-          <div className="pt-pest-filter-bar" role="tablist" aria-label="Lọc theo phân loại giống sầu riêng">
-            <button
-              type="button"
-              className={`pt-pest-filter-chip ${varCategory === "all" ? "is-active" : ""}`}
-              onClick={() => setVarCategory("all")}
-            >
-              Tất cả <span className="pt-pest-filter-count">{varCounts.all}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-export ${varCategory === "export" ? "is-active" : ""}`}
-              onClick={() => setVarCategory("export")}
-            >
-              Xuất khẩu chủ lực <span className="pt-pest-filter-count">{varCounts.export}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-native ${varCategory === "native" ? "is-active" : ""}`}
-              onClick={() => setVarCategory("native")}
-            >
-              Bản địa chất lượng <span className="pt-pest-filter-count">{varCounts.native}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-premium ${varCategory === "premium" ? "is-active" : ""}`}
-              onClick={() => setVarCategory("premium")}
-            >
-              Nhập khẩu cao cấp <span className="pt-pest-filter-count">{varCounts.premium}</span>
-            </button>
-            <button
-              type="button"
-              className={`pt-pest-filter-chip is-new ${varCategory === "new" ? "is-active" : ""}`}
-              onClick={() => setVarCategory("new")}
-            >
-              Giống mới tiềm năng <span className="pt-pest-filter-count">{varCounts.new}</span>
-            </button>
-          </div>
+          <CatalogToolbar
+            query={varQ}
+            onQueryChange={setVarQ}
+            placeholder="Tìm tên giống, xuất xứ, đặc tính…"
+            searchAriaLabel="Tìm kiếm giống sầu riêng"
+            filter={{
+              title: "Lọc giống cây",
+              ariaLabel: "Lọc theo phân loại giống sầu riêng",
+              value: varCategory,
+              allValue: "all",
+              onChange: setVarCategory,
+              options: [
+                { value: "all", label: "Tất cả", count: varCounts.all },
+                { value: "export", label: "Xuất khẩu chủ lực", count: varCounts.export, tone: "is-export" },
+                { value: "native", label: "Bản địa chất lượng", count: varCounts.native, tone: "is-native" },
+                { value: "premium", label: "Nhập khẩu cao cấp", count: varCounts.premium, tone: "is-premium" },
+                { value: "new", label: "Giống mới tiềm năng", count: varCounts.new, tone: "is-new" },
+              ],
+            }}
+            action={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditingVariety("new")}
+              >
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm giống cây</span>
+              </button>
+            }
+          />
 
           <BlockState
             loading={varieties.loading}
@@ -957,38 +837,22 @@ export default function Catalog() {
       {/* 4. THÔN / TỔ */}
       {tab === "village" && (
         <div className="pt-pest-wrap">
-          <div className="admin-catalog-top">
-            <div className="pt-pest-search-box">
-              <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-              <input
-                className="pt-pest-search-input"
-                type="search"
-                placeholder="Tìm tên thôn, trưởng thôn…"
-                value={vilQ}
-                onChange={(e) => setVilQ(e.target.value)}
-                aria-label="Tìm kiếm thôn tổ"
-              />
-              {vilQ && (
-                <button
-                  type="button"
-                  className="pt-pest-search-clear"
-                  onClick={() => setVilQ("")}
-                  aria-label="Xóa từ khóa tìm kiếm"
-                >
-                  <CloseCircleIcon size={18} />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setEditingVillage("new")}
-            >
-              <AddIcon size={15} aria-hidden="true" />
-              <span>Thêm thôn, tổ</span>
-            </button>
-          </div>
+          <CatalogToolbar
+            query={vilQ}
+            onQueryChange={setVilQ}
+            placeholder="Tìm tên thôn, trưởng thôn…"
+            searchAriaLabel="Tìm kiếm thôn tổ"
+            action={
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setEditingVillage("new")}
+              >
+                <AddIcon size={15} aria-hidden="true" />
+                <span>Thêm thôn, tổ</span>
+              </button>
+            }
+          />
 
           <BlockState
             loading={villages.loading}

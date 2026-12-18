@@ -3717,3 +3717,105 @@ html[data-perf="lite"] .zone-legend-item.is-active {
     grid-template-columns: 1fr;
   }
 }
+/* Thanh công cụ danh mục: nút kính lúp và nút lọc chỉ hiện trên điện thoại */
+.catalog-tool-group,
+.catalog-search-collapse-btn {
+  display: none;
+}
+
+.catalog-filter-options {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #8b938f;
+  font-family: var(--font-body-stack);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.catalog-filter-option:last-child {
+  border-bottom: 0;
+}
+
+.catalog-filter-option.is-active {
+  color: #121212;
+  font-weight: 700;
+}
+
+.catalog-filter-option-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.catalog-filter-option-count {
+  flex: none;
+  color: #5f6d66;
+  font-size: 13.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.catalog-filter-option-check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  color: #14372f;
+}
+
+@media (max-width: 640px) {
+  #section-catalog .admin-catalog-top {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #section-catalog .admin-catalog-top .catalog-tool-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+  }
+
+  #section-catalog .admin-catalog-top:not(.is-search-open) .pt-pest-search-box {
+    display: none;
+  }
+
+  #section-catalog .admin-catalog-top.is-search-open .pt-pest-search-box {
+    flex: 1 1 auto;
+  }
+
+  #section-catalog .admin-catalog-top.is-search-open .catalog-tool-group,
+  #section-catalog .admin-catalog-top.is-search-open > .btn,
+  #section-catalog .admin-catalog-top.is-search-open .pt-pest-search-clear {
+    display: none;
+  }
+
+  #section-catalog .admin-catalog-top.is-search-open .catalog-search-collapse-btn {
+    display: inline-flex;
+  }
+
+  #section-catalog .catalog-chip-bar {
+    display: none;
+  }
+}
