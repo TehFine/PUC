@@ -303,9 +303,9 @@ export default function DeletionRequestsTab({
             (viewing.status === "pending" &&
               isDeputyReviewer &&
               Number(viewing.requestedBy) !== Number(user?.id)) ||
-            (viewing.status === "pending" &&
-              !isDeputyReviewer &&
-              (Number(viewing.requestedBy) === Number(user?.id) || user?.role === "admin")) ? (
+              (viewing.status === "pending" &&
+                !isDeputyReviewer &&
+                (Number(viewing.requestedBy) === Number(user?.id) || user?.role === "admin")) ? (
               <>
                 {viewing.status === "pending" &&
                   isDeputyReviewer &&

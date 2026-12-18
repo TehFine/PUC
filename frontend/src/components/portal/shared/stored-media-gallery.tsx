@@ -8,7 +8,7 @@ import {
   AUTH_SCOPE_CHANGED_EVENT,
 } from "@/lib/api-client";
 import { usePersistedState } from "@/lib/back-navigation";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { ArrowLeft, ForwardIcon, PublicIcon } from "@/components/ui/PublicIcon";
 import { isDeviceOfflineNow } from "@/lib/offline-sync";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
@@ -705,7 +705,8 @@ export function StoredMediaGallery({
                 disabled={safeSlide <= 0}
                 onClick={() => stepSlide(-1)}
               >
-                Trước
+                <ArrowLeft size={11} aria-hidden="true" />
+                <span>Trước</span>
               </button>
               <button
                 type="button"
@@ -713,7 +714,8 @@ export function StoredMediaGallery({
                 disabled={safeSlide >= mediaItems.length - 1}
                 onClick={() => stepSlide(1)}
               >
-                Tiếp
+                <span>Tiếp</span>
+                <ForwardIcon size={11} aria-hidden="true" />
               </button>
             </div>
           </div>

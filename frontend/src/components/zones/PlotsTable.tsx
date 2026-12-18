@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
-import { EditIcon, QrCode, WritingIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, QrCode } from "@/components/ui/PublicIcon";
 import { SOURCE_BADGE, STATUS_BADGE } from "@/constants/plot-badges";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -191,7 +191,7 @@ export default function PlotsTable({
                           onClick={() => onRedrawPlot(props.code)}
                           title="Mở bản đồ vệ tinh để vẽ lại ranh giới thửa đất"
                         >
-                          <WritingIcon size={13} aria-hidden="true" />
+                          <EditIcon size={13} aria-hidden="true" />
                           <span>Vẽ lại thửa</span>
                         </button>
                       )}

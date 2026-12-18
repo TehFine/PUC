@@ -1,4 +1,6 @@
 import React from "react";
+import { buildInlineSvgStyle } from "@/lib/inline-icon-style";
+import { getInlineIconSvg } from "@/lib/inline-icons.generated";
 
 export interface DetailArrowIconProps extends React.HTMLAttributes<HTMLSpanElement> {
   size?: number | string;
@@ -6,16 +8,18 @@ export interface DetailArrowIconProps extends React.HTMLAttributes<HTMLSpanEleme
 }
 
 /**
- * Icon mũi tên mảnh dẫn vào chi tiết từng mục (không khung tròn bao ngoài).
+ * Icon mũi tên sang phải dẫn vào chi tiết từng mục (dùng vector `/forward.png`, không khung tròn bao ngoài).
  */
 export function DetailArrowIcon({
   size = 20,
-  strokeWidth = 2,
+  strokeWidth: _strokeWidth,
   className,
   style,
   ...props
 }: DetailArrowIconProps) {
+  void _strokeWidth;
   const pxSize = typeof size === "number" ? `${size}px` : size;
+  const def = getInlineIconSvg("/forward.png");
   return (
     <span
       className={className}
@@ -32,21 +36,31 @@ export function DetailArrowIcon({
       }}
       {...props}
     >
-      <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 20 20"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          d="M7.5 5L12.5 10L7.5 15"
-          stroke="currentColor"
-          strokeWidth={strokeWidth}
-          strokeLinecap="round"
-          strokeLinejoin="round"
+      {def ? (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox={def.v}
+          focusable="false"
+          aria-hidden="true"
+          style={{
+            ...buildInlineSvgStyle(def.a),
+            width: "76%",
+            height: "76%",
+          }}
+        >
+          {def.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
+        </svg>
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/forward.png"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          style={{ display: "block", width: "76%", height: "76%", objectFit: "contain" }}
         />
-      </svg>
+      )}
     </span>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeft, ForwardIcon } from "@/components/ui/PublicIcon";
+
 /** Phân trang phía server: hiển thị "x–y / tổng" và các nút trang (rút gọn bằng "…"). */
 export default function Pagination({
   page,
@@ -32,7 +34,7 @@ export default function Pagination({
       {pages > 1 && (
         <nav className="pagination" aria-label="Phân trang">
           <button type="button" className="pg-btn" disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Trang trước">
-            ‹
+            <ArrowLeft size={12} aria-hidden="true" />
           </button>
           {items.map((item, index) =>
             item === "gap" ? (
@@ -52,7 +54,7 @@ export default function Pagination({
             ),
           )}
           <button type="button" className="pg-btn" disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="Trang sau">
-            ›
+            <ForwardIcon size={12} aria-hidden="true" />
           </button>
         </nav>
       )}

@@ -11,7 +11,7 @@ import {
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
 import { Modal } from "@/components/ui/Modal";
-import { EditIcon, EyeIcon, KeyIcon, MapPin, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
+import { EditIcon, EyeIcon, MapPin, PersonIcon, QrCode, VoteIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
@@ -283,7 +283,7 @@ export default function HouseholdDetailModal({
                 className={`hh-profile-action-btn ${household.accountId ? "" : "is-primary"}`.trim()}
                 onClick={onIssueAccount}
               >
-                <KeyIcon size={14} aria-hidden="true" />
+                <PersonIcon size={14} aria-hidden="true" />
                 <span>{household.accountId ? "Cấp lại tài khoản" : "Cấp tài khoản"}</span>
               </button>
             )}

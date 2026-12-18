@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { EditIcon } from "@/components/ui/PublicIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { isConstrainedImageMemory } from "@/lib/network";
@@ -126,7 +126,7 @@ export default function DiaryTab({
             }}
             title="Ghi công việc chăm sóc hoặc phun thuốc mới"
           >
-            <PublicIcon src="/writing.png" size={16} aria-hidden="true" />
+            <EditIcon size={16} aria-hidden="true" />
             <span>Ghi nhật ký</span>
           </button>
         </div>

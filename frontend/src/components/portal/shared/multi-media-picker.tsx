@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { Camera, FolderTransferIcon, TrashIcon, VideoIcon } from "@/components/ui/PublicIcon";
+import { DiaryCameraIcon, FolderTransferIcon, TrashIcon, VideoIcon } from "@/components/ui/PublicIcon";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
@@ -810,7 +810,7 @@ export function MultiPhotoField({
               onClick={() => setLiveCameraOpen(true)}
             >
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <Camera size={30} aria-hidden="true" />
+                <DiaryCameraIcon size={30} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </button>
@@ -828,7 +828,7 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <Camera size={30} aria-hidden="true" />
+                <DiaryCameraIcon size={30} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </label>

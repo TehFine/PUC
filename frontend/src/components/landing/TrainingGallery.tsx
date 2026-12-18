@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ForwardIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { lockRootScroll } from "@/lib/scroll-lock";
 import { useStripPagination } from "./use-strip-pagination";
@@ -346,19 +347,21 @@ export default function TrainingGallery() {
           <div className="sw-training-scroll-btns" aria-label="Cuộn danh sách tập huấn">
             <button
               type="button"
-              className="eh-step-btn"
+              className="eh-step-btn is-prev"
               disabled={!canPrev}
               onClick={() => scrollByStep(-1)}
             >
-              Trước
+              <ArrowLeft size={12} className="eh-arrow-icon" aria-hidden="true" />
+              <span>Trước</span>
             </button>
             <button
               type="button"
-              className="eh-step-btn"
+              className="eh-step-btn is-next"
               disabled={!canNext}
               onClick={() => scrollByStep(1)}
             >
-              Tiếp
+              <span>Tiếp</span>
+              <ForwardIcon size={12} className="eh-arrow-icon" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -433,11 +436,13 @@ export default function TrainingGallery() {
             </div>
 
             <footer className="sw-side-foot">
-              <button type="button" className="eh-step-btn" onClick={prevDrawer}>
+              <button type="button" className="eh-step-btn is-prev" onClick={prevDrawer}>
+                <ArrowLeft size={12} className="eh-arrow-icon" aria-hidden="true" />
                 <span>Tư liệu trước</span>
               </button>
-              <button type="button" className="eh-step-btn" onClick={nextDrawer}>
+              <button type="button" className="eh-step-btn is-next" onClick={nextDrawer}>
                 <span>Tiếp</span>
+                <ForwardIcon size={12} className="eh-arrow-icon" aria-hidden="true" />
               </button>
             </footer>
           </aside>

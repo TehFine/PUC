@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { CancelIcon, KeyIcon, RefreshIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, DoneIcon, PersonIcon, RefreshIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
@@ -293,7 +293,8 @@ export default function HouseholdAccountModal({
                 onClose();
               }}
             >
-              Hoàn tất
+              <DoneIcon size={15} aria-hidden="true" />
+              <span>Hoàn tất</span>
             </button>
           </>
         }
@@ -352,7 +353,7 @@ export default function HouseholdAccountModal({
             <span>Hủy</span>
           </button>
           <button type="submit" form={formId} className="btn btn-primary" disabled={busy}>
-            <KeyIcon size={15} aria-hidden="true" />
+            <PersonIcon size={15} aria-hidden="true" />
             <span>{busy ? "Đang xử lý…" : hasExisting ? "Cấp lại tài khoản" : "Cấp tài khoản"}</span>
           </button>
         </>

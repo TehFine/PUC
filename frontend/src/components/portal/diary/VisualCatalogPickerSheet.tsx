@@ -1,8 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Search } from "@/components/ui/PublicIcon";
+import { ArrowLeft, ForwardIcon, Search } from "@/components/ui/PublicIcon";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -155,7 +154,7 @@ function VisualCatalogPickerBody({
             disabled={!canScrollLeft}
             aria-label="Cuộn sang trái"
           >
-            <ChevronLeft size={18} strokeWidth={2.2} aria-hidden="true" />
+            <ArrowLeft size={15} aria-hidden="true" />
           </button>
 
           <div
@@ -256,7 +255,7 @@ function VisualCatalogPickerBody({
             disabled={!canScrollRight}
             aria-label="Cuộn sang phải"
           >
-            <ChevronRight size={18} strokeWidth={2.2} aria-hidden="true" />
+            <ForwardIcon size={15} aria-hidden="true" />
           </button>
         </div>
       )}

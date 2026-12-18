@@ -4,7 +4,7 @@ import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { EmptyState, Field, Sheet } from "@/components/portal/ui";
 import { ConfirmDialog, ModalDismissButton } from "@/components/ui/Modal";
-import { CancelIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, DoneIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SkeletonRows } from "@/components/ui/Skeleton";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -269,7 +269,8 @@ export function TwoFactorSecuritySheet({
                 <span>{copiedCodes ? "Đã sao chép" : "Sao chép mã"}</span>
               </button>
               <ModalDismissButton className="pt-btn pt-btn-primary" onFallbackClose={onClose}>
-                Đã lưu mã
+                <DoneIcon size={15} aria-hidden="true" />
+                <span>Đã lưu mã</span>
               </ModalDismissButton>
             </div>
           </div>

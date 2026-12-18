@@ -22,6 +22,7 @@ import BlockState from "@/components/admin/shared/BlockState";
 import {
   AddIcon,
   ConfirmIcon,
+  DetailIcon,
   EditIcon,
   EyeIcon,
   RefreshIcon,
@@ -779,7 +780,8 @@ export default function Journal() {
                       </div>
                       <div className="violation-actions">
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingViolation(v)}>
-                          Chi tiết
+                          <DetailIcon size={14} aria-hidden="true" />
+                          <span>Chi tiết</span>
                         </button>
                         {canUpdateViolation && v.status === "open" && (
                           <button type="button" className="btn btn-primary btn-sm" onClick={() => setResolvingViolation(v)}>

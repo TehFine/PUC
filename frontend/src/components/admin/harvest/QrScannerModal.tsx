@@ -19,11 +19,11 @@ import { SkeletonCard, SkeletonStats } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
 import {
   Camera,
+  EditIcon,
   PdfIcon,
   QrCode,
   Search,
   FolderIcon,
-  WritingIcon,
 } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -766,7 +766,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                         }}
                         onClick={() => setMode("manual")}
                       >
-                        <WritingIcon size={14} aria-hidden="true" />
+                        <EditIcon size={14} aria-hidden="true" />
                         <span>Nhập mã</span>
                       </button>
                     </div>
@@ -853,7 +853,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   setMode("manual");
                 }}
               >
-                <WritingIcon size={15} aria-hidden="true" />
+                <EditIcon size={15} aria-hidden="true" />
                 <span>Nhập mã</span>
               </button>
               <button

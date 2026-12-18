@@ -14,7 +14,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { toast } from "@/components/ui/Toast";
 import { api, ApiError, AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT } from "@/lib/api-client";
 import { PUC_URL_SYNC_EVENT, useBackLayer } from "@/lib/back-navigation";
-import { PublicIcon } from "@/components/ui/PublicIcon";
+import { ArrowLeft, ForwardIcon, PublicIcon } from "@/components/ui/PublicIcon";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
 import { homePathFor } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -762,14 +762,16 @@ export default function LoginPage() {
                       setCustomEmailMode(false);
                     }}
                   >
-                    Quay lại danh sách
+                    <ArrowLeft size={12} aria-hidden="true" />
+                    <span>Quay lại danh sách</span>
                   </button>
                   <button
                     type="submit"
                     className="auth-google-cancel-btn is-primary"
                     disabled={googleSubmitting || !customEmail.trim()}
                   >
-                    {googleSubmitting ? "Đang xác thực…" : "Tiếp tục"}
+                    <span>{googleSubmitting ? "Đang xác thực…" : "Tiếp tục"}</span>
+                    {!googleSubmitting && <ForwardIcon size={12} aria-hidden="true" />}
                   </button>
                 </div>
               </form>

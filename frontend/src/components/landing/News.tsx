@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, ForwardIcon } from "@/components/ui/PublicIcon";
 import { useNewsArticles } from "@/lib/news-store";
 import { useBackLayer } from "@/lib/back-navigation";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -212,19 +213,21 @@ export default function News() {
           <div className="sw-training-scroll-btns" aria-label="Cuộn danh sách bản tin">
             <button
               type="button"
-              className="eh-step-btn"
+              className="eh-step-btn is-prev"
               disabled={!canPrev}
               onClick={() => scrollByStep(-1)}
             >
-              Trước
+              <ArrowLeft size={12} className="eh-arrow-icon" aria-hidden="true" />
+              <span>Trước</span>
             </button>
             <button
               type="button"
-              className="eh-step-btn"
+              className="eh-step-btn is-next"
               disabled={!canNext}
               onClick={() => scrollByStep(1)}
             >
-              Tiếp
+              <span>Tiếp</span>
+              <ForwardIcon size={12} className="eh-arrow-icon" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -310,11 +313,13 @@ export default function News() {
             </div>
 
             <footer className="sw-side-foot">
-              <button type="button" className="eh-step-btn" onClick={prevArticle}>
+              <button type="button" className="eh-step-btn is-prev" onClick={prevArticle}>
+                <ArrowLeft size={12} className="eh-arrow-icon" aria-hidden="true" />
                 <span>Bản tin trước</span>
               </button>
-              <button type="button" className="eh-step-btn" onClick={nextArticle}>
+              <button type="button" className="eh-step-btn is-next" onClick={nextArticle}>
                 <span>Tiếp</span>
+                <ForwardIcon size={12} className="eh-arrow-icon" aria-hidden="true" />
               </button>
             </footer>
           </aside>

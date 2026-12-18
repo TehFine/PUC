@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
+import { ArrowLeft, ForwardIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { lockRootScroll } from "@/lib/scroll-lock";
 
@@ -267,11 +268,13 @@ export default function CoopLegalSection() {
             </div>
 
             <footer className="sw-side-foot">
-              <button type="button" className="eh-step-btn" onClick={prevDrawer}>
+              <button type="button" className="eh-step-btn is-prev" onClick={prevDrawer}>
+                <ArrowLeft size={12} className="eh-arrow-icon" aria-hidden="true" />
                 <span>Trang trước</span>
               </button>
-              <button type="button" className="eh-step-btn" onClick={nextDrawer}>
+              <button type="button" className="eh-step-btn is-next" onClick={nextDrawer}>
                 <span>Trang tiếp</span>
+                <ForwardIcon size={12} className="eh-arrow-icon" aria-hidden="true" />
               </button>
             </footer>
           </aside>

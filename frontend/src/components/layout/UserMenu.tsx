@@ -427,7 +427,7 @@ export default function UserMenu({
                     onClick={openEditProfile}
                   >
                     <span className="pt-profile-action-icon" aria-hidden="true">
-                      <RadialPngIcon src="/update.png" size={22} />
+                      <RadialPngIcon src="/edit.png" size={22} />
                     </span>
                     <span className="pt-profile-action-title">Cập nhật hồ sơ</span>
                     <DetailArrowIcon size={20} className="pt-profile-intro-arrow" />

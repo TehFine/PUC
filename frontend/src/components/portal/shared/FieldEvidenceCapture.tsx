@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { Camera, CancelIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { Camera, CancelIcon, DoneIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { Sheet, useSheetClose } from "../ui";
 import { formatBytesCompact } from "./media";
 
@@ -532,7 +532,8 @@ function InAppCameraBody({
               }}
               disabled={capturing}
             >
-              {`Xong, ${donePhotoCount} ảnh`}
+              <DoneIcon size={16} aria-hidden="true" />
+              <span>{`Xong, ${donePhotoCount} ảnh`}</span>
             </button>
           )}
 
@@ -733,7 +734,8 @@ export function IosPwaInstallGuideBanner() {
           className="pt-pwa-guide-dismiss"
           onClick={dismiss}
         >
-          Đã hiểu
+          <DoneIcon size={13} aria-hidden="true" />
+          <span>Đã hiểu</span>
         </button>
       </div>
       <p className="pt-pwa-guide-desc">
