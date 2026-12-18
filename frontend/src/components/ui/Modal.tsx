@@ -15,7 +15,7 @@ import { IosSpinner } from "@/components/ui/IosSpinner";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { CancelIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, DoneIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -267,6 +267,18 @@ export function Modal({
   return typeof document !== "undefined" ? createPortal(modalNode, document.body) : modalNode;
 }
 
+/** Icon nút xác nhận theo ngữ nghĩa nhãn: Thu hồi, Gỡ dùng `unpublish.png`; Xong, Hoàn tất dùng `done.png`. */
+function resolveConfirmIcon(label: string): ReactNode {
+  const normalized = label.trim().toLocaleLowerCase("vi");
+  if (normalized.startsWith("thu hồi") || normalized.startsWith("gỡ")) {
+    return <UnpublishIcon size={15} aria-hidden="true" />;
+  }
+  if (normalized.startsWith("xong") || normalized.startsWith("hoàn tất")) {
+    return <DoneIcon size={15} aria-hidden="true" />;
+  }
+  return null;
+}
+
 /** Hộp thoại xác nhận (xóa, từ chối...). `onConfirm` có thể là async; hộp thoại tự hiện trạng thái đang xử lý. */
 export function ConfirmDialog({
   title,
@@ -322,7 +334,7 @@ export function ConfirmDialog({
             disabled={pending || isCoolingDown}
             style={isCoolingDown ? { fontVariantNumeric: "tabular-nums" } : undefined}
           >
-            {pending && <IosSpinner size={15} />}
+            {pending ? <IosSpinner size={15} /> : !isCoolingDown ? resolveConfirmIcon(confirmLabel) : null}
             <span>
               {pending
                 ? "Đang xử lý…"
