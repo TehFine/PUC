@@ -318,7 +318,7 @@ export function Sheet({
                   aria-label={backLabel}
                   title={backLabel}
                 >
-                  <ArrowLeft size={20} color="#14372f" aria-hidden="true" />
+                  <ArrowLeft size={13} color="#14372f" aria-hidden="true" />
                 </button>
               )}
               <h2 id={titleId}>{title}</h2>

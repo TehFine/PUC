@@ -22,7 +22,7 @@ export function CloseCircleIcon({
   const cx = rawW / 2;
   const cy = rawH / 2;
   const r = Math.max(1, Math.min(cx, cy) - 2);
-  // Cỡ 34 là nút đóng đầu popup: theo biến --close-btn-size (44px trên di động, 36px trên máy tính); cỡ khác bù theo công thức icon chung.
+  // Cỡ 34 là nút đóng đầu popup: theo biến --close-btn-size (38px trên di động, 34px trên máy tính); cỡ khác bù theo công thức icon chung.
   const box =
     size === 34
       ? "var(--close-btn-size, 34px)"
@@ -57,7 +57,7 @@ export function CloseCircleIcon({
       />
       <g
         style={{ stroke: "none" }}
-        transform={`translate(${cx} ${cy}) scale(0.615) translate(${-cx} ${-cy})`}
+        transform={`translate(${cx} ${cy}) scale(0.52) translate(${-cx} ${-cy})`}
       >
         {def?.c.map(([tag, attrs], idx) => React.createElement(tag, { key: idx, ...attrs }))}
       </g>

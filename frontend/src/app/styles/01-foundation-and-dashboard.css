@@ -165,14 +165,26 @@ body {
 :root {
   --icon-boost-rate: 0.35;
   --icon-boost-max: 4.5px;
-  --close-btn-size: 36px;
+  --close-btn-size: 34px;
 }
 
 @media (max-width: 900px) {
   :root {
     --icon-boost-rate: 0.5;
     --icon-boost-max: 6px;
-    --close-btn-size: 44px;
+    --close-btn-size: 38px;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.pt-sheet-close-btn, .pp-close, .pt-sheet-step-back-btn) {
+    position: relative;
+  }
+
+  :is(.pt-sheet-close-btn, .pp-close, .pt-sheet-step-back-btn, .media-bs-close, .pt-mapmodal-close-round-btn, .tr-req-modal-close)::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
   }
 }
 

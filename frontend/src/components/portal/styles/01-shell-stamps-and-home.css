@@ -1245,8 +1245,8 @@ html body .pt-sheet.pt-profile-sheet .pt-sheet-head .pt-sheet-close-btn {
   top: calc(12px + env(safe-area-inset-top, 0px)) !important;
   right: max(14px, env(safe-area-inset-right, 14px)) !important;
   z-index: 18 !important;
-  width: max(38px, var(--close-btn-size, 34px)) !important;
-  height: max(38px, var(--close-btn-size, 34px)) !important;
+  width: var(--close-btn-size, 34px) !important;
+  height: var(--close-btn-size, 34px) !important;
   padding: 0 !important;
   margin: 0 !important;
   border: none !important;

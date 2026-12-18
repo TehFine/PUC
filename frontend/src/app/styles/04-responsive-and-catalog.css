@@ -2342,6 +2342,9 @@
 
 /* Điện thoại cực hẹp (<= 360px, ví dụ iPhone SE đời đầu, Galaxy Z Fold màn ngoài, Android phổ thông) */
 @media (max-width: 360px) {
+  :root {
+    --close-btn-size: 36px;
+  }
 
   .header-avatar,
   .header-avatar.header-zones-back,

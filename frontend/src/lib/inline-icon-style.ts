@@ -44,7 +44,7 @@ export function buildInlineSvgStyle(
  */
 const ICON_OPTICAL_SCALE: Readonly<Record<string, number>> = {
   "/search.png": 1.35,
-  "/close.png": 1.32,
+  "/close.png": 1.08,
   "/done.png": 1.24,
   "/back.png": 1.22,
   "/forward.png": 1.22,

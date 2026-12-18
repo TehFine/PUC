@@ -1,11 +1,11 @@
 /* ── Ngăn kéo trượt dọc cạnh phải trên màn hình lớn / laptop (Tìm kiếm, Avatar, Thông báo) ── */
 .pt-sheet-step-back-btn {
-  --pub-icon-min: 19px;
+  --pub-icon-min: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--close-btn-size, 36px);
-  height: var(--close-btn-size, 36px);
+  width: var(--close-btn-size, 34px);
+  height: var(--close-btn-size, 34px);
   padding: 0;
   border: none;
   outline: none;
@@ -122,7 +122,7 @@
 
   .pt-sheet.is-drawer .pt-sheet-head {
     display: grid;
-    grid-template-columns: max(38px, var(--close-btn-size, 34px)) minmax(0, 1fr) max(38px, var(--close-btn-size, 34px));
+    grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
     align-items: center;
     gap: 12px;
     padding: 14px 24px;
@@ -135,8 +135,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--close-btn-size, 36px);
-    height: var(--close-btn-size, 36px);
+    width: var(--close-btn-size, 34px);
+    height: var(--close-btn-size, 34px);
     padding: 0;
     border: none;
     outline: none;
@@ -2048,8 +2048,8 @@
   --pt-dock-bg: rgba(18, 18, 18, 0.56);
   position: relative;
   isolation: isolate;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--r-btn-sm);
   border: 0 !important;
   outline: none !important;
@@ -2079,10 +2079,11 @@
 }
 
 .pt-mapmodal-close-round-btn {
+  position: relative;
   pointer-events: auto;
   margin-left: auto;
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   padding: 0;
   border-radius: 50%;
   border: none;
@@ -2643,13 +2644,13 @@
   }
 
   .pt-mapmodal-round-btn {
-    width: 42px;
-    height: 42px;
+    width: var(--close-btn-size, 38px);
+    height: var(--close-btn-size, 38px);
   }
 
   .pt-mapmodal-close-round-btn {
-    width: 42px;
-    height: 42px;
+    width: var(--close-btn-size, 38px);
+    height: var(--close-btn-size, 38px);
   }
 
   .pt-mapmodal-floating-popup {
@@ -2801,8 +2802,8 @@
 
   .pt-mapmodal-round-btn,
   .pt-mapmodal-close-round-btn {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
   }
 }
 

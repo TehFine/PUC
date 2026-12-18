@@ -2165,7 +2165,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
   .modal.pt-sheet.is-drawer .modal-header {
     display: grid;
-    grid-template-columns: max(38px, var(--close-btn-size, 34px)) minmax(0, 1fr) max(38px, var(--close-btn-size, 34px));
+    grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
     align-items: center;
     gap: 12px;
     padding: 13px 24px;

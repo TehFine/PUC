@@ -84,7 +84,7 @@ export function SearchFilterBar({
               aria-label="Xóa từ khóa tìm kiếm"
               title="Xóa từ khóa"
             >
-              <CloseCircleIcon size={21} />
+              <CloseCircleIcon size={18} />
             </button>
           ) : null}
         </div>

@@ -10,6 +10,7 @@ import {
   getServerCalibratedDate,
 } from "@/lib/api-client";
 import { useBackLayer } from "@/lib/back-navigation";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { toast } from "@/components/ui/Toast";
 import { buildSignedSecurityHeaders } from "@/lib/request-security";
 import type { TraceLang } from "./trace-i18n";
@@ -743,7 +744,7 @@ export default function TraceAccessRequestBanner({
                 disabled={submitting}
                 onClick={closeModal}
               >
-                ×
+                <CloseCircleIcon size={34} />
               </button>
             </div>
 

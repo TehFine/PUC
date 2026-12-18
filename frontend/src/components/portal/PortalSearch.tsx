@@ -362,7 +362,7 @@ function SearchPanel({
             }}
             aria-label={t("Xóa từ khóa tìm kiếm")}
           >
-            <CloseCircleIcon size={21} />
+            <CloseCircleIcon size={18} />
           </button>
         )}
       </label>

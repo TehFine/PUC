@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { EmptyStateArt } from "@/components/ui/EmptyStateArt";
+import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import {
   AlertTriangle,
@@ -919,7 +920,7 @@ export function TraceOverlayModals({
                 aria-label={lang === "en" ? "Close" : lang === "zh" ? "关闭" : "Đóng"}
                 onClick={() => onClosePendingPdfSave?.()}
               >
-                ×
+                <CloseCircleIcon size={34} />
               </button>
             </div>
 

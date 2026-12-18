@@ -5900,25 +5900,27 @@ html[data-perf="lite"] .tr-req-modal-close {
 
 .tr-req-modal-close {
   position: absolute;
-  top: 15px;
-  right: 16px;
-  width: 32px;
-  height: 32px;
+  top: 13px;
+  right: 14px;
+  width: var(--close-btn-size, 34px);
+  height: var(--close-btn-size, 34px);
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
   border: none;
   outline: none;
-  border-radius: var(--r-btn-sm);
-  background: #f4f4f1;
+  border-radius: 50%;
+  background: transparent;
   color: var(--tr-ink);
-  font-size: 18px;
-  line-height: 1;
-  box-shadow: var(--tr-btn-shadow);
+  box-shadow: none;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: opacity 0.16s ease;
 }
 
 .tr-req-modal-close:hover:not(:disabled) {
-  background: #e6e6e0;
-  box-shadow: var(--tr-btn-shadow-hover);
+  background: transparent;
+  --close-circle-bg: rgba(18, 18, 18, 0.11);
+  box-shadow: none;
 }
 
 .tr-req-modal-form {
