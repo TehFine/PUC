@@ -313,22 +313,23 @@
 }
 
 .pt-drawer-cta.is-danger {
-  background: var(--btn-danger-bg, #fe3a3e);
-  color: #ffffff;
-  box-shadow: none;
+  background: transparent !important;
+  color: #dc2626 !important;
+  box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pt-drawer-cta.is-danger:hover:not(:disabled) {
-    background: var(--btn-danger-hover, #e62e32);
-    color: #ffffff;
-    box-shadow: none;
+    background: transparent !important;
+    color: #b91c1c !important;
+    box-shadow: none !important;
   }
 }
 
 .pt-drawer-cta.is-danger:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529);
-  color: #ffffff;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
 .pt-drawer-cta-ghost {
@@ -2950,12 +2951,12 @@
 .pt-btn-danger,
 .pt-btn.pt-btn-ghost.pt-btn-danger,
 .pt-btn-danger-solid {
-  background: var(--btn-danger-bg, #fe3a3e) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #dc2626 !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
-  box-shadow: var(--shadow-btn-danger, var(--shadow-card-sm)) !important;
+  box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2963,16 +2964,18 @@
   .pt-btn-danger:hover:not(:disabled),
   .pt-btn.pt-btn-ghost.pt-btn-danger:hover:not(:disabled),
   .pt-btn-danger-solid:hover:not(:disabled) {
-    background: var(--btn-danger-hover, #e62e32) !important;
-    color: #ffffff !important;
+    background: transparent !important;
+    color: #b91c1c !important;
+    box-shadow: none !important;
   }
 }
 
 .pt-btn-danger:active:not(:disabled),
 .pt-btn.pt-btn-ghost.pt-btn-danger:active:not(:disabled),
 .pt-btn-danger-solid:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
 .pt-confirm-inline {
@@ -3051,8 +3054,9 @@
 .pt-attach-remove {
   border: none;
   outline: none;
-  background: var(--btn-danger-bg, #fe3a3e);
-  color: #ffffff;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #dc2626 !important;
   cursor: pointer;
   padding: 3px 9px;
   border-radius: 4px;
@@ -3063,19 +3067,17 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: color 0.15s ease, opacity 0.15s ease;
 }
 
 .pt-attach-remove:hover:not(:disabled) {
-  background: var(--btn-danger-hover, #e62e32);
-  border-color: var(--btn-danger-hover, #e62e32);
-  color: #ffffff;
+  background: transparent !important;
+  color: #b91c1c !important;
 }
 
 .pt-attach-remove:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529);
-  border-color: var(--btn-danger-active, #d12529);
-  color: #ffffff;
+  background: transparent !important;
+  color: #b91c1c !important;
 }
 
 .pt-attach-add {

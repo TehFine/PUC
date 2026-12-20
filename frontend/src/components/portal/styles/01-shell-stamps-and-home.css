@@ -2171,8 +2171,8 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   outline: none !important;
 }
 
-html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:active:not(:disabled),
-.pt-avatar-crop-actions .pt-btn.pt-btn-ghost:active:not(:disabled) {
+html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action):active:not(:disabled),
+.pt-avatar-crop-actions .pt-btn.pt-btn-ghost:not(.is-cancel-action):active:not(:disabled) {
   background: var(--btn-surface-active, #e8e8e8) !important;
   border: none !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
@@ -2205,15 +2205,15 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   padding: 0 14px;
   border-radius: var(--r-btn) !important;
   border: none !important;
-  box-shadow: var(--shadow-btn-danger, none) !important;
+  box-shadow: none !important;
   outline: none !important;
-  background: var(--btn-danger-bg, #fe3a3e) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #dc2626 !important;
   font-family: var(--font-body-stack);
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: color 0.16s ease, opacity 0.16s ease;
 }
 
 .pt-avatar-crop-cancel-btn {
@@ -2229,15 +2229,16 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-avatar-crop-remove-btn:hover:not(:disabled) {
-  background: var(--btn-danger-hover, #e62e32) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #b91c1c !important;
   border: none !important;
-  box-shadow: var(--shadow-btn-danger, none) !important;
+  box-shadow: none !important;
 }
 
 .pt-avatar-crop-remove-btn:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
 .pt-avatar-crop-remove-btn:disabled {

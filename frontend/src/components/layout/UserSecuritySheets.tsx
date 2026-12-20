@@ -281,7 +281,7 @@ export function TwoFactorSecuritySheet({
             <InlineError message={err} />
             <BusyButton
               type="button"
-              className="pt-btn pt-btn-danger pt-2fa-setup-btn"
+              className="pt-btn pt-2fa-setup-btn"
               busy={busy}
               busyLabel="Đang tạo mã…"
               onClick={() => void startSetup()}

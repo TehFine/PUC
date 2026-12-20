@@ -6080,13 +6080,16 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-req-btn-secondary {
-  background: #f4f4f1;
-  color: var(--tr-ink);
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #dc2626 !important;
 }
 
-.tr-req-btn-secondary:hover:not(:disabled) {
-  background: #e6e6e0;
-  box-shadow: var(--tr-btn-shadow-hover);
+.tr-req-btn-secondary:hover:not(:disabled),
+.tr-req-btn-secondary:active:not(:disabled) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #b91c1c !important;
 }
 
 .tr-req-btn-primary {

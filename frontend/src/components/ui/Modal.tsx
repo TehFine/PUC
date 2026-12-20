@@ -16,7 +16,7 @@ import { AdminHeaderSlotBoundary } from "@/components/admin/AdminHeaderSlots";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { AddIcon, CancelIcon, ChecklistIcon, DoneIcon, Send, UnpublishIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, ChecklistIcon, DoneIcon, Send, TrashIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -277,6 +277,9 @@ export function Modal({
 /** Dùng cùng biểu tượng cho thao tác gốc và bước xác nhận. */
 function resolveConfirmIcon(label: string): ReactNode {
   const normalized = label.trim().toLocaleLowerCase("vi");
+  if (/^(xóa|gỡ ảnh)( |$)/.test(normalized)) {
+    return <TrashIcon size={15} aria-hidden="true" />;
+  }
   if (/^(thu hồi|gỡ|ẩn)( |$)/.test(normalized)) {
     return <UnpublishIcon size={15} aria-hidden="true" />;
   }
@@ -333,7 +336,7 @@ export function ConfirmDialog({
       footer={
         <>
           <ModalDismissButton
-            className={`btn btn-confirm-cancel${danger ? "" : " is-cancel-action"}`}
+            className="btn btn-confirm-cancel is-cancel-action"
             onFallbackClose={onClose}
             disabled={pending}
           >

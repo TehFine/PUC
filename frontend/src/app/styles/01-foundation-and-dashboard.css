@@ -1040,12 +1040,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 }
 
 .btn-danger {
-  background: var(--btn-danger-bg, #fe3a3e) !important;
+  background: transparent !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn);
-  color: #ffffff !important;
-  box-shadow: var(--shadow-btn-danger) !important;
+  color: #dc2626 !important;
+  box-shadow: none !important;
 }
 
 .btn-danger.btn-sm {
@@ -1054,31 +1054,32 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 
 @media (hover: hover) and (pointer: fine) {
   .btn-danger:hover:not(:disabled) {
-    background: var(--btn-danger-hover, #e62e32) !important;
-    color: #ffffff !important;
-    box-shadow: var(--shadow-btn-danger) !important;
+    background: transparent !important;
+    color: #b91c1c !important;
+    box-shadow: none !important;
   }
 }
 
 .btn-danger:active:not(:disabled) {
-  background: var(--btn-danger-active, #d12529) !important;
-  color: #ffffff !important;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
 .btn-confirm-cancel {
-  background: var(--btn-surface-bg, #f8f8f8) !important;
+  background: transparent !important;
   border: none !important;
   outline: none !important;
   border-radius: var(--r-btn) !important;
-  color: #121212 !important;
-  box-shadow: var(--btn-surface-shadow, none) !important;
+  color: #dc2626 !important;
+  box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn-confirm-cancel:hover:not(:disabled) {
-    background: var(--btn-surface-hover, #f0f0f0) !important;
-    color: #121212 !important;
-    box-shadow: var(--btn-surface-shadow, none) !important;
+    background: transparent !important;
+    color: #b91c1c !important;
+    box-shadow: none !important;
   }
 }
 
@@ -1239,13 +1240,13 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     margin: 0 !important;
   }
 
-  .app-shell.is-zones:has(.zones-map-area) .finder-subtabs-dock {
-    position: relative;
-    z-index: 3;
+  .app-shell.is-zones .finder-slot-actions .finder-seg-pill {
     width: var(--zones-col-w, 336px);
-    max-width: 100%;
-    margin: 0 0 10px;
-    pointer-events: auto;
+    height: var(--admin-header-h, 40px);
+  }
+
+  .app-shell.is-zones .finder-slot-actions .finder-seg-btn {
+    height: calc(var(--admin-header-h, 40px) - 6px);
   }
 
   .finder-seg-pill {
@@ -1964,16 +1965,28 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 }
 
 .btn-confirm-cancel:active:not(:disabled) {
-  background: var(--btn-surface-active, #e8e8e8) !important;
+  background: transparent !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
-/* Nút Hủy: icon close và chữ cùng màu đỏ như nút xóa ở chân hộp thoại, nền giữ nguyên */
+/* Nút Hủy: không màu nền, icon close và chữ cùng màu đỏ thống nhất với nút Xóa */
 :is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:not(:disabled) {
+  background: transparent !important;
+  box-shadow: none !important;
   color: #dc2626 !important;
 }
 
 :is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:not(:disabled):is(:hover, :active, :focus-visible) {
+  background: transparent !important;
+  box-shadow: none !important;
   color: #b91c1c !important;
+}
+
+:is(button, a, .btn, .pt-btn).is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action.is-cancel-action:disabled {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #dc2626 !important;
 }
 
 .is-cancel-action {
@@ -3908,7 +3921,9 @@ input[type="date"].filter-select {
 }
 
 .news-admin-circle-btn.is-danger {
-  color: #dc2626;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #dc2626 !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3917,8 +3932,9 @@ input[type="date"].filter-select {
   }
 
   .news-admin-circle-btn.is-danger:hover:not(:disabled) {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #b91c1c !important;
   }
 }
 
@@ -3927,8 +3943,9 @@ input[type="date"].filter-select {
 }
 
 .news-admin-circle-btn.is-danger:active:not(:disabled) {
-  background: #fecaca;
-  color: #b91c1c;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #b91c1c !important;
 }
 
 .news-admin-circle-btn:disabled {
@@ -3975,8 +3992,9 @@ input[type="date"].filter-select {
   }
 
   .news-admin-circle-btn.is-danger {
-    background: var(--btn-danger-bg, #fe3a3e);
-    color: #ffffff;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #dc2626 !important;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -3986,14 +4004,16 @@ input[type="date"].filter-select {
     }
 
     .news-admin-circle-btn.is-danger:hover:not(:disabled) {
-      background: var(--btn-danger-hover, #e62e32);
-      color: #ffffff;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #b91c1c !important;
     }
   }
 
   .news-admin-circle-btn.is-danger:active:not(:disabled) {
-    background: var(--btn-danger-active, #d12529);
-    color: #ffffff;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #b91c1c !important;
   }
 }
 

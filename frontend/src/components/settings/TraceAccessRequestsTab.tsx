@@ -525,7 +525,7 @@ export default function TraceAccessRequestsTab({
                   <>
                     <button
                       type="button"
-                      className="btn btn-outline"
+                      className="btn btn-outline is-cancel-action"
                       disabled={anyPendingAction}
                       onClick={() => setConfirmingRevoke(false)}
                     >
