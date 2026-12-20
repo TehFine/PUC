@@ -198,14 +198,14 @@ export default function NewsAdmin() {
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td data-label="Chuyên mục">
                     <span className={`badge ${catMeta.badge}`}>{catMeta.label}</span>
                   </td>
-                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                  <td data-label="Ngày đăng" style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
                     {formatVnDate(article.publishedOn)}
                   </td>
-                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{article.author}</td>
-                  <td>
+                  <td data-label="Tác giả" style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{article.author}</td>
+                  <td data-label="Trạng thái">
                     <span className={`badge ${isPublished ? "badge-green" : "badge-gold"}`}>
                       {isPublished ? "Đã xuất bản" : "Bản nháp"}
                     </span>

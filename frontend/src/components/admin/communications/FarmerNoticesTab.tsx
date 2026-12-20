@@ -147,15 +147,15 @@ export default function FarmerNoticesTab() {
       )}
 
       <div className="table-wrap">
-        <table className="news-admin-table">
+        <table className="news-admin-table is-notices-table">
           <thead>
             <tr>
-              <th scope="col" style={{ width: 112 }}>Ngày gửi</th>
-              <th scope="col" style={{ width: 132 }}>Mức độ</th>
-              <th scope="col" style={{ width: 156 }}>Đối tượng</th>
               <th scope="col">Thông báo</th>
+              <th scope="col" style={{ width: 136 }}>Mức độ</th>
+              <th scope="col" style={{ width: 156 }}>Đối tượng</th>
+              <th scope="col" style={{ width: 116 }}>Ngày gửi</th>
               <th scope="col" style={{ width: 156 }}>Người gửi</th>
-              <th scope="col" style={{ width: 120 }}>Trạng thái</th>
+              <th scope="col" style={{ width: 124 }}>Trạng thái</th>
               {canResolve && (
                 <th scope="col" style={{ width: 154, textAlign: "right" }}>Thao tác</th>
               )}
@@ -177,32 +177,29 @@ export default function FarmerNoticesTab() {
               const actionLabel = isInfo ? "Gỡ thông báo" : "Đã khắc phục";
               return (
                 <tr key={item.id} className="news-admin-row">
-                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
-                    {formatDate(item.createdAt)}
-                  </td>
-                  <td>
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: sevMeta.color }}>
-                      {sevMeta.label}
-                    </span>
-                  </td>
-                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-                    {AUDIENCE_LABELS[item.audience] ?? "Toàn thể nông hộ"}
-                  </td>
                   <td className="news-admin-main-cell">
                     <div className="news-admin-main-text">
-                      <div className="news-admin-title-line">
-                        <span style={{ fontWeight: 600, color: "#14372f" }}>{item.title}</span>
-                      </div>
+                      <div className="news-admin-title-line">{item.title}</div>
                       <div className="news-admin-excerpt">{item.message}</div>
                     </div>
                   </td>
-                  <td style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
+                  <td data-label="Mức độ">
+                    <span style={{ fontWeight: 600, color: sevMeta.color }}>
+                      {sevMeta.label}
+                    </span>
+                  </td>
+                  <td data-label="Đối tượng" style={{ color: "var(--text-secondary)" }}>
+                    {AUDIENCE_LABELS[item.audience] ?? "Toàn thể nông hộ"}
+                  </td>
+                  <td data-label="Ngày gửi" style={{ color: "var(--text-secondary)", fontVariantNumeric: "tabular-nums" }}>
+                    {formatDate(item.createdAt)}
+                  </td>
+                  <td data-label="Người gửi" style={{ color: "var(--text-secondary)" }}>
                     {item.createdByName || "Hệ thống"}
                   </td>
-                  <td>
+                  <td data-label="Trạng thái">
                     <span
                       style={{
-                        fontSize: 12.5,
                         fontWeight: 600,
                         color: item.active
                           ? isInfo
