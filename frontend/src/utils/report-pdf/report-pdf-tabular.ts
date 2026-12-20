@@ -274,7 +274,7 @@ export function buildTabularManagementReportHtml(
           <div><strong>Điện thoại, CCCD:</strong> <span class="num">${escapeHtml(hh.phone || "-")}, ${escapeHtml(hh.cccd || "-")}</span></div>
           <div><strong>Mã vùng trồng (PUC):</strong> <span class="num">${escapeHtml(hh.pucCode)}</span></div>
           <div><strong>Mã Hải quan TQ (GACC):</strong> <span class="num">${escapeHtml(hh.gaccCode || "Theo hồ sơ vùng trồng")}</span></div>
-          <div><strong>Quy mô thực tế:</strong> <span class="num">${hh.plotCount} thửa, ${hh.areaHa} ha</span></div>
+          <div><strong>Quy mô thực tế:</strong> <span class="num">${escapeHtml(String(hh.plotCount ?? 0))} thửa, ${escapeHtml(String(hh.areaHa ?? 0))} ha</span></div>
           <div><strong>Trạng thái thẩm định:</strong> ${escapeHtml(hh.statusLabel)}</div>
           <div class="hh-info-span-all"><strong>Đơn vị vùng trồng:</strong> ${escapeHtml(hh.zoneName)}</div>
           <div class="hh-info-span-all"><strong>Chi tiết thửa vườn:</strong> <span class="num">${escapeHtml(plotsLine)}</span></div>

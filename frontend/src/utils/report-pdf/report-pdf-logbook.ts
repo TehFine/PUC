@@ -240,7 +240,7 @@ export function buildCultivationLogbookDossierHtml(
         <div class="dos-party-lines">
           <span>Địa bàn: ${escapeHtml(normalizeReportAdminText(hh.villageName))}</span>
           <span class="num">Điện thoại, CCCD: ${escapeHtml(hh.phone || "-")}, ${escapeHtml(hh.cccd || "-")}</span>
-          <span class="num">Quy mô thực tế: ${hh.plotCount} thửa (${hh.areaHa} ha)</span>
+          <span class="num">Quy mô thực tế: ${escapeHtml(String(hh.plotCount ?? 0))} thửa (${escapeHtml(String(hh.areaHa ?? 0))} ha)</span>
           <span class="num">Thửa vườn: ${escapeHtml(plotsLine)}</span>
         </div>
         <div class="dos-party-code">Mã hộ: ${escapeHtml(hh.code)} (${escapeHtml(hh.statusLabel)})</div>

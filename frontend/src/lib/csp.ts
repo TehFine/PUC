@@ -38,7 +38,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
       if (HASH_RE.test(hash)) scriptSrc.push(`'${hash}'`);
     }
   }
-  scriptSrc.push("https://accounts.google.com");
+  scriptSrc.push("https://accounts.google.com/gsi/client");
   if (options.isDev) scriptSrc.push("'unsafe-eval'");
 
   return [

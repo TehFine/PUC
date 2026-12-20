@@ -1,5 +1,6 @@
 "use client";
 
+import { CancelIcon, Send } from "@/components/ui/PublicIcon";
 import Link from "next/link";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
@@ -645,7 +646,8 @@ export default function TraceAccessRequestBanner({
               className="tr-uac-btn-outline"
               onClick={openRequestModal}
             >
-              {c.sendAnotherBtn}
+              <Send size={15} />
+              <span>{c.sendAnotherBtn}</span>
             </button>
           </div>
         </div>
@@ -669,7 +671,8 @@ export default function TraceAccessRequestBanner({
               className="tr-uac-btn-outline is-strong"
               onClick={openRequestModal}
             >
-              {c.retryBtn}
+              <Send size={15} />
+              <span>{c.retryBtn}</span>
             </button>
           </div>
         </div>
@@ -864,14 +867,16 @@ export default function TraceAccessRequestBanner({
                   disabled={submitting}
                   onClick={closeModal}
                 >
-                  {c.cancelBtn}
+                  <CancelIcon size={15} />
+                  <span>{c.cancelBtn}</span>
                 </button>
                 <button
                   type="submit"
                   className="tr-req-btn-primary"
                   disabled={submitting}
                 >
-                  {submitting ? c.submittingBtn : c.submitBtn}
+                  {!submitting && <Send size={15} />}
+                  <span>{submitting ? c.submittingBtn : c.submitBtn}</span>
                 </button>
               </div>
 

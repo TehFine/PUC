@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "@/components/ui/PublicIcon";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, Suspense, useEffect, useState } from "react";
@@ -377,7 +378,10 @@ function ForgotPasswordContent() {
           ) : cooldownSeconds > 0 ? (
             <span>Chờ {formatShortCountdownVi(cooldownSeconds)}</span>
           ) : (
-            <span>{mode === "cccd" ? "Đặt lại mật khẩu" : "Gửi yêu cầu"}</span>
+            <>
+              {mode !== "cccd" && <Send size={16} />}
+              <span>{mode === "cccd" ? "Đặt lại mật khẩu" : "Gửi yêu cầu"}</span>
+            </>
           )}
         </button>
       </form>

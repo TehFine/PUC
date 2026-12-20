@@ -1,5 +1,6 @@
 "use client";
 
+import { Send } from "@/components/ui/PublicIcon";
 import { type FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -98,7 +99,8 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
                 className="sw-ft-send-btn"
                 disabled={submitting}
               >
-                {submitting ? "Đang gửi" : "Gửi tin"}
+                {!submitting && <Send size={15} />}
+                <span>{submitting ? "Đang gửi" : "Gửi tin"}</span>
               </button>
             </div>
           </form>

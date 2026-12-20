@@ -1956,6 +1956,10 @@ html[data-perf="lite"] .sw-dwell-dot {
 }
 
 .lp.sw-page .sw-ft-send-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   height: 100%;
   padding: 0 16px;
   border: none;
