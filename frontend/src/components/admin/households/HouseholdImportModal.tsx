@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { FormError } from "@/components/ui/Modal";
-import { ExcelIcon, TrashIcon, FolderIcon } from "@/components/ui/PublicIcon";
+import { DownloadIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { triggerBlobDownload } from "@/utils/download";
 import { useMutation } from "@/hooks/use-api";
@@ -263,7 +263,7 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
           onClick={downloadSample}
           disabled={pending}
         >
-          <ExcelIcon size={15} aria-hidden="true" />
+          <DownloadIcon size={15} aria-hidden="true" />
           <span>Tải tệp mẫu</span>
         </button>
       </section>
@@ -298,7 +298,7 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
             }}
             disabled={pending}
           >
-            <FolderIcon size={14} aria-hidden="true" />
+            <UploadIcon size={15} aria-hidden="true" />
             <span>Chọn tệp</span>
           </button>
         </div>

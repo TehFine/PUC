@@ -19,11 +19,11 @@ import { SkeletonCard, SkeletonStats } from "@/components/ui/Skeleton";
 import { Modal } from "@/components/ui/Modal";
 import {
   Camera,
+  DownloadIcon,
   EditIcon,
-  PdfIcon,
   QrCode,
   Search,
-  FolderIcon,
+  UploadIcon,
 } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import {
@@ -704,7 +704,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                 disabled={exportingPdf}
                 onClick={() => void handleExportScannedPdf()}
               >
-                <PdfIcon size={15} aria-hidden="true" />
+                <DownloadIcon size={15} aria-hidden="true" />
                 <span>{exportingPdf ? "Đang xuất PDF…" : "Xuất PDF"}</span>
               </button>
               <button type="button" className="btn btn-outline" onClick={handleResetScan}>
@@ -751,7 +751,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                         style={{ width: "100%", minHeight: 40, justifyContent: "center", padding: "0 12px" }}
                         onClick={() => fileInputRef.current?.click()}
                       >
-                        <FolderIcon size={14} aria-hidden="true" />
+                        <UploadIcon size={14} aria-hidden="true" />
                         <span>Tải ảnh QR</span>
                       </button>
                       <button
@@ -862,7 +862,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                 style={{ width: "100%", minHeight: 42, justifyContent: "center", padding: "0 8px", whiteSpace: "nowrap" }}
                 onClick={() => fileInputRef.current?.click()}
               >
-                <FolderIcon size={15} aria-hidden="true" />
+                <UploadIcon size={15} aria-hidden="true" />
                 <span>Tải ảnh QR</span>
               </button>
             </div>

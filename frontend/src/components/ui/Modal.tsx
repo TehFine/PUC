@@ -16,7 +16,17 @@ import { AdminHeaderSlotBoundary } from "@/components/admin/AdminHeaderSlots";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { AddIcon, CancelIcon, ChecklistIcon, DoneIcon, Send, TrashIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
+import {
+  AddIcon,
+  CancelIcon,
+  ChecklistIcon,
+  DoneIcon,
+  DownloadIcon,
+  Send,
+  TrashIcon,
+  UnpublishIcon,
+  UploadIcon,
+} from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -291,6 +301,12 @@ function resolveConfirmIcon(label: string): ReactNode {
   }
   if (/^xử lý( |$)/.test(normalized)) {
     return <ChecklistIcon size={15} aria-hidden="true" />;
+  }
+  if (/^(tải lên|đăng bài|đăng tin|nhập)( |$)/.test(normalized)) {
+    return <UploadIcon size={15} aria-hidden="true" />;
+  }
+  if (/^(tải xuống|tải về)( |$)/.test(normalized)) {
+    return <DownloadIcon size={15} aria-hidden="true" />;
   }
   return null;
 }

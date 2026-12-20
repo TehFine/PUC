@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, useRef, useState } from "react";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { CancelIcon, EyeIcon, FolderIcon, RefreshIcon, SaveIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, EyeIcon, RefreshIcon, SaveIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { CheckboxField, FormGrid, NumberField, SelectField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -311,7 +311,7 @@ export default function LabTestFormModal({
                 fontSize: 14,
               }}
             >
-              <FolderIcon size={16} aria-hidden="true" />
+              <UploadIcon size={16} aria-hidden="true" />
               <span>{uploadingScan ? "Đang tải tệp lên…" : "Tải tệp lên"}</span>
             </button>
           ) : (

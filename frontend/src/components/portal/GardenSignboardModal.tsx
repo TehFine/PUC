@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Printer } from "@/components/ui/PublicIcon";
+import { DownloadIcon, Printer } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import type { PortalPlot } from "@/types/portal";
 import { triggerBlobDownload } from "@/utils/download";
@@ -761,6 +761,7 @@ export default function GardenSignboardModal({ plot, householdName, onClose }: P
               onClick={() => void handleDownloadPng()}
               disabled={!qrDataUrl || downloadingPng}
             >
+              <DownloadIcon size={16} aria-hidden="true" />
               <span>{downloadingPng ? "Đang tạo ảnh…" : "Tải ảnh biển"}</span>
             </button>
             <button

@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import { uploadOptimizedFile, validatePickedFile } from "@/components/portal/shared/media";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { RefreshIcon, TrashIcon, FolderIcon } from "@/components/ui/PublicIcon";
+import { RefreshIcon, TrashIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { errorMessage, type UploadPurpose } from "@/lib/api-client";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
@@ -93,7 +93,7 @@ export default function ImageUploadField({
               {value ? (
                 <RefreshIcon size={15} aria-hidden="true" />
               ) : (
-                <FolderIcon size={15} aria-hidden="true" />
+                <UploadIcon size={15} aria-hidden="true" />
               )}
               <span>{uploading ? "Đang tải ảnh…" : value ? "Đổi ảnh" : "Tải ảnh lên"}</span>
             </button>

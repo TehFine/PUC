@@ -420,7 +420,7 @@ export function HarvestLotQrModal({
                 }
               }}
             >
-              <Download size={16} strokeWidth={2.2} aria-hidden="true" />
+              <Download size={16} aria-hidden="true" />
               <span>Tải mã QR</span>
             </button>
             <a

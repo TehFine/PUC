@@ -51,6 +51,8 @@ const ICON_OPTICAL_SCALE: Readonly<Record<string, number>> = {
   "/minus-circle.png": 1.06,
   "/close-circle.png": 1.06,
   "/check-circle.png": 1.06,
+  "/download-circle.png": 1.06,
+  "/upload-circle.png": 1.06,
   "/calendar.png": 1.08,
   "/close-iphone.png": 1.08,
   "/back-iphone.png": 1.22,

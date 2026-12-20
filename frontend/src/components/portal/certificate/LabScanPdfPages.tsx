@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IosSpinner } from "@/components/ui/IosSpinner";
-import { LinkIcon, PdfIcon } from "@/components/ui/PublicIcon";
+import { DownloadIcon, LinkIcon } from "@/components/ui/PublicIcon";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { isLowEndDevice } from "@/lib/network";
 import { triggerBlobDownload } from "@/utils/download";
@@ -395,7 +395,7 @@ export function LabScanPdfPages({
             className="cert-scan-deck-btn"
             onClick={handleDownloadOriginalPdf}
           >
-            <PdfIcon size={14} aria-hidden="true" />
+            <DownloadIcon size={15} aria-hidden="true" />
             <span>{copy.downloadBtn}</span>
           </button>
           <a

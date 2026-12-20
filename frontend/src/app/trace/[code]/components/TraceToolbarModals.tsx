@@ -9,9 +9,9 @@ import { MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import {
   AlertTriangle,
   CheckCircle2,
+  DownloadIcon,
   LinkIcon,
   Lock,
-  PdfIcon,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -813,7 +813,7 @@ export function TraceExternalToolsSection({
             disabled={exportingPdf}
             onClick={onPrint}
           >
-            <PdfIcon size={15} aria-hidden="true" />
+            <DownloadIcon size={15} aria-hidden="true" />
             <span>{exportingPdf ? t.actions.exportingPdf : t.actions.print}</span>
           </button>
           <button type="button" className="tr-doc-act-btn" onClick={onShare}>
@@ -944,7 +944,7 @@ export function TraceOverlayModals({
                   className="tr-req-btn-primary"
                   onClick={() => onConfirmSavePdf?.()}
                 >
-                  <PdfIcon size={15} aria-hidden="true" />
+                  <DownloadIcon size={15} aria-hidden="true" />
                   <span>{lang === "en" ? "Save PDF" : lang === "zh" ? "保存 PDF" : "Lưu tệp PDF"}</span>
                 </button>
               </div>
