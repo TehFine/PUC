@@ -17,29 +17,20 @@ interface SplitSslParams {
  * nhưng vẫn giữ lại `sslmode` và `sslrootcert` để không âm thầm hạ cấp `verify-full` / `verify-ca`.
  */
 function splitSslParams(connUrl: string): SplitSslParams {
-  const qIdx = connUrl.indexOf("?");
-  if (qIdx === -1) return { connectionString: connUrl };
-  const base = connUrl.slice(0, qIdx);
-  const kept: string[] = [];
+  const url = new URL(connUrl);
+  const kept = new URLSearchParams();
   let sslmode: string | undefined;
   let sslrootcert: string | undefined;
-  for (const kv of connUrl.slice(qIdx + 1).split("&")) {
-    if (kv.length === 0) continue;
-    const eq = kv.indexOf("=");
-    const key = (eq === -1 ? kv : kv.slice(0, eq)).toLowerCase();
-    const rawValue = eq === -1 ? "" : kv.slice(eq + 1);
-    let value = rawValue;
-    try {
-      value = decodeURIComponent(rawValue);
-    } catch {
-      value = rawValue;
-    }
+  for (const [name, value] of url.searchParams) {
+    const key = name.toLowerCase();
     if (key === "sslmode") sslmode = value.toLowerCase();
     else if (key === "sslrootcert") sslrootcert = value;
-    else if (key === "sslcert" || key === "sslkey" || key === "uselibpqcompat") continue;
-    else kept.push(kv);
+    else if (!["ssl", "sslcert", "sslkey", "sslnegotiation", "uselibpqcompat"].includes(key)) {
+      kept.append(name, value);
+    }
   }
-  return { connectionString: kept.length > 0 ? `${base}?${kept.join("&")}` : base, sslmode, sslrootcert };
+  url.search = kept.toString();
+  return { connectionString: url.toString(), sslmode, sslrootcert };
 }
 
 export function createPool(options: {
@@ -64,12 +55,7 @@ export function createPool(options: {
   }
 
   const verifyRequestedByUrl = split.sslmode === "verify-full" || split.sslmode === "verify-ca";
-  const strictSsl =
-    verifyRequestedByUrl ||
-    (options.sslRejectUnauthorized ??
-      (process.env.DATABASE_SSL_REJECT_UNAUTHORIZED
-        ? process.env.DATABASE_SSL_REJECT_UNAUTHORIZED === "true"
-        : Boolean(ca)));
+  const strictSsl = verifyRequestedByUrl || options.sslRejectUnauthorized !== false;
 
   const connectTimeoutMs =
     Number(process.env.DB_CONNECT_TIMEOUT_MS) || (options.ssl ? 10_000 : 15_000);
@@ -80,8 +66,6 @@ export function createPool(options: {
       ? {
           rejectUnauthorized: strictSsl,
           ...(ca ? { ca } : {}),
-          // verify-ca theo chuẩn libpq: xác minh chuỗi CA nhưng không đối chiếu tên máy chủ.
-          ...(split.sslmode === "verify-ca" ? { checkServerIdentity: () => undefined } : {}),
         }
       : undefined,
     // Giới hạn tối đa 4 kết nối/tiến trình để khi chạy song song cả Render lẫn localhost

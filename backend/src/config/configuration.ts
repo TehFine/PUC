@@ -142,12 +142,31 @@ export interface AppConfig {
 }
 
 /** Chuỗi mẫu của môi trường dev/test tuyệt đối không được xuất hiện trong khóa bí mật hay DATABASE_URL trên production. */
-const WEAK_SECRET_DENYLIST = /change-?me|example|htx_dev_password|dev-local-secret|test-access-secret/i;
+const WEAK_SECRET_DENYLIST = /change-?me|example|htx_dev_password|dev-local-secret|test-access-secret|thay_bang_/i;
 /** Mật khẩu CSDL mẫu trong docker-compose và .env.example. */
-const DEV_DATABASE_PASSWORD_RE = /htx_dev_password|change-?me/i;
+const DEV_DATABASE_PASSWORD_RE = /htx_dev_password|change-?me|thay_bang_/i;
 
 function isWeakSecret(secret: string): boolean {
-  return WEAK_SECRET_DENYLIST.test(secret) || new Set(secret).size < 10;
+  return secret.trim().length < 32 || WEAK_SECRET_DENYLIST.test(secret) || new Set(secret).size < 10;
+}
+
+/** Dùng đúng tên máy chủ để quyết định chính sách TLS cho cả API và lệnh nhập dữ liệu. */
+export function isLocalDatabase(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error("Địa chỉ PostgreSQL không hợp lệ.");
+  }
+  if (
+    !["postgres:", "postgresql:"].includes(parsed.protocol) ||
+    !parsed.hostname ||
+    parsed.searchParams.has("host") ||
+    parsed.searchParams.has("hostaddr")
+  ) {
+    throw new Error("Địa chỉ PostgreSQL phải chỉ định một máy chủ duy nhất trong URL.");
+  }
+  return ["localhost", "127.0.0.1", "[::1]", "db"].includes(parsed.hostname.toLowerCase());
 }
 
 /** Đọc và kiểm tra biến môi trường; ném lỗi liệt kê mọi biến sai để dừng khởi động sớm. */
@@ -178,17 +197,18 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
     try {
       parsed = new URL(item);
     } catch {
-      throw invalid(`CORS_ORIGIN: Origin không hợp lệ (${item})`);
+      throw invalid("CORS_ORIGIN: Origin không hợp lệ");
     }
     if (
       (parsed.protocol !== "http:" && parsed.protocol !== "https:") ||
       parsed.username !== "" ||
       parsed.password !== "" ||
+      parsed.pathname !== "/" ||
+      parsed.search ||
+      parsed.hash ||
       parsed.origin === "null"
     ) {
-      throw invalid(
-        "CORS_ORIGIN: Phải là danh sách origin http(s) cụ thể, không chứa thông tin xác thực",
-      );
+      throw invalid("CORS_ORIGIN: Chỉ dùng giao thức, tên máy chủ và cổng");
     }
     if (!corsOrigins.includes(parsed.origin)) {
       corsOrigins.push(parsed.origin);
@@ -211,21 +231,7 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
     }
   }
 
-  const isLocalDb = (() => {
-    try {
-      const host = new URL(env.DATABASE_URL).hostname.toLowerCase();
-      return (
-        host === "localhost" ||
-        host === "127.0.0.1" ||
-        host === "::1" ||
-        host === "[::1]" ||
-        host === "db" ||
-        !host.includes(".")
-      );
-    } catch {
-      return false;
-    }
-  })();
+  const isLocalDb = isLocalDatabase(env.DATABASE_URL);
 
   const isProduction = env.NODE_ENV === NodeEnv.Production;
   const isManagedProxyPlatform =
@@ -234,17 +240,26 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
   const rawTrustProxy = env.TRUST_PROXY?.trim();
 
   if (isProduction) {
+    if (corsOrigins.some((origin) => !origin.startsWith("https://"))) {
+      throw invalid("CORS_ORIGIN: Chỉ cho phép HTTPS trên production");
+    }
     if (isWeakSecret(env.JWT_ACCESS_SECRET)) {
       throw invalid("JWT_ACCESS_SECRET: Không được dùng khóa mẫu hoặc khóa có độ ngẫu nhiên thấp khi NODE_ENV=production");
     }
     if (env.TOTP_ENCRYPTION_KEY !== undefined && isWeakSecret(env.TOTP_ENCRYPTION_KEY)) {
       throw invalid("TOTP_ENCRYPTION_KEY: Không được dùng khóa mẫu hoặc khóa có độ ngẫu nhiên thấp khi NODE_ENV=production");
     }
+    if (env.TOTP_ENCRYPTION_KEY?.trim() === env.JWT_ACCESS_SECRET.trim()) {
+      throw invalid("TOTP_ENCRYPTION_KEY: Phải dùng khóa riêng cho xác thực hai lớp");
+    }
     if (DEV_DATABASE_PASSWORD_RE.test(env.DATABASE_URL)) {
       throw invalid("DATABASE_URL: Không được dùng mật khẩu CSDL mẫu của môi trường dev khi NODE_ENV=production");
     }
     if (!isLocalDb && env.DATABASE_SSL === "false") {
       throw invalid("DATABASE_SSL: Không được tắt kết nối TLS tới CSDL từ xa khi NODE_ENV=production");
+    }
+    if (env.DATABASE_SSL_REJECT_UNAUTHORIZED === "false" && (!isLocalDb || env.DATABASE_SSL === "true")) {
+      throw invalid("DATABASE_SSL_REJECT_UNAUTHORIZED: Phải xác minh chứng chỉ PostgreSQL trên production");
     }
     if (env.ALLOW_DEV_DEMO_LOGIN === "true" && !isManagedProxyPlatform) {
       throw invalid("ALLOW_DEV_DEMO_LOGIN: Không được bật chế độ đăng nhập thử nghiệm khi NODE_ENV=production");
@@ -279,11 +294,7 @@ export function loadConfig(raw: NodeJS.ProcessEnv = process.env): AppConfig {
       : Buffer.from(rawCa, "base64").toString("utf8")
     : undefined;
   const sslEnabled = env.DATABASE_SSL !== undefined ? env.DATABASE_SSL === "true" : !isLocalDb;
-  // Bật mã hóa TLS cho mọi CSDL đám mây từ xa (Supabase Pooler, Render Postgres, Neon...); chỉ ép đối chiếu CA gốc
-  // khi có DATABASE_CA_CERT hoặc khai báo DATABASE_SSL_REJECT_UNAUTHORIZED=true để tránh lỗi SELF_SIGNED_CERT_IN_CHAIN trên pooler.
-  const sslRejectUnauthorized = env.DATABASE_SSL_REJECT_UNAUTHORIZED
-    ? env.DATABASE_SSL_REJECT_UNAUTHORIZED === "true"
-    : Boolean(sslCa);
+  const sslRejectUnauthorized = env.DATABASE_SSL_REJECT_UNAUTHORIZED !== "false";
 
   return {
     nodeEnv: env.NODE_ENV,

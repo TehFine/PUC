@@ -1,6 +1,6 @@
 import "reflect-metadata";
 import "dotenv/config";
-import { loadConfig } from "../config/configuration";
+import { isLocalDatabase, loadConfig } from "../config/configuration";
 import { importFromSource } from "./import-from-source";
 import { migrate } from "./migrate";
 import { createPool } from "./pool";
@@ -36,8 +36,8 @@ async function main() {
 
       const sourcePool = createPool({
         url: sourceUrl,
-        ssl: !sourceUrl.includes("localhost") && !sourceUrl.includes("127.0.0.1"),
-        sslRejectUnauthorized: false,
+        ssl: !isLocalDatabase(sourceUrl),
+        sslCa: process.env.SOURCE_DATABASE_CA_CERT?.replace(/\\n/g, "\n"),
       });
       try {
         await importFromSource(sourcePool, pool, {
