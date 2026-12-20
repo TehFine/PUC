@@ -3662,6 +3662,98 @@ html[data-perf="lite"] .notif-ig-row {
   box-shadow: var(--shadow-card) !important;
 }
 
+/* ─── THẺ TRẠNG THÁI KẾT NỐI HỆ THỐNG (MỖI THÔNG TIN MỘT DÒNG, NHÃN TRÁI - GIÁ TRỊ PHẢI) ─── */
+.sys-health-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 15px 18px;
+}
+
+.sys-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sys-health-title {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--font-body-stack);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #14372f;
+}
+
+.sys-health-title[data-state="checking"] {
+  color: #0f172a;
+}
+
+.sys-health-title[data-state="error"] {
+  color: #b91c1c;
+}
+
+.sys-health-refresh-btn {
+  flex-shrink: 0;
+}
+
+.sys-health-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+
+.sys-health-row {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.sys-health-label {
+  margin: 0;
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-secondary, #5f6d66);
+  text-align: left;
+}
+
+.sys-health-value {
+  margin: 0 0 0 auto;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink, #14372f);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (max-width: 680px) {
+  .sys-health-card {
+    padding: 14px 16px;
+    gap: 9px;
+  }
+
+  .sys-health-title {
+    font-size: 14.5px;
+  }
+
+  .sys-health-label,
+  .sys-health-value {
+    font-size: 13px;
+  }
+}
+
 /* ─── DÒNG TÓM TẮT NHẬT KÝ THAO TÁC (AUDIT LOG) TRONG THẺ THEO NGÀY ─── */
 .audit-log-view {
   display: flex;

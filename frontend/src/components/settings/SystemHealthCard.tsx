@@ -140,30 +140,12 @@ export default function SystemHealthCard() {
 
   const isChecking = liveHealth.phase === "checking";
   const isHealthy = liveHealth.phase === "healthy";
+  const statusState = isChecking ? "checking" : isHealthy ? "healthy" : "error";
 
   return (
-    <section
-      className="card"
-      aria-label="Trạng thái kết nối hệ thống"
-      style={{
-        marginBottom: 16,
-        padding: "14px 18px",
-        display: "flex",
-        flexWrap: "wrap",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "10px 16px",
-      }}
-    >
-      <div style={{ display: "flex", flexDirection: "column", gap: 4, minWidth: 0 }}>
-        <div
-          style={{
-            fontWeight: 700,
-            fontSize: 14.5,
-            lineHeight: 1.3,
-            color: isChecking ? "#0f172a" : isHealthy ? "#14372f" : "#b91c1c",
-          }}
-        >
+    <section className="card sys-health-card" aria-label="Trạng thái kết nối hệ thống">
+      <div className="sys-health-head">
+        <h2 className="sys-health-title" data-state={statusState}>
           {isChecking
             ? "Đang kiểm tra kết nối…"
             : isHealthy
@@ -173,53 +155,46 @@ export default function SystemHealthCard() {
                 : liveHealth.phase === "offline"
                   ? "Mất kết nối mạng"
                   : "Mất kết nối máy chủ"}
-        </div>
-        {liveHealth.checkedAt && (
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "4px 14px",
-              fontSize: 12.5,
-              color: "#5f6d66",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            <span>
-              Kiểm tra lúc:{" "}
-              <strong style={{ color: "#14372f" }}>
-                {new Date(liveHealth.checkedAt).toLocaleTimeString("vi-VN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  second: "2-digit",
-                })}{" "}
-                ngày {formatDate(liveHealth.checkedAt)}
-              </strong>
-            </span>
-            {liveHealth.apiLatencyMs !== null && (
-              <span>
-                Máy chủ: <strong style={{ color: "#14372f" }}>{liveHealth.apiLatencyMs} ms</strong>
-              </span>
-            )}
-            {liveHealth.dbLatencyMs !== null && (
-              <span>
-                Cơ sở dữ liệu:{" "}
-                <strong style={{ color: "#14372f" }}>{liveHealth.dbLatencyMs} ms</strong>
-              </span>
-            )}
-          </div>
-        )}
+        </h2>
+
+        <button
+          type="button"
+          className="btn btn-outline btn-sm sys-health-refresh-btn"
+          disabled={isChecking}
+          onClick={() => void runLiveHealthProbe(true)}
+        >
+          <RefreshIcon size={14} aria-hidden="true" />
+          <span>{isChecking ? "Đang kiểm tra…" : "Kiểm tra lại"}</span>
+        </button>
       </div>
 
-      <button
-        type="button"
-        className="btn btn-outline btn-sm"
-        disabled={isChecking}
-        onClick={() => void runLiveHealthProbe(true)}
-      >
-        <RefreshIcon size={14} aria-hidden="true" />
-        <span>{isChecking ? "Đang kiểm tra…" : "Kiểm tra lại"}</span>
-      </button>
+      {liveHealth.checkedAt && (
+        <dl className="sys-health-list">
+          <div className="sys-health-row">
+            <dt className="sys-health-label">Kiểm tra lúc</dt>
+            <dd className="sys-health-value">
+              {new Date(liveHealth.checkedAt).toLocaleTimeString("vi-VN", {
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              })}{" "}
+              ngày {formatDate(liveHealth.checkedAt)}
+            </dd>
+          </div>
+          {liveHealth.apiLatencyMs !== null && (
+            <div className="sys-health-row">
+              <dt className="sys-health-label">Máy chủ</dt>
+              <dd className="sys-health-value">{liveHealth.apiLatencyMs} ms</dd>
+            </div>
+          )}
+          {liveHealth.dbLatencyMs !== null && (
+            <div className="sys-health-row">
+              <dt className="sys-health-label">Cơ sở dữ liệu</dt>
+              <dd className="sys-health-value">{liveHealth.dbLatencyMs} ms</dd>
+            </div>
+          )}
+        </dl>
+      )}
     </section>
   );
 }
