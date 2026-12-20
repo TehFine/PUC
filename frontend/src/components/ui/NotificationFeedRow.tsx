@@ -34,16 +34,16 @@ export interface NotificationFeedItemLike {
 
 export type NotificationLeadAvatar =
   | {
-      kind: "person";
-      name: string;
-      avatarUrl: string | null;
-      bg: string;
-      fg: string;
-    }
+    kind: "person";
+    name: string;
+    avatarUrl: string | null;
+    bg: string;
+    fg: string;
+  }
   | {
-      kind: "emblem";
-      icon: NotificationIconMeta;
-    };
+    kind: "emblem";
+    icon: NotificationIconMeta;
+  };
 
 export interface NotificationFeedPresentation {
   avatar: NotificationLeadAvatar;
@@ -207,8 +207,8 @@ export function resolveNotificationFeedPresentation(
     : "";
   const displayTitle =
     prefixCandidate &&
-    rawTitle.toLowerCase().startsWith(prefixCandidate.toLowerCase()) &&
-    rawTitle.length > prefixCandidate.length
+      rawTitle.toLowerCase().startsWith(prefixCandidate.toLowerCase()) &&
+      rawTitle.length > prefixCandidate.length
       ? rawTitle.slice(prefixCandidate.length).trim()
       : rawTitle;
 
@@ -406,9 +406,8 @@ export const NotificationFeedRow = memo(function NotificationFeedRow({
           />
         ) : (
           <span
-            className={`notif-ig-emblem-circle${
-              presentation.avatar.icon.isIllustration ? " is-illustration" : ""
-            }`}
+            className={`notif-ig-emblem-circle${presentation.avatar.icon.isIllustration ? " is-illustration" : ""
+              }`}
           >
             <PublicIcon
               src={presentation.avatar.icon.src}

@@ -748,9 +748,9 @@ export function PortalNotificationsDrawerSheet({
   const selectedCategory = selectedNotif ? portalNotificationCategory(selectedNotif) : null;
   const selectedPresentation = selectedNotif
     ? resolveNotificationFeedPresentation(selectedNotif, {
-        viewer: "portal",
-        redundantCategoryPrefix: selectedCategory?.label,
-      })
+      viewer: "portal",
+      redundantCategoryPrefix: selectedCategory?.label,
+    })
     : null;
   const selectedBody = selectedNotif ? formatNotificationBodyForFeed(selectedNotif) : null;
   const selectedTime = selectedNotif ? formatTime(selectedNotif.createdAt) : "";
