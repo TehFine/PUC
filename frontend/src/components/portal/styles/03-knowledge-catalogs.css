@@ -2,7 +2,7 @@
 .pt-pest-section {
   position: relative;
   width: 100%;
-  margin: 6px 0 0;
+  margin: 0;
   box-sizing: border-box;
 }
 
@@ -111,7 +111,7 @@
 
 .pt-pest-search-clear {
   position: absolute;
-  right: 5px;
+  right: 6px;
   top: 0;
   bottom: 0;
   margin: auto 0;
@@ -326,7 +326,7 @@
   border: none;
   outline: none;
   border-radius: var(--r-lg);
-  padding: 12px 16px;
+  padding: 12px 16px 12px 12px;
   box-sizing: border-box;
   box-shadow: var(--shadow-card);
   transition: background-color 0.16s ease;
@@ -1556,7 +1556,7 @@
 .pt-variety-section {
   position: relative;
   width: 100%;
-  margin: 6px 0 0;
+  margin: 0;
   box-sizing: border-box;
 }
 
@@ -2269,7 +2269,7 @@
   grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
   align-items: center;
   gap: 10px;
-  padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 8px max(16px, env(safe-area-inset-left, 16px));
   border-bottom: none;
   flex-shrink: 0;
   cursor: inherit;
@@ -2279,7 +2279,7 @@
 }
 
 .pt-sheet-backdrop.is-confirm-overlay>.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.qr-scanner-modal)>.pt-sheet-topbar>.pt-sheet-head {
-  padding: 6px 12px;
+  padding: 8px 16px;
 }
 
 .pt-sheet-head:not(:has(button)) {
@@ -2312,7 +2312,7 @@
 .pt-sheet-body {
   flex: 1;
   min-height: 0;
-  padding: 10px 18px calc(18px + var(--popup-box-safe-b, 0px));
+  padding: 10px max(16px, env(safe-area-inset-right, 16px)) calc(18px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
   background-color: var(--sheet-bg, #ffffff);
   overflow-y: auto;
   overflow-x: hidden;
@@ -2401,8 +2401,8 @@
   .pt-sheet:not(.modal-confirm-sheet):not(.is-drawer) {
     --popup-foot-safe-b: 0px;
     --popup-box-safe-b: 0px;
-    width: clamp(520px, 50vw, 92vw);
-    max-width: clamp(520px, 50vw, 92vw);
+    width: min(var(--modal-max-w, 560px), calc(100vw - 40px));
+    max-width: min(var(--modal-max-w, 560px), calc(100vw - 40px));
   }
 
   .pt-sheet.is-closing {
@@ -2421,7 +2421,7 @@
   .pt-sheet-head,
   .pt-sheet-backdrop.is-confirm-overlay>.pt-sheet:not(.modal-confirm-sheet):not(.broadcast-notice-modal):not(.pt-avatar-crop-sheet):not(.qr-scanner-modal)>.pt-sheet-topbar>.pt-sheet-head {
     grid-template-columns: var(--close-btn-size, 34px) minmax(0, 1fr) var(--close-btn-size, 34px);
-    padding: 7px 14px;
+    padding: 10px 24px;
   }
 
   .pt-sheet-body {

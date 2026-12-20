@@ -908,7 +908,7 @@
 /* ── Nút nổi "Điều hướng" ở góc dưới bên phải (Phong cách Asymmetrical Organic Pill theo thiết kế mẫu) ── */
 .pt-radial-launcher-wrap {
   position: fixed;
-  right: max(16px, env(safe-area-inset-right, 16px));
+  right: max(var(--pt-gutter, 16px), env(safe-area-inset-right, 0px));
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   pointer-events: auto;
@@ -1340,7 +1340,8 @@
 .pt-support-val a.pt-support-call-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
+  min-height: 34px;
   margin: 0;
   padding: 6px 12px;
   border-radius: var(--r-btn);
@@ -1729,8 +1730,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 34px;
+  gap: 7px;
+  min-height: 36px;
   padding: 6px 12px;
   border-radius: var(--r-btn-sm);
   background: var(--btn-surface-bg, #ffffff);
@@ -1744,6 +1745,7 @@
   text-align: center;
   text-box: trim-both cap alphabetic;
   cursor: pointer;
+  flex-shrink: 0;
   box-shadow: var(--btn-surface-shadow, var(--shadow-card-sm));
   transition: background-color 0.16s ease, color 0.16s ease;
   white-space: nowrap;
@@ -2376,7 +2378,7 @@
 
 .pt-mapmodal-popup-actions {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: 8px;
   width: 100%;
   box-sizing: border-box;
@@ -2389,11 +2391,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  min-height: 38px;
+  min-height: 40px;
   padding: 8px 10px;
   border-radius: var(--r-btn);
   font-size: 12px;
@@ -2615,14 +2617,14 @@
     min-height: 36px;
     padding: 6px 11px;
     font-size: 11.5px;
-    gap: 4px;
+    gap: 7px;
   }
 
   /* Map modal trên di động: Toàn cảnh tràn 100% viền màn hình, popup bám đáy Bottom Sheet */
   .pt-mapmodal-topbar {
     top: max(12px, env(safe-area-inset-top, 12px));
-    left: max(12px, env(safe-area-inset-left, 12px));
-    right: max(12px, env(safe-area-inset-right, 12px));
+    left: max(16px, env(safe-area-inset-left, 16px));
+    right: max(16px, env(safe-area-inset-right, 16px));
     gap: 8px;
   }
 
@@ -2633,8 +2635,8 @@
 
   .pt-mapmodal-layer-pill {
     --pt-dock-pad: 3px;
-    height: 36px;
-    min-height: 36px;
+    height: var(--close-btn-size, 38px);
+    min-height: var(--close-btn-size, 38px);
     padding: 0 var(--pt-dock-pad);
   }
 
@@ -2699,7 +2701,7 @@
   }
 
   .pt-mapmodal-popup-actions {
-    grid-template-columns: repeat(auto-fit, minmax(164px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
     gap: 8px;
     padding: 12px 16px 0;
   }
@@ -2762,8 +2764,8 @@
   }
 
   .pt-plot-reminder-card {
-    padding: 9px 10px;
-    gap: 9px;
+    padding: 12px 14px;
+    gap: 10px;
   }
 
   .pt-plot-card-visual {
@@ -2776,7 +2778,10 @@
   }
 
   .pt-plot-qr-action-btn {
-    padding: 4px 7px;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
     font-size: 10.5px;
   }
 
@@ -2786,14 +2791,14 @@
 
   .pt-mapmodal-topbar {
     top: max(10px, env(safe-area-inset-top, 10px));
-    left: max(10px, env(safe-area-inset-left, 10px));
-    right: max(10px, env(safe-area-inset-right, 10px));
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
     gap: 6px;
   }
 
   .pt-mapmodal-layer-pill {
-    height: 34px;
-    min-height: 34px;
+    height: 36px;
+    min-height: 36px;
   }
 
   .pt-mapmodal-pill-btn {
@@ -3648,8 +3653,9 @@
   }
 
   .pt-topbar-profile {
-    height: 40px;
-    gap: 6px !important;
+    height: 44px;
+    gap: 6px;
+    margin-left: -4px;
   }
 
   /* Cụm phải (tìm kiếm + menu) chứa 2 icon đen thuần không viền */
@@ -3657,6 +3663,7 @@
     width: auto !important;
     height: 44px;
     gap: 6px;
+    margin-right: -10px;
     justify-content: flex-end;
   }
 
@@ -4057,7 +4064,7 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   }
 
   .pt-main {
-    padding: 24px var(--pt-gutter, 24px) calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: 24px max(var(--pt-gutter, 24px), env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 24px), env(safe-area-inset-left, 0px));
   }
 }
 
@@ -4678,7 +4685,7 @@ html[data-perf="lite"] .pt-protocol-guarantee-card {
 
 .cp-current-card {
   padding: 16px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   background: var(--bg-card, #f8f8f8);
   border: none;
   box-shadow: var(--shadow-card);
@@ -4808,7 +4815,7 @@ html[data-perf="lite"] .pt-protocol-guarantee-card {
 }
 
 .cp-stage {
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   border: none;
   outline: none;
   background: var(--bg-card, #f8f8f8);
@@ -4886,6 +4893,10 @@ html[data-perf="lite"] .pt-protocol-guarantee-card {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.cp-stage-body .cp-milestone-card {
+  border-radius: var(--r-sm);
 }
 
 .cp-milestone-card.is-done {

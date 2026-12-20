@@ -193,6 +193,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 8px;
   flex: 0 0 auto;
 }
 
@@ -584,7 +585,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
   width: 122px;
   height: 122px;
   background: #ffffff;
-  border-radius: var(--r-md);
+  border-radius: var(--r-inset);
   padding: 6px;
   box-sizing: border-box;
   display: flex;
@@ -616,7 +617,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
   position: absolute;
   inset: 0;
   background: rgba(15, 23, 42, 0.64);
-  border-radius: 5px;
+  border-radius: inherit;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -664,7 +665,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
   .pt-asset-card {
     flex-direction: row;
     align-items: center;
-    padding: 12px 14px;
+    padding: 12px 12px 12px 14px;
     gap: 12px;
     border-radius: var(--r-lg);
   }
@@ -736,7 +737,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
     width: 82px;
     height: 82px;
     padding: 3px;
-    border-radius: var(--r-md);
+    border-radius: var(--r-inset);
     flex-shrink: 0;
   }
 }
@@ -745,7 +746,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
    MODAL TEM QR LÔ HÀNG DẠNG THẺ VÉ TICKET VOUCHER (THEO MẪU TICKET)
    ══════════════════════════════════════════════════════════════════ */
 .pt-qr-modal-body {
-  padding: 8px 4px 24px;
+  padding: 4px 0 6px;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -826,14 +827,14 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
 
 /* Đường gạch đứt mờ phân tách nhẹ */
 .pt-ticket-sub-divider {
-  width: calc(100% - 48px);
+  width: calc(100% - 40px);
   margin: 12px auto 14px;
   border-top: 1.5px dashed rgba(15, 23, 42, 0.12);
 }
 
 /* 2. Vùng thông tin lô hàng ở nửa trên */
 .pt-ticket-body {
-  padding: 0 22px 14px;
+  padding: 0 20px 14px;
 }
 
 .pt-ticket-grid {
@@ -886,7 +887,7 @@ html:has(.pt-mapmodal-fullscreen:not(.is-closing)) .pt-topbar {
   gap: 12px;
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   padding: 10px 14px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
 }
@@ -1852,6 +1853,18 @@ button.pt-profile-row.is-interactive:disabled {
   color: #14372f;
 }
 
+@media (max-width: 420px) {
+  .pt-profile-lang-row {
+    gap: 8px 10px;
+    padding: 9px 14px;
+  }
+
+  .pt-lang-seg-btn {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+
 .pt-lang-seg-btn.is-active {
   background: #ffffff;
   color: #14372f;
@@ -2062,8 +2075,8 @@ button.pt-profile-row.is-interactive:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 14px;
-  border-radius: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
   background: var(--bg-card, #f8f8f8);
   border: none !important;
   outline: none !important;
@@ -2095,7 +2108,7 @@ button.pt-profile-row.is-interactive:disabled {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
   gap: 0;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-inset);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -2180,29 +2193,34 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-avatar-crop-actions {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
   padding-top: 2px;
 }
 
 .pt-avatar-crop-actions .pt-btn {
+  width: 100%;
+  min-width: 0;
   min-height: 42px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   font-size: 14px;
+  justify-content: center;
 }
 
 .pt-avatar-crop-remove-btn {
-  order: -1;
-  margin-right: auto;
+  --pub-icon-min: 16px;
+  order: 2;
+  width: 100%;
+  min-width: 0;
+  margin-right: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 42px;
-  padding: 0 14px;
+  padding: 8px 14px;
   border-radius: var(--r-btn) !important;
   border: none !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
@@ -2224,8 +2242,14 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   order: 2;
 }
 
+.pt-avatar-crop-actions:has(.pt-avatar-crop-remove-btn) .pt-avatar-crop-reselect-btn {
+  grid-column: 1 / -1;
+  order: 0;
+}
+
 .pt-avatar-crop-save-btn {
   order: 3;
+  grid-column: 1 / -1;
 }
 
 .pt-avatar-crop-remove-btn:hover:not(:disabled) {
@@ -2247,12 +2271,15 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
 }
 
 .pt-avatar-crop-save-btn {
+  --pub-icon-min: 16px;
+  width: 100%;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 42px;
-  padding: 0 18px;
+  padding: 8px 18px;
   border-radius: var(--r-btn) !important;
   border: none !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
@@ -2387,7 +2414,7 @@ html body .pt-sheet.pt-avatar-crop-sheet .pt-avatar-crop-actions .pt-btn.pt-btn-
   }
 
   .pt-main {
-    padding: 28px var(--pt-gutter, 32px) calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: 28px max(var(--pt-gutter, 32px), env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(var(--pt-gutter, 32px), env(safe-area-inset-left, 0px));
   }
 
   .pt-tabs {

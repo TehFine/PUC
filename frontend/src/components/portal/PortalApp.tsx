@@ -752,7 +752,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
             })}
           </nav>
 
-          <div className="pt-topbar-profile" style={{ gap: 8 }}>
+          <div className="pt-topbar-profile">
             <button
               id="portal-notifications-toggle"
               type="button"

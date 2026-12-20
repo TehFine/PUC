@@ -169,7 +169,12 @@ export default function StampsTab({ overview, plots = [] }: Props) {
           overflow-x: hidden;
         }
         .pt-harvest-notices-section {
-          margin-bottom: 22px;
+          margin-bottom: 24px;
+        }
+        @media (max-width: 640px) {
+          .pt-harvest-notices-section {
+            margin-bottom: 20px;
+          }
         }
         .pt-harvest-notice-list {
           display: flex;

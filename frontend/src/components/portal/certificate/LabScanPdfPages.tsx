@@ -74,8 +74,9 @@ const LAB_SCAN_PDF_DECK_CSS = `
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  height: 32px;
+  gap: 7px;
+  min-height: 36px;
+  height: 36px;
   padding: 0 12px;
   border: 1px solid transparent;
   outline: none;
@@ -164,8 +165,9 @@ const LAB_SCAN_PDF_DECK_CSS = `
     padding: 10px 12px;
   }
   .cert-scan-deck-btn {
-    height: 30px;
-    padding: 0 10px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 11px;
     font-size: 12px;
   }
 }

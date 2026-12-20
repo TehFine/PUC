@@ -808,7 +808,7 @@
   flex-direction: column;
   gap: 15px;
   margin: 0;
-  padding: 18px 20px;
+  padding: 16px;
   background: var(--bg-card, #f8f8f8);
   border: none;
   outline: none;
@@ -1165,7 +1165,7 @@
 .pt-detail-photo-frame {
   position: relative;
   width: 100%;
-  border-radius: 8px;
+  border-radius: var(--r-md);
   overflow: hidden;
   box-shadow: none;
   border: none;
@@ -1289,7 +1289,7 @@
   flex-direction: column;
   gap: 4px;
   padding: 13px 16px;
-  border-radius: var(--r-lg);
+  border-radius: var(--r-md);
   border: none;
 }
 
