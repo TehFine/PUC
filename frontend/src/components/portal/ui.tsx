@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { AdminHeaderSlotBoundary } from "@/components/admin/AdminHeaderSlots";
 import { ArrowLeft } from "@/components/ui/PublicIcon";
 import { ContextualEmptyBox, type EmptyArtVariant } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -340,9 +341,15 @@ export function Sheet({
             </header>
           </div>
 
-          <div ref={bodyRef} className="pt-sheet-body">{children}</div>
+          <div ref={bodyRef} className="pt-sheet-body">
+            <AdminHeaderSlotBoundary>{children}</AdminHeaderSlotBoundary>
+          </div>
 
-          {footer && <footer className="pt-sheet-footer">{footer}</footer>}
+          {footer && (
+            <footer className="pt-sheet-footer">
+              <AdminHeaderSlotBoundary>{footer}</AdminHeaderSlotBoundary>
+            </footer>
+          )}
         </div>
       </div>
     </SheetCloseContext.Provider>

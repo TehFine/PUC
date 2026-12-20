@@ -1,9 +1,13 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { createPortal } from "react-dom";
+import {
+  FinderHeaderSearchControl,
+  useAdminDesktopHeaderSlots,
+} from "@/components/admin/AdminHeaderSlots";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Search } from "@/components/ui/PublicIcon";
+import { CloseIcon, Search } from "@/components/ui/PublicIcon";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 import {
@@ -169,36 +173,53 @@ export function DiseasesAndCareView() {
   const progressive = useProgressiveCount(shown.length, 16, 16, `${deferredQuery}|${kindFilter}`);
   const visibleDiseases = shown.slice(0, progressive.visibleCount);
 
+  const desktopSlots = useAdminDesktopHeaderSlots();
+  const inFinderHeader = Boolean(desktopSlots?.searchEl);
+
   return (
-    <section className="pt-pest-section" aria-labelledby="ipm-heading">
-      <div className="pt-pest-header">
-        <h2 id="ipm-heading" className="pt-pest-title">
-          Phòng trị sâu bệnh
-        </h2>
-      </div>
+    <section className="pt-pest-section" aria-labelledby={inFinderHeader ? undefined : "ipm-heading"} aria-label={inFinderHeader ? "Phòng trị sâu bệnh" : undefined}>
+      {inFinderHeader && desktopSlots?.searchEl
+        ? createPortal(
+          <FinderHeaderSearchControl
+            value={query}
+            onChange={setQuery}
+            placeholder="Tìm tên sâu bệnh..."
+            ariaLabel="Tìm sâu bệnh hại"
+          />,
+          desktopSlots.searchEl,
+        )
+        : (
+          <div className="pt-pest-header">
+            <h2 id="ipm-heading" className="pt-pest-title">
+              Phòng trị sâu bệnh
+            </h2>
+          </div>
+        )}
 
       <div className="pt-pest-wrap">
-        <div className="pt-pest-search-box">
-          <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-          <input
-            className="pt-pest-search-input"
-            type="search"
-            placeholder="Tìm tên sâu bệnh..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm sâu bệnh hại"
-          />
-          {query && (
-            <button
-              type="button"
-              className="pt-pest-search-clear"
-              onClick={() => setQuery("")}
-              aria-label="Xóa từ khóa tìm kiếm"
-            >
-              <CloseCircleIcon size={18} />
-            </button>
-          )}
-        </div>
+        {!inFinderHeader && (
+          <div className="pt-pest-search-box">
+            <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
+            <input
+              className="pt-pest-search-input"
+              type="search"
+              placeholder="Tìm tên sâu bệnh..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Tìm sâu bệnh hại"
+            />
+            {query && (
+              <button
+                type="button"
+                className="pt-pest-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+              >
+                <CloseIcon size={12} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
         <FadeFilterBar ariaLabel="Lọc theo nhóm sâu bệnh và quy trình" activeKey={kindFilter}>
           <button

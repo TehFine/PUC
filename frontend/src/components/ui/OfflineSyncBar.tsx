@@ -14,7 +14,7 @@ import {
   useOfflineSyncState,
 } from "@/lib/offline-sync";
 import { isSafeMediaUrl, isSafeRasterDataUrl } from "@/utils/url-safety";
-import { EyeIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, EyeIcon, Send } from "@/components/ui/PublicIcon";
 
 export function sanitizeOutboxError(message: string | null): string | null {
   if (!message) return null;
@@ -346,7 +346,8 @@ export default function OfflineSyncBar() {
                             });
                           }}
                         >
-                          Thử gửi lại
+                          <Send size={15} />
+                          <span>Thử gửi lại</span>
                         </button>
                       )}
                       <button
@@ -355,7 +356,8 @@ export default function OfflineSyncBar() {
                         disabled={item.status === "syncing" || sync.isSyncing}
                         onClick={() => setDeletingItem(item)}
                       >
-                        Hủy bản chờ
+                        <CancelIcon size={15} />
+                        <span>Hủy bản chờ</span>
                       </button>
                     </div>
                   </article>

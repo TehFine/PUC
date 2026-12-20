@@ -506,7 +506,7 @@
   outline: none;
   border-radius: var(--r-btn);
   background-color: var(--bg-card, #f8f8f8);
-  background-image: url("/icons/calendar-input.svg") !important;
+  background-image: url("/calendar.png") !important;
   background-repeat: no-repeat !important;
   background-position: left 14px center !important;
   background-size: 16px 16px !important;
@@ -3915,14 +3915,15 @@ body.pt-body .pt-sheet.pt-search-sheet>.pt-sheet-body {
   border: none;
   border-radius: 50%;
   background: transparent;
-  color: var(--ink, #121212);
+  color: #5f6d66;
   cursor: pointer;
   flex-shrink: 0;
-  transition: opacity 0.16s ease;
+  transition: opacity 0.16s ease, color 0.16s ease;
 }
 
-.pt-search-clear-btn:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.11);
+.pt-search-clear-btn:hover,
+.pt-search-clear-btn:active {
+  color: #14372f;
 }
 
 .pt-search-heading {
@@ -4092,7 +4093,7 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.sidebar):not(.finder-header-title):not(.finder-seg-pill):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-perf="lite"] .pt-sheet-backdrop,
 html[data-perf="lite"] .pt-topbar,

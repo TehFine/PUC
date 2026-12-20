@@ -2,7 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { DiaryCameraIcon, FolderTransferIcon, TrashIcon, VideoIcon } from "@/components/ui/PublicIcon";
+import {
+  Camera,
+  DiaryCameraIcon,
+  FolderIcon,
+  FolderTransferIcon,
+  TrashIcon,
+  VideoIcon,
+  VideoOutlineIcon,
+} from "@/components/ui/PublicIcon";
 import {
   AUTH_EXPIRED_EVENT,
   AUTH_LOGOUT_EVENT,
@@ -702,6 +710,7 @@ export function MultiPhotoField({
   cameraLabel = "Chụp ảnh",
   galleryLabel = "Chọn ảnh",
   videoLabel = "Quay video",
+  farmerDiaryIcons = false,
   disabled = false,
 }: {
   id: string;
@@ -716,12 +725,18 @@ export function MultiPhotoField({
   cameraLabel?: string;
   galleryLabel?: string;
   videoLabel?: string;
+  /** Dành riêng cho màn hình ghi nhật ký nông hộ: giữ nguyên bộ icon đặc thù, không dùng `/folder.png`. */
+  farmerDiaryIcons?: boolean;
   disabled?: boolean;
 }) {
   const [removingItem, setRemovingItem] = useState<MultiMediaItem | null>(null);
   const [liveCameraOpen, setLiveCameraOpen] = useState(false);
   const canAddMore = picker.count < picker.maxFiles;
   const useLiveCameraModal = cameraOnly || liveCamera;
+  const CameraGlyph = farmerDiaryIcons ? DiaryCameraIcon : Camera;
+  const GalleryGlyph = farmerDiaryIcons ? FolderTransferIcon : FolderIcon;
+  const VideoGlyph = farmerDiaryIcons ? VideoIcon : VideoOutlineIcon;
+  const glyphSize = farmerDiaryIcons ? 30 : 28;
 
   return (
     <div className="pt-multi-media-field">
@@ -810,7 +825,7 @@ export function MultiPhotoField({
               onClick={() => setLiveCameraOpen(true)}
             >
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <DiaryCameraIcon size={30} aria-hidden="true" />
+                <CameraGlyph size={glyphSize} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </button>
@@ -828,7 +843,7 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <DiaryCameraIcon size={30} aria-hidden="true" />
+                <CameraGlyph size={glyphSize} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{picker.count > 0 ? "Chụp thêm" : cameraLabel}</span>
             </label>
@@ -848,7 +863,7 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <FolderTransferIcon size={30} aria-hidden="true" />
+                <GalleryGlyph size={glyphSize} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{galleryLabel}</span>
             </label>
@@ -884,7 +899,7 @@ export function MultiPhotoField({
                 }}
               />
               <span className="pt-multi-media-icon-circle" aria-hidden="true">
-                <VideoIcon size={30} aria-hidden="true" />
+                <VideoGlyph size={glyphSize} aria-hidden="true" />
               </span>
               <span className="pt-multi-media-btn-label">{videoLabel}</span>
             </label>

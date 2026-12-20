@@ -201,6 +201,7 @@ export function JournalDetailModal({
             fallbackUrl={entry.photoUrl}
             altPrefix={`Tại vườn ${formatDiaryActivityDisplay(entry.activity)}`}
             caption={`Thửa ${entry.plotCode} - Ngày ${formatDate(entry.entryOn)}`}
+            eager
           />
         ) : (
           <div className="pt-detail-no-photo">
@@ -458,6 +459,7 @@ export function SprayDetailModal({
             urls={record.photoUrls}
             fallbackUrl={record.photoUrl}
             altPrefix={`Tại vườn phun thuốc ${record.pesticide}`}
+            eager
           />
         </div>
       )}

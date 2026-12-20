@@ -1,8 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ForwardIcon, Search } from "@/components/ui/PublicIcon";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { ArrowLeft, CloseIcon, ForwardIcon, Search } from "@/components/ui/PublicIcon";
 import { IosLoadingRow } from "@/components/ui/IosSpinner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { resolveCatalogWebpSrc } from "@/lib/network";
@@ -103,7 +102,7 @@ function VisualCatalogPickerBody({
             onClick={() => setQuery("")}
             aria-label="Xóa từ khóa tìm kiếm"
           >
-            <CloseCircleIcon size={18} />
+            <CloseIcon size={12} aria-hidden="true" />
           </button>
         )}
       </div>

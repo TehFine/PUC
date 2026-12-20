@@ -1,9 +1,13 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { createPortal } from "react-dom";
+import {
+  FinderHeaderSearchControl,
+  useAdminDesktopHeaderSlots,
+} from "@/components/admin/AdminHeaderSlots";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Search } from "@/components/ui/PublicIcon";
+import { CloseIcon, Search } from "@/components/ui/PublicIcon";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import {
   DURIAN_PROTOCOL_2026_2027,
@@ -147,36 +151,53 @@ export function Protocol2026View() {
   const progressive = useProgressiveCount(shown.length, 16, 16, `${deferredQuery}|${groupFilter}`);
   const visibleStages = shown.slice(0, progressive.visibleCount);
 
+  const desktopSlots = useAdminDesktopHeaderSlots();
+  const inFinderHeader = Boolean(desktopSlots?.searchEl);
+
   return (
-    <section className="pt-pest-section" aria-labelledby="protocol-2026-heading">
-      <div className="pt-pest-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
-        <h2 id="protocol-2026-heading" className="pt-pest-title">
-          Quy trình chuẩn 2026-2027
-        </h2>
-      </div>
+    <section className="pt-pest-section" aria-labelledby={inFinderHeader ? undefined : "protocol-2026-heading"} aria-label={inFinderHeader ? "Quy trình chuẩn 2026-2027" : undefined}>
+      {inFinderHeader && desktopSlots?.searchEl
+        ? createPortal(
+            <FinderHeaderSearchControl
+              value={query}
+              onChange={setQuery}
+              placeholder="Tìm giai đoạn, tuổi trái, vật tư..."
+              ariaLabel="Tìm quy trình chăm sóc"
+            />,
+            desktopSlots.searchEl,
+          )
+        : (
+          <div className="pt-pest-header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+            <h2 id="protocol-2026-heading" className="pt-pest-title">
+              Quy trình chuẩn 2026-2027
+            </h2>
+          </div>
+        )}
 
       <div className="pt-pest-wrap">
-        <div className="pt-pest-search-box">
-          <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
-          <input
-            className="pt-pest-search-input"
-            type="search"
-            placeholder="Tìm giai đoạn, tuổi trái, vật tư..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            aria-label="Tìm quy trình chăm sóc"
-          />
-          {query && (
-            <button
-              type="button"
-              className="pt-pest-search-clear"
-              onClick={() => setQuery("")}
-              aria-label="Xóa từ khóa tìm kiếm"
-            >
-              <CloseCircleIcon size={18} />
-            </button>
-          )}
-        </div>
+        {!inFinderHeader && (
+          <div className="pt-pest-search-box">
+            <Search size={16} className="pt-pest-search-icon" aria-hidden="true" />
+            <input
+              className="pt-pest-search-input"
+              type="search"
+              placeholder="Tìm giai đoạn, tuổi trái, vật tư..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Tìm quy trình chăm sóc"
+            />
+            {query && (
+              <button
+                type="button"
+                className="pt-pest-search-clear"
+                onClick={() => setQuery("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+              >
+                <CloseIcon size={12} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
         <FadeFilterBar ariaLabel="Lọc theo giai đoạn sinh trưởng sầu riêng" activeKey={groupFilter}>
           <button

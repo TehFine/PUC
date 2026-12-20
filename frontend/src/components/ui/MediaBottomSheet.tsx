@@ -11,8 +11,14 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { IosSpinner } from "@/components/ui/IosSpinner";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
+import {
+  getPreloadedImageDims,
+  preloadMediaImage,
+  recordPreloadedImageDims,
+} from "@/lib/media-preload";
 import {
   appleRubberBand,
   resolveIosReboundMotion,
@@ -166,7 +172,17 @@ export function MediaBottomSheet({
   const [panSlideIndex, setPanSlideIndex] = useState<number | null>(null);
   const [liveStatus, setLiveStatus] = useState("");
   const [failedUrls, setFailedUrls] = useState<Record<string, boolean>>({});
-  const [dimsByUrl, setDimsByUrl] = useState<Record<string, { w: number; h: number }>>({});
+  const [dimsByUrl, setDimsByUrl] = useState<Record<string, { w: number; h: number }>>(() => {
+    const initial: Record<string, { w: number; h: number }> = {};
+    for (const item of items) {
+      if (item.isVideo) continue;
+      const preloaded = getPreloadedImageDims(item.url);
+      if (preloaded) {
+        initial[item.url] = preloaded;
+      }
+    }
+    return initial;
+  });
   const [vpSize, setVpSize] = useState<{ vw: number; vh: number }>(() => {
     if (typeof window === "undefined") return { vw: 390, vh: 844 };
     return {
@@ -180,8 +196,14 @@ export function MediaBottomSheet({
   const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const zoomOutBtnRef = useRef<HTMLButtonElement>(null);
+  const zoomPctBtnRef = useRef<HTMLButtonElement>(null);
+  const zoomInBtnRef = useRef<HTMLButtonElement>(null);
   const zoomRef = useRef<{ z: number; x: number; y: number }>({ z: 1, x: 0, y: 0 });
   const zoomSmoothTimerRef = useRef<number>(0);
+  const zoomStateCommitTimerRef = useRef<number>(0);
+  const wheelRafRef = useRef<number>(0);
+  const pendingWheelRef = useRef<{ targetZ: number; clientX: number; clientY: number } | null>(null);
   const lastTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
   const backdropDownRef = useRef(false);
   const suppressBackdropClickRef = useRef(false);
@@ -210,8 +232,9 @@ export function MediaBottomSheet({
   const zoomPct = zoomState.slide === safeIndex ? zoomState.pct : 100;
   const isPanningZoom = panSlideIndex === safeIndex;
 
-  const recordMediaDimensions = useCallback((url: string, w: number, h: number) => {
+  const recordMediaDimensions = useCallback((url: string, w: number, h: number, sourceImg?: HTMLImageElement) => {
     if (!w || !h || !Number.isFinite(w) || !Number.isFinite(h)) return;
+    recordPreloadedImageDims(url, w, h, sourceImg);
     setDimsByUrl((prev) => {
       const cur = prev[url];
       if (cur && cur.w === w && cur.h === h) return prev;
@@ -243,7 +266,7 @@ export function MediaBottomSheet({
     imgs.forEach((img) => {
       const url = img.dataset.mediaUrl;
       if (url && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
-        recordMediaDimensions(url, img.naturalWidth, img.naturalHeight);
+        recordMediaDimensions(url, img.naturalWidth, img.naturalHeight, img);
       }
     });
   }, [items, recordMediaDimensions]);
@@ -267,8 +290,25 @@ export function MediaBottomSheet({
     return slide.querySelector<HTMLImageElement>("img.media-bs-media");
   }, []);
 
+  const syncZoomDockDom = useCallback((pct: number) => {
+    const isNowZoomed = pct > 101;
+    if (zoomPctBtnRef.current) {
+      const nextLabel = `${pct}%`;
+      if (zoomPctBtnRef.current.textContent !== nextLabel) {
+        zoomPctBtnRef.current.textContent = nextLabel;
+      }
+    }
+    if (zoomOutBtnRef.current) {
+      zoomOutBtnRef.current.disabled = pct <= 100;
+    }
+    if (zoomInBtnRef.current) {
+      zoomInBtnRef.current.disabled = pct >= 400;
+    }
+    panelRef.current?.classList.toggle("is-zoomed", isNowZoomed);
+  }, []);
+
   const applyZoomTransform = useCallback(
-    (nextZ: number, nextX: number, nextY: number, smooth = false) => {
+    (nextZ: number, nextX: number, nextY: number, smooth = false, commitNow = false) => {
       const clampedZ = nextZ <= 1.02 ? 1 : Math.min(4, Math.max(1, nextZ));
       const stage = stageRef.current;
       const sw = stage?.clientWidth ?? 0;
@@ -313,11 +353,31 @@ export function MediaBottomSheet({
 
       const pct = Math.round(clampedZ * 100);
       const curSlide = safeIndexRef.current;
-      setZoomState((prev) =>
-        prev.slide === curSlide && prev.pct === pct ? prev : { slide: curSlide, pct },
-      );
+      syncZoomDockDom(pct);
+
+      if (zoomStateCommitTimerRef.current) {
+        window.clearTimeout(zoomStateCommitTimerRef.current);
+        zoomStateCommitTimerRef.current = 0;
+      }
+
+      if (commitNow || smooth || pct === 100) {
+        setZoomState((prev) =>
+          prev.slide === curSlide && prev.pct === pct ? prev : { slide: curSlide, pct },
+        );
+      } else {
+        zoomStateCommitTimerRef.current = window.setTimeout(() => {
+          zoomStateCommitTimerRef.current = 0;
+          const settledSlide = safeIndexRef.current;
+          const settledPct = Math.round(zoomRef.current.z * 100);
+          setZoomState((prev) =>
+            prev.slide === settledSlide && prev.pct === settledPct
+              ? prev
+              : { slide: settledSlide, pct: settledPct },
+          );
+        }, 140);
+      }
     },
-    [getActiveZoomImg],
+    [getActiveZoomImg, syncZoomDockDom],
   );
 
   const zoomAtPoint = useCallback(
@@ -516,6 +576,16 @@ export function MediaBottomSheet({
       });
     }
     zoomRef.current = { z: 1, x: 0, y: 0 };
+    if (wheelRafRef.current) {
+      cancelAnimationFrame(wheelRafRef.current);
+      wheelRafRef.current = 0;
+    }
+    pendingWheelRef.current = null;
+    if (zoomStateCommitTimerRef.current) {
+      window.clearTimeout(zoomStateCommitTimerRef.current);
+      zoomStateCommitTimerRef.current = 0;
+    }
+    syncZoomDockDom(100);
 
     const strip = thumbsRef.current;
     if (strip && items.length > 1) {
@@ -540,21 +610,22 @@ export function MediaBottomSheet({
       for (const neighborIdx of [safeIndex - 1, safeIndex + 1]) {
         const neighbor = items[neighborIdx];
         if (neighbor && !neighbor.isVideo) {
-          const preloader = new window.Image();
-          preloader.src = neighbor.url;
+          preloadMediaImage(neighbor.url);
         }
       }
     }
-  }, [safeIndex, items]);
+  }, [safeIndex, items, syncZoomDockDom]);
 
   useEffect(() => {
     return () => {
       if (scrollRafRef.current) cancelAnimationFrame(scrollRafRef.current);
       if (animRafRef.current) cancelAnimationFrame(animRafRef.current);
+      if (wheelRafRef.current) cancelAnimationFrame(wheelRafRef.current);
       if (settleTimerRef.current) window.clearTimeout(settleTimerRef.current);
       if (snapBackTimerRef.current) window.clearTimeout(snapBackTimerRef.current);
       if (edgeSnapTimerRef.current) window.clearTimeout(edgeSnapTimerRef.current);
       if (zoomSmoothTimerRef.current) window.clearTimeout(zoomSmoothTimerRef.current);
+      if (zoomStateCommitTimerRef.current) window.clearTimeout(zoomStateCommitTimerRef.current);
     };
   }, []);
 
@@ -1359,8 +1430,18 @@ export function MediaBottomSheet({
       const rawStep = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
       const sensitivity = e.ctrlKey ? 0.011 : 0.0024;
       const factor = Math.exp(-rawStep * sensitivity);
-      const targetZ = Math.min(4, Math.max(1, zoomRef.current.z * factor));
-      zoomAtPoint(targetZ, e.clientX, e.clientY, false);
+      const baseZ = pendingWheelRef.current ? pendingWheelRef.current.targetZ : zoomRef.current.z;
+      const targetZ = Math.min(4, Math.max(1, baseZ * factor));
+      pendingWheelRef.current = { targetZ, clientX: e.clientX, clientY: e.clientY };
+      if (!wheelRafRef.current) {
+        wheelRafRef.current = requestAnimationFrame(() => {
+          wheelRafRef.current = 0;
+          const pending = pendingWheelRef.current;
+          pendingWheelRef.current = null;
+          if (!pending) return;
+          zoomAtPoint(pending.targetZ, pending.clientX, pending.clientY, false);
+        });
+      }
     };
 
     const onDoubleClick = (e: MouseEvent) => {
@@ -1522,6 +1603,7 @@ export function MediaBottomSheet({
         {canZoomActive && (
           <div className="media-bs-zoom-bar" role="toolbar" aria-label="Thu phóng hình ảnh">
             <button
+              ref={zoomOutBtnRef}
               type="button"
               className="media-bs-zoom-btn"
               onClick={() => stepZoom(-0.4)}
@@ -1532,15 +1614,21 @@ export function MediaBottomSheet({
               <PublicIcon src="/icons/minus.svg" size={15} strokeWidth={2} aria-hidden="true" />
             </button>
             <button
+              ref={zoomPctBtnRef}
               type="button"
               className="media-bs-zoom-pct"
-              onClick={() => (isZoomed ? resetZoom(true) : zoomAtPoint(2, undefined, undefined, true))}
+              onClick={() =>
+                zoomRef.current.z > 1.01
+                  ? resetZoom(true)
+                  : zoomAtPoint(2, undefined, undefined, true)
+              }
               aria-label={isZoomed ? `Đang phóng ${zoomPct}%, bấm để đặt lại 100%` : "Bấm để phóng to 200%"}
               title={isZoomed ? "Đặt lại 100%" : "Phóng to 200%"}
             >
               {zoomPct}%
             </button>
             <button
+              ref={zoomInBtnRef}
               type="button"
               className="media-bs-zoom-btn"
               onClick={() => stepZoom(0.4)}
@@ -1569,6 +1657,11 @@ export function MediaBottomSheet({
 
         <div className="media-bs-body">
           <div ref={stageRef} className="media-bs-stage">
+            {!activeItem.isVideo && !failedUrls[activeItem.url] && !dimsByUrl[activeItem.url] && (
+              <div className="media-bs-loading" aria-hidden="true">
+                <IosSpinner size={24} color="#ffffff" />
+              </div>
+            )}
             <div
               ref={trackRef}
               className={`media-bs-track ${items.length > 1 ? "is-multi" : ""}`}
@@ -1614,11 +1707,12 @@ export function MediaBottomSheet({
                         className="media-bs-media"
                         draggable={false}
                         loading={isNear ? "eager" : "lazy"}
-                        decoding="async"
+                        fetchPriority={isActiveSlide ? "high" : isNear ? "low" : undefined}
+                        decoding={isActiveSlide ? "sync" : "async"}
                         onLoad={(e) => {
                           const img = e.currentTarget;
                           if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-                            recordMediaDimensions(item.url, img.naturalWidth, img.naturalHeight);
+                            recordMediaDimensions(item.url, img.naturalWidth, img.naturalHeight, img);
                           }
                         }}
                         onError={() =>
@@ -1656,6 +1750,8 @@ export function MediaBottomSheet({
                           src={item.url}
                           alt=""
                           draggable={false}
+                          loading="lazy"
+                          fetchPriority="low"
                           decoding="async"
                         />
                       )}

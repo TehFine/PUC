@@ -12,10 +12,11 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { IosSpinner } from "@/components/ui/IosSpinner";
+import { AdminHeaderSlotBoundary } from "@/components/admin/AdminHeaderSlots";
 import { SheetCloseContext, useIsDesktopViewport, useSheetClose } from "@/components/portal/ui";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
-import { CancelIcon, DoneIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, ChecklistIcon, DoneIcon, Send, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { useBackLayer } from "@/lib/back-navigation";
 import { useDialogKeyboardViewport } from "@/lib/keyboard-scroll";
 import { formatShortCountdownVi, useLiveCountdownText } from "@/lib/rate-limit-cooldown";
@@ -257,8 +258,14 @@ export function Modal({
             </header>
           </div>
 
-          <div className="modal-body pt-sheet-body">{children}</div>
-          {footer && <div className="modal-footer">{footer}</div>}
+          <div className="modal-body pt-sheet-body">
+            <AdminHeaderSlotBoundary>{children}</AdminHeaderSlotBoundary>
+          </div>
+          {footer && (
+            <div className="modal-footer">
+              <AdminHeaderSlotBoundary>{footer}</AdminHeaderSlotBoundary>
+            </div>
+          )}
         </div>
       </div>
     </SheetCloseContext.Provider>
@@ -267,14 +274,20 @@ export function Modal({
   return typeof document !== "undefined" ? createPortal(modalNode, document.body) : modalNode;
 }
 
-/** Icon nút xác nhận theo ngữ nghĩa nhãn: Thu hồi, Gỡ dùng `unpublish.png`; Xong, Hoàn tất dùng `done.png`. */
+/** Dùng cùng biểu tượng cho thao tác gốc và bước xác nhận. */
 function resolveConfirmIcon(label: string): ReactNode {
   const normalized = label.trim().toLocaleLowerCase("vi");
-  if (normalized.startsWith("thu hồi") || normalized.startsWith("gỡ")) {
+  if (/^(thu hồi|gỡ|ẩn)( |$)/.test(normalized)) {
     return <UnpublishIcon size={15} aria-hidden="true" />;
   }
-  if (normalized.startsWith("xong") || normalized.startsWith("hoàn tất")) {
+  if (/^hủy( |$)/.test(normalized)) return <CancelIcon size={15} />;
+  if (/^(thử )?gửi( |$)/.test(normalized)) return <Send size={15} />;
+  if (/^thêm( |$)/.test(normalized)) return <AddIcon size={15} />;
+  if (/^(xong|hoàn tất|hoàn thành)( |$)/.test(normalized)) {
     return <DoneIcon size={15} aria-hidden="true" />;
+  }
+  if (/^xử lý( |$)/.test(normalized)) {
+    return <ChecklistIcon size={15} aria-hidden="true" />;
   }
   return null;
 }

@@ -291,7 +291,7 @@ export default function RadialNavWheel({
             aria-controls="portal-radial-drawer"
             title="Mở menu điều hướng"
           >
-            <PublicIcon src="/menu1.png" size={20} className="pt-radial-launcher-icon" />
+            <PublicIcon src="/menu.png" size={20} className="pt-radial-launcher-icon" />
             <span className="pt-radial-launcher-label">Điều hướng</span>
           </button>
         </aside>

@@ -1096,6 +1096,7 @@ export function UnifiedDiaryForm({
           picker={media}
           required
           liveCamera
+          farmerDiaryIcons
           cameraLabel="Chụp ảnh"
           galleryLabel="Chọn ảnh"
           videoLabel="Quay video"

@@ -1,8 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { Search } from "@/components/ui/PublicIcon";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { CloseIcon, Search } from "@/components/ui/PublicIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { usePortalLang } from "./i18n";
 import type { PortalTabId } from "./PortalApp";
@@ -362,7 +361,7 @@ function SearchPanel({
             }}
             aria-label={t("Xóa từ khóa tìm kiếm")}
           >
-            <CloseCircleIcon size={18} />
+            <CloseIcon size={12} aria-hidden="true" />
           </button>
         )}
       </label>

@@ -1,9 +1,8 @@
 "use client";
 
 import { useDeferredValue, useMemo, useState } from "react";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
-import { Search } from "@/components/ui/PublicIcon";
+import { CloseIcon, Search } from "@/components/ui/PublicIcon";
 import { useSharedQuery } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { PESTICIDE_STATUS } from "@/lib/portal-labels";
@@ -960,7 +959,7 @@ export function PesticidesList() {
               onClick={() => setQuery("")}
               aria-label="Xóa từ khóa tìm kiếm"
             >
-              <CloseCircleIcon size={18} />
+              <CloseIcon size={12} aria-hidden="true" />
             </button>
           )}
         </div>

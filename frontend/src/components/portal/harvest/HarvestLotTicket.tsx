@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Download, EyeIcon, PublicIcon, QrCode } from "@/components/ui/PublicIcon";
+import { ArrowUpRight, CheckCircle2, Download, EyeIcon, QrCode } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { WatermarkStamp } from "@/components/ui/WatermarkStamp";
 import { AUTH_EXPIRED_EVENT, AUTH_LOGOUT_EVENT, AUTH_SCOPE_CHANGED_EVENT } from "@/lib/api-client";
@@ -175,7 +176,10 @@ export function HarvestAssetTagCard({
         >
           <div className="pt-asset-qr-box">
             {qrSrc ? (
-              <img
+              <Image
+                unoptimized
+                width={320}
+                height={320}
                 src={qrSrc}
                 alt={`Mã QR tra cứu nguồn gốc lô ${lot.lotCode}`}
                 className="pt-asset-qr-img"
@@ -249,7 +253,17 @@ function TicketQrImage({
     return <QrCode size={110} strokeWidth={1.8} className="pt-qr-code-icon" aria-hidden="true" />;
   }
 
-  return <img src={src} alt={`Mã QR ${lotCode}`} className="pt-qr-frame-img" decoding="async" />;
+  return (
+    <Image
+      unoptimized
+      width={320}
+      height={320}
+      src={src}
+      alt={`Mã QR ${lotCode}`}
+      className="pt-qr-frame-img"
+      decoding="async"
+    />
+  );
 }
 
 export function HarvestLotQrModal({
@@ -282,8 +296,7 @@ export function HarvestLotQrModal({
               ) : (
                 <>
                   <div className="pt-ticket-popper-wrap" aria-hidden="true">
-                    <PublicIcon
-                      src="/check-mark.png"
+                    <CheckCircle2
                       size={28}
                       color="#000000"
                       className="pt-ticket-check-icon"

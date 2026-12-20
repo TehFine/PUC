@@ -5,6 +5,7 @@ import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
 import { EditIcon } from "@/components/ui/PublicIcon";
 import { usePortal } from "@/hooks/use-portal";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
+import { preloadMediaUrls, scheduleIdleMediaWarmup } from "@/lib/media-preload";
 import { isConstrainedImageMemory } from "@/lib/network";
 import { useOfflineSyncState } from "@/lib/offline-sync";
 import type {
@@ -98,6 +99,20 @@ export default function DiaryTab({
   const dayGroups = useMemo(() => groupDiaryItemsByDay(visibleItems), [visibleItems]);
 
   useEffect(() => {
+    if (visibleItems.length === 0 || isConstrainedImageMemory()) return;
+    const candidates: Array<string | null | undefined> = [];
+    for (const item of visibleItems) {
+      if (item.kind === "journal") {
+        candidates.push(item.entry.photoUrls?.[0] ?? item.entry.photoUrl);
+      } else {
+        candidates.push(item.record.photoUrls?.[0] ?? item.record.photoUrl);
+      }
+      if (candidates.length >= 6) break;
+    }
+    return scheduleIdleMediaWarmup(candidates, 6);
+  }, [visibleItems]);
+
+  useEffect(() => {
     const constrained = isConstrainedImageMemory();
     const win = window as Window & {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -180,6 +195,9 @@ export default function DiaryTab({
                               role="button"
                               tabIndex={0}
                               className="pt-widget-item pt-diary-day-row"
+                              onPointerEnter={() => preloadMediaUrls(entry.photoUrls, entry.photoUrl, 1)}
+                              onTouchStart={() => preloadMediaUrls(entry.photoUrls, entry.photoUrl, 1)}
+                              onFocus={() => preloadMediaUrls(entry.photoUrls, entry.photoUrl, 1)}
                               onClick={() => setSelectedJournal(entry)}
                               onKeyDown={(e) => {
                                 if (e.key === "Enter" || e.key === " ") {
@@ -231,6 +249,9 @@ export default function DiaryTab({
                             role="button"
                             tabIndex={0}
                             className="pt-widget-item pt-diary-day-row"
+                            onPointerEnter={() => preloadMediaUrls(record.photoUrls, record.photoUrl, 1)}
+                            onTouchStart={() => preloadMediaUrls(record.photoUrls, record.photoUrl, 1)}
+                            onFocus={() => preloadMediaUrls(record.photoUrls, record.photoUrl, 1)}
                             onClick={() => setSelectedSpray(record)}
                             onKeyDown={(e) => {
                               if (e.key === "Enter" || e.key === " ") {

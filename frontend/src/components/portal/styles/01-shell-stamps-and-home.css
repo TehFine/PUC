@@ -1587,6 +1587,7 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
 }
 
 .pt-profile-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1594,7 +1595,18 @@ html body .pt-sheet.pt-profile-sheet>.pt-sheet-body::before {
 }
 
 .pt-profile-row+.pt-profile-row {
-  border-top: 1px solid var(--border);
+  border-top: none;
+}
+
+.pt-profile-row+.pt-profile-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 40px;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
 }
 
 .pt-profile-icon {
@@ -1665,7 +1677,7 @@ button.pt-profile-row.is-interactive {
 }
 
 .pt-profile-row+button.pt-profile-row.is-interactive {
-  border-top: 1px solid var(--border);
+  border-top: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1700,6 +1712,7 @@ button.pt-profile-row.is-interactive:disabled {
 }
 
 .pt-profile-intro-btn {
+  position: relative;
   width: 100%;
   min-height: 52px;
   display: flex;
@@ -1733,7 +1746,19 @@ button.pt-profile-row.is-interactive:disabled {
 
 .pt-profile-lang-row+.pt-profile-intro-btn,
 .pt-profile-intro-btn+.pt-profile-intro-btn {
-  border-top: 1px solid var(--border) !important;
+  border-top: none !important;
+}
+
+.pt-profile-lang-row+.pt-profile-intro-btn::before,
+.pt-profile-intro-btn+.pt-profile-intro-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 55px;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {

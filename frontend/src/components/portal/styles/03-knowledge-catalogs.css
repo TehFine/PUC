@@ -124,14 +124,15 @@
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink);
+  color: #5f6d66;
   cursor: pointer;
-  transition: opacity 0.16s ease, background-color 0.16s ease;
+  transition: opacity 0.16s ease, color 0.16s ease;
 }
 
-.pt-pest-search-clear:hover {
+.pt-pest-search-clear:hover,
+.pt-pest-search-clear:active {
   background: transparent;
-  --close-circle-bg: rgba(18, 18, 18, 0.11);
+  color: #14372f;
 }
 
 /* Thanh bộ lọc trạng thái (Filter Chips) */
@@ -2032,7 +2033,7 @@
   --pub-icon-min: 16px;
 }
 
-.pt-btn > svg {
+.pt-btn>svg {
   width: calc(16px + clamp(0px, (30px - 16px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   height: calc(16px + clamp(0px, (30px - 16px) * var(--icon-boost-rate, 0), var(--icon-boost-max, 0px)));
   stroke-width: 2;

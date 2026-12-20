@@ -9,6 +9,7 @@ import {
 } from "@/lib/api-client";
 import { usePersistedState } from "@/lib/back-navigation";
 import { ArrowLeft, ForwardIcon, PublicIcon } from "@/components/ui/PublicIcon";
+import { preloadMediaImage, recordPreloadedImageDims } from "@/lib/media-preload";
 import { isDeviceOfflineNow } from "@/lib/offline-sync";
 import { isSafeMediaUrl } from "@/utils/url-safety";
 
@@ -573,7 +574,14 @@ export function StoredMediaGallery({
               alt={`${altPrefix} 1`}
               className="pt-detail-photo-img"
               loading={eager ? "eager" : "lazy"}
-              decoding="async"
+              fetchPriority={eager ? "high" : undefined}
+              decoding={eager ? "sync" : "async"}
+              onLoad={(e) => {
+                const img = e.currentTarget;
+                if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                  recordPreloadedImageDims(mediaItems[0].url, img.naturalWidth, img.naturalHeight, img);
+                }
+              }}
               onError={() => setBrokenImages((prev) => ({ ...prev, [mediaItems[0].url]: true }))}
             />
             {caption && (
@@ -684,8 +692,18 @@ export function StoredMediaGallery({
                       alt={`${altPrefix} ${idx + 1}`}
                       className="pt-detail-photo-img"
                       draggable={false}
-                      loading={idx === 0 ? "eager" : "lazy"}
-                      decoding="async"
+                      loading={idx === 0 || idx === safeSlide ? "eager" : "lazy"}
+                      fetchPriority={idx === 0 && eager ? "high" : undefined}
+                      decoding={idx === 0 && eager ? "sync" : "async"}
+                      onLoad={(e) => {
+                        const img = e.currentTarget;
+                        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                          recordPreloadedImageDims(item.url, img.naturalWidth, img.naturalHeight, img);
+                        }
+                        if (idx === 0 && eager && mediaItems[1] && !mediaItems[1].isVideo) {
+                          preloadMediaImage(mediaItems[1].url);
+                        }
+                      }}
                       onError={() => setBrokenImages((prev) => ({ ...prev, [item.url]: true }))}
                     />
                   </button>
@@ -738,6 +756,7 @@ export function StoredMediaGallery({
                     alt={`${altPrefix} ${idx + 1}`}
                     className="pt-stored-gallery-img"
                     loading="lazy"
+                    fetchPriority="low"
                     decoding="async"
                     onError={() => setBrokenImages((prev) => ({ ...prev, [item.url]: true }))}
                   />
@@ -758,6 +777,8 @@ export function StoredMediaGallery({
               key={item.url}
               type="button"
               className="pt-stored-gallery-cell"
+              onPointerEnter={() => !item.isVideo && preloadMediaImage(item.url)}
+              onTouchStart={() => !item.isVideo && preloadMediaImage(item.url)}
               onClick={() => setViewerIndex(idx)}
               title={`Xem (${idx + 1}/${mediaItems.length})`}
             >
@@ -771,6 +792,12 @@ export function StoredMediaGallery({
                   className="pt-stored-gallery-img"
                   loading="lazy"
                   decoding="async"
+                  onLoad={(e) => {
+                    const img = e.currentTarget;
+                    if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+                      recordPreloadedImageDims(item.url, img.naturalWidth, img.naturalHeight, img);
+                    }
+                  }}
                   onError={() => setBrokenImages((prev) => ({ ...prev, [item.url]: true }))}
                 />
               )}

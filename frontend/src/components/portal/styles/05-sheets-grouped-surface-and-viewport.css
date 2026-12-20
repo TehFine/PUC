@@ -1892,15 +1892,17 @@ body.pt-body .pt-form-actions .pt-btn {
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink, #121212);
+  color: #5f6d66;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: color 0.16s ease;
 }
 
-.pt-vpicker-search-clear:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.11);
+.pt-vpicker-search-clear:hover,
+.pt-vpicker-search-clear:active {
+  color: #14372f;
 }
 
 .pt-vpicker-empty {
