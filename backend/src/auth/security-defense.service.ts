@@ -121,7 +121,52 @@ export function isSessionAgentCompatible(
 
 function normalizeIp(ip: string | undefined): string {
   const raw = (ip || "unknown").trim().toLowerCase();
-  return raw.startsWith("::ffff:") ? raw.slice(7) : raw;
+  const v4 = raw.startsWith("::ffff:") ? raw.slice(7) : raw;
+  if (!v4.includes(":")) return v4;
+  // IPv6: gom theo dải /64 (mỗi thuê bao thường được cấp trọn 1 dải /64) để công cụ dò quét không lách được bằng cách đổi địa chỉ trong cùng dải
+  const [head] = v4.split("%");
+  const halves = (head ?? "").split("::");
+  const left = halves[0] ? halves[0].split(":") : [];
+  const right = halves.length > 1 && halves[1] ? halves[1].split(":") : [];
+  const missing = Math.max(0, 8 - left.length - right.length);
+  const groups = halves.length > 1 ? [...left, ...Array<string>(missing).fill("0"), ...right] : left;
+  const prefix = groups.slice(0, 4).map((g) => (g || "0").replace(/^0+(?=.)/, ""));
+  return prefix.length === 4 ? `${prefix.join(":")}::/64` : v4;
+}
+
+/**
+ * Chỉ đếm hành vi dò quét khi yêu cầu được gửi trực tiếp (công cụ dòng lệnh, thanh địa chỉ hoặc fetch cùng nguồn).
+ * Loại bỏ yêu cầu nhúng chéo trang (`<img>`, `<script>` từ website khác) để kẻ xấu không thể mượn trình duyệt
+ * của nông hộ dò quét hộ nhằm khóa chéo cả dải IP chung (Wi-Fi HTX, mạng di động CGNAT).
+ */
+export function isReconProbeCountable(fetchSite?: string | null, fetchDest?: string | null): boolean {
+  const site = (fetchSite ?? "").trim().toLowerCase();
+  if (site === "cross-site" || site === "same-site") return false;
+  const dest = (fetchDest ?? "").trim().toLowerCase();
+  if (dest && dest !== "empty" && dest !== "document") return false;
+  return true;
+}
+
+/** C\u1ed5ng x\u00e1c th\u1ef1c (\u0111\u0103ng nh\u1eadp, l\u00e0m m\u1edbi phi\u00ean, OTP, qu\u00ean m\u1eadt kh\u1ea9u) kh\u00f4ng b\u1ecb kh\u00f3a l\u00e2y theo IP chung. */
+export function isIpWideQuarantineExemptPath(rawPath: string | undefined): boolean {
+  const cleanPath = ((rawPath || "").split("?")[0] || "/").toLowerCase();
+  return cleanPath === "/api/auth" || cleanPath.startsWith("/api/auth/");
+}
+
+function readHeaderValue(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
+/** \u0110\u1ecdc ti\u00eau \u0111\u1ec1 `Sec-Fetch-Site` / `Sec-Fetch-Dest` \u0111\u1ec3 ph\u00e2n bi\u1ec7t y\u00eau c\u1ea7u nh\u00fang ch\u00e9o trang v\u1edbi d\u00f2 qu\u00e9t tr\u1ef1c ti\u1ebfp. */
+export function readFetchMetadata(headers: Record<string, string | string[] | undefined> | undefined): {
+  fetchSite?: string;
+  fetchDest?: string;
+} {
+  return {
+    fetchSite: readHeaderValue(headers?.["sec-fetch-site"]),
+    fetchDest: readHeaderValue(headers?.["sec-fetch-dest"]),
+  };
 }
 
 function weightForStrike(code: IntegrityStrikeCode): number {
@@ -198,18 +243,6 @@ export class SecurityDefenseService {
           this.quarantinedClients.delete(k);
         }
       }
-      if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
-        for (const [k, v] of this.reconBuckets) {
-          if (now - v.updatedAt > RECON_WINDOW_MS) {
-            this.reconBuckets.delete(k);
-          }
-        }
-        if (this.reconBuckets.size > MAX_TRACKED_KEYS) {
-          const oldest = this.reconBuckets.keys().next().value;
-          if (oldest !== undefined) this.reconBuckets.delete(oldest);
-        }
-      }
-
       if (this.quarantinedClients.size > MAX_TRACKED_KEYS) {
         const oldest = this.quarantinedClients.keys().next().value;
         if (oldest !== undefined) this.quarantinedClients.delete(oldest);
@@ -270,16 +303,22 @@ export class SecurityDefenseService {
     ip?: string;
     userAgent?: string;
     path: string;
+    fetchSite?: string | null;
+    fetchDest?: string | null;
   }): Promise<{ lockedDown: boolean; retryAfterSec: number }> {
+    if (!isReconProbeCountable(params.fetchSite, params.fetchDest)) {
+      return { lockedDown: false, retryAfterSec: 0 };
+    }
     const now = Date.now();
     this.pruneMaps(now);
 
-    const normPath =
+    const rawNormPath =
       ((params.path || "/").split(/[?#]/)[0] || "/")
         .trim()
         .toLowerCase()
         .replace(/\/+$/, "")
         .slice(0, 160) || "/";
+    const normPath = /^(?:\/api)?\/\.env(?:\..+)?$/i.test(rawNormPath) ? "/.env" : rawNormPath;
 
     const cleanIp = normalizeIp(params.ip);
     const clientKey = this.clientKeyOf(params.ip, params.userAgent);
@@ -334,16 +373,25 @@ export class SecurityDefenseService {
     return true;
   }
 
+  /**
+   * Thời gian cách ly còn lại của thiết bị.
+   * - Phiên đăng nhập thật (đã xác minh chữ ký): chỉ xét cách ly theo chính thiết bị đó, không bị khóa lây theo IP chung.
+   * - `allowIpWide = false` (cổng đăng nhập/làm mới phiên): không áp khóa theo IP chung để một kẻ xấu cùng mạng
+   *   không chặn được cả HTX đăng nhập (các cổng này đã có giới hạn tần suất và khóa tài khoản riêng).
+   */
   getQuarantineRemainingSec(
     ip: string | undefined,
     rawUa: string | undefined,
     hasAuthCookie = false,
+    allowIpWide = true,
   ): number {
     const cleanIp = normalizeIp(ip);
     const baseKey = this.clientKeyOf(ip, rawUa);
     const candidateKeys = hasAuthCookie
-      ? [`auth:${baseKey}`, `ip:${cleanIp}`]
-      : [`anon:${baseKey}`, `auth:${baseKey}`, `ip:${cleanIp}`];
+      ? [`auth:${baseKey}`]
+      : allowIpWide
+        ? [`anon:${baseKey}`, `auth:${baseKey}`, `ip:${cleanIp}`]
+        : [`anon:${baseKey}`, `auth:${baseKey}`];
     const now = Date.now();
     let maxRemaining = 0;
     for (const key of candidateKeys) {

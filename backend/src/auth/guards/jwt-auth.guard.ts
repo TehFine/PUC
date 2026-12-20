@@ -12,7 +12,7 @@ import {
 import { DatabaseService } from "../../database/database.service";
 import { IS_OPTIONAL_AUTH_KEY, IS_PUBLIC_KEY } from "../auth.decorators";
 import type { Role } from "../permissions";
-import { isSessionAgentCompatible, SecurityDefenseService } from "../security-defense.service";
+import { isSessionAgentCompatible, readFetchMetadata, SecurityDefenseService } from "../security-defense.service";
 import { ACCESS_COOKIE, TokensService } from "../tokens.service";
 
 interface UserSessionSnapshot {
@@ -153,6 +153,7 @@ export class JwtAuthGuard implements CanActivate {
           ip: request.ip,
           userAgent: request.get("user-agent"),
           path: rawUrl,
+          ...readFetchMetadata(request.headers),
         });
         if (probe.lockedDown) {
           response.setHeader("Retry-After", String(probe.retryAfterSec));

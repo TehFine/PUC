@@ -1,7 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, Logger, Optional } from "@nestjs/common";
 import { ThrottlerException } from "@nestjs/throttler";
 import type { Request, Response } from "express";
-import { SecurityDefenseService } from "../../auth/security-defense.service";
+import { readFetchMetadata, SecurityDefenseService } from "../../auth/security-defense.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { RateLimitException } from "../throttler/rate-limit.policy";
 import { AppException, ValidationException } from "./app.exception";
@@ -116,6 +116,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
           ip: request?.ip,
           userAgent: typeof request?.get === "function" ? request.get("user-agent") : undefined,
           path: rawUrl,
+          ...readFetchMetadata(request?.headers),
         });
         if (probe.lockedDown) {
           response.setHeader("Cache-Control", "no-store");

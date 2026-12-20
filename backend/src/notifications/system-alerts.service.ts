@@ -171,7 +171,7 @@ export class SystemAlertsService implements OnModuleInit {
           kind: "system",
           title: notifTitle,
           body: `${senderRoleLabel} ${user.fullName} gửi toàn thể nông hộ: ${dto.message}`,
-          link: "/admin?section=system&sub=alerts",
+          link: "/admin?section=news&sub=notices",
         },
         { excludeUserId: user.id },
       );

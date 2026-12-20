@@ -1076,5 +1076,227 @@ describe("9. Ẩn mù API nội bộ (Stealth 404), chữ ký dấu hiệu phiê
   });
 });
 
+describe("10. Kiểm thử hồi quy vá lỗ hổng DoS cách ly IP chung, chống ghi đè tài khoản nông hộ, cảnh báo đặt lại CCCD và thu hẹp CSP", () => {
+  it("chặn tấn công nhúng ảnh chéo trang gây khóa IP và bảo vệ người dùng hợp lệ trên cùng mạng Wi-Fi / CGNAT", async () => {
+    defense.clearState();
+    const victimBrowserUa =
+      "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Safari/537.36";
+
+    // 1. Trang độc hại bên ngoài nhúng 45 thẻ <img src="https://.../api/.env.N"> -> trình duyệt gắn Sec-Fetch-Site: cross-site / Sec-Fetch-Dest: image
+    for (let i = 1; i <= 45; i++) {
+      const probe = await request(app)
+        .get(`/api/.env.${i}`)
+        .set("User-Agent", victimBrowserUa)
+        .set("Sec-Fetch-Site", "cross-site")
+        .set("Sec-Fetch-Dest", "image");
+      expect(probe.status).toBe(404);
+    }
+
+    // Người dùng nạn nhân truy cập trang bình thường không bị khóa cách ly oan
+    const normalAfterImgAttack = await request(app)
+      .get("/api/public/overview")
+      .set("User-Agent", victimBrowserUa);
+    expect(normalAfterImgAttack.status).toBe(200);
+
+    // 2. Người dùng A đã đăng nhập trên mạng Wi-Fi dùng chung trước khi có kẻ quét từ cùng IP
+    const authedAgent = request.agent(app);
+    const loginA = await authedAgent
+      .post("/api/auth/login")
+      .set("User-Agent", victimBrowserUa)
+      .send({ username: ADMIN_USERNAME, password: TEST_PASSWORD });
+    expect(loginA.status).toBe(200);
+
+    // Kẻ tấn công cùng IP xoay vòng họ công cụ User-Agent khác nhau (mỗi họ dưới ngưỡng 20) để cố lách khóa đơn lẻ và kích hoạt khóa toàn IP (40 đường dẫn)
+    const rotatingToolUas = ["curl/8.5.0", "python-requests/2.31.0", "Wget/1.21.4"];
+    for (let i = 1; i <= 40; i++) {
+      const ua = rotatingToolUas[i % rotatingToolUas.length]!;
+      await request(app)
+        .get(`/api/shared-ip-probe-${i}`)
+        .set("User-Agent", ua);
+    }
+
+    // Khách ẩn danh khác trên IP đang bị cách ly sẽ bị chặn 429 trên API công khai
+    const anonBlocked = await request(app)
+      .get("/api/public/overview")
+      .set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36");
+    expect(anonBlocked.status).toBe(429);
+    expect(anonBlocked.body.code).toBe("SECURITY_QUARANTINED");
+
+    // Nhưng người dùng A đã có phiên xác thực hợp lệ trên cùng IP vẫn làm việc bình thường
+    const authedMe = await authedAgent
+      .get("/api/auth/me")
+      .set("User-Agent", victimBrowserUa);
+    expect(authedMe.status).toBe(200);
+
+    // Và người dùng B trên cùng mạng Wi-Fi vẫn đăng nhập mới được qua /api/auth/login
+    const secondUserUa =
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1";
+    const secondAgent = request.agent(app);
+    const loginB = await secondAgent
+      .post("/api/auth/login")
+      .set("User-Agent", secondUserUa)
+      .send({ username: FARMER_USERNAME, password: TEST_PASSWORD });
+    expect(loginB.status).toBe(200);
+    const meB = await secondAgent.get("/api/auth/me").set("User-Agent", secondUserUa);
+    expect(meB.status).toBe(200);
+  });
+
+  it("chặn cán bộ HTX ghi đè tài khoản nông hộ đang hoạt động và gửi cảnh báo khi đặt lại mật khẩu bằng CCCD", async () => {
+    const stamp = String(Date.now()).slice(-6);
+    const hhPhone = `0968${stamp}`;
+    const hhCccd = `268888${stamp}`;
+    const hhCode = `KB-REG-${stamp}`;
+    let createdHhId: number | null = null;
+    let createdUserId: number | null = null;
+
+    try {
+      const officerAgent = request.agent(app);
+      const officerLogin = await officerAgent
+        .post("/api/auth/login")
+        .send({ username: HTX_USERNAME, password: TEST_PASSWORD });
+      expect(officerLogin.status).toBe(200);
+
+      const adminAgent = request.agent(app);
+      const adminLogin = await adminAgent
+        .post("/api/auth/login")
+        .send({ username: ADMIN_USERNAME, password: TEST_PASSWORD });
+      expect(adminLogin.status).toBe(200);
+      const adminId = Number(adminLogin.body.user.id);
+
+      const vRes = await db.query<{ id: number }>("SELECT id FROM villages ORDER BY id ASC LIMIT 1");
+      const villageId = Number(vRes.rows[0]!.id);
+
+      const hhRes = await officerAgent.post("/api/households").send({
+        code: hhCode,
+        name: "Hộ Kiểm Thử Chống Chiếm Quyền",
+        cccd: hhCccd,
+        phone: hhPhone,
+        villageId,
+        plotCount: 1,
+        areaHa: 1.1,
+        status: "qualified",
+      });
+      expect(hhRes.status).toBe(201);
+      createdHhId = Number(hhRes.body.id);
+
+      // 1. Cán bộ HTX được phép cấp tài khoản lần đầu cho hộ chưa có tài khoản
+      const firstIssue = await officerAgent
+        .post(`/api/households/${createdHhId}/issue-account`)
+        .send({ username: hhPhone, password: "InitialFarmer#2026" });
+      expect(firstIssue.status).toBe(200);
+      createdUserId = Number(firstIssue.body.accountId);
+      expect(createdUserId).toBeGreaterThan(0);
+
+      // 2. Khi tài khoản nông hộ đã hoạt động, cán bộ HTX không được tự ý ghi đè mật khẩu (chặn 403)
+      const officerOverwrite = await officerAgent
+        .post(`/api/households/${createdHhId}/issue-account`)
+        .send({ username: hhPhone, password: "HijackFarmer#2026" });
+      expect(officerOverwrite.status).toBe(403);
+
+      // 3. Quản trị viên (hoặc Trưởng/Phó HTX) được phép cấp lại, đồng thời lưu vết credential_reset_by và gửi thông báo cho nông hộ
+      const adminReissue = await adminAgent
+        .post(`/api/households/${createdHhId}/issue-account`)
+        .send({ username: hhPhone, password: "ReissuedByAdmin#2026" });
+      expect(adminReissue.status).toBe(200);
+
+      const resetMeta = await db.query<{ credential_reset_by: string | number | null }>(
+        "SELECT credential_reset_by FROM users WHERE id = $1",
+        [createdUserId],
+      );
+      expect(Number(resetMeta.rows[0]?.credential_reset_by)).toBe(adminId);
+
+      const reissueNotif = await db.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt
+         FROM notifications
+         WHERE user_id = $1 AND title = 'Mật khẩu tài khoản vừa được cấp lại'`,
+        [createdUserId],
+      );
+      expect(Number(reissueNotif.rows[0]?.cnt ?? 0)).toBeGreaterThan(0);
+
+      // 4. Nông hộ tự đặt lại mật khẩu bằng CCCD -> hệ thống gửi thông báo cho cả nông hộ và Ban quản trị
+      const cccdReset = await request(app)
+        .post("/api/auth/forgot-password/verify-cccd")
+        .send({
+          username: hhPhone,
+          cccd: hhCccd,
+          fullName: "Hộ Kiểm Thử Chống Chiếm Quyền",
+          newPassword: "FarmerSelfCccd#2026",
+        });
+      expect([200, 201]).toContain(cccdReset.status);
+
+      const farmerCccdNotif = await db.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt
+         FROM notifications
+         WHERE user_id = $1
+           AND title = 'Mật khẩu tài khoản vừa được đặt lại'
+           AND body LIKE '%bằng số CCCD%'`,
+        [createdUserId],
+      );
+      expect(Number(farmerCccdNotif.rows[0]?.cnt ?? 0)).toBeGreaterThan(0);
+
+      const adminCccdAlert = await db.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt
+         FROM notifications
+         WHERE user_id = $1
+           AND title = 'Nông hộ tự đặt lại mật khẩu bằng CCCD'
+           AND body LIKE $2`,
+        [adminId, `%${hhPhone}%`],
+      );
+      expect(Number(adminCccdAlert.rows[0]?.cnt ?? 0)).toBeGreaterThan(0);
+    } finally {
+      if (createdUserId) {
+        await db.query("DELETE FROM notifications WHERE user_id = $1", [createdUserId]);
+        await db.query("DELETE FROM refresh_tokens WHERE user_id = $1", [createdUserId]);
+        await db.query("DELETE FROM audit_logs WHERE user_id = $1 OR object = $2", [createdUserId, hhPhone]);
+        await db.query("DELETE FROM users WHERE id = $1", [createdUserId]);
+      }
+      await db.query(
+        "DELETE FROM notifications WHERE title = 'Nông hộ tự đặt lại mật khẩu bằng CCCD' AND body LIKE $1",
+        [`%${hhPhone}%`],
+      );
+      if (createdHhId) {
+        await db.query("DELETE FROM households WHERE id = $1", [createdHhId]);
+      }
+    }
+  });
+
+  it("thu hẹp script-src CSP chỉ cho phép tệp /gsi/client của Google Identity Services (chặn JSONP bypass)", () => {
+    const cspSource = fs.readFileSync(
+      path.resolve(__dirname, "../../frontend/src/lib/csp.ts"),
+      "utf8",
+    );
+    const transpiled = ts.transpileModule(cspSource, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    });
+    const modExports = {} as {
+      buildContentSecurityPolicy: (opts: {
+        isDev: boolean;
+        enableOnlineTranslate: boolean;
+        nonce?: string;
+      }) => string;
+    };
+    vm.runInNewContext(
+      transpiled.outputText,
+      { exports: modExports, module: { exports: modExports } },
+      { filename: "csp.ts" },
+    );
+    const prodCsp = modExports.buildContentSecurityPolicy({
+      isDev: false,
+      enableOnlineTranslate: false,
+      nonce: "RandomNonceValue12345678",
+    });
+    const scriptDirective = prodCsp
+      .split(";")
+      .map((s) => s.trim())
+      .find((s) => s.startsWith("script-src "));
+    expect(scriptDirective).toBeDefined();
+    expect(scriptDirective).toContain("https://accounts.google.com/gsi/client");
+    expect(scriptDirective).not.toMatch(/https:\/\/accounts\.google\.com(?:\s|$)/);
+  });
+});
+
 
 

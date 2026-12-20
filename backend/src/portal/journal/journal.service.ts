@@ -40,7 +40,15 @@ const JOURNAL_COLUMNS = `j.id, j.entry_on, j.plot_code, j.activity, j.detail, j.
   j.verification_status, j.verified_at,
   j.updated_by_name, j.updated_by_role, j.updated_at, j.edit_count,
   (j.recorder = '${FARMER_RECORDER}' AND j.created_at > now() - interval '24 hours'
-     AND EXISTS (SELECT 1 FROM attachments a WHERE a.id = j.photo_id AND a.household_id = j.household_id)) AS can_delete`;
+     AND EXISTS (SELECT 1 FROM attachments a WHERE a.id = j.photo_id AND a.household_id = j.household_id)
+     AND NOT EXISTS (
+       SELECT 1 FROM harvest_contributions hc
+       JOIN harvest_lots hl ON hl.id = hc.lot_id
+       WHERE hc.household_id = j.household_id
+         AND hl.status IN ('in_transit', 'delivered', 'exported')
+         AND (hc.plot_code IS NULL OR btrim(hc.plot_code) = '' OR j.plot_code IS NULL OR btrim(j.plot_code) = '' OR upper(btrim(hc.plot_code)) = upper(btrim(j.plot_code)))
+         AND hl.created_at >= j.created_at
+     )) AS can_delete`;
 
 const VIOLATION_COLUMNS = `v.id, v.severity, v.title, v.detected_on, v.plot_code, v.description, v.status,
   v.farmer_response, v.farmer_response_at,
@@ -247,7 +255,7 @@ export class JournalService {
       recorder: string | null;
       photo_id: number | null;
       photo_ids: number[] | null;
-      server_recorded_at: Date | string | null;
+      effective_recorded_at: string | null;
       late_reason: string | null;
       within_24h: boolean;
     }>(
@@ -258,7 +266,14 @@ export class JournalService {
               j.recorder,
               j.photo_id,
               j.photo_ids,
-              j.server_recorded_at,
+              (CASE
+                 WHEN j.server_recorded_at IS NOT NULL
+                  AND j.created_at IS NOT NULL
+                  AND j.created_at >= j.server_recorded_at
+                  AND j.created_at < j.server_recorded_at + interval '1 second'
+                 THEN j.created_at
+                 ELSE COALESCE(j.server_recorded_at, j.created_at)
+               END)::text AS effective_recorded_at,
               j.late_reason,
               (COALESCE(j.server_recorded_at, j.created_at) > now() - interval '24 hours') AS within_24h
          FROM journal_entries j
@@ -300,7 +315,7 @@ export class JournalService {
       dto.activity !== undefined && dto.activity.trim() ? dto.activity.trim() : existing.activity;
     const nextDetail = dto.detail !== undefined ? dto.detail : existing.detail;
 
-    const recIso = existing.server_recorded_at ? new Date(existing.server_recorded_at).toISOString() : null;
+    const recIso = existing.effective_recorded_at;
     const exportLocked = await this.db.query(
       `SELECT 1
          FROM harvest_contributions hc
@@ -395,11 +410,18 @@ export class JournalService {
     const householdId = householdIdOf(user);
     const existingRes = await this.db.query<{
       plot_code: string | null;
-      server_recorded_at: Date | string | null;
+      effective_recorded_at: string | null;
       can_delete: boolean;
     }>(
       `SELECT j.plot_code,
-              j.server_recorded_at,
+              (CASE
+                 WHEN j.server_recorded_at IS NOT NULL
+                  AND j.created_at IS NOT NULL
+                  AND j.created_at >= j.server_recorded_at
+                  AND j.created_at < j.server_recorded_at + interval '1 second'
+                 THEN j.created_at
+                 ELSE COALESCE(j.server_recorded_at, j.created_at)
+               END)::text AS effective_recorded_at,
               (j.recorder = $3
                AND j.created_at > now() - interval '24 hours'
                AND EXISTS (SELECT 1 FROM attachments a WHERE a.id = j.photo_id AND a.household_id = j.household_id)) AS can_delete
@@ -416,7 +438,7 @@ export class JournalService {
     }
 
     const existingPlot = (existingRow.plot_code ?? "").trim();
-    const recIso = existingRow.server_recorded_at ? new Date(existingRow.server_recorded_at).toISOString() : null;
+    const recIso = existingRow.effective_recorded_at;
     const exportLocked = await this.db.query(
       `SELECT 1
        FROM harvest_contributions hc
@@ -429,7 +451,7 @@ export class JournalService {
       [householdId, existingPlot, recIso],
     );
     if ((exportLocked.rowCount ?? 0) > 0) {
-      throw badRequest("Bản ghi sổ cái đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.");
+      throw forbidden("Bản ghi sổ cái đã gắn với lô xuất khẩu, không thể chỉnh sửa/xóa.");
     }
 
     const deleted = await this.db.withActorTransaction(user, (client) =>

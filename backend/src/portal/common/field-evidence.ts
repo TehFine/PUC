@@ -47,9 +47,10 @@ const ROLLBACK_CLOCK_TOLERANCE_MS = 2 * 60_000;
 const MONOTONIC_DRIFT_TOLERANCE_MS = 10 * 60_000;
 
 function deriveTimeAnchorSecret(): Buffer {
-  const baseSecret =
-    process.env.JWT_ACCESS_SECRET ||
-    "puc-dev-fallback-time-anchor-secret-do-not-use-in-prod";
+  const baseSecret = process.env.JWT_ACCESS_SECRET;
+  if (!baseSecret || baseSecret.trim().length < 32) {
+    throw new Error("Thiếu khóa ký mốc thời gian hợp lệ.");
+  }
   return createHmac("sha256", baseSecret)
     .update("puc:portal-offline-time-anchor:v1")
     .digest();

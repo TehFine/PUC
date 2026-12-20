@@ -244,11 +244,11 @@ export class DeletionRequestsService {
       params.push(query.targetType);
       conds.push(`d.target_type = $${params.length}`);
     }
-    if (query.q) {
-      params.push(`%${query.q.trim()}%`);
+    if (query.q && query.q.trim()) {
+      params.push(`%${query.q.trim().slice(0, 100).replace(/[\\%_]/g, "\\$&")}%`);
       const idx = params.length;
       conds.push(
-        `(d.target_name ILIKE $${idx} OR d.target_code ILIKE $${idx} OR d.requested_by_name ILIKE $${idx} OR COALESCE(d.reason, '') ILIKE $${idx})`,
+        `(d.target_name ILIKE $${idx} ESCAPE '\\' OR d.target_code ILIKE $${idx} ESCAPE '\\' OR d.requested_by_name ILIKE $${idx} ESCAPE '\\' OR COALESCE(d.reason, '') ILIKE $${idx} ESCAPE '\\')`,
       );
     }
 

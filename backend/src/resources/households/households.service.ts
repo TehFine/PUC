@@ -15,7 +15,7 @@ import {
 } from "../../common/crud/village-scope";
 import { AppException, badRequest, forbidden, notFound } from "../../common/errors/app.exception";
 import { camelRows, publicAttachmentUrlSql } from "../../common/sql/rows";
-import { hasPublicTable } from "../../common/sql/schema-cache";
+import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { hasPlotsTable, syncHouseholdAndVillageStats } from "../../common/sql/stats-sync";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
@@ -24,6 +24,9 @@ import { CreateHouseholdDto, IssueHouseholdAccountDto } from "./households.dto";
 
 /** Chỉ quản trị viên và cán bộ HTX (người duyệt hồ sơ) được xem/tìm theo số CCCD đầy đủ. */
 const CCCD_FULL_ACCESS: readonly Role[] = COOP_STAFF_ROLES;
+
+/** Vai trò được ghi đè mật khẩu tài khoản nông hộ đang hoạt động (Trưởng HTX, Phó HTX, Quản trị viên). */
+const ACTIVE_ACCOUNT_REISSUE_ROLES: ReadonlySet<string> = new Set<Role>(["admin", "htx_head", "htx_deputy"]);
 export const canSeeCccd = (user: AuthUser) => CCCD_FULL_ACCESS.includes(user.role);
 const canSeeAccountCredentials = (user: AuthUser) =>
   can(user.role, "registrations", "read") || can(user.role, "accounts", "read");
@@ -765,6 +768,15 @@ export class HouseholdsService extends BaseCrudService {
     ) {
       throw forbidden("Tài khoản đã bị khóa; chỉ Quản trị viên mới được phép mở khóa và cấp lại mật khẩu.");
     }
+    // Ghi đè mật khẩu của tài khoản nông hộ đang hoạt động chỉ dành cho Ban điều hành (chống cán bộ chiếm quyền ghi nhật ký thay nông hộ)
+    const overwritesActiveAccount =
+      existingByHh[0]?.status === "active" ||
+      (existingByUsername[0]?.status === "active" && existingByUsername[0].role === "farmer");
+    if (overwritesActiveAccount && !ACTIVE_ACCOUNT_REISSUE_ROLES.has(user.role)) {
+      throw forbidden(
+        "Hộ này đã có tài khoản đang hoạt động; chỉ Trưởng HTX, Phó HTX hoặc Quản trị viên mới được cấp lại mật khẩu.",
+      );
+    }
 
     const passwordHash = await bcrypt.hash(dto.password, 12);
 
@@ -840,6 +852,23 @@ export class HouseholdsService extends BaseCrudService {
           detail: `Hộ ${hh.code} – ${hh.name}`,
         },
       );
+
+      if (overwritesActiveAccount) {
+        if (await hasPublicColumn(this.db, "users", "credential_reset_by")) {
+          await this.db.query(
+            "UPDATE users SET credential_reset_by = $2, credential_reset_at = now() WHERE id = $1",
+            [accountId, user.id],
+          );
+        }
+        await this.notifications
+          .notifyUsers([accountId], {
+            kind: "system",
+            title: "Mật khẩu tài khoản vừa được cấp lại",
+            body: `${user.fullName || "Ban điều hành HTX"} vừa cấp lại mật khẩu đăng nhập cho tài khoản của bạn. Nếu bạn không yêu cầu, hãy báo ngay cho HTX.`,
+            link: "/portal",
+          })
+          .catch(() => undefined);
+      }
 
       return {
         accountId,

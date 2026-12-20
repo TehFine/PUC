@@ -9,7 +9,7 @@ import { computeSessionAgentFingerprint, isSessionAgentCompatible } from "./secu
 import type { TokensService } from "./tokens.service";
 
 export const MAX_FAILED_LOGINS = 5;
-export const GLOBAL_DB_LOCK_FAILED_LOGINS = 50;
+export const GLOBAL_DB_LOCK_FAILED_LOGINS = 20;
 export const LOCK_MINUTES = 15;
 export const REUSE_GRACE_MS = 2_000;
 export const MAX_ACTIVE_SESSIONS_PER_USER = 10;

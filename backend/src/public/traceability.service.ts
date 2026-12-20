@@ -1,4 +1,4 @@
-import { Injectable, OnModuleDestroy, OnModuleInit, Optional } from "@nestjs/common";
+import { Injectable, OnModuleDestroy, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { AuditService } from "../audit/audit.service";
 import type { AuthUser } from "../auth/auth-user";
@@ -56,12 +56,9 @@ export class TraceabilityService implements OnModuleInit, OnModuleDestroy {
   constructor(
     private readonly db: DatabaseService,
     private readonly audit: AuditService,
-    @Optional() config?: ConfigService<AppConfig, true>,
+    config: ConfigService<AppConfig, true>,
   ) {
-    this.mediaTicketSecret =
-      config?.get("jwt", { infer: true })?.accessSecret ||
-      process.env.JWT_ACCESS_SECRET ||
-      "puc-fallback-dev-media-ticket-secret-min-32-chars";
+    this.mediaTicketSecret = config.get("jwt", { infer: true }).accessSecret;
   }
 
   private get runtimeDeps(): TraceRuntimeDeps {

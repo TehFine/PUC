@@ -1,5 +1,10 @@
 import type { NextFunction, Request, Response } from "express";
-import type { SecurityDefenseService } from "../../auth/security-defense.service";
+import {
+  isIpWideQuarantineExemptPath,
+  isReconProbeCountable,
+  readFetchMetadata,
+  type SecurityDefenseService,
+} from "../../auth/security-defense.service";
 
 /**
  * Chặn sớm các thiết bị đang trong thời gian cách ly do can thiệp gói tin (`SECURITY_QUARANTINED`),
@@ -23,7 +28,13 @@ export function createSecurityShieldMiddleware(defense?: SecurityDefenseService 
       : false;
 
     if (defense) {
-      const retrySec = defense.getQuarantineRemainingSec(req.ip, ua, hasAuthenticSession);
+      const quarantinePath = (req.originalUrl || req.url || "").split("?")[0] || "/";
+      const retrySec = defense.getQuarantineRemainingSec(
+        req.ip,
+        ua,
+        hasAuthenticSession,
+        !isIpWideQuarantineExemptPath(quarantinePath),
+      );
       if (retrySec > 0) {
         res.setHeader("Cache-Control", "no-store");
         res.setHeader("Retry-After", String(retrySec));
@@ -92,9 +103,10 @@ export function createSecurityShieldMiddleware(defense?: SecurityDefenseService 
 
     if (RECON_PROBE_PATH_RE.test(decodedPath) || decodedPath.includes("\0") || decodedPath.includes("..")) {
       res.setHeader("Cache-Control", "no-store");
-      if (defense && !hasAuthenticSession) {
+      const fetchMeta = readFetchMetadata(req.headers);
+      if (defense && !hasAuthenticSession && isReconProbeCountable(fetchMeta.fetchSite, fetchMeta.fetchDest)) {
         void defense
-          .recordReconProbe({ ip: req.ip, userAgent: ua, path: decodedPath })
+          .recordReconProbe({ ip: req.ip, userAgent: ua, path: decodedPath, ...fetchMeta })
           .then((probe) => {
             if (res.headersSent) return;
             if (probe.lockedDown) {

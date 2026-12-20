@@ -11,6 +11,8 @@ import { SEALED_PREFIX_V1 } from "../src/common/crypto/secret-box";
 import { generateTotpCode } from "../src/common/crypto/totp";
 import { loadConfig } from "../src/config/configuration";
 import { DatabaseService } from "../src/database/database.service";
+import { createPool } from "../src/database/pool";
+import { issueServerTimeAnchor } from "../src/portal/common/field-evidence";
 import { TEST_PASSWORD } from "./constants";
 
 const TINY_PNG = Buffer.from(
@@ -118,7 +120,7 @@ describe("SEC-07 & SEC-12: chốt chặn cấu hình TLS CSDL và TRUST_PROXY tr
 
     const cloudPoolerCfg = loadConfig(baseProdEnv);
     expect(cloudPoolerCfg.database.ssl).toBe(true);
-    expect(cloudPoolerCfg.database.sslRejectUnauthorized).toBe(false);
+    expect(cloudPoolerCfg.database.sslRejectUnauthorized).toBe(true);
 
     const strictCaCfg = loadConfig({
       ...baseProdEnv,
@@ -141,6 +143,50 @@ describe("SEC-07 & SEC-12: chốt chặn cấu hình TLS CSDL và TRUST_PROXY tr
         TRUST_PROXY: "true",
       }),
     ).toThrow(/TRUST_PROXY/);
+  });
+
+  it("giữ xác minh TLS khi pg đọc URL và vẫn giữ tham số ứng dụng", async () => {
+    const config = loadConfig({
+      ...baseProdEnv,
+      DATABASE_URL: baseProdEnv.DATABASE_URL + "?sslmode=verify-ca&ssl=0&application_name=puc",
+    });
+    const pool = createPool(config.database);
+    try {
+      expect(pool.options.ssl).toEqual({ rejectUnauthorized: true });
+      expect(new URL(pool.options.connectionString!).search).toBe("?application_name=puc");
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it("giữ kết nối nội bộ Docker, mặc định xác minh TLS cho máy từ xa kể cả IPv6", () => {
+    const databaseFor = (host: string) =>
+      loadConfig({ ...baseProdEnv, DATABASE_URL: `postgresql://${host}:5432/puc` }).database;
+    expect(databaseFor("db").ssl).toBe(false);
+    expect(databaseFor("[::1]").ssl).toBe(false);
+    expect(databaseFor("[2001:db8::1]").ssl).toBe(true);
+    expect(databaseFor("db-remote").ssl).toBe(true);
+  });
+
+  it.each([
+    { DATABASE_SSL_REJECT_UNAUTHORIZED: "false" },
+    { DATABASE_URL: "postgres://db/puc?host=remote.invalid" },
+    { DATABASE_URL: "postgres://puc:Thay_Bang_Mat_Khau_DB_Manh_2026@db/puc" },
+    { JWT_ACCESS_SECRET: "Thay_Bang_Chuoi_Ngau_Nhien_Dai_48_Ky_Tu_1" },
+    { TOTP_ENCRYPTION_KEY: baseProdEnv.JWT_ACCESS_SECRET },
+    { CORS_ORIGIN: "http://puc.invalid" },
+    { CORS_ORIGIN: "https://puc.invalid/path" },
+  ])("từ chối cấu hình production không an toàn, trường hợp %#", (overrides) => {
+    expect(() => loadConfig({ ...baseProdEnv, ...overrides })).toThrow();
+  });
+
+  it("không cấp mốc thời gian bằng khóa dự phòng khi thiếu khóa ký", () => {
+    const env = jest.replaceProperty(process, "env", { ...process.env, JWT_ACCESS_SECRET: "" });
+    try {
+      expect(() => issueServerTimeAnchor({ id: 1, householdId: 1 })).toThrow(/khóa ký/);
+    } finally {
+      env.restore();
+    }
   });
 });
 

@@ -857,10 +857,10 @@ export class TraceRequestsService {
     }
 
     if (query.q && query.q.trim()) {
-      params.push(`%${query.q.trim()}%`);
+      params.push(`%${query.q.trim().slice(0, 100).replace(/[\\%_]/g, "\\$&")}%`);
       const p = `$${params.length}`;
       conds.push(
-        `(r.request_code ILIKE ${p} OR r.requester_name ILIKE ${p} OR r.organization ILIKE ${p} OR r.contact_phone ILIKE ${p} OR r.scanned_code ILIKE ${p} OR COALESCE(r.resolved_lot_code, '') ILIKE ${p} OR COALESCE(r.puc_code, '') ILIKE ${p})`,
+        `(r.request_code ILIKE ${p} ESCAPE '\\' OR r.requester_name ILIKE ${p} ESCAPE '\\' OR r.organization ILIKE ${p} ESCAPE '\\' OR r.contact_phone ILIKE ${p} ESCAPE '\\' OR r.scanned_code ILIKE ${p} ESCAPE '\\' OR COALESCE(r.resolved_lot_code, '') ILIKE ${p} ESCAPE '\\' OR COALESCE(r.puc_code, '') ILIKE ${p} ESCAPE '\\')`,
       );
     }
 

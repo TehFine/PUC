@@ -95,7 +95,7 @@ export class AccountsService extends BaseCrudService {
         }
         return clauses.join(" AND ");
       },
-      virtual: ["password", "_actorId", "_targetPrevRole"],
+      virtual: ["password", "_actorId", "_targetPrevRole", "_emailChanged"],
     });
   }
 
@@ -301,6 +301,15 @@ export class AccountsService extends BaseCrudService {
     if (context.method === "POST" && hasCreatedByCol) {
       next.createdBy = context.user.id;
     }
+    if (
+      context.method === "PATCH" &&
+      !isSelfPatch &&
+      next.email !== undefined &&
+      (next.email ? String(next.email).trim().toLowerCase() : null) !==
+      (existing?.email ? existing.email.trim().toLowerCase() : null)
+    ) {
+      next._emailChanged = true;
+    }
     next._actorId = context.user.id;
     next._targetPrevRole = existing?.role ?? null;
     return next;
@@ -448,23 +457,48 @@ export class AccountsService extends BaseCrudService {
       if (
         input._targetPrevRole !== null &&
         input._targetPrevRole !== undefined &&
-        input.passwordHash !== undefined &&
+        (input.passwordHash !== undefined || input._emailChanged === true) &&
         Number(input._actorId) > 0 &&
         Number(input._actorId) !== Number(userId)
       ) {
-        const hasCredResetCol = await hasPublicColumn(this.db, "users", "credential_reset_by");
-        if (hasCredResetCol) {
+        const [hasCredResetCol, hasGoogleSubCol] = await Promise.all([
+          hasPublicColumn(this.db, "users", "credential_reset_by"),
+          input._emailChanged === true ? hasPublicColumn(this.db, "users", "google_sub") : Promise.resolve(false),
+        ]);
+        if (hasCredResetCol && hasGoogleSubCol) {
+          tasks.push(
+            this.db.query(
+              "UPDATE users SET google_sub = NULL, credential_reset_by = $2, credential_reset_at = now() WHERE id = $1",
+              [userId, Number(input._actorId)],
+            ),
+          );
+        } else if (hasCredResetCol) {
           tasks.push(
             this.db.query(
               "UPDATE users SET credential_reset_by = $2, credential_reset_at = now() WHERE id = $1",
               [userId, Number(input._actorId)],
             ),
           );
+        } else if (hasGoogleSubCol) {
+          tasks.push(this.db.query("UPDATE users SET google_sub = NULL WHERE id = $1", [userId]));
         }
       }
       await Promise.all(tasks);
       if (shouldRevokeSessions) {
         this.notifications?.disconnectUserStreams(Number(userId));
+      }
+      if (
+        input._emailChanged === true &&
+        Number(input._actorId) > 0 &&
+        Number(input._actorId) !== Number(userId)
+      ) {
+        const targetRole = String(input.role ?? input._targetPrevRole ?? "");
+        await this.notifications?.notifyUsers([Number(userId)], {
+          kind: "system",
+          title: "Cập nhật địa chỉ email liên kết tài khoản",
+          body: "Quản trị viên vừa cập nhật địa chỉ email liên kết trên tài khoản của bạn. Toàn bộ phiên đăng nhập trước đó đã được làm mới để bảo vệ an toàn.",
+          link: targetRole === "farmer" ? "/portal" : "/admin",
+        });
       }
       if (input.role === "htx_deputy" || input._targetPrevRole === "htx_deputy") {
         await this.notifications?.notifyRoles(

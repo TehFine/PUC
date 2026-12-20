@@ -811,6 +811,24 @@ export class AuthService {
       { id: eligible.id, name: eligible.full_name },
     );
 
+    // CCCD không phải bí mật tuyệt đối (in trên giấy tờ photo, cán bộ xem được): luôn báo cho chủ tài khoản
+    // và Ban điều hành để phát hiện sớm trường hợp người khác chiếm quyền tài khoản nông hộ.
+    const resetAtLabel = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+    await Promise.all([
+      this.notifications.notifyUsers([eligible.id], {
+        kind: "system",
+        title: "Mật khẩu tài khoản vừa được đặt lại",
+        body: `Mật khẩu của bạn đã được đặt lại bằng số CCCD lúc ${resetAtLabel}. Nếu không phải bạn thực hiện, hãy báo ngay cho cán bộ HTX để khóa tài khoản.`,
+        link: "/portal",
+      }),
+      this.notifications.notifyRoles(["admin", "htx_head", "htx_deputy"], {
+        kind: "system",
+        title: "Nông hộ tự đặt lại mật khẩu bằng CCCD",
+        body: `Tài khoản ${eligible.full_name} (${eligible.username}) vừa tự đặt lại mật khẩu bằng CCCD lúc ${resetAtLabel}. Liên hệ xác nhận với hộ nếu có dấu hiệu bất thường.`,
+        link: "/admin?section=system&sub=audit",
+      }),
+    ]).catch(() => undefined);
+
     return { ok: true, mode: "instant" };
   }
 

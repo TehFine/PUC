@@ -8,8 +8,12 @@ import {
   VERIFIED_TOKEN_CACHE_KEY,
 } from "../../common/throttler/app-throttler.guard";
 import type { AppConfig } from "../../config/configuration";
-import { type IntegrityStrikeCode, SecurityDefenseService } from "../security-defense.service";
-import { ACCESS_COOKIE, TokensService, type VerifiedAccessToken } from "../tokens.service";
+import {
+  isIpWideQuarantineExemptPath,
+  type IntegrityStrikeCode,
+  SecurityDefenseService,
+} from "../security-defense.service";
+import { TokensService, type VerifiedAccessToken } from "../tokens.service";
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 const MAX_PAST_CLOCK_SKEW_MS = 120_000; // Cho phép lệch quá khứ 2 phút trên mạng rẫy chập chờn
@@ -129,10 +133,17 @@ export class RequestIntegrityGuard implements CanActivate {
     const res = context.switchToHttp().getResponse<Response>();
     const ua = readSingleHeader(req, "user-agent");
     const cookies = (req.cookies ?? {}) as Record<string, unknown>;
-    const rawAccessToken = typeof cookies[ACCESS_COOKIE] === "string" ? cookies[ACCESS_COOKIE] : null;
-    const hasAuthCookie = Boolean(rawAccessToken && rawAccessToken.length >= 16);
+    const rawAccessToken = typeof cookies.htx_access === "string" ? cookies.htx_access : undefined;
+    // Chỉ coi là phiên thật khi cookie mang chữ ký hợp lệ (cookie giả mạo không được né khóa cách ly theo IP)
+    const hasAuthCookie = this.defense.hasAuthenticSession(cookies);
+    const canonicalQuarantinePath = (req.originalUrl || req.url || "").split("?")[0] || "/";
 
-    const retrySec = this.defense.getQuarantineRemainingSec(req.ip, ua, hasAuthCookie);
+    const retrySec = this.defense.getQuarantineRemainingSec(
+      req.ip,
+      ua,
+      hasAuthCookie,
+      !isIpWideQuarantineExemptPath(canonicalQuarantinePath),
+    );
     if (retrySec > 0) {
       res.setHeader("Retry-After", String(retrySec));
       throw new AppException(
