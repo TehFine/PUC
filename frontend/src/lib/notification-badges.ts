@@ -49,20 +49,24 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (
+    link.includes("sub=alerts") ||
+    link.includes("sub=notices") ||
+    link.startsWith("#system-alert-")
+  ) {
+    return { section: "news", sub: "notices", entityId };
+  }
+
+  if (
     link.includes("sub=trace-requests") ||
     link.includes("sub=deletions") ||
     link.includes("deletion-requests") ||
-    link.includes("section=system") ||
-    link.startsWith("#system-alert-")
+    link.includes("section=system")
   ) {
     if (link.includes("sub=trace-requests")) {
       return { section: "system", sub: "trace-requests", entityId };
     }
     if (link.includes("sub=deletions") || link.includes("deletion-requests")) {
       return { section: "system", sub: "deletions", entityId };
-    }
-    if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) {
-      return { section: "system", sub: "alerts", entityId };
     }
     if (link.includes("sub=roles")) {
       return { section: "system", sub: "roles", entityId };
@@ -82,7 +86,7 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (link.includes("section=news")) {
-    return { section: "news", entityId };
+    return { section: "news", sub: "articles", entityId };
   }
 
   if (item.kind === "training" || link.includes("section=training") || link.includes("section=catalog")) {
@@ -279,7 +283,7 @@ export function acknowledgeAdminEntity(
   }
 }
 
-function canStaffSeeTarget(
+export function canStaffSeeTarget(
   target: AdminNotificationTarget,
   can: (resource: string, action: "read" | "create" | "update" | "delete") => boolean,
 ): boolean {
@@ -304,7 +308,7 @@ function canStaffSeeTarget(
       if (target.sub === "plans") return can("households", "read");
       return can("harvest", "read");
     case "news":
-      return can("news", "read");
+      return can("news", "read") || can("system-alerts", "read");
     case "approval":
       if (target.sub === "registrations") return can("registrations", "read");
       return can("approvals", "read");

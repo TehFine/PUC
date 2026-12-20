@@ -22,6 +22,7 @@ import { formatVn } from "@/components/admin/shared/form-utils";
 import { badgeOf, HOUSEHOLD_STATUS, LAB_RESULT, SEVERITY, VIOLATION_STATUS } from "@/components/admin/shared/labels";
 import { getZoneColor, plotArea } from "@/components/zones/zone-data";
 import { lazyChunk } from "@/lib/lazy-chunk";
+import { preloadMediaUrls } from "@/lib/media-preload";
 import { formatDate, formatDiaryEditor } from "@/utils/format";
 import { formatCoords, plotCenterCoords } from "@/utils/plot-utils";
 import { isSafeMediaUrl } from "@/utils/url-safety";
@@ -80,6 +81,7 @@ export default function HouseholdDetailModal({
 }) {
   const { can } = useAuth();
   const canReadViolations = can("violations", "read");
+  const canReadTesting = can("testing", "read");
   const canReadPlots = can("plots", "read");
   const [tab, setTab] = useState<DetailTab>("plots");
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
@@ -107,7 +109,10 @@ export default function HouseholdDetailModal({
     householdId: household.id,
     pageSize: 20,
   });
-  const labTests = useApiList<LabTestRow>("testing", { householdId: household.id, pageSize: 20 });
+  const labTests = useApiList<LabTestRow>(canReadTesting ? "testing" : null, {
+    householdId: household.id,
+    pageSize: 20,
+  });
 
   const statusBadge = badgeOf(HOUSEHOLD_STATUS, household.status);
   const zc = getZoneColor(household.code);
@@ -137,8 +142,12 @@ export default function HouseholdDetailModal({
     { id: "plots", label: "Thửa đất", badge: householdPlots.length },
     { id: "journal", label: "Nhật ký", badge: journal.total },
     ...(canReadViolations ? [{ id: "violations" as const, label: "Vi phạm", badge: violations.total }] : []),
-    { id: "testing", label: "Kiểm nghiệm", badge: labTests.total },
+    ...(canReadTesting ? [{ id: "testing" as const, label: "Kiểm nghiệm", badge: labTests.total }] : []),
   ];
+  const activeTab: DetailTab =
+    (tab === "violations" && !canReadViolations) || (tab === "testing" && !canReadTesting)
+      ? "plots"
+      : tab;
 
   const hasDeleteFooterBtn = Boolean((hasPendingDeletion && onViewPendingDeletion) || onDelete);
   const hasFooter = hasDeleteFooterBtn || canReadPlots;
@@ -291,9 +300,9 @@ export default function HouseholdDetailModal({
         )}
       </section>
 
-      <TabBar tabs={tabs} active={tab} onChange={setTab} />
+      <TabBar tabs={tabs} active={activeTab} onChange={setTab} />
 
-      {tab === "plots" && (
+      {activeTab === "plots" && (
         <div className="table-wrap">
           <table>
             <thead>
@@ -365,7 +374,7 @@ export default function HouseholdDetailModal({
         </div>
       )}
 
-      {tab === "journal" && (
+      {activeTab === "journal" && (
         <div className="table-wrap">
           <table>
             <thead>
@@ -410,6 +419,9 @@ export default function HouseholdDetailModal({
                           <button
                             type="button"
                             className="hh-profile-inline-link"
+                            onPointerEnter={() => preloadMediaUrls(rowUrls, null, 1)}
+                            onTouchStart={() => preloadMediaUrls(rowUrls, null, 1)}
+                            onFocus={() => preloadMediaUrls(rowUrls, null, 1)}
                             onClick={() =>
                               setPreviewMedia({
                                 urls: rowUrls,
@@ -436,7 +448,7 @@ export default function HouseholdDetailModal({
         </div>
       )}
 
-      {tab === "violations" && canReadViolations && (
+      {activeTab === "violations" && canReadViolations && (
         <div className="table-wrap">
           <table>
             <thead>
@@ -480,6 +492,9 @@ export default function HouseholdDetailModal({
                             <button
                               type="button"
                               className="hh-profile-inline-link"
+                              onPointerEnter={() => preloadMediaUrls(respUrls, null, 1)}
+                              onTouchStart={() => preloadMediaUrls(respUrls, null, 1)}
+                              onFocus={() => preloadMediaUrls(respUrls, null, 1)}
                               onClick={() =>
                                 setPreviewMedia({
                                   urls: respUrls,
@@ -507,7 +522,7 @@ export default function HouseholdDetailModal({
         </div>
       )}
 
-      {tab === "testing" && (
+      {activeTab === "testing" && canReadTesting && (
         <div className="table-wrap">
           <table>
             <thead>

@@ -14,7 +14,7 @@ import {
   readInitialUrlSubTab,
   useUrlSubTab,
 } from "@/lib/back-navigation";
-import { useAutoCenterDock } from "@/lib/dock-scroll";
+import TabBar from "@/components/admin/shared/TabBar";
 import {
   acknowledgeAdminScope,
   useAdminNotificationBadges,
@@ -24,7 +24,6 @@ import {
 const AuditLogTab = dynamic(() => import("@/components/settings/AuditLogTab"));
 const DeletionRequestsTab = dynamic(() => import("@/components/settings/DeletionRequestsTab"));
 const RolesTab = dynamic(() => import("@/components/settings/RolesTab"));
-const SystemAlertsTab = dynamic(() => import("@/components/settings/SystemAlertsTab"));
 const TraceAccessRequestsTab = dynamic(() => import("@/components/settings/TraceAccessRequestsTab"));
 
 type Tab = AdminSystemTabId;
@@ -34,7 +33,6 @@ const isSystemTab = (raw: string): raw is Tab =>
   raw === "deletions" ||
   raw === "trace-requests" ||
   raw === "roles" ||
-  raw === "alerts" ||
   raw === "audit";
 
 export default function SystemSettings() {
@@ -70,8 +68,6 @@ export default function SystemSettings() {
     return () => window.removeEventListener(ADMIN_SYSTEM_TAB_EVENT, handler);
   }, [selectTab]);
 
-  const tabBarRef = useAutoCenterDock<HTMLDivElement>(tab);
-
   const tabs: { id: Tab; label: string; badge?: number }[] = [
     { id: "accounts", label: "Tài khoản", badge: getSubBadge("system", "accounts") },
     ...(canReadTraceRequests
@@ -93,36 +89,23 @@ export default function SystemSettings() {
       ]
       : []),
     { id: "roles", label: "Phân quyền", badge: getSubBadge("system", "roles") },
-    { id: "alerts", label: "Thông báo", badge: getSubBadge("system", "alerts") },
     { id: "audit", label: "Nhật ký", badge: getSubBadge("system", "audit") },
   ];
 
   return (
     <>
-      <div className="tab-bar" ref={tabBarRef}>
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`tab-btn ${tab === t.id ? "active" : ""}`}
-            onClick={() => {
-              acknowledgeAdminScope("system", t.id);
-              selectTab(t.id);
-            }}
-          >
-            <span>{t.label}</span>
-            {t.badge && t.badge > 0 ? (
-              <span className="tab-badge">{t.badge > 99 ? "99+" : t.badge}</span>
-            ) : null}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        tabs={tabs}
+        active={tab}
+        ariaLabel="Cài đặt hệ thống"
+        onActivate={(id) => acknowledgeAdminScope("system", id)}
+        onChange={selectTab}
+      />
 
       {tab === "accounts" && <AccountsTab />}
       {tab === "trace-requests" && canReadTraceRequests && <TraceAccessRequestsTab />}
       {tab === "deletions" && <DeletionRequestsTab />}
       {tab === "roles" && <RolesTab />}
-      {tab === "alerts" && <SystemAlertsTab />}
       {tab === "audit" && <AuditLogTab />}
     </>
   );

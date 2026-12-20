@@ -526,7 +526,14 @@ export default function BatchQrModal({ lot, onClose }: Props) {
             ) : filteredItems.length === 0 ? (
               <div className="batch-qr-empty no-print">
                 <ContextualEmptyBox variant={itemType === "fruit" ? "tickets" : "box"} compact>
-                  Chưa có tem {itemType === "fruit" ? "quả" : "thùng"} nào. Chọn thông số ở trên và bấm <strong>Tạo tem</strong>.
+                  {canGenerate ? (
+                    <>
+                      Chưa có tem {itemType === "fruit" ? "quả" : "thùng"} nào. Chọn thông số ở trên và bấm{" "}
+                      <strong>Tạo tem</strong>.
+                    </>
+                  ) : (
+                    <>Chưa có tem {itemType === "fruit" ? "quả" : "thùng"} nào được phát hành cho lô này.</>
+                  )}
                 </ContextualEmptyBox>
               </div>
             ) : (

@@ -232,7 +232,6 @@ export type AdminSystemTabId =
   | "deletions"
   | "trace-requests"
   | "roles"
-  | "alerts"
   | "audit";
 const SYSTEM_TAB_STORAGE_KEY = "puc:pending-system-tab";
 const DELETION_REQ_ID_STORAGE_KEY = "puc:pending-deletion-req-id";
@@ -266,7 +265,6 @@ export function consumePendingSystemTab(): AdminSystemTabId | null {
       tab === "deletions" ||
       tab === "trace-requests" ||
       tab === "roles" ||
-      tab === "alerts" ||
       tab === "audit"
     ) {
       window.sessionStorage.removeItem(SYSTEM_TAB_STORAGE_KEY);
@@ -343,6 +341,35 @@ export function consumePendingHarvestTab(): AdminHarvestTabId | null {
   return null;
 }
 
+export type AdminNewsTabId = "articles" | "notices";
+const NEWS_TAB_STORAGE_KEY = "puc:pending-news-tab";
+export const ADMIN_NEWS_TAB_EVENT = "admin:news-tab";
+
+export function requestNewsTab(tab: AdminNewsTabId): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(NEWS_TAB_STORAGE_KEY, tab);
+  } catch {
+    // ignore storage errors
+  }
+  requestAdminNavigate("news");
+  window.dispatchEvent(new CustomEvent<AdminNewsTabId>(ADMIN_NEWS_TAB_EVENT, { detail: tab }));
+}
+
+export function consumePendingNewsTab(): AdminNewsTabId | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const tab = window.sessionStorage.getItem(NEWS_TAB_STORAGE_KEY);
+    if (tab === "articles" || tab === "notices") {
+      window.sessionStorage.removeItem(NEWS_TAB_STORAGE_KEY);
+      return tab;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
 if (typeof window !== "undefined") {
   const clearAllPendingIntents = () => {
     try {
@@ -352,6 +379,7 @@ if (typeof window !== "undefined") {
       window.sessionStorage.removeItem(JOURNAL_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(JOURNAL_RESET_STORAGE_KEY);
       window.sessionStorage.removeItem(HARVEST_TAB_STORAGE_KEY);
+      window.sessionStorage.removeItem(NEWS_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(SYSTEM_TAB_STORAGE_KEY);
       window.sessionStorage.removeItem(DELETION_REQ_ID_STORAGE_KEY);
       window.sessionStorage.removeItem(TRACE_REQ_ID_STORAGE_KEY);

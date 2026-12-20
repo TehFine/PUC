@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FinderSubTabsPortal } from "@/components/admin/AdminHeaderSlots";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ADMIN_SHOW_PLOT_EVENT, hasPendingShowPlotCode } from "@/components/admin/shared/counts-events";
 import MapView, { type PendingPlotAction } from "@/components/map/MapView";
@@ -32,6 +33,7 @@ const isZoneView = (raw: string): raw is ZoneView => raw === "map" || raw === "l
 
 export default function Zones() {
   const { session, can } = useAuth();
+  const canCreatePlot = can("plots", "create");
   const canEditPlotShape = canRedrawPlotShapeByRole(session?.user.role) && can("plots", "update");
   const { plots, loading, error, refresh } = usePlots();
   const [view, setView] = useState<ZoneView>(() =>
@@ -192,34 +194,67 @@ export default function Zones() {
       {error && <div className="plotmap-note plotmap-note-error">{error}</div>}
 
       {!isMobile && (
-        <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
-          <div className="zone-view-tabs">
+        <FinderSubTabsPortal
+          fallback={
+            <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
+              <div className="zone-view-tabs">
+                <button
+                  type="button"
+                  className={`zone-view-tab ${listActive ? "" : "active"}`}
+                  aria-pressed={!listActive}
+                  onClick={() => {
+                    clearPersistedUiValue("admin:map:selected-plot");
+                    selectZoneView("map");
+                    setSheet(null);
+                  }}
+                >
+                  Bản đồ
+                </button>
+                <button
+                  type="button"
+                  className={`zone-view-tab ${listActive ? "active" : ""}`}
+                  aria-pressed={listActive}
+                  onClick={() => {
+                    setSheet(null);
+                    selectZoneView("list");
+                  }}
+                >
+                  Danh sách thửa
+                  <span className="zone-view-count">{features.length}</span>
+                </button>
+              </div>
+            </div>
+          }
+        >
+          <div className="finder-seg-pill" role="tablist" aria-label="Chế độ xem vùng trồng">
             <button
               type="button"
-              className={`zone-view-tab ${listActive ? "" : "active"}`}
-              aria-pressed={!listActive}
+              role="tab"
+              aria-selected={!listActive}
+              className={`finder-seg-btn ${listActive ? "" : "active"}`}
               onClick={() => {
                 clearPersistedUiValue("admin:map:selected-plot");
                 selectZoneView("map");
                 setSheet(null);
               }}
             >
-              Bản đồ
+              <span>Bản đồ</span>
             </button>
             <button
               type="button"
-              className={`zone-view-tab ${listActive ? "active" : ""}`}
-              aria-pressed={listActive}
+              role="tab"
+              aria-selected={listActive}
+              className={`finder-seg-btn ${listActive ? "active" : ""}`}
               onClick={() => {
                 setSheet(null);
                 selectZoneView("list");
               }}
             >
-              Danh sách thửa
-              <span className="zone-view-count">{features.length}</span>
+              <span>Danh sách thửa</span>
+              <span className="finder-seg-count">{features.length}</span>
             </button>
           </div>
-        </div>
+        </FinderSubTabsPortal>
       )}
 
       {isMobile || view === "map" ? (
@@ -346,6 +381,7 @@ export default function Zones() {
             <MapView
               plots={plots}
               loading={loading}
+              canCreatePlot={canCreatePlot}
               canEditShape={canEditPlotShape}
               interactionLocked={isMobile && Boolean(sheet)}
               onChanged={refresh}

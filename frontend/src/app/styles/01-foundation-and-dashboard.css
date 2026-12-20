@@ -457,8 +457,8 @@ html[data-map-bleed="true"] .app-header::after {
   backdrop-filter: none !important;
 }
 
-html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.pt-mapmodal-fullscreen:not(.is-closing))),
-html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.pt-mapmodal-fullscreen:not(.is-closing))) body {
+html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.app-shell.is-zones .zones-map-area), :has(.pt-mapmodal-fullscreen:not(.is-closing))),
+html:not([data-top-dimmed="true"]):is([data-map-bleed="true"], :has(.app-shell.is-zones .zones-map-area), :has(.pt-mapmodal-fullscreen:not(.is-closing))) body {
   background: #15221c !important;
   background-color: #15221c !important;
   transition: none !important;
@@ -468,69 +468,6 @@ html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[da
 html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[data-base-layer="streets"]), :has(.pt-mapmodal-fullscreen:not(.is-closing)[data-layer-mode="streets"])) body {
   background: #f2f1ec !important;
   background-color: #f2f1ec !important;
-}
-
-@media (min-width: 901px) {
-  .app-shell.is-zones:not(:has(.zones-map-area)) {
-    background: #ffffff;
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item {
-    color: rgba(245, 250, 247, 0.92);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item:not(.active):hover {
-    background-color: rgba(255, 255, 255, 0.14);
-    color: #ffffff;
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item.active {
-    background-color: transparent;
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .nav-item::after {
-    background-color: var(--lime);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-brand strong {
-    color: #ffffff;
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-brand small {
-    color: rgba(232, 244, 237, 0.88);
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-home-mark {
-    border-color: rgba(255, 255, 255, 0.22);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-avatar.header-zones-back {
-    border-radius: 50%;
-    background: rgba(18, 18, 18, 0.56);
-    color: #ffffff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell:not([data-base-layer="streets"])) .app-header .header-avatar.header-zones-back:hover {
-    background: rgba(18, 18, 18, 0.72);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header .header-avatar.header-zones-back {
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.76);
-    color: #121212;
-    box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12), 0 2px 6px rgba(15, 23, 42, 0.12);
-  }
-
-  .app-shell.is-zones:has(.plotmap-shell[data-base-layer="streets"]) .app-header .header-avatar.header-zones-back:hover {
-    background: rgba(255, 255, 255, 0.92);
-  }
 }
 
 /* Tiêu đề trên header di động khi cuộn trang */
@@ -1045,7 +982,7 @@ html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[da
   background: var(--btn-surface-bg, #f8f8f8) !important;
   border: none !important;
   outline: none !important;
-  color: #5f6d66 !important;
+  color: #007aff !important;
   font-weight: 600 !important;
   border-radius: var(--r-btn) !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
@@ -1060,7 +997,7 @@ html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[da
 @media (hover: hover) and (pointer: fine) {
   .btn.btn-filter-toggle:hover:not(:disabled):not(.is-active) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
-    color: #14372f !important;
+    color: #0066d6 !important;
     box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }
@@ -1070,19 +1007,19 @@ html:not([data-top-dimmed="true"]):is(:has(.app-shell.is-zones .plotmap-shell[da
 }
 
 .btn.btn-filter-toggle.is-active {
-  background: #14372f !important;
+  background: #e6e8ec !important;
   border: none !important;
   outline: none !important;
-  color: #ffffff !important;
-  font-weight: 600 !important;
-  box-shadow: var(--shadow-card) !important;
+  color: #007aff !important;
+  font-weight: 650 !important;
+  box-shadow: none !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .btn.btn-filter-toggle.is-active:hover:not(:disabled) {
-    background: #0f2c25 !important;
-    color: #ffffff !important;
-    box-shadow: var(--shadow-card) !important;
+    background: #dfe2e7 !important;
+    color: #0066d6 !important;
+    box-shadow: none !important;
   }
 }
 
@@ -1142,6 +1079,887 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
     color: #121212 !important;
     box-shadow: var(--btn-surface-shadow, none) !important;
+  }
+}
+
+/* ─── GIAO DIỆN QUẢN TRỊ LAPTOP THEO CHUẨN MACOS FINDER (>= 901px) ─── */
+@media (min-width: 901px) {
+  :root {
+    --admin-sidebar-inset: 12px;
+    --admin-sidebar-card-w: 240px;
+    --admin-sidebar-gap: 20px;
+    --admin-sidebar-w: calc(var(--admin-sidebar-inset) + var(--admin-sidebar-card-w) + var(--admin-sidebar-gap));
+    --admin-edge-r: max(24px, env(safe-area-inset-right, 0px));
+    --admin-header-h: 40px;
+    --admin-top-offset: 64px;
+  }
+
+  .app-shell {
+    padding-left: var(--admin-sidebar-w);
+    padding-top: var(--admin-top-offset);
+    background: #ffffff;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) {
+    background: none;
+  }
+
+  .app-shell.is-zones:not(:has(.zones-map-area)) {
+    background: #ffffff;
+  }
+
+  /* Thanh tiêu đề Finder trên Laptop dạng các nút nổi độc lập: tắt hoàn toàn băng nền ngang và dải mờ rủ xuống */
+  .app-shell:not(.is-zones) .app-header::before,
+  html:not([data-top-dimmed="true"]):not([data-map-bleed="true"]) .app-shell:not(.is-zones) .app-header::after {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+  }
+
+  .app-header {
+    top: var(--admin-sidebar-inset);
+    left: var(--admin-sidebar-w);
+    right: var(--admin-edge-r);
+    width: auto;
+    height: var(--admin-header-h);
+    padding: 0;
+    justify-content: space-between;
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    z-index: 115;
+  }
+
+  .finder-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+    pointer-events: none;
+  }
+
+  .finder-header-left {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+
+  .finder-header-title {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    height: var(--admin-header-h);
+    padding: 0 16px;
+    border-radius: var(--r-btn-lg);
+    border: none !important;
+    outline: none !important;
+    background: rgba(246, 247, 248, 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03);
+    font-family: var(--font-display-stack);
+    font-variation-settings: normal;
+    font-size: 17.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: #1d1d1f;
+    white-space: nowrap;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .finder-header-title {
+    --dock-blur-r: var(--r-btn-lg);
+    position: relative;
+    isolation: isolate;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .finder-header-title::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(242, 245, 243, 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-btn-lg)));
+    clip-path: inset(0 round var(--dock-blur-r, var(--r-btn-lg)));
+  }
+
+  .finder-header-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+    pointer-events: none;
+  }
+
+  .finder-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    pointer-events: auto;
+  }
+
+  .finder-slot-search {
+    flex: 0 1 420px;
+    min-width: 180px;
+  }
+
+  .finder-slot-actions {
+    flex-shrink: 0;
+  }
+
+  .finder-slot:empty {
+    display: none !important;
+  }
+
+  /* Thanh dock chuyển tab con nằm tách hẳn ra bên dưới header (chuẩn Finder macOS) */
+  .finder-subtabs-dock {
+    width: 100%;
+    margin: 0 0 16px;
+  }
+
+  .finder-subtabs-dock:empty {
+    display: none !important;
+    margin: 0 !important;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .finder-subtabs-dock {
+    position: relative;
+    z-index: 3;
+    width: var(--zones-col-w, 336px);
+    max-width: 100%;
+    margin: 0 0 10px;
+    pointer-events: auto;
+  }
+
+  .finder-seg-pill {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 38px;
+    padding: 3px;
+    gap: 2px;
+    background: #f2f3f5;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: var(--r-btn-lg);
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .finder-seg-pill::-webkit-scrollbar {
+    display: none;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .finder-seg-pill {
+    --dock-blur-r: var(--r-btn-lg);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.06) !important;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .finder-seg-pill::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(242, 245, 243, 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-btn-lg)));
+    clip-path: inset(0 round var(--dock-blur-r, var(--r-btn-lg)));
+  }
+
+  .finder-seg-btn {
+    position: relative;
+    flex: 1 1 0;
+    min-width: max-content;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 14px;
+    border: none !important;
+    outline: none !important;
+    border-radius: 7px;
+    background: transparent;
+    color: #6e6e73;
+    font-family: var(--font-body-stack);
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.006em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .finder-seg-btn:hover:not(.active) {
+    color: #121212;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .finder-seg-btn.active {
+    background: #ffffff;
+    color: #121212;
+    font-weight: 650;
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.09), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  .finder-seg-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 5px;
+    background: var(--red);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .finder-seg-count {
+    min-width: 19px;
+    height: 18px;
+    padding: 0 5.5px;
+    border-radius: 5px;
+    background: rgba(20, 55, 47, 0.08);
+    color: #5f6d66;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Các nút lọc, kính lúp và nút thao tác ngữ cảnh tách thành từng nút nổi riêng biệt */
+  .finder-tool-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--admin-header-h);
+    height: var(--admin-header-h);
+    padding: 0;
+    border-radius: var(--r-btn-lg);
+    border: none !important;
+    outline: none !important;
+    background: rgba(246, 247, 248, 0.9);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    color: #1d1d1f;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .finder-tool-btn .pub-icon {
+    --pub-icon-size: 17px;
+    --pub-icon-min: 17px;
+    --icon-boost-rate: 0;
+    --icon-boost-max: 0px;
+  }
+
+  .finder-tool-btn:hover {
+    background: rgba(238, 240, 243, 0.96);
+  }
+
+  .finder-tool-btn:active {
+    background: rgba(229, 232, 236, 0.98);
+  }
+
+  .finder-tool-btn.is-active {
+    background: rgba(232, 240, 254, 0.95);
+    color: #007aff;
+  }
+
+  .finder-tool-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4.5px;
+    border-radius: 5px;
+    background: #007aff;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .finder-slot-actions .btn {
+    height: var(--admin-header-h);
+    min-height: var(--admin-header-h);
+    padding: 0 15px;
+    gap: 7px;
+    border-radius: var(--r-btn-lg) !important;
+    border: none !important;
+    outline: none !important;
+    font-size: 13.5px;
+    --pub-icon-min: 17px;
+    --icon-boost-rate: 0;
+    --icon-boost-max: 0px;
+  }
+
+  .finder-slot-actions .btn:not(.btn-danger) {
+    background: rgba(246, 247, 248, 0.9) !important;
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    border: none !important;
+    outline: none !important;
+  }
+
+  .finder-slot-actions .btn:not(.btn-danger):hover:not(:disabled) {
+    background: rgba(238, 240, 243, 0.96) !important;
+  }
+
+  .finder-slot-actions .btn:not(.btn-danger):active:not(:disabled) {
+    background: rgba(229, 232, 236, 0.98) !important;
+  }
+
+  .finder-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--admin-header-h);
+    padding: 0 10px 0 15px;
+    border-radius: 999px !important;
+    border: none !important;
+    outline: none !important;
+    background: rgba(246, 247, 248, 0.92);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+    min-width: 0;
+    transition: background-color 0.15s ease;
+  }
+
+  .finder-search-box:focus-within {
+    background: rgba(238, 240, 243, 0.98);
+  }
+
+  .finder-search-box-icon {
+    color: #6e6e73;
+    --pub-icon-size: 16px;
+    --pub-icon-min: 16px;
+    --icon-boost-rate: 0;
+    --icon-boost-max: 0px;
+  }
+
+  .finder-search-box-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-family: var(--font-body-stack);
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #121212;
+  }
+
+  .finder-search-box-input::placeholder {
+    font-family: var(--font-body-stack);
+    color: #86868b;
+    font-weight: 400;
+  }
+
+  .finder-search-box-clear {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none !important;
+    outline: none !important;
+    border-radius: 999px;
+    background: transparent;
+    color: #6e6e73;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .finder-search-box-clear .pub-icon {
+    --pub-icon-size: 12px;
+    --pub-icon-min: 12px;
+    --icon-boost-rate: 0;
+    --icon-boost-max: 0px;
+  }
+
+  .finder-search-box-clear:hover {
+    color: #121212;
+    background: rgba(18, 18, 18, 0.055);
+  }
+
+  /* Trên Laptop, cụm Thông báo, Quét QR và Tài khoản đã chuyển hoàn toàn sang Sidebar trái */
+  .finder-header-toolbar > .user-menu,
+  .header-avatar.header-zones-back {
+    display: none !important;
+  }
+
+  /* Sidebar trái chuẩn macOS Finder: tách nổi khỏi mép trang như 1 lớp thẻ độc lập trên nền chính */
+  .sidebar {
+    position: fixed;
+    top: var(--admin-sidebar-inset);
+    left: var(--admin-sidebar-inset);
+    bottom: var(--admin-sidebar-inset);
+    z-index: 140;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    width: var(--admin-sidebar-card-w);
+    max-width: var(--admin-sidebar-card-w);
+    height: auto;
+    padding: 14px 12px 12px;
+    border-radius: var(--r-md);
+    background: rgba(246, 247, 248, 0.92);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: none !important;
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.08), 0 1px 4px rgba(15, 23, 42, 0.04);
+    overflow: hidden;
+    pointer-events: auto;
+  }
+
+  .sidebar > .sidebar-group {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+  }
+
+  .sidebar > .sidebar-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sidebar-finder-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 6px 10px 8px;
+    border-radius: 8px;
+    border: none !important;
+    outline: none !important;
+    color: #121212;
+    text-decoration: none;
+    flex-shrink: 0;
+    transition: background-color 0.15s ease;
+  }
+
+  .sidebar-finder-brand:hover {
+    background: rgba(18, 18, 18, 0.036);
+  }
+
+  .sidebar-finder-brand .header-home-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: none !important;
+    background: #ffffff url("/logo/newlogo.png") center / 74% no-repeat;
+  }
+
+  .sidebar-finder-brand-text {
+    display: block;
+    min-width: 0;
+    line-height: 1.18;
+  }
+
+  .sidebar-finder-brand-text strong {
+    display: block;
+    font-family: var(--font-display-stack);
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #121212;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-finder-brand-text small {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6e6e73;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+  }
+
+  .sidebar-bottom-dock {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .sidebar-group-bottom {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .sidebar-utility-slot {
+    display: contents;
+  }
+
+  .sidebar-account-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    margin: 2px 0 0;
+    padding: 4px 0 0;
+    background: transparent !important;
+    border-top: none !important;
+  }
+
+  .sidebar-account-slot:empty {
+    display: none;
+  }
+
+  .sidebar-account-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none !important;
+    outline: none !important;
+    background: transparent;
+    color: #121212;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+
+  .sidebar-account-btn:hover {
+    background: rgba(18, 18, 18, 0.045);
+  }
+
+  .sidebar-account-btn.active {
+    background: #e6e8ec;
+  }
+
+  .sidebar-account-btn .user-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
+
+  .sidebar-account-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    line-height: 1.2;
+  }
+
+  .sidebar-account-name {
+    font-family: var(--font-body-stack);
+    font-size: 14.5px;
+    font-weight: 650;
+    color: #121212;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-account-role {
+    font-family: var(--font-body-stack);
+    font-size: 12px;
+    font-weight: 500;
+    color: #6e6e73;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sidebar-group-label {
+    padding: 2px 12px 5px;
+    font-family: var(--font-body-stack);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: #86868b;
+    user-select: none;
+  }
+
+  .nav-item {
+    --nav-pad-x: 12px;
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    gap: 12px;
+    justify-content: flex-start;
+    border-radius: 8px;
+    border: none !important;
+    outline: none !important;
+    background-color: transparent;
+    color: #1d1d1f;
+    font-family: var(--font-body-stack);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: -0.008em;
+  }
+
+  .nav-item::after,
+  .nav-item.active::after {
+    display: none !important;
+    content: none !important;
+    opacity: 0 !important;
+    transform: none !important;
+  }
+
+  .nav-item-icon {
+    color: #007aff !important;
+    --pub-icon-size: 21px;
+    --pub-icon-min: 21px;
+    --icon-boost-rate: 0;
+    --icon-boost-max: 0px;
+  }
+
+  .nav-item-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
+  .nav-item .nav-badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5.5px;
+    font-size: 11.5px;
+  }
+
+  .nav-item:not(.active):hover {
+    background-color: rgba(18, 18, 18, 0.045);
+    color: #121212;
+  }
+
+  .nav-item.active {
+    background-color: #e6e8ec;
+    color: #121212;
+    font-weight: 650;
+    box-shadow: none;
+  }
+
+  /* Bản đồ Vùng trồng tràn sau Sidebar nổi: dùng cùng lớp ::before kính mờ tối rgba(18, 18, 18, 0.56) + blur(12px) saturate(135%) y hệt dock Phóng to / Thu nhỏ */
+  .app-shell.is-zones:has(.zones-map-area) .sidebar {
+    --dock-blur-r: var(--r-md);
+    isolation: isolate;
+    overflow: visible;
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-clip: padding-box;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12),
+      0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgba(18, 18, 18, 0.56);
+    -webkit-backdrop-filter: blur(12px) saturate(135%);
+    backdrop-filter: blur(12px) saturate(135%);
+    -webkit-clip-path: inset(0 round var(--dock-blur-r, var(--r-md)));
+    clip-path: inset(0 round var(--dock-blur-r, var(--r-md)));
+    transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-finder-brand,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-finder-brand-text strong,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-account-btn,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-account-name {
+    color: rgba(255, 255, 255, 0.96);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-finder-brand-text small,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-account-role {
+    color: rgba(255, 255, 255, 0.68);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-group-label {
+    color: rgba(255, 255, 255, 0.58);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-finder-brand:hover,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-account-btn:hover,
+  .app-shell.is-zones:has(.zones-map-area) .nav-item:not(.active):hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .nav-item {
+    color: rgba(255, 255, 255, 0.94);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .nav-item.active,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar-account-btn.active {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .nav-item-icon {
+    color: #4da3ff !important;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar::before {
+    background: rgba(255, 255, 255, 0.76);
+    box-shadow: inset 0 0 0 1px rgba(20, 55, 47, 0.12);
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-finder-brand,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-finder-brand-text strong,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-account-btn,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-account-name {
+    color: #121212;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-finder-brand-text small,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-account-role {
+    color: #5f6d66;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-group-label {
+    color: #7c8480;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .nav-item {
+    color: #1d1d1f;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-finder-brand:hover,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-account-btn:hover,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .nav-item:not(.active):hover {
+    background-color: rgba(18, 18, 18, 0.06);
+    color: #121212;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .nav-item.active,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar-account-btn.active {
+    background-color: rgba(18, 18, 18, 0.11);
+    color: #121212;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .nav-item-icon {
+    color: #007aff !important;
+  }
+
+  .content-area {
+    padding: 0 var(--admin-edge-r) calc(20px + env(safe-area-inset-bottom, 0px)) 0;
+  }
+
+  .news-summary-card {
+    margin-bottom: 18px;
+  }
+
+  .page-header.puc-sfb-desktop-header {
+    display: none !important;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 820px) {
+  .sidebar {
+    padding: 10px 10px 10px;
+    gap: 8px;
+  }
+
+  .sidebar-group {
+    gap: 2px;
+  }
+
+  .nav-item {
+    height: 36px;
+    min-height: 36px;
+    font-size: 14.5px;
+  }
+
+  .nav-item-icon {
+    --pub-icon-size: 19.5px;
+    --pub-icon-min: 19.5px;
+  }
+
+  .sidebar-account-slot {
+    margin: 0;
+    padding: 2px 0 0;
+  }
+
+  .sidebar-account-btn {
+    padding: 6px 8px;
   }
 }
 
@@ -2553,7 +3371,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 }
 
 input[type="date"].filter-select {
-  background-image: url("/icons/calendar-input.svg");
+  background-image: url("/calendar.png");
   background-repeat: no-repeat;
   background-position: left 13px center;
   background-size: 16px 16px;
@@ -2596,6 +3414,7 @@ input[type="date"].filter-select {
 
 /* ─── SEARCH BOX + COMPACT FILTER ICON BAR (.puc-sfb) ─── */
 .puc-sfb {
+  --search-tool-size: 19px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -2609,6 +3428,7 @@ input[type="date"].filter-select {
 }
 
 .puc-sfb.is-compact {
+  --search-tool-size: 18px;
   width: auto;
   flex: 1 1 240px;
   max-width: 380px;
@@ -2620,8 +3440,10 @@ input[type="date"].filter-select {
   justify-content: flex-end;
 }
 
-.puc-sfb.is-compact:has(.puc-sfb-trailing) > .puc-sfb-box {
-  max-width: 320px;
+@media (min-width: 641px) {
+  .puc-sfb.is-compact:has(.puc-sfb-trailing) > .puc-sfb-box {
+    max-width: 320px;
+  }
 }
 
 .puc-sfb-box {
@@ -2630,12 +3452,16 @@ input[type="date"].filter-select {
   min-width: 0;
   display: flex;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--r-btn);
+}
+
+.puc-sfb-icon,
+.puc-sfb-filter-icon {
+  --pub-icon-size: var(--search-tool-size, 19px);
+  --pub-icon-min: var(--search-tool-size, 19px);
 }
 
 .puc-sfb-icon {
-  --pub-icon-size: 17px;
-  --pub-icon-min: 17px;
   position: absolute;
   left: 15px;
   top: 0;
@@ -2644,14 +3470,12 @@ input[type="date"].filter-select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #5f6d66;
+  color: #14372f;
   pointer-events: none;
   z-index: 1;
 }
 
 .puc-sfb.is-compact .puc-sfb-icon {
-  --pub-icon-size: 16px;
-  --pub-icon-min: 16px;
   left: 14px;
 }
 
@@ -2661,7 +3485,7 @@ input[type="date"].filter-select {
   min-height: 44px;
   padding: 0 16px 0 44px;
   border: none;
-  border-radius: 999px;
+  border-radius: 999px !important;
   background: #f8f8f8;
   color: #121212;
   font-family: inherit;
@@ -2689,7 +3513,7 @@ input[type="date"].filter-select {
   height: 38px;
   min-height: 38px;
   padding-left: 41px;
-  border-radius: 999px;
+  border-radius: 999px !important;
   font-size: 13.5px;
 }
 
@@ -2729,7 +3553,7 @@ input[type="date"].filter-select {
   outline: none !important;
   border-radius: 50% !important;
   background: transparent !important;
-  color: var(--ink, #121212);
+  color: #5f6d66;
   box-shadow: none !important;
   display: inline-flex;
   align-items: center;
@@ -2744,8 +3568,9 @@ input[type="date"].filter-select {
   height: 30px;
 }
 
-.puc-sfb-clear:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.11);
+.puc-sfb-clear:hover,
+.puc-sfb-clear:active {
+  color: #14372f;
 }
 
 .puc-sfb-filter-btn {
@@ -2768,22 +3593,12 @@ input[type="date"].filter-select {
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.puc-sfb-filter-icon {
-  --pub-icon-size: 19px;
-  --pub-icon-min: 19px;
-}
-
 .puc-sfb.is-compact .puc-sfb-filter-btn {
   flex: 0 0 38px;
   width: 38px;
   height: 38px;
   min-height: 38px;
   border-radius: var(--r-btn) !important;
-}
-
-.puc-sfb.is-compact .puc-sfb-filter-icon {
-  --pub-icon-size: 18px;
-  --pub-icon-min: 18px;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2814,7 +3629,7 @@ input[type="date"].filter-select {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: var(--r-btn);
   background: #15803d;
   color: #ffffff;
   font-size: 11px;
@@ -2856,14 +3671,13 @@ input[type="date"].filter-select {
   }
 
   .puc-sfb.is-compact {
+    --search-tool-size: 19px;
     width: 100%;
     max-width: 100%;
     flex: 1 1 100%;
   }
 
   .puc-sfb.is-compact .puc-sfb-icon {
-    --pub-icon-size: 17px;
-    --pub-icon-min: 17px;
     left: 15px;
   }
 
@@ -2873,7 +3687,7 @@ input[type="date"].filter-select {
     min-height: 44px;
     font-size: 16px;
     padding-left: 47px;
-    border-radius: 999px;
+    border-radius: 999px !important;
   }
 
   .puc-sfb.is-compact .puc-sfb-input.has-value {
@@ -2894,9 +3708,8 @@ input[type="date"].filter-select {
     border-radius: var(--r-btn) !important;
   }
 
-  .puc-sfb.is-compact .puc-sfb-filter-icon {
-    --pub-icon-size: 19px;
-    --pub-icon-min: 19px;
+  .puc-sfb:not(.is-collapsible) .puc-sfb-box {
+    flex-basis: 0;
   }
 
   .puc-sfb:has(.puc-sfb-trailing) {
@@ -3079,11 +3892,11 @@ input[type="date"].filter-select {
   min-width: 38px;
   min-height: 38px;
   padding: 0;
-  border: none;
-  outline: none;
+  border: none !important;
+  outline: none !important;
   border-radius: 50%;
   background: var(--btn-surface-bg, #ffffff);
-  box-shadow: var(--btn-surface-shadow, 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.04));
+  box-shadow: var(--btn-surface-shadow, none);
   color: #14372f;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -3123,18 +3936,64 @@ input[type="date"].filter-select {
   cursor: not-allowed;
 }
 
+.news-admin-circle-btn:focus,
 .news-admin-circle-btn:focus-visible {
-  box-shadow: 0 0 0 2px rgba(20, 55, 47, 0.34);
+  outline: none !important;
+  box-shadow: var(--btn-surface-shadow, none);
 }
 
-.news-admin-circle-btn.is-danger:focus-visible {
-  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.38);
+.news-admin-circle-btn > .row-action-label {
+  display: none;
 }
 
-@media (forced-colors: active) {
-  .news-admin-circle-btn:focus-visible {
-    outline: 2px solid ButtonText;
-    outline-offset: 2px;
+@media (min-width: 901px) {
+  .news-admin-circle-actions {
+    gap: 6px;
+  }
+
+  .news-admin-circle-btn {
+    --pub-icon-min: 15px;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: var(--r-btn-sm);
+    background: var(--btn-surface-bg, #ffffff);
+    color: #007aff;
+    font-family: var(--font-body-stack);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .news-admin-circle-btn > .row-action-label {
+    display: inline;
+  }
+
+  .news-admin-circle-btn.is-danger {
+    background: var(--btn-danger-bg, #fe3a3e);
+    color: #ffffff;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .news-admin-circle-btn:hover:not(:disabled) {
+      background: var(--btn-surface-hover, #eceeed);
+      color: #0066d6;
+    }
+
+    .news-admin-circle-btn.is-danger:hover:not(:disabled) {
+      background: var(--btn-danger-hover, #e62e32);
+      color: #ffffff;
+    }
+  }
+
+  .news-admin-circle-btn.is-danger:active:not(:disabled) {
+    background: var(--btn-danger-active, #d12529);
+    color: #ffffff;
   }
 }
 
@@ -3531,5 +4390,25 @@ input[type="date"].filter-select {
 
   .puc-sfb.is-collapsible.is-search-open .puc-sfb-collapse-btn {
     display: inline-flex;
+  }
+}
+
+/* Khi có cả thao tác phụ, dành một hàng riêng cho nút đó trên màn hình hẹp. */
+@media (max-width: 410px) {
+  .puc-sfb.is-collapsible:not(.is-search-open):has(.puc-sfb-trailing > .btn + .btn) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .puc-sfb.is-collapsible:not(.is-search-open) .puc-sfb-trailing:has(> .btn + .btn) {
+    display: contents;
+  }
+
+  .puc-sfb-trailing > .btn:first-child:not(:last-child) {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .puc-sfb-trailing > .btn + .btn {
+    grid-area: 1 / 1;
   }
 }

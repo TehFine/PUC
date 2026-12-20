@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Bell, CheckCircle2 } from "@/components/ui/PublicIcon";
 import {
   formatNotificationBodyForFeed,
@@ -18,6 +19,7 @@ import {
   requestApprovalTab,
   requestHarvestTab,
   requestJournalTab,
+  requestNewsTab,
   requestSystemTab,
   requestTestingTab,
 } from "@/components/admin/shared/counts-events";
@@ -31,7 +33,11 @@ import {
 } from "@/hooks/use-portal";
 import { api } from "@/lib/api-client";
 import { resetOverlayHistoryOnRouteLeave, usePersistedState } from "@/lib/back-navigation";
-import { markNotificationsReadBatch } from "@/lib/notification-badges";
+import {
+  canStaffSeeTarget,
+  classifyAdminNotification,
+  markNotificationsReadBatch,
+} from "@/lib/notification-badges";
 import {
   isPlotMapUpdateNotification,
   isSecurityWarningNotification,
@@ -61,7 +67,11 @@ function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
     const isResolved = item.title.startsWith("Đã duyệt") || item.title.startsWith("Từ chối");
     return { label: "Duyệt xóa hộ", tone: isResolved ? "blue" : "red" };
   }
-  if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) {
+  if (
+    link.includes("sub=alerts") ||
+    link.includes("sub=notices") ||
+    link.startsWith("#system-alert-")
+  ) {
     return { label: "Thông báo điều hành", tone: "blue" };
   }
   if (link.includes("sub=registrations") || link.includes("section=registrations")) {
@@ -110,7 +120,13 @@ function resolveAdminActionLabel(item: NotificationItem): string | null {
   if (link.includes("sub=trace-requests")) return "Yêu cầu truy xuất";
   if (link.includes("sub=deletions")) return "Yêu cầu xóa hộ";
   if (link.includes("sub=audit") || isSecurityWarningNotification(item)) return "Nhật ký bảo mật";
-  if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) return "Thông báo hệ thống";
+  if (
+    link.includes("sub=alerts") ||
+    link.includes("sub=notices") ||
+    link.startsWith("#system-alert-")
+  ) {
+    return "Thông báo điều hành";
+  }
   if (link.includes("section=system")) return "Quản lý tài khoản";
   if (link.includes("section=zones") || link.includes("section=map") || isPlotMapUpdateNotification(item)) {
     return "Bản đồ vùng trồng";
@@ -146,10 +162,17 @@ function navigateAdminNotification(
     return;
   }
   if (
+    link.includes("sub=alerts") ||
+    link.includes("sub=notices") ||
+    link.startsWith("#system-alert-")
+  ) {
+    requestNewsTab("notices");
+    return;
+  }
+  if (
     link.includes("sub=trace-requests") ||
     link.includes("sub=deletions") ||
-    link.includes("section=system") ||
-    link.startsWith("#system-alert-")
+    link.includes("section=system")
   ) {
     const idMatch = /[?&]id=(\d+)/i.exec(rawLink);
     const parsedId = idMatch?.[1] ? Number(idMatch[1]) : null;
@@ -159,8 +182,6 @@ function navigateAdminNotification(
       requestSystemTab("deletions", parsedId);
     } else if (link.includes("sub=audit") || isSecurityWarningNotification(item)) {
       requestSystemTab("audit");
-    } else if (link.includes("sub=alerts") || link.startsWith("#system-alert-")) {
-      requestSystemTab("alerts");
     } else {
       requestSystemTab("accounts");
     }
@@ -175,7 +196,7 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("section=news")) {
-    requestAdminNavigate("news");
+    requestNewsTab("articles");
     return;
   }
   if (item.kind === "training" || link.includes("section=catalog")) {
@@ -232,8 +253,15 @@ function navigateAdminNotification(
   requestAdminNavigate("dashboard");
 }
 
-export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
+export function AdminNotificationBell({
+  enabled,
+  variant = "header",
+}: {
+  enabled: boolean;
+  variant?: "header" | "sidebar";
+}) {
   const router = useRouter();
+  const { can } = useAuth();
   const [open, setOpen] = usePersistedState("admin:notif:open", false);
   const [selectedNotifId, setSelectedNotifId] = usePersistedState<number | null>(
     "admin:notif:selected-id",
@@ -341,36 +369,69 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
 
   return (
     <>
-      <button
-        type="button"
-        className="admin-notif-btn"
-        title="Thông báo"
-        aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
-        aria-expanded={open}
-        aria-haspopup="dialog"
-        onClick={() => {
-          setOpen(true);
-          invalidateQueries(NOTIFICATIONS_PATH);
-        }}
-      >
-        <Bell size={19} />
-        {unread > 0 && (
-          <span className="admin-notif-badge">
-            {unread > 99 ? "99+" : unread}
-          </span>
-        )}
-      </button>
+      {variant === "sidebar" ? (
+        <button
+          type="button"
+          className={`nav-item sidebar-utility-btn ${open ? "active" : ""}`}
+          title="Thông báo"
+          aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setOpen(true);
+            invalidateQueries(NOTIFICATIONS_PATH);
+          }}
+        >
+          <Bell size={21} className="nav-item-icon" aria-hidden="true" />
+          <span className="nav-item-label">Thông báo</span>
+          {unread > 0 && (
+            <span className="nav-badge">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          )}
+        </button>
+      ) : (
+        <button
+          type="button"
+          className="admin-notif-btn"
+          title="Thông báo"
+          aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
+          aria-expanded={open}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setOpen(true);
+            invalidateQueries(NOTIFICATIONS_PATH);
+          }}
+        >
+          <Bell size={19} />
+          {unread > 0 && (
+            <span className="admin-notif-badge">
+              {unread > 99 ? "99+" : unread}
+            </span>
+          )}
+        </button>
+      )}
 
       {open && (() => {
         const selectedMeta = selectedNotif ? kindMeta(selectedNotif) : null;
         const selectedBody = selectedNotif ? formatNotificationBodyForFeed(selectedNotif) : null;
         const selectedPresentation = selectedNotif
           ? resolveNotificationFeedPresentation(selectedNotif, {
-              viewer: "admin",
-              redundantCategoryPrefix: selectedMeta?.label,
-            })
+            viewer: "admin",
+            redundantCategoryPrefix: selectedMeta?.label,
+          })
           : null;
-        const selectedActionLabel = selectedNotif ? resolveAdminActionLabel(selectedNotif) : null;
+        const canOpenSelectedDestination = selectedNotif
+          ? (() => {
+            const rawLink = (selectedNotif.link || "").trim();
+            if (!rawLink) return false;
+            if (rawLink.startsWith("/trace/")) return true;
+            const target = classifyAdminNotification(selectedNotif);
+            return target ? canStaffSeeTarget(target, can) : true;
+          })()
+          : false;
+        const selectedActionLabel =
+          selectedNotif && canOpenSelectedDestination ? resolveAdminActionLabel(selectedNotif) : null;
         const selectedTime = selectedNotif ? formatTime(selectedNotif.createdAt) : "";
         const selectedDate = selectedNotif ? formatDate(selectedNotif.createdAt) : "";
 
@@ -456,7 +517,7 @@ export function AdminNotificationBell({ enabled }: { enabled: boolean }) {
                       className="btn btn-sm btn-filter-toggle"
                       onClick={() => void handleMarkAll()}
                       disabled={markingAll}
-                      style={{ width: "100%", justifyContent: "center", minHeight: 36, color: "#14372f" }}
+                      style={{ width: "100%", justifyContent: "center", minHeight: 36 }}
                     >
                       <CheckCircle2 size={14} aria-hidden="true" />
                       <span>{markingAll ? "Đang xử lý…" : "Đọc hết"}</span>

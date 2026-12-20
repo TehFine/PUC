@@ -1712,6 +1712,7 @@
 
   .plotmap-zoom::before,
   .plotmap-mode-btn::before,
+  .app-shell.is-zones:has(.zones-map-area) .sidebar::before,
   .zones-workspace:not(:has(.plotmap-shell[data-base-layer="streets"])) .map-sheet-btn.is-desktop-restore::before {
     background: #1e2421;
     -webkit-backdrop-filter: none;
@@ -1720,6 +1721,7 @@
 
   .plotmap-shell[data-base-layer="streets"] .plotmap-zoom::before,
   .plotmap-shell[data-base-layer="streets"] .plotmap-mode-btn::before,
+  .app-shell.is-zones:has(.zones-map-area .plotmap-shell[data-base-layer="streets"]) .sidebar::before,
   .zones-workspace:has(.plotmap-shell[data-base-layer="streets"]) .map-sheet-btn.is-desktop-restore::before {
     background: #ffffff;
     -webkit-backdrop-filter: none;
@@ -2290,15 +2292,17 @@
   outline: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink, #121212);
+  color: #5f6d66;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: color 0.16s ease;
 }
 
-.zones-sheet-search-clear:hover {
-  --close-circle-bg: rgba(18, 18, 18, 0.11);
+.zones-sheet-search-clear:hover,
+.zones-sheet-search-clear:active {
+  color: #14372f;
 }
 
 .zones-sheet-search-input::placeholder {
@@ -2444,26 +2448,30 @@
 @media (min-width: 901px) {
   .app-shell.is-zones:has(.zones-map-area) {
     --zones-edge-x: 20px;
-    --zones-edge-b: 16px;
+    --zones-edge-b: 12px;
     --zones-dock-gap: 10px;
     --zones-col-w: 336px;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .app-header {
+    right: var(--zones-edge-x, 20px);
   }
 
   .app-shell.is-zones:has(.zones-map-area) .content-area {
     max-width: none;
     margin-inline: 0;
-    padding: 12px var(--zones-edge-x) var(--zones-edge-b);
+    padding: 0 var(--zones-edge-x) var(--zones-edge-b) 0;
   }
 
   .app-shell.is-zones:has(.zones-map-area) .zones-page {
-    height: calc(100vh - 64px - 12px - var(--zones-edge-b));
-    height: calc(var(--app-vh, 100dvh) - 64px - 12px - var(--zones-edge-b));
+    height: calc(100vh - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
+    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
     min-height: 0;
   }
 
   .app-shell.is-zones:not(:has(.zones-map-area)) .zones-page {
-    height: calc(100vh - 118px);
-    height: calc(var(--app-vh, 100dvh) - 118px);
+    height: calc(100vh - var(--admin-top-offset, 64px) - 54px - 20px);
+    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 54px - 20px);
     min-height: 520px;
   }
 
@@ -2572,18 +2580,17 @@
     padding: 0;
     margin: 0;
     flex-shrink: 0;
-    border: 1px solid rgba(20, 55, 47, 0.12);
+    border: none !important;
     border-radius: var(--r-btn-sm);
-    outline: none;
-    background: rgba(255, 255, 255, 0.72);
+    outline: none !important;
+    background: rgba(255, 255, 255, 0.82);
     color: var(--ink);
     cursor: pointer;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    transition: background-color 0.16s ease, color 0.16s ease;
   }
 
   .zones-sidebar-minimize-btn:hover {
     background: #ffffff;
-    border-color: rgba(20, 55, 47, 0.22);
   }
 
   .zones-sidebar-minimize-btn:active {
@@ -2593,8 +2600,8 @@
   .map-sheet-btn.is-desktop-restore {
     --dock-blur-r: var(--r-btn-lg);
     position: fixed;
-    left: var(--zones-edge-x, 20px);
-    bottom: var(--zones-edge-b, 16px);
+    left: var(--admin-sidebar-w, 272px);
+    bottom: var(--zones-edge-b, 12px);
     right: auto;
     z-index: 645;
     isolation: isolate;
@@ -2682,7 +2689,7 @@
   }
 
   .zones-page.is-sidebar-collapsed .zones-map-area .leaflet-bottom.leaflet-left {
-    left: calc(var(--zones-edge-x, 20px) + 116px);
+    left: calc(var(--admin-sidebar-w, 272px) + 116px);
   }
 
   .zones-map-area .map-tool {
@@ -2715,8 +2722,8 @@
   }
 
   .zones-map-area .leaflet-bottom.leaflet-left {
-    left: calc(var(--zones-edge-x, 20px) + var(--zones-col-w, 336px) + 12px);
-    bottom: var(--zones-edge-b, 16px);
+    left: calc(var(--admin-sidebar-w, 272px) + var(--zones-col-w, 336px) + 12px);
+    bottom: var(--zones-edge-b, 12px);
   }
 
   .zones-map-area .leaflet-control-scale {
@@ -2725,21 +2732,21 @@
 
   .zones-map-area .plotmap-panel,
   .zones-map-area .plotmap-popup {
-    top: calc(76px + env(safe-area-inset-top, 0px));
+    top: calc(var(--admin-sidebar-inset, 12px) + env(safe-area-inset-top, 0px));
     right: var(--zones-edge-x, 20px);
     width: 360px;
-    max-height: calc(100vh - 244px);
-    max-height: calc(var(--app-vh, 100dvh) - 244px);
+    max-height: calc(100vh - 184px);
+    max-height: calc(var(--app-vh, 100dvh) - 184px);
   }
 
   .zones-map-area .plotmap-hint {
-    top: calc(76px + env(safe-area-inset-top, 0px));
+    top: calc(var(--admin-sidebar-inset, 12px) + env(safe-area-inset-top, 0px));
     right: var(--zones-edge-x, 20px);
     left: auto;
     width: 360px;
     max-width: calc(100% - 404px);
-    max-height: calc(100vh - 244px);
-    max-height: calc(var(--app-vh, 100dvh) - 244px);
+    max-height: calc(100vh - 192px);
+    max-height: calc(var(--app-vh, 100dvh) - 192px);
     transform: none;
   }
 }

@@ -44,8 +44,8 @@ interface MapModeControlProps {
   mode: Mode;
   ready: boolean;
   onBaseLayerChange: (layer: BaseLayer) => void;
-  onDraw: () => void;
-  onGps: () => void;
+  onDraw?: () => void;
+  onGps?: () => void;
   onOpenDrawMenu?: () => void;
   onOpenOverview?: () => void;
 }
@@ -69,25 +69,28 @@ export default function MapModeControl({
   const drawMenuId = useId();
   const layerMenuId = useId();
 
-  const drawOptions = useMemo<readonly DrawToolOption[]>(
-    () => [
-      {
+  const drawOptions = useMemo<readonly DrawToolOption[]>(() => {
+    const opts: DrawToolOption[] = [];
+    if (onDraw) {
+      opts.push({
         id: "draw",
         label: "Vẽ thửa",
         description: "Chấm điểm hoặc vẽ ranh giới thửa đất mới trên bản đồ",
         disabled: !ready,
         onSelect: onDraw,
-      },
-      {
+      });
+    }
+    if (onGps) {
+      opts.push({
         id: "gps",
         label: "Đo GPS",
         description: "Đo ranh giới thực địa theo vị trí GPS của thiết bị",
         disabled: !ready,
         onSelect: onGps,
-      },
-    ],
-    [onDraw, onGps, ready],
-  );
+      });
+    }
+    return opts;
+  }, [onDraw, onGps, ready]);
 
   const closeMenu = useCallback((restoreTarget: OpenMenuKind = null) => {
     setOpenMenu(null);
@@ -250,64 +253,66 @@ export default function MapModeControl({
         </div>
       )}
 
-      <div className={`plotmap-mode-wrap${drawOpen ? " is-open" : ""}`}>
-        <button
-          ref={drawTriggerRef}
-          type="button"
-          className={`plotmap-mode-btn${drawOpen || activeDrawOption ? " active" : ""}`}
-          aria-label={
-            activeDrawOption
-              ? `Công cụ vẽ và đo thửa đất, đang bật ${activeDrawOption.label}`
-              : "Công cụ vẽ và đo thửa đất"
-          }
-          aria-haspopup="menu"
-          aria-expanded={drawOpen}
-          aria-controls={drawOpen ? drawMenuId : undefined}
-          title={
-            activeDrawOption
-              ? `Đang bật: ${activeDrawOption.label}`
-              : "Công cụ vẽ và đo thửa đất"
-          }
-          onClick={toggleDrawMenu}
-          onKeyDown={(e) => handleTriggerKeyDown("draw", e)}
-        >
-          <PublicIcon src="/fill_icon/pendraw.png" size={20} />
-        </button>
-
-        {drawOpen && (
-          <div
-            id={drawMenuId}
-            className="plotmap-mode-menu"
-            role="menu"
-            aria-label="Công cụ vẽ và đo thửa đất"
-            onKeyDown={(e) => handleMenuKeyDown("draw", e)}
+      {drawOptions.length > 0 && (
+        <div className={`plotmap-mode-wrap${drawOpen ? " is-open" : ""}`}>
+          <button
+            ref={drawTriggerRef}
+            type="button"
+            className={`plotmap-mode-btn${drawOpen || activeDrawOption ? " active" : ""}`}
+            aria-label={
+              activeDrawOption
+                ? `Công cụ vẽ và đo thửa đất, đang bật ${activeDrawOption.label}`
+                : "Công cụ vẽ và đo thửa đất"
+            }
+            aria-haspopup="menu"
+            aria-expanded={drawOpen}
+            aria-controls={drawOpen ? drawMenuId : undefined}
+            title={
+              activeDrawOption
+                ? `Đang bật: ${activeDrawOption.label}`
+                : "Công cụ vẽ và đo thửa đất"
+            }
+            onClick={toggleDrawMenu}
+            onKeyDown={(e) => handleTriggerKeyDown("draw", e)}
           >
-            {drawOptions.map((option, index) => {
-              const checked = mode === option.id;
-              return (
-                <button
-                  key={option.id}
-                  ref={(el) => {
-                    drawItemRefs.current[index] = el;
-                  }}
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={checked}
-                  disabled={option.disabled}
-                  className={`plotmap-mode-option${checked ? " active" : ""}`}
-                  title={option.description}
-                  onClick={() => {
-                    option.onSelect();
-                    setOpenMenu(null);
-                  }}
-                >
-                  <span className="plotmap-mode-option-label">{option.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+            <PublicIcon src="/fill_icon/pendraw.png" size={20} />
+          </button>
+
+          {drawOpen && (
+            <div
+              id={drawMenuId}
+              className="plotmap-mode-menu"
+              role="menu"
+              aria-label="Công cụ vẽ và đo thửa đất"
+              onKeyDown={(e) => handleMenuKeyDown("draw", e)}
+            >
+              {drawOptions.map((option, index) => {
+                const checked = mode === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    ref={(el) => {
+                      drawItemRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={checked}
+                    disabled={option.disabled}
+                    className={`plotmap-mode-option${checked ? " active" : ""}`}
+                    title={option.description}
+                    onClick={() => {
+                      option.onSelect();
+                      setOpenMenu(null);
+                    }}
+                  >
+                    <span className="plotmap-mode-option-label">{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className={`plotmap-mode-wrap${layerOpen ? " is-open" : ""}`}>
         <button

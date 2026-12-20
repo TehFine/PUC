@@ -102,10 +102,10 @@ export const ROLES: {
       role: "village_officer",
       name: "Cán bộ thôn",
       perms: [
-        { label: "Xem hộ trong thôn", ok: true },
-        { label: "Ghi nhật ký canh tác", ok: true },
+        { label: "Xem hộ, thửa trong thôn", ok: true },
+        { label: "Xem nhật ký, lịch kiểm tra", ok: true },
         { label: "Duyệt hồ sơ", ok: false },
-        { label: "Xuất báo cáo", ok: true },
+        { label: "Xuất báo cáo", ok: false },
         { label: "Quản lý tài khoản", ok: false },
       ],
     },

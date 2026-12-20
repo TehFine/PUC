@@ -5,35 +5,6 @@
   }
 }
 
-@media (min-width: 1367px) and (max-width: 1699px) {
-  .app-header {
-    padding-left: 84px;
-    padding-right: 232px;
-  }
-}
-
-@media (max-width: 1450px) {
-  .app-header {
-    padding-right: 228px;
-  }
-
-  .sidebar {
-    gap: 4px;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  .nav-item {
-    --nav-pad-x: 11px;
-    font-size: 14px;
-  }
-
-  .nav-item.nav-sep {
-    margin-left: 0;
-  }
-}
-
 @media (max-width: 1400px) {
   .kpi-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -41,42 +12,27 @@
 }
 
 @media (min-width: 901px) and (max-width: 1366px) {
-  .app-header {
-    padding-left: 76px;
-    padding-right: 224px;
+  :root {
+    --admin-sidebar-card-w: 220px;
+    --admin-sidebar-gap: 16px;
+    --admin-edge-r: 20px;
   }
 
-  .header-home {
-    left: 24px;
+  .finder-seg-btn {
+    padding: 0 10px;
+    font-size: 13px;
   }
 
-  .user-menu {
-    right: 24px;
-  }
-
-  .sidebar {
-    gap: 2px;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
-  .nav-item {
-    --nav-pad-x: 8px;
-    font-size: 13.5px;
-    gap: 4px;
+  .finder-slot-search {
+    flex-basis: 340px;
   }
 
   .content-area {
-    padding: 42px 24px calc(16px + env(safe-area-inset-bottom, 0px));
+    padding: 0 var(--admin-edge-r) calc(16px + env(safe-area-inset-bottom, 0px)) 0;
   }
 
   .page-header {
-    margin-bottom: 20px;
-  }
-
-  .page-header h1 {
-    font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+    margin-bottom: 18px;
   }
 }
 
@@ -92,11 +48,6 @@
 }
 
 @media (max-width: 1300px) {
-  .sidebar {
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-
   .catalog-cards {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -156,6 +107,17 @@
     border-top: none !important;
     border-bottom: none !important;
     box-shadow: none !important;
+  }
+
+  .finder-header-bar,
+  .finder-header-toolbar {
+    display: contents;
+  }
+
+  .finder-header-left,
+  .finder-slot,
+  .finder-subtabs-dock {
+    display: none !important;
   }
 
   .user-menu {
@@ -260,7 +222,8 @@
 
   .app-shell.is-zones .admin-qr-btn,
   .app-shell.is-zones .admin-notif-wrap,
-  .app-shell.is-zones .admin-notif-btn {
+  .app-shell.is-zones .admin-notif-btn,
+  .app-shell.is-zones .header-avatar.header-avatar-account {
     display: none !important;
   }
 
@@ -2059,17 +2022,12 @@
   .table-wrap .responsive-table tbody td:last-child>.table-actions,
   .table-wrap .responsive-table tbody td:last-child>div:has(.btn) {
     display: flex !important;
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap !important;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 18px;
     width: 100%;
     margin-inline: 0;
-  }
-
-  .table-wrap .responsive-table tbody td:last-child>.table-actions:has(> .btn:nth-child(5)),
-  .table-wrap .responsive-table tbody td:last-child>div:has(> .btn:nth-child(5)) {
-    flex-wrap: wrap !important;
   }
 
   .table-wrap .responsive-table tbody td:last-child>.btn,
@@ -2088,6 +2046,30 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .content-area .table-wrap .responsive-table tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn):has(> .pub-icon) {
+    --pub-icon-min: 17px;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: #007aff !important;
+  }
+
+  .content-area .table-wrap .responsive-table tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon) {
+    background: #ffffff !important;
+    color: #dc2626 !important;
+  }
+
+  .content-area .table-wrap .responsive-table tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon):active:not(:disabled) {
+    background: #fecaca !important;
+    color: #b91c1c !important;
   }
 
   .table-wrap .responsive-table tbody tr td .filter-select {
@@ -2200,20 +2182,34 @@
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    gap: 18px;
     padding-top: 10px;
     border-top: 1px dashed var(--border);
   }
 
-  .violation-actions .btn {
-    flex: 1 1 auto;
-    justify-content: center;
-    padding: 7px 8px;
-    font-family: var(--font-body-stack);
-    font-size: 13.5px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
+  .violation-actions .btn:has(> .pub-icon) {
+    --pub-icon-min: 17px;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+    color: #007aff !important;
+  }
+
+  .violation-actions .btn.btn-danger:has(> .pub-icon) {
+    background: #ffffff !important;
+    color: #dc2626 !important;
+  }
+
+  .violation-actions .btn.btn-danger:has(> .pub-icon):active:not(:disabled) {
+    background: #fecaca !important;
+    color: #b91c1c !important;
   }
 
   .standard-item>.btn {
@@ -2601,29 +2597,7 @@
   font-size: 13px;
 }
 
-/* ─── THƯƠNG HIỆU: về trang giới thiệu ───── */
-.header-home {
-  position: absolute;
-  top: 50%;
-  left: 32px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  height: 36px;
-  color: var(--ink);
-  text-decoration: none;
-  transition: opacity 0.16s ease;
-}
-
-.header-home:hover {
-  opacity: 0.86;
-}
-
-.header-home:focus-visible {
-  outline: none;
-}
-
+/* ─── THƯƠNG HIỆU: biểu trưng dẫn về trang giới thiệu ───── */
 .header-home-mark {
   flex: none;
   width: 36px;
@@ -2635,48 +2609,7 @@
   box-sizing: border-box;
 }
 
-@media (min-width: 901px) and (max-width: 1366px) {
-  .header-home {
-    left: 24px;
-  }
-}
-
-/* Tên thương hiệu chỉ hiện khi đủ chỗ, không chen vào thanh điều hướng */
-.header-brand {
-  display: none;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.header-brand strong {
-  display: block;
-  font-family: var(--font-display-stack);
-  font-variation-settings: normal;
-  font-weight: 700;
-  font-size: 19px;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
-}
-
-.header-brand small {
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-
-@media (min-width: 1700px) {
-  .header-brand {
-    display: block;
-  }
-}
-
 @media (max-width: 900px) {
-  .header-home {
-    display: none !important;
-  }
-
   .user-menu-panel {
     top: calc(100% + 10px);
     left: 0;
@@ -2802,7 +2735,7 @@
   height: 42px;
   min-height: 42px;
   padding: 0 40px 0 47px;
-  border-radius: 999px;
+  border-radius: 999px !important;
   border: none;
   outline: none;
   background: var(--bg-card);
@@ -3181,7 +3114,7 @@
     min-height: 44px;
     padding: 0 40px 0 46px;
     font-size: 16px;
-    border-radius: 999px;
+    border-radius: 999px !important;
   }
 
   #section-catalog .admin-catalog-top .pt-pest-search-clear {
@@ -3359,15 +3292,57 @@
   }
 
   #section-catalog .standard-item {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: center;
     padding: 16px;
     gap: 14px;
   }
 
   #section-catalog .standard-item>.btn {
-    align-self: stretch;
-    width: 100%;
+    flex: 0 0 42px !important;
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    align-self: center;
+  }
+}
+
+/* Trên giao diện di động (<= 900px): toàn bộ nút thao tác của từng dòng / thẻ danh mục chỉ hiển thị icon gọn gàng */
+@media (max-width: 900px) {
+  .news-admin-circle-btn > .row-action-label,
+  .content-area .table-wrap tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn):has(> .pub-icon) > span:not(.pub-icon),
+  .content-area .violation-actions .btn:has(> .pub-icon) > span:not(.pub-icon),
+  .content-area .schedule-card-footer .dash-bento-footer-btn:has(> .pub-icon) > span:not(.pub-icon),
+  #section-catalog .admin-catalog-actions .btn:has(> .pub-icon) > span:not(.pub-icon),
+  #section-catalog .standard-item > .btn:has(> .pub-icon) > span:not(.pub-icon) {
+    display: none !important;
+  }
+
+  @media (min-width: 641px) {
+    .content-area .table-wrap tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn):has(> .pub-icon),
+    .content-area .violation-actions .btn:has(> .pub-icon),
+    #section-catalog .admin-catalog-actions .btn:has(> .pub-icon),
+    #section-catalog .standard-item > .btn:has(> .pub-icon) {
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      justify-content: center;
+    }
+
+    .content-area .table-wrap tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon),
+    .content-area .violation-actions .btn.btn-danger:has(> .pub-icon),
+    #section-catalog .admin-catalog-actions .btn.btn-danger:has(> .pub-icon) {
+      background: #ffffff !important;
+      box-shadow: none !important;
+      color: #dc2626 !important;
+    }
   }
 }
 
@@ -3419,7 +3394,7 @@ html.is-scrolling-down .zones-map-area .plotmap-mode-stack,
 @media (max-width: 999px) {
 
   *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-  *:not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+  *:not(.sidebar):not(.finder-header-title):not(.finder-seg-pill):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
   *::after {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
@@ -3432,10 +3407,10 @@ html[data-perf="lite"] {
 }
 
 [data-perf="lite"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-[data-perf="lite"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+[data-perf="lite"] *:not(.app-header):not(.sidebar):not(.finder-header-title):not(.finder-seg-pill):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 [data-perf="lite"] *::after,
 html[data-net="slow"] *:not(.zones-left-col):not(.pt-mapmodal-floating-popup),
-html[data-net="slow"] *:not(.app-header):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
+html[data-net="slow"] *:not(.app-header):not(.sidebar):not(.finder-header-title):not(.finder-seg-pill):not(.plotmap-zoom):not(.plotmap-mode-btn):not(.plotmap-mode-menu):not(.plotmap-popup):not(.plotmap-panel):not(.plotmap-hint):not(.zone-view-tabs):not(.zones-sidebar):not(.zone-source-card):not(.map-sheet-btn):not(.pt-mapmodal-layer-pill):not(.pt-mapmodal-round-btn)::before,
 html[data-net="slow"] *::after {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -3807,11 +3782,11 @@ html[data-perf="lite"] .zone-legend-item.is-active {
     justify-content: center;
   }
 
-  #section-catalog .admin-catalog-top:not(.is-search-open) .pt-pest-search-box {
+  #section-catalog .admin-catalog-top.is-collapsible:not(.is-search-open) .pt-pest-search-box {
     display: none;
   }
 
-  #section-catalog .admin-catalog-top.is-search-open .pt-pest-search-box {
+  #section-catalog .admin-catalog-top .pt-pest-search-box {
     flex: 1 1 auto;
   }
 

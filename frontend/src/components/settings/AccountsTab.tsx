@@ -185,7 +185,7 @@ export default function AccountsTab() {
             },
           },
         ]}
-        trailing={
+        createAction={
           canCreateAccount ? (
             <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
               <AddIcon size={15} aria-hidden="true" />

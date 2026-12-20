@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { ConfirmDialog } from "@/components/ui/Modal";
-import { CancelIcon, MapPin, RefreshIcon, SaveIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, CancelIcon, DoneIcon, MapPin, RefreshIcon, SaveIcon, TrashIcon, UndoIcon } from "@/components/ui/PublicIcon";
 import { formatAreaSqm, formatHa, formatPerimeterMeters } from "@/utils/plot-utils";
 import type { DrawStyle, MapMessage, Mode, PreviewState } from "./map-types";
 
@@ -363,7 +363,8 @@ export default function DrawHint({
               className="btn btn-primary btn-sm"
               onClick={() => handleJumpCoord(true)}
             >
-              Thêm đỉnh này
+              <AddIcon size={15} />
+              <span>Thêm đỉnh này</span>
             </button>
           </div>
           {coordError && <div className="plotmap-coord-err">{coordError}</div>}
@@ -393,7 +394,7 @@ export default function DrawHint({
           onClick={onFinish}
           disabled={saving || preview.points < 3 || preview.selfIntersections > 0}
         >
-          {!saving && mode === "edit" && <SaveIcon size={15} aria-hidden="true" />}
+          {!saving && (mode === "edit" ? <SaveIcon size={15} /> : <DoneIcon size={15} />)}
           <span>
             {saving
               ? "Đang lưu…"

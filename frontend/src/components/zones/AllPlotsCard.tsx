@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
-import { Search } from "@/components/ui/PublicIcon";
+import { CloseIcon, Search } from "@/components/ui/PublicIcon";
 import { usePersistedState } from "@/lib/back-navigation";
 import type { PlotFeature } from "@/types/geo";
 import PlotRow from "./PlotRow";
@@ -75,7 +74,7 @@ export default function AllPlotsCard({ features, zoneCount, onSelectPlot }: AllP
               aria-label="Xóa từ khóa tìm kiếm"
               title="Xóa từ khóa"
             >
-              <CloseCircleIcon size={18} />
+              <CloseIcon size={12} aria-hidden="true" />
             </button>
           ) : null}
         </div>

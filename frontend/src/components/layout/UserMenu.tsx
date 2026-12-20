@@ -1,9 +1,11 @@
 "use client";
 
 import { type ChangeEvent, FormEvent, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
+import { useAdminDesktopHeaderSlots } from "@/components/admin/AdminHeaderSlots";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
 import { ArrowLeft, CancelIcon, Mail, PublicIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -50,6 +52,7 @@ export default function UserMenu({
   onBackFromZones?: () => void;
   backTitle?: string;
 } = {}) {
+  const desktopSlots = useAdminDesktopHeaderSlots();
   const { session, logout, updateProfile, refreshSession } = useAuth();
   const [open, setOpen] = usePersistedState("admin:usermenu:open", false);
   const [scanningQr, setScanningQr] = usePersistedState("admin:usermenu:qr", false);
@@ -207,61 +210,129 @@ export default function UserMenu({
     }
   };
 
+  const inSidebar = Boolean(desktopSlots?.sidebarUtilityEl && desktopSlots?.sidebarAccountEl);
+
   return (
-    <div className="user-menu">
-      {!isZones && <AdminNotificationBell enabled={role !== "farmer"} />}
-      {!isZones && role !== "farmer" && (
-        <button
-          type="button"
-          className="admin-qr-btn"
-          title="Quét mã QR truy xuất nhanh bằng phiên đăng nhập hiện tại"
-          aria-label="Quét QR truy xuất"
-          onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
-          onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
-          onClick={() => setScanningQr(true)}
-        >
-          <PublicIcon src="/qr-code.png" size={17} />
-          <span className="admin-qr-label">Quét QR</span>
-        </button>
-      )}
-      {isZones ? (
-        <button
-          className="header-avatar header-zones-back"
-          type="button"
-          aria-label={backTitle}
-          title={backTitle}
-          onClick={() => {
-            setOpen(false);
-            onBackFromZones?.();
-          }}
-        >
-          <ArrowLeft size={20} />
-        </button>
+    <>
+      {inSidebar ? (
+        <>
+          {desktopSlots?.sidebarUtilityEl
+            ? createPortal(
+                <>
+                  <AdminNotificationBell enabled={role !== "farmer"} variant="sidebar" />
+                  {role !== "farmer" && (
+                    <button
+                      type="button"
+                      className={`nav-item sidebar-utility-btn ${scanningQr ? "active" : ""}`}
+                      title="Quét mã QR truy xuất nhanh bằng phiên đăng nhập hiện tại"
+                      aria-label="Quét QR truy xuất"
+                      onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
+                      onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
+                      onClick={() => setScanningQr(true)}
+                    >
+                      <PublicIcon src="/qr-code.png" size={21} className="nav-item-icon" aria-hidden="true" />
+                      <span className="nav-item-label">Quét QR</span>
+                    </button>
+                  )}
+                </>,
+                desktopSlots.sidebarUtilityEl,
+              )
+            : null}
+          {desktopSlots?.sidebarAccountEl
+            ? createPortal(
+                <>
+                  <div className="sidebar-group-label" aria-hidden="true">
+                    Tài khoản
+                  </div>
+                  <button
+                    type="button"
+                    className={`sidebar-account-btn ${open ? "active" : ""}`}
+                    aria-label={title}
+                    title={title}
+                    aria-haspopup="dialog"
+                    aria-expanded={open}
+                    onClick={() => setOpen((value) => !value)}
+                  >
+                    <span className="user-avatar">
+                      {effectiveAvatarUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={effectiveAvatarUrl}
+                          alt={fullName}
+                          className="user-avatar-img"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        initials(fullName)
+                      )}
+                    </span>
+                    <span className="sidebar-account-meta">
+                      <strong className="sidebar-account-name">{fullName}</strong>
+                      <small className="sidebar-account-role">{ROLE_LABELS[role]}</small>
+                    </span>
+                  </button>
+                </>,
+                desktopSlots.sidebarAccountEl,
+              )
+            : null}
+        </>
       ) : (
-        <button
-          className={`header-avatar ${open ? "is-active" : ""}`}
-          type="button"
-          aria-label={title}
-          title={title}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          <span className="user-avatar">
-            {effectiveAvatarUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={effectiveAvatarUrl}
-                alt={fullName}
-                className="user-avatar-img"
-                loading="lazy"
-                decoding="async"
-              />
-            ) : (
-              initials(fullName)
-            )}
-          </span>
-        </button>
+        <div className="user-menu">
+          <AdminNotificationBell enabled={role !== "farmer"} />
+          {role !== "farmer" && (
+            <button
+              type="button"
+              className="admin-qr-btn"
+              title="Quét mã QR truy xuất nhanh bằng phiên đăng nhập hiện tại"
+              aria-label="Quét QR truy xuất"
+              onPointerEnter={() => void import("@/components/admin/harvest/QrScannerModal")}
+              onTouchStart={() => void import("@/components/admin/harvest/QrScannerModal")}
+              onClick={() => setScanningQr(true)}
+            >
+              <PublicIcon src="/qr-code.png" size={17} />
+              <span className="admin-qr-label">Quét QR</span>
+            </button>
+          )}
+          {isZones && (
+            <button
+              className="header-avatar header-zones-back"
+              type="button"
+              aria-label={backTitle}
+              title={backTitle}
+              onClick={() => {
+                setOpen(false);
+                onBackFromZones?.();
+              }}
+            >
+              <ArrowLeft size={20} />
+            </button>
+          )}
+          <button
+            className={`header-avatar header-avatar-account ${open ? "is-active" : ""}`}
+            type="button"
+            aria-label={title}
+            title={title}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            onClick={() => setOpen((value) => !value)}
+          >
+            <span className="user-avatar">
+              {effectiveAvatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={effectiveAvatarUrl}
+                  alt={fullName}
+                  className="user-avatar-img"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : (
+                initials(fullName)
+              )}
+            </span>
+          </button>
+        </div>
       )}
 
       {open && (
@@ -588,6 +659,6 @@ export default function UserMenu({
       )}
 
       {scanningQr && <QrScannerModal onClose={() => setScanningQr(false)} />}
-    </div>
+    </>
   );
 }

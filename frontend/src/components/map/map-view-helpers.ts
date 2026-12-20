@@ -22,6 +22,7 @@ export interface PendingPlotAction {
 export interface MapViewProps {
   plots: PlotCollection | null;
   loading?: boolean;
+  canCreatePlot?: boolean;
   canEditShape?: boolean;
   interactionLocked?: boolean;
   onChanged?: () => void;

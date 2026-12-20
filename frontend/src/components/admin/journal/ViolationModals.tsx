@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Modal, FormError } from "@/components/ui/Modal";
-import { CancelIcon, ConfirmIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, ChecklistIcon, EditIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { FormGrid, SelectField, TextAreaField, TextField, type Option } from "@/components/ui/form/fields";
 import { useMutation } from "@/hooks/use-api";
@@ -49,7 +49,7 @@ export function ViolationDetailModal({
             </button>
             {violation.status === "open" && (
               <button type="button" className="btn btn-primary" onClick={onResolve}>
-                <ConfirmIcon size={16} aria-hidden="true" />
+                <ChecklistIcon size={16} aria-hidden="true" />
                 <span>Xử lý vi phạm</span>
               </button>
             )}
@@ -219,7 +219,7 @@ export function ViolationResolveModal({
             <span>Hủy</span>
           </button>
           <button type="submit" form="violation-resolve-form" className="btn btn-primary" disabled={resolve.pending}>
-            <ConfirmIcon size={16} aria-hidden="true" />
+            <ChecklistIcon size={16} aria-hidden="true" />
             <span>{resolve.pending ? "Đang lưu…" : "Xác nhận xử lý"}</span>
           </button>
         </>

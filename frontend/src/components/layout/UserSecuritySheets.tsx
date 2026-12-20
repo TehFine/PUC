@@ -481,7 +481,7 @@ export function ActiveSessionsSheet({
   const [sessions, setSessions] = useState<UserSessionItem[]>(() => warmSessionsCache ?? []);
   const [loading, setLoading] = useState(() => warmSessionsCache === null);
   const [err, setErr] = useState<string | null>(null);
-  const [confirmRevoke, setConfirmRevoke] = useState<UserSessionItem | "others" | null>(null);
+  const [confirmRevoke, setConfirmRevoke] = useState<UserSessionItem | null>(null);
   const pendingRevokeIdsRef = useRef<Set<number>>(new Set());
   const mountedRef = useRef(true);
 
@@ -594,57 +594,6 @@ export function ActiveSessionsSheet({
       });
   };
 
-  const handleRevokeOthers = () => {
-    const removedSessions = sessions.filter((s) => !s.isCurrent);
-    setConfirmRevoke(null);
-    setErr(null);
-    if (removedSessions.length === 0) return;
-
-    for (const s of removedSessions) {
-      pendingRevokeIdsRef.current.add(s.id);
-    }
-    setSessions((prev) => {
-      const next = prev.filter((s) => s.isCurrent);
-      warmSessionsCache = next;
-      return next;
-    });
-    toast.exit(`Đã xóa phiên đăng nhập trên ${removedSessions.length} thiết bị khác.`);
-
-    void api
-      .post<{ revokedCount: number }>("/auth/sessions/revoke-others")
-      .then(() => {
-        for (const s of removedSessions) {
-          pendingRevokeIdsRef.current.delete(s.id);
-        }
-      })
-      .catch((e) => {
-        for (const s of removedSessions) {
-          pendingRevokeIdsRef.current.delete(s.id);
-        }
-        const msg = errorMessage(e, "Không thể đăng xuất các thiết bị khác.");
-        toast.error(msg);
-        if (mountedRef.current) {
-          setErr(msg);
-          setSessions((prev) => {
-            const existingIds = new Set(prev.map((s) => s.id));
-            const merged = [...prev, ...removedSessions.filter((s) => !existingIds.has(s.id))].sort(
-              (a, b) => {
-                if (a.isCurrent !== b.isCurrent) return a.isCurrent ? -1 : 1;
-                return (
-                  new Date(b.lastUsedAt || b.createdAt).getTime() -
-                  new Date(a.lastUsedAt || a.createdAt).getTime()
-                );
-              },
-            );
-            warmSessionsCache = merged;
-            return merged;
-          });
-        }
-      });
-  };
-
-  const otherCount = sessions.filter((s) => !s.isCurrent).length;
-
   return (
     <Sheet
       variant="drawer"
@@ -653,17 +602,6 @@ export function ActiveSessionsSheet({
       className="pt-password-sheet"
     >
       <div className="pt-form" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        {otherCount > 0 && (
-          <button
-            type="button"
-            className="pt-btn pt-btn-danger session-revoke-all-btn"
-            onClick={() => setConfirmRevoke("others")}
-          >
-            <TrashIcon size={15} aria-hidden="true" />
-            <span>Xóa các phiên khác</span>
-          </button>
-        )}
-
         <InlineError message={err} />
 
         {loading ? (
@@ -716,34 +654,22 @@ export function ActiveSessionsSheet({
 
       {confirmRevoke && (
         <ConfirmDialog
-          title={confirmRevoke === "others" ? "Xóa các phiên khác" : "Xóa phiên đăng nhập"}
+          title="Xóa phiên đăng nhập"
           message={
-            confirmRevoke === "others" ? (
-              <>
-                Xác nhận xóa phiên đăng nhập trên <strong>{otherCount} thiết bị khác</strong>? Thiết bị hiện tại của bạn vẫn giữ nguyên.
-              </>
-            ) : (
-              <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
-                <div className="admin-detail-list-row">
-                  <span className="admin-detail-list-label">Thiết bị</span>
-                  <div className="admin-detail-list-value">{summarizeUserAgent(confirmRevoke.userAgent)}</div>
-                </div>
-                <div className="admin-detail-list-row">
-                  <span className="admin-detail-list-label">Địa chỉ IP</span>
-                  <div className="admin-detail-list-value is-code">{confirmRevoke.ip || "Không rõ"}</div>
-                </div>
+            <div className="admin-detail-list-card" style={{ marginBottom: 4 }}>
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Thiết bị</span>
+                <div className="admin-detail-list-value">{summarizeUserAgent(confirmRevoke.userAgent)}</div>
               </div>
-            )
+              <div className="admin-detail-list-row">
+                <span className="admin-detail-list-label">Địa chỉ IP</span>
+                <div className="admin-detail-list-value is-code">{confirmRevoke.ip || "Không rõ"}</div>
+              </div>
+            </div>
           }
-          confirmLabel={confirmRevoke === "others" ? "Xóa tất cả" : "Xóa phiên"}
+          confirmLabel="Xóa phiên"
           danger
-          onConfirm={() => {
-            if (confirmRevoke === "others") {
-              handleRevokeOthers();
-            } else {
-              handleRevokeOne(confirmRevoke);
-            }
-          }}
+          onConfirm={() => handleRevokeOne(confirmRevoke)}
           onClose={() => setConfirmRevoke(null)}
         />
       )}

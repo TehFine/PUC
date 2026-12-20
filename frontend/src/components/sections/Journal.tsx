@@ -21,7 +21,7 @@ import { daysSince } from "@/lib/portal-labels";
 import BlockState from "@/components/admin/shared/BlockState";
 import {
   AddIcon,
-  ConfirmIcon,
+  ChecklistIcon,
   DetailIcon,
   EditIcon,
   EyeIcon,
@@ -57,6 +57,7 @@ import {
   formatMediaSubjectNoun,
   MediaBottomSheet,
 } from "@/components/ui/MediaBottomSheet";
+import { preloadMediaUrls, scheduleIdleMediaWarmup } from "@/lib/media-preload";
 import { formatDate, formatTime } from "@/utils/format";
 import type { DashboardSummary } from "@/types/dashboard";
 import type { JournalRow, SprayRow, ViolationRow } from "@/types/journal";
@@ -402,6 +403,20 @@ export default function Journal() {
     [pagedDiaryItems],
   );
 
+  useEffect(() => {
+    if (activeTab !== "journal" || pagedDiaryItems.length === 0) return;
+    const candidates: Array<string | null | undefined> = [];
+    for (const item of pagedDiaryItems) {
+      if (item.kind === "journal") {
+        candidates.push(item.entry.photoUrls?.[0] ?? item.entry.photoUrl);
+      } else {
+        candidates.push(item.record.photoUrls?.[0] ?? item.record.photoUrl);
+      }
+      if (candidates.length >= 6) break;
+    }
+    return scheduleIdleMediaWarmup(candidates, 6);
+  }, [activeTab, pagedDiaryItems]);
+
   return (
     <>
       {tabs.length > 1 && (
@@ -529,6 +544,9 @@ export default function Journal() {
                               <button
                                 type="button"
                                 className="admin-diary-row admin-diary-ledger-row"
+                                onPointerEnter={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
+                                onTouchStart={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
+                                onFocus={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
                                 onClick={() => setViewingJournal(j)}
                               >
                                 <HouseholdAvatar
@@ -597,6 +615,9 @@ export default function Journal() {
                             <button
                               type="button"
                               className="admin-diary-row admin-diary-ledger-row"
+                              onPointerEnter={() => preloadMediaUrls(s.photoUrls, s.photoUrl, 1)}
+                              onTouchStart={() => preloadMediaUrls(s.photoUrls, s.photoUrl, 1)}
+                              onFocus={() => preloadMediaUrls(s.photoUrls, s.photoUrl, 1)}
                               onClick={() => setViewingSpray(s)}
                             >
                               <HouseholdAvatar
@@ -695,7 +716,7 @@ export default function Journal() {
                 },
               },
             ]}
-            trailing={
+            createAction={
               canCreateViolation ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingViolation("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -752,6 +773,9 @@ export default function Journal() {
                                   type="button"
                                   style={{ marginLeft: 8, gap: 4, cursor: "pointer", border: "none", fontFamily: "inherit" }}
                                   className="badge badge-blue"
+                                  onPointerEnter={() => preloadMediaUrls(respUrls, null, 1)}
+                                  onTouchStart={() => preloadMediaUrls(respUrls, null, 1)}
+                                  onFocus={() => preloadMediaUrls(respUrls, null, 1)}
                                   onClick={() =>
                                     setPreviewMedia({
                                       urls: respUrls,
@@ -779,24 +803,48 @@ export default function Journal() {
                         </div>
                       </div>
                       <div className="violation-actions">
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingViolation(v)}>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          aria-label="Chi tiết vi phạm"
+                          title="Chi tiết"
+                          onClick={() => setViewingViolation(v)}
+                        >
                           <DetailIcon size={14} aria-hidden="true" />
                           <span>Chi tiết</span>
                         </button>
                         {canUpdateViolation && v.status === "open" && (
-                          <button type="button" className="btn btn-primary btn-sm" onClick={() => setResolvingViolation(v)}>
-                            <ConfirmIcon size={15} aria-hidden="true" />
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            aria-label="Xử lý vi phạm"
+                            title="Xử lý"
+                            onClick={() => setResolvingViolation(v)}
+                          >
+                            <ChecklistIcon size={15} aria-hidden="true" />
                             <span>Xử lý</span>
                           </button>
                         )}
                         {canUpdateViolation && (
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingViolation(v)}>
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            aria-label="Sửa vi phạm"
+                            title="Sửa"
+                            onClick={() => setEditingViolation(v)}
+                          >
                             <EditIcon size={14} aria-hidden="true" />
                             <span>Sửa</span>
                           </button>
                         )}
                         {canDeleteViolation && (
-                          <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingViolation(v)}>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            aria-label="Xóa vi phạm"
+                            title="Xóa"
+                            onClick={() => setDeletingViolation(v)}
+                          >
                             <TrashIcon size={14} aria-hidden="true" />
                             <span>Xóa</span>
                           </button>

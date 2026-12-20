@@ -13,6 +13,7 @@ import {
   ResponsiveContainer,
   ReferenceLine,
 } from "recharts";
+import { FinderActionsPortal } from "@/components/admin/AdminHeaderSlots";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { AddIcon, EditIcon, EyeIcon, PdfIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import {
@@ -364,12 +365,21 @@ export default function Testing() {
               <EmptyStateArt variant="labFlask" />
               <h2 className="admin-empty-stage-title">Chưa có phiếu kiểm nghiệm</h2>
               {canCreate && (
-                <div className="admin-empty-stage-actions">
+                <FinderActionsPortal
+                  fallback={
+                    <div className="admin-empty-stage-actions">
+                      <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
+                        <AddIcon size={15} aria-hidden="true" />
+                        <span>Thêm phiếu</span>
+                      </button>
+                    </div>
+                  }
+                >
                   <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                     <AddIcon size={15} aria-hidden="true" />
                     <span>Thêm phiếu</span>
                   </button>
-                </div>
+                </FinderActionsPortal>
               )}
             </section>
           ) : null}
@@ -514,7 +524,7 @@ export default function Testing() {
                     },
                   },
                 ]}
-                trailing={
+                createAction={
                   canCreate ? (
                     <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
                       <AddIcon size={15} aria-hidden="true" />
@@ -617,6 +627,8 @@ export default function Testing() {
                                 <button
                                   type="button"
                                   className="btn btn-outline btn-sm"
+                                  aria-label="Xem phiếu kiểm nghiệm"
+                                  title="Xem phiếu"
                                   onClick={() => {
                                     setSelectedViewMode("both");
                                     setSelectedTest(t);
@@ -629,6 +641,8 @@ export default function Testing() {
                                   <button
                                     type="button"
                                     className="btn btn-outline btn-sm"
+                                    aria-label="Bản PDF gốc"
+                                    title="Bản PDF gốc"
                                     onClick={() => {
                                       setSelectedViewMode("original");
                                       setSelectedTest(t);
@@ -639,13 +653,25 @@ export default function Testing() {
                                   </button>
                                 )}
                                 {canUpdate && (
-                                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(t)}>
+                                  <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    aria-label="Sửa phiếu kiểm nghiệm"
+                                    title="Sửa"
+                                    onClick={() => setEditing(t)}
+                                  >
                                     <EditIcon size={14} aria-hidden="true" />
                                     <span>Sửa</span>
                                   </button>
                                 )}
                                 {canDelete && (
-                                  <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeleting(t)}>
+                                  <button
+                                    type="button"
+                                    className="btn btn-danger btn-sm"
+                                    aria-label="Xóa phiếu kiểm nghiệm"
+                                    title="Xóa"
+                                    onClick={() => setDeleting(t)}
+                                  >
                                     <TrashIcon size={14} aria-hidden="true" />
                                     <span>Xóa</span>
                                   </button>
@@ -688,7 +714,7 @@ export default function Testing() {
                 },
               },
             ]}
-            trailing={
+            createAction={
               canCreateSchedule ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingSchedule("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -734,6 +760,8 @@ export default function Testing() {
                             <button
                               type="button"
                               className="dash-bento-footer-btn"
+                              aria-label={`Sửa lịch kiểm tra: ${s.title}`}
+                              title="Sửa"
                               onClick={() => setEditingSchedule(s)}
                             >
                               <EditIcon size={14} aria-hidden="true" />
@@ -744,6 +772,8 @@ export default function Testing() {
                             <button
                               type="button"
                               className="dash-bento-footer-btn is-danger"
+                              aria-label={`Xóa lịch kiểm tra: ${s.title}`}
+                              title="Xóa"
                               onClick={() => setDeletingSchedule(s)}
                             >
                               <TrashIcon size={14} aria-hidden="true" />
@@ -793,7 +823,7 @@ export default function Testing() {
                 },
               },
             ]}
-            trailing={
+            createAction={
               canCreateMinute ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingMinute("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -836,20 +866,38 @@ export default function Testing() {
                       <td>
                         <span className={`badge ${resBadge.badge}`}>{resBadge.label}</span>
                       </td>
-                      <td>
-                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingMinute(m)}>
+                      <td className="table-actions-cell">
+                        <div className="table-actions">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            aria-label="Xem biên bản"
+                            title="Xem"
+                            onClick={() => setViewingMinute(m)}
+                          >
                             <EyeIcon size={14} aria-hidden="true" />
                             <span>Xem</span>
                           </button>
                           {canUpdateMinute && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingMinute(m)}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label="Sửa biên bản"
+                              title="Sửa"
+                              onClick={() => setEditingMinute(m)}
+                            >
                               <EditIcon size={14} aria-hidden="true" />
                               <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteMinute && (
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingMinute(m)}>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              aria-label="Xóa biên bản"
+                              title="Xóa"
+                              onClick={() => setDeletingMinute(m)}
+                            >
                               <TrashIcon size={14} aria-hidden="true" />
                               <span>Xóa</span>
                             </button>

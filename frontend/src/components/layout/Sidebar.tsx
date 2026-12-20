@@ -2,15 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import type { SectionId } from "@/lib/route-validation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { onAdminNavigate } from "@/components/admin/shared/counts-events";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { RadialPngIcon } from "@/components/portal/RadialIcons";
 import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
-import { useBackLayer } from "@/lib/back-navigation";
+import { resetOverlayHistoryOnRouteLeave, useBackLayer } from "@/lib/back-navigation";
 import { animatePopupExit, attachSmoothSheetSettle } from "@/lib/popup-motion";
 import { useAdminNotificationBadges } from "@/lib/notification-badges";
+import { INTRO_PATH } from "@/lib/routes";
 import { lockRootScroll } from "@/lib/scroll-lock";
 
 interface NavItem {
@@ -37,9 +39,16 @@ const bottomItems: NavItem[] = [
 interface Props {
   active: SectionId;
   onNavigate: (id: SectionId) => void;
+  onSidebarUtilityRef?: (el: HTMLDivElement | null) => void;
+  onSidebarAccountRef?: (el: HTMLDivElement | null) => void;
 }
 
-export default function Sidebar({ active, onNavigate }: Props) {
+export default function Sidebar({
+  active,
+  onNavigate,
+  onSidebarUtilityRef,
+  onSidebarAccountRef,
+}: Props) {
   const { can } = useAuth();
   const { getSectionBadge } = useAdminNotificationBadges();
   const [isOpen, setIsOpen] = useState(false);
@@ -194,14 +203,14 @@ export default function Sidebar({ active, onNavigate }: Props) {
         id: "approval",
         label: "Hồ sơ",
         desc: "Duyệt đơn, cấp mật khẩu",
-        iconSrc: "/folder.png",
+        iconSrc: "/folders.png",
         resource: "approvals",
       },
       {
         id: "catalog",
         label: "Danh mục",
         desc: "Vật tư, giống, địa bàn",
-        iconSrc: "/sort.png",
+        iconSrc: "/sort-za.png",
         resource: "pesticides",
       },
     ],
@@ -281,55 +290,81 @@ export default function Sidebar({ active, onNavigate }: Props) {
         aria-controls="admin-radial-drawer"
         onClick={() => (isOpen ? handleClose() : handleOpen())}
       >
-        <PublicIcon src="/menu1.png" size={21} className="nav-toggle-icon" />
+        <PublicIcon src="/menu.png" size={21} className="nav-toggle-icon" />
       </button>
 
       <nav
         id="main-nav"
         className="sidebar"
         aria-label="Điều hướng chính"
-        onWheel={(e) => {
-          const el = e.currentTarget;
-          if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            el.scrollLeft += e.deltaY;
-          }
-        }}
       >
-        {resolvedTopItems.map(({ id, label, badge, badgeType }) => (
-          <button
-            key={id}
-            type="button"
-            className={`nav-item ${active === id ? "active" : ""}`}
-            data-label={label}
-            aria-current={active === id ? "page" : undefined}
-            onClick={() => go(id)}
-          >
-            {label}
-            {!!badge && badge > 0 && (
-              <span className={`nav-badge ${badgeType === "warn" ? "warn" : ""}`}>
-                {badge > 99 ? "99+" : badge}
-              </span>
-            )}
-          </button>
-        ))}
+        <Link
+          href={INTRO_PATH}
+          className="sidebar-finder-brand"
+          aria-label="HTX Cư Né - về trang giới thiệu"
+          title="Về trang giới thiệu"
+          onClick={() => resetOverlayHistoryOnRouteLeave()}
+        >
+          <span className="header-home-mark" aria-hidden="true" />
+          <span className="sidebar-finder-brand-text" aria-hidden="true">
+            <strong>HTX Cư Né</strong>
+            <small>Khu quản trị</small>
+          </span>
+        </Link>
 
-        {resolvedBottomItems.map(({ id, label, badge, badgeType }) => (
-          <button
-            key={id}
-            type="button"
-            className={`nav-item nav-sep ${active === id ? "active" : ""}`}
-            data-label={label}
-            aria-current={active === id ? "page" : undefined}
-            onClick={() => go(id)}
-          >
-            {label}
-            {!!badge && badge > 0 && (
-              <span className={`nav-badge ${badgeType === "warn" ? "warn" : ""}`}>
-                {badge > 99 ? "99+" : badge}
-              </span>
-            )}
-          </button>
-        ))}
+        {resolvedTopItems.length > 0 && (
+          <div className="sidebar-group">
+            <div className="sidebar-group-label" aria-hidden="true">
+              Quản lý
+            </div>
+            {resolvedTopItems.map(({ id, label, iconSrc, badge, badgeType }) => (
+              <button
+                key={id}
+                type="button"
+                className={`nav-item ${active === id ? "active" : ""}`}
+                data-label={label}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => go(id)}
+              >
+                <PublicIcon src={iconSrc} size={18} className="nav-item-icon" aria-hidden="true" />
+                <span className="nav-item-label">{label}</span>
+                {!!badge && badge > 0 && (
+                  <span className={`nav-badge ${badgeType === "warn" ? "warn" : ""}`}>
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="sidebar-bottom-dock">
+          <div className="sidebar-group sidebar-group-bottom">
+            <div className="sidebar-group-label" aria-hidden="true">
+              Tiện ích
+            </div>
+            <div ref={onSidebarUtilityRef} className="sidebar-utility-slot" />
+            {resolvedBottomItems.map(({ id, label, iconSrc, badge, badgeType }) => (
+              <button
+                key={id}
+                type="button"
+                className={`nav-item nav-sep ${active === id ? "active" : ""}`}
+                data-label={label}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => go(id)}
+              >
+                <PublicIcon src={iconSrc} size={18} className="nav-item-icon" aria-hidden="true" />
+                <span className="nav-item-label">{label}</span>
+                {!!badge && badge > 0 && (
+                  <span className={`nav-badge ${badgeType === "warn" ? "warn" : ""}`}>
+                    {badge > 99 ? "99+" : badge}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+          <div ref={onSidebarAccountRef} className="sidebar-account-slot" />
+        </div>
       </nav>
 
       {isOpen &&

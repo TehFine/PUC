@@ -12,6 +12,7 @@ import { daysSince } from "@/lib/portal-labels";
 import type { AuditLogRecord } from "@/types/accounts";
 import type { Role } from "@/types/api";
 import { formatDate } from "@/utils/format";
+import SystemHealthCard from "./SystemHealthCard";
 import { ROLE_LABELS } from "./settings-data";
 
 const PAGE_SIZE = 20;
@@ -410,6 +411,7 @@ export default function AuditLogTab() {
 
   return (
     <div className="audit-log-view">
+      <SystemHealthCard />
       <SearchFilterBar
         value={q}
         onChange={(next) => {

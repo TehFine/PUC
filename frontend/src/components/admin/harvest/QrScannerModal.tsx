@@ -809,7 +809,7 @@ export default function QrScannerModal({ onClose }: { onClose: () => void }) {
                   autoComplete="off"
                   spellCheck={false}
                   className="filter-input"
-                  style={{ width: "100%", minWidth: 0, minHeight: 42 }}
+                  style={{ width: "100%", minWidth: 0, minHeight: 42, borderRadius: 999, paddingInline: 16 }}
                   placeholder="Nhập mã lô hoặc dán liên kết QR…"
                   value={manualInput}
                   onChange={(e) => setManualInput(e.target.value)}

@@ -1,9 +1,12 @@
 "use client";
 
-import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { notFound, useRouter } from "next/navigation";
+import {
+  AdminHeaderSlotProvider,
+  type AdminDesktopHeaderSlots,
+} from "@/components/admin/AdminHeaderSlots";
 import { hasPendingServerLogout, useAuth } from "@/components/auth/AuthProvider";
 import { hasPendingShowPlotCode } from "@/components/admin/shared/counts-events";
 import { WORKSPACE_ACTIVE_SESSION_KEY } from "@/components/landing/AutoEnter";
@@ -28,14 +31,12 @@ import {
   pushUrlNavigation,
   readWorkspaceUrl,
   replaceUrlPreservingState,
-  resetOverlayHistoryOnRouteLeave,
   saveWorkspaceUrl,
 } from "@/lib/back-navigation";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import { acknowledgeAdminScope, useAutoAcknowledgeAdminScope } from "@/lib/notification-badges";
 import { useRealtimeNotifications } from "@/lib/realtime-notifications";
 import { resolveValidAdminRoute, type SectionId } from "@/lib/route-validation";
-import { INTRO_PATH } from "@/lib/routes";
 import { syncViewportTopSurfaceColor } from "@/lib/popup-motion";
 import { resetLockedScrollPosition } from "@/lib/scroll-lock";
 import "@/components/portal/portal.css";
@@ -134,6 +135,15 @@ function resolveClientAdminSection(serverSection: SectionId, userId?: number | n
 export default function AdminApp({ initialSection }: { initialSection: SectionId }) {
   const router = useRouter();
   const { status, session, can } = useAuth();
+  const [subtabsEl, setSubtabsEl] = useState<HTMLDivElement | null>(null);
+  const [actionsEl, setActionsEl] = useState<HTMLDivElement | null>(null);
+  const [searchEl, setSearchEl] = useState<HTMLDivElement | null>(null);
+  const [sidebarUtilityEl, setSidebarUtilityEl] = useState<HTMLDivElement | null>(null);
+  const [sidebarAccountEl, setSidebarAccountEl] = useState<HTMLDivElement | null>(null);
+  const headerSlots = useMemo<AdminDesktopHeaderSlots>(
+    () => ({ subtabsEl, actionsEl, searchEl, sidebarUtilityEl, sidebarAccountEl }),
+    [subtabsEl, actionsEl, searchEl, sidebarUtilityEl, sidebarAccountEl],
+  );
   const [active, setActive] = useState<SectionId>(() =>
     resolveClientAdminSection(initialSection, session?.user.id),
   );
@@ -300,6 +310,7 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
         resetLockedScrollPosition(0, 0);
       }
     };
+
     window.addEventListener(PUC_URL_SYNC_EVENT, onSync);
     return () => window.removeEventListener(PUC_URL_SYNC_EVENT, onSync);
   }, [status, isFarmer, activeUserId]);
@@ -436,38 +447,44 @@ export default function AdminApp({ initialSection }: { initialSection: SectionId
   }
 
   return (
-    <div className={`app-shell${active === "zones" ? " is-zones" : ""}`}>
-      <ResponsiveTables />
-      <div className="app-header">
-        <Link
-          href={INTRO_PATH}
-          className="header-home"
-          aria-label="HTX Cư Né - về trang giới thiệu"
-          title="Về trang giới thiệu"
-          onClick={() => resetOverlayHistoryOnRouteLeave()}
-        >
-          <span className="header-home-mark" aria-hidden="true" />
-          <span className="header-brand" aria-hidden="true">
-            <strong>HTX Cư Né</strong>
-            <small>Khu quản trị</small>
-          </span>
-        </Link>
-        <Sidebar active={active} onNavigate={navigate} />
-        <div className="mobile-header-title is-scrolled" aria-live="polite">
-          <span>{SECTION_TITLES[active] ?? "Tổng quan"}</span>
+    <AdminHeaderSlotProvider slots={headerSlots}>
+      <div className={`app-shell${active === "zones" ? " is-zones" : ""}`}>
+        <ResponsiveTables />
+        <div className="app-header">
+          <Sidebar
+            active={active}
+            onNavigate={navigate}
+            onSidebarUtilityRef={setSidebarUtilityEl}
+            onSidebarAccountRef={setSidebarAccountEl}
+          />
+          <div className="finder-header-bar">
+            <div className="finder-header-left">
+              <h1 className="finder-header-title">{SECTION_TITLES[active] ?? "Tổng quan"}</h1>
+            </div>
+
+            <div className="finder-header-toolbar">
+              <div ref={setSearchEl} className="finder-slot finder-slot-search" />
+              <div ref={setActionsEl} className="finder-slot finder-slot-actions" />
+              <UserMenu
+                isZones={active === "zones"}
+                onBackFromZones={handleBackFromZones}
+                backTitle={`Quay lại ${SECTION_TITLES[lastNonZones] ?? "trang trước"}`}
+              />
+            </div>
+          </div>
+
+          <div className="mobile-header-title is-scrolled" aria-live="polite">
+            <span>{SECTION_TITLES[active] ?? "Tổng quan"}</span>
+          </div>
         </div>
-        <UserMenu
-          isZones={active === "zones"}
-          onBackFromZones={handleBackFromZones}
-          backTitle={`Quay lại ${SECTION_TITLES[lastNonZones] ?? "trang trước"}`}
-        />
-      </div>
-      <div className="main-content">
-        <div className="content-area">
-          <OfflineSyncBar />
-          {renderSection()}
+        <div className="main-content">
+          <div className="content-area">
+            <div ref={setSubtabsEl} className="finder-subtabs-dock" />
+            <OfflineSyncBar />
+            {renderSection()}
+          </div>
         </div>
       </div>
-    </div>
+    </AdminHeaderSlotProvider>
   );
 }

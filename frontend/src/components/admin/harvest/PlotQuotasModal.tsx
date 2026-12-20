@@ -183,7 +183,6 @@ export default function PlotQuotasModal({
         )}
 
         <SearchFilterBar
-          collapseSearchOnMobile={false}
           value={q}
           onChange={setQ}
           placeholder="Tìm mã thửa, tên hộ, mã vùng…"
@@ -201,7 +200,7 @@ export default function PlotQuotasModal({
               onChange: setSeasonYear,
             },
           ]}
-          trailing={
+          createAction={
             canEdit ? (
               <button type="button" className="btn btn-primary" onClick={() => openForm("new")}>
                 <AddIcon size={15} aria-hidden="true" />

@@ -90,6 +90,7 @@ export type { MapViewProps, PendingPlotAction };
 export default function MapView({
   plots,
   loading = false,
+  canCreatePlot = false,
   canEditShape = false,
   interactionLocked = false,
   onChanged,
@@ -839,6 +840,7 @@ export default function MapView({
   });
 
   const startDraw = () => {
+    if (!canCreatePlot) return;
     if (mode === "draw") {
       cancelDraft();
       return;
@@ -856,6 +858,7 @@ export default function MapView({
   };
 
   const startGps = () => {
+    if (!canCreatePlot) return;
     if (mode === "gps") {
       cancelDraft();
       return;
@@ -1088,7 +1091,7 @@ export default function MapView({
   };
 
   const savePlot = async () => {
-    if (!draft) return;
+    if (!canCreatePlot || !draft) return;
     if (!form.code.trim()) {
       setMessage({ tone: "error", text: "Nhập mã thửa trước khi lưu." });
       return;
@@ -1293,8 +1296,8 @@ export default function MapView({
         mode={mode}
         ready={ready}
         onBaseLayerChange={setBaseLayer}
-        onDraw={startDraw}
-        onGps={startGps}
+        onDraw={canCreatePlot ? startDraw : undefined}
+        onGps={canCreatePlot ? startGps : undefined}
         onOpenDrawMenu={() => setSelectedCode(null)}
         onOpenOverview={
           onOpenOverview

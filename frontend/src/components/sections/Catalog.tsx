@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { AddIcon, EditIcon, EyeIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import CatalogToolbar from "@/components/admin/catalog/CatalogToolbar";
 import ConfirmAction from "@/components/admin/catalog/ConfirmAction";
@@ -11,7 +12,7 @@ import { useDebounced } from "@/components/admin/shared/use-debounced";
 import BlockState from "@/components/admin/shared/BlockState";
 import { ProgressiveListFooter, useProgressiveCount } from "@/components/portal/shared/controls";
 import { lazyChunk } from "@/lib/lazy-chunk";
-import { useAutoCenterDock } from "@/lib/dock-scroll";
+import TabBar from "@/components/admin/shared/TabBar";
 import {
   acknowledgeAdminScope,
   useAdminNotificationBadges,
@@ -201,6 +202,20 @@ const isCatalogTab = (raw: string): raw is Tab =>
   raw === "standards";
 
 export default function Catalog() {
+  const { can } = useAuth();
+  const canCreatePesticide = can("pesticides", "create");
+  const canUpdatePesticide = can("pesticides", "update");
+  const canDeletePesticide = can("pesticides", "delete");
+  const canCreateFertilizer = can("fertilizers", "create");
+  const canUpdateFertilizer = can("fertilizers", "update");
+  const canDeleteFertilizer = can("fertilizers", "delete");
+  const canCreateVariety = can("varieties", "create");
+  const canUpdateVariety = can("varieties", "update");
+  const canDeleteVariety = can("varieties", "delete");
+  const canCreateVillage = can("villages", "create");
+  const canUpdateVillage = can("villages", "update");
+  const canDeleteVillage = can("villages", "delete");
+
   const [tab, setTab] = useState<Tab>(() =>
     readInitialUrlSubTab("sub", "pesticide", isCatalogTab, ADMIN_LAST_URL_KEY),
   );
@@ -384,41 +399,28 @@ export default function Catalog() {
 
   const varProgressive = useProgressiveCount(shownVarieties.length, 16, 16, `${debouncedVarQ}|${varCategory}`);
   const visibleVarieties = shownVarieties.slice(0, varProgressive.visibleCount);
-  const catalogTabBarRef = useAutoCenterDock<HTMLDivElement>(tab);
   const { getSubBadge } = useAdminNotificationBadges();
   useAutoAcknowledgeAdminScope("catalog", tab);
 
+  const catalogTabs: { id: Tab; label: string; pendingBadge?: number }[] = [
+    { id: "protocol", label: "Quy trình", pendingBadge: getSubBadge("catalog", "protocol") },
+    { id: "pesticide", label: "Thuốc BVTV", pendingBadge: getSubBadge("catalog", "pesticide") },
+    { id: "fertilizer", label: "Phân bón", pendingBadge: getSubBadge("catalog", "fertilizer") },
+    { id: "variety", label: "Giống cây", pendingBadge: getSubBadge("catalog", "variety") },
+    { id: "diseases", label: "Sâu bệnh", pendingBadge: getSubBadge("catalog", "diseases") },
+    { id: "village", label: "Thôn, tổ", pendingBadge: getSubBadge("catalog", "village") },
+    { id: "standards", label: "Tiêu chuẩn", pendingBadge: getSubBadge("catalog", "standards") },
+  ];
+
   return (
     <div id="section-catalog" className="admin-catalog-section">
-      <div ref={catalogTabBarRef} className="tab-bar" role="tablist" aria-label="Danh mục hệ thống">
-        {[
-          { id: "protocol", label: "Quy trình" },
-          { id: "pesticide", label: "Thuốc BVTV" },
-          { id: "fertilizer", label: "Phân bón" },
-          { id: "variety", label: "Giống cây" },
-          { id: "diseases", label: "Sâu bệnh" },
-          { id: "village", label: "Thôn, tổ" },
-          { id: "standards", label: "Tiêu chuẩn" },
-        ].map(({ id, label }) => {
-          const badge = getSubBadge("catalog", id);
-          return (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              className={`tab-btn ${tab === id ? "active" : ""}`}
-              onClick={() => {
-                acknowledgeAdminScope("catalog", id);
-                selectTab(id as Tab);
-              }}
-            >
-              <span>{label}</span>
-              {badge > 0 ? <span className="tab-badge">{badge > 99 ? "99+" : badge}</span> : null}
-            </button>
-          );
-        })}
-      </div>
+      <TabBar
+        tabs={catalogTabs}
+        active={tab}
+        ariaLabel="Danh mục hệ thống"
+        onActivate={(id) => acknowledgeAdminScope("catalog", id)}
+        onChange={selectTab}
+      />
 
       {/* 0. QUY TRÌNH CHĂM SÓC SẦU RIÊNG CHUẨN 2026-2027 */}
       {tab === "protocol" && <CareProtocol2026List />}
@@ -445,14 +447,16 @@ export default function Catalog() {
               ],
             }}
             action={
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setEditingPesticide("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm thuốc</span>
-              </button>
+              canCreatePesticide ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setEditingPesticide("new")}
+                >
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm thuốc</span>
+                </button>
+              ) : undefined
             }
           />
 
@@ -523,24 +527,34 @@ export default function Catalog() {
                             )}
                           </div>
 
-                          <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => setEditingPesticide(p)}
-                            >
-                              <EditIcon size={14} aria-hidden="true" />
-                              <span>Sửa</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setDeletingPesticide(p)}
-                            >
-                              <TrashIcon size={14} aria-hidden="true" />
-                              <span>Xóa</span>
-                            </button>
-                          </div>
+                          {(canUpdatePesticide || canDeletePesticide) && (
+                            <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
+                              {canUpdatePesticide && (
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  aria-label={`Sửa thuốc: ${p.name}`}
+                                  title="Sửa"
+                                  onClick={() => setEditingPesticide(p)}
+                                >
+                                  <EditIcon size={14} aria-hidden="true" />
+                                  <span>Sửa</span>
+                                </button>
+                              )}
+                              {canDeletePesticide && (
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  aria-label={`Xóa thuốc: ${p.name}`}
+                                  title="Xóa"
+                                  onClick={() => setDeletingPesticide(p)}
+                                >
+                                  <TrashIcon size={14} aria-hidden="true" />
+                                  <span>Xóa</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -583,14 +597,16 @@ export default function Catalog() {
               ],
             }}
             action={
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setEditingFertilizer("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm phân bón</span>
-              </button>
+              canCreateFertilizer ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setEditingFertilizer("new")}
+                >
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm phân bón</span>
+                </button>
+              ) : undefined
             }
           />
 
@@ -664,24 +680,34 @@ export default function Catalog() {
                             </span>
                           </div>
 
-                          <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => setEditingFertilizer(f)}
-                            >
-                              <EditIcon size={14} aria-hidden="true" />
-                              <span>Sửa</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setDeletingFertilizer(f)}
-                            >
-                              <TrashIcon size={14} aria-hidden="true" />
-                              <span>Xóa</span>
-                            </button>
-                          </div>
+                          {(canUpdateFertilizer || canDeleteFertilizer) && (
+                            <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
+                              {canUpdateFertilizer && (
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  aria-label={`Sửa phân bón: ${f.name}`}
+                                  title="Sửa"
+                                  onClick={() => setEditingFertilizer(f)}
+                                >
+                                  <EditIcon size={14} aria-hidden="true" />
+                                  <span>Sửa</span>
+                                </button>
+                              )}
+                              {canDeleteFertilizer && (
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  aria-label={`Xóa phân bón: ${f.name}`}
+                                  title="Xóa"
+                                  onClick={() => setDeletingFertilizer(f)}
+                                >
+                                  <TrashIcon size={14} aria-hidden="true" />
+                                  <span>Xóa</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -723,14 +749,16 @@ export default function Catalog() {
               ],
             }}
             action={
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setEditingVariety("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm giống cây</span>
-              </button>
+              canCreateVariety ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setEditingVariety("new")}
+                >
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm giống cây</span>
+                </button>
+              ) : undefined
             }
           />
 
@@ -795,24 +823,34 @@ export default function Catalog() {
                             )}
                           </div>
 
-                          <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="btn btn-outline btn-sm"
-                              onClick={() => setEditingVariety(v)}
-                            >
-                              <EditIcon size={14} aria-hidden="true" />
-                              <span>Sửa</span>
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => setDeletingVariety(v)}
-                            >
-                              <TrashIcon size={14} aria-hidden="true" />
-                              <span>Xóa</span>
-                            </button>
-                          </div>
+                          {(canUpdateVariety || canDeleteVariety) && (
+                            <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
+                              {canUpdateVariety && (
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  aria-label={`Sửa giống cây: ${v.name}`}
+                                  title="Sửa"
+                                  onClick={() => setEditingVariety(v)}
+                                >
+                                  <EditIcon size={14} aria-hidden="true" />
+                                  <span>Sửa</span>
+                                </button>
+                              )}
+                              {canDeleteVariety && (
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  aria-label={`Xóa giống cây: ${v.name}`}
+                                  title="Xóa"
+                                  onClick={() => setDeletingVariety(v)}
+                                >
+                                  <TrashIcon size={14} aria-hidden="true" />
+                                  <span>Xóa</span>
+                                </button>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </article>
@@ -843,14 +881,16 @@ export default function Catalog() {
             placeholder="Tìm tên thôn, trưởng thôn…"
             searchAriaLabel="Tìm kiếm thôn tổ"
             action={
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setEditingVillage("new")}
-              >
-                <AddIcon size={15} aria-hidden="true" />
-                <span>Thêm thôn, tổ</span>
-              </button>
+              canCreateVillage ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => setEditingVillage("new")}
+                >
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Thêm thôn, tổ</span>
+                </button>
+              ) : undefined
             }
           />
 
@@ -869,15 +909,19 @@ export default function Catalog() {
                 <article
                   key={v.id}
                   className="pt-pest-card pt-pest-card-allowed"
-                  onClick={() => setEditingVillage(v)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setEditingVillage(v);
-                    }
-                  }}
+                  onClick={canUpdateVillage ? () => setEditingVillage(v) : undefined}
+                  role={canUpdateVillage ? "button" : undefined}
+                  tabIndex={canUpdateVillage ? 0 : undefined}
+                  onKeyDown={
+                    canUpdateVillage
+                      ? (e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setEditingVillage(v);
+                          }
+                        }
+                      : undefined
+                  }
                 >
                   <div className="admin-catalog-index-box" aria-hidden="true">
                     {String(idx + 1).padStart(2, "0")}
@@ -905,24 +949,34 @@ export default function Catalog() {
                         </span>
                       </div>
 
-                      <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
-                        <button
-                          type="button"
-                          className="btn btn-outline btn-sm"
-                          onClick={() => setEditingVillage(v)}
-                        >
-                          <EditIcon size={14} aria-hidden="true" />
-                          <span>Sửa</span>
-                        </button>
-                        <button
-                          type="button"
-                          className="btn btn-danger btn-sm"
-                          onClick={() => setDeletingVillage(v)}
-                        >
-                          <TrashIcon size={14} aria-hidden="true" />
-                          <span>Xóa</span>
-                        </button>
-                      </div>
+                      {(canUpdateVillage || canDeleteVillage) && (
+                        <div className="admin-catalog-actions" onClick={(e) => e.stopPropagation()}>
+                          {canUpdateVillage && (
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label={`Sửa địa bàn: ${v.name}`}
+                              title="Sửa"
+                              onClick={() => setEditingVillage(v)}
+                            >
+                              <EditIcon size={14} aria-hidden="true" />
+                              <span>Sửa</span>
+                            </button>
+                          )}
+                          {canDeleteVillage && (
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              aria-label={`Xóa địa bàn: ${v.name}`}
+                              title="Xóa"
+                              onClick={() => setDeletingVillage(v)}
+                            >
+                              <TrashIcon size={14} aria-hidden="true" />
+                              <span>Xóa</span>
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </article>
@@ -956,6 +1010,8 @@ export default function Catalog() {
                 type="button"
                 className="btn btn-outline btn-sm"
                 style={{ flexShrink: 0 }}
+                aria-label={`Xem tài liệu: ${s.title}`}
+                title="Xem tài liệu"
                 onClick={() => setViewingStandard(s)}
               >
                 <EyeIcon size={14} aria-hidden="true" />
@@ -984,7 +1040,7 @@ export default function Catalog() {
       )}
 
       {/* Modals Thêm/Sửa/Xóa Thuốc BVTV */}
-      {editingPesticide && (
+      {editingPesticide && (editingPesticide === "new" ? canCreatePesticide : canUpdatePesticide) && (
         <PesticideFormModal
           initial={editingPesticide === "new" ? null : editingPesticide}
           onClose={() => setEditingPesticide(null)}
@@ -994,7 +1050,7 @@ export default function Catalog() {
           }}
         />
       )}
-      {deletingPesticide && (
+      {deletingPesticide && canDeletePesticide && (
         <ConfirmAction
           title="Xóa thuốc BVTV"
           message={
@@ -1013,7 +1069,7 @@ export default function Catalog() {
       )}
 
       {/* Modals Thêm/Sửa/Xóa Phân bón */}
-      {editingFertilizer && (
+      {editingFertilizer && (editingFertilizer === "new" ? canCreateFertilizer : canUpdateFertilizer) && (
         <FertilizerFormModal
           initial={editingFertilizer === "new" ? null : editingFertilizer}
           onClose={() => setEditingFertilizer(null)}
@@ -1023,7 +1079,7 @@ export default function Catalog() {
           }}
         />
       )}
-      {deletingFertilizer && (
+      {deletingFertilizer && canDeleteFertilizer && (
         <ConfirmAction
           title="Xóa phân bón"
           message={
@@ -1042,7 +1098,7 @@ export default function Catalog() {
       )}
 
       {/* Modals Thêm/Sửa/Xóa Giống sầu riêng */}
-      {editingVariety && (
+      {editingVariety && (editingVariety === "new" ? canCreateVariety : canUpdateVariety) && (
         <VarietyFormModal
           initial={editingVariety === "new" ? null : editingVariety}
           onClose={() => setEditingVariety(null)}
@@ -1052,7 +1108,7 @@ export default function Catalog() {
           }}
         />
       )}
-      {deletingVariety && (
+      {deletingVariety && canDeleteVariety && (
         <ConfirmAction
           title="Xóa giống sầu riêng"
           message={
@@ -1071,7 +1127,7 @@ export default function Catalog() {
       )}
 
       {/* Modals Thêm/Sửa/Xóa Thôn / Tổ */}
-      {editingVillage && (
+      {editingVillage && (editingVillage === "new" ? canCreateVillage : canUpdateVillage) && (
         <VillageFormModal
           initial={editingVillage === "new" ? null : editingVillage}
           onClose={() => setEditingVillage(null)}
@@ -1081,7 +1137,7 @@ export default function Catalog() {
           }}
         />
       )}
-      {deletingVillage && (
+      {deletingVillage && canDeleteVillage && (
         <ConfirmAction
           title="Xóa thôn, tổ"
           message={

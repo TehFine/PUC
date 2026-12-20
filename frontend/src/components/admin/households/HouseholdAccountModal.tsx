@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
-import { CancelIcon, DoneIcon, PersonIcon, RefreshIcon } from "@/components/ui/PublicIcon";
+import { CancelIcon, DoneIcon, EyeIcon, PersonIcon, RefreshIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
 import { copySensitiveWithAutoClear } from "@/lib/request-security";
@@ -324,7 +324,8 @@ export default function HouseholdAccountModal({
                 aria-pressed={showIssuedPassword}
                 onClick={() => setShowIssuedPassword((v) => !v)}
               >
-                {showIssuedPassword ? "Ẩn" : "Hiện"}
+                {showIssuedPassword ? <UnpublishIcon size={14} /> : <EyeIcon size={14} />}
+                <span>{showIssuedPassword ? "Ẩn" : "Hiện"}</span>
               </button>
             </span>
           </div>

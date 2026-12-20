@@ -19,7 +19,7 @@ import HarvestPlanNotifyModal from "@/components/admin/harvest/HarvestPlanNotify
 import IncidentTraceModal from "@/components/admin/harvest/IncidentTraceModal";
 import LotContributionsModal from "@/components/admin/harvest/LotContributionsModal";
 import { StampAllocationModal, StampListModal } from "@/components/admin/harvest/StampModals";
-import { AddIcon, EditIcon, EyeIcon, Printer, QrCode, Search, TrashIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
+import { AddIcon, EditIcon, EyeIcon, PersonIcon, Printer, QrCode, Search, Send, TrashIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -31,7 +31,7 @@ import {
   usePersistedState,
   useUrlSubTab,
 } from "@/lib/back-navigation";
-import { useAutoCenterDock } from "@/lib/dock-scroll";
+import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import {
   acknowledgeAdminScope,
   useAdminNotificationBadges,
@@ -124,13 +124,15 @@ export default function Harvest() {
     "lots",
     isHarvestTab,
   );
+  const activeTab: HarvestTab =
+    (tab === "plans" && !canReadHouseholds) ||
+    (tab === "stamps" && !canReadStamps) ||
+    (tab === "contracts" && !canReadContracts) ||
+    (tab === "enterprises" && !canReadEnterprises)
+      ? "lots"
+      : tab;
   const { getSubBadge } = useAdminNotificationBadges();
-  useAutoAcknowledgeAdminScope("harvest", tab);
-
-  const renderHarvestTabBadge = (sub: HarvestTab) => {
-    const count = getSubBadge("harvest", sub);
-    return count > 0 ? <span className="tab-badge">{count > 99 ? "99+" : count}</span> : null;
-  };
+  useAutoAcknowledgeAdminScope("harvest", activeTab);
 
   useEffect(() => {
     const handler = (event: Event) => {
@@ -183,7 +185,21 @@ export default function Harvest() {
     (v): v is string | null => v === null || typeof v === "string",
   );
   const [viewingPlotQuotas, setViewingPlotQuotas] = usePersistedState("admin:harvest:plot-quotas", false);
-  const harvestTabBarRef = useAutoCenterDock<HTMLDivElement>(tab);
+  const harvestTabs: TabItem<HarvestTab>[] = [
+    { id: "lots", label: "Lô hàng", pendingBadge: getSubBadge("harvest", "lots") },
+    ...(canReadHouseholds
+      ? [{ id: "plans" as const, label: "Lịch thu hoạch", pendingBadge: getSubBadge("harvest", "plans") }]
+      : []),
+    ...(canReadStamps
+      ? [{ id: "stamps" as const, label: "Cấp tem", pendingBadge: getSubBadge("harvest", "stamps") }]
+      : []),
+    ...(canReadContracts
+      ? [{ id: "contracts" as const, label: "Hợp đồng", pendingBadge: getSubBadge("harvest", "contracts") }]
+      : []),
+    ...(canReadEnterprises
+      ? [{ id: "enterprises" as const, label: "Đối tác đóng gói", pendingBadge: getSubBadge("harvest", "enterprises") }]
+      : []),
+  ];
 
   // 2. Dự báo & tính lịch thu hoạch từ nhật ký chăm sóc
   const [planQ, setPlanQ] = useState("");
@@ -272,7 +288,7 @@ export default function Harvest() {
   );
   const [deletingEnterprise, setDeletingEnterprise] = useState<EnterpriseRecord | null>(null);
   const growingZones = useApi<{ data?: GrowingZoneRow[] }>(
-    tab === "enterprises" && canReadEnterprises ? "/growing-zones" : null,
+    activeTab === "enterprises" && canReadEnterprises ? "/growing-zones" : null,
   );
   const zoneRows = growingZones.data?.data ?? [];
   const [editingZone, setEditingZone] = useState<GrowingZoneRow | null>(null);
@@ -354,23 +370,33 @@ export default function Harvest() {
         label: "Số lô hợp lệ",
         sub: `${exportedCount} lô đã xuất`,
       },
-      {
-        num: String(activeContractCount),
-        unit: "hợp đồng",
-        label: "Hợp đồng bao tiêu",
-        sub: `${formatVn(activeContractTons, 0)} tấn cam kết`,
-      },
-      {
-        num: formatVn(totalStamps, 0),
-        unit: "tem",
-        label: "Tem đã cấp phát",
-        sub: `${formatVn(activatedStamps, 0)} đã kích hoạt`,
-      },
+      ...(canReadContracts
+        ? [
+            {
+              num: String(activeContractCount),
+              unit: "hợp đồng",
+              label: "Hợp đồng bao tiêu",
+              sub: `${formatVn(activeContractTons, 0)} tấn cam kết`,
+            },
+          ]
+        : []),
+      ...(canReadStamps
+        ? [
+            {
+              num: formatVn(totalStamps, 0),
+              unit: "tem",
+              label: "Tem đã cấp phát",
+              sub: `${formatVn(activatedStamps, 0)} đã kích hoạt`,
+            },
+          ]
+        : []),
     ];
   }, [
     allLots.rows,
     allContracts.rows,
     allStampAllocations.rows,
+    canReadContracts,
+    canReadStamps,
     contractSummary,
     stampSummary,
   ]);
@@ -393,74 +419,17 @@ export default function Harvest() {
       </section>
 
       {/* Thanh chuyển tab quy trình chuỗi liên kết */}
-      <div ref={harvestTabBarRef} className="tab-bar" role="tablist" style={{ marginTop: 20, marginBottom: 16 }}>
-        <button
-          type="button"
-          className={`tab-btn ${tab === "lots" ? "active" : ""}`}
-          onClick={() => {
-            acknowledgeAdminScope("harvest", "lots");
-            selectTab("lots");
-          }}
-        >
-          <span>Lô hàng</span>
-          {renderHarvestTabBadge("lots")}
-        </button>
-        {canReadHouseholds && (
-          <button
-            type="button"
-            className={`tab-btn ${tab === "plans" ? "active" : ""}`}
-            onClick={() => {
-              acknowledgeAdminScope("harvest", "plans");
-              selectTab("plans");
-            }}
-          >
-            <span>Lịch thu hoạch</span>
-            {renderHarvestTabBadge("plans")}
-          </button>
-        )}
-        {canReadStamps && (
-          <button
-            type="button"
-            className={`tab-btn ${tab === "stamps" ? "active" : ""}`}
-            onClick={() => {
-              acknowledgeAdminScope("harvest", "stamps");
-              selectTab("stamps");
-            }}
-          >
-            <span>Cấp tem</span>
-            {renderHarvestTabBadge("stamps")}
-          </button>
-        )}
-        {canReadContracts && (
-          <button
-            type="button"
-            className={`tab-btn ${tab === "contracts" ? "active" : ""}`}
-            onClick={() => {
-              acknowledgeAdminScope("harvest", "contracts");
-              selectTab("contracts");
-            }}
-          >
-            <span>Hợp đồng</span>
-            {renderHarvestTabBadge("contracts")}
-          </button>
-        )}
-        {canReadEnterprises && (
-          <button
-            type="button"
-            className={`tab-btn ${tab === "enterprises" ? "active" : ""}`}
-            onClick={() => {
-              acknowledgeAdminScope("harvest", "enterprises");
-              selectTab("enterprises");
-            }}
-          >
-            <span>Đối tác đóng gói</span>
-            {renderHarvestTabBadge("enterprises")}
-          </button>
-        )}
-      </div>
+      <TabBar
+        tabs={harvestTabs}
+        active={activeTab}
+        ariaLabel="Phân mục lô hàng"
+        style={{ marginTop: 20, marginBottom: 16 }}
+        onActivate={(id) => acknowledgeAdminScope("harvest", id)}
+        onChange={selectTab}
+      />
 
       {/* ─── TAB 1: DANH SÁCH LÔ THU HOẠCH ─── */}
-      {tab === "lots" && (
+      {activeTab === "lots" && (
         <>
           <SearchFilterBar
             value={lotQ}
@@ -498,22 +467,20 @@ export default function Harvest() {
               },
             ]}
             trailing={
-              canReadHouseholds || canCreateHarvest ? (
-                <>
-                  {canReadHouseholds && (
-                    <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
-                      <Search size={15} aria-hidden="true" />
-                      <span>Truy vết sự cố</span>
-                    </button>
-                  )}
-                  {canCreateHarvest && (
-                    <button type="button" className="btn btn-primary" onClick={() => setEditingLot("new")}>
-                      <AddIcon size={15} aria-hidden="true" />
-                      <span>Tạo lô mới</span>
-                    </button>
-                  )}
-                </>
-              ) : undefined
+              canReadHouseholds ? (
+                <button type="button" className="btn btn-outline" onClick={() => setIncidentLotCode("")}>
+                  <Search size={15} aria-hidden="true" />
+                  <span>Truy vết sự cố</span>
+                </button>
+              ) : null
+            }
+            createAction={
+              canCreateHarvest ? (
+                <button type="button" className="btn btn-primary" onClick={() => setEditingLot("new")}>
+                  <AddIcon size={15} aria-hidden="true" />
+                  <span>Tạo lô mới</span>
+                </button>
+              ) : null
             }
           />
           <div className="card">
@@ -615,25 +582,45 @@ export default function Harvest() {
                           <button
                             type="button"
                             className="btn btn-primary btn-sm"
-                            title="Xem và in tem định danh thùng carton hoặc tem lô"
+                            aria-label="In dải tem"
+                            title="In dải tem"
                             onClick={() => setPrintingLot(h)}
                           >
                             <Printer size={14} aria-hidden="true" />
                             <span>In dải tem</span>
                           </button>
                           {canReadHouseholds && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setContribLot(h)}>
-                              Hộ đóng góp
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label="Hộ đóng góp"
+                              title="Hộ đóng góp"
+                              onClick={() => setContribLot(h)}
+                            >
+                              <PersonIcon size={14} aria-hidden="true" />
+                              <span>Hộ đóng góp</span>
                             </button>
                           )}
                           {canUpdateHarvest && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingLot(h)}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label="Sửa lô hàng"
+                              title="Sửa"
+                              onClick={() => setEditingLot(h)}
+                            >
                               <EditIcon size={14} aria-hidden="true" />
                               <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteHarvest && (
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingLot(h)}>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              aria-label="Xóa lô hàng"
+                              title="Xóa"
+                              onClick={() => setDeletingLot(h)}
+                            >
                               <TrashIcon size={14} aria-hidden="true" />
                               <span>Xóa</span>
                             </button>
@@ -651,7 +638,7 @@ export default function Harvest() {
       )}
 
       {/* ─── TAB 2: LỊCH THU HOẠCH DỰ KIẾN ─── */}
-      {tab === "plans" && canReadHouseholds && (
+      {activeTab === "plans" && canReadHouseholds && (
         <>
           <SearchFilterBar
             value={planQ}
@@ -765,6 +752,7 @@ export default function Harvest() {
                               onClick={() => setNotifyingPlan(p)}
                               title="Tính toán hoặc điều chỉnh ngày thu hoạch và gửi thông báo tới tài khoản hộ dân"
                             >
+                              <Send size={14} />
                               <span>{p.planStatus === "notified" ? "Gửi lại lịch" : "Báo lịch cắt"}</span>
                             </button>
                           </div>
@@ -781,13 +769,13 @@ export default function Harvest() {
       )}
 
       {/* ─── TAB 3: CẤP PHÁT TEM NÔNG HỘ ─── */}
-      {tab === "stamps" && canReadStamps && (
+      {activeTab === "stamps" && canReadStamps && (
         <>
           <SearchFilterBar
             value={stampQ}
             onChange={setStampQ}
             placeholder="Tìm mã đợt, hộ dân, vụ mùa…"
-            trailing={
+            createAction={
               canCreateStamps ? (
                 <button type="button" className="btn btn-primary" onClick={() => setCreatingStampAllocation(true)}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -858,12 +846,24 @@ export default function Harvest() {
                     </td>
                     <td className="table-actions-cell">
                       <div className="table-actions">
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingStampsAllocation(s)}>
+                        <button
+                          type="button"
+                          className="btn btn-outline btn-sm"
+                          aria-label="Xem dải tem"
+                          title="Xem dải tem"
+                          onClick={() => setViewingStampsAllocation(s)}
+                        >
                           <EyeIcon size={14} aria-hidden="true" />
                           <span>Xem dải tem</span>
                         </button>
                         {s.status === "active" && canUpdateStamps && (
-                          <button type="button" className="btn btn-danger btn-sm" onClick={() => setRevokingAllocation(s)}>
+                          <button
+                            type="button"
+                            className="btn btn-danger btn-sm"
+                            aria-label="Thu hồi dải tem"
+                            title="Thu hồi"
+                            onClick={() => setRevokingAllocation(s)}
+                          >
                             <UnpublishIcon size={14} aria-hidden="true" />
                             <span>Thu hồi</span>
                           </button>
@@ -880,13 +880,13 @@ export default function Harvest() {
       )}
 
       {/* ─── TAB 4: HỢP ĐỒNG LIÊN KẾT BAO TIÊU ─── */}
-      {tab === "contracts" && canReadContracts && (
+      {activeTab === "contracts" && canReadContracts && (
         <>
           <SearchFilterBar
             value={contractQ}
             onChange={setContractQ}
             placeholder="Tìm số hợp đồng, tiêu đề…"
-            trailing={
+            createAction={
               canCreateContract ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingContract("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -963,13 +963,25 @@ export default function Harvest() {
                       <td className="table-actions-cell">
                         <div className="table-actions">
                           {canUpdateContract && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingContract(c)}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label="Sửa hợp đồng"
+                              title="Sửa"
+                              onClick={() => setEditingContract(c)}
+                            >
                               <EditIcon size={14} aria-hidden="true" />
                               <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteContract && (
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingContract(c)}>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              aria-label="Xóa hợp đồng"
+                              title="Xóa"
+                              onClick={() => setDeletingContract(c)}
+                            >
                               <TrashIcon size={14} aria-hidden="true" />
                               <span>Xóa</span>
                             </button>
@@ -987,7 +999,7 @@ export default function Harvest() {
       )}
 
       {/* ─── TAB 5: DOANH NGHIỆP & CƠ SỞ ĐÓNG GÓI PHC + MÃ VÙNG PUC THỜI GIAN THỰC ─── */}
-      {tab === "enterprises" && canReadEnterprises && (
+      {activeTab === "enterprises" && canReadEnterprises && (
         <>
           <div className="card" style={{ marginBottom: 18 }}>
             <div className="card-header" style={{ flexWrap: "wrap", gap: 10 }}>
@@ -1073,6 +1085,8 @@ export default function Harvest() {
                               <button
                                 type="button"
                                 className="btn btn-outline btn-sm"
+                                aria-label="Sửa mã GACC"
+                                title="Mã GACC"
                                 onClick={() => setEditingZone(z)}
                               >
                                 <EditIcon size={14} aria-hidden="true" />
@@ -1092,7 +1106,7 @@ export default function Harvest() {
             value={entQ}
             onChange={setEntQ}
             placeholder="Tìm mã đơn vị, tên đối tác…"
-            trailing={
+            createAction={
               canCreateEnterprise ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingEnterprise("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -1168,13 +1182,25 @@ export default function Harvest() {
                         <td className="table-actions-cell">
                           <div className="table-actions">
                             {canUpdateEnterprise && (
-                              <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingEnterprise(e)}>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                aria-label="Sửa doanh nghiệp"
+                                title="Sửa"
+                                onClick={() => setEditingEnterprise(e)}
+                              >
                                 <EditIcon size={14} aria-hidden="true" />
                                 <span>Sửa</span>
                               </button>
                             )}
                             {canDeleteEnterprise && (
-                              <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingEnterprise(e)}>
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                aria-label="Xóa doanh nghiệp"
+                                title="Xóa"
+                                onClick={() => setDeletingEnterprise(e)}
+                              >
                                 <TrashIcon size={14} aria-hidden="true" />
                                 <span>Xóa</span>
                               </button>
@@ -1192,7 +1218,7 @@ export default function Harvest() {
       )}
 
       {/* Modals Lô thu hoạch */}
-      {editingLot && (
+      {editingLot && (editingLot === "new" ? canCreateHarvest : canUpdateHarvest) && (
         <HarvestLotFormModal
           initial={editingLot === "new" ? null : editingLot}
           enterprises={allEnterprises.rows}
@@ -1205,7 +1231,7 @@ export default function Harvest() {
           }}
         />
       )}
-      {deletingLot && (
+      {deletingLot && canDeleteHarvest && (
         <ConfirmAction
           title="Xóa lô hàng"
           message={
@@ -1223,7 +1249,7 @@ export default function Harvest() {
           }}
         />
       )}
-      {contribLot && (
+      {contribLot && canReadHouseholds && (
         <LotContributionsModal
           lot={contribLot}
           onClose={() => setContribLot(null)}
@@ -1234,7 +1260,7 @@ export default function Harvest() {
         />
       )}
       {printingLot && <BatchQrModal lot={printingLot} onClose={() => setPrintingLot(null)} />}
-      {incidentLotCode !== null && (
+      {incidentLotCode !== null && canReadHouseholds && (
         <IncidentTraceModal
           initialLotCode={incidentLotCode || undefined}
           onClose={() => setIncidentLotCode(null)}
@@ -1254,7 +1280,7 @@ export default function Harvest() {
       )}
 
       {/* Modals Cấp phát tem nông hộ */}
-      {creatingStampAllocation && (
+      {creatingStampAllocation && canCreateStamps && (
         <StampAllocationModal
           onClose={() => setCreatingStampAllocation(false)}
           onSaved={() => {
@@ -1264,7 +1290,7 @@ export default function Harvest() {
           }}
         />
       )}
-      {revokingAllocation && (
+      {revokingAllocation && canUpdateStamps && (
         <ConfirmAction
           title="Thu hồi dải tem"
           message={
@@ -1285,12 +1311,12 @@ export default function Harvest() {
           }}
         />
       )}
-      {viewingStampsAllocation && (
+      {viewingStampsAllocation && canReadStamps && (
         <StampListModal allocation={viewingStampsAllocation} onClose={() => setViewingStampsAllocation(null)} />
       )}
 
       {/* Modals Hợp đồng */}
-      {editingContract && (
+      {editingContract && (editingContract === "new" ? canCreateContract : canUpdateContract) && (
         <ContractFormModal
           initial={editingContract === "new" ? null : editingContract}
           enterprises={allEnterprises.rows}
@@ -1302,7 +1328,7 @@ export default function Harvest() {
           }}
         />
       )}
-      {deletingContract && (
+      {deletingContract && canDeleteContract && (
         <ConfirmAction
           title="Xóa hợp đồng"
           message={
@@ -1322,7 +1348,7 @@ export default function Harvest() {
       )}
 
       {/* Modals Doanh nghiệp */}
-      {editingEnterprise && (
+      {editingEnterprise && (editingEnterprise === "new" ? canCreateEnterprise : canUpdateEnterprise) && (
         <EnterpriseFormModal
           initial={editingEnterprise === "new" ? null : editingEnterprise}
           onClose={() => setEditingEnterprise(null)}
@@ -1333,7 +1359,7 @@ export default function Harvest() {
           }}
         />
       )}
-      {deletingEnterprise && (
+      {deletingEnterprise && canDeleteEnterprise && (
         <ConfirmAction
           title="Xóa doanh nghiệp"
           message={
@@ -1352,7 +1378,7 @@ export default function Harvest() {
         />
       )}
 
-      {viewingPlotQuotas && (
+      {viewingPlotQuotas && canReadHouseholds && (
         <PlotQuotasModal canEdit={canUpdateHarvest} onClose={() => setViewingPlotQuotas(false)} />
       )}
       {editingZone && (

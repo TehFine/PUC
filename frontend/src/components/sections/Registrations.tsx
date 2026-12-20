@@ -4,9 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { notifyCountsChanged, onCountsChanged } from "@/components/admin/shared/counts-events";
 import TableState from "@/components/admin/shared/TableState";
 import { ROLE_LABELS } from "@/components/settings/settings-data";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
-import { AcceptIcon, CancelIcon, KeyIcon, Search } from "@/components/ui/PublicIcon";
+import { AcceptIcon, CancelIcon, CloseIcon, KeyIcon, Search } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { refreshMountedApiQueries, useApi } from "@/hooks/use-api";
@@ -325,12 +324,14 @@ export default function Registrations({
                     </td>
                     <td>{row.note ?? "-"}</td>
                     <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(row.createdAt)}</td>
-                    <td>
-                      <div style={{ display: "flex", gap: 5 }}>
+                    <td className="table-actions-cell">
+                      <div className="table-actions">
                         <button
                           type="button"
                           className="btn btn-primary btn-sm"
                           disabled={isRowBusy}
+                          aria-label="Duyệt mật khẩu"
+                          title="Duyệt mật khẩu"
                           onClick={() => setConfirmResetAction({ kind: "approve", row })}
                         >
                           <KeyIcon size={14} aria-hidden="true" />
@@ -340,9 +341,12 @@ export default function Registrations({
                           type="button"
                           className="btn btn-danger btn-sm"
                           disabled={isRowBusy}
+                          aria-label="Từ chối yêu cầu mật khẩu"
+                          title="Từ chối"
                           onClick={() => setConfirmResetAction({ kind: "reject", row })}
                         >
-                          Từ chối
+                          <CancelIcon size={14} aria-hidden="true" />
+                          <span>Từ chối</span>
                         </button>
                       </div>
                     </td>
@@ -400,14 +404,27 @@ export default function Registrations({
                     <td>{row.note ?? "-"}</td>
                     <td style={{ color: "var(--text-secondary)", whiteSpace: "nowrap" }}>{formatDate(row.createdAt)}</td>
                     <td>{row.suggestedHouseholdId ? `${row.suggestedHouseholdCode} - ${row.suggestedHouseholdName}` : "-"}</td>
-                    <td>
-                      <div style={{ display: "flex", gap: 5 }}>
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => open(row)}>
+                    <td className="table-actions-cell">
+                      <div className="table-actions">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          aria-label="Duyệt đăng ký"
+                          title="Duyệt"
+                          onClick={() => open(row)}
+                        >
                           <AcceptIcon size={14} aria-hidden="true" />
                           <span>Duyệt</span>
                         </button>
-                        <button type="button" className="btn btn-danger btn-sm" onClick={() => setRejectingRow(row)}>
-                          Từ chối
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          aria-label="Từ chối đăng ký"
+                          title="Từ chối"
+                          onClick={() => setRejectingRow(row)}
+                        >
+                          <CancelIcon size={14} aria-hidden="true" />
+                          <span>Từ chối</span>
                         </button>
                       </div>
                     </td>
@@ -469,7 +486,7 @@ export default function Registrations({
                   aria-label="Xóa từ khóa tìm kiếm"
                   title="Xóa từ khóa"
                 >
-                  <CloseCircleIcon size={18} />
+                  <CloseIcon size={12} aria-hidden="true" />
                 </button>
               ) : null}
             </div>

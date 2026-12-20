@@ -82,7 +82,7 @@ export default function NewsAdmin() {
       <SearchFilterBar
         value={search}
         onChange={setSearch}
-        leading={createButton}
+        mobileCreateAction={createButton}
         placeholder="Tìm tiêu đề, tác giả, tóm tắt…"
         filterModalTitle="Lọc bài viết"
         filters={[
@@ -121,7 +121,7 @@ export default function NewsAdmin() {
               <th scope="col" style={{ width: 150 }}>Tác giả</th>
               <th scope="col" style={{ width: 120 }}>Trạng thái</th>
               {hasRowActions && (
-                <th scope="col" style={{ width: 164, textAlign: "right" }}>Thao tác</th>
+                <th scope="col" style={{ width: 236, textAlign: "right" }}>Thao tác</th>
               )}
             </tr>
           </thead>
@@ -228,10 +228,11 @@ export default function NewsAdmin() {
                             }}
                           >
                             {isPublished ? (
-                              <UnpublishIcon size={18} aria-hidden="true" />
+                              <UnpublishIcon size={16} aria-hidden="true" />
                             ) : (
-                              <UploadIcon size={17} aria-hidden="true" />
+                              <UploadIcon size={16} aria-hidden="true" />
                             )}
+                            <span className="row-action-label">{publishActionLabel}</span>
                           </button>
                         )}
                         {canUpdateNews && (
@@ -245,7 +246,8 @@ export default function NewsAdmin() {
                               setConfirmingEditArticle(article);
                             }}
                           >
-                            <EditIcon size={17} aria-hidden="true" />
+                            <EditIcon size={15} aria-hidden="true" />
+                            <span className="row-action-label">Sửa</span>
                           </button>
                         )}
                         {canDeleteNews && (
@@ -259,7 +261,8 @@ export default function NewsAdmin() {
                               setDeletingArticle(article);
                             }}
                           >
-                            <TrashIcon size={17} aria-hidden="true" />
+                            <TrashIcon size={15} aria-hidden="true" />
+                            <span className="row-action-label">Xóa</span>
                           </button>
                         )}
                       </div>

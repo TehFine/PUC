@@ -1,9 +1,13 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
+import { createPortal } from "react-dom";
+import {
+  FinderHeaderSearchControl,
+  useAdminDesktopHeaderSlots,
+} from "@/components/admin/AdminHeaderSlots";
 import { Modal, ModalDismissButton } from "@/components/ui/Modal";
-import { DoneIcon, Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
+import { CloseIcon, DoneIcon, Search, SlidersHorizontal, UndoIcon } from "@/components/ui/PublicIcon";
 
 export interface SearchFilterOption {
   value: string;
@@ -28,10 +32,10 @@ export interface SearchFilterBarProps {
   filters?: SearchFilterField[];
   filterModalTitle?: string;
   trailing?: ReactNode;
-  /** Nút hành động chính: trên điện thoại nằm bên trái và kéo dài tới sát nút kính lúp, nút lọc. */
-  leading?: ReactNode;
-  /** Trên điện thoại thu ô tìm kiếm thành nút kính lúp, bấm vào mới mở ô nhập (mặc định bật khi có bộ lọc). */
-  collapseSearchOnMobile?: boolean;
+  /** Nút tạo mới hiển thị cùng thanh tìm kiếm ở mọi kích thước. */
+  createAction?: ReactNode;
+  /** Dùng khi nút tạo mới trên máy tính đã nằm trong tiêu đề trang. */
+  mobileCreateAction?: ReactNode;
   compact?: boolean;
   className?: string;
 }
@@ -44,11 +48,12 @@ export function SearchFilterBar({
   filters,
   filterModalTitle = "Bộ lọc",
   trailing,
-  leading,
-  collapseSearchOnMobile,
+  createAction,
+  mobileCreateAction,
   compact = false,
   className = "",
 }: SearchFilterBarProps) {
+  const desktopSlots = useAdminDesktopHeaderSlots();
   const [filterOpen, setFilterOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -61,7 +66,7 @@ export function SearchFilterBar({
 
   const activeFilters = filters ?? [];
   const hasFilters = activeFilters.length > 0;
-  const collapsible = collapseSearchOnMobile ?? hasFilters;
+  const collapsible = Boolean(mobileCreateAction || createAction);
   const activeCount = activeFilters.reduce((acc, field) => {
     const def = field.defaultValue ?? "";
     return field.value !== def ? acc + 1 : acc;
@@ -69,98 +74,149 @@ export function SearchFilterBar({
 
   const filterButtonLabel =
     activeCount > 0 ? `${filterModalTitle} (đang áp dụng ${activeCount})` : filterModalTitle;
+  const desktopCreateAction = createAction ?? mobileCreateAction;
+  const hasDesktopActions = Boolean(hasFilters || trailing || desktopCreateAction);
+  const inFinderHeader = Boolean(desktopSlots?.searchEl);
 
   return (
     <>
-      <div
-        className={[
-          "puc-sfb",
-          compact ? "is-compact" : "",
-          collapsible ? "is-collapsible" : "",
-          collapsible && isSearchExpanded ? "is-search-open" : "",
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-      >
-        {leading ? <div className="puc-sfb-leading">{leading}</div> : null}
-        <div className="puc-sfb-box">
-          <Search
-            className="puc-sfb-icon"
-            aria-hidden="true"
-          />
-          <input
-            ref={inputRef}
-            type="text"
-            className={`puc-sfb-input ${value ? "has-value" : ""}`.trim()}
-            placeholder={placeholder}
-            aria-label={ariaLabel ?? placeholder}
-            autoComplete="off"
-            spellCheck={false}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-          />
-          {value ? (
-            <button
-              type="button"
-              className="puc-sfb-clear"
-              onClick={() => onChange("")}
-              aria-label="Xóa từ khóa tìm kiếm"
-              title="Xóa từ khóa"
-            >
-              <CloseCircleIcon size={18} />
-            </button>
-          ) : null}
-        </div>
-
-        {collapsible ? (
-          <>
-            <button
-              type="button"
-              className="puc-sfb-filter-btn puc-sfb-search-btn"
-              onClick={() => setSearchOpen(true)}
-              aria-label={ariaLabel ?? placeholder}
-            >
-              <Search className="puc-sfb-filter-icon" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="puc-sfb-filter-btn puc-sfb-collapse-btn"
-              onClick={() => {
-                onChange("");
-                setSearchOpen(false);
-              }}
-              aria-label="Đóng tìm kiếm"
-            >
-              <CloseCircleIcon size={18} />
-            </button>
-          </>
-        ) : null}
-
-        {hasFilters ? (
-          <button
-            type="button"
-            className={`puc-sfb-filter-btn ${activeCount > 0 ? "is-active" : ""}`.trim()}
-            onClick={() => setFilterOpen(true)}
-            aria-label={filterButtonLabel}
-            title={filterButtonLabel}
-            aria-haspopup="dialog"
-            aria-expanded={filterOpen}
-          >
-            <SlidersHorizontal
-              className="puc-sfb-filter-icon"
+      {inFinderHeader ? (
+        <>
+          {desktopSlots?.actionsEl && hasDesktopActions
+            ? createPortal(
+                <>
+                  {hasFilters ? (
+                    <button
+                      type="button"
+                      className={`finder-tool-btn ${activeCount > 0 ? "is-active" : ""}`.trim()}
+                      onClick={() => setFilterOpen(true)}
+                      aria-label={filterButtonLabel}
+                      title={filterButtonLabel}
+                      aria-haspopup="dialog"
+                      aria-expanded={filterOpen}
+                    >
+                      <SlidersHorizontal size={15} className="finder-tool-glyph" aria-hidden="true" />
+                      {activeCount > 0 ? (
+                        <span className="finder-tool-badge" aria-hidden="true">
+                          {activeCount}
+                        </span>
+                      ) : null}
+                    </button>
+                  ) : null}
+                  {trailing}
+                  {desktopCreateAction}
+                </>,
+                desktopSlots.actionsEl,
+              )
+            : null}
+          {desktopSlots?.searchEl
+            ? createPortal(
+                <FinderHeaderSearchControl
+                  value={value}
+                  onChange={onChange}
+                  placeholder={placeholder}
+                  ariaLabel={ariaLabel}
+                />,
+                desktopSlots.searchEl,
+              )
+            : null}
+        </>
+      ) : (
+        <div
+          className={[
+            "puc-sfb",
+            compact ? "is-compact" : "",
+            collapsible ? "is-collapsible" : "",
+            collapsible && isSearchExpanded ? "is-search-open" : "",
+            className,
+          ]
+            .filter(Boolean)
+            .join(" ")}
+        >
+          {mobileCreateAction ? <div className="puc-sfb-leading">{mobileCreateAction}</div> : null}
+          <div className="puc-sfb-box">
+            <Search
+              className="puc-sfb-icon"
               aria-hidden="true"
             />
-            {activeCount > 0 ? (
-              <span className="puc-sfb-filter-badge" aria-hidden="true">
-                {activeCount}
-              </span>
+            <input
+              ref={inputRef}
+              type="text"
+              className={`puc-sfb-input ${value ? "has-value" : ""}`.trim()}
+              placeholder={placeholder}
+              aria-label={ariaLabel ?? placeholder}
+              autoComplete="off"
+              spellCheck={false}
+              value={value}
+              onChange={(e) => onChange(e.target.value)}
+            />
+            {value ? (
+              <button
+                type="button"
+                className="puc-sfb-clear"
+                onClick={() => onChange("")}
+                aria-label="Xóa từ khóa tìm kiếm"
+                title="Xóa từ khóa"
+              >
+                <CloseIcon size={12} aria-hidden="true" />
+              </button>
             ) : null}
-          </button>
-        ) : null}
+          </div>
 
-        {trailing ? <div className="puc-sfb-trailing">{trailing}</div> : null}
-      </div>
+          {collapsible ? (
+            <>
+              <button
+                type="button"
+                className="puc-sfb-filter-btn puc-sfb-search-btn"
+                onClick={() => setSearchOpen(true)}
+                aria-label={ariaLabel ?? placeholder}
+              >
+                <Search className="puc-sfb-filter-icon" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="puc-sfb-filter-btn puc-sfb-collapse-btn"
+                onClick={() => {
+                  onChange("");
+                  setSearchOpen(false);
+                }}
+                aria-label="Đóng tìm kiếm"
+              >
+                <CloseIcon size={13} aria-hidden="true" />
+              </button>
+            </>
+          ) : null}
+
+          {hasFilters ? (
+            <button
+              type="button"
+              className={`puc-sfb-filter-btn ${activeCount > 0 ? "is-active" : ""}`.trim()}
+              onClick={() => setFilterOpen(true)}
+              aria-label={filterButtonLabel}
+              title={filterButtonLabel}
+              aria-haspopup="dialog"
+              aria-expanded={filterOpen}
+            >
+              <SlidersHorizontal
+                className="puc-sfb-filter-icon"
+                aria-hidden="true"
+              />
+              {activeCount > 0 ? (
+                <span className="puc-sfb-filter-badge" aria-hidden="true">
+                  {activeCount}
+                </span>
+              ) : null}
+            </button>
+          ) : null}
+
+          {trailing || createAction ? (
+            <div className="puc-sfb-trailing">
+              {trailing}
+              {createAction}
+            </div>
+          ) : null}
+        </div>
+      )}
 
       {hasFilters && filterOpen ? (
         <Modal

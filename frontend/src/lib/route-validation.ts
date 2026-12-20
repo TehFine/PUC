@@ -44,7 +44,7 @@ const ADMIN_SUBTABS_BY_SECTION: Partial<Record<SectionId, ReadonlySet<string>>> 
   testing: new Set(["tests", "schedule", "minutes"]),
   harvest: new Set(["lots", "plans", "stamps", "contracts", "enterprises"]),
   catalog: new Set(["protocol", "pesticide", "fertilizer", "variety", "diseases", "village", "standards"]),
-  system: new Set(["accounts", "deletions", "trace-requests", "roles", "alerts", "audit"]),
+  system: new Set(["accounts", "deletions", "trace-requests", "roles", "audit"]),
   news: new Set(["articles", "notices"]),
 };
 
@@ -179,9 +179,13 @@ export function resolveValidAdminRoute(
     }
   }
 
-  const subCandidate = clean.sub ?? clean.tab;
+  let subCandidate = clean.sub ?? clean.tab;
   if (resolvedSection === "approval" && (subCandidate === "schedule" || subCandidate === "minutes")) {
     resolvedSection = "testing";
+  }
+  if (resolvedSection === "system" && subCandidate === "alerts") {
+    resolvedSection = "news";
+    subCandidate = "notices";
   }
   if (subCandidate !== undefined) {
     const allowedSubs = ADMIN_SUBTABS_BY_SECTION[resolvedSection];

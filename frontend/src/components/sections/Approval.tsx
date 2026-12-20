@@ -17,7 +17,7 @@ import {
   useAdminNotificationBadges,
   useAutoAcknowledgeAdminScope,
 } from "@/lib/notification-badges";
-import { AcceptIcon, AddIcon, EditIcon, EyeIcon, TrashIcon } from "@/components/ui/PublicIcon";
+import { AcceptIcon, AddIcon, CancelIcon, EditIcon, EyeIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import {
   ADMIN_APPROVAL_TAB_EVENT,
@@ -203,7 +203,7 @@ export default function Approval() {
                 },
               },
             ]}
-            trailing={
+            createAction={
               canCreateApproval ? (
                 <button type="button" className="btn btn-primary" onClick={() => setEditingApproval("new")}>
                   <AddIcon size={15} aria-hidden="true" />
@@ -257,9 +257,15 @@ export default function Approval() {
                       <td>
                         <span className={`badge ${st.badge}`}>{st.label}</span>
                       </td>
-                      <td>
-                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => setViewingApproval(p)}>
+                      <td className="table-actions-cell">
+                        <div className="table-actions">
+                          <button
+                            type="button"
+                            className="btn btn-outline btn-sm"
+                            aria-label="Xem hồ sơ"
+                            title="Xem"
+                            onClick={() => setViewingApproval(p)}
+                          >
                             <EyeIcon size={14} aria-hidden="true" />
                             <span>Xem</span>
                           </button>
@@ -268,6 +274,8 @@ export default function Approval() {
                               <button
                                 type="button"
                                 className="btn btn-primary btn-sm"
+                                aria-label="Duyệt hồ sơ"
+                                title="Duyệt"
                                 onClick={() => setDecisionTarget({ row: p, mode: "approve" })}
                               >
                                 <AcceptIcon size={14} aria-hidden="true" />
@@ -276,20 +284,35 @@ export default function Approval() {
                               <button
                                 type="button"
                                 className="btn btn-danger btn-sm"
+                                aria-label="Từ chối hồ sơ"
+                                title="Từ chối"
                                 onClick={() => setDecisionTarget({ row: p, mode: "reject" })}
                               >
-                                Từ chối
+                                <CancelIcon size={14} aria-hidden="true" />
+                                <span>Từ chối</span>
                               </button>
                             </>
                           )}
                           {canUpdateApproval && (
-                            <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditingApproval(p)}>
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              aria-label="Sửa hồ sơ"
+                              title="Sửa"
+                              onClick={() => setEditingApproval(p)}
+                            >
                               <EditIcon size={14} aria-hidden="true" />
                               <span>Sửa</span>
                             </button>
                           )}
                           {canDeleteApproval && (
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => setDeletingApproval(p)}>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              aria-label="Xóa hồ sơ"
+                              title="Xóa"
+                              onClick={() => setDeletingApproval(p)}
+                            >
                               <TrashIcon size={14} aria-hidden="true" />
                               <span>Xóa</span>
                             </button>

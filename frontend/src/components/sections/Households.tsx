@@ -141,7 +141,7 @@ export default function Households() {
       )}
 
       <SearchFilterBar
-        leading={createButton}
+        mobileCreateAction={createButton}
         value={search}
         onChange={(next) => {
           setSearch(next);
