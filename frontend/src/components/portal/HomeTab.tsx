@@ -389,7 +389,7 @@ export default function HomeTab({
                         onClick={() => onNavigate("diary")}
                         title="Mở nhật ký canh tác để ghi chép hoạt động"
                     >
-                        <EditIcon size={15} aria-hidden="true" />
+                        <EditIcon size={16} aria-hidden="true" />
                         <span>Ghi nhật ký</span>
                     </button>
                 </div>

@@ -6080,15 +6080,15 @@ html[data-perf="lite"] .tr-req-modal-close {
 }
 
 .tr-req-btn-secondary {
-  background: transparent !important;
-  box-shadow: none !important;
+  background: #f4f4f1 !important;
+  box-shadow: var(--tr-btn-shadow) !important;
   color: #dc2626 !important;
 }
 
 .tr-req-btn-secondary:hover:not(:disabled),
 .tr-req-btn-secondary:active:not(:disabled) {
-  background: transparent !important;
-  box-shadow: none !important;
+  background: #e6e6e0 !important;
+  box-shadow: var(--tr-btn-shadow-hover) !important;
   color: #b91c1c !important;
 }
 

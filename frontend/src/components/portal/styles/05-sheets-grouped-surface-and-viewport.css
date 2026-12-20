@@ -1098,20 +1098,20 @@ html:has(.pt-app) .pt-attach-add {
 }
 
 /* Nút đơn (.pt-btn-primary, .pt-drawer-cta, .pt-btn-ghost, .pt-notif-markall-btn, ...) tự đảo màu theo biến bề mặt --btn-surface-* */
-html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:not(.is-cancel-action),
-html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
-html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
-html:has(.pt-app) .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
-html:has(.pt-app) .pt-drawer-cta-ghost:not(.is-cancel-action),
-html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
+html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost,
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger),
+html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
+html:has(.pt-app) .pt-drawer-cta:not(.is-danger),
+html:has(.pt-app) .pt-drawer-cta-ghost,
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger),
 html:has(.pt-app) .pt-ticket-open-btn,
 html:has(.pt-app) .pt-notif-markall-btn,
-body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action),
-body.pt-body .pt-drawer-cta:not(.is-danger):not(.is-cancel-action),
-body.pt-body .pt-drawer-cta-ghost:not(.is-cancel-action),
-body.pt-body .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action),
+body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn),
+body.pt-body .pt-drawer-cta:not(.is-danger),
+body.pt-body .pt-drawer-cta-ghost,
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger),
 body.pt-body .pt-ticket-open-btn,
 body.pt-body .pt-notif-markall-btn {
   background: var(--btn-surface-bg, #f8f8f8) !important;
@@ -1129,20 +1129,20 @@ body.pt-body .pt-notif-markall-btn {
 
 @media (hover: hover) and (pointer: fine) {
 
-  html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
-  html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
-  html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
-  html:has(.pt-app) .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
-  html:has(.pt-app) .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
-  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:hover:not(:disabled),
+  html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  html:has(.pt-app) .pt-drawer-cta-ghost:hover:not(:disabled),
+  html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
   html:has(.pt-app) .pt-ticket-open-btn:hover:not(:disabled),
   html:has(.pt-app) .pt-notif-markall-btn:hover:not(:disabled),
-  body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):hover:not(:disabled),
-  body.pt-body .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):hover:not(:disabled),
-  body.pt-body .pt-drawer-cta-ghost:not(.is-cancel-action):hover:not(:disabled),
-  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):hover:not(:disabled),
+  body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):hover:not(:disabled),
+  body.pt-body .pt-drawer-cta:not(.is-danger):hover:not(:disabled),
+  body.pt-body .pt-drawer-cta-ghost:hover:not(:disabled),
+  body.pt-body .pt-btn-ghost:not(.pt-btn-danger):hover:not(:disabled),
   body.pt-body .pt-ticket-open-btn:hover:not(:disabled),
   body.pt-body .pt-notif-markall-btn:hover:not(:disabled) {
     background: var(--btn-surface-hover, #f0f0f0) !important;
@@ -1151,20 +1151,20 @@ body.pt-body .pt-notif-markall-btn {
   }
 }
 
-html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):active:not(:disabled),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):active:not(:disabled),
-html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:not(.is-cancel-action):active:not(:disabled),
-html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):active:not(:disabled),
-html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):active:not(:disabled),
-html:has(.pt-app) .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):active:not(:disabled),
-html:has(.pt-app) .pt-drawer-cta-ghost:not(.is-cancel-action):active:not(:disabled),
-html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-drawer-cta-ghost:active:not(:disabled),
+html:has(.app-shell) .pt-sheet .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
+html:has(.pt-app) .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+html:has(.pt-app) .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+html:has(.pt-app) .pt-drawer-cta-ghost:active:not(:disabled),
+html:has(.pt-app) .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
 html:has(.pt-app) .pt-ticket-open-btn:active:not(:disabled),
 html:has(.pt-app) .pt-notif-markall-btn:active:not(:disabled),
-body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):not(.is-cancel-action):active:not(:disabled),
-body.pt-body .pt-drawer-cta:not(.is-danger):not(.is-cancel-action):active:not(:disabled),
-body.pt-body .pt-drawer-cta-ghost:not(.is-cancel-action):active:not(:disabled),
-body.pt-body .pt-btn-ghost:not(.pt-btn-danger):not(.is-cancel-action):active:not(:disabled),
+body.pt-body .pt-btn-primary:not(.pt-btn-danger):not(.pt-2fa-setup-btn):active:not(:disabled),
+body.pt-body .pt-drawer-cta:not(.is-danger):active:not(:disabled),
+body.pt-body .pt-drawer-cta-ghost:active:not(:disabled),
+body.pt-body .pt-btn-ghost:not(.pt-btn-danger):active:not(:disabled),
 body.pt-body .pt-ticket-open-btn:active:not(:disabled),
 body.pt-body .pt-notif-markall-btn:active:not(:disabled) {
   background: var(--btn-surface-active, #e8e8e8) !important;
@@ -2402,14 +2402,14 @@ html[data-perf="lite"] .pt-diary-task-label {
   border-radius: var(--r-btn-sm);
   border: 0 !important;
   outline: none !important;
-  background: transparent !important;
+  background: var(--btn-surface-bg, #f8f8f8) !important;
   color: #dc2626 !important;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: none !important;
-  transition: color 0.15s ease, opacity 0.15s ease;
+  box-shadow: var(--btn-surface-shadow, none) !important;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .pt-diary-clear-choice:focus,
@@ -2419,16 +2419,16 @@ html[data-perf="lite"] .pt-diary-task-label {
 
 @media (hover: hover) and (pointer: fine) {
   .pt-diary-clear-choice:hover {
-    background: transparent !important;
+    background: var(--btn-surface-hover, #f0f0f0) !important;
     color: #b91c1c !important;
-    box-shadow: none !important;
+    box-shadow: var(--btn-surface-shadow, none) !important;
   }
 }
 
 .pt-diary-clear-choice:active {
-  background: transparent !important;
+  background: var(--btn-surface-active, #e8e8e8) !important;
   color: #b91c1c !important;
-  box-shadow: none !important;
+  box-shadow: var(--btn-surface-shadow, none) !important;
 }
 
 /* Thẻ hướng dẫn ghim ứng dụng ra Màn hình chính trên trình duyệt di động (Android & iPhone) */

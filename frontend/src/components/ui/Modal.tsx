@@ -336,7 +336,7 @@ export function ConfirmDialog({
       footer={
         <>
           <ModalDismissButton
-            className="btn btn-confirm-cancel is-cancel-action"
+            className={`btn btn-confirm-cancel${danger ? "" : " is-cancel-action"}`}
             onFallbackClose={onClose}
             disabled={pending}
           >

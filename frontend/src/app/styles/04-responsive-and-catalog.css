@@ -1949,13 +1949,13 @@
   }
 
   .content-area .table-wrap .responsive-table tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon) {
-    background: transparent !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     color: #dc2626 !important;
   }
 
   .content-area .table-wrap .responsive-table tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon):active:not(:disabled) {
-    background: transparent !important;
+    background: #f0f0f0 !important;
     box-shadow: none !important;
     color: #b91c1c !important;
   }
@@ -2282,13 +2282,13 @@
   }
 
   .violation-actions .btn.btn-danger:has(> .pub-icon) {
-    background: transparent !important;
+    background: #ffffff !important;
     box-shadow: none !important;
     color: #dc2626 !important;
   }
 
   .violation-actions .btn.btn-danger:has(> .pub-icon):active:not(:disabled) {
-    background: transparent !important;
+    background: #f0f0f0 !important;
     box-shadow: none !important;
     color: #b91c1c !important;
   }
@@ -3338,7 +3338,7 @@
   }
 
   #section-catalog .admin-catalog-actions .btn.btn-danger {
-    background: transparent !important;
+    background: var(--bg-card, #f8f8f8) !important;
     box-shadow: none !important;
     color: #dc2626 !important;
     font-weight: 600 !important;
@@ -3351,7 +3351,7 @@
     }
 
     #section-catalog .admin-catalog-actions .btn.btn-danger:hover:not(:disabled) {
-      background: transparent !important;
+      background: #f0f0f0 !important;
       box-shadow: none !important;
       color: #b91c1c !important;
     }
@@ -3363,7 +3363,7 @@
   }
 
   #section-catalog .admin-catalog-actions .btn.btn-danger:active:not(:disabled) {
-    background: transparent !important;
+    background: #e8e8e8 !important;
     box-shadow: none !important;
     color: #b91c1c !important;
   }
@@ -3416,8 +3416,8 @@
     .content-area .table-wrap tbody td:last-child :is(.btn, .table-actions .btn, div:has(.btn) .btn).btn-danger:has(> .pub-icon),
     .content-area .violation-actions .btn.btn-danger:has(> .pub-icon),
     #section-catalog .admin-catalog-actions .btn.btn-danger:has(> .pub-icon) {
-      background: transparent !important;
-      box-shadow: none !important;
+      background: var(--btn-surface-bg, #ffffff) !important;
+      box-shadow: var(--btn-surface-shadow, none) !important;
       color: #dc2626 !important;
     }
   }

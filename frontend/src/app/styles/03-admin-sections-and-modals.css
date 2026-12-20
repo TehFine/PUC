@@ -1305,20 +1305,20 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 }
 
 .dash-bento-footer-btn.is-danger {
-  background: transparent !important;
+  background: var(--bg-card) !important;
   color: #dc2626 !important;
   font-weight: 600;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .dash-bento-footer-btn.is-danger:hover {
-    background: transparent !important;
+    background: #f0f0f0 !important;
     color: #b91c1c !important;
   }
 }
 
 .dash-bento-footer-btn.is-danger:active {
-  background: transparent !important;
+  background: #e8e8e8 !important;
   color: #b91c1c !important;
 }
 
@@ -1698,7 +1698,14 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   font-weight: 700 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .btn-confirm-cancel, .is-cancel-action) {
+.modal.pt-sheet.modal-confirm-sheet .modal-footer>.btn-confirm-cancel:not(.is-cancel-action) {
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #007aff !important;
+  font-weight: 650 !important;
+}
+
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .is-cancel-action) {
   background: transparent !important;
   box-shadow: none !important;
   color: #dc2626 !important;
@@ -1708,11 +1715,11 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 @media (hover: hover) and (pointer: fine) {
   .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):hover:not(:disabled) {
     background: rgba(19, 118, 216, 0.07) !important;
-    color: #0e63b8 !important;
+    color: #0066d6 !important;
   }
 
-  .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .btn-confirm-cancel, .is-cancel-action):hover:not(:disabled) {
-    background: transparent !important;
+  .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .is-cancel-action):hover:not(:disabled) {
+    background: rgba(220, 38, 38, 0.06) !important;
     box-shadow: none !important;
     color: #b91c1c !important;
   }
@@ -1720,10 +1727,11 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 
 .modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(button, a, .btn):active:not(:disabled) {
   background: rgba(19, 118, 216, 0.13) !important;
+  color: #0066d6 !important;
 }
 
-.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .btn-confirm-cancel, .is-cancel-action):active:not(:disabled) {
-  background: transparent !important;
+.modal.pt-sheet.modal-confirm-sheet .modal-footer> :is(.btn-danger, .is-cancel-action):active:not(:disabled) {
+  background: rgba(220, 38, 38, 0.12) !important;
   box-shadow: none !important;
   color: #b91c1c !important;
 }
@@ -1985,9 +1993,15 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   }
 
   .modal-footer:not(:has(> div))> :is(.btn-danger, .is-cancel-action):hover:not(:disabled) {
-    background: transparent !important;
+    background: rgba(220, 38, 38, 0.06) !important;
     box-shadow: none !important;
     color: #b91c1c !important;
+  }
+
+  .modal:has(:is(.btn-danger, .pt-btn-danger, .pt-btn-danger-solid, .pt-avatar-crop-remove-btn, .pt-multi-media-remove, .pt-attach-remove, .hh-import-clear-btn)) .modal-footer:not(:has(> div))>.is-cancel-action:hover:not(:disabled) {
+    background: rgba(0, 122, 255, 0.05) !important;
+    box-shadow: none !important;
+    color: #0066d6 !important;
   }
 }
 
@@ -1997,9 +2011,15 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer:not(:has(> div))> :is(.btn-danger, .is-cancel-action):active:not(:disabled) {
-  background: transparent !important;
+  background: rgba(220, 38, 38, 0.12) !important;
   box-shadow: none !important;
   color: #b91c1c !important;
+}
+
+.modal:has(:is(.btn-danger, .pt-btn-danger, .pt-btn-danger-solid, .pt-avatar-crop-remove-btn, .pt-multi-media-remove, .pt-attach-remove, .hh-import-clear-btn)) .modal-footer:not(:has(> div))>.is-cancel-action:active:not(:disabled) {
+  background: rgba(0, 122, 255, 0.1) !important;
+  box-shadow: none !important;
+  color: #0066d6 !important;
 }
 
 .modal-footer:not(:has(> div))> :is(button, a, .btn):disabled {
