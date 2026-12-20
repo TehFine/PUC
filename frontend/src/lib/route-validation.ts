@@ -44,7 +44,7 @@ const ADMIN_SUBTABS_BY_SECTION: Partial<Record<SectionId, ReadonlySet<string>>> 
   testing: new Set(["tests", "schedule", "minutes"]),
   harvest: new Set(["lots", "plans", "stamps", "contracts", "enterprises"]),
   catalog: new Set(["protocol", "pesticide", "fertilizer", "variety", "diseases", "village", "standards"]),
-  system: new Set(["accounts", "deletions", "trace-requests", "roles", "audit"]),
+  system: new Set(["accounts", "deletions", "trace-requests", "trace-logs", "roles", "audit"]),
   news: new Set(["articles", "notices"]),
 };
 

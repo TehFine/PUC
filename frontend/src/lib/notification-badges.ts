@@ -58,12 +58,16 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
 
   if (
     link.includes("sub=trace-requests") ||
+    link.includes("sub=trace-logs") ||
     link.includes("sub=deletions") ||
     link.includes("deletion-requests") ||
     link.includes("section=system")
   ) {
     if (link.includes("sub=trace-requests")) {
       return { section: "system", sub: "trace-requests", entityId };
+    }
+    if (link.includes("sub=trace-logs")) {
+      return { section: "system", sub: "trace-logs", entityId };
     }
     if (link.includes("sub=deletions") || link.includes("deletion-requests")) {
       return { section: "system", sub: "deletions", entityId };
@@ -317,6 +321,7 @@ export function canStaffSeeTarget(
     case "system":
       if (!can("accounts", "read")) return false;
       if (target.sub === "trace-requests") return can("trace-requests", "read");
+      if (target.sub === "trace-logs") return can("approvals", "read");
       if (target.sub === "deletions") return can("deletion-requests", "read");
       return true;
     default:

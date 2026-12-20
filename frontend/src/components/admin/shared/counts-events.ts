@@ -231,6 +231,7 @@ export type AdminSystemTabId =
   | "accounts"
   | "deletions"
   | "trace-requests"
+  | "trace-logs"
   | "roles"
   | "audit";
 const SYSTEM_TAB_STORAGE_KEY = "puc:pending-system-tab";
@@ -264,6 +265,7 @@ export function consumePendingSystemTab(): AdminSystemTabId | null {
       tab === "accounts" ||
       tab === "deletions" ||
       tab === "trace-requests" ||
+      tab === "trace-logs" ||
       tab === "roles" ||
       tab === "audit"
     ) {

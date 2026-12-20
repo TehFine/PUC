@@ -228,8 +228,13 @@ function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
     return;
   }
 
-  if (link.includes("trace-requests") || link.startsWith("/trace/")) {
+  if (
+    link.includes("trace-requests") ||
+    link.includes("trace-logs") ||
+    link.startsWith("/trace/")
+  ) {
     refreshMountedApiQueries("/trace-requests");
+    refreshMountedApiQueries("/harvest/trace-access-logs");
     refreshMountedApiQueries("/audit-log");
     refreshMountedApiQueries("/dashboard");
     return;
