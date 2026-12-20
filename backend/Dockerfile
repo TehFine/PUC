@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Build NestJS Backend
-FROM node:22.23.5-bookworm-slim AS builder
+FROM node:22.24.0-bookworm-slim AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -15,7 +15,7 @@ COPY db ./db
 RUN npm run build && npm prune --omit=dev --no-audit --no-fund
 
 # Stage 2: Production Runner
-FROM node:22.23.5-bookworm-slim AS runner
+FROM node:22.24.0-bookworm-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

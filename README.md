@@ -80,6 +80,13 @@ Kiểm thử backend: `cd backend && npm test`.
 
 > **Khi triển khai:** phải đặt một reverse proxy (Nginx/Caddy…) phía trước Next.js và **ghi đè** header `X-Forwarded-For` bằng địa chỉ IP thật của client (Nginx: `proxy_set_header X-Forwarded-For $remote_addr;`). Next.js chuyển tiếp nguyên giá trị header do client gửi, nếu không ghi đè thì kẻ tấn công đổi IP giả để vượt giới hạn tần suất đăng nhập/đăng ký. Không công khai cổng backend (4000) và cổng CSDL (5432) ra Internet.
 
+## Trước khi triển khai bản cập nhật bảo mật
+
+- Trong GitHub Actions, đặt secret `SERVER_KNOWN_HOSTS` theo định dạng OpenSSH. Dùng khóa công khai SSH của VPS đã xác minh qua bảng điều khiển của nhà cung cấp. Với cổng khác 22, trường đầu tiên cần có dạng `[tên-máy]:cổng`. Workflow dừng nếu thiếu khóa hoặc khóa không khớp.
+- Dùng các origin HTTPS trong `CORS_ORIGIN`, chỉ gồm giao thức, tên máy chủ và cổng nếu cần. Tạo riêng `JWT_ACCESS_SECRET` và `TOTP_ENCRYPTION_KEY` khi cài mới. Giữ khóa hợp lệ của hệ thống đang hoạt động để đọc được dữ liệu 2FA đã mã hóa.
+- Kết nối PostgreSQL từ xa xác minh chứng chỉ và tên máy chủ. Nếu dùng CA riêng, đặt `DATABASE_CA_CERT` cho máy đích và `SOURCE_DATABASE_CA_CERT` dạng PEM cho nguồn khi chạy `db:import`. Dịch vụ `db` nội bộ của Docker Compose vẫn dùng kết nối nội bộ như trước.
+- Nginx nhận kết nối trực tiếp từ người dùng và ghi đè `X-Forwarded-For` bằng địa chỉ kết nối. Nếu dùng thêm CDN hoặc proxy phía trước, chỉ cấu hình nhận IP thật từ dải địa chỉ tin cậy của dịch vụ đó.
+
 ## Tài liệu chi tiết
 
 - [docs/KIEN_TRUC_NHAT_KY_OFFLINE_MINH_BACH.md](docs/KIEN_TRUC_NHAT_KY_OFFLINE_MINH_BACH.md): kiến trúc ghi nhật ký canh tác ngoại tuyến không sóng 4G, 7 lớp chống gian lận hiện trường và phân tầng độ tin cậy.

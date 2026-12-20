@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1: Build Next.js Frontend
-FROM node:22.23.5-bookworm-slim AS builder
+FROM node:22.24.0-bookworm-slim AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/app/.next/cache \
     if [ -f /app/tsconfig.tsbuildinfo ]; then cp /app/tsconfig.tsbuildinfo /app/.next/cache/tsconfig.tsbuildinfo && rm -f /app/tsconfig.tsbuildinfo; fi
 
 # Stage 2: Production Runner (Standalone)
-FROM node:22.23.5-bookworm-slim AS runner
+FROM node:22.24.0-bookworm-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production

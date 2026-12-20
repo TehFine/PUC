@@ -196,12 +196,12 @@ failures = []
 # 3.1 Kiem tra phien ban Node giua .nvmrc va hai Dockerfile
 nvmrc_path = os.path.join(root, ".nvmrc")
 if os.path.exists(nvmrc_path):
-    nvm_major = re.sub(r"[^0-9].*$", "", open(nvmrc_path, encoding="utf-8").read().strip().lstrip("v"))
+    node_version = open(nvmrc_path, encoding="utf-8").read().strip().lstrip("v")
     for rel_df in ("backend/Dockerfile", "frontend/Dockerfile"):
         df_text = open(os.path.join(root, rel_df), encoding="utf-8").read()
-        for m in re.finditer(r"^FROM\s+node:(\d+)", df_text, flags=re.MULTILINE):
-            if nvm_major and m.group(1) != nvm_major:
-                failures.append(f"{rel_df} dung node:{m.group(1)} lech voi .nvmrc (Node {nvm_major})")
+        versions = re.findall(r"^FROM\s+node:([\d.]+)", df_text, flags=re.MULTILINE)
+        if not versions or any(v != node_version for v in versions):
+            failures.append(f"{rel_df} dung Node {versions} lech voi .nvmrc (Node {node_version})")
 
 # 3.2 Kiem tra package.json khop package-lock.json (tranh gay RUN npm ci tren VPS)
 for sub in ("backend", "frontend"):
@@ -397,6 +397,9 @@ for ng_rel in ("nginx/default.conf", "nginx/https.conf.template"):
         failures.append(f"{ng_rel} thieu upstream http://backend:4000 hoac http://frontend:3000 khop docker-compose.prod.yml")
     if "proxy_buffering off;" not in ng_text or "notifications/stream" not in ng_text:
         failures.append(f"{ng_rel} thieu cau hinh tat dem (proxy_buffering off) cho luong SSE thoi gian thuc")
+    for block in re.findall(r"location\s+[^{]+\{([^}]*)\}", stripped):
+        if "proxy_pass " in block and "proxy_set_header X-Forwarded-For $remote_addr;" not in block:
+            failures.append(f"{ng_rel} thieu ghi de X-Forwarded-For tai mot location proxy")
 
 if failures:
     for msg in failures:

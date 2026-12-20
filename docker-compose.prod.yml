@@ -24,6 +24,8 @@ services:
       dockerfile: Dockerfile
     container_name: puc-backend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       db:
         condition: service_healthy
@@ -53,6 +55,8 @@ services:
         API_URL: http://backend:4000
     container_name: puc-frontend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - backend
     environment:
@@ -63,9 +67,11 @@ services:
       - "3000"
 
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.30.9-alpine@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     container_name: puc-nginx
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     depends_on:
       - frontend
       - backend
@@ -86,6 +92,8 @@ services:
     image: certbot/certbot:latest
     container_name: puc-certbot
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     volumes:
       - puc-certbot-conf:/etc/letsencrypt
       - puc-certbot-www:/var/www/certbot

@@ -25,6 +25,8 @@ STOPPED_FLAG_PATH = os.path.join(ROOT_DIR, ".stopped_by_bot")
 REBOOTED_FLAG_PATH = os.path.join(ROOT_DIR, ".rebooted_by_bot")
 
 CONFIRM_TTL_SECONDS = 90
+MAX_CONFIRM_ATTEMPTS = 3
+RESTRICTED_BOT_ROLES = {"admin", "htx_head", "htx_deputy"}
 
 CONTAINER_MAP = {
     "": "puc-backend",
@@ -165,6 +167,55 @@ async function main() {
         fullName: existing.full_name,
         oldRole: existing.role,
         role,
+      }));
+      return;
+    }
+
+    if (op === "reset_password") {
+      if (!existing) {
+        await client.query("ROLLBACK");
+        console.log(JSON.stringify({
+          ok: false,
+          error: `Chưa tìm thấy tài khoản "${username}".`,
+        }));
+        return;
+      }
+      const normPw = rawPassword.normalize("NFC");
+      if (!normPw || Buffer.byteLength(normPw, "utf8") > 72) {
+        await client.query("ROLLBACK");
+        console.log(JSON.stringify({ ok: false, error: "Mật khẩu phải từ 1 đến 72 byte UTF-8." }));
+        return;
+      }
+      const pwHash = await bcrypt.hash(normPw, 12);
+      await client.query(
+        `UPDATE users
+         SET password_hash = $1,
+             status = 'active',
+             failed_login_count = 0,
+             locked_until = NULL,
+             two_factor_failed_count = 0,
+             token_version = token_version + 1,
+             credential_reset_at = now(),
+             updated_at = now()
+         WHERE id = $2`,
+        [pwHash, existing.id],
+      );
+      await client.query(
+        "UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL",
+        [existing.id],
+      );
+      await client.query(
+        `INSERT INTO audit_logs (user_id, user_name, ip, action, object, detail)
+         VALUES ($1, 'Quản trị qua Telegram', '127.0.0.1', 'Đặt lại mật khẩu qua Telegram', $2, $3)`,
+        [existing.id, existing.username, `Đặt lại mật khẩu và thu hồi phiên cũ cho ${existing.full_name} (${existing.role})`],
+      );
+      await client.query("COMMIT");
+      console.log(JSON.stringify({
+        ok: true,
+        mode: "password_reset",
+        username: existing.username,
+        fullName: existing.full_name,
+        role: existing.role,
       }));
       return;
     }
@@ -573,12 +624,19 @@ def sanitize_output(text, max_len=3000):
 
 def run_account_mutation(op, username, role, password="", full_name=""):
     env_args = [
-        "-e", f"PUC_OP={op}",
-        "-e", f"PUC_USERNAME={username}",
-        "-e", f"PUC_ROLE={role}",
-        "-e", f"PUC_PASSWORD={password}",
-        "-e", f"PUC_FULLNAME={full_name}",
+        "-e", "PUC_OP",
+        "-e", "PUC_USERNAME",
+        "-e", "PUC_ROLE",
+        "-e", "PUC_PASSWORD",
+        "-e", "PUC_FULLNAME",
     ]
+    secret_env = {
+        "PUC_OP": op,
+        "PUC_USERNAME": username,
+        "PUC_ROLE": role,
+        "PUC_PASSWORD": password,
+        "PUC_FULLNAME": full_name,
+    }
     rc_run, running_out, _ = run_cmd(
         ["/usr/bin/docker", "inspect", "-f", "{{.State.Running}}", "puc-backend"],
         timeout=5,
@@ -587,6 +645,7 @@ def run_account_mutation(op, username, role, password="", full_name=""):
         rc, out, err = run_cmd(
             ["/usr/bin/docker", "exec", "-i"] + env_args + ["puc-backend", "node", "-"],
             timeout=25,
+            extra_env=secret_env,
             input_text=ACCOUNT_MUTATION_NODE_SCRIPT,
         )
     else:
@@ -594,6 +653,7 @@ def run_account_mutation(op, username, role, password="", full_name=""):
         rc, out, err = run_compose(
             ["run", "--rm", "--no-deps", "-T"] + env_args + ["backend", "node", "-"],
             timeout=45,
+            extra_env=secret_env,
             input_text=ACCOUNT_MUTATION_NODE_SCRIPT,
         )
 
@@ -880,6 +940,7 @@ def make_pending_confirmation(kind, summary, payload):
         "summary": summary,
         "payload": payload,
         "expires_at": expires_at,
+        "attempts": 0,
     }, prompt
 
 
@@ -903,6 +964,28 @@ def execute_confirmed_action(token, chat_id, action):
             f"- Vai trò trước đó: {old_label}\n"
             f"- Vai trò mới: {r_label} ({res['role']})\n"
             "- Đã mở khóa và làm mới phiên đăng nhập.",
+        )
+        return
+
+    if kind == "reset_password":
+        res = run_account_mutation(
+            "reset_password",
+            payload["username"],
+            "",
+            payload["password"],
+        )
+        if not res.get("ok"):
+            send_msg(token, chat_id, f"[LỖI ĐẶT LẠI MẬT KHẨU] {res.get('error', 'Lỗi không xác định')}")
+            return
+        r_label = VALID_ROLES.get(res.get("role", ""), res.get("role", ""))
+        send_msg(
+            token,
+            chat_id,
+            "[ĐÃ ĐẶT LẠI MẬT KHẨU AN TOÀN]\n"
+            f"- Tên đăng nhập: {res['username']}\n"
+            f"- Họ và tên: {res.get('fullName', '')}\n"
+            f"- Vai trò giữ nguyên: {r_label} ({res.get('role', '')})\n"
+            "- Đã thu hồi toàn bộ phiên cũ và băm mật khẩu mới an toàn.",
         )
         return
 
@@ -1045,8 +1128,9 @@ def handle_help():
         "",
         "2. Phân quyền và tài khoản:",
         "/roles - Xem danh sách mã vai trò và tài khoản cán bộ hiện có",
-        "/role <sđt> <vai_trò> - Đổi vai trò và mở khóa tài khoản",
-        "/adduser <sđt> <vai_trò> <mật_khẩu> <họ_tên> - Tạo mới hoặc đặt lại mật khẩu, vai trò (tự xóa tin nhắn mật khẩu)",
+        "/resetpass <sđt> <mật_khẩu_mới> - Đặt lại mật khẩu tài khoản hiện có (tự xóa tin nhắn mật khẩu)",
+        "/role <sđt> <vai_trò> - Đổi vai trò và mở khóa tài khoản nghiệp vụ",
+        "/adduser <sđt> <vai_trò> <mật_khẩu> <họ_tên> - Tạo mới hoặc cập nhật tài khoản nghiệp vụ (tự xóa tin nhắn mật khẩu)",
         "",
         "3. Điều khiển nguồn và đồng bộ CSDL:",
         "/backup - Sao lưu CSDL ngay lập tức",
@@ -1067,6 +1151,7 @@ def register_menu(token):
         {"command": "docker", "description": "Xem trạng thái và RAM các container"},
         {"command": "db", "description": "Thống kê dữ liệu thực tế trong CSDL"},
         {"command": "roles", "description": "Xem mã vai trò và danh sách cán bộ"},
+        {"command": "resetpass", "description": "Đặt lại MK: /resetpass <sđt> <mk_mới>"},
         {"command": "role", "description": "Đổi vai trò: /role <sđt> <vai_trò>"},
         {"command": "adduser", "description": "Tạo/đặt lại TK: /adduser <sđt> <role> <mk> <tên>"},
         {"command": "sync", "description": "Đồng bộ dữ liệu từ Supabase sang VPS"},
@@ -1160,7 +1245,14 @@ def main():
 
     conf = load_tg_conf()
     token = conf.get("TG_BOT_TOKEN", "")
-    allowed_chat = str(conf.get("TG_CHAT_ID", ""))
+    allowed_chat = str(conf.get("TG_CHAT_ID", "")).strip()
+    allow_group_chat = conf.get("TG_ALLOW_GROUP_CHAT", "").strip() == "1"
+    allow_priv_provision = conf.get("TG_ALLOW_PRIVILEGED_PROVISION", "").strip() == "1"
+    allowed_user_ids = {
+        s.strip()
+        for s in conf.get("TG_ADMIN_USER_IDS", "").split(",")
+        if s.strip()
+    }
     if not token or not allowed_chat:
         raise RuntimeError("Thiếu TG_BOT_TOKEN hoặc TG_CHAT_ID trong .env.telegram")
 
@@ -1218,8 +1310,15 @@ def main():
             for upd in res.get("result") or []:
                 offset = int(upd["update_id"]) + 1
                 msg = upd.get("message") or {}
-                chat_id = str((msg.get("chat") or {}).get("id", ""))
+                chat_obj = msg.get("chat") or {}
+                chat_id = str(chat_obj.get("id", ""))
                 if chat_id != allowed_chat:
+                    continue
+                chat_type = str(chat_obj.get("type", ""))
+                if not allow_group_chat and chat_type and chat_type != "private":
+                    continue
+                sender_id = str((msg.get("from") or {}).get("id", ""))
+                if allowed_user_ids and sender_id not in allowed_user_ids:
                     continue
                 msg_id = msg.get("message_id")
                 text = (msg.get("text") or "").strip()
@@ -1230,7 +1329,7 @@ def main():
                 arg = parts[1].lower() if len(parts) > 1 else ""
 
                 # Xóa ngay lập tức các tin nhắn chứa mật khẩu hoặc chuỗi kết nối bí mật khỏi lịch sử chat Telegram
-                if cmd in ("/adduser", "/set_supabase"):
+                if cmd in ("/adduser", "/resetpass", "/set_supabase"):
                     delete_msg(token, allowed_chat, msg_id)
 
                 if cmd in ("/start", "/help"):
@@ -1342,11 +1441,46 @@ def main():
                             f"Mã vai trò '{parts[2]}' không hợp lệ. Gửi /roles để xem danh sách vai trò hỗ trợ.",
                         )
                         continue
+                    if r_key in RESTRICTED_BOT_ROLES and not allow_priv_provision:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Vì lý do an toàn phân quyền, Bot không cấp mới hoặc nâng quyền lên nhóm Lãnh đạo, Quản trị tối cao (admin, htx_head, htx_deputy). Để đặt lại mật khẩu tài khoản hiện có, hãy dùng lệnh /resetpass <số_điện_thoại> <mật_khẩu_mới>.",
+                        )
+                        continue
                     r_label = VALID_ROLES[r_key]
                     pending_confirm, prompt = make_pending_confirmation(
                         "set_role",
                         f"Đổi vai trò tài khoản {u_name} thành {r_label} ({r_key})",
                         {"username": u_name, "role": r_key},
+                    )
+                    send_msg(token, allowed_chat, prompt)
+                elif cmd == "/resetpass":
+                    sub_parts = text.split(None, 2)
+                    if len(sub_parts) < 3:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Cú pháp: /resetpass <số_điện_thoại> <mật_khẩu_mới>\n"
+                            "Ví dụ: /resetpass 0868060594 MatKhauMoiAnToan\n"
+                            "(Tin nhắn chứa mật khẩu sẽ tự động được xóa ngay lập tức).",
+                        )
+                        continue
+                    u_name = sub_parts[1].strip()
+                    pw_val = sub_parts[2].strip()
+                    if not re.match(r"^[A-Za-z0-9_.-]{3,64}$", u_name):
+                        send_msg(token, allowed_chat, "Tên đăng nhập không hợp lệ (3-64 ký tự chữ, số).")
+                        continue
+                    if not pw_val or len(pw_val.encode("utf-8")) > 72:
+                        send_msg(token, allowed_chat, "Mật khẩu phải từ 1 đến 72 byte UTF-8.")
+                        continue
+                    pending_confirm, prompt = make_pending_confirmation(
+                        "reset_password",
+                        f"Đặt lại mật khẩu cho tài khoản {u_name} [tin nhắn gốc chứa mật khẩu đã xóa]",
+                        {
+                            "username": u_name,
+                            "password": pw_val,
+                        },
                     )
                     send_msg(token, allowed_chat, prompt)
                 elif cmd == "/adduser":
@@ -1374,6 +1508,13 @@ def main():
                             f"Mã vai trò '{sub_parts[2]}' không hợp lệ. Gửi /roles để xem danh sách vai trò hỗ trợ.",
                         )
                         continue
+                    if r_key in RESTRICTED_BOT_ROLES and not allow_priv_provision:
+                        send_msg(
+                            token,
+                            allowed_chat,
+                            "Vì lý do an toàn phân quyền, Bot không cấp mới hoặc nâng quyền lên nhóm Lãnh đạo, Quản trị tối cao (admin, htx_head, htx_deputy). Để đặt lại mật khẩu tài khoản hiện có, hãy dùng lệnh /resetpass <số_điện_thoại> <mật_khẩu_mới>.",
+                        )
+                        continue
                     if len(pw_val.encode("utf-8")) > 72:
                         send_msg(token, allowed_chat, "Mật khẩu không được vượt quá 72 byte UTF-8.")
                         continue
@@ -1396,7 +1537,13 @@ def main():
                         send_msg(token, allowed_chat, "Hiện không có thao tác nào đang chờ xác nhận (hoặc mã đã hết hạn 90 giây).")
                         continue
                     if arg != pending_confirm["code"]:
-                        send_msg(token, allowed_chat, f"Mã xác nhận không khớp. Vui lòng nhập `/confirm {pending_confirm['code']}` hoặc `/cancel`.")
+                        pending_confirm["attempts"] = int(pending_confirm.get("attempts", 0)) + 1
+                        remaining = MAX_CONFIRM_ATTEMPTS - pending_confirm["attempts"]
+                        if remaining <= 0:
+                            pending_confirm = None
+                            send_msg(token, allowed_chat, "Đã hủy thao tác chờ xác nhận do nhập sai mã quá số lần quy định.")
+                        else:
+                            send_msg(token, allowed_chat, f"Mã xác nhận không khớp (còn {remaining} lần thử). Vui lòng kiểm tra lại hoặc gửi /cancel.")
                         continue
                     confirmed = pending_confirm
                     pending_confirm = None
