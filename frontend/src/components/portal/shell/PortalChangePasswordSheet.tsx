@@ -1,5 +1,6 @@
 "use client";
 
+import { PasswordVisibilityToggle } from "@/components/ui/PasswordVisibilityToggle";
 import { CancelIcon } from "@/components/ui/PublicIcon";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { api, errorMessage } from "@/lib/api-client";
@@ -93,6 +94,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           value={currentPassword}
           onChange={(e) => {
             setCurrentPassword(e.target.value);
@@ -111,6 +113,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           minLength={8}
           placeholder={t("Từ 8 ký tự chữ, số")}
           value={newPassword}
@@ -131,6 +134,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           minLength={8}
           value={confirmPassword}
           onChange={(e) => {
@@ -140,7 +144,10 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           required
         />
       </Field>
-      <label
+      <PasswordVisibilityToggle
+        checked={showPassword}
+        onChange={setShowPassword}
+        label={t("Hiện mật khẩu")}
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -152,14 +159,7 @@ function ChangePasswordForm({ onSuccess, onClose }: { onSuccess: () => void; onC
           cursor: "pointer",
           userSelect: "none",
         }}
-      >
-        <input
-          type="checkbox"
-          checked={showPassword}
-          onChange={(e) => setShowPassword(e.target.checked)}
-        />
-        <span>{t("Hiện mật khẩu")}</span>
-      </label>
+      />
       <InlineError message={error} />
       <div className="pt-form-actions">
         <button type="button" className="pt-btn pt-btn-ghost is-cancel-action" onClick={handleClose} disabled={saving}>

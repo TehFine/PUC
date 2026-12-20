@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import FormModal from "@/components/admin/catalog/FormModal";
 import { str } from "@/components/admin/catalog/form-utils";
 import { FormGrid, SelectField, TextField } from "@/components/ui/form/fields";
+import { PasswordVisibilityToggle } from "@/components/ui/PasswordVisibilityToggle";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
 import { useApiList, useMutation } from "@/hooks/use-api";
@@ -142,6 +143,7 @@ export default function AccountFormModal({
           <TextField
             label={initial ? "Mật khẩu mới" : "Mật khẩu khởi tạo"}
             type={showPassword ? "text" : "password"}
+            isPasswordField
             required={!initial}
             value={password}
             onChange={setPassword}
@@ -149,7 +151,10 @@ export default function AccountFormModal({
             autoComplete="off"
             spellCheck={false}
           />
-          <label
+          <PasswordVisibilityToggle
+            checked={showPassword}
+            onChange={setShowPassword}
+            label="Hiện mật khẩu"
             style={{
               display: "inline-flex",
               alignItems: "center",
@@ -160,14 +165,7 @@ export default function AccountFormModal({
               cursor: "pointer",
               userSelect: "none",
             }}
-          >
-            <input
-              type="checkbox"
-              checked={showPassword}
-              onChange={(e) => setShowPassword(e.target.checked)}
-            />
-            <span>Hiện mật khẩu</span>
-          </label>
+          />
         </div>
         <SelectField
           label="Vai trò"

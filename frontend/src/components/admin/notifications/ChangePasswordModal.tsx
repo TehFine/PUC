@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { BusyButton, InlineError } from "@/components/portal/shared/controls";
 import { Field, Sheet, useSheetClose } from "@/components/portal/ui";
+import { PasswordVisibilityToggle } from "@/components/ui/PasswordVisibilityToggle";
 import { CancelIcon, SaveIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api, errorMessage } from "@/lib/api-client";
@@ -80,6 +81,7 @@ function ChangePasswordFormContent({
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           value={currentPassword}
           onChange={(e) => {
             setCurrentPassword(e.target.value);
@@ -98,6 +100,7 @@ function ChangePasswordFormContent({
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           minLength={8}
           placeholder="Tối thiểu 8 ký tự, gồm chữ và số"
           value={newPassword}
@@ -118,6 +121,7 @@ function ChangePasswordFormContent({
           autoCapitalize="off"
           data-lpignore="true"
           data-1p-ignore="true"
+          data-password-field="true"
           minLength={8}
           value={confirmPassword}
           onChange={(e) => {
@@ -127,7 +131,10 @@ function ChangePasswordFormContent({
           required
         />
       </Field>
-      <label
+      <PasswordVisibilityToggle
+        checked={showPassword}
+        onChange={setShowPassword}
+        label="Hiện mật khẩu"
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -137,14 +144,7 @@ function ChangePasswordFormContent({
           cursor: "pointer",
           userSelect: "none",
         }}
-      >
-        <input
-          type="checkbox"
-          checked={showPassword}
-          onChange={(e) => setShowPassword(e.target.checked)}
-        />
-        <span>Hiện mật khẩu</span>
-      </label>
+      />
       <InlineError message={error} />
       <div className="pt-form-actions">
         <button type="button" className="pt-btn pt-btn-ghost is-cancel-action" onClick={sheetClose ?? onClose} disabled={saving}>

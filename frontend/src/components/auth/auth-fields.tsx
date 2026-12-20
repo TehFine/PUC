@@ -1,6 +1,7 @@
 "use client";
 
 import type { InputHTMLAttributes, ReactNode } from "react";
+import { PasswordVisibilityToggle } from "@/components/ui/PasswordVisibilityToggle";
 
 /** Một ô nhập có nhãn phía trên và dòng gợi ý (tùy chọn) phía dưới. */
 export function AuthField({
@@ -47,6 +48,7 @@ export function PasswordInput({
       data-lpignore="true"
       data-1p-ignore="true"
       data-form-type="other"
+      data-password-field="true"
       className={fullClass}
       type={show ? "text" : "password"}
     />
@@ -64,15 +66,14 @@ export function ShowPasswordCheck({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="auth-check" htmlFor={id}>
-      <input
-        id={id}
-        type="checkbox"
-        checked={checked}
-        onChange={(event) => onChange(event.target.checked)}
-      />
-      Hiện mật khẩu
-    </label>
+    <PasswordVisibilityToggle
+      id={id}
+      className="auth-check"
+      checked={checked}
+      onChange={onChange}
+      label="Hiện mật khẩu"
+      bareText
+    />
   );
 }
 

@@ -37,6 +37,7 @@ export function TextField({
   inputMode,
   disabled,
   spellCheck,
+  isPasswordField,
   ...base
 }: BaseProps & {
   value: string;
@@ -50,9 +51,11 @@ export function TextField({
   inputMode?: "text" | "numeric" | "decimal" | "tel";
   disabled?: boolean;
   spellCheck?: boolean;
+  isPasswordField?: boolean;
 }) {
   const id = useId();
-  const isNoAutofill = type === "password" || autoComplete === "off";
+  const isPwd = Boolean(isPasswordField || type === "password");
+  const isNoAutofill = isPwd || autoComplete === "off";
   return (
     <Wrap id={id} {...base}>
       <input
@@ -66,13 +69,14 @@ export function TextField({
         max={max}
         disabled={disabled}
         required={base.required}
-        autoComplete={autoComplete ?? (type === "password" ? "off" : undefined)}
+        autoComplete={autoComplete ?? (isPwd ? "off" : undefined)}
         spellCheck={spellCheck ?? (isNoAutofill ? false : undefined)}
         autoCorrect={isNoAutofill ? "off" : undefined}
         autoCapitalize={isNoAutofill ? "off" : undefined}
         data-lpignore={isNoAutofill ? "true" : undefined}
         data-1p-ignore={isNoAutofill ? "true" : undefined}
         data-form-type={isNoAutofill ? "other" : undefined}
+        data-password-field={isPwd ? "true" : undefined}
         inputMode={inputMode}
         aria-invalid={base.error ? true : undefined}
         onChange={(event) => onChange(event.target.value)}

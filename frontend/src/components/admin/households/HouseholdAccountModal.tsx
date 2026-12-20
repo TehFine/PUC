@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError, Modal } from "@/components/ui/Modal";
+import { PasswordVisibilityToggle } from "@/components/ui/PasswordVisibilityToggle";
 import { CancelIcon, DoneIcon, EyeIcon, PersonIcon, RefreshIcon, UnpublishIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { api } from "@/lib/api-client";
@@ -458,6 +459,7 @@ export default function HouseholdAccountModal({
             data-lpignore="true"
             data-1p-ignore="true"
             data-form-type="other"
+            data-password-field="true"
             minLength={8}
             maxLength={64}
             aria-invalid={showPwdInvalid}
@@ -481,14 +483,12 @@ export default function HouseholdAccountModal({
               {showPwdInvalid ? passwordIssue : "Tối thiểu 8 ký tự chữ và số"}
             </span>
 
-            <label className="hh-acc-show-pwd">
-              <input
-                type="checkbox"
-                checked={showPassword}
-                onChange={(e) => setShowPassword(e.target.checked)}
-              />
-              <span>Hiện mật khẩu</span>
-            </label>
+            <PasswordVisibilityToggle
+              className="hh-acc-show-pwd"
+              checked={showPassword}
+              onChange={setShowPassword}
+              label="Hiện mật khẩu"
+            />
           </div>
         </div>
 
