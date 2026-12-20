@@ -67,10 +67,10 @@ export default function Communications() {
 
   const tabs = [
     ...(canNews
-      ? [{ id: "articles" as const, label: "Bản tin", badge: getSubBadge("news", "articles") }]
+      ? [{ id: "articles" as const, label: "Bản tin", pendingBadge: getSubBadge("news", "articles") }]
       : []),
     ...(canNotices
-      ? [{ id: "notices" as const, label: "Thông báo", badge: getSubBadge("news", "notices") }]
+      ? [{ id: "notices" as const, label: "Thông báo", pendingBadge: getSubBadge("news", "notices") }]
       : []),
   ];
 

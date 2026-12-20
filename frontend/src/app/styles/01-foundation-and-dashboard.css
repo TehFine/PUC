@@ -1362,10 +1362,10 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     height: 18px;
     padding: 0 5.5px;
     border-radius: 999px;
-    background: rgba(20, 55, 47, 0.08);
-    color: #5f6d66;
+    background: #007aff;
+    color: #ffffff;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
     text-box: trim-both cap alphabetic;
@@ -3702,7 +3702,7 @@ input[type="date"].filter-select {
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: #15803d;
+  background: #007aff;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
@@ -4405,6 +4405,11 @@ input[type="date"].filter-select {
   justify-content: center;
   box-sizing: border-box;
   flex-shrink: 0;
+}
+
+.tab-badge.is-count {
+  background: #007aff;
+  color: #ffffff;
 }
 
 

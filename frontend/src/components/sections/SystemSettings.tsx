@@ -71,14 +71,14 @@ export default function SystemSettings() {
     return () => window.removeEventListener(ADMIN_SYSTEM_TAB_EVENT, handler);
   }, [selectTab]);
 
-  const tabs: { id: Tab; label: string; badge?: number }[] = [
-    { id: "accounts", label: "Tài khoản", badge: getSubBadge("system", "accounts") },
+  const tabs: { id: Tab; label: string; pendingBadge?: number }[] = [
+    { id: "accounts", label: "Tài khoản", pendingBadge: getSubBadge("system", "accounts") },
     ...(canReadTraceRequests
       ? [
         {
           id: "trace-requests" as const,
           label: "Cấp quyền QR",
-          badge: getSubBadge("system", "trace-requests"),
+          pendingBadge: getSubBadge("system", "trace-requests"),
         },
       ]
       : []),
@@ -87,7 +87,7 @@ export default function SystemSettings() {
         {
           id: "trace-logs" as const,
           label: "Nhật ký quét QR",
-          badge: getSubBadge("system", "trace-logs"),
+          pendingBadge: getSubBadge("system", "trace-logs"),
         },
       ]
       : []),
@@ -96,12 +96,12 @@ export default function SystemSettings() {
         {
           id: "deletions" as const,
           label: "Duyệt xóa",
-          badge: getSubBadge("system", "deletions"),
+          pendingBadge: getSubBadge("system", "deletions"),
         },
       ]
       : []),
-    { id: "roles", label: "Phân quyền", badge: getSubBadge("system", "roles") },
-    { id: "audit", label: "Nhật ký", badge: getSubBadge("system", "audit") },
+    { id: "roles", label: "Phân quyền", pendingBadge: getSubBadge("system", "roles") },
+    { id: "audit", label: "Nhật ký", pendingBadge: getSubBadge("system", "audit") },
   ];
 
   return (

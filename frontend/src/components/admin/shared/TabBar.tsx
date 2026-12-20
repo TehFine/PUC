@@ -8,7 +8,9 @@ import { useAutoCenterDock } from "@/lib/dock-scroll";
 export interface TabItem<T extends string> {
   id: T;
   label: string;
+  /** Số lượng mục có bên trong tab (nền xanh #007aff, chữ trắng). */
   badge?: number | null;
+  /** Số thông báo chưa đọc hoặc mục mới cần xử lý (nền đỏ, chữ trắng). */
   pendingBadge?: number | null;
 }
 
@@ -35,7 +37,8 @@ export default function TabBar<T extends string>({
     return createPortal(
       <div className="finder-seg-pill" role="tablist" aria-label={ariaLabel}>
         {tabs.map(({ id, label, badge, pendingBadge }) => {
-          const count = pendingBadge ?? badge ?? 0;
+          const notifCount = pendingBadge ?? 0;
+          const itemCount = pendingBadge === undefined ? (badge ?? 0) : 0;
           return (
             <button
               key={id}
@@ -49,8 +52,10 @@ export default function TabBar<T extends string>({
               }}
             >
               <span>{label}</span>
-              {count > 0 ? (
-                <span className="finder-seg-badge">{count > 99 ? "99+" : count}</span>
+              {notifCount > 0 ? (
+                <span className="finder-seg-badge">{notifCount > 99 ? "99+" : notifCount}</span>
+              ) : itemCount > 0 ? (
+                <span className="finder-seg-count">{itemCount > 99 ? "99+" : itemCount}</span>
               ) : null}
             </button>
           );
@@ -63,7 +68,8 @@ export default function TabBar<T extends string>({
   return (
     <div ref={barRef} className="tab-bar" role="tablist" aria-label={ariaLabel} style={style}>
       {tabs.map(({ id, label, badge, pendingBadge }) => {
-        const count = pendingBadge ?? badge ?? 0;
+        const notifCount = pendingBadge ?? 0;
+        const itemCount = pendingBadge === undefined ? (badge ?? 0) : 0;
         return (
           <button
             key={id}
@@ -77,8 +83,10 @@ export default function TabBar<T extends string>({
             }}
           >
             <span>{label}</span>
-            {count > 0 ? (
-              <span className="tab-badge">{count > 99 ? "99+" : count}</span>
+            {notifCount > 0 ? (
+              <span className="tab-badge">{notifCount > 99 ? "99+" : notifCount}</span>
+            ) : itemCount > 0 ? (
+              <span className="tab-badge is-count">{itemCount > 99 ? "99+" : itemCount}</span>
             ) : null}
           </button>
         );

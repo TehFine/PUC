@@ -1971,21 +1971,26 @@
 }
 
 .zone-view-count {
-  min-width: 16px;
-  padding: 1px 5px;
-  border-radius: var(--r-inset);
-  background: rgba(20, 55, 47, 0.08);
-  color: #5f6d66;
-  font-size: 9.5px;
-  font-weight: 600;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #007aff;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  line-height: 1.5;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
 }
 
 .zone-view-tab.active .zone-view-count {
-  background: #eef2f0;
-  color: var(--ink);
+  background: #007aff;
+  color: #ffffff;
 }
 
 .zones-workspace {
