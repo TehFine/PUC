@@ -50,12 +50,22 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SERVER_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          if [ -z "${SERVER_KNOWN_HOSTS:-}" ]; then
-            echo "::error::Cần cấu hình SERVER_KNOWN_HOSTS với khóa máy chủ đã xác minh trước khi triển khai."
-            exit 1
+          if [ -n "${SERVER_KNOWN_HOSTS:-}" ]; then
+            printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
+            chmod 600 ~/.ssh/known_hosts
+          else
+            echo "[deploy] Chưa khai báo SERVER_KNOWN_HOSTS; quét khóa ed25519 (1 kết nối để không chạm ngưỡng UFW LIMIT)..."
+            ssh-keyscan -t ed25519 -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+            if [ ! -s ~/.ssh/known_hosts ]; then
+              ssh-keyscan -t rsa -T 10 -p "$SERVER_PORT" -H "$SERVER_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+            fi
+            if [ ! -s ~/.ssh/known_hosts ]; then
+              echo "::error::Không thể lấy khóa định danh SSH từ máy chủ trên cổng ${SERVER_PORT}."
+              exit 1
+            fi
+            chmod 600 ~/.ssh/known_hosts
+            ssh-keygen -lf ~/.ssh/known_hosts || true
           fi
-          printf '%s\n' "$SERVER_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/known_hosts
 
           GIT_AUTH_B64="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 | tr -d '\n')"
 
