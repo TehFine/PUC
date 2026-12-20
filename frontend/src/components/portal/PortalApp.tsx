@@ -15,6 +15,7 @@ import {
   NOTIFICATIONS_PATH,
   peekPortalCachedData,
   portalPath,
+  revalidateNotificationsAfterDrawerOpen,
   useSharedQuery,
   warmPortalEssentialOfflineCache,
 } from "@/hooks/use-portal";
@@ -760,7 +761,7 @@ function PortalAppContent({ initialTab }: { initialTab: PortalTabId }) {
               onClick={() => {
                 setSelectedNotif(null);
                 setNotifOpen(true);
-                invalidateQueries(NOTIFICATIONS_PATH);
+                revalidateNotificationsAfterDrawerOpen(isRealtimeStreamConnected());
               }}
               aria-expanded={notifOpen}
               aria-haspopup="dialog"

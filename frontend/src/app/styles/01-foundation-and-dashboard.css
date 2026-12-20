@@ -1927,12 +1927,25 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     color: #007aff !important;
   }
 
+  /* Tạm ngắt các lớp kính mờ nền (backdrop-filter) phía sau lớp màn tối khi đang mở ngăn kéo / hộp thoại để GPU dồn toàn lực cho chuyển động 60/120fps */
+  html:has(.pt-sheet-backdrop:not(.is-closing), .modal-overlay:not(.is-closing)) .app-shell:not(.is-zones) :is(.sidebar, .finder-header-title, .finder-tool-btn, .finder-search-box),
+  html:has(.pt-sheet-backdrop:not(.is-closing), .modal-overlay:not(.is-closing)) .app-shell:not(.is-zones) .finder-slot-actions .btn:not(.btn-danger) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: #f4f5f6 !important;
+  }
+
+  html:has(.pt-sheet-backdrop:not(.is-closing), .modal-overlay:not(.is-closing)) .app-shell.is-zones :is(.sidebar::before, .finder-header-title::before, .finder-tool-btn::before) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
   .content-area {
     padding: 0 var(--admin-edge-r) calc(20px + env(safe-area-inset-bottom, 0px)) 0;
   }
 
   .news-summary-card {
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
 
   .page-header.puc-sfb-desktop-header {

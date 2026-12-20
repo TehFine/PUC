@@ -1,6 +1,6 @@
 export type PopupExitKind = "modal" | "drawer" | "sheet" | "floating-card";
 
-export const POPUP_OPEN_MS = 380;
+export const POPUP_OPEN_MS = 320;
 export const POPUP_CLOSE_EASE = "cubic-bezier(0.25, 1, 0.5, 1)";
 
 const PARTIAL_MOBILE_SHEET_SELECTOR =
@@ -19,6 +19,8 @@ const DIRECT_PANEL_SELECTOR =
 
 let lastAppliedTopState = "";
 let pendingThemeFlushRaf = 0;
+let lastTopSyncRaf = 0;
+let topSyncDoneInCurrentFrame = false;
 
 function parseCssRgba(raw: string | null | undefined): [number, number, number, number] | null {
   if (!raw || raw === "transparent") return [0, 0, 0, 0];
@@ -197,6 +199,17 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
   const body = document.body;
   if (!root || !body) return;
 
+  if (!forceFlush && topSyncDoneInCurrentFrame) {
+    return;
+  }
+  topSyncDoneInCurrentFrame = true;
+  if (!lastTopSyncRaf) {
+    lastTopSyncRaf = window.requestAnimationFrame(() => {
+      lastTopSyncRaf = 0;
+      topSyncDoneInCurrentFrame = false;
+    });
+  }
+
   const viewportW = window.innerWidth || 0;
   const basePageColor = "#ffffff";
   const mapBleedActive = isFullBleedMapActive(viewportW);
@@ -293,6 +306,22 @@ export function syncViewportTopSurfaceColor(forceFlush = false): void {
   }
 
   delete root.dataset.mapBleed;
+
+  // Trên màn hình lớn / Laptop (không ở chế độ bản đồ tràn viền): không đổi màu nền gốc <html>/<body>
+  // khi đóng mở ngăn kéo để tránh ép trình duyệt tính lại style và vẽ lại toàn bộ khung nền 1920px ở Frame 0.
+  if (viewportW >= 760 && !mapBleedActive) {
+    const wasMapBleed = lastAppliedTopState.startsWith("map-bleed:");
+    const wasNonWhite = Boolean(lastAppliedTopState && lastAppliedTopState !== basePageColor);
+    lastAppliedTopState = basePageColor;
+    if (wasMapBleed || wasNonWhite || forceFlush) {
+      applyThemeColorMetaTags(basePageColor, false);
+    }
+    if (root.dataset.topDimmed) delete root.dataset.topDimmed;
+    if (root.style.backgroundColor) root.style.removeProperty("background-color");
+    if (body.style.backgroundColor) body.style.removeProperty("background-color");
+    return;
+  }
+
   const topColor = isDimmedAtTop ? rgbToHex(r, g, b) : basePageColor;
   const wasNonWhite = Boolean(lastAppliedTopState && lastAppliedTopState !== "#ffffff");
   const stateChanged = topColor !== lastAppliedTopState;
@@ -468,6 +497,9 @@ export function attachSmoothSheetSettle(
   let settled = false;
   delete panel.dataset.closing;
   panel.dataset.animating = "true";
+  panel.style.willChange = "transform";
+  panel.style.backfaceVisibility = "hidden";
+  panel.style.setProperty("-webkit-backface-visibility", "hidden");
   syncViewportTopSurfaceColor();
 
   if (backdrop) {
@@ -487,32 +519,49 @@ export function attachSmoothSheetSettle(
       panel.dataset.dragging === "true" ||
       panel.dataset.closing === "true"
     ) {
-      syncViewportTopSurfaceColor();
+      if ((window.innerWidth || 0) < 760) {
+        syncViewportTopSurfaceColor();
+      }
       return;
     }
 
     panel.style.setProperty("animation", "none", "important");
     panel.style.transform = "";
     panel.style.willChange = "auto";
-    panel.style.backfaceVisibility = "visible";
-    panel.style.setProperty("-webkit-backface-visibility", "visible");
+    panel.style.backfaceVisibility = "";
+    panel.style.removeProperty("-webkit-backface-visibility");
 
     if (backdrop) {
       backdrop.style.setProperty("animation", "none", "important");
       backdrop.style.opacity = "1";
     }
 
-    syncViewportTopSurfaceColor();
+    if ((window.innerWidth || 0) < 760) {
+      syncViewportTopSurfaceColor();
+    }
     onSettled?.();
   };
 
   const handleAnimationEnd = (event: AnimationEvent) => {
     if (event.target !== panel) return;
+    const anim = (event as AnimationEvent & { animation?: Animation }).animation;
+    if (anim?.effect && "pseudoElement" in anim.effect && anim.effect.pseudoElement) {
+      return;
+    }
     settle();
   };
 
   panel.addEventListener("animationend", handleAnimationEnd);
-  const fallbackTimer = window.setTimeout(settle, POPUP_OPEN_MS + 360);
+  const fallbackTimer = window.setTimeout(() => {
+    if (
+      typeof panel.getAnimations === "function" &&
+      panel.getAnimations().some((anim) => anim.playState === "running")
+    ) {
+      window.setTimeout(settle, 180);
+      return;
+    }
+    settle();
+  }, POPUP_OPEN_MS + 340);
 
   return () => {
     settled = true;

@@ -83,6 +83,35 @@ function setCacheEntry(cacheKey: string, data: unknown, timestamp = Date.now()) 
   cache.set(cacheKey, { data, timestamp });
 }
 
+function areNotificationListsEqual(prev: unknown, next: unknown): boolean {
+  if (prev === next) return true;
+  if (!prev || !next || typeof prev !== "object" || typeof next !== "object") return false;
+  const a = prev as Partial<NotificationList>;
+  const b = next as Partial<NotificationList>;
+  if ((a.unread ?? 0) !== (b.unread ?? 0) || (a.read ?? 0) !== (b.read ?? 0)) return false;
+  if (!Array.isArray(a.data) || !Array.isArray(b.data) || a.data.length !== b.data.length) {
+    return false;
+  }
+  for (let i = 0; i < a.data.length; i++) {
+    const x = a.data[i];
+    const y = b.data[i];
+    if (
+      x.id !== y.id ||
+      x.readAt !== y.readAt ||
+      x.title !== y.title ||
+      x.body !== y.body ||
+      x.createdAt !== y.createdAt ||
+      x.link !== y.link ||
+      x.mediaUrl !== y.mediaUrl ||
+      x.householdAvatarUrl !== y.householdAvatarUrl ||
+      x.actorAvatarUrl !== y.actorAvatarUrl
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 function fetchShared<T>(key: string): Promise<T> {
   const cacheKey = scopedPortalKey(key);
   const running = inflight.get(cacheKey);
@@ -97,6 +126,15 @@ function fetchShared<T>(key: string): Promise<T> {
         scopedPortalKey(key) === cacheKey &&
         getKeyEpoch(cacheKey) === startGen
       ) {
+        const prevEntry = cache.get(cacheKey);
+        if (
+          key === NOTIFICATIONS_PATH &&
+          prevEntry !== undefined &&
+          areNotificationListsEqual(prevEntry.data, result)
+        ) {
+          prevEntry.timestamp = Date.now();
+          return prevEntry.data as T;
+        }
         setCacheEntry(cacheKey, result);
         void saveOfflineReadSnapshot(key, result);
         if (key === "/portal/overview" && result && typeof result === "object") {
@@ -193,6 +231,36 @@ export type PortalKey =
 
 export const portalPath = (key: PortalKey) => `/portal/${key}`;
 export const NOTIFICATIONS_PATH = "/notifications";
+
+let deferredNotifRefreshTimer: number | null = null;
+
+/**
+ * Đối chiếu thông báo sau khi ngăn kéo đã trượt mở êm hoàn toàn:
+ * - Nếu chưa có dữ liệu đệm nào -> tải ngay để không chờ trống.
+ * - Nếu kênh SSE thời gian thực đang nối thông và bộ nhớ đệm vừa cập nhật (< 20 giây) -> không cần gọi mạng lặp lại.
+ * - Các trường hợp còn lại -> dời việc gọi API & ghi IndexedDB sang sau khi hoạt ảnh mở ngăn kéo kết thúc (~360ms),
+ *   tránh tranh chấp luồng chính làm khựng khung hình lúc đang trượt.
+ */
+export function revalidateNotificationsAfterDrawerOpen(isSseConnected: boolean): void {
+  if (typeof window === "undefined") return;
+  const cacheKey = scopedPortalKey(NOTIFICATIONS_PATH);
+  const existing = cache.get(cacheKey);
+  if (!existing) {
+    invalidateQueries(NOTIFICATIONS_PATH);
+    return;
+  }
+  const ageMs = existing.timestamp > 0 ? Date.now() - existing.timestamp : Number.POSITIVE_INFINITY;
+  if (ageMs < (isSseConnected ? 20_000 : 5_000)) {
+    return;
+  }
+  if (deferredNotifRefreshTimer !== null) {
+    window.clearTimeout(deferredNotifRefreshTimer);
+  }
+  deferredNotifRefreshTimer = window.setTimeout(() => {
+    deferredNotifRefreshTimer = null;
+    invalidateQueries(NOTIFICATIONS_PATH);
+  }, 360);
+}
 
 /** Chèn tức thì (0ms) thông báo vừa nhận qua SSE vào đầu bộ nhớ đệm để thẻ thông báo đang mở hiển thị ngay lập tức không cần đợi vòng HTTP. */
 export function prependRealtimeNotification(item: NotificationItem): void {
@@ -302,6 +370,10 @@ registerOfflinePortalInvalidator((keys) => {
 /** Xóa toàn bộ bộ nhớ đệm cổng hộ dân khi đăng xuất, hết phiên hoặc đổi tài khoản. */
 export function clearPortalQueryCache(mode: "logout" | "scope" = "scope"): void {
   portalAuthEpoch += 1;
+  if (deferredNotifRefreshTimer !== null && typeof window !== "undefined") {
+    window.clearTimeout(deferredNotifRefreshTimer);
+    deferredNotifRefreshTimer = null;
+  }
   cache.clear();
   inflight.clear();
   keyEpoch.clear();
@@ -353,7 +425,7 @@ export function useSharedQuery<T>(key: string | null) {
           return;
         }
         setData((prev) =>
-          key === NOTIFICATIONS_PATH && prev !== null && JSON.stringify(prev) === JSON.stringify(result)
+          prev === result || (key === NOTIFICATIONS_PATH && areNotificationListsEqual(prev, result))
             ? prev
             : result,
         );
@@ -402,7 +474,7 @@ export function useSharedQuery<T>(key: string | null) {
         .then((result) => {
           if (!active || scopedPortalKey(key) !== cacheKey || getKeyEpoch(cacheKey) !== mountGen) return;
           setData((prev) =>
-            key === NOTIFICATIONS_PATH && prev !== null && JSON.stringify(prev) === JSON.stringify(result)
+            prev === result || (key === NOTIFICATIONS_PATH && areNotificationListsEqual(prev, result))
               ? prev
               : result,
           );

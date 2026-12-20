@@ -1,6 +1,6 @@
 "use client";
 
-import { type KeyboardEvent, useState } from "react";
+import { type KeyboardEvent, memo, useState } from "react";
 import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
 import { PublicIcon } from "@/components/ui/PublicIcon";
 import { getZoneColor } from "@/components/zones/zone-data";
@@ -362,7 +362,7 @@ export function NotificationDetailMedia({ mediaUrl }: { mediaUrl?: string | null
   );
 }
 
-export function NotificationFeedRow({
+export const NotificationFeedRow = memo(function NotificationFeedRow({
   as = "button",
   presentation,
   timeLabel,
@@ -486,5 +486,5 @@ export function NotificationFeedRow({
       {innerContent}
     </button>
   );
-}
+});
 

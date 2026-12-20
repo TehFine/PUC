@@ -47,7 +47,7 @@ export function createAppleSpring(options: {
 const SPRING_PRESS_ICON = spring({ bounce: 0.34, duration: 330 });
 const SPRING_PRESS_BTN = spring({ bounce: 0.28, duration: 310 });
 const SPRING_PRESS_CARD = spring({ bounce: 0.2, duration: 320 });
-const SPRING_SHEET_OPEN = createAppleSpring({ bounce: 0.12, duration: 390 });
+const SPRING_SHEET_OPEN = createAppleSpring({ bounce: 0, duration: 320 });
 const SPRING_ALERT_OPEN = createAppleSpring({ bounce: 0.26, duration: 275 });
 const SPRING_POPOVER_OPEN = createAppleSpring({ bounce: 0.24, duration: 250 });
 const SPRING_DEFAULT_REBOUND = createAppleSpring({ bounce: 0.34, duration: 420 });
@@ -93,7 +93,7 @@ const TAB_HOP_SELECTOR = [
   ".sheet-tab",
   ".pt-pest-filter-chip",
   ".dash-chart-tab",
-  ".nav-item",
+  ".nav-item:not([aria-haspopup='dialog'])",
   "[role='tab']",
 ].join(", ");
 

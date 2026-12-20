@@ -753,8 +753,15 @@ export function useDialogKeyboardViewport(
       }, 180);
     };
 
-    syncViewport();
-    const initViewportRaf = window.requestAnimationFrame(syncViewport);
+    const isCoarsePointer =
+      typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (isCoarsePointer || isTextEntryElement(document.activeElement)) {
+      syncViewport();
+    }
+    const initViewportRaf =
+      isCoarsePointer || isTextEntryElement(document.activeElement)
+        ? window.requestAnimationFrame(syncViewport)
+        : 0;
 
     const panelResizeObserver =
       typeof ResizeObserver !== "undefined"

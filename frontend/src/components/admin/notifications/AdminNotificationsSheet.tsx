@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Bell, CheckCircle2 } from "@/components/ui/PublicIcon";
 import {
@@ -29,6 +29,7 @@ import {
   invalidateQueries,
   NOTIFICATIONS_PATH,
   optimisticMarkNotificationRead,
+  revalidateNotificationsAfterDrawerOpen,
   useSharedQuery,
 } from "@/hooks/use-portal";
 import { api } from "@/lib/api-client";
@@ -278,12 +279,16 @@ export function AdminNotificationBell({
   useRealtimeNotifications(enabled);
   const notifications = useSharedQuery<NotificationList>(enabled ? NOTIFICATIONS_PATH : null);
   const rawItems = notifications.data?.data;
-  const items = rawItems ?? [];
-  const newestNotifId = rawItems && rawItems.length > 0
-    ? rawItems.reduce((max, n) => (n.id > max ? n.id : max), 0)
-    : 0;
+  const items = useMemo(() => rawItems ?? [], [rawItems]);
+  const newestNotifId = useMemo(
+    () => (items.length > 0 ? items.reduce((max, n) => (n.id > max ? n.id : max), 0) : 0),
+    [items],
+  );
   const latestSeenNotifIdRef = useRef<number | null>(null);
-  const selectedNotif = selectedNotifId !== null ? (items.find((n) => n.id === selectedNotifId) ?? null) : null;
+  const selectedNotif = useMemo(
+    () => (selectedNotifId !== null ? (items.find((n) => n.id === selectedNotifId) ?? null) : null),
+    [items, selectedNotifId],
+  );
 
   useEffect(() => {
     if (!enabled || newestNotifId <= 0) return;
@@ -298,13 +303,54 @@ export function AdminNotificationBell({
     }
   }, [enabled, newestNotifId]);
 
-  const unreadItems = items.filter((n) => !n.readAt);
-  const readItems = items.filter((n) => Boolean(n.readAt));
+  const { unreadItems, readItems } = useMemo(() => {
+    const nextUnread: NotificationItem[] = [];
+    const nextRead: NotificationItem[] = [];
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.readAt) nextRead.push(item);
+      else nextUnread.push(item);
+    }
+    return { unreadItems: nextUnread, readItems: nextRead };
+  }, [items]);
+
   const unread =
     typeof notifications.data?.unread === "number"
       ? Math.max(unreadItems.length, notifications.data.unread)
       : unreadItems.length;
   const visibleItems = filter === "unread" ? unreadItems : readItems;
+
+  const handleSelect = useCallback(
+    (item: NotificationItem) => {
+      setSelectedNotifId(item.id);
+      if (!item.readAt) {
+        void markNotificationsReadBatch([item.id]);
+      }
+    },
+    [setSelectedNotifId],
+  );
+
+  const preparedGroups = useMemo(() => {
+    if (!open || selectedNotif !== null || visibleItems.length === 0) return [];
+    return groupNotificationsByDay(visibleItems).map((group) => ({
+      dayKey: group.dayKey,
+      heading: group.heading,
+      rows: group.items.map((item) => {
+        const meta = kindMeta(item);
+        return {
+          id: item.id,
+          timeLabel: formatTime(item.createdAt),
+          isRead: Boolean(item.readAt),
+          isSecurity: isSecurityWarningNotification(item),
+          presentation: resolveNotificationFeedPresentation(item, {
+            viewer: "admin",
+            redundantCategoryPrefix: meta.label,
+          }),
+          onSelect: () => handleSelect(item),
+        };
+      }),
+    }));
+  }, [open, selectedNotif, visibleItems, handleSelect]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -332,11 +378,9 @@ export function AdminNotificationBell({
 
   if (!enabled) return null;
 
-  const handleSelect = (item: NotificationItem) => {
-    setSelectedNotifId(item.id);
-    if (!item.readAt) {
-      void markNotificationsReadBatch([item.id]);
-    }
+  const handleOpenDrawer = () => {
+    setOpen(true);
+    revalidateNotificationsAfterDrawerOpen(isRealtimeStreamConnected());
   };
 
   const handleOpenDestination = (item: NotificationItem) => {
@@ -377,10 +421,7 @@ export function AdminNotificationBell({
           aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
           aria-expanded={open}
           aria-haspopup="dialog"
-          onClick={() => {
-            setOpen(true);
-            invalidateQueries(NOTIFICATIONS_PATH);
-          }}
+          onClick={handleOpenDrawer}
         >
           <Bell size={21} className="nav-item-icon" aria-hidden="true" />
           <span className="nav-item-label">Thông báo</span>
@@ -398,10 +439,7 @@ export function AdminNotificationBell({
           aria-label={unread > 0 ? `Thông báo (${unread} chưa đọc)` : "Thông báo"}
           aria-expanded={open}
           aria-haspopup="dialog"
-          onClick={() => {
-            setOpen(true);
-            invalidateQueries(NOTIFICATIONS_PATH);
-          }}
+          onClick={handleOpenDrawer}
         >
           <Bell size={19} />
           {unread > 0 && (
@@ -538,30 +576,22 @@ export function AdminNotificationBell({
                   </EmptyState>
                 ) : (
                   <div className="notif-ig-day-list admin-notif-day-list">
-                    {groupNotificationsByDay(visibleItems).map((group) => (
+                    {preparedGroups.map((group) => (
                       <section key={group.dayKey} className="notif-ig-day-group admin-notif-day-group" aria-label={group.heading}>
                         <div className="notif-ig-day-heading admin-notif-day-heading">{group.heading}</div>
                         <div className="notif-ig-list admin-notif-card-list">
-                          {group.items.map((item) => {
-                            const meta = kindMeta(item);
-                            const timeLabel = formatTime(item.createdAt);
-                            const presentation = resolveNotificationFeedPresentation(item, {
-                              viewer: "admin",
-                              redundantCategoryPrefix: meta.label,
-                            });
-                            return (
-                              <NotificationFeedRow
-                                key={item.id}
-                                as="button"
-                                presentation={presentation}
-                                timeLabel={timeLabel}
-                                isRead={Boolean(item.readAt)}
-                                isSecurity={isSecurityWarningNotification(item)}
-                                extraClassName="admin-notif-card"
-                                onSelect={() => handleSelect(item)}
-                              />
-                            );
-                          })}
+                          {group.rows.map((row) => (
+                            <NotificationFeedRow
+                              key={row.id}
+                              as="button"
+                              presentation={row.presentation}
+                              timeLabel={row.timeLabel}
+                              isRead={row.isRead}
+                              isSecurity={row.isSecurity}
+                              extraClassName="admin-notif-card"
+                              onSelect={row.onSelect}
+                            />
+                          ))}
                         </div>
                       </section>
                     ))}

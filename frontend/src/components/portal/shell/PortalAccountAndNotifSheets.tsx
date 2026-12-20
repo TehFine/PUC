@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { type ChangeEvent, FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AccountProfileHero } from "@/components/ui/AccountProfileHero";
 import { CancelIcon, CheckCircle2, Mail, SaveIcon } from "@/components/ui/PublicIcon";
 import { DetailArrowIcon } from "@/components/ui/DetailArrowIcon";
@@ -723,6 +723,27 @@ export function PortalNotificationsDrawerSheet({
   );
 
   const visibleNotifItems = notifFilter === "unread" ? unreadNotifItems : readNotifItems;
+  const preparedPortalGroups = useMemo(() => {
+    if (selectedNotif !== null || visibleNotifItems.length === 0) return [];
+    return groupNotificationsByDay(visibleNotifItems, lang).map((group) => ({
+      dayKey: group.dayKey,
+      heading: group.heading,
+      rows: group.items.map((item) => {
+        const category = portalNotificationCategory(item);
+        return {
+          id: item.id,
+          timeLabel: formatTime(item.createdAt),
+          isRead: Boolean(item.readAt),
+          isSecurity: isSecurityWarningNotification(item),
+          presentation: resolveNotificationFeedPresentation(item, {
+            viewer: "portal",
+            redundantCategoryPrefix: category.label,
+          }),
+          onSelect: () => void onOpenNotifDetail(item),
+        };
+      }),
+    }));
+  }, [selectedNotif, visibleNotifItems, lang, onOpenNotifDetail]);
   const selectedActionLabel = selectedNotif ? resolvePortalActionLabel(selectedNotif) : null;
   const selectedCategory = selectedNotif ? portalNotificationCategory(selectedNotif) : null;
   const selectedPresentation = selectedNotif
@@ -879,35 +900,26 @@ export function PortalNotificationsDrawerSheet({
             </EmptyState>
           )}
 
-          {visibleNotifItems.length > 0 && (
+          {preparedPortalGroups.length > 0 && (
             <div className="notif-ig-day-list pt-notif-day-list">
-              {groupNotificationsByDay(visibleNotifItems, lang).map((group) => (
+              {preparedPortalGroups.map((group) => (
                 <section key={group.dayKey} className="notif-ig-day-group pt-notif-day-group" aria-label={group.heading}>
                   <div className="notif-ig-day-heading pt-notif-day-heading" data-no-translate="true">
                     {group.heading}
                   </div>
                   <ul className="notif-ig-list pt-notif-list">
-                    {group.items.map((item) => {
-                      const timeLabel = formatTime(item.createdAt);
-                      const isSecurity = isSecurityWarningNotification(item);
-                      const category = portalNotificationCategory(item);
-                      const presentation = resolveNotificationFeedPresentation(item, {
-                        viewer: "portal",
-                        redundantCategoryPrefix: category.label,
-                      });
-                      return (
-                        <NotificationFeedRow
-                          key={item.id}
-                          as="li"
-                          presentation={presentation}
-                          timeLabel={timeLabel}
-                          isRead={Boolean(item.readAt)}
-                          isSecurity={isSecurity}
-                          extraClassName="pt-notif-item"
-                          onSelect={() => void onOpenNotifDetail(item)}
-                        />
-                      );
-                    })}
+                    {group.rows.map((row) => (
+                      <NotificationFeedRow
+                        key={row.id}
+                        as="li"
+                        presentation={row.presentation}
+                        timeLabel={row.timeLabel}
+                        isRead={row.isRead}
+                        isSecurity={row.isSecurity}
+                        extraClassName="pt-notif-item"
+                        onSelect={row.onSelect}
+                      />
+                    ))}
                   </ul>
                 </section>
               ))}

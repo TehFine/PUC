@@ -2124,9 +2124,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
     border: none !important;
     border-radius: var(--r-lg) 0 0 var(--r-lg) !important;
     overflow: hidden !important;
-    background: rgba(255, 255, 255, 0.996) !important;
-    box-shadow: -16px 0 48px rgba(15, 23, 42, 0.16), -1px 0 0 rgba(15, 23, 42, 0.06) !important;
-    animation: pt-sheet-slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    contain: layout paint style;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: #ffffff !important;
+    box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12), -1px 0 0 rgba(15, 23, 42, 0.06) !important;
+    animation: pt-sheet-slide-up 0.32s cubic-bezier(0.32, 0.72, 0, 1) both;
   }
 
   .modal.pt-sheet.is-drawer .modal-header {

@@ -3345,6 +3345,22 @@ body.pt-body .offline-sync-bar.is-queued {
   background: #ffffff !important;
 }
 
+.pt-notif-sheet {
+  contain: layout paint style;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pt-notif-sheet[data-animating="true"],
+.pt-notif-sheet[data-closing="true"] {
+  will-change: transform;
+}
+
+.pt-notif-sheet>.pt-sheet-body {
+  contain: content;
+  overscroll-behavior: contain;
+}
+
 @media screen and (min-width: 760px) {
 
   .pt-sheet.is-drawer.pt-notif-sheet,
