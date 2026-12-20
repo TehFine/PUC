@@ -2,15 +2,12 @@
 
 import {
   useCallback,
-  useEffect,
   useLayoutEffect,
   useRef,
   type CSSProperties,
   type ReactNode,
 } from "react";
 import { isKeyboardModalityActive } from "@/lib/popup-motion";
-
-const PASSWORD_FIELD_SELECTOR = 'input[data-password-field="true"]:not(:disabled)';
 
 interface PasswordCaretSnapshot {
   el: HTMLInputElement;
@@ -62,10 +59,11 @@ function resolvePasswordScope(anchor: HTMLElement | null): HTMLElement | null {
 }
 
 /**
- * Nút tích "Hiện mật khẩu" dùng chung toàn hệ thống:
- * Khi bấm bằng chuột, bàn di hoặc chạm cảm ứng, giữ nguyên tiêu điểm và đúng vị trí con trỏ nhấp nháy
- * trong ô mật khẩu đang nhập (hoặc đặt con trỏ vào ô mật khẩu đầu tiên nếu chưa chọn ô nào),
- * giúp người dùng gõ tiếp ngay lập tức mà không cần bấm lại vào ô nhập.
+ * Nút tích "Hiện mật khẩu" dùng chung toàn hệ thống với đúng 2 tình huống tự nhiên:
+ * 1. Người dùng ĐANG đặt con trỏ nhập trong một ô mật khẩu: giữ nguyên tiêu điểm và đúng vị trí con trỏ
+ *    ở ngay ô đó sau khi đổi ẩn/hiện để gõ tiếp liền mạch mà không phải bấm lại.
+ * 2. Người dùng CHƯA đặt con trỏ vào ô mật khẩu (chỉ bấm xem mật khẩu): chỉ đổi hiển thị mật khẩu,
+ *    tuyệt đối không tự bật con trỏ nhấp nháy hay bàn phím ảo trong ô mật khẩu.
  */
 export function PasswordVisibilityToggle({
   id,
@@ -85,42 +83,12 @@ export function PasswordVisibilityToggle({
   bareText?: boolean;
 }) {
   const labelRef = useRef<HTMLLabelElement>(null);
-  const lastCaretRef = useRef<PasswordCaretSnapshot | null>(null);
-  const pendingCaretRef = useRef<PasswordCaretSnapshot | null>(null);
+  const gestureCaretRef = useRef<PasswordCaretSnapshot | null>(null);
+  const layoutCaretRef = useRef<PasswordCaretSnapshot | null>(null);
+  const capturedAtRef = useRef(0);
   const pointerActiveRef = useRef(false);
 
-  useEffect(() => {
-    const scope = resolvePasswordScope(labelRef.current);
-    if (!scope) return;
-
-    const recordFromTarget = (target: EventTarget | null) => {
-      if (!(target instanceof HTMLInputElement)) return;
-      if (target.dataset.passwordField !== "true" || target.disabled) return;
-      if (!scope.contains(target)) return;
-      lastCaretRef.current = readInputCaret(target);
-    };
-
-    const onFocusIn = (e: FocusEvent) => recordFromTarget(e.target);
-    const onCaretEvent = (e: Event) => recordFromTarget(e.target);
-
-    scope.addEventListener("focusin", onFocusIn);
-    scope.addEventListener("keyup", onCaretEvent);
-    scope.addEventListener("mouseup", onCaretEvent);
-    scope.addEventListener("touchend", onCaretEvent, { passive: true });
-    scope.addEventListener("input", onCaretEvent);
-    scope.addEventListener("select", onCaretEvent);
-
-    return () => {
-      scope.removeEventListener("focusin", onFocusIn);
-      scope.removeEventListener("keyup", onCaretEvent);
-      scope.removeEventListener("mouseup", onCaretEvent);
-      scope.removeEventListener("touchend", onCaretEvent);
-      scope.removeEventListener("input", onCaretEvent);
-      scope.removeEventListener("select", onCaretEvent);
-    };
-  }, []);
-
-  const captureTargetSnapshot = useCallback((): PasswordCaretSnapshot | null => {
+  const captureActivePasswordSnapshot = useCallback((): PasswordCaretSnapshot | null => {
     const scope = resolvePasswordScope(labelRef.current);
     if (!scope) return null;
 
@@ -131,34 +99,26 @@ export function PasswordVisibilityToggle({
       !active.disabled &&
       scope.contains(active)
     ) {
-      const snap = readInputCaret(active);
-      lastCaretRef.current = snap;
-      return snap;
-    }
-
-    const last = lastCaretRef.current;
-    if (last && last.el.isConnected && !last.el.disabled && scope.contains(last.el)) {
-      const len = last.el.value.length;
-      return {
-        el: last.el,
-        start: Math.min(last.start, len),
-        end: Math.min(last.end, len),
-      };
-    }
-
-    const first = scope.querySelector<HTMLInputElement>(PASSWORD_FIELD_SELECTOR);
-    if (first) {
-      const len = first.value.length;
-      return { el: first, start: len, end: len };
+      return readInputCaret(active);
     }
 
     return null;
   }, []);
 
+  const handleGestureStart = useCallback(() => {
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    pointerActiveRef.current = true;
+    if (now - capturedAtRef.current < 80) {
+      return;
+    }
+    capturedAtRef.current = now;
+    gestureCaretRef.current = captureActivePasswordSnapshot();
+  }, [captureActivePasswordSnapshot]);
+
   useLayoutEffect(() => {
-    const pending = pendingCaretRef.current;
+    const pending = layoutCaretRef.current;
     if (!pending) return;
-    pendingCaretRef.current = null;
+    layoutCaretRef.current = null;
     restorePasswordCaret(pending);
 
     const rafId = window.requestAnimationFrame(() => {
@@ -175,18 +135,10 @@ export function PasswordVisibilityToggle({
       className={className}
       htmlFor={id}
       style={style}
-      onPointerDownCapture={() => {
-        pointerActiveRef.current = true;
-        pendingCaretRef.current = captureTargetSnapshot();
-      }}
-      onTouchStartCapture={() => {
-        pointerActiveRef.current = true;
-        if (!pendingCaretRef.current) {
-          pendingCaretRef.current = captureTargetSnapshot();
-        }
-      }}
+      onPointerDownCapture={handleGestureStart}
+      onTouchStartCapture={handleGestureStart}
       onMouseDown={(event) => {
-        // Ngăn trình duyệt chuyển focus sang ô checkbox khi bấm chuột / trackpad
+        // Ngăn trình duyệt chuyển focus khỏi ô đang gõ (hoặc nhảy focus vào ô checkbox) khi bấm chuột / bàn di
         event.preventDefault();
       }}
     >
@@ -195,15 +147,21 @@ export function PasswordVisibilityToggle({
         type="checkbox"
         checked={checked}
         onChange={(event) => {
-          const shouldKeepInputFocus = pointerActiveRef.current || !isKeyboardModalityActive();
+          const wasPointer = pointerActiveRef.current;
           pointerActiveRef.current = false;
-          const targetSnap = shouldKeepInputFocus
-            ? (pendingCaretRef.current ?? captureTargetSnapshot())
-            : null;
-          pendingCaretRef.current = targetSnap;
+          capturedAtRef.current = 0;
+
+          const targetSnap =
+            wasPointer || !isKeyboardModalityActive() ? gestureCaretRef.current : null;
+          gestureCaretRef.current = null;
+          layoutCaretRef.current = targetSnap;
+
           onChange(event.target.checked);
+
           if (targetSnap) {
             restorePasswordCaret(targetSnap);
+          } else if (wasPointer && document.activeElement === event.currentTarget) {
+            event.currentTarget.blur();
           }
         }}
       />
@@ -211,4 +169,3 @@ export function PasswordVisibilityToggle({
     </label>
   );
 }
-
