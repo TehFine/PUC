@@ -21,50 +21,8 @@
   z-index: 0;
 }
 
-.plotmap-shell.is-immersive-fullscreen,
-.plotmap-shell:fullscreen,
-.plotmap-shell:-webkit-full-screen {
-  position: fixed !important;
-  inset: 0 !important;
-  width: auto !important;
-  height: auto !important;
-  z-index: 100000 !important;
-  margin: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-.plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-canvas {
-  width: 100% !important;
-  height: 100% !important;
-  min-height: 100% !important;
-}
-
-.plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-mode-stack {
-  top: auto !important;
-  right: max(14px, env(safe-area-inset-right, 14px)) !important;
-  bottom: calc(max(14px, env(safe-area-inset-bottom, 14px)) + 50px) !important;
-}
-
-.plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .plotmap-zoom {
-  top: auto !important;
-  right: max(14px, env(safe-area-inset-right, 14px)) !important;
-  bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
-}
-
-.plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) .leaflet-bottom.leaflet-left {
-  left: max(14px, env(safe-area-inset-left, 14px)) !important;
-  bottom: max(14px, env(safe-area-inset-bottom, 14px)) !important;
-}
-
-@media (min-width: 901px) {
-  .plotmap-shell:is(.is-immersive-fullscreen, :fullscreen, :-webkit-full-screen) :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
-    top: max(14px, env(safe-area-inset-top, 14px)) !important;
-    right: max(14px, env(safe-area-inset-right, 14px)) !important;
-    max-height: calc(100vh - 182px) !important;
-    max-height: calc(var(--app-vh, 100dvh) - 182px) !important;
-  }
+.plotmap-bottom-dock {
+  display: contents;
 }
 
 .plotmap-shell.drawing .leaflet-container {
@@ -754,17 +712,19 @@
 
 .plotmap-hint-edit-tools .btn.btn-danger,
 .plotmap-hint-subtools .btn.btn-danger {
+  background: transparent !important;
   border: none !important;
   outline: none !important;
-  box-shadow: 0 2px 6px rgba(254, 58, 62, 0.24),
-    0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+  color: #dc2626 !important;
+  box-shadow: none !important;
 }
 
 .plotmap-hint-edit-tools .btn.btn-danger:hover:not(:disabled),
 .plotmap-hint-subtools .btn.btn-danger:hover:not(:disabled) {
+  background: transparent !important;
   border: none !important;
-  box-shadow: 0 3px 9px rgba(254, 58, 62, 0.32),
-    0 6px 14px -2px rgba(15, 23, 42, 0.1) !important;
+  color: #b91c1c !important;
+  box-shadow: none !important;
 }
 
 .plotmap-hint-edit-tools .btn,
@@ -2446,11 +2406,14 @@
 }
 
 @media (min-width: 901px) {
+  .app-shell.is-zones {
+    --zones-col-w: 336px;
+  }
+
   .app-shell.is-zones:has(.zones-map-area) {
     --zones-edge-x: 20px;
     --zones-edge-b: 12px;
     --zones-dock-gap: 10px;
-    --zones-col-w: 336px;
   }
 
   .app-shell.is-zones:has(.zones-map-area) .app-header {
@@ -2461,17 +2424,33 @@
     max-width: none;
     margin-inline: 0;
     padding: 0 var(--zones-edge-x) var(--zones-edge-b) 0;
+    pointer-events: none;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .offline-sync-bar {
+    pointer-events: auto;
   }
 
   .app-shell.is-zones:has(.zones-map-area) .zones-page {
     height: calc(100vh - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
     height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
     min-height: 0;
+    pointer-events: none;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .zones-workspace {
+    grid-template-columns: minmax(0, 1fr) var(--zones-col-w, 336px);
+    pointer-events: none;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .zones-left-col {
+    grid-column: 2;
+    pointer-events: auto;
   }
 
   .app-shell.is-zones:not(:has(.zones-map-area)) .zones-page {
-    height: calc(100vh - var(--admin-top-offset, 64px) - 54px - 20px);
-    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 54px - 20px);
+    height: calc(100vh - var(--admin-top-offset, 64px) - 20px);
+    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 20px);
     min-height: 520px;
   }
 
@@ -2493,6 +2472,7 @@
     z-index: 3;
     height: 40px;
     margin-bottom: 12px;
+    justify-content: flex-end;
     /* Hàng ngang này trải hết chiều rộng và nằm trên bản đồ: không để vùng trống của nó chặn click vào thanh công cụ bản đồ */
     pointer-events: none;
   }
@@ -2534,8 +2514,9 @@
   .zones-page>.plotmap-note {
     position: relative;
     z-index: 3;
-    align-self: flex-start;
+    align-self: flex-end;
     max-width: 336px;
+    pointer-events: auto;
   }
 
   .zones-sidebar,
@@ -2600,9 +2581,10 @@
   .map-sheet-btn.is-desktop-restore {
     --dock-blur-r: var(--r-btn-lg);
     position: fixed;
-    left: var(--admin-sidebar-w, 272px);
-    bottom: var(--zones-edge-b, 12px);
-    right: auto;
+    top: var(--admin-top-offset, 64px);
+    right: var(--zones-edge-x, 20px);
+    left: auto;
+    bottom: auto;
     z-index: 645;
     isolation: isolate;
     display: inline-flex;
@@ -2653,43 +2635,50 @@
   }
 
   .zones-map-area {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
+    position: static;
     width: auto;
     height: auto;
+    pointer-events: auto;
   }
 
   .zones-map-area .plotmap-shell {
-    width: 100%;
-    height: 100vh;
-    height: -webkit-fill-available;
-    height: var(--app-vh, 100dvh);
+    position: static;
+    width: auto;
+    height: auto;
     margin: 0;
     border: 0;
     border-radius: 0;
     box-shadow: none;
+    background: transparent;
+    overflow: visible;
   }
 
   .zones-map-area .plotmap-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     width: 100%;
     height: 100vh;
     height: -webkit-fill-available;
     height: var(--app-vh, 100dvh);
     min-height: 0;
+    background: #15221c;
+  }
+
+  .zones-map-area .plotmap-shell[data-base-layer="streets"] .plotmap-canvas {
+    background: #f2f1ec;
   }
 
   .zones-map-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     width: 100%;
     height: 100vh;
     height: -webkit-fill-available;
     height: var(--app-vh, 100dvh);
     border: 0;
     border-radius: 0;
-  }
-
-  .zones-page.is-sidebar-collapsed .zones-map-area .leaflet-bottom.leaflet-left {
-    left: calc(var(--admin-sidebar-w, 272px) + 116px);
   }
 
   .zones-map-area .map-tool {
@@ -2698,20 +2687,42 @@
     font-size: 12.5px;
   }
 
+  .zones-map-area .plotmap-bottom-dock {
+    position: fixed;
+    right: var(--zones-edge-x, 20px);
+    bottom: var(--zones-edge-b, 12px);
+    z-index: 70;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--zones-dock-gap, 10px);
+    pointer-events: none;
+  }
+
+  .zones-map-area .plotmap-bottom-dock:has(.is-open) {
+    z-index: 120;
+  }
+
   .zones-map-area .plotmap-zoom {
     --dock-blur-r: var(--r-btn-lg);
-    right: var(--zones-edge-x, 20px);
-    bottom: var(--zones-edge-b, 16px);
+    position: relative;
+    right: auto;
+    bottom: auto;
     height: 40px;
     border-radius: var(--r-btn-lg);
     align-items: center;
     box-sizing: border-box;
+    pointer-events: auto;
   }
 
   .zones-map-area .plotmap-mode-stack {
-    right: var(--zones-edge-x, 20px);
-    bottom: calc(var(--zones-edge-b, 16px) + 40px + var(--zones-dock-gap, 10px));
+    position: relative;
+    right: auto;
+    bottom: auto;
+    flex-direction: row;
+    align-items: center;
     gap: var(--zones-dock-gap, 10px);
+    pointer-events: none;
   }
 
   .zones-map-area .plotmap-mode-btn {
@@ -2722,7 +2733,7 @@
   }
 
   .zones-map-area .leaflet-bottom.leaflet-left {
-    left: calc(var(--admin-sidebar-w, 272px) + var(--zones-col-w, 336px) + 12px);
+    left: var(--admin-sidebar-w, 272px);
     bottom: var(--zones-edge-b, 12px);
   }
 
@@ -2732,33 +2743,41 @@
 
   .zones-map-area .plotmap-panel,
   .zones-map-area .plotmap-popup {
-    top: calc(var(--admin-sidebar-inset, 12px) + env(safe-area-inset-top, 0px));
-    right: var(--zones-edge-x, 20px);
+    position: fixed;
+    z-index: 60;
+    top: calc(var(--admin-top-offset, 64px) + env(safe-area-inset-top, 0px));
+    left: var(--admin-sidebar-w, 272px);
+    right: auto;
     width: 360px;
-    max-height: calc(100vh - 184px);
-    max-height: calc(var(--app-vh, 100dvh) - 184px);
+    max-height: calc(100vh - var(--admin-top-offset, 64px) - 56px);
+    max-height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 56px);
   }
 
   .zones-map-area .plotmap-hint {
-    top: calc(var(--admin-sidebar-inset, 12px) + env(safe-area-inset-top, 0px));
-    right: var(--zones-edge-x, 20px);
-    left: auto;
+    position: fixed;
+    z-index: 60;
+    top: calc(var(--admin-top-offset, 64px) + env(safe-area-inset-top, 0px));
+    left: var(--admin-sidebar-w, 272px);
+    right: auto;
     width: 360px;
-    max-width: calc(100% - 404px);
-    max-height: calc(100vh - 192px);
-    max-height: calc(var(--app-vh, 100dvh) - 192px);
+    max-width: calc(100% - var(--admin-sidebar-w, 272px) - var(--zones-col-w, 336px) - 44px);
+    max-height: calc(100vh - var(--admin-top-offset, 64px) - 56px);
+    max-height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 56px);
     transform: none;
   }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {
-  .app-shell.is-zones:has(.zones-map-area) {
-    --zones-edge-x: 16px;
+  .app-shell.is-zones {
     --zones-col-w: 296px;
   }
 
-  .zones-workspace {
-    grid-template-columns: 296px minmax(0, 1fr);
+  .app-shell.is-zones:has(.zones-map-area) {
+    --zones-edge-x: 16px;
+  }
+
+  .app-shell.is-zones:has(.zones-map-area) .zones-workspace {
+    grid-template-columns: minmax(0, 1fr) 296px;
   }
 
   .zone-view-tabs {
@@ -2772,7 +2791,7 @@
 
   .zones-map-area :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
     width: 320px;
-    max-width: calc(100% - 344px);
+    max-width: calc(100% - var(--admin-sidebar-w, 272px) - 332px);
   }
 }
 

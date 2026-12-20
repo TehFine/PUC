@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FinderSubTabsPortal } from "@/components/admin/AdminHeaderSlots";
+import { FinderActionsPortal } from "@/components/admin/AdminHeaderSlots";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ADMIN_SHOW_PLOT_EVENT, hasPendingShowPlotCode } from "@/components/admin/shared/counts-events";
 import MapView, { type PendingPlotAction } from "@/components/map/MapView";
@@ -194,7 +194,7 @@ export default function Zones() {
       {error && <div className="plotmap-note plotmap-note-error">{error}</div>}
 
       {!isMobile && (
-        <FinderSubTabsPortal
+        <FinderActionsPortal
           fallback={
             <div className="zones-topbar" role="navigation" aria-label="Chế độ xem vùng trồng">
               <div className="zone-view-tabs">
@@ -254,7 +254,7 @@ export default function Zones() {
               <span className="finder-seg-count">{features.length}</span>
             </button>
           </div>
-        </FinderSubTabsPortal>
+        </FinderActionsPortal>
       )}
 
       {isMobile || view === "map" ? (

@@ -12,12 +12,7 @@ import { useSheetSwipe } from "@/components/portal/use-sheet-swipe";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
 import { LoadingToastBridge, toast } from "@/components/ui/Toast";
 import { useBackLayer, usePersistedState } from "@/lib/back-navigation";
-import {
-  exitNativeFullscreen,
-  getNativeFullscreenElement,
-  requestNativeFullscreen,
-  scheduleLeafletResize,
-} from "@/lib/fullscreen";
+import { scheduleLeafletResize } from "@/lib/fullscreen";
 import { isLowEndDevice } from "@/lib/network";
 import { animatePopupExit } from "@/lib/popup-motion";
 import { lockRootScroll } from "@/lib/scroll-lock";
@@ -1135,64 +1130,20 @@ export default function MapView({
 
   const panelRef = useRef<HTMLElement>(null);
   const panelHeadRef = useRef<HTMLDivElement>(null);
-  const shellRef = useRef<HTMLDivElement>(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
-
-  const exitFullscreenMode = useCallback(() => {
-    setIsFullscreen(false);
-    if (getNativeFullscreenElement()) {
-      void exitNativeFullscreen();
-    }
-    scheduleLeafletResize(mapRef.current);
-  }, []);
-
-  const toggleFullscreenMode = useCallback(() => {
-    setIsFullscreen((prev) => {
-      const next = !prev;
-      if (next) {
-        if (shellRef.current) {
-          void requestNativeFullscreen(shellRef.current);
-        }
-      } else if (getNativeFullscreenElement()) {
-        void exitNativeFullscreen();
-      }
-      scheduleLeafletResize(mapRef.current);
-      return next;
-    });
-  }, []);
 
   useEffect(() => {
-    if (typeof document === "undefined") return;
-    const onFsChange = () => {
-      const activeFsEl = getNativeFullscreenElement();
-      if (!activeFsEl && shellRef.current) {
-        setIsFullscreen((prev) => (prev ? false : prev));
-      }
-      scheduleLeafletResize(mapRef.current);
-    };
+    if (typeof window === "undefined") return;
     const onViewportSync = () => {
       if (interactionLockedRef.current) return;
       scheduleLeafletResize(mapRef.current);
     };
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isFullscreen && !getNativeFullscreenElement()) {
-        e.stopPropagation();
-        exitFullscreenMode();
-      }
-    };
-    document.addEventListener("fullscreenchange", onFsChange);
-    document.addEventListener("webkitfullscreenchange", onFsChange);
     window.addEventListener("orientationchange", onViewportSync);
     window.visualViewport?.addEventListener("resize", onViewportSync);
-    window.addEventListener("keydown", onEsc);
     return () => {
-      document.removeEventListener("fullscreenchange", onFsChange);
-      document.removeEventListener("webkitfullscreenchange", onFsChange);
       window.removeEventListener("orientationchange", onViewportSync);
       window.visualViewport?.removeEventListener("resize", onViewportSync);
-      window.removeEventListener("keydown", onEsc);
     };
-  }, [isFullscreen, exitFullscreenMode]);
+  }, []);
 
   const handleDismissPanel = useCallback(() => {
     const el = panelRef.current;
@@ -1262,7 +1213,6 @@ export default function MapView({
   useBackLayer(Boolean(showPopup && selectedFeature), closeSelectedPopup);
   useBackLayer(Boolean(draft), handleDismissPanel);
   useBackLayer(mode !== "idle", cancelDraft);
-  useBackLayer(isFullscreen, exitFullscreenMode);
 
   const { kicker: panelKicker, title: panelTitle } = panelHeading({
     mode,
@@ -1273,41 +1223,38 @@ export default function MapView({
 
   return (
     <div
-      ref={shellRef}
-      className={`plotmap-shell ${mode !== "idle" ? "drawing" : ""} ${mode !== "idle" && drawStyle === "freehand" ? "is-freehand" : ""
-        } ${isFullscreen ? "is-immersive-fullscreen" : ""}`}
+      className={`plotmap-shell ${mode !== "idle" ? "drawing" : ""} ${mode !== "idle" && drawStyle === "freehand" ? "is-freehand" : ""}`}
       data-base-layer={baseLayer}
     >
       <div ref={mapElementRef} className="plotmap-canvas" />
 
-      <MapZoomControls
-        onZoomIn={zoomIn}
-        onZoomOut={zoomOut}
-        onFit={fitPlots}
-        onFocusSelected={selectedFeature && mode === "idle" ? focusSelectedPlot : undefined}
-        zoomLevel={ready ? zoomLevel : undefined}
-        drawingActive={mode !== "idle"}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreenMode}
-      />
+      <div className="plotmap-bottom-dock">
+        <MapZoomControls
+          onZoomIn={zoomIn}
+          onZoomOut={zoomOut}
+          onFit={fitPlots}
+          onFocusSelected={selectedFeature && mode === "idle" ? focusSelectedPlot : undefined}
+          drawingActive={mode !== "idle"}
+        />
 
-      <MapModeControl
-        baseLayer={baseLayer}
-        mode={mode}
-        ready={ready}
-        onBaseLayerChange={setBaseLayer}
-        onDraw={canCreatePlot ? startDraw : undefined}
-        onGps={canCreatePlot ? startGps : undefined}
-        onOpenDrawMenu={() => setSelectedCode(null)}
-        onOpenOverview={
-          onOpenOverview
-            ? () => {
-              setSelectedCode(null);
-              onOpenOverview();
-            }
-            : undefined
-        }
-      />
+        <MapModeControl
+          baseLayer={baseLayer}
+          mode={mode}
+          ready={ready}
+          onBaseLayerChange={setBaseLayer}
+          onDraw={canCreatePlot ? startDraw : undefined}
+          onGps={canCreatePlot ? startGps : undefined}
+          onOpenDrawMenu={() => setSelectedCode(null)}
+          onOpenOverview={
+            onOpenOverview
+              ? () => {
+                setSelectedCode(null);
+                onOpenOverview();
+              }
+              : undefined
+          }
+        />
+      </div>
 
       {mode !== "idle" && (
         <DrawHint
