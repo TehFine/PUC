@@ -242,13 +242,41 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
 
   return (
     <>
+      <section id="hh-import-guide" className="hh-import-guide" aria-labelledby="hh-import-guide-title">
+        <p id="hh-import-guide-title" className="hh-import-guide-title">
+          Hướng dẫn nhập danh sách
+        </p>
+        <ol className="hh-import-steps">
+          <li>
+            Bấm <strong>Tải tệp mẫu</strong> về máy, mở bằng Excel và điền thông tin từng hộ theo đúng các cột có sẵn (giữ nguyên dòng tiêu đề đầu tiên).
+          </li>
+          <li>
+            Lưu tệp rồi bấm <strong>Chọn tệp</strong> bên dưới để tải ngược lên hệ thống.
+          </li>
+          <li>
+            Kiểm tra số hộ hợp lệ hệ thống nhận diện được và bấm nút nhập ở cuối hộp thoại.
+          </li>
+        </ol>
+        <button
+          type="button"
+          className="hh-import-tool-btn"
+          onClick={downloadSample}
+          disabled={pending}
+        >
+          <ExcelIcon size={15} aria-hidden="true" />
+          <span>Tải tệp mẫu</span>
+        </button>
+      </section>
+
       <div className="form-group">
-        <label htmlFor="household-csv-file">Tệp CSV</label>
+        <label htmlFor="household-csv-file">Tệp danh sách tải lên (CSV)</label>
         <input
           ref={fileInputRef}
           id="household-csv-file"
+          name="householdCsvFile"
           type="file"
           accept=".csv,.txt,text/csv"
+          aria-describedby="hh-import-guide"
           hidden
           onChange={(e) => void handleFile(e)}
         />
@@ -276,21 +304,9 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
         </div>
       </div>
 
-      <div className="hh-import-tools">
-        <button
-          type="button"
-          className="hh-import-tool-btn"
-          onClick={downloadSample}
-          disabled={pending}
-        >
-          <ExcelIcon size={14} aria-hidden="true" />
-          <span>Tải tệp mẫu</span>
-        </button>
-      </div>
-
       <div className="form-group" style={{ marginBottom: 0 }}>
         <div className="hh-import-text-head">
-          <label htmlFor="household-csv-text">Dán nội dung CSV</label>
+          <label htmlFor="household-csv-text">Hoặc dán trực tiếp nội dung CSV</label>
           {csvText && (
             <button
               type="button"
@@ -305,9 +321,15 @@ export function HouseholdImportPanel({ controller }: { controller: HouseholdCsvI
         </div>
         <textarea
           id="household-csv-text"
+          name="householdCsvText"
           className="form-input mono hh-import-textarea"
-          rows={5}
+          rows={4}
           wrap="off"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          aria-describedby="hh-import-guide"
           value={csvText}
           onChange={(e) => updateCsvText(e.target.value)}
           placeholder={"Mã hộ, Họ tên, CCCD, Số ĐT, Địa bàn\nKB-250, Nguyễn Văn Minh, 260123456780, 0912345670, 1"}
