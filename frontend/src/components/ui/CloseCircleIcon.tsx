@@ -16,7 +16,7 @@ export function CloseCircleIcon({
   ...props
 }: CloseCircleIconProps) {
   void strokeWidth;
-  const def = getInlineIconSvg("/close.png");
+  const def = getInlineIconSvg("/close-iphone.png");
   const viewBox = def?.v ?? "0 0 128 128";
   const [, , rawW = 128, rawH = 128] = viewBox.split(/\s+/).map(Number);
   const cx = rawW / 2;

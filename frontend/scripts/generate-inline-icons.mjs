@@ -641,7 +641,7 @@ function convertPngFileToDef(filePath, pubPath) {
   const decoded = decodePngBuffer(rawBuf);
   const { width, height, rgba } = downsampleRgbaIfNeeded(decoded);
 
-  if (pubPath === "/close.png") {
+  if (pubPath === "/close.png" || pubPath === "/close-iphone.png") {
     let hasLightBacking = false;
     const outerAlpha = new Float32Array(width * height);
     const innerDark = new Float32Array(width * height);
