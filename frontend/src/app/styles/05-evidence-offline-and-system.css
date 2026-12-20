@@ -132,10 +132,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 7px;
   flex-shrink: 0;
-  padding: 3px 8px;
-  border-radius: 4px;
+  min-height: 30px;
+  padding: 4px 10px;
+  border-radius: var(--r-inset);
   border: none;
   outline: none;
   background: var(--btn-surface-bg, #efefef) !important;
@@ -1004,10 +1005,10 @@ body.pt-body .pt-btn.pt-btn-ghost.pt-camera-done-btn:not(.pt-btn-danger),
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  min-height: 32px;
-  padding: 0 10px;
-  border-radius: 5px;
+  gap: 7px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: var(--r-inset);
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -3142,6 +3143,7 @@ body.pt-body .offline-sync-bar.is-queued {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  flex: 1 1 180px;
   min-width: 0;
 }
 
@@ -3667,7 +3669,7 @@ html[data-perf="lite"] .notif-ig-row {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 15px 18px;
+  padding: 16px 20px;
 }
 
 .sys-health-head {
@@ -3680,6 +3682,7 @@ html[data-perf="lite"] .notif-ig-row {
 
 .sys-health-title {
   margin: 0;
+  flex: 1 1 auto;
   min-width: 0;
   font-family: var(--font-body-stack);
   font-size: 15px;
@@ -3738,9 +3741,9 @@ html[data-perf="lite"] .notif-ig-row {
   text-align: right;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 640px) {
   .sys-health-card {
-    padding: 14px 16px;
+    padding: 14px;
     gap: 9px;
   }
 
@@ -4029,10 +4032,11 @@ html[data-perf="lite"] .notif-ig-row {
   border: none !important;
   color: #dc2626 !important;
   outline: none !important;
-  border-radius: var(--r-btn) !important;
+  border-radius: var(--r-inset) !important;
   box-shadow: var(--btn-surface-shadow, none) !important;
   transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
-  min-height: 34px;
+  height: 32px;
+  min-height: 32px;
   padding: 0 14px;
   font-size: 12.5px;
   font-weight: 600;
@@ -4096,7 +4100,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .admin-empty-stage .puc-empty-art {
   width: 156px;
   height: 118px;
-  margin-bottom: 4px;
+  margin-bottom: 0;
 }
 
 .admin-empty-stage-title {
@@ -4333,7 +4337,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header {
-    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px)) !important;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 8px max(16px, env(safe-area-inset-left, 16px)) !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header h2 {
@@ -4342,12 +4346,12 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   .modal-overlay:not([data-kb-open="true"])>.modal.pt-sheet.broadcast-notice-modal .modal-body {
-    padding: 8px 20px 20px !important;
+    padding: 10px max(16px, env(safe-area-inset-right, 16px)) 20px max(16px, env(safe-area-inset-left, 16px)) !important;
   }
 
   .modal-overlay[data-kb-open="true"]>.modal.pt-sheet.broadcast-notice-modal .modal-body {
-    padding-top: 8px !important;
-    padding-inline: 20px !important;
+    padding-top: 10px !important;
+    padding-inline: max(16px, env(safe-area-inset-left, 16px)) !important;
   }
 }
 
@@ -4364,7 +4368,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header {
-    padding: 7px 14px !important;
+    padding: 10px 24px !important;
   }
 
   .modal.pt-sheet.broadcast-notice-modal .modal-header h2 {
@@ -4981,7 +4985,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .media-bs-close,
     .media-bs-zoom-btn,
     .pp-close,
-    .zones-sidebar-min-btn,
+    .zones-sidebar-minimize-btn,
     .pt-sheet-step-back-btn,
     .header-avatar,
     .pt-mapmodal-round-btn,
@@ -5011,7 +5015,7 @@ html body .modal.pt-sheet.qr-scanner-modal.has-dossier-result>.modal-body.pt-she
     .media-bs-close,
     .media-bs-zoom-btn,
     .pp-close,
-    .zones-sidebar-min-btn,
+    .zones-sidebar-minimize-btn,
     .pt-sheet-step-back-btn,
     .header-avatar,
     .pt-mapmodal-round-btn,

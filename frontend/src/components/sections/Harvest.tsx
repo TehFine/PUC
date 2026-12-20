@@ -423,7 +423,6 @@ export default function Harvest() {
         tabs={harvestTabs}
         active={activeTab}
         ariaLabel="Phân mục lô hàng"
-        style={{ marginTop: 20, marginBottom: 16 }}
         onActivate={(id) => acknowledgeAdminScope("harvest", id)}
         onChange={selectTab}
       />

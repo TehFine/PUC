@@ -371,6 +371,10 @@
   box-shadow: var(--shadow-card);
 }
 
+.admin-detail-list-card:last-child {
+  margin-bottom: 0;
+}
+
 .admin-detail-list-row {
   display: flex;
   flex-direction: row;
@@ -601,7 +605,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 .trace-req-list {
   list-style: none;
   margin: 0;
-  padding: 2px 14px;
+  padding: 6px 8px;
 }
 
 .trace-req-list>li {
@@ -618,7 +622,8 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 2px;
+  padding: 11px 12px;
+  border-radius: 12px;
   background: transparent;
   border: none;
   outline: none !important;
@@ -633,7 +638,7 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
 @media (hover: hover) and (pointer: fine) {
   .trace-req-row:hover {
     background-color: rgba(60, 60, 67, 0.045);
-    border-radius: 6px;
+    border-radius: 12px;
   }
 
   .trace-req-list>li:hover,
@@ -1170,6 +1175,11 @@ html[data-perf="lite"] :is(.trace-req-view .trace-req-filter-bar, .trace-req-vie
   border-bottom: 1px solid var(--border);
 }
 
+.role-card-header > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .role-card-icon {
   display: none;
 }
@@ -1667,7 +1677,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   background: transparent !important;
   color: #1376d8 !important;
   font-family: var(--font-body-stack) !important;
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   font-weight: 500 !important;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -1785,7 +1795,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-header {
-  padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 12px)) 6px max(12px, env(safe-area-inset-left, 12px));
+  padding: calc(8px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 16px)) 8px max(16px, env(safe-area-inset-left, 16px));
   background: transparent;
   border-bottom: none;
   display: grid;
@@ -1842,7 +1852,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   transition: opacity 0.16s ease;
 }
 
-.modal-header button:not(.pt-sheet-step-back-btn) svg,
+.modal-header button:not(.pt-sheet-step-back-btn):not(.pt-sheet-close-btn) svg,
 .modal-header button:not(.pt-sheet-step-back-btn) .pub-icon {
   width: 24px;
   height: 24px;
@@ -1865,7 +1875,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 .modal-body {
   flex: 1;
   min-height: 0;
-  padding: 10px 20px 24px;
+  padding: 10px max(16px, env(safe-area-inset-right, 16px)) 24px max(16px, env(safe-area-inset-left, 16px));
   background-color: transparent;
   overflow-y: auto;
   overflow-x: hidden;
@@ -1885,7 +1895,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
 }
 
 .modal-footer {
-  padding: 12px 20px calc(12px + var(--popup-box-safe-b, 0px));
+  padding: 12px max(16px, env(safe-area-inset-right, 16px)) calc(12px + var(--popup-box-safe-b, 0px)) max(16px, env(safe-area-inset-left, 16px));
   border-top: 1px solid rgba(60, 60, 67, 0.12);
   border-bottom-left-radius: inherit;
   border-bottom-right-radius: inherit;
@@ -1938,7 +1948,7 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   color: #007aff !important;
   font-family: var(--font-body-stack);
   font-variation-settings: normal;
-  font-size: 13.5px !important;
+  font-size: 14.5px !important;
   font-weight: 600 !important;
   letter-spacing: -0.01em;
   line-height: 1.2;
@@ -2058,12 +2068,12 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   .modal.pt-sheet:not(.modal-confirm-sheet):not(.is-drawer) {
     --popup-foot-safe-b: 0px;
     --popup-box-safe-b: 0px;
-    width: clamp(520px, 50vw, 92vw) !important;
-    max-width: clamp(520px, 50vw, 92vw) !important;
+    width: min(var(--modal-max-w, 560px), calc(100vw - 40px)) !important;
+    max-width: min(var(--modal-max-w, 560px), calc(100vw - 40px)) !important;
   }
 
   .modal-header {
-    padding: 7px 14px;
+    padding: 10px 24px;
   }
 
   .modal-body {
@@ -2103,8 +2113,8 @@ html:has(.lp) .modal.pt-sheet.modal-confirm-sheet.sys-alert-dialog {
   }
 
   .modal.pt-sheet.is-drawer {
-    width: clamp(520px, 50vw, 92vw) !important;
-    max-width: clamp(520px, 50vw, 92vw) !important;
+    width: min(max(var(--drawer-w, 560px), 520px), 92vw) !important;
+    max-width: min(max(var(--drawer-w, 560px), 520px), 92vw) !important;
     height: 100% !important;
     min-height: 100% !important;
     max-height: 100% !important;

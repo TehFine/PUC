@@ -134,14 +134,8 @@ export default function Households() {
 
   return (
     <>
-      {canCreate && (
-        <div className="page-header puc-sfb-desktop-header">
-          <div className="header-actions">{createButton}</div>
-        </div>
-      )}
-
       <SearchFilterBar
-        mobileCreateAction={createButton}
+        createAction={createButton}
         value={search}
         onChange={(next) => {
           setSearch(next);

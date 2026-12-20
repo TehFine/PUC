@@ -190,6 +190,8 @@
 .plotmap-mode-btn {
   --dock-blur-r: var(--r-btn-lg);
   --pub-icon-min: 20px;
+  --icon-boost-rate: 0;
+  --icon-boost-max: 0px;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -341,8 +343,8 @@
 .plotmap-panel {
   --dock-blur-r: var(--r-lg);
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 14px;
+  right: 14px;
   z-index: 660;
   isolation: isolate;
   width: 336px;
@@ -366,7 +368,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 7px 14px;
+  padding: 10px 10px 10px 16px;
   background: rgba(255, 255, 255, 0.36);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
@@ -403,8 +405,8 @@
 .plotmap-hint {
   --dock-blur-r: var(--r-lg);
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 14px;
+  right: 14px;
   left: auto;
   transform: none;
   z-index: 660;
@@ -414,7 +416,7 @@
   align-items: stretch;
   gap: 0;
   width: 360px;
-  max-width: calc(100% - 20px);
+  max-width: calc(100% - 28px);
   max-height: calc(100% - 174px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -446,7 +448,11 @@
 }
 
 .plotmap-hint.is-collapsed {
-  padding: 10px 14px;
+  padding: 10px 10px 10px 14px;
+}
+
+.plotmap-hint.is-collapsed :is(.plotmap-hint-collapse-btn, .btn) {
+  border-radius: var(--r-sm) !important;
 }
 
 .plotmap-hint-collapsed-bar {
@@ -491,7 +497,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 12px 16px;
+  padding: 12px 12px 12px 16px;
   background: rgba(255, 255, 255, 0.36);
   border-bottom: 1px solid var(--border);
 }
@@ -505,7 +511,7 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: var(--r-btn-sm);
+  border-radius: var(--r-inset);
   background: #f2f4f3;
   color: var(--ink);
   cursor: pointer;
@@ -610,7 +616,7 @@
   background: rgba(255, 255, 255, 0.84);
   background-clip: padding-box;
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -650,7 +656,7 @@
 .plotmap-inline-alert {
   padding: 8px 10px;
   border: none;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   background: var(--bg-card, #f8f8f8);
   color: var(--text-secondary);
   font-size: 11.5px;
@@ -759,11 +765,15 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 8px;
+  padding: 5px;
   background: rgba(255, 255, 255, 0.84);
   background-clip: padding-box;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
+}
+
+.plotmap-coord-box .plotmap-coord-actions .btn {
+  border-radius: var(--r-inset) !important;
 }
 
 .plotmap-coord-input {
@@ -771,7 +781,7 @@
   height: 32px;
   padding: 0 9px;
   border: 1px solid var(--border);
-  border-radius: var(--r-btn-sm);
+  border-radius: var(--r-inset);
   background: #ffffff;
   color: var(--ink);
   font-family: inherit;
@@ -998,7 +1008,7 @@
   background: rgba(255, 255, 255, 0.84);
   background-clip: padding-box;
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1039,7 +1049,7 @@
   min-height: 38px;
   padding: 0 12px;
   border: 1px solid var(--border);
-  border-radius: var(--r-btn);
+  border-radius: var(--r-sm);
   background-color: rgba(255, 255, 255, 0.9);
   color: var(--text-primary);
   font-family: inherit;
@@ -1072,7 +1082,7 @@
 .plotmap-resume-btn {
   height: 38px;
   min-height: 38px;
-  border-radius: var(--r-btn);
+  border-radius: var(--r-sm);
 }
 
 .plotmap-actions {
@@ -1098,7 +1108,7 @@
   margin: 9px 0;
   padding: 10px 12px;
   border: none;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   background: var(--mist);
 }
 
@@ -1128,7 +1138,7 @@
   margin-bottom: 9px;
   padding: 9px 12px;
   border: none;
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--text-secondary);
@@ -1175,11 +1185,11 @@
 .plotmap-popup {
   --dock-blur-r: var(--r-lg);
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 14px;
+  right: 14px;
   z-index: 720;
   isolation: isolate;
-  width: min(376px, calc(100% - 20px));
+  width: min(376px, calc(100% - 28px));
   max-height: calc(100% - 174px);
   display: flex;
   flex-direction: column;
@@ -1199,7 +1209,7 @@
 
 .pp-topbar {
   flex-shrink: 0;
-  padding: 6px 14px;
+  padding: 10px;
   background: rgba(255, 255, 255, 0.36);
   border-bottom: 1px solid var(--border);
 }
@@ -1278,7 +1288,7 @@
   background: rgba(255, 255, 255, 0.84);
   background-clip: padding-box;
   border: 1px solid var(--border);
-  border-radius: var(--r-md);
+  border-radius: var(--r-sm);
   box-shadow: none;
   overflow: hidden;
 }
@@ -1833,6 +1843,7 @@
 .zs-val {
   font-family: var(--font-display-stack);
   font-variation-settings: normal;
+  font-variant-numeric: tabular-nums;
   font-size: 21px;
   font-weight: 750;
   color: var(--ink);
@@ -2005,7 +2016,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px var(--zones-list-pad, 18px);
+  padding: 12px 12px 12px var(--zones-list-pad, 18px);
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -2081,6 +2092,7 @@
 }
 
 .zone-source-card {
+  --zones-list-pad: 18px;
   flex-shrink: 0;
 }
 
@@ -2088,6 +2100,14 @@
   display: flex;
   flex-direction: column;
   padding: 6px var(--zones-list-pad, 18px);
+}
+
+.zone-source-list:first-child {
+  padding-top: 8px;
+}
+
+.zone-source-list:last-child {
+  padding-bottom: 8px;
 }
 
 .zone-source-list+.zone-source-list {
@@ -2410,16 +2430,16 @@
 @media (min-width: 901px) {
   .app-shell.is-zones {
     --zones-col-w: 336px;
-  }
-
-  .app-shell.is-zones:has(.zones-map-area) {
-    --zones-edge-x: 20px;
+    --zones-edge-x: max(20px, env(safe-area-inset-right, 0px));
     --zones-edge-b: 12px;
+    --zones-stack-gap: 12px;
+    --zones-dock-h: 40px;
     --zones-dock-gap: 10px;
+    --admin-edge-r: var(--zones-edge-x);
   }
 
-  .app-shell.is-zones:has(.zones-map-area) .app-header {
-    right: var(--zones-edge-x, 20px);
+  .app-shell.is-zones .app-header {
+    right: var(--zones-edge-x);
   }
 
   .app-shell.is-zones:has(.zones-map-area) .content-area {
@@ -2434,8 +2454,8 @@
   }
 
   .app-shell.is-zones:has(.zones-map-area) .zones-page {
-    height: calc(100vh - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
-    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 48px - var(--zones-edge-b));
+    height: calc(100vh - var(--admin-top-offset, 68px) - var(--zones-dock-h, 40px) - var(--zones-stack-gap, 12px) - var(--zones-edge-b, 12px));
+    height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 68px) - var(--zones-dock-h, 40px) - var(--zones-stack-gap, 12px) - var(--zones-edge-b, 12px));
     min-height: 0;
     pointer-events: none;
   }
@@ -2517,7 +2537,8 @@
     position: relative;
     z-index: 3;
     align-self: flex-end;
-    max-width: 336px;
+    width: var(--zones-col-w, 336px);
+    max-width: 100%;
     pointer-events: auto;
   }
 
@@ -2564,7 +2585,7 @@
     margin: 0;
     flex-shrink: 0;
     border: none !important;
-    border-radius: var(--r-btn-sm);
+    border-radius: var(--r-inset);
     outline: none !important;
     background: rgba(255, 255, 255, 0.82);
     color: var(--ink);
@@ -2743,28 +2764,16 @@
     margin: 0 !important;
   }
 
-  .zones-map-area .plotmap-panel,
-  .zones-map-area .plotmap-popup {
+  .zones-map-area :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
     position: fixed;
     z-index: 60;
-    top: calc(var(--admin-top-offset, 64px) + env(safe-area-inset-top, 0px));
+    top: calc(var(--admin-top-offset, 68px) + env(safe-area-inset-top, 0px));
     left: var(--admin-sidebar-w, 272px);
     right: auto;
     width: 360px;
-    max-height: calc(100vh - var(--admin-top-offset, 64px) - 56px);
-    max-height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 56px);
-  }
-
-  .zones-map-area .plotmap-hint {
-    position: fixed;
-    z-index: 60;
-    top: calc(var(--admin-top-offset, 64px) + env(safe-area-inset-top, 0px));
-    left: var(--admin-sidebar-w, 272px);
-    right: auto;
-    width: 360px;
-    max-width: calc(100% - var(--admin-sidebar-w, 272px) - var(--zones-col-w, 336px) - 44px);
-    max-height: calc(100vh - var(--admin-top-offset, 64px) - 56px);
-    max-height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 64px) - 56px);
+    max-width: calc(100% - var(--admin-sidebar-w, 272px) - var(--zones-col-w, 336px) - var(--zones-edge-x, 20px) - var(--zones-stack-gap, 12px));
+    max-height: calc(100vh - var(--admin-top-offset, 68px) - 56px);
+    max-height: calc(var(--app-vh, 100dvh) - var(--admin-top-offset, 68px) - 56px);
     transform: none;
   }
 }
@@ -2772,14 +2781,8 @@
 @media (min-width: 901px) and (max-width: 1100px) {
   .app-shell.is-zones {
     --zones-col-w: 296px;
-  }
-
-  .app-shell.is-zones:has(.zones-map-area) {
-    --zones-edge-x: 16px;
-  }
-
-  .app-shell.is-zones:has(.zones-map-area) .zones-workspace {
-    grid-template-columns: minmax(0, 1fr) 296px;
+    --zones-edge-x: max(16px, env(safe-area-inset-right, 0px));
+    --admin-edge-r: var(--zones-edge-x);
   }
 
   .zone-view-tabs {
@@ -2793,7 +2796,7 @@
 
   .zones-map-area :is(.plotmap-panel, .plotmap-popup, .plotmap-hint) {
     width: 320px;
-    max-width: calc(100% - var(--admin-sidebar-w, 272px) - 332px);
+    max-width: calc(100% - var(--admin-sidebar-w, 248px) - var(--zones-col-w, 296px) - var(--zones-edge-x, 16px) - var(--zones-stack-gap, 12px));
   }
 }
 
@@ -2806,23 +2809,17 @@
 
 @media (min-width: 901px) and (max-height: 860px) {
   .zones-left-col {
-    overflow-y: auto;
-    scrollbar-width: none;
-    gap: 8px;
+    gap: var(--zones-stack-gap, 12px);
     padding-right: 0;
   }
 
-  .zones-left-col::-webkit-scrollbar {
-    display: none;
-  }
-
   .zones-sidebar {
-    flex: 1 0 auto;
-    min-height: 300px;
+    flex: 1 1 0;
+    min-height: 0;
   }
 
   .zones-sidebar-head {
-    padding: 10px var(--zones-list-pad, 14px);
+    padding: 10px 10px 10px var(--zones-list-pad, 14px);
   }
 
   .zones-sidebar-title {

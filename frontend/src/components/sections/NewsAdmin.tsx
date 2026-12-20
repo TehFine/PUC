@@ -72,17 +72,11 @@ export default function NewsAdmin() {
 
   return (
     <>
-      {canCreateNews && (
-        <div className="page-header puc-sfb-desktop-header">
-          <div className="header-actions">{createButton}</div>
-        </div>
-      )}
-
       {/* Bộ lọc & Danh sách bài viết */}
       <SearchFilterBar
         value={search}
         onChange={setSearch}
-        mobileCreateAction={createButton}
+        createAction={createButton}
         placeholder="Tìm tiêu đề, tác giả, tóm tắt…"
         filterModalTitle="Lọc bài viết"
         filters={[

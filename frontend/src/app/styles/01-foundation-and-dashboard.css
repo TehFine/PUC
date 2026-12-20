@@ -1092,7 +1092,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     --admin-sidebar-w: calc(var(--admin-sidebar-inset) + var(--admin-sidebar-card-w) + var(--admin-sidebar-gap));
     --admin-edge-r: max(24px, env(safe-area-inset-right, 0px));
     --admin-header-h: 40px;
-    --admin-top-offset: 64px;
+    --admin-top-offset: 68px;
   }
 
   .app-shell {
@@ -1241,12 +1241,16 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   }
 
   .app-shell.is-zones .finder-slot-actions .finder-seg-pill {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: var(--zones-col-w, 336px);
     height: var(--admin-header-h, 40px);
   }
 
   .app-shell.is-zones .finder-slot-actions .finder-seg-btn {
+    min-width: 0;
     height: calc(var(--admin-header-h, 40px) - 6px);
+    padding: 0 10px;
   }
 
   .finder-seg-pill {
@@ -1339,13 +1343,14 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border-radius: 5px;
+    border-radius: 999px;
     background: var(--red);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1356,13 +1361,14 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     min-width: 19px;
     height: 18px;
     padding: 0 5.5px;
-    border-radius: 5px;
+    border-radius: 999px;
     background: rgba(20, 55, 47, 0.08);
     color: #5f6d66;
     font-size: 11px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1417,14 +1423,15 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     right: -5px;
     min-width: 18px;
     height: 18px;
-    padding: 0 4.5px;
-    border-radius: 5px;
+    padding: 0 5px;
+    border-radius: 999px;
     background: #007aff;
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     line-height: 1;
+    text-box: trim-both cap alphabetic;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1468,7 +1475,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     gap: 8px;
     width: 100%;
     height: var(--admin-header-h);
-    padding: 0 10px 0 15px;
+    padding: 0 6px 0 14px;
     border-radius: 999px !important;
     border: none !important;
     outline: none !important;
@@ -1486,8 +1493,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 
   .finder-search-box-icon {
     color: #6e6e73;
-    --pub-icon-size: 16px;
-    --pub-icon-min: 16px;
+    --pub-icon-size: 17px;
+    --pub-icon-min: 17px;
     --icon-boost-rate: 0;
     --icon-boost-max: 0px;
   }
@@ -1512,8 +1519,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   }
 
   .finder-search-box-clear {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     padding: 0;
     border: none !important;
     outline: none !important;
@@ -1545,7 +1552,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     display: none !important;
   }
 
-  /* Sidebar trái chuẩn macOS Finder: tách nổi khỏi mép trang như 1 lớp thẻ độc lập trên nền chính */
+  /* Sidebar trái chuẩn macOS Finder: tách nổi khỏi mép trang như 1 lớp thẻ độc lập trên nền chính (R1 = 18px, S1 = 10px -> R2 = 18 - 10 = 8px đồng tâm) */
   .sidebar {
     position: fixed;
     top: var(--admin-sidebar-inset);
@@ -1560,8 +1567,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     width: var(--admin-sidebar-card-w);
     max-width: var(--admin-sidebar-card-w);
     height: auto;
-    padding: 14px 12px 12px;
-    border-radius: var(--r-md);
+    padding: 10px;
+    border-radius: var(--r-lg);
     background: rgba(246, 247, 248, 0.92);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
     backdrop-filter: blur(16px) saturate(140%);
@@ -1586,8 +1593,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   .sidebar-finder-brand {
     display: flex;
     align-items: center;
-    gap: 11px;
-    padding: 6px 10px 8px;
+    gap: 10px;
+    padding: 7px 10px;
     border-radius: 8px;
     border: none !important;
     outline: none !important;
@@ -1602,9 +1609,9 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   }
 
   .sidebar-finder-brand .header-home-mark {
-    width: 38px;
-    height: 38px;
-    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-inset);
     border: none !important;
     background: #ffffff url("/logo/newlogo.png") center / 74% no-repeat;
   }
@@ -1650,8 +1657,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 8px;
-    padding-top: 4px;
+    gap: 12px;
+    padding-top: 0;
     flex-shrink: 0;
   }
 
@@ -1669,8 +1676,8 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
     flex-direction: column;
     align-items: stretch;
     gap: 3px;
-    margin: 2px 0 0;
-    padding: 4px 0 0;
+    margin: 0;
+    padding: 0;
     background: transparent !important;
     border-top: none !important;
   }
@@ -1682,9 +1689,9 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   .sidebar-account-btn {
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     width: 100%;
-    padding: 8px 12px;
+    padding: 7px 10px;
     border-radius: 8px;
     border: none !important;
     outline: none !important;
@@ -1741,7 +1748,7 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   }
 
   .sidebar-group-label {
-    padding: 2px 12px 5px;
+    padding: 2px 10px 4px;
     font-family: var(--font-body-stack);
     font-size: 12.5px;
     font-weight: 600;
@@ -1751,12 +1758,12 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   }
 
   .nav-item {
-    --nav-pad-x: 12px;
+    --nav-pad-x: 10px;
     width: 100%;
     height: 40px;
     min-height: 40px;
-    padding: 0 12px;
-    gap: 12px;
+    padding: 0 10px;
+    gap: 10px;
     justify-content: flex-start;
     border-radius: 8px;
     border: none !important;
@@ -1956,11 +1963,11 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
 
   .sidebar-account-slot {
     margin: 0;
-    padding: 2px 0 0;
+    padding: 0;
   }
 
   .sidebar-account-btn {
-    padding: 6px 8px;
+    padding: 6px 10px;
   }
 }
 
@@ -2247,8 +2254,13 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   display: flex;
   align-items: center;
   gap: 9px;
+  flex: 1 1 auto;
   min-width: 0;
   color: var(--text-primary);
+}
+
+.card-header > :not(.card-header-left) {
+  flex-shrink: 0;
 }
 
 .card-body {
@@ -3268,6 +3280,11 @@ html[data-perf="lite"] .btn.btn-filter-toggle:not(.is-active) {
   display: none;
 }
 
+.alert-item-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .alert-item-body strong {
   font-size: 13px;
   font-weight: 500;
@@ -3584,7 +3601,7 @@ input[type="date"].filter-select {
 
 .puc-sfb-clear {
   position: absolute;
-  right: 5px;
+  right: 6px;
   top: 0;
   bottom: 0;
   margin: auto 0;
@@ -3671,12 +3688,13 @@ input[type="date"].filter-select {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: var(--r-btn);
+  border-radius: 999px;
   background: #15803d;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
@@ -3737,7 +3755,7 @@ input[type="date"].filter-select {
   }
 
   .puc-sfb.is-compact .puc-sfb-clear {
-    right: 5px;
+    right: 6px;
     width: 32px;
     height: 32px;
   }
@@ -3773,6 +3791,7 @@ input[type="date"].filter-select {
 }
 
 .news-summary-card {
+  margin-bottom: 16px;
   background: var(--bg-card, #f8f8f8);
   border: none;
   outline: none;
@@ -3920,7 +3939,7 @@ input[type="date"].filter-select {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  gap: 8px;
 }
 
 .news-admin-circle-btn {
@@ -3928,11 +3947,11 @@ input[type="date"].filter-select {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 38px;
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  min-height: 38px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 0;
   border: none !important;
   outline: none !important;
@@ -4279,7 +4298,7 @@ input[type="date"].filter-select {
   width: fit-content;
   max-width: 100%;
   padding: 3px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   background: #f8f8f8;
   border: none !important;
   outline: none !important;

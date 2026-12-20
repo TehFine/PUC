@@ -375,7 +375,6 @@ export default function TraceAccessRequestsTab({
               gap: 12,
               flexWrap: "wrap",
               padding: "10px 14px",
-              marginBottom: 12,
               background: "var(--bg-card, #f8f8f8)",
               border: "none",
               boxShadow: "none",
