@@ -343,18 +343,30 @@ export function consumePendingHarvestTab(): AdminHarvestTabId | null {
   return null;
 }
 
-export type AdminNewsTabId = "articles" | "notices";
+export type AdminNewsTabId = "articles" | "notices" | "inquiries";
 const NEWS_TAB_STORAGE_KEY = "puc:pending-news-tab";
 export const ADMIN_NEWS_TAB_EVENT = "admin:news-tab";
 
-export function requestNewsTab(tab: AdminNewsTabId): void {
+// Chỉ giữ đích mở từ chuông trong bộ nhớ cho đến khi tab đã tải xong.
+let pendingInquiryId: number | null = null;
+export function consumeInquiryId(): number | null {
+  const id = pendingInquiryId;
+  pendingInquiryId = null;
+  return id;
+}
+
+export function requestNewsTab(tab: AdminNewsTabId, inquiryId: number | null = null): void {
+  pendingInquiryId = inquiryId;
   if (typeof window === "undefined") return;
   try {
     window.sessionStorage.setItem(NEWS_TAB_STORAGE_KEY, tab);
   } catch {
     // ignore storage errors
   }
-  requestAdminNavigate("news");
+  // Nếu đang xem cùng mục, không đặt lại URL về tab mặc định khi mở tin từ chuông.
+  if (new URLSearchParams(window.location.search).get("section") !== "news") {
+    requestAdminNavigate("news");
+  }
   window.dispatchEvent(new CustomEvent<AdminNewsTabId>(ADMIN_NEWS_TAB_EVENT, { detail: tab }));
 }
 
@@ -362,7 +374,7 @@ export function consumePendingNewsTab(): AdminNewsTabId | null {
   if (typeof window === "undefined") return null;
   try {
     const tab = window.sessionStorage.getItem(NEWS_TAB_STORAGE_KEY);
-    if (tab === "articles" || tab === "notices") {
+    if (tab === "articles" || tab === "notices" || tab === "inquiries") {
       window.sessionStorage.removeItem(NEWS_TAB_STORAGE_KEY);
       return tab;
     }
@@ -374,6 +386,7 @@ export function consumePendingNewsTab(): AdminNewsTabId | null {
 
 if (typeof window !== "undefined") {
   const clearAllPendingIntents = () => {
+    pendingInquiryId = null;
     try {
       window.sessionStorage.removeItem(SHOW_PLOT_STORAGE_KEY);
       window.sessionStorage.removeItem(APPROVAL_TAB_STORAGE_KEY);

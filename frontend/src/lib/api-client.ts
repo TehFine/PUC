@@ -419,6 +419,7 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   const isSilentAuxiliaryPost =
     path === "/auth/security-event" ||
     path === "/portal/translate" ||
+    path === "/partner-inquiries/search" ||
     path === "/notifications" ||
     path.startsWith("/notifications/");
   if (isMutating && !isAuthPath(path) && !isSilentAuxiliaryPost) {

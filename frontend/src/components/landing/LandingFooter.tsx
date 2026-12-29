@@ -1,6 +1,5 @@
 "use client";
 
-import { Send } from "@/components/ui/PublicIcon";
 import { type FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -14,6 +13,7 @@ const HTX_HEAD_PHONE_TEL = "0982576648";
 export default function LandingFooter({ fromTrace = false }: { fromTrace?: boolean }) {
   const { status, session } = useAuth();
   const [partnerEmail, setPartnerEmail] = useState("");
+  const [organization, setOrganization] = useState("");
   const [partnerNote, setPartnerNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const noteInputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
 
     if (cleanNote.length < 5) {
       noteInputRef.current?.focus();
-      toast.info("Vui lòng nhập tên đơn vị và nội dung liên hệ làm việc");
+      toast.info("Vui lòng nhập nội dung liên hệ ít nhất 5 ký tự");
       return;
     }
 
@@ -43,8 +43,10 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
     try {
       await api.post("/public/partner-inquiries", {
         email: cleanEmail,
+        organization: organization.trim() || undefined,
         message: cleanNote,
       });
+      setOrganization("");
       setPartnerEmail("");
       setPartnerNote("");
       toast.success("Đã gửi thông tin liên hệ tới Ban quản trị HTX Cư Né");
@@ -71,6 +73,7 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
               <input
                 type="email"
                 inputMode="email"
+                readOnly={submitting}
                 value={partnerEmail}
                 onChange={(e) => setPartnerEmail(e.target.value)}
                 placeholder="Email đối tác, doanh nghiệp hoặc cơ quan..."
@@ -82,14 +85,28 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
               />
             </div>
 
+            <div className="sw-ft-form">
+              <input
+                type="text"
+                value={organization}
+                onChange={(e) => setOrganization(e.target.value)}
+                placeholder="Tên đơn vị (không bắt buộc)"
+                aria-label="Tên đơn vị"
+                className="sw-ft-input"
+                autoComplete="off"
+                maxLength={160}
+                readOnly={submitting}
+              />
+            </div>
             <div className="sw-ft-form sw-ft-form-message">
               <input
                 ref={noteInputRef}
                 type="text"
+                readOnly={submitting}
                 value={partnerNote}
                 onChange={(e) => setPartnerNote(e.target.value)}
-                placeholder="Đơn vị và nội dung đề xuất hợp tác, công tác..."
-                aria-label="Tên đơn vị và nội dung đề xuất hợp tác hoặc làm việc"
+                placeholder="Nội dung đề xuất hợp tác..."
+                aria-label="Nội dung đề xuất hợp tác hoặc làm việc"
                 className="sw-ft-input"
                 autoComplete="off"
                 maxLength={1000}
@@ -99,7 +116,6 @@ export default function LandingFooter({ fromTrace = false }: { fromTrace?: boole
                 className="sw-ft-send-btn"
                 disabled={submitting}
               >
-                {!submitting && <Send size={15} />}
                 <span>{submitting ? "Đang gửi" : "Gửi tin"}</span>
               </button>
             </div>

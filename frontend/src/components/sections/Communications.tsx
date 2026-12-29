@@ -5,9 +5,11 @@ import { useEffect, useState } from "react";
 import {
   ADMIN_NEWS_TAB_EVENT,
   consumePendingNewsTab,
+  consumeInquiryId,
   type AdminNewsTabId,
 } from "@/components/admin/shared/counts-events";
 import TabBar from "@/components/admin/shared/TabBar";
+import { useApi } from "@/hooks/use-api";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { SkeletonCards } from "@/components/ui/Skeleton";
 import { ADMIN_LAST_URL_KEY, readInitialUrlSubTab, useUrlSubTab } from "@/lib/back-navigation";
@@ -29,15 +31,22 @@ const FarmerNoticesTab = dynamic(
   { ssr: false, loading: TabLoading },
 );
 
+const InquiriesTab = dynamic(
+  () => lazyChunk(() => import("@/components/admin/communications/InquiriesTab")),
+  { ssr: false, loading: TabLoading },
+);
+
 type CommTab = AdminNewsTabId;
 
-const isCommTab = (raw: string): raw is CommTab => raw === "articles" || raw === "notices";
+const isCommTab = (raw: string): raw is CommTab => raw === "articles" || raw === "notices" || raw === "inquiries";
 
-/** Phân mục Truyền thông: Bản tin công khai và Thông báo điều hành toàn hệ thống. */
 export default function Communications() {
   const { can } = useAuth();
   const canNews = can("news", "read");
   const canNotices = can("system-alerts", "read");
+  const canInquiries = can("partner-inquiries", "read");
+  const pending = useApi<{ pending: number }>(canInquiries ? "/partner-inquiries/pending" : null);
+  const [inquiryId, setInquiryId] = useState(consumeInquiryId);
   const fallback: CommTab = canNews ? "articles" : "notices";
   const { getSubBadge } = useAdminNotificationBadges();
 
@@ -53,6 +62,7 @@ export default function Communications() {
       const storedTab = consumePendingNewsTab();
       const nextTab = (event as CustomEvent<string>).detail ?? storedTab;
       if (nextTab && isCommTab(nextTab)) {
+        setInquiryId(consumeInquiryId());
         selectTab(nextTab);
       }
     };
@@ -61,7 +71,8 @@ export default function Communications() {
   }, [selectTab]);
 
   const activeTab: CommTab =
-    (tab === "articles" && canNews) || (tab === "notices" && canNotices) ? tab : fallback;
+    (tab === "articles" && canNews) || (tab === "notices" && canNotices) ||
+    (tab === "inquiries" && canInquiries) ? tab : fallback;
 
   useAutoAcknowledgeAdminScope("news", activeTab);
 
@@ -71,6 +82,9 @@ export default function Communications() {
       : []),
     ...(canNotices
       ? [{ id: "notices" as const, label: "Thông báo", pendingBadge: getSubBadge("news", "notices") }]
+      : []),
+    ...(canInquiries
+      ? [{ id: "inquiries" as const, label: "Liên hệ", pendingBadge: pending.data?.pending }]
       : []),
   ];
 
@@ -85,7 +99,15 @@ export default function Communications() {
           onChange={selectTab}
         />
       )}
-      {activeTab === "articles" ? <NewsAdmin /> : <FarmerNoticesTab />}
+      {activeTab === "articles" && <NewsAdmin />}
+      {activeTab === "notices" && <FarmerNoticesTab />}
+      {activeTab === "inquiries" && (
+        <InquiriesTab
+          pending={pending.data?.pending}
+          selectedId={inquiryId}
+          onSelect={setInquiryId}
+        />
+      )}
     </>
   );
 }

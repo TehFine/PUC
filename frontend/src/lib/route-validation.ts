@@ -45,7 +45,7 @@ const ADMIN_SUBTABS_BY_SECTION: Partial<Record<SectionId, ReadonlySet<string>>> 
   harvest: new Set(["lots", "plans", "stamps", "contracts", "enterprises"]),
   catalog: new Set(["protocol", "pesticide", "fertilizer", "variety", "diseases", "village", "standards"]),
   system: new Set(["accounts", "deletions", "trace-requests", "trace-logs", "roles", "audit"]),
-  news: new Set(["articles", "notices"]),
+  news: new Set(["articles", "notices", "inquiries"]),
 };
 
 const PASSIVE_SYSTEM_QUERY_KEYS: ReadonlySet<string> = new Set([

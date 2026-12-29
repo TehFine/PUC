@@ -85,6 +85,7 @@ function kindMeta(item: NotificationItem): { label: string; tone: Tone } {
     return { label: "Hồ sơ nông hộ", tone: "blue" };
   }
   if (link.includes("section=news")) {
+    if (link.includes("sub=inquiries")) return { label: "Liên hệ hợp tác", tone: "blue" };
     return { label: "Bản tin HTX", tone: "green" };
   }
   if (item.kind === "training") {
@@ -133,6 +134,7 @@ function resolveAdminActionLabel(item: NotificationItem): string | null {
     return "Bản đồ vùng trồng";
   }
   if (link.includes("section=households")) return "Danh sách nông hộ";
+  if (link.includes("sub=inquiries")) return "Xem liên hệ";
   if (link.includes("section=news")) return "Bản tin HTX";
   if (item.kind === "training" || link.includes("section=catalog")) return "Danh mục tập huấn";
   if (link.includes("sub=spray") || link.includes("section=spray")) return "Nhật ký phun thuốc";
@@ -197,7 +199,12 @@ function navigateAdminNotification(
     return;
   }
   if (link.includes("section=news")) {
-    requestNewsTab("articles");
+    if (link.includes("sub=inquiries")) {
+      const match = /#inquiry-([1-9]\d{0,14})$/.exec(link);
+      requestNewsTab("inquiries", match ? Number(match[1]) : null);
+    } else {
+      requestNewsTab("articles");
+    }
     return;
   }
   if (item.kind === "training" || link.includes("section=catalog")) {

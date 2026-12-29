@@ -34,6 +34,8 @@ export interface NotificationCandidate {
  * can thiệp gói tin API, thu hồi phiên bất thường hoặc bấm mở công cụ F12).
  */
 export function isSecurityWarningNotification(item: NotificationCandidate): boolean {
+  // Nội dung từ khách công khai không được phân loại thành cảnh báo hệ thống.
+  if (item.link?.includes("sub=inquiries")) return false;
   if (item.kind !== "system") return false;
   const title = (item.title || "").toLowerCase();
   const body = (item.body || "").toLowerCase();
@@ -135,6 +137,7 @@ function isQrPermissionNotification(item: NotificationCandidate): boolean {
  * Nhận diện thông báo cập nhật ranh giới / bản đồ thửa đất thành công gửi cho nông hộ.
  */
 export function isPlotMapUpdateNotification(item: NotificationCandidate): boolean {
+  if (item.link?.includes("sub=inquiries")) return false;
   if (item.kind === "violation") return false;
   const link = (item.link || "").toLowerCase();
   const title = (item.title || "").toLowerCase();
@@ -182,6 +185,7 @@ export function isDiaryReminderNotification(item: NotificationCandidate): boolea
  * Nhận diện thông báo khi Quản trị viên / Cán bộ HTX đã xác nhận hợp lệ bản ghi nhật ký của nông hộ.
  */
 export function isDiaryVerifiedNotification(item: NotificationCandidate): boolean {
+  if (item.link?.includes("sub=inquiries")) return false;
   if (item.kind === "violation") return false;
   const title = (item.title || "").toLowerCase();
   return (
@@ -198,6 +202,7 @@ export function isDiaryVerifiedNotification(item: NotificationCandidate): boolea
  * (ghi mới, chỉnh sửa, xóa, xác nhận hoặc cập nhật lộ trình chăm sóc).
  */
 export function isFarmerDiaryNotification(item: NotificationCandidate): boolean {
+  if (item.link?.includes("sub=inquiries")) return false;
   if (item.kind === "violation" || isDiaryReminderNotification(item)) return false;
   if (isDiaryVerifiedNotification(item)) return true;
   const link = (item.link || "").toLowerCase();
@@ -225,6 +230,7 @@ export function resolveNotificationIcon(item: NotificationCandidate): Notificati
   const kind = (item.kind || "").toLowerCase();
   const link = (item.link || "").toLowerCase();
 
+  if (link.includes("sub=inquiries")) return { src: "/newspaper.png", color: "#15803d", size: 21 };
   if (isServerErrorNotification(item)) {
     return {
       src: "/notifications_icon/loiserver.png",
