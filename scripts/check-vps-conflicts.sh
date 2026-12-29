@@ -330,6 +330,19 @@ if os.path.isfile(pub_icon_file):
         if not path_exists_exact_case(asset_disk):
             failures.append(f"PublicIcon.tsx tham chieu '{asset}' nhung khong ton tai chinh xac trong frontend/public/")
 
+# Duong dan /fonts/ do Next.js phuc vu truc tiep, build thanh cong van co the thieu tep luc chay.
+for source in ("src/app/styles/fonts.css", "src/app/layout.tsx"):
+    with open(os.path.join(fe_dir, source), encoding="utf-8") as fh:
+        fonts = re.findall(r"""['"](/fonts/[^'"]+\.woff2)['"]""", fh.read())
+    for asset in fonts:
+        filename = os.path.join(fe_dir, "public", asset.lstrip("/"))
+        if not os.path.isfile(filename) or not path_exists_exact_case(filename):
+            failures.append(f"{source}: thieu tep phong chu '{asset}' hoac sai chu hoa/thuong")
+            continue
+        with open(filename, "rb") as fh:
+            if fh.read(4) != b"wOF2":
+                failures.append(f"{source}: tep '{asset}' khong phai WOFF2")
+
 if failures:
     for msg in failures:
         print(f"  - {msg}", file=sys.stderr)

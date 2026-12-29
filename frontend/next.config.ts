@@ -54,6 +54,8 @@ const nextConfig: NextConfig = {
     [CSP_SCRIPT_HASHES_ENV]: [perfBootstrapHash, a4PaginatorHash].join(","),
   },
   experimental: {
+    // Kiểm tra kiểu bằng API TypeScript khi môi trường build giới hạn IPC của tiến trình con.
+    useTypeScriptCli: false,
     optimizePackageImports: ["lucide-react", "recharts"],
   },
   images: {

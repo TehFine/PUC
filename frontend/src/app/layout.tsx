@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Bai_Jamjuree } from "next/font/google";
 import { headers } from "next/headers";
+import "./styles/fonts.css";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import DevToolsSecurityGuard from "@/components/auth/DevToolsSecurityGuard";
@@ -12,14 +12,6 @@ import { IosPhysicsGuard } from "@/lib/ios-physics";
 import { KeyboardScrollGuard } from "@/lib/keyboard-scroll";
 import { PERF_BOOTSTRAP_SCRIPT } from "@/lib/perf-bootstrap";
 import { COOP_BRAND, CORE_SEO_KEYWORDS, SITE_URL } from "@/lib/seo";
-
-const baiJamjuree = Bai_Jamjuree({
-  subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-bai-jamjuree",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -94,11 +86,13 @@ export default async function RootLayout({
   const rawNonce = (await headers()).get("x-nonce") ?? undefined;
   const nonce = rawNonce && /^[A-Za-z0-9+/=_-]{16,128}$/.test(rawNonce) ? rawNonce : undefined;
   return (
-    <html lang="vi" className={baiJamjuree.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
+    <html lang="vi" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/fonts/bai-jamjuree/latin-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/bai-jamjuree/vietnamese-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: PERF_BOOTSTRAP_SCRIPT }} />
       </head>
-      <body className={`${baiJamjuree.variable} ${baiJamjuree.className} font-sans antialiased`}>
+      <body className="font-sans antialiased">
         <NetworkStatus />
         <KeyboardScrollGuard />
         <DockScrollCenterGuard />
