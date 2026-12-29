@@ -193,7 +193,7 @@ export default function InquiriesTab({ pending, selectedId, onSelect }: {
         placeholder="Tìm email, đơn vị, nội dung" filterModalTitle="Lọc liên hệ"
         filters={[{ id: "status", label: "Trạng thái", value: status, allLabel: "Mọi trạng thái", options, onChange: setStatus }]}
       />
-      <section className={styles.list} aria-label="Liên hệ hợp tác">
+      <section className={`table-wrap ${styles.list}`} aria-label="Liên hệ hợp tác">
         <div className={styles.summary}>
           <span>{data && `${data.total} liên hệ${q || status ? " phù hợp" : ""}`}</span>
           {pending !== undefined && (
