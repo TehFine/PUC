@@ -674,5 +674,32 @@ describe("đăng ký tài khoản hộ dân (/api/auth/register)", () => {
           (n.body ?? "").includes("doitac.thumua@agri-export.vn"),
       ),
     ).toBe(true);
+
+    const id = okRes.body.id;
+    const base = "/api/partner-inquiries";
+    const path = `${base}/${id}`;
+    expect(items).toEqual(expect.arrayContaining([
+      expect.objectContaining({ link: `/admin?section=news&sub=inquiries#inquiry-${id}` }),
+    ]));
+    const inspector = await loggedIn(USERS.inspector);
+    expect((await inspector.get(path)).status).toBe(403);
+    expect((await inspector.post(`${base}/search`).send({})).status).toBe(403);
+    const admin = await loggedIn(USERS.admin);
+    const pending = await admin.get(`${base}/pending`);
+    expect(pending.status).toBe(200);
+    const details = await htx.get(path);
+    expect(details.body).toMatchObject({ status: "pending", version: 1, assigneeId: null });
+    expect(details.body).not.toHaveProperty("ipAddress");
+    expect(details.body).not.toHaveProperty("userAgent");
+    const owner = details.body.assignees[0].id;
+    const changes = { version: 1, status: "contacted", assigneeId: owner, resultNote: "Đã gửi thư" };
+    expect((await inspector.patch(path).send(changes)).status).toBe(403);
+    expect((await admin.patch(path).send({ ...changes, senderEmail: "x@example.org" })).status).toBe(400);
+    expect((await htx.patch(path).send(changes)).status).toBe(200);
+    expect((await admin.patch(path).send(changes)).status).toBe(409);
+    expect((await admin.get(`${base}/pending`)).body.pending).toBe(pending.body.pending - 1);
+    const found = await admin.post(`${base}/search`).send({ q: "DOITAC.THUMUA", status: "contacted" });
+    expect(found.body.data).toContainEqual(expect.objectContaining({ id, status: "contacted" }));
+    expect((await admin.get(path)).body).toMatchObject({ ...changes, version: 2 });
   });
 });

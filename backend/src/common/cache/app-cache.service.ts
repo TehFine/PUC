@@ -6,6 +6,9 @@ export type CacheTag =
   | "plots"
   | "catalog"
   | "news"
+  | "partner-inquiries"
+  | "audit-log"
+  | "trace-logs"
   | "trace"
   | "dashboard"
   | "portal"
@@ -17,17 +20,16 @@ export const ALL_CACHE_TAGS: readonly CacheTag[] = [
   "plots",
   "catalog",
   "news",
+  "partner-inquiries",
+  "audit-log",
+  "trace-logs",
   "trace",
   "dashboard",
   "portal",
   "public-overview",
 ] as const;
 
-/**
- * Ánh xạ toàn bộ 37 bảng PostgreSQL của PUC sang các miền bộ nhớ đệm bị ảnh hưởng khi có lệnh ghi.
- * Các bảng nhật ký chỉ ghi nối thêm (`audit_logs`, `trace_scan_logs`, `trace_detail_access_logs`, `field_gps_checkins`)
- * được ánh xạ mảng rỗng `[]` để thao tác ghi log truy vết không làm trôi bộ nhớ đệm nghiệp vụ một cách vô ích.
- */
+/** Nhật ký có tín hiệu riêng để không xóa bộ đệm nghiệp vụ khi ghi lượt xem. */
 const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   users: ["auth", "dashboard", "trace", "uploads"],
   refresh_tokens: ["auth"],
@@ -52,6 +54,7 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   training_registrations: ["dashboard", "portal"],
 
   news_articles: ["news"],
+  partner_inquiries: ["partner-inquiries"],
 
   approvals: ["dashboard", "portal", "uploads", "trace"],
   inspection_schedule: ["dashboard", "portal", "trace"],
@@ -86,11 +89,10 @@ const TABLE_TO_TAGS: Record<string, readonly CacheTag[]> = {
   care_protocol_alert_logs: ["portal"],
 
   // Các bảng ghi log truy vết độc lập không làm thay đổi kết quả đọc của các bộ đệm trên:
-  audit_logs: [],
+  audit_logs: ["audit-log"],
   trace_scan_logs: [],
-  trace_detail_access_logs: [],
+  trace_detail_access_logs: ["trace-logs"],
   trace_device_guards: [],
-  partner_inquiries: [],
   field_gps_checkins: [],
   api_idempotency_keys: [],
   schema_migrations: [],
@@ -131,7 +133,7 @@ export class AppCacheService implements OnApplicationShutdown {
   private readonly store = new Map<string, CachedRecord>();
   private readonly tagIndex = new Map<CacheTag, Set<string>>();
   private readonly tagEpochs = new Map<CacheTag, number>();
-  private readonly inflight = new Map<string, Promise<unknown>>();
+  private readonly inflight = new Map<string, { promise: Promise<unknown>; epochs: number[] }>();
   private sweepTimer?: ReturnType<typeof setInterval>;
   private readonly maxKeys: number;
 
@@ -263,10 +265,11 @@ export class AppCacheService implements OnApplicationShutdown {
       return cached;
     }
 
-    const running = this.inflight.get(key) as Promise<T> | undefined;
-    if (running) {
+    // Một yêu cầu sau khi ghi phải đọc lại, kể cả khi truy vấn trước khi ghi vẫn đang chạy.
+    const running = this.inflight.get(key);
+    if (running && this.epochsUnchanged(tags, running.epochs)) {
       this.coalescedCount += 1;
-      return running;
+      return running.promise as Promise<T>;
     }
 
     const epochBefore = this.snapshotEpochs(tags);
@@ -278,12 +281,12 @@ export class AppCacheService implements OnApplicationShutdown {
         return result;
       })
       .finally(() => {
-        if (this.inflight.get(key) === promise) {
+        if (this.inflight.get(key)?.promise === promise) {
           this.inflight.delete(key);
         }
       });
 
-    this.inflight.set(key, promise);
+    this.inflight.set(key, { promise, epochs: epochBefore });
     return promise;
   }
 

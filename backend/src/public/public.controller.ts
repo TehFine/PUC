@@ -3,6 +3,8 @@ import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import { Type } from "class-transformer";
 import { IsEmail, IsNumber, IsOptional, IsString, Max, MaxLength, Min, MinLength } from "class-validator";
 import type { Request, Response } from "express";
+import { INQUIRY_ROLES } from "../auth/permissions";
+import { inquiryLink } from "../resources/news/partner-inquiries.dto";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser, OptionalAuth, OptionalCurrentUser, Public } from "../auth/auth.decorators";
 import { badRequest, notFound } from "../common/errors/app.exception";
@@ -363,10 +365,11 @@ export class PublicController {
       ? `Đơn vị: ${cleanOrg}. Email phản hồi: ${cleanEmail}. Nội dung: ${cleanMessage}`
       : `Email phản hồi: ${cleanEmail}. Nội dung: ${cleanMessage}`;
 
-    await this.notifications.notifyRoles(["admin", "htx_head", "htx_deputy", "htx_officer"], {
+    await this.notifications.notifyRoles(INQUIRY_ROLES, {
       kind: "system",
       title: title.slice(0, 180),
       body: body.slice(0, 600),
+      link: inquiryLink(inserted.rows[0].id),
     });
 
     return {

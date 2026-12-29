@@ -87,6 +87,9 @@ export const RateLimitTier = {
   NOTIFICATION_ACK: slidingTier(90, ONE_MINUTE_MS),
   PORTAL_TRANSLATE: slidingTier(90, ONE_MINUTE_MS),
 
+  INQUIRY_UPDATE: slidingTier(30, ONE_MINUTE_MS),
+  ADMIN_LOOKUP: slidingTier(120, ONE_MINUTE_MS),
+  HOUSEHOLD_DIARY: slidingTier(120, ONE_MINUTE_MS),
   /** Nhập dữ liệu hàng loạt (GeoJSON địa chính, danh sách hộ, phát cảnh báo toàn hệ thống): 10 lần / phút. */
   BULK_MUTATION: slidingTier(10, ONE_MINUTE_MS),
   /** Cấp hoặc đặt lại tài khoản hộ dân: 20 lần / phút. */

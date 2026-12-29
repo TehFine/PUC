@@ -73,6 +73,7 @@ export const RESOURCES = [
   "enterprises",
   "fertilizers",
   "news",
+  "partner-inquiries",
   "stamps",
   "harvest-declarations",
   "training-registrations",
@@ -114,6 +115,7 @@ const DELETION_REVIEWERS: Role[] = ["htx_deputy"];
 const PLOT_SHAPE_EDITORS: Role[] = ["admin", "htx_head", "htx_deputy", "support_specialist"];
 const ACCOUNTS_READERS: Role[] = ["admin", "htx_head", "htx_deputy", "support_specialist"];
 const AUDIT_READERS: Role[] = ["admin", "htx_head", "htx_deputy", "support_specialist"];
+export const INQUIRY_ROLES: Role[] = ["admin", "htx_head", "htx_deputy", "htx_officer"];
 const HTX: Role[] = ["admin", "htx_head", "htx_deputy", "support_specialist", "htx_officer"];
 const INSPECTOR: Role[] = ["admin", "htx_head", "htx_deputy", "support_specialist", "inspector"];
 const HTX_OR_INSPECTOR: Role[] = [
@@ -190,6 +192,7 @@ export const POLICY: Record<ResourceKey, Partial<Record<Action, Role[]>>> = {
   enterprises: { read: SUPPLY_CHAIN_READERS, create: HTX, update: HTX, delete: ADMIN },
   fertilizers: { read: ALL, create: HTX, update: HTX, delete: ADMIN },
   // Bản tin: cán bộ HTX soạn/đăng; người xem công khai đọc qua /api/public/news.
+  "partner-inquiries": { read: INQUIRY_ROLES, update: INQUIRY_ROLES },
   news: { read: HTX, create: HTX, update: HTX, delete: HTX },
   // Cấp phát tem nông hộ (tạo đợt cấp = create, thu hồi = update).
   stamps: { read: OVERSIGHT, create: HTX, update: HTX },

@@ -1,3 +1,4 @@
+import { isStaffInCuneCoopScope } from "../common/crud/village-scope";
 import type { AuditService } from "../audit/audit.service";
 import { AppException, notFound, unauthorized } from "../common/errors/app.exception";
 import { publicAttachmentUrlSql } from "../common/sql/rows";
@@ -289,6 +290,10 @@ export function rowToAuthUser(user: UserRow, sessionId?: number | null): AuthUse
 }
 
 export function buildSessionResult(user: AuthUser): SessionResult {
+  const permissions = permissionsFor(user.role);
+  if (permissions["partner-inquiries"] && !isStaffInCuneCoopScope(user)) {
+    delete permissions["partner-inquiries"];
+  }
   return {
     user: {
       id: user.id,
@@ -307,7 +312,7 @@ export function buildSessionResult(user: AuthUser): SessionResult {
       publicAvatarConsent: Boolean(user.publicAvatarConsent),
       sessionId: user.sessionId ?? null,
     },
-    permissions: permissionsFor(user.role),
+    permissions,
   };
 }
 
