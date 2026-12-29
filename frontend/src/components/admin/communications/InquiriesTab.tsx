@@ -112,7 +112,7 @@ function InquiryDrawer({ id, onClose }: { id: number; onClose: () => void }) {
         </div>
         <div className={styles.message}>{data.message}</div>
         <div className={styles.reply}>
-          <a className="btn" href={`mailto:${recipient}?subject=${encodeURIComponent("Phản hồi đề xuất hợp tác với HTX Cư Né")}`}>
+          <a className="btn btn-primary" href={`mailto:${recipient}?subject=${encodeURIComponent("Phản hồi đề xuất hợp tác với HTX Cư Né")}`}>
             Phản hồi qua email
           </a>
           <small>Mở ứng dụng email. Sau khi gửi thư, chọn Đã liên hệ và lưu.</small>
@@ -172,6 +172,7 @@ export default function InquiriesTab({ pending, selectedId, onSelect }: {
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = usePersistedState("admin:inquiries:status", "");
+  const pendingOnly = status === "pending" && !search;
   const q = useDebounced(search.trim());
   const [page, setPage] = usePersistedState("admin:inquiries:page", 1);
   const [filters, setFilters] = useState({ q, status });
@@ -196,8 +197,12 @@ export default function InquiriesTab({ pending, selectedId, onSelect }: {
         <div className={styles.summary}>
           <span>{data && `${data.total} liên hệ${q || status ? " phù hợp" : ""}`}</span>
           {pending !== undefined && (
-            <button type="button" aria-pressed={status === "pending" && !search}
-              onClick={() => { setSearch(""); setStatus(status === "pending" && !search ? "" : "pending"); }}>
+            <button
+              type="button"
+              className={`btn btn-filter-toggle${pendingOnly ? " is-active" : ""}`}
+              aria-pressed={pendingOnly}
+              onClick={() => { setSearch(""); setStatus(pendingOnly ? "" : "pending"); }}
+            >
               {pending} chờ xử lý
             </button>
           )}

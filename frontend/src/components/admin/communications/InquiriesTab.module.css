@@ -1,7 +1,8 @@
 .list, .detail {
-  --line: 1px solid #e2e5e3;
-  color: #14372f;
-  font-family: var(--font-bai-jamjuree), sans-serif;
+  --line: 1px solid var(--line-divider);
+  --r-btn: var(--r-inset);
+  color: var(--text-primary);
+  font-family: var(--font-body-stack);
   font-variant-numeric: tabular-nums;
   font-size: 14px;
   line-height: 1.5;
@@ -9,9 +10,10 @@
   min-width: 0;
 }
 .list {
-  background: #fff;
-  border: var(--line);
-  border-radius: 8px;
+  --btn-surface-bg: var(--bg-white);
+  --btn-surface-shadow: var(--shadow-card-sm);
+  background: var(--bg-card);
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 .summary, .reply {
@@ -25,23 +27,16 @@
   padding: 14px 18px;
   margin: 0;
 }
-.summary {
-  background: #f7f7f5;
-  font-weight: 600;
+.summary { font-weight: 600; }
+.summary button { font-variant-numeric: tabular-nums; }
+.empty {
+  border-top: var(--line);
+  color: var(--text-secondary);
 }
-.summary button, .reply a {
-  font: inherit;
-  padding: 8px 12px;
-  border-radius: 5px;
-  border: 1px solid #d4d4d2;
-  background: white;
-  color: inherit;
-  cursor: pointer;
-  text-decoration: none;
-}
-.summary button[aria-pressed="true"] {
-  background: #14372f;
-  color: white;
+.reply a { text-decoration: none; }
+.summary button:focus-visible, .reply a:focus-visible, .row:focus-visible .sender strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .row {
   width: 100%;
@@ -49,16 +44,17 @@
   font: inherit;
   font-variant-numeric: tabular-nums;
   color: inherit;
-  background: #fff;
+  background: transparent;
   border: 0;
   border-top: var(--line);
+  border-radius: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
   cursor: pointer;
 }
-.row:hover, .row:focus-visible, .reply a:hover { background: #f3f7ee; }
+.row:hover, .row:focus-visible { background: var(--bg-hover); }
 .sender, .assignment { display: grid; gap: 2px; min-width: 0; }
 .preview {
   display: -webkit-box;
@@ -67,7 +63,7 @@
   overflow: hidden;
 }
 .row time, .sender span, .assignment span, .detail time, .detail small {
-  color: #5f6d66;
+  color: var(--text-secondary);
   font-size: 13px;
 }
 .detail, .detail form, .detail label, .conflict {
@@ -86,10 +82,10 @@
   font: inherit;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
-  border: 1px solid #d4d4d2;
-  background: #fff;
+  border: var(--line);
+  background: var(--bg-white);
   color: inherit;
-  border-radius: 5px;
+  border-radius: var(--r-inset);
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
