@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { useApiList } from "@/hooks/use-api";
+import { useAllApiList } from "@/hooks/use-api";
 import type { Option } from "@/components/ui/form/fields";
 import type { PesticideDto, VillageDto } from "@/types/api";
 import type { HouseholdRow } from "@/types/households";
@@ -12,9 +12,9 @@ function cleanAdminLabelDash(raw: string | null | undefined): string {
     .trim();
 }
 
-/** Danh sách hộ (tối đa 500, đã giới hạn theo thôn ở backend) làm lựa chọn cho các biểu mẫu. */
+/** Danh sách hộ (đã giới hạn theo thôn ở backend) làm lựa chọn cho các biểu mẫu. */
 export function useHouseholdOptions(enabled = true) {
-  const { rows, loading, error } = useApiList<HouseholdRow>(enabled ? "households" : null, { pageSize: 500 });
+  const { rows, loading, error } = useAllApiList<HouseholdRow>(enabled ? "households" : null, { pageSize: 500 });
   const options = useMemo<Option[]>(
     () =>
       rows.map((h) => {
@@ -32,7 +32,7 @@ export function useHouseholdOptions(enabled = true) {
 
 /** Danh sách thôn cho bộ lọc và biểu mẫu hộ. */
 export function useVillageOptions(enabled = true) {
-  const { rows, loading, error } = useApiList<VillageDto>(enabled ? "villages" : null, { pageSize: 500 });
+  const { rows, loading, error } = useAllApiList<VillageDto>(enabled ? "villages" : null, { pageSize: 500 });
   const options = useMemo<Option[]>(() => rows.map((v) => ({ value: String(v.id), label: v.name })), [rows]);
   return { villages: rows, options, loading, error };
 }
@@ -45,7 +45,7 @@ const PESTICIDE_STATUS_LABEL: Record<PesticideDto["status"], string> = {
 
 /** Danh mục thuốc BVTV cho biểu mẫu phun thuốc. */
 export function usePesticideOptions(enabled = true) {
-  const { rows, loading, error } = useApiList<PesticideDto>(enabled ? "pesticides" : null, { pageSize: 500 });
+  const { rows, loading, error } = useAllApiList<PesticideDto>(enabled ? "pesticides" : null, { pageSize: 500 });
   const options = useMemo<Option[]>(
     () =>
       rows.map((p) => ({

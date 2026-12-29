@@ -27,7 +27,10 @@ export interface NotificationItem {
   mediaUrl?: string | null;
 }
 
+export type UnreadTarget = Pick<NotificationItem, "id" | "kind" | "link">;
+
 export interface NotificationList {
+  unreadTargets?: UnreadTarget[];
   data: NotificationItem[];
   unread: number;
   read?: number;

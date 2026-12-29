@@ -15,6 +15,7 @@ import { EditIcon, EyeIcon, MapPin, PersonIcon, QrCode, VoteIcon } from "@/compo
 import { toast } from "@/components/ui/Toast";
 import { useApiList } from "@/hooks/use-api";
 import { usePlots } from "@/hooks/use-plots";
+import Pagination from "@/components/admin/shared/Pagination";
 import TabBar, { type TabItem } from "@/components/admin/shared/TabBar";
 import TableState from "@/components/admin/shared/TableState";
 import { requestShowPlotOnMap } from "@/components/admin/shared/counts-events";
@@ -36,6 +37,15 @@ const GardenSignboardModal = dynamic(
   () => lazyChunk(() => import("@/components/portal/GardenSignboardModal")),
   { ssr: false },
 );
+
+const DIARY_PAGE_SIZE = 20;
+type DiaryEntry = Pick<JournalRow,
+  "id" | "entryOn" | "activity" | "detail" | "recorder" | "photoUrls" | "updatedByName" | "updatedByRole"
+> & {
+  kind: "journal" | "spray" | "care";
+  plotCode: string | null;
+  hasPhoto: boolean | null;
+};
 
 type DetailTab = "plots" | "journal" | "violations" | "testing";
 
@@ -104,15 +114,32 @@ export default function HouseholdDetailModal({
     );
   }, [allPlots, household.id, household.name, household.code]);
 
-  const journal = useApiList<JournalRow>("journal", { householdId: household.id, pageSize: 20 });
+  const [diaryPage, setDiaryPage] = useState(1);
+  const journal = useApiList<DiaryEntry>(tab === "journal" ? `households/${household.id}/diary` : null, {
+    page: diaryPage,
+    pageSize: DIARY_PAGE_SIZE,
+  });
+  if (journal.raw && diaryPage > 1 && !journal.rows.length) {
+    setDiaryPage(Math.max(1, Math.ceil(journal.total / DIARY_PAGE_SIZE)));
+  }
+  const [violationPage, setViolationPage] = useState(1);
+  const [testPage, setTestPage] = useState(1);
   const violations = useApiList<ViolationRow>(canReadViolations ? "violations" : null, {
     householdId: household.id,
+    page: violationPage,
     pageSize: 20,
   });
+  if (violations.raw && violationPage > 1 && !violations.rows.length) {
+    setViolationPage(Math.max(1, Math.ceil(violations.total / 20)));
+  }
   const labTests = useApiList<LabTestRow>(canReadTesting ? "testing" : null, {
     householdId: household.id,
+    page: testPage,
     pageSize: 20,
   });
+  if (labTests.raw && testPage > 1 && !labTests.rows.length) {
+    setTestPage(Math.max(1, Math.ceil(labTests.total / 20)));
+  }
 
   const statusBadge = badgeOf(HOUSEHOLD_STATUS, household.status);
   const zc = getZoneColor(household.code);
@@ -120,7 +147,7 @@ export default function HouseholdDetailModal({
   const safeAvatarUrl =
     isSafeMediaUrl(household.avatarUrl) && failedAvatarUrl !== household.avatarUrl ? household.avatarUrl : null;
   const plotCountDisplay = plotsLoading ? household.plotCount : Math.max(household.plotCount, householdPlots.length);
-  const journalCountDisplay = journal.loading ? (household.diaryCount ?? 0) : journal.total;
+  const journalCountDisplay = journal.raw?.total ?? household.diaryCount ?? 0;
   const hasProfileActions = Boolean(onEdit || onIssueAccount);
 
   const zonePrefix = household.code.replace(/-H\d+$/i, "");
@@ -140,7 +167,7 @@ export default function HouseholdDetailModal({
 
   const tabs: TabItem<DetailTab>[] = [
     { id: "plots", label: "Thửa đất", badge: householdPlots.length },
-    { id: "journal", label: "Nhật ký", badge: journal.total },
+    { id: "journal", label: "Nhật ký", badge: journalCountDisplay },
     ...(canReadViolations ? [{ id: "violations" as const, label: "Vi phạm", badge: violations.total }] : []),
     ...(canReadTesting ? [{ id: "testing" as const, label: "Kiểm nghiệm", badge: labTests.total }] : []),
   ];
@@ -376,10 +403,10 @@ export default function HouseholdDetailModal({
 
       {activeTab === "journal" && (
         <div className="table-wrap">
-          <table>
+          <table className="responsive-table hh-diary-table">
             <thead>
               <tr>
-                <th>Ngày ghi</th>
+                <th>Ngày làm</th>
                 <th>Mã thửa</th>
                 <th>Công việc</th>
                 <th>Chi tiết</th>
@@ -398,12 +425,12 @@ export default function HouseholdDetailModal({
                 onRetry={() => void journal.refresh()}
               />
               {journal.rows.map((j) => (
-                <tr key={j.id}>
-                  <td style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatDate(j.entryOn)}</td>
-                  <td style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#256b45", whiteSpace: "nowrap" }}>{j.plotCode}</td>
-                  <td>{j.activity}</td>
-                  <td className="cell-wrap" style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{j.detail || "-"}</td>
-                  <td style={{ fontSize: 12.5 }}>
+                <tr key={`${j.kind}-${j.id}`}>
+                  <td data-label="Ngày làm" style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{formatDate(j.entryOn)}</td>
+                  <td data-label="Mã thửa" style={{ fontFamily: "var(--font-num-stack)", fontVariantNumeric: "tabular-nums", fontWeight: 600, color: "#256b45", whiteSpace: "nowrap" }}>{j.plotCode || "-"}</td>
+                  <td data-label="Công việc">{j.activity}</td>
+                  <td data-label="Chi tiết" className="cell-wrap" style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>{j.detail || "-"}</td>
+                  <td data-label="Người ghi" style={{ fontSize: 12.5 }}>
                     <div>{j.recorder}</div>
                     {j.updatedByName && (
                       <div style={{ fontSize: 11.5, color: "#9a6712", fontWeight: 500, marginTop: 2 }}>
@@ -411,9 +438,9 @@ export default function HouseholdDetailModal({
                       </div>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Minh chứng">
                     {(() => {
-                      const rowUrls = extractSafeMediaUrls(j.photoUrls, j.photoUrl);
+                      const rowUrls = extractSafeMediaUrls(j.photoUrls);
                       if (rowUrls.length > 0) {
                         return (
                           <button
@@ -426,11 +453,10 @@ export default function HouseholdDetailModal({
                               setPreviewMedia({
                                 urls: rowUrls,
                                 title: household.name,
-                                subtitle: `${formatDate(j.entryOn)}, ${j.plotCode}, ${j.activity}`,
+                                subtitle: [formatDate(j.entryOn), j.plotCode, j.activity].filter(Boolean).join(", "),
                               })
                             }
                           >
-                            <EyeIcon size={14} aria-hidden="true" />
                             <span>{formatMediaPreviewButtonLabel(rowUrls)}</span>
                           </button>
                         );
@@ -445,6 +471,15 @@ export default function HouseholdDetailModal({
               ))}
             </tbody>
           </table>
+          {journal.total > DIARY_PAGE_SIZE && (
+            <Pagination
+              page={diaryPage}
+              pageSize={DIARY_PAGE_SIZE}
+              total={journal.total}
+              unit="nhật ký"
+              onChange={setDiaryPage}
+            />
+          )}
         </div>
       )}
 
@@ -519,6 +554,9 @@ export default function HouseholdDetailModal({
               })}
             </tbody>
           </table>
+          {violations.total > 20 && (
+            <Pagination page={violationPage} pageSize={20} total={violations.total} unit="vi phạm" onChange={setViolationPage} />
+          )}
         </div>
       )}
 
@@ -568,6 +606,9 @@ export default function HouseholdDetailModal({
               })}
             </tbody>
           </table>
+          {labTests.total > 20 && (
+            <Pagination page={testPage} pageSize={20} total={labTests.total} unit="mẫu" onChange={setTestPage} />
+          )}
         </div>
       )}
 

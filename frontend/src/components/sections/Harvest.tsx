@@ -40,7 +40,9 @@ import {
 
 const BatchQrModal = dynamic(() => import("@/components/harvest/BatchQrModal"), { ssr: false });
 const PlotQuotasModal = dynamic(() => import("@/components/admin/harvest/PlotQuotasModal"), { ssr: false });
-import { useApi, useApiList } from "@/hooks/use-api";
+import { usePagedList } from "@/components/admin/shared/use-paged-list";
+import Pagination from "@/components/admin/shared/Pagination";
+import { useAllApiList, useApi, useApiList } from "@/hooks/use-api";
 import type {
   ContractRecord,
   ContractSummary,
@@ -151,33 +153,27 @@ export default function Harvest() {
   const [lotMarket, setLotMarket] = usePersistedState("admin:harvest:market", "");
   const [lotStatus, setLotStatus] = usePersistedState("admin:harvest:status", "");
   const debouncedLotQ = useDebounced(lotQ);
-  const hasLotFilter = Boolean(debouncedLotQ || lotMarket || lotStatus);
-  const allLots = useApiList<HarvestLotRecord>("harvest", { pageSize: 500 });
-  const filteredLots = useApiList<HarvestLotRecord>(hasLotFilter ? "harvest" : null, {
-    q: debouncedLotQ,
-    market: lotMarket,
-    status: lotStatus,
-    pageSize: 500,
-  });
-  const lots = hasLotFilter ? filteredLots : allLots;
+  const lots = usePagedList<HarvestLotRecord, { summary: { valid: number; tons: number; exported: number } }>(
+    "harvest", { q: debouncedLotQ, market: lotMarket, status: lotStatus },
+  );
   const [editingLot, setEditingLot] = usePersistedEditableSelection(
     "admin:harvest:edit-lot",
-    allLots.rows,
+    lots.rows,
     (r) => r.id,
-    allLots.loading,
+    lots.loading,
   );
   const [deletingLot, setDeletingLot] = useState<HarvestLotRecord | null>(null);
   const [contribLot, setContribLot] = usePersistedRecordSelection(
     "admin:harvest:contrib-lot",
-    allLots.rows,
+    lots.rows,
     (r) => r.id,
-    allLots.loading,
+    lots.loading,
   );
   const [printingLot, setPrintingLot] = usePersistedRecordSelection(
     "admin:harvest:print-lot",
-    allLots.rows,
+    lots.rows,
     (r) => r.id,
-    allLots.loading,
+    lots.loading,
   );
   const [incidentLotCode, setIncidentLotCode] = usePersistedState<string | null>(
     "admin:harvest:incident-code",
@@ -212,79 +208,53 @@ export default function Harvest() {
   const [notifyingPlan, setNotifyingPlan] = usePersistedRecordSelection(
     "admin:harvest:notify-plan",
     harvestPlans.rows,
-    (r) => r.householdId,
+    (r) => r.id,
     harvestPlans.loading,
   );
 
   // 3. Cấp phát tem nông hộ
   const [stampQ, setStampQ] = useState("");
   const debouncedStampQ = useDebounced(stampQ);
-  const hasStampFilter = Boolean(debouncedStampQ);
-  const allStampAllocations = useApiList<
-    StampAllocationRecord,
-    { summary?: StampAllocationSummary }
-  >(canReadStamps ? "stamp-allocations" : null, { pageSize: 500 });
-  const filteredStampAllocations = useApiList<
-    StampAllocationRecord,
-    { summary?: StampAllocationSummary }
-  >(canReadStamps && hasStampFilter ? "stamp-allocations" : null, {
-    q: debouncedStampQ,
-    pageSize: 500,
-  });
-  const stampAllocations = hasStampFilter ? filteredStampAllocations : allStampAllocations;
+  const stampAllocations = usePagedList<StampAllocationRecord, { summary?: StampAllocationSummary }>(
+    canReadStamps ? "stamp-allocations" : null, { q: debouncedStampQ },
+  );
   const [creatingStampAllocation, setCreatingStampAllocation] = usePersistedState("admin:harvest:create-stamp", false);
   const [revokingAllocation, setRevokingAllocation] = useState<StampAllocationRecord | null>(null);
   const [viewingStampsAllocation, setViewingStampsAllocation] = usePersistedRecordSelection(
     "admin:harvest:view-stamp",
-    allStampAllocations.rows,
+    stampAllocations.rows,
     (r) => r.id,
-    allStampAllocations.loading,
+    stampAllocations.loading,
   );
 
   // 4. Hợp đồng & Doanh nghiệp
   const [contractQ, setContractQ] = useState("");
   const debouncedContractQ = useDebounced(contractQ);
-  const hasContractFilter = Boolean(debouncedContractQ);
-  const allContracts = useApiList<ContractRecord, { summary?: ContractSummary }>(
-    canReadContracts ? "contracts" : null,
-    { pageSize: 500 },
+  const contracts = usePagedList<ContractRecord, { summary?: ContractSummary }>(
+    canReadContracts ? "contracts" : null, { q: debouncedContractQ },
   );
-  const filteredContracts = useApiList<ContractRecord, { summary?: ContractSummary }>(
-    canReadContracts && hasContractFilter ? "contracts" : null,
-    {
-      q: debouncedContractQ,
-      pageSize: 500,
-    },
-  );
-  const contracts = hasContractFilter ? filteredContracts : allContracts;
   const [editingContract, setEditingContract] = usePersistedEditableSelection(
     "admin:harvest:edit-contract",
-    allContracts.rows,
+    contracts.rows,
     (r) => r.id,
-    allContracts.loading,
+    contracts.loading,
   );
   const [deletingContract, setDeletingContract] = useState<ContractRecord | null>(null);
 
   const [entQ, setEntQ] = useState("");
   const debouncedEntQ = useDebounced(entQ);
-  const hasEntFilter = Boolean(debouncedEntQ);
-  const allEnterprises = useApiList<EnterpriseRecord>(
-    canReadEnterprises ? "enterprises" : null,
-    { pageSize: 500 },
+  const enterprises = usePagedList<EnterpriseRecord>(
+    canReadEnterprises ? "enterprises" : null, { q: debouncedEntQ },
   );
-  const filteredEnterprises = useApiList<EnterpriseRecord>(
-    canReadEnterprises && hasEntFilter ? "enterprises" : null,
-    {
-      q: debouncedEntQ,
-      pageSize: 500,
-    },
+  const enterpriseOptions = useAllApiList<EnterpriseRecord>(
+    (editingLot || editingContract) && canReadEnterprises ? "enterprises" : null,
   );
-  const enterprises = hasEntFilter ? filteredEnterprises : allEnterprises;
+  const contractOptions = useAllApiList<ContractRecord>(editingLot && canReadContracts ? "contracts" : null);
   const [editingEnterprise, setEditingEnterprise] = usePersistedEditableSelection(
     "admin:harvest:edit-enterprise",
-    allEnterprises.rows,
+    enterprises.rows,
     (r) => r.id,
-    allEnterprises.loading,
+    enterprises.loading,
   );
   const [deletingEnterprise, setDeletingEnterprise] = useState<EnterpriseRecord | null>(null);
   const growingZones = useApi<{ data?: GrowingZoneRow[] }>(
@@ -334,38 +304,27 @@ export default function Harvest() {
   };
 
   // Tính KPI thực từ dữ liệu backend (không bị biến dạng bởi ô tìm kiếm và loại trừ các lô/tem đã thu hồi, hợp đồng hết hạn)
-  const stampSummary = allStampAllocations.raw?.summary ?? stampAllocations.raw?.summary;
-  const contractSummary = allContracts.raw?.summary ?? contracts.raw?.summary;
+  const stampSummary = stampAllocations.raw?.summary;
+  const contractSummary = contracts.raw?.summary;
+  const lotSummary = lots.raw?.summary;
   const kpis = useMemo(() => {
-    const validLots = allLots.rows.filter((l) => l.status !== "revoked");
-    const totalTons = validLots.reduce((sum, l) => sum + Number(l.weightTons || 0), 0);
-    const exportedCount = validLots.filter(
-      (l) => l.status === "exported" || l.status === "delivered",
-    ).length;
-    const activeContracts = allContracts.rows.filter((c) => c.status === "active");
-    const activeContractCount = contractSummary
-      ? Number(contractSummary.activeCount) || 0
-      : activeContracts.length;
-    const activeContractTons = contractSummary
-      ? Number(contractSummary.activeTargetTons) || 0
-      : activeContracts.reduce((sum, c) => sum + Number(c.targetTons || 0), 0);
-    const validStampRows = allStampAllocations.rows.filter((s) => s.status !== "revoked");
-    const totalStamps = stampSummary
-      ? Number(stampSummary.issuedStamps) || 0
-      : validStampRows.reduce((sum, s) => sum + Number(s.quantityAllocated || 0), 0);
-    const activatedStamps = stampSummary
-      ? Number(stampSummary.activatedStamps) || 0
-      : validStampRows.reduce((sum, s) => sum + Number(s.activatedCount || 0), 0);
+    const totalTons = lotSummary?.tons ?? 0;
+    const validCount = lotSummary?.valid ?? 0;
+    const exportedCount = lotSummary?.exported ?? 0;
+    const activeContractCount = contractSummary?.activeCount ?? 0;
+    const activeContractTons = contractSummary?.activeTargetTons ?? 0;
+    const totalStamps = stampSummary?.issuedStamps ?? 0;
+    const activatedStamps = stampSummary?.activatedStamps ?? 0;
 
     return [
       {
         num: formatVn(totalTons, 1),
         unit: "tấn",
         label: "Tổng sản lượng lô",
-        sub: `${validLots.length} lô hợp lệ`,
+        sub: `${validCount} lô hợp lệ`,
       },
       {
-        num: String(validLots.length),
+        num: String(validCount),
         unit: "lô",
         label: "Số lô hợp lệ",
         sub: `${exportedCount} lô đã xuất`,
@@ -392,9 +351,7 @@ export default function Harvest() {
         : []),
     ];
   }, [
-    allLots.rows,
-    allContracts.rows,
-    allStampAllocations.rows,
+    lotSummary,
     canReadContracts,
     canReadStamps,
     contractSummary,
@@ -486,7 +443,7 @@ export default function Harvest() {
             <div className="card-header">
               <div className="card-header-left">Lô thu hoạch</div>
               <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {lots.rows.length} lô
+                {lots.total} lô
               </span>
             </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
@@ -632,6 +589,7 @@ export default function Harvest() {
               </tbody>
             </table>
           </div>
+          {lots.total > lots.pageSize && <Pagination {...lots.pagination} unit="lô" />}
         </div>
         </>
       )}
@@ -787,7 +745,7 @@ export default function Harvest() {
             <div className="card-header">
               <div className="card-header-left">Đợt cấp phát tem</div>
               <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {stampAllocations.rows.length} đợt
+                {stampAllocations.total} đợt
               </span>
             </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
@@ -874,6 +832,7 @@ export default function Harvest() {
               </tbody>
             </table>
           </div>
+          {stampAllocations.total > stampAllocations.pageSize && <Pagination {...stampAllocations.pagination} unit="đợt" />}
         </div>
         </>
       )}
@@ -898,7 +857,7 @@ export default function Harvest() {
             <div className="card-header">
               <div className="card-header-left">Hợp đồng bao tiêu</div>
               <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {contracts.rows.length} hợp đồng
+                {contracts.total} hợp đồng
               </span>
             </div>
           <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
@@ -993,6 +952,7 @@ export default function Harvest() {
               </tbody>
             </table>
           </div>
+          {contracts.total > contracts.pageSize && <Pagination {...contracts.pagination} unit="hợp đồng" />}
         </div>
         </>
       )}
@@ -1044,7 +1004,7 @@ export default function Harvest() {
                         <td style={{ fontSize: 12.5 }}>
                           {z.commune}, {z.district}, {z.province}
                         </td>
-                        <td style={{ fontVariantNumeric: "tabular-nums" }}>{z.validUntil ? String(z.validUntil).slice(0, 10) : "2027-12-31"}</td>
+                        <td style={{ fontVariantNumeric: "tabular-nums" }}>{z.validUntil ? String(z.validUntil).slice(0, 10) : "Chưa có dữ liệu"}</td>
                         <td>
                           <span
                             className={`badge ${z.status === "active"
@@ -1119,7 +1079,7 @@ export default function Harvest() {
             <div className="card-header">
               <div className="card-header-left">Hồ sơ đối tác đóng gói</div>
               <span style={{ fontSize: 11.5, color: "var(--text-muted)", fontVariantNumeric: "tabular-nums" }}>
-                {enterprises.rows.length} đơn vị
+                {enterprises.total} đơn vị
               </span>
             </div>
             <div className="table-wrap" style={{ border: "none", borderRadius: 0, boxShadow: "none" }}>
@@ -1212,6 +1172,7 @@ export default function Harvest() {
                 </tbody>
               </table>
             </div>
+            {enterprises.total > enterprises.pageSize && <Pagination {...enterprises.pagination} unit="đơn vị" />}
           </div>
         </>
       )}
@@ -1220,13 +1181,12 @@ export default function Harvest() {
       {editingLot && (editingLot === "new" ? canCreateHarvest : canUpdateHarvest) && (
         <HarvestLotFormModal
           initial={editingLot === "new" ? null : editingLot}
-          enterprises={allEnterprises.rows}
-          contracts={allContracts.rows}
+          enterprises={enterpriseOptions.rows}
+          contracts={contractOptions.rows}
           onClose={() => setEditingLot(null)}
           onSaved={() => {
             setEditingLot(null);
             void lots.refresh();
-            void allLots.refresh();
           }}
         />
       )}
@@ -1244,7 +1204,6 @@ export default function Harvest() {
           onDone={() => {
             setDeletingLot(null);
             void lots.refresh();
-            void allLots.refresh();
           }}
         />
       )}
@@ -1254,7 +1213,6 @@ export default function Harvest() {
           onClose={() => setContribLot(null)}
           onChanged={() => {
             void lots.refresh();
-            void allLots.refresh();
           }}
         />
       )}
@@ -1284,8 +1242,7 @@ export default function Harvest() {
           onClose={() => setCreatingStampAllocation(false)}
           onSaved={() => {
             setCreatingStampAllocation(false);
-            void allStampAllocations.refresh();
-            if (hasStampFilter) void filteredStampAllocations.refresh();
+            void stampAllocations.refresh();
           }}
         />
       )}
@@ -1305,8 +1262,7 @@ export default function Harvest() {
           onClose={() => setRevokingAllocation(null)}
           onDone={() => {
             setRevokingAllocation(null);
-            void allStampAllocations.refresh();
-            if (hasStampFilter) void filteredStampAllocations.refresh();
+            void stampAllocations.refresh();
           }}
         />
       )}
@@ -1318,12 +1274,11 @@ export default function Harvest() {
       {editingContract && (editingContract === "new" ? canCreateContract : canUpdateContract) && (
         <ContractFormModal
           initial={editingContract === "new" ? null : editingContract}
-          enterprises={allEnterprises.rows}
+          enterprises={enterpriseOptions.rows}
           onClose={() => setEditingContract(null)}
           onSaved={() => {
             setEditingContract(null);
-            void allContracts.refresh();
-            if (hasContractFilter) void filteredContracts.refresh();
+            void contracts.refresh();
           }}
         />
       )}
@@ -1340,8 +1295,7 @@ export default function Harvest() {
           onClose={() => setDeletingContract(null)}
           onDone={() => {
             setDeletingContract(null);
-            void allContracts.refresh();
-            if (hasContractFilter) void filteredContracts.refresh();
+            void contracts.refresh();
           }}
         />
       )}
@@ -1353,8 +1307,7 @@ export default function Harvest() {
           onClose={() => setEditingEnterprise(null)}
           onSaved={() => {
             setEditingEnterprise(null);
-            void allEnterprises.refresh();
-            if (hasEntFilter) void filteredEnterprises.refresh();
+            void enterprises.refresh();
           }}
         />
       )}
@@ -1371,8 +1324,7 @@ export default function Harvest() {
           onClose={() => setDeletingEnterprise(null)}
           onDone={() => {
             setDeletingEnterprise(null);
-            void allEnterprises.refresh();
-            if (hasEntFilter) void filteredEnterprises.refresh();
+            void enterprises.refresh();
           }}
         />
       )}
@@ -1417,14 +1369,17 @@ function GrowingZoneEditModal({
   const [gaccCode, setGaccCode] = useState(zone.gaccCode ?? "");
   const [mardApprovedOn, setMardApprovedOn] = useState(dateInput(zone.mardApprovedOn));
   const [gaccApprovedOn, setGaccApprovedOn] = useState(dateInput(zone.gaccApprovedOn));
-  const [validUntil, setValidUntil] = useState(dateInput(zone.validUntil) || "2027-12-31");
+  const [validUntil, setValidUntil] = useState(dateInput(zone.validUntil));
+  const [submitted, setSubmitted] = useState(false);
   const [statusNote, setStatusNote] = useState(zone.statusNote ?? "");
 
   return (
     <FormModal
       title="Hồ sơ vùng trồng"
       onClose={onClose}
-      onSubmit={() =>
+      onSubmit={() => {
+        setSubmitted(true);
+        if (!validUntil) return;
         void onSave({
           code: zone.code,
           status,
@@ -1432,9 +1387,9 @@ function GrowingZoneEditModal({
           gaccCode: toText(gaccCode) ?? null,
           mardApprovedOn: toText(mardApprovedOn) ?? null,
           gaccApprovedOn: toText(gaccApprovedOn) ?? null,
-          validUntil: toText(validUntil) ?? null,
-        })
-      }
+          validUntil,
+        });
+      }}
       pending={pending}
       error={null}
       width={560}
@@ -1460,7 +1415,14 @@ function GrowingZoneEditModal({
         />
         <TextField label="Ngày duyệt trong nước" type="date" value={mardApprovedOn} onChange={setMardApprovedOn} />
         <TextField label="Ngày duyệt GACC" type="date" value={gaccApprovedOn} onChange={setGaccApprovedOn} />
-        <TextField label="Hiệu lực đến ngày" type="date" value={validUntil} onChange={setValidUntil} />
+        <TextField
+          label="Hiệu lực đến ngày"
+          type="date"
+          required
+          value={validUntil}
+          onChange={setValidUntil}
+          error={submitted && !validUntil ? "Chọn ngày hết hiệu lực của mã vùng trồng." : null}
+        />
         <TextField label="Ghi chú trạng thái" value={statusNote} onChange={setStatusNote} maxLength={300} />
       </FormGrid>
     </FormModal>

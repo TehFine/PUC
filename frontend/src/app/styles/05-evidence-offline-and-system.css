@@ -2294,7 +2294,18 @@ body.pt-body .offline-sync-bar.is-queued {
   border-bottom: 1px solid var(--diary-hairline);
 }
 
-.admin-diary-day-card>li:last-child .admin-diary-ledger-body {
+.admin-diary-day-card .admin-diary-linked-spray {
+  --indent: calc(var(--diary-row-pad-x) + var(--diary-avatar-size) + var(--diary-avatar-gap));
+  margin: 0 var(--diary-row-pad-x) 10px var(--indent);
+  max-width: calc(100% - var(--indent) - var(--diary-row-pad-x));
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  height: auto;
+}
+
+.admin-diary-day-card>li:last-child .admin-diary-ledger-body,
+.admin-diary-day-card>li:has(.admin-diary-linked-spray) .admin-diary-ledger-body {
   border-bottom: none;
 }
 

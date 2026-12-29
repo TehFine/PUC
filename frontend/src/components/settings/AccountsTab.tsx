@@ -13,7 +13,7 @@ import { AddIcon, EditIcon, UndoIcon, UnpublishIcon, VoteIcon } from "@/componen
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
-import { useApiList, useMutation } from "@/hooks/use-api";
+import { useAllApiList, useApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
 import { usePersistedEditableSelection, usePersistedState } from "@/lib/back-navigation";
 import type { AccountRecord, DeletionRequestRecord } from "@/types/accounts";
@@ -92,7 +92,7 @@ export default function AccountsTab() {
     [list.rows],
   );
 
-  const pendingDelList = useApiList<DeletionRequestRecord>(
+  const pendingDelList = useAllApiList<DeletionRequestRecord>(
     canReadDeletionRequests ? "deletion-requests" : null,
     {
       status: "pending",

@@ -8,7 +8,7 @@ import { FormGrid, NumberField, SelectField, TextAreaField, TextField } from "@/
 import { formatMediaPreviewButtonLabel, MediaBottomSheet } from "@/components/ui/MediaBottomSheet";
 import { Modal } from "@/components/ui/Modal";
 import { toast } from "@/components/ui/Toast";
-import { useApi, useApiList, useMutation } from "@/hooks/use-api";
+import { useApi, useAllApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
 import type { FarmerStampRecord, HouseholdOption, StampAllocationRecord } from "@/types/harvest";
 import { isSafeMediaUrl } from "@/utils/url-safety";
@@ -21,7 +21,7 @@ export function StampAllocationModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const households = useApiList<HouseholdOption>("households");
+  const households = useAllApiList<HouseholdOption>("households");
   const [householdId, setHouseholdId] = useState("");
   const [plotCode, setPlotCode] = useState("");
   const [season, setSeason] = useState(`Vụ ${new Date().getFullYear()}`);

@@ -8,7 +8,7 @@ import { FormGrid, NumberField, SelectField, TextField } from "@/components/ui/f
 import { ConfirmDialog, FormError, Modal } from "@/components/ui/Modal";
 import { AddIcon, TrashIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
-import { useApi, useApiList, useMutation } from "@/hooks/use-api";
+import { useApi, useAllApiList, useMutation } from "@/hooks/use-api";
 import { api } from "@/lib/api-client";
 import type {
   HarvestContributionRecord,
@@ -28,7 +28,7 @@ export default function LotContributionsModal({
 }) {
   const { can } = useAuth();
   const canEdit = can("harvest", "update");
-  const households = useApiList<HouseholdOption>(canEdit ? "households" : null);
+  const households = useAllApiList<HouseholdOption>(canEdit ? "households" : null);
   const contribState = useApi<{ data?: HarvestContributionRecord[] } | HarvestContributionRecord[]>(
     `/harvest/${lot.id}/contributions`,
   );

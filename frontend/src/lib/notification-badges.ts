@@ -4,16 +4,16 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import type { PortalTabId } from "@/components/portal/PortalApp";
 import {
-  getCachedNotificationItems,
+  getCachedUnreadTargets,
   invalidateQueries,
   NOTIFICATIONS_PATH,
   optimisticMarkNotificationRead,
   portalPath,
   useSharedQuery,
 } from "@/hooks/use-portal";
-import { api } from "@/lib/api-client";
+import { api, getAuthScopeUserId } from "@/lib/api-client";
 import { resolveValidPortalRoute, type SectionId } from "@/lib/route-validation";
-import type { NotificationItem, NotificationList } from "@/types/notifications";
+import type { NotificationItem, NotificationList, UnreadTarget } from "@/types/notifications";
 
 export interface AdminNotificationTarget {
   section: SectionId;
@@ -34,7 +34,7 @@ function parseEntityIdFromLink(rawLink: string): number | undefined {
  * Ánh xạ thống nhất từng thông báo quản trị về đúng mục điều hướng (`section`), tab con (`sub`)
  * và mã bản ghi (`entityId`) để số đếm ở Chuông, Sidebar và Tab con luôn khớp 100%.
  */
-export function classifyAdminNotification(item: NotificationItem): AdminNotificationTarget | null {
+export function classifyAdminNotification(item: UnreadTarget): AdminNotificationTarget | null {
   const rawLink = (item.link || "").trim();
   const link = rawLink.toLowerCase();
   const entityId = parseEntityIdFromLink(rawLink);
@@ -90,7 +90,7 @@ export function classifyAdminNotification(item: NotificationItem): AdminNotifica
   }
 
   if (link.includes("section=news")) {
-    return { section: "news", sub: "articles", entityId };
+    return { section: "news", sub: link.includes("sub=inquiries") ? "inquiries" : "articles", entityId };
   }
 
   if (item.kind === "training" || link.includes("section=training") || link.includes("section=catalog")) {
@@ -220,10 +220,12 @@ export async function markNotificationsReadBatch(
         .map((raw) => Number(raw))
         .filter((id) => Number.isInteger(id) && id > 0 && !inflightReadIds.has(id)),
     ),
-  ).slice(0, 100);
+  );
 
   if (cleanIds.length === 0) return;
 
+  const actor = getAuthScopeUserId();
+  if (actor === null) return;
   for (const id of cleanIds) {
     inflightReadIds.add(id);
   }
@@ -233,7 +235,10 @@ export async function markNotificationsReadBatch(
     if (cleanIds.length === 1) {
       await api.post(`/notifications/${cleanIds[0]}/read`);
     } else {
-      await api.post("/notifications/read-batch", { ids: cleanIds });
+      for (let i = 0; i < cleanIds.length; i += 100) {
+        if (getAuthScopeUserId() !== actor) return;
+        await api.post("/notifications/read-batch", { ids: cleanIds.slice(i, i + 100) });
+      }
     }
     if (options?.syncPortalOverview) {
       invalidateQueries(portalPath("overview"));
@@ -249,11 +254,11 @@ export async function markNotificationsReadBatch(
 
 /** Đánh dấu đã đọc mọi thông báo chưa đọc thuộc một mục / tab con của khu quản trị. */
 export function acknowledgeAdminScope(section: SectionId, sub?: string): void {
-  const items = getCachedNotificationItems();
+  const items = getCachedUnreadTargets();
   if (items.length === 0) return;
   const matchingIds: number[] = [];
   for (const item of items) {
-    if (item.readAt || item.id <= 0) continue;
+    if (item.id <= 0) continue;
     const target = classifyAdminNotification(item);
     if (!target || target.section !== section) continue;
     if (sub !== undefined && target.sub !== sub) continue;
@@ -270,11 +275,11 @@ export function acknowledgeAdminEntity(
   sub: string | undefined,
   entityId: number,
 ): void {
-  const items = getCachedNotificationItems();
+  const items = getCachedUnreadTargets();
   if (items.length === 0) return;
   const matchingIds: number[] = [];
   for (const item of items) {
-    if (item.readAt || item.id <= 0) continue;
+    if (item.id <= 0) continue;
     const target = classifyAdminNotification(item);
     if (!target || target.section !== section) continue;
     if (sub !== undefined && target.sub !== sub) continue;
@@ -312,6 +317,7 @@ export function canStaffSeeTarget(
       if (target.sub === "plans") return can("households", "read");
       return can("harvest", "read");
     case "news":
+      if (target.sub === "inquiries") return can("partner-inquiries", "read");
       return can("news", "read") || can("system-alerts", "read");
     case "approval":
       if (target.sub === "registrations") return can("registrations", "read");
@@ -340,11 +346,10 @@ export function useAdminNotificationBadges() {
   const { sectionBadges, subBadges, unreadTotal } = useMemo(() => {
     const nextSections: Partial<Record<SectionId, number>> = {};
     const nextSubs: Record<string, number> = {};
-    const items = notifications.data?.data ?? [];
+    const items = notifications.data?.unreadTargets ?? notifications.data?.data.filter((item) => !item.readAt) ?? [];
     let unread = 0;
 
     for (const item of items) {
-      if (item.readAt) continue;
       unread += 1;
       const target = classifyAdminNotification(item);
       if (!target || !canStaffSeeTarget(target, can)) continue;
@@ -363,7 +368,7 @@ export function useAdminNotificationBadges() {
           ? Math.max(unread, notifications.data.unread)
           : unread,
     };
-  }, [notifications.data?.data, notifications.data?.unread, can]);
+  }, [notifications.data, can]);
 
   const getSectionBadge = useCallback(
     (section: SectionId): number => sectionBadges[section] ?? 0,

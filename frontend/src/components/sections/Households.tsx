@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { useApiList } from "@/hooks/use-api";
+import { revalidateMountedApiQueries, useAllApiList, useApiList } from "@/hooks/use-api";
 import BlockState from "@/components/admin/shared/BlockState";
 import { requestSystemTab } from "@/components/admin/shared/counts-events";
 import HouseholdAvatar from "@/components/admin/shared/HouseholdAvatar";
@@ -21,6 +21,7 @@ import {
   usePersistedRecordSelection,
   usePersistedState,
 } from "@/lib/back-navigation";
+import { isRealtimeStreamConnected } from "@/lib/realtime-notifications";
 import { lazyChunk } from "@/lib/lazy-chunk";
 import type { DeletionRequestRecord } from "@/types/accounts";
 import type { HouseholdRecord } from "@/types/households";
@@ -88,6 +89,16 @@ export default function Households() {
     pageSize: PAGE_SIZE,
   });
 
+  // Bù các thay đổi bị lỡ khi mất kết nối SSE nhưng vẫn truy cập được API.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible" && navigator.onLine && !isRealtimeStreamConnected()) {
+        revalidateMountedApiQueries("/households");
+      }
+    }, 20_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const [viewing, setViewing] = usePersistedRecordSelection(
     "admin:households:view",
     list.rows,
@@ -108,7 +119,7 @@ export default function Households() {
   );
   const [deleting, setDeleting] = useState<HouseholdRecord | null>(null);
 
-  const pendingDelList = useApiList<DeletionRequestRecord>(
+  const pendingDelList = useAllApiList<DeletionRequestRecord>(
     canReadDeletionRequests ? "deletion-requests" : null,
     {
       status: "pending",
@@ -288,6 +299,7 @@ export default function Households() {
 
       {viewing && (
         <HouseholdDetailModal
+          key={viewing.id}
           household={viewing}
           onClose={() => setViewing(null)}
           onEdit={

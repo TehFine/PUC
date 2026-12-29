@@ -37,7 +37,7 @@ import {
 import "@/components/portal/portal.css";
 import { Sheet } from "@/components/portal/ui";
 import { Modal } from "@/components/ui/Modal";
-import { useApiList } from "@/hooks/use-api";
+import { useAllApiList } from "@/hooks/use-api";
 import {
   ADMIN_LAST_URL_KEY,
   readInitialUrlSubTab,
@@ -234,7 +234,7 @@ export default function Catalog() {
     "admin:catalog:pest-status",
     "all",
   );
-  const pesticides = useApiList<PesticideRecord>("pesticides", {});
+  const pesticides = useAllApiList<PesticideRecord>("pesticides", {});
   const [selectedPesticide, setSelectedPesticide] = usePersistedRecordSelection<PesticideDto>(
     "admin:catalog:pest-view",
     pesticides.rows,
@@ -276,7 +276,7 @@ export default function Catalog() {
     "admin:catalog:fert-cat",
     "all",
   );
-  const fertilizers = useApiList<FertilizerRecord>("fertilizers", {});
+  const fertilizers = useAllApiList<FertilizerRecord>("fertilizers", {});
   const fertilizerDtos = useMemo(() => fertilizers.rows.map(toFertilizerDto), [fertilizers.rows]);
   const [selectedFertilizer, setSelectedFertilizer] = usePersistedRecordSelection<FertilizerDto>(
     "admin:catalog:fert-view",
@@ -324,7 +324,7 @@ export default function Catalog() {
     "admin:catalog:var-cat",
     "all",
   );
-  const varieties = useApiList<VarietyRecord>("varieties", {});
+  const varieties = useAllApiList<VarietyRecord>("varieties", {});
   const varietyDtos = useMemo(() => varieties.rows.map(toVarietyDto), [varieties.rows]);
   const [selectedVariety, setSelectedVariety] = usePersistedRecordSelection<VarietyDto>(
     "admin:catalog:var-view",
@@ -368,7 +368,7 @@ export default function Catalog() {
   // 4. Thôn / Tổ
   const [vilQ, setVilQ] = useState("");
   const debouncedVilQ = useDebounced(vilQ, 120);
-  const villages = useApiList<VillageRecord>("villages", {});
+  const villages = useAllApiList<VillageRecord>("villages", {});
   const [editingVillage, setEditingVillage] = usePersistedEditableSelection(
     "admin:catalog:vil-edit",
     villages.rows,

@@ -78,6 +78,7 @@ function scheduleLiveMutationRefresh() {
     for (const listener of liveRefreshListeners) {
       listener();
     }
+    lastMutationAt = 0;
   }, 90);
 }
 
@@ -176,6 +177,37 @@ function isLiveProbePath(path: string): boolean {
   return path === "/health" || path.startsWith("/health?");
 }
 
+// Chỉ danh mục lọc tại máy và bộ chọn cần đủ các trang. Hậu tố chỉ dùng cho khóa bộ đệm.
+// Không công bố danh sách dở dang nếu mạng đứt hoặc người dùng đổi phiên giữa hai trang.
+const ALL_PAGES = "#all-pages";
+
+// Khóa tìm kiếm chỉ nằm trong bộ nhớ. Gửi bộ lọc có email qua POST có chữ ký.
+const INQUIRY_SEARCH = "/partner-inquiries/search";
+export function useInquirySearch<T>(params: { page: number; pageSize: number; q: string; status: string }) {
+  return useApi<ListResponse<T>>(`${INQUIRY_SEARCH}#${JSON.stringify(params)}`);
+}
+
+async function readApi<T>(path: string, epoch: number): Promise<T> {
+  if (path.startsWith(INQUIRY_SEARCH + "#")) {
+    return api.post<T>(INQUIRY_SEARCH, JSON.parse(path.slice(INQUIRY_SEARCH.length + 1)));
+  }
+  if (!path.endsWith(ALL_PAGES)) return api.get<T>(path);
+  const url = path.slice(0, -ALL_PAGES.length);
+  const first = await api.get<ListResponse<unknown>>(url);
+  if (first.data.length >= first.total) return first as T;
+  const data = [...first.data];
+  const pages = Math.ceil(first.total / first.pageSize);
+  for (let page = 2; page <= pages; page++) {
+    if (authEpoch !== epoch) throw new Error("Phiên đã thay đổi.");
+    const next = await api.get<ListResponse<unknown>>(`${url}&page=${page}`);
+    if (next.page !== page || next.total !== first.total || !next.data.length) {
+      throw new Error("Danh sách vừa thay đổi. Vui lòng tải lại.");
+    }
+    data.push(...next.data);
+  }
+  return { ...first, data } as T;
+}
+
 function fetchDeduped<T>(path: string, forceRefresh = false): Promise<T> {
   const cacheKey = scopedApiKey(path);
   const skipOfflineSnapshot = isLiveProbePath(path);
@@ -186,8 +218,7 @@ function fetchDeduped<T>(path: string, forceRefresh = false): Promise<T> {
   if (existing) return existing;
 
   const requestEpoch = authEpoch;
-  const request = api
-    .get<T>(path)
+  const request = readApi<T>(path, requestEpoch)
     .then((result) => {
       if (requestEpoch === authEpoch && scopedApiKey(path) === cacheKey) {
         setApiCacheEntry(cacheKey, result);
@@ -280,7 +311,9 @@ export function useApi<T>(path: string | null) {
     if (cached) {
       setData(cached.data as T);
       setLoading(false);
-      if (Date.now() - cached.timestamp < CACHE_FRESH_MS) {
+      // Khi mở lại Tổng quan hoặc hồ sơ, đối chiếu ngay cả khi SSE vừa bị gián đoạn.
+      const liveSummary = current === "/dashboard/summary" || current.startsWith("/households/");
+      if (!liveSummary && Date.now() - cached.timestamp < CACHE_FRESH_MS) {
         return;
       }
     } else {
@@ -352,43 +385,41 @@ export function useApi<T>(path: string | null) {
   }, [refresh]);
 
   useEffect(() => {
+    let active = true;
+    const queued = new Set<string>();
     const onLiveRefresh = (prefix?: string) => {
       const current = latest.current;
       if (!current || getAuthScopeUserId() === null) return;
       if (prefix && !current.startsWith(prefix)) return;
-      const cacheKey = scopedApiKey(current);
-      const existingInflight = inflightRequests.get(cacheKey);
-      if (existingInflight) {
-        void existingInflight
-          .catch(() => undefined)
-          .then(() => {
-            if (latest.current !== current || getAuthScopeUserId() === null) return;
-            void fetchDeduped<T>(current, true)
-              .then((result) => {
-                if (latest.current === current) {
-                  setData(result);
-                  setError(null);
-                }
-              })
-              .catch(() => undefined);
-          });
-        return;
-      }
-      const cached = apiCache.get(cacheKey);
-      if (!prefix && cached && lastMutationAt > 0 && cached.timestamp >= lastMutationAt) {
-        return;
-      }
-      void fetchDeduped<T>(current, true)
-        .then((result) => {
-          if (latest.current === current) {
+      const key = scopedApiKey(current);
+      const cached = apiCache.get(key);
+      if (!prefix && cached && lastMutationAt > 0 && cached.timestamp >= lastMutationAt) return;
+      if (queued.has(key)) return;
+      queued.add(key);
+      const epoch = authEpoch;
+      const stillCurrent = () =>
+        active && latest.current === current && authEpoch === epoch && scopedApiKey(current) === key;
+
+      // Một sự kiện có thể đổi nhiều nhóm dữ liệu và số đếm cùng lúc. Chỉ tải lại một lần,
+      // sau khi truy vấn cũ kết thúc, để phản hồi cũ không ghi đè dữ liệu vừa cập nhật.
+      const pending = inflightRequests.get(key);
+      void Promise.resolve(pending).catch(() => undefined).then(async () => {
+        queued.delete(key);
+        if (!stillCurrent()) return;
+        try {
+          const result = await fetchDeduped<T>(current, true);
+          if (stillCurrent()) {
             setData(result);
             setError(null);
           }
-        })
-        .catch(() => undefined);
+        } catch {
+          // Giữ nguyên nội dung đang đọc khi mất mạng, đối chiếu lại khi kết nối phục hồi.
+        }
+      });
     };
     liveRefreshListeners.add(onLiveRefresh);
     return () => {
+      active = false;
       liveRefreshListeners.delete(onLiveRefresh);
     };
   }, []);
@@ -414,10 +445,18 @@ export function useApi<T>(path: string | null) {
 
 const EMPTY_ROWS: never[] = [];
 
+export function useAllApiList<T>(
+  resource: string | null,
+  params: Record<string, string | number | undefined | null> = {},
+) {
+  return useApiList<T>(resource, params, true);
+}
+
 /** Danh sách phân trang chuẩn `{ data, total, page, pageSize }` của backend. */
 export function useApiList<T, TExtra extends object = Record<string, unknown>>(
   resource: string | null,
   params: Record<string, string | number | undefined | null> = {},
+  allPages = false,
 ) {
   const query = new URLSearchParams();
   query.set("pageSize", String(params.pageSize ?? 500));
@@ -425,7 +464,7 @@ export function useApiList<T, TExtra extends object = Record<string, unknown>>(
     if (key === "pageSize" || value === undefined || value === null || value === "") continue;
     query.set(key, String(value));
   }
-  const path = resource === null ? null : `/${resource}?${query.toString()}`;
+  const path = resource === null ? null : `/${resource}?${query.toString()}${allPages ? ALL_PAGES : ""}`;
   const state = useApi<ListResponse<T> & TExtra>(path);
   return {
     rows: state.data?.data ?? (EMPTY_ROWS as T[]),

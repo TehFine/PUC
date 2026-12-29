@@ -61,11 +61,12 @@ export default function TraceAccessLogsTab() {
     const params = new URLSearchParams();
     if (debouncedQ.trim()) params.set("q", debouncedQ.trim());
     if (scopeFilter) params.set("scopeGranted", scopeFilter);
-    params.set("limit", "200");
+    params.set("limit", String(PAGE_SIZE));
+    params.set("page", String(page));
     return params.toString();
-  }, [debouncedQ, scopeFilter]);
+  }, [debouncedQ, scopeFilter, page]);
 
-  const logsApi = useApi<{ data?: TraceAccessLogDto[] }>(
+  const logsApi = useApi<{ data?: TraceAccessLogDto[]; total?: number }>(
     `/harvest/trace-access-logs?${queryString}`,
   );
   const rows = useMemo(() => logsApi.data?.data ?? [], [logsApi.data?.data]);
@@ -76,12 +77,9 @@ export default function TraceAccessLogsTab() {
     });
   }, []);
 
-  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
-  const safePage = Math.min(Math.max(1, page), totalPages);
-  const pagedRows = useMemo(
-    () => rows.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
-    [rows, safePage],
-  );
+  const total = logsApi.data?.total ?? rows.length;
+  const safePage = Math.min(page, Math.max(1, Math.ceil(total / PAGE_SIZE)));
+  if (logsApi.data && safePage !== page) setPage(safePage);
 
   return (
     <div className="trace-req-view">
@@ -124,7 +122,7 @@ export default function TraceAccessLogsTab() {
         <>
           <div className="trace-req-list-card">
             <ul className="trace-req-list" role="list" aria-label="Danh sách nhật ký quét QR">
-              {pagedRows.map((row) => {
+              {rows.map((row) => {
                 const recordCode = row.lotCode || row.scannedCode;
                 return (
                   <li key={row.id}>
@@ -165,7 +163,7 @@ export default function TraceAccessLogsTab() {
             <Pagination
               page={safePage}
               pageSize={PAGE_SIZE}
-              total={rows.length}
+              total={total}
               onChange={setPage}
               unit="lượt quét"
             />

@@ -19,7 +19,7 @@ import {
   saveServerTimeAnchor,
 } from "@/lib/offline-sync";
 import type { ListResponse } from "@/types/api";
-import type { NotificationItem, NotificationList } from "@/types/notifications";
+import type { NotificationItem, NotificationList, UnreadTarget } from "@/types/notifications";
 
 /*
  * Bộ nhớ đệm dùng chung cho cổng hộ dân.
@@ -89,6 +89,10 @@ function areNotificationListsEqual(prev: unknown, next: unknown): boolean {
   const a = prev as Partial<NotificationList>;
   const b = next as Partial<NotificationList>;
   if ((a.unread ?? 0) !== (b.unread ?? 0) || (a.read ?? 0) !== (b.read ?? 0)) return false;
+  if (a.unreadTargets?.length !== b.unreadTargets?.length || a.unreadTargets?.some((t, i) => {
+    const other = b.unreadTargets?.[i];
+    return t.id !== other?.id || t.link !== other.link || t.kind !== other.kind;
+  })) return false;
   if (!Array.isArray(a.data) || !Array.isArray(b.data) || a.data.length !== b.data.length) {
     return false;
   }
@@ -270,7 +274,8 @@ export function prependRealtimeNotification(item: NotificationItem): void {
   inflight.delete(cacheKey);
   const current = cache.get(cacheKey)?.data as NotificationList | undefined;
   const existingItems = Array.isArray(current?.data) ? current.data : [];
-  if (existingItems.some((n) => Number(n.id) === Number(item.id))) {
+  if (existingItems.some((n) => Number(n.id) === Number(item.id)) ||
+      current?.unreadTargets?.some((target) => target.id === item.id)) {
     return;
   }
   const merged = [item, ...existingItems].slice(0, 200);
@@ -289,17 +294,22 @@ export function prependRealtimeNotification(item: NotificationItem): void {
   );
   setCacheEntry(
     cacheKey,
-    { data: merged, unread: unreadCount, read: readCount } satisfies NotificationList,
+    {
+      data: merged, unread: unreadCount, read: readCount,
+      unreadTargets: current?.unreadTargets && !item.readAt
+        ? [{ id: item.id, kind: item.kind, link: item.link }, ...current.unreadTargets]
+        : current?.unreadTargets,
+    } satisfies NotificationList,
     0,
   );
   emitCacheSync(NOTIFICATIONS_PATH);
 }
 
-/** Đọc danh sách thông báo đang lưu trong bộ nhớ đệm hiện tại của phiên làm việc. */
-export function getCachedNotificationItems(): NotificationItem[] {
+/** Danh sách đích chưa đọc bao gồm cả các thông báo ngoài trang đang xem. */
+export function getCachedUnreadTargets(): UnreadTarget[] {
   if (getAuthScopeUserId() === null) return EMPTY_ARRAY;
   const current = cache.get(scopedPortalKey(NOTIFICATIONS_PATH))?.data as NotificationList | undefined;
-  return Array.isArray(current?.data) ? current.data : EMPTY_ARRAY;
+  return current?.unreadTargets ?? current?.data.filter((item) => !item.readAt) ?? EMPTY_ARRAY;
 }
 
 /** Đánh dấu đã đọc tức thì (một, nhiều hoặc toàn bộ) trên bộ nhớ đệm thông báo trước khi đối chiếu nền với máy chủ. */
@@ -332,6 +342,10 @@ export function optimisticMarkNotificationRead(ids?: number | number[]): void {
     }
     return n;
   });
+  const remainingTargets = current.unreadTargets?.filter((item) => idSet !== null && !idSet.has(item.id));
+  if (current.unreadTargets && remainingTargets) {
+    newlyMarkedCount = current.unreadTargets.length - remainingTargets.length;
+  }
   if (idSet !== null && newlyMarkedCount === 0) return;
   const prevUnread =
     typeof current.unread === "number" ? current.unread : current.data.filter((n) => !n.readAt).length;
@@ -350,7 +364,7 @@ export function optimisticMarkNotificationRead(ids?: number | number[]): void {
   );
   setCacheEntry(
     cacheKey,
-    { data: nextData, unread: nextUnread, read: nextRead } satisfies NotificationList,
+    { data: nextData, unread: nextUnread, read: nextRead, unreadTargets: remainingTargets } satisfies NotificationList,
     0,
   );
   emitCacheSync(NOTIFICATIONS_PATH);

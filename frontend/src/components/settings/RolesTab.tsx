@@ -1,33 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
-import { useApiList } from "@/hooks/use-api";
-import type { AccountRecord } from "@/types/accounts";
+import { useApi } from "@/hooks/use-api";
 import type { Role } from "@/types/api";
 import { isHiddenManagementRole, ROLES } from "./settings-data";
 
 export default function RolesTab() {
-  const accounts = useApiList<AccountRecord>("accounts", { pageSize: 500 });
-
-  const countByRole = useMemo(() => {
-    const map: Record<Role, number> = {
-      admin: 0,
-      htx_head: 0,
-      htx_deputy: 0,
-      support_specialist: 0,
-      htx_officer: 0,
-      inspector: 0,
-      village_officer: 0,
-      enterprise: 0,
-      farmer: 0,
-    };
-    for (const acc of accounts.rows) {
-      if (acc.role in map) {
-        map[acc.role] += 1;
-      }
-    }
-    return map;
-  }, [accounts.rows]);
+  const accounts = useApi<Partial<Record<Role, number>>>("/accounts/role-counts");
+  const countByRole = accounts.data ?? {};
 
   return (
     <div className="roles-grid">
@@ -41,9 +20,8 @@ export default function RolesTab() {
                 <div className="role-card-count">
                   {isHiddenManagementRole(roleItem.role)
                     ? "Nhóm điều hành HTX"
-                    : accounts.loading
-                      ? "Đang tính…"
-                      : `${count} tài khoản`}
+                    : accounts.error ? "Không tải được số tài khoản"
+                      : accounts.loading ? "Đang tính…" : `${count} tài khoản`}
                 </div>
               </div>
             </div>

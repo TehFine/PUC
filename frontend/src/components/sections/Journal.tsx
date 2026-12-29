@@ -25,7 +25,6 @@ import {
   DetailIcon,
   EditIcon,
   EyeIcon,
-  RefreshIcon,
   TrashIcon,
   UndoIcon,
 } from "@/components/ui/PublicIcon";
@@ -68,54 +67,17 @@ const PAGE_SIZE = 25;
 const SEVERITY_OPTIONS = optionsOf(SEVERITY);
 const VIOLATION_STATUS_OPTIONS = optionsOf(VIOLATION_STATUS);
 
-type AdminCombinedDiaryItem =
-  | {
-    kind: "journal";
-    key: string;
-    id: number;
-    date: string;
-    recordedAt: number;
-    householdId: number;
-    householdName: string;
-    entry: JournalRow;
-  }
-  | {
-    kind: "spray";
-    key: string;
-    id: number;
-    date: string;
-    recordedAt: number;
-    householdId: number;
-    householdName: string;
-    record: SprayRow;
-  };
+type DiaryEntry = JournalRow & { kind: "journal" | "care" };
+type DiaryEvent = {
+  date: string;
+  sprays: SprayRow[];
+} & ({ kind: "journal" | "care"; entry: JournalRow } | { kind: "spray"; entry: null });
 
 interface AdminDiaryDayGroup<T> {
   date: string;
   label: string;
   householdCount: number;
   items: T[];
-}
-
-const VN_DATE_FMT =
-  typeof Intl !== "undefined"
-    ? new Intl.DateTimeFormat("en-CA", {
-      timeZone: "Asia/Ho_Chi_Minh",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    })
-    : null;
-
-function vnDayFromTimestamp(raw: string | null | undefined): string {
-  if (!raw) return "";
-  const ms = Date.parse(raw);
-  if (!Number.isFinite(ms)) return "";
-  if (VN_DATE_FMT) {
-    const formatted = VN_DATE_FMT.format(new Date(ms));
-    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) return formatted;
-  }
-  return new Date(ms + 7 * 3_600_000).toISOString().slice(0, 10);
 }
 
 function normalizeDayKey(raw: string | null | undefined): string {
@@ -198,12 +160,17 @@ export default function Journal() {
   const [vStatus, setVStatus] = usePersistedState("admin:violations:status", "");
   const [vPage, setVPage] = usePersistedState("admin:violations:page", 1);
 
-  const journalList = useApiList<JournalRow>(canReadJournal ? "journal" : null, {
+  const diary = useApiList<DiaryEvent>(canReadJournal && canReadSpray ? "journal/diary" : null, {
     q: debouncedJSearch || undefined,
     householdId: jHouseholdId || undefined,
-    page: 1,
-    pageSize: 500,
+    page: jPage,
+    pageSize: PAGE_SIZE,
   });
+  const safeJPage = Math.max(1, Math.min(jPage, Math.ceil(diary.total / PAGE_SIZE)));
+  if (diary.raw && safeJPage !== jPage) setJPage(safeJPage);
+  const journalRows = useMemo(() => diary.rows.flatMap<DiaryEntry>((event) =>
+    event.entry ? [{ ...event.entry, kind: event.kind }] : []), [diary.rows]);
+  const sprayRows = useMemo(() => diary.rows.flatMap((event) => event.sprays), [diary.rows]);
 
   const violationsList = useApiList<ViolationRow>(canReadViolations ? "violations" : null, {
     q: debouncedVSearch || undefined,
@@ -213,20 +180,12 @@ export default function Journal() {
     pageSize: PAGE_SIZE,
   });
 
-  const sprayList = useApiList<SprayRow>(canReadSpray ? "spray" : null, {
-    q: debouncedJSearch || undefined,
-    householdId: jHouseholdId || undefined,
-    page: 1,
-    pageSize: 500,
-  });
-
   useEffect(() => {
     const applyReset = () => {
       setJSearch("");
       setJHouseholdId("");
       setJPage(1);
-      void journalList.refresh();
-      void sprayList.refresh();
+      void diary.refresh();
     };
     if (consumePendingJournalReset()) {
       queueMicrotask(applyReset);
@@ -247,9 +206,9 @@ export default function Journal() {
 
   const [viewingSpray, setViewingSpray] = usePersistedRecordSelection(
     "admin:spray:view",
-    sprayList.rows,
+    sprayRows,
     (r) => r.id,
-    sprayList.loading,
+    diary.loading,
   );
 
   // Options for selectors
@@ -265,14 +224,13 @@ export default function Journal() {
   const openViolations =
     summary?.counts?.openViolations ??
     (canReadViolations ? violationsList.rows.filter((v) => v.status === "open").length : 0);
-  const combinedTotal = (canReadJournal ? journalList.total : 0) + (canReadSpray ? sprayList.total : 0);
 
   // Modals for Journal
   const [viewingJournal, setViewingJournal] = usePersistedRecordSelection(
     "admin:journal:view",
-    journalList.rows,
-    (r) => r.id,
-    journalList.loading,
+    journalRows,
+    (r) => `${r.kind}-${r.id}`,
+    diary.loading,
   );
 
   // Modals for Violations
@@ -312,7 +270,7 @@ export default function Journal() {
     {
       id: "journal",
       label: "Canh tác",
-      badge: combinedTotal,
+      badge: diary.total,
       pendingBadge: getSubBadge("journal", "journal"),
     },
     ...(canReadViolations
@@ -344,78 +302,16 @@ export default function Journal() {
     }
   }, [viewingJournal?.id, viewingSpray?.id]);
 
-  const combinedDiaryItems = useMemo<AdminCombinedDiaryItem[]>(() => {
-    const out: AdminCombinedDiaryItem[] = [];
-    if (canReadJournal) {
-      for (const j of journalList.rows) {
-        const execDay = normalizeDayKey(j.entryOn);
-        const rawDeclared = j.declaredOn ? normalizeDayKey(j.declaredOn) : vnDayFromTimestamp(j.serverRecordedAt);
-        const ledgerDay = rawDeclared && rawDeclared > execDay ? rawDeclared : execDay;
-        const ts = Date.parse(j.serverRecordedAt || j.clientCapturedAt || `${ledgerDay}T00:00:00Z`);
-        out.push({
-          kind: "journal",
-          key: `j-${j.id}`,
-          id: j.id,
-          date: ledgerDay,
-          recordedAt: Number.isFinite(ts) ? ts : 0,
-          householdId: j.householdId,
-          householdName: j.householdName,
-          entry: j,
-        });
-      }
-    }
-    if (canReadSpray) {
-      for (const s of sprayList.rows) {
-        const execDay = normalizeDayKey(s.sprayedOn);
-        const rawDeclared = s.declaredOn ? normalizeDayKey(s.declaredOn) : vnDayFromTimestamp(s.serverRecordedAt);
-        const ledgerDay = rawDeclared && rawDeclared > execDay ? rawDeclared : execDay;
-        const ts = Date.parse(s.serverRecordedAt || s.clientCapturedAt || `${ledgerDay}T00:00:00Z`);
-        out.push({
-          kind: "spray",
-          key: `s-${s.id}`,
-          id: s.id,
-          date: ledgerDay,
-          recordedAt: Number.isFinite(ts) ? ts : 0,
-          householdId: s.householdId,
-          householdName: s.householdName,
-          record: s,
-        });
-      }
-    }
-    out.sort((a, b) => {
-      if (b.date !== a.date) return b.date.localeCompare(a.date);
-      if (b.recordedAt !== a.recordedAt) return b.recordedAt - a.recordedAt;
-      return b.id - a.id;
-    });
-    return out;
-  }, [canReadJournal, canReadSpray, journalList.rows, sprayList.rows]);
-
-  const totalDiaryPages = Math.max(1, Math.ceil(combinedDiaryItems.length / PAGE_SIZE));
-  const safeJPage = Math.min(Math.max(1, jPage), totalDiaryPages);
-
-  const pagedDiaryItems = useMemo(
-    () => combinedDiaryItems.slice((safeJPage - 1) * PAGE_SIZE, safeJPage * PAGE_SIZE),
-    [combinedDiaryItems, safeJPage],
-  );
-
   const journalDayGroups = useMemo(
-    () => groupDiaryRowsByDay(pagedDiaryItems, (r) => r.date, (r) => r.householdId || r.householdName),
-    [pagedDiaryItems],
+    () => groupDiaryRowsByDay(diary.rows, (r) => r.date, (r) => r.entry?.householdId ?? r.sprays[0].householdId),
+    [diary.rows],
   );
 
   useEffect(() => {
-    if (activeTab !== "journal" || pagedDiaryItems.length === 0) return;
-    const candidates: Array<string | null | undefined> = [];
-    for (const item of pagedDiaryItems) {
-      if (item.kind === "journal") {
-        candidates.push(item.entry.photoUrls?.[0] ?? item.entry.photoUrl);
-      } else {
-        candidates.push(item.record.photoUrls?.[0] ?? item.record.photoUrl);
-      }
-      if (candidates.length >= 6) break;
-    }
-    return scheduleIdleMediaWarmup(candidates, 6);
-  }, [activeTab, pagedDiaryItems]);
+    if (activeTab !== "journal" || !diary.rows.length) return;
+    const urls = [...journalRows, ...sprayRows].flatMap((row) => extractSafeMediaUrls(row.photoUrls, row.photoUrl));
+    return scheduleIdleMediaWarmup(urls);
+  }, [activeTab, diary.rows, journalRows, sprayRows]);
 
   return (
     <>
@@ -475,35 +371,13 @@ export default function Journal() {
             </div>
           ) : null}
 
-          {combinedDiaryItems.length > 0 && (journalList.error || sprayList.error) ? (
-            <div className="admin-diary-active-filter" role="status">
-              <span className="admin-diary-active-filter-text">
-                {journalList.error || sprayList.error}
-              </span>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => {
-                  void journalList.refresh();
-                  void sprayList.refresh();
-                }}
-              >
-                <RefreshIcon size={14} aria-hidden="true" />
-                <span>Tải lại</span>
-              </button>
-            </div>
-          ) : null}
-
           <BlockState
-            loading={journalList.loading || sprayList.loading}
-            error={combinedDiaryItems.length === 0 ? (journalList.error || sprayList.error) : null}
-            empty={combinedDiaryItems.length === 0}
+            loading={diary.loading}
+            error={diary.error}
+            empty={diary.rows.length === 0}
             emptyText="Chưa có nhật ký"
             variant="journal"
-            onRetry={() => {
-              void journalList.refresh();
-              void sprayList.refresh();
-            }}
+            onRetry={diary.refresh}
           />
 
           {journalDayGroups.length > 0 && (
@@ -521,7 +395,7 @@ export default function Journal() {
                     </div>
                     <ul className="admin-diary-day-card" role="list">
                       {group.items.map((item) => {
-                        if (item.kind === "journal") {
+                        if (item.entry) {
                           const j = item.entry;
                           const hhInfo = householdById.get(Number(j.householdId));
                           const zc = getZoneColor(j.plotCode);
@@ -540,14 +414,14 @@ export default function Journal() {
                             .join(", ");
 
                           return (
-                            <li key={item.key}>
+                            <li key={`${item.kind}-${j.id}`}>
                               <button
                                 type="button"
                                 className="admin-diary-row admin-diary-ledger-row"
                                 onPointerEnter={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
                                 onTouchStart={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
                                 onFocus={() => preloadMediaUrls(j.photoUrls, j.photoUrl, 1)}
-                                onClick={() => setViewingJournal(j)}
+                                onClick={() => setViewingJournal({ ...j, kind: item.kind })}
                               >
                                 <HouseholdAvatar
                                   name={j.householdName}
@@ -590,11 +464,21 @@ export default function Journal() {
                                   </span>
                                 </span>
                               </button>
+                              {item.sprays.map((spray) => (
+                                <button
+                                  key={spray.id}
+                                  type="button"
+                                  className="btn btn-outline btn-sm admin-diary-linked-spray"
+                                  onClick={() => setViewingSpray(spray)}
+                                >
+                                  Xem phun thuốc, {spray.pesticideName}
+                                </button>
+                              ))}
                             </li>
                           );
                         }
 
-                        const s = item.record;
+                        const s = item.sprays[0];
                         const hhInfo = householdById.get(Number(s.householdId));
                         const firstHhPlot = hhInfo?.plotCodesSummary?.split(",")[0]?.trim();
                         const zc = getZoneColor(s.plotCode || firstHhPlot || hhInfo?.villageName || String(s.householdId));
@@ -611,7 +495,7 @@ export default function Journal() {
                         ].join(", ");
 
                         return (
-                          <li key={item.key}>
+                          <li key={`spray-${s.id}`}>
                             <button
                               type="button"
                               className="admin-diary-row admin-diary-ledger-row"
@@ -672,7 +556,7 @@ export default function Journal() {
                 <Pagination
                   page={safeJPage}
                   pageSize={PAGE_SIZE}
-                  total={combinedDiaryItems.length}
+                  total={diary.total}
                   unit="bản ghi"
                   onChange={setJPage}
                 />
@@ -871,8 +755,8 @@ export default function Journal() {
       {viewingJournal && (
         <JournalDetailModal
           entry={viewingJournal}
-          canVerify={canVerifyDiary}
-          onVerified={() => void journalList.refresh()}
+          canVerify={canVerifyDiary && viewingJournal.kind === "journal"}
+          onVerified={() => void diary.refresh()}
           onClose={() => setViewingJournal(null)}
         />
       )}
@@ -881,7 +765,7 @@ export default function Journal() {
         <SprayDetailModal
           record={viewingSpray}
           canVerify={canVerifyDiary}
-          onVerified={() => void sprayList.refresh()}
+          onVerified={() => void diary.refresh()}
           onClose={() => setViewingSpray(null)}
         />
       )}

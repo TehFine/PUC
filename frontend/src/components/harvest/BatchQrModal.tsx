@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import QRCode from "qrcode";
+import { useApi } from "@/hooks/use-api";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { ContextualEmptyBox } from "@/components/ui/EmptyStateArt";
 import { CloseCircleIcon } from "@/components/ui/CloseCircleIcon";
@@ -83,6 +84,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
   const [count, setCount] = useState<number>(12);
   const [grade, setGrade] = useState<"A" | "B" | "C">("A");
   const [weightKg, setWeightKg] = useState<number>(18.0);
+  const itemList = useApi<{ data: HarvestItem[] }>(lot.id ? `/harvest/${lot.id}/items` : null);
   const [items, setItems] = useState<ItemWithQr[]>([]);
   const [loading, setLoading] = useState(() => Boolean(lot.id));
   const [generating, startGenerating] = useTransition();
@@ -165,9 +167,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
     setWeightKg(type === "fruit" ? 3.5 : 18.0);
   };
 
-  const fetchItemsWithQr = useCallback(async (lotId: number, level: "Q" | "M"): Promise<ItemWithQr[]> => {
-    const res = await api.get<{ data: HarvestItem[] }>(`/harvest/${lotId}/items`);
-    const rawItems = res.data;
+  const renderItemsWithQr = useCallback(async (rawItems: HarvestItem[], level: "Q" | "M"): Promise<ItemWithQr[]> => {
     const baseUrl = getPublicBaseUrl();
     const results: ItemWithQr[] = [];
     const CHUNK_SIZE = 8;
@@ -208,9 +208,8 @@ export default function BatchQrModal({ lot, onClose }: Props) {
 
   useEffect(() => {
     let active = true;
-    const lotId = lot.id;
-    if (!lotId) return;
-    fetchItemsWithQr(lotId, eccLevel)
+    if (!itemList.data) return;
+    renderItemsWithQr(itemList.data.data, eccLevel)
       .then((list) => {
         if (active) {
           setItems(list);
@@ -228,7 +227,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
     return () => {
       active = false;
     };
-  }, [lot.id, eccLevel, fetchItemsWithQr]);
+  }, [itemList.data, eccLevel, renderItemsWithQr]);
 
   const handleGenerate = () => {
     const lotId = lot.id;
@@ -242,8 +241,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
           grade,
           weightKg,
         });
-        const updated = await fetchItemsWithQr(lotId, eccLevel);
-        setItems(updated);
+        await itemList.refresh();
         toast.success(`Đã tạo ${count} mã tem ${itemType === "fruit" ? "trái" : "thùng"}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Không thể sinh tem mới.");
@@ -473,7 +471,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
                   </span>
                 </button>
               </div>
-              {error && <div className="batch-qr-error">{error}</div>}
+              {(error || itemList.error) && <div className="batch-qr-error">{error || itemList.error}</div>}
             </div>
           )}
 
@@ -486,7 +484,7 @@ export default function BatchQrModal({ lot, onClose }: Props) {
               </div>
             </div>
 
-            {loading ? (
+            {loading && !itemList.error ? (
               <div className="batch-qr-loading no-print" style={{ display: "grid", gap: 14, width: "100%" }}>
                 <div style={{ textAlign: "center" }}>
                   <IosLoadingRow label="Đang tải danh sách tem…" size={20} />

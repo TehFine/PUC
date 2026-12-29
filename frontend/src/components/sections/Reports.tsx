@@ -9,7 +9,7 @@ import { FormError, Modal } from "@/components/ui/Modal";
 import { CancelIcon, ExcelIcon, PdfIcon } from "@/components/ui/PublicIcon";
 import { toast } from "@/components/ui/Toast";
 import { isCoopStaffRole } from "@/constants/roles";
-import { useApiList } from "@/hooks/use-api";
+import { useAllApiList } from "@/hooks/use-api";
 import { api, errorMessage } from "@/lib/api-client";
 import { usePersistedRecordSelection, usePersistedState } from "@/lib/back-navigation";
 import { useAutoCenterDock } from "@/lib/dock-scroll";
@@ -129,10 +129,10 @@ export default function Reports() {
     REPORTS,
     (r) => r.id,
   );
-  const villages = useApiList<VillageRecord>(session ? "villages" : null, {
+  const villages = useAllApiList<VillageRecord>(session ? "villages" : null, {
     pageSize: 500,
   });
-  const households = useApiList<HouseholdDto>(session ? "households" : null, {
+  const households = useAllApiList<HouseholdDto>(session ? "households" : null, {
     pageSize: 500,
   });
   const [diaryScope, setDiaryScope] = usePersistedState<DiaryReportScope>(

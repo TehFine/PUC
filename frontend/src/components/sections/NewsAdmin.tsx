@@ -11,7 +11,8 @@ import { NEWS_CATEGORIES } from "@/components/landing/news-data";
 import { AddIcon, EditIcon, TrashIcon, UnpublishIcon, UploadIcon } from "@/components/ui/PublicIcon";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { SearchFilterBar } from "@/components/ui/SearchFilterBar";
-import { useApiList } from "@/hooks/use-api";
+import { usePagedList } from "@/components/admin/shared/use-paged-list";
+import Pagination from "@/components/admin/shared/Pagination";
 import {
   usePersistedEditableSelection,
   usePersistedRecordSelection,
@@ -32,35 +33,28 @@ export default function NewsAdmin() {
   const [selectedStatus, setSelectedStatus] = usePersistedState<string>("admin:news:status", "");
   const debouncedSearch = useDebounced(search);
 
-  const hasFilter = Boolean(debouncedSearch || selectedCat || selectedStatus);
-  const allNews = useApiList<NewsRecord>("news", { pageSize: 200 });
-  const filteredNews = useApiList<NewsRecord>(hasFilter ? "news" : null, {
-    q: debouncedSearch,
-    category: selectedCat,
-    status: selectedStatus,
-    pageSize: 200,
+  const newsList = usePagedList<NewsRecord>("news", {
+    q: debouncedSearch, category: selectedCat, status: selectedStatus,
   });
-  const newsList = hasFilter ? filteredNews : allNews;
 
   const [editingArticle, setEditingArticle] = usePersistedEditableSelection(
     "admin:news:edit",
-    allNews.rows,
+    newsList.rows,
     (r) => r.id,
-    allNews.loading,
+    newsList.loading,
   );
   const [previewArticle, setPreviewArticle] = usePersistedRecordSelection(
     "admin:news:preview",
-    allNews.rows,
+    newsList.rows,
     (r) => r.id,
-    allNews.loading,
+    newsList.loading,
   );
   const [confirmingToggleArticle, setConfirmingToggleArticle] = useState<NewsRecord | null>(null);
   const [confirmingEditArticle, setConfirmingEditArticle] = useState<NewsRecord | null>(null);
   const [deletingArticle, setDeletingArticle] = useState<NewsRecord | null>(null);
 
   const refreshAllNews = () => {
-    void allNews.refresh();
-    if (hasFilter) void filteredNews.refresh();
+    void newsList.refresh();
   };
 
   const createButton = canCreateNews ? (
@@ -268,6 +262,7 @@ export default function NewsAdmin() {
           </tbody>
         </table>
       </div>
+      {newsList.total > newsList.pageSize && <Pagination {...newsList.pagination} unit="bài" />}
 
       {editingArticle && (
         <NewsFormModal

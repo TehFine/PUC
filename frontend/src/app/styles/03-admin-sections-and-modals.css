@@ -277,6 +277,16 @@
   border-radius: var(--r-md);
 }
 
+.hh-profile-sheet .hh-diary-table td {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.hh-profile-sheet .hh-diary-table + .table-footer .pagination {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .hh-profile-inline-link {
   display: inline-flex;
   align-items: center;

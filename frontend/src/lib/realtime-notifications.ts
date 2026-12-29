@@ -60,6 +60,7 @@ type RealtimeStreamMessage =
   | { type: "notifications-sync"; readIds?: number[]; readAll?: boolean }
   | { type: "system-alert"; audience: "all" | "farmer" | "staff"; active: boolean }
   | { type: "data-sync"; tags: string[] }
+  | { type: "system-alerts-sync" }
   | { type: "session-revoked"; reason?: "remote_logout" | "security"; sessionId?: number | null }
   | { type: "sessions-sync" };
 
@@ -154,6 +155,8 @@ function resetHeartbeatWatchdog(activeEs: EventSource): void {
 
 function syncRelatedLiveQueries(item: RealtimeNotificationPayload): void {
   const link = (item.link || "").toLowerCase();
+  // Liên hệ có kênh cập nhật riêng, không tải lại bảng tin và tổng quan khi nhận chuông.
+  if (link.includes("sub=inquiries")) return;
 
   invalidateQueries(NOTIFICATIONS_PATH);
   notifyCountsChanged();
@@ -362,6 +365,11 @@ function handleStreamData(raw: string): void {
     return;
   }
 
+  if (parsed.type === "system-alerts-sync") {
+    refreshMountedApiQueries("/system-alerts");
+    return;
+  }
+
   if (parsed.type === "system-alert") {
     notifySystemAlertsChanged();
     invalidateQueries(NOTIFICATIONS_PATH, portalPath("overview"));
@@ -371,6 +379,11 @@ function handleStreamData(raw: string): void {
 
   if (parsed.type === "data-sync" && Array.isArray(parsed.tags)) {
     const tagSet = new Set(parsed.tags);
+    if (tagSet.delete("partner-inquiries") || tagSet.has("auth")) refreshMountedApiQueries("/partner-inquiries");
+    if (tagSet.delete("audit-log")) refreshMountedApiQueries("/audit-log");
+    if (tagSet.delete("trace-logs")) refreshMountedApiQueries("/harvest/trace-access-logs");
+    // Ghi lịch sử xem không làm tải lại báo cáo, tránh lặp đọc và ghi.
+    if (tagSet.size === 0) return;
     if (tagSet.has("dashboard") || tagSet.has("auth") || tagSet.has("portal")) {
       invalidateQueries(NOTIFICATIONS_PATH);
     }
@@ -404,6 +417,7 @@ function handleStreamData(raw: string): void {
       notifyCountsChanged();
     }
     if (tagSet.has("plots")) {
+      refreshMountedApiQueries("/growing-zones");
       refreshMountedApiQueries("/plots");
       refreshMountedApiQueries("/households");
       refreshMountedApiQueries("/harvest");
