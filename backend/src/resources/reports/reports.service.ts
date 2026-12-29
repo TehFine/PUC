@@ -9,6 +9,7 @@ import {
   villageScope,
 } from "../../common/crud/village-scope";
 import { badRequest, forbidden, notFound } from "../../common/errors/app.exception";
+import { excludeLinkedSpraySql } from "../../common/sql/diary";
 import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { DatabaseService } from "../../database/database.service";
 import {
@@ -1294,7 +1295,7 @@ export class ReportsService {
     }
 
     const jWhere = jDateConds.length ? `WHERE ${jDateConds.join(" AND ")}` : "";
-    const sWhere = sDateConds.length ? `WHERE ${sDateConds.join(" AND ")}` : "";
+    const sWhere = sDateConds.length ? `WHERE ${sDateConds.join(" AND ")}` : "WHERE true";
     const mWhere = `WHERE ${mDateConds.join(" AND ")}`;
     const hhWhere = hhConds.length ? `WHERE ${hhConds.join(" AND ")}` : "";
     const [hasSignboards, hasSprayGps, hasMilestones, hasPlots] = await Promise.all([
@@ -1404,7 +1405,7 @@ export class ReportsService {
                   )
                 )::int AS spray_media_cnt
            FROM spray_records s
-           ${sWhere}
+           ${sWhere} ${hasMilestones ? excludeLinkedSpraySql("s") : ""}
           GROUP BY s.household_id
        )
        ${pLiveCte}
@@ -1534,11 +1535,25 @@ export class ReportsService {
     const mParams: unknown[] = [householdId];
     const mConds: string[] = ["m.household_id = $1"];
 
+    const [hasMilestones, hasSprayGps] = await Promise.all([
+      hasPublicTable(this.db, "care_milestone_declarations"),
+      hasPublicColumn(this.db, "spray_records", "gps_verified"),
+    ]);
+    const sprayGpsSelect = hasSprayGps ? "s.gps_verified" : "false AS gps_verified";
+    const linkJoin = hasMilestones ? `LEFT JOIN (
+      SELECT spray_record_id, min(journal_entry_id) AS journal_id
+      FROM care_milestone_declarations
+      WHERE household_id = $1 AND journal_entry_id IS NOT NULL AND spray_record_id IS NOT NULL
+      GROUP BY spray_record_id
+    ) linked ON linked.spray_record_id = s.id
+    LEFT JOIN journal_entries parent ON parent.id = linked.journal_id AND parent.household_id = s.household_id` : "";
+    const sprayDate = hasMilestones ? "COALESCE(parent.entry_on, s.sprayed_on)" : "s.sprayed_on";
+
     if (filter.from) {
       jParams.push(filter.from);
       jConds.push(`j.entry_on >= $${jParams.length}::date`);
       sParams.push(filter.from);
-      sConds.push(`s.sprayed_on >= $${sParams.length}::date`);
+      sConds.push(`${sprayDate} >= $${sParams.length}::date`);
       mParams.push(filter.from);
       mConds.push(`m.performed_on >= $${mParams.length}::date`);
     }
@@ -1546,16 +1561,10 @@ export class ReportsService {
       jParams.push(filter.to);
       jConds.push(`j.entry_on <= $${jParams.length}::date`);
       sParams.push(filter.to);
-      sConds.push(`s.sprayed_on <= $${sParams.length}::date`);
+      sConds.push(`${sprayDate} <= $${sParams.length}::date`);
       mParams.push(filter.to);
       mConds.push(`m.performed_on <= $${mParams.length}::date`);
     }
-
-    const [hasMilestones, hasSprayGps] = await Promise.all([
-      hasPublicTable(this.db, "care_milestone_declarations"),
-      hasPublicColumn(this.db, "spray_records", "gps_verified"),
-    ]);
-    const sprayGpsSelect = hasSprayGps ? "s.gps_verified" : "false AS gps_verified";
 
     const [jRes, sRes, mRes] = await Promise.all([
       this.db.query(
@@ -1574,11 +1583,13 @@ export class ReportsService {
                 p.active_ingredient, s.dose, s.area_ha, s.isolation_days, s.mrl_status,
                 s.note, s.photo_id, s.photo_ids, ${sprayGpsSelect},
                 s.verification_status, s.verified_by_name, s.created_at,
-                COUNT(*) OVER()::int AS __total_count
+                ${hasMilestones ? "parent.id" : "NULL"} AS journal_id,
+                COUNT(*) ${hasMilestones ? "FILTER (WHERE parent.id IS NULL)" : ""} OVER()::int AS __total_count
            FROM spray_records s
            LEFT JOIN pesticides p ON p.id = s.pesticide_id
+           ${linkJoin}
           WHERE ${sConds.join(" AND ")}
-          ORDER BY s.sprayed_on ASC, s.id ASC
+          ORDER BY ${sprayDate} ASC, s.id ASC
           LIMIT ${MAX_EXPORT_ROWS}`,
         sParams,
       ),
@@ -1646,6 +1657,7 @@ export class ReportsService {
 
     const unified: UnifiedLogItem[] = [];
 
+    const journalItems = new Map<number, UnifiedLogItem>();
     for (const j of jRes.rows) {
       const idNum = Number(j.id);
       const baseFieldIds = extractUniqueAttachmentIds(j.photo_id, j.photo_ids);
@@ -1674,6 +1686,7 @@ export class ReportsService {
         fieldAttachmentIds: fieldIds,
         invoiceAttachmentIds: invIds,
       });
+      journalItems.set(idNum, unified[unified.length - 1]);
     }
 
     for (const s of sRes.rows) {
@@ -1698,6 +1711,18 @@ export class ReportsService {
         note ? `Ghi chú: ${note}` : "",
       ].filter(Boolean);
 
+      const parent = journalItems.get(Number(s.journal_id));
+      if (parent) {
+        const sprayText = `${pestName} (${detailPieces.join(", ")})`;
+        parent.workAndInputText += `, ${sprayText}`;
+        parent.safetyText += `, cách ly ${isoDays} ngày, MRL: ${mrlLabel}`;
+        parent.detailSummary = [parent.detailSummary, sprayText].filter(Boolean).join(", ");
+        parent.gpsVerified ||= s.gps_verified === true || milestoneGpsBySprayId.get(idNum) === true;
+        parent.fieldAttachmentIds = [...new Set([...parent.fieldAttachmentIds, ...fieldIds])];
+        parent.invoiceAttachmentIds = [...new Set([...parent.invoiceAttachmentIds, ...invIds])];
+        parent.verificationFullLabel += `, phun thuốc: ${formatVerificationLabel(s.verification_status, s.verified_by_name)}`;
+        continue;
+      }
       unified.push({
         isoDate: toIsoDateStr(s.sprayed_on),
         createdMs: s.created_at ? new Date(String(s.created_at)).getTime() : 0,

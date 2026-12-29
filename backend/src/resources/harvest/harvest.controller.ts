@@ -10,6 +10,7 @@ import {
   CreateHarvestLotDto,
   GenerateItemsDto,
   NotifyHarvestPlanDto,
+  TraceLogQueryDto,
   UpdateEndorsementConfigDto,
   UpdateGrowingZoneStatusDto,
   UpdateHarvestLotDto,
@@ -130,22 +131,9 @@ export class HarvestTraceAccessLogsController {
 
   @Get()
   @Authorize("approvals", "read")
-  listLogs(
-    @CurrentUser() user: AuthUser,
-    @Query("lotCode") lotCode?: string,
-    @Query("q") q?: string,
-    @Query("scopeGranted") scopeGranted?: string,
-    @Query("limit") limit?: string,
-  ) {
-    return this.harvestService.listTraceAccessLogs(
-      {
-        lotCode: typeof lotCode === "string" ? lotCode.slice(0, 100) : undefined,
-        q: typeof q === "string" ? q.slice(0, 100) : undefined,
-        scopeGranted,
-        limit: limit ? Number(limit) : undefined,
-      },
-      user,
-    );
+  @Throttle(RateLimitTier.ADMIN_LOOKUP)
+  listLogs(@CurrentUser() user: AuthUser, @Query(strictPipe(TraceLogQueryDto)) query: TraceLogQueryDto) {
+    return this.harvestService.listTraceAccessLogs(query, user);
   }
 }
 

@@ -1,4 +1,4 @@
-import { Controller, HttpCode, Ip, Param, Post } from "@nestjs/common";
+import { Controller, Get, HttpCode, Ip, Param, Post } from "@nestjs/common";
 import { Throttle } from "@nestjs/throttler";
 import type { AuthUser } from "../../auth/auth-user";
 import { Authorize, CurrentUser } from "../../auth/auth.decorators";
@@ -12,6 +12,13 @@ import { AccountsService } from "./accounts.service";
 export class AccountsController extends CrudController("accounts", CreateAccountDto, UpdateAccountDto) {
   constructor(private readonly accountsService: AccountsService) {
     super(accountsService);
+  }
+
+  @Get("role-counts")
+  @Throttle(RateLimitTier.ADMIN_LOOKUP)
+  @Authorize("accounts", "read")
+  roleCounts(@CurrentUser() user: AuthUser) {
+    return this.accountsService.roleCounts(user);
   }
 
   @Throttle(RateLimitTier.ACCOUNT_ISSUE)

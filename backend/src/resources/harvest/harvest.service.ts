@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { AuditService } from "../../audit/audit.service";
 import type { AuthUser } from "../../auth/auth-user";
+import type { ListQueryDto } from "../../common/crud/list-query.dto";
 import { BaseCrudService, type WriteContext } from "../../common/crud/base-crud.service";
 import {
   assertHouseholdInScope,
@@ -87,6 +88,19 @@ export class HarvestService extends BaseCrudService {
       virtual: ["_actorUser"],
       scope: (user, params) => buildHarvestLotScope("t", user, params),
     });
+  }
+
+  override async list(user: AuthUser, query: ListQueryDto & Record<string, unknown>) {
+    const params: unknown[] = [];
+    const scope = buildHarvestLotScope("t", user, params);
+    const [result, totals] = await Promise.all([
+      super.list(user, query),
+      this.db.query(
+        `SELECT count(*)::int AS valid, COALESCE(sum(t.weight_tons), 0)::float8 AS tons,
+                count(*) FILTER (WHERE t.status IN ('exported','delivered'))::int AS exported
+         FROM harvest_lots t WHERE t.status <> 'revoked' ${scope ? `AND (${scope})` : ""}`, params),
+    ]);
+    return { ...result, summary: totals.rows[0] };
   }
 
   protected override async prepare(input: Record<string, unknown>, context: WriteContext) {
@@ -659,7 +673,7 @@ export class HarvestService extends BaseCrudService {
 
   /** Nhật ký minh bạch mọi lượt truy cập dữ liệu chi tiết QR (ai xem, vai trò, lô nào, thời điểm, kết quả phạm vi). */
   async listTraceAccessLogs(
-    params: { lotCode?: string; q?: string; scopeGranted?: string; limit?: number },
+    params: { lotCode?: string; q?: string; scopeGranted?: string; limit?: number; page?: number },
     user?: AuthUser,
   ) {
     return listTraceAccessLogsHelper(this.db, params, user);

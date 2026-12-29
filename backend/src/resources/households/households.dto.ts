@@ -1,5 +1,5 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { Transform } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -7,16 +7,33 @@ import {
   IsBoolean,
   IsEmail,
   IsIn,
+  IsInt,
   IsObject,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   MinLength,
 } from "class-validator";
 import { MaxPasswordUtf8Bytes, NormalizePassword } from "../../auth/dto/auth.dto";
 import { ListQueryDto } from "../../common/crud/list-query.dto";
 import { Count, NonNegative, OptionalField, RecordId, Text } from "../../common/validation/fields";
+
+export class HouseholdDiaryQueryDto {
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  page = 1;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  pageSize = 20;
+}
 
 export class ListHouseholdsQueryDto extends ListQueryDto {
   @IsOptional()

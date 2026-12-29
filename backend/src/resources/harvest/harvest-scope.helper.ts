@@ -413,7 +413,7 @@ export async function updateGrowingZoneStatusHelper(
 
 export async function listTraceAccessLogsHelper(
   db: DatabaseService,
-  params: { lotCode?: string; q?: string; scopeGranted?: string; limit?: number },
+  params: { lotCode?: string; q?: string; scopeGranted?: string; limit?: number; page?: number },
   user?: AuthUser,
 ) {
   const conditions: string[] = [];
@@ -529,23 +529,22 @@ export async function listTraceAccessLogsHelper(
     conditions.push(`(full_name ILIKE ${ref} OR username ILIKE ${ref} OR COALESCE(lot_code, '') ILIKE ${ref} OR scanned_code ILIKE ${ref})`);
   }
 
-  const safeLimit = Math.min(200, Math.max(10, Number(params.limit || 60)));
-  values.push(safeLimit);
-  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
-
-  const { rows } = await db.query<Record<string, unknown>>(
-    `SELECT id, viewed_at, user_id, username, full_name, user_role, viewer_tier,
-            scanned_code, lot_code, scope_granted, scope_reason, ip
-     FROM trace_detail_access_logs
-     ${where}
-     ORDER BY viewed_at DESC, id DESC
-     LIMIT $${values.length}`,
-    values,
-  );
   const canSeeRawClientMeta = !user || isManagementRole(user.role);
-  const sanitized = rows
-    .filter((r) => canSeeRawClientMeta || r.lot_code !== null)
-    .map((r) => {
+  if (!canSeeRawClientMeta) conditions.push("lot_code IS NOT NULL");
+  const limit = Math.min(200, Math.max(1, Number(params.limit || 60)));
+  const page = Math.max(1, Number(params.page || 1));
+  const where = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+  const { rows } = await db.query(
+    `SELECT id, viewed_at, user_id, username, full_name, user_role, viewer_tier,
+            scanned_code, lot_code, scope_granted, scope_reason, ip, count(*) OVER()::int AS total
+     FROM trace_detail_access_logs ${where}
+     ORDER BY viewed_at DESC, id DESC LIMIT $${values.length + 1} OFFSET $${values.length + 2}`,
+    [...values, limit, (page - 1) * limit],
+  );
+  const total = rows[0]?.total ?? (page === 1 ? 0 : (await db.query(
+    `SELECT count(*)::int AS total FROM trace_detail_access_logs ${where}`, values,
+  )).rows[0].total);
+  const sanitized = rows.map(({ total: _total, ...r }) => {
       if (canSeeRawClientMeta) return r;
       const rawIp = typeof r.ip === "string" ? r.ip.trim() : "";
       const maskedIp = rawIp.includes(".")
@@ -559,7 +558,7 @@ export async function listTraceAccessLogsHelper(
         username: typeof r.username === "string" && r.username.length > 4 ? `******${r.username.slice(-4)}` : null,
       };
     });
-  return { data: camelRows(sanitized) };
+  return { data: camelRows(sanitized), total };
 }
 
 export async function listFieldAuditPassesHelper(db: DatabaseService, user?: AuthUser) {

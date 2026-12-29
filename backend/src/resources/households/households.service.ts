@@ -14,13 +14,14 @@ import {
   villageScope,
 } from "../../common/crud/village-scope";
 import { AppException, badRequest, forbidden, notFound } from "../../common/errors/app.exception";
-import { camelRows, publicAttachmentUrlSql } from "../../common/sql/rows";
+import { diaryEventsSql } from "../../common/sql/diary";
+import { attachmentUrlsSql, camelRows, publicAttachmentUrlSql } from "../../common/sql/rows";
 import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { hasPlotsTable, syncHouseholdAndVillageStats } from "../../common/sql/stats-sync";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { DeletionRequestsService } from "../deletion-requests/deletion-requests.service";
-import { CreateHouseholdDto, IssueHouseholdAccountDto } from "./households.dto";
+import { CreateHouseholdDto, HouseholdDiaryQueryDto, IssueHouseholdAccountDto } from "./households.dto";
 
 /** Chỉ quản trị viên và cán bộ HTX (người duyệt hồ sơ) được xem/tìm theo số CCCD đầy đủ. */
 const CCCD_FULL_ACCESS: readonly Role[] = COOP_STAFF_ROLES;
@@ -185,18 +186,6 @@ export class HouseholdsService extends BaseCrudService {
       hasPublicTable(this.db, "care_milestone_declarations"),
     ]);
 
-    const milestoneCte = hasMilestones
-      ? `, m_agg AS (
-           SELECT household_id, COUNT(*)::int AS cnt
-             FROM care_milestone_declarations
-            WHERE household_id = ANY($1::bigint[])
-              AND journal_entry_id IS NULL
-              AND spray_record_id IS NULL
-            GROUP BY household_id
-         )`
-      : "";
-    const milestoneSelect = hasMilestones ? "COALESCE(m_agg.cnt, 0)" : "0";
-
     const plotCte = hasPlots
       ? `, p_agg AS (
            SELECT household_id, string_agg(code, ', ' ORDER BY code) AS plot_codes
@@ -230,28 +219,19 @@ export class HouseholdsService extends BaseCrudService {
       `WITH u_ids AS (
          SELECT DISTINCT unnest($1::bigint[]) AS hh_id
        ),
-       j_agg AS (
+       diary AS (
          SELECT household_id, COUNT(*)::int AS cnt
-           FROM journal_entries
-          WHERE household_id = ANY($1::bigint[])
-          GROUP BY household_id
-       ),
-       s_agg AS (
-         SELECT household_id, COUNT(*)::int AS cnt
-           FROM spray_records
+           FROM (${diaryEventsSql(hasMilestones)}) events
           WHERE household_id = ANY($1::bigint[])
           GROUP BY household_id
        )
-       ${milestoneCte}
        ${plotCte}
        ${sbCte}
        SELECT u_ids.hh_id,
-              (COALESCE(j_agg.cnt, 0) + COALESCE(s_agg.cnt, 0) + ${milestoneSelect})::int AS diary_count,
+              COALESCE(diary.cnt, 0) AS diary_count,
               ${plotSelect} AS plot_codes
          FROM u_ids
-         LEFT JOIN j_agg ON j_agg.household_id = u_ids.hh_id
-         LEFT JOIN s_agg ON s_agg.household_id = u_ids.hh_id
-         ${hasMilestones ? "LEFT JOIN m_agg ON m_agg.household_id = u_ids.hh_id" : ""}
+         LEFT JOIN diary ON diary.household_id = u_ids.hh_id
          ${hasPlots ? "LEFT JOIN p_agg ON p_agg.household_id = u_ids.hh_id" : ""}
          ${hasSignboards ? "LEFT JOIN sb_agg ON sb_agg.household_id = u_ids.hh_id" : ""}`,
       [ids],
@@ -398,6 +378,56 @@ export class HouseholdsService extends BaseCrudService {
       result.data.map((row) => redact(row, user, forceMask)),
     );
     return { ...result, data: enriched };
+  }
+
+  async diary(id: number, user: AuthUser, { page, pageSize }: HouseholdDiaryQueryDto) {
+    if (!can(user.role, "journal", "read") || !can(user.role, "spray", "read")) {
+      throw forbidden("Bạn không có quyền xem nhật ký nông hộ.");
+    }
+    const params: unknown[] = [id, pageSize, (page - 1) * pageSize];
+    const scope = villageScope("h.village_id")(user, params);
+    const hasCare = await hasPublicTable(this.db, "care_milestone_declarations");
+    // Chỉ lấy minh chứng của trang đang xem. Tổng và chi tiết cùng một ảnh chụp dữ liệu.
+    const { rows } = await this.db.query(
+      `WITH scoped AS (
+         SELECT h.id, h.name FROM households h WHERE h.id = $1 ${scope ? `AND (${scope})` : ""}
+       ), events AS (
+         SELECT e.* FROM (${diaryEventsSql(hasCare)}) e
+         JOIN scoped h ON h.id = e.household_id WHERE e.household_id = $1
+       ), entries AS (
+         SELECT * FROM events ORDER BY recorded_at DESC, id DESC, kind
+         LIMIT $2 OFFSET $3
+       )
+       SELECT (SELECT count(*)::int FROM events) AS total, e.kind, e.id, e.entry_on,
+              COALESCE(j.plot_code, sr.plot_code${hasCare ? ", c.plot_code" : ""}) AS plot_code,
+              CASE e.kind WHEN 'journal' THEN j.activity WHEN 'spray' THEN 'Phun thuốc'
+                   ELSE 'Chăm sóc vườn' END AS activity,
+              CASE e.kind WHEN 'journal' THEN j.detail
+                   WHEN 'spray' THEN concat_ws(', ', p.name, sr.dose, NULLIF(sr.note, ''))
+                   ${hasCare ? "ELSE concat_ws(', ', c.actual_tree_state, c.actual_dosage, NULLIF(c.farmer_note, ''))" : ""}
+              END AS detail,
+              CASE e.kind WHEN 'journal' THEN j.recorder WHEN 'spray' THEN COALESCE(u.full_name,
+                   CASE WHEN sr.recorded_by_role = 'farmer' THEN h.name END, 'Chưa rõ')
+                   ELSE h.name END AS recorder,
+              COALESCE(j.updated_by_name, sr.updated_by_name) AS updated_by_name,
+              COALESCE(j.updated_by_role, sr.updated_by_role) AS updated_by_role,
+              j.has_photo,
+              ${attachmentUrlsSql(
+                hasCare ? "COALESCE(j.photo_ids, sr.photo_ids, c.field_photo_ids)" : "COALESCE(j.photo_ids, sr.photo_ids)",
+                hasCare ? "COALESCE(j.photo_id, sr.photo_id, c.field_photo_id)" : "COALESCE(j.photo_id, sr.photo_id)",
+              )} AS photo_urls
+         FROM scoped h LEFT JOIN entries e ON true
+         LEFT JOIN journal_entries j ON e.kind = 'journal' AND j.id = e.id
+         LEFT JOIN spray_records sr ON e.kind = 'spray' AND sr.id = e.id
+         LEFT JOIN pesticides p ON p.id = sr.pesticide_id
+         LEFT JOIN users u ON u.id = sr.created_by_user_id
+         ${hasCare ? "LEFT JOIN care_milestone_declarations c ON e.kind = 'care' AND c.id = e.id" : ""}
+        ORDER BY e.recorded_at DESC, e.id DESC, e.kind`,
+      params,
+    );
+    if (!rows.length) throw notFound();
+    const data = camelRows(rows.filter((r) => r.id != null).map(({ total: _total, ...entry }) => entry));
+    return { data, total: rows[0].total, page, pageSize };
   }
 
   override async findOne(id: number, user: AuthUser) {

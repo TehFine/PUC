@@ -99,6 +99,18 @@ export class AccountsService extends BaseCrudService {
     });
   }
 
+  async roleCounts(user: AuthUser) {
+    const params: unknown[] = [];
+    const scope = this.config.scope!(user, params);
+    const { rows } = await this.db.query<{ role: string; count: number }>(
+      `SELECT t.role, count(*)::int AS count FROM users t
+       LEFT JOIN villages v ON v.id = t.village_id
+       WHERE ${scope || "false"} GROUP BY t.role`,
+      params,
+    );
+    return Object.fromEntries(rows.map(({ role, count }) => [role, count]));
+  }
+
   private async assertNoPendingDeletionsByActor(actorId: number): Promise<void> {
     const res = await this.db.query<{ id: number }>(
       "SELECT id FROM member_deletion_requests WHERE requested_by = $1 AND status = 'pending' LIMIT 1",

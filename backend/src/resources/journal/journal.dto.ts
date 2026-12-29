@@ -1,7 +1,15 @@
 import { PartialType } from "@nestjs/mapped-types";
 import { Type } from "class-transformer";
 import { ArrayMaxSize, IsArray, IsBoolean, IsInt, IsOptional, Max, Min } from "class-validator";
+import { ListQueryDto } from "../../common/crud/list-query.dto";
 import { IsoDate, OptionalField, OptionalText, RecordId, Text } from "../../common/validation/fields";
+
+export class DiaryQueryDto extends ListQueryDto {
+  @IsOptional()
+  @RecordId()
+  @Type(() => Number)
+  householdId?: number;
+}
 
 export class CreateJournalDto {
   @IsoDate()

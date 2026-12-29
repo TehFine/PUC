@@ -8,6 +8,7 @@ import {
   matchesJurisdiction,
   villageScope,
 } from "../../common/crud/village-scope";
+import { excludeLinkedSpraySql } from "../../common/sql/diary";
 import { camelRow, camelRows } from "../../common/sql/rows";
 import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { DatabaseService } from "../../database/database.service";
@@ -151,7 +152,7 @@ export class DashboardService {
     ]);
     const dedupCareSpraySql =
       canReadJournal && canReadSpray && hasCareDeclarations
-        ? "AND NOT EXISTS (SELECT 1 FROM care_milestone_declarations cmd WHERE cmd.spray_record_id = sr.id AND cmd.journal_entry_id IS NOT NULL)"
+        ? excludeLinkedSpraySql("sr")
         : "";
     const canReadStandaloneCare = canReadJournal && hasCareDeclarations;
     const journalRecordedAtExpr = hasJournalCapturedAt

@@ -6,6 +6,7 @@ import {
     EAKHAL_VILLAGE_SQL_REGEX,
 } from "../../common/crud/village-scope";
 import { notFound } from "../../common/errors/app.exception";
+import { diaryEventsSql } from "../../common/sql/diary";
 import { camelRow, camelRows, publicAttachmentUrlSql } from "../../common/sql/rows";
 import { hasPublicColumn, hasPublicTable } from "../../common/sql/schema-cache";
 import { DatabaseService } from "../../database/database.service";
@@ -33,10 +34,11 @@ export class OverviewService {
         const id = householdIdOf(user);
         await this.notifications.syncFarmerNotifications(user);
         const loadOverview = async () => {
-            const [hasCommuneCol, hasPlots, hasSignboard] = await Promise.all([
+            const [hasCommuneCol, hasPlots, hasSignboard, hasCare] = await Promise.all([
                 hasPublicColumn(this.db, "villages", "commune_location"),
                 plotsTableExists(this.db),
                 hasPublicTable(this.db, "plot_signboard_tokens"),
+                hasPublicTable(this.db, "care_milestone_declarations"),
             ]);
 
             const communeLocationSql = `COALESCE(${hasCommuneCol ? "NULLIF(btrim(v.commune_location), ''), " : ""
@@ -94,23 +96,15 @@ export class OverviewService {
                     `SELECT
              (SELECT count(*)::int FROM violations WHERE household_id = $1 AND status = 'open') AS open_violations,
              (SELECT count(*)::int FROM approvals WHERE household_id = $1 AND status = 'pending') AS pending_approvals,
-             GREATEST(
-               (SELECT max(entry_on) FROM journal_entries WHERE household_id = $1),
-               (SELECT max(sprayed_on) FROM spray_records WHERE household_id = $1)
-             ) AS last_journal_on,
-             (
-               (SELECT count(*)::int FROM journal_entries
-                  WHERE household_id = $1 AND entry_on >= (${TODAY_VN_SQL} - 30))
-               +
-               (SELECT count(*)::int FROM spray_records
-                  WHERE household_id = $1 AND sprayed_on >= (${TODAY_VN_SQL} - 30))
-             ) AS "journalLast30Days",
+             max(entry_on) AS last_journal_on,
+             (count(*) FILTER (WHERE entry_on BETWEEN ${TODAY_VN_SQL} - 29 AND ${TODAY_VN_SQL}))::int AS "journalLast30Days",
              (SELECT coalesce(sum(c.weight_kg), 0)::float8
                 FROM harvest_contributions c
                 JOIN harvest_lots l ON l.id = c.lot_id
                WHERE c.household_id = $1
                  AND l.status <> 'revoked') AS harvest_total_kg,
-             (SELECT count(*)::int FROM notifications WHERE user_id = $2 AND read_at IS NULL) AS unread_notifications`,
+             (SELECT count(*)::int FROM notifications WHERE user_id = $2 AND read_at IS NULL) AS unread_notifications
+             FROM (${diaryEventsSql(hasCare)}) diary WHERE diary.household_id = $1`,
                     [id, user.id],
                 ),
                 this.db.query(
@@ -119,7 +113,7 @@ export class OverviewService {
            ORDER BY sampled_on DESC, id DESC LIMIT 1`,
                     [id],
                 ),
-                this.reminders(id),
+                this.reminders(id, hasCare),
             ]);
 
             const household = hhRes.rows[0];
@@ -150,7 +144,7 @@ export class OverviewService {
      * chưa ghi nhật ký 7 ngày, vi phạm đang mở, đang trong thời gian cách ly thuốc,
      * lịch kiểm tra trong 7 ngày tới, lớp tập huấn đã đăng ký trong 7 ngày tới, khai báo thu hái bị từ chối (30 ngày gần đây).
      */
-    private async reminders(householdId: number): Promise<PortalReminder[]> {
+    private async reminders(householdId: number, hasCare: boolean): Promise<PortalReminder[]> {
         const { rows } = await this.db.query(
             `WITH today AS (SELECT ${TODAY_VN_SQL} AS d)
        SELECT * FROM (
@@ -164,10 +158,7 @@ export class OverviewService {
                 END AS detail,
                 '${PORTAL_TABS.diary}' AS tab, coalesce(j.last_on, dv.detected_on) AS date
          FROM (
-           SELECT GREATEST(
-             (SELECT max(entry_on) FROM journal_entries WHERE household_id = $1),
-             (SELECT max(sprayed_on) FROM spray_records WHERE household_id = $1)
-           ) AS last_on
+           SELECT max(entry_on) AS last_on FROM (${diaryEventsSql(hasCare)}) diary WHERE diary.household_id = $1
          ) j
          CROSS JOIN today
          LEFT JOIN LATERAL (

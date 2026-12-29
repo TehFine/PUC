@@ -1,5 +1,6 @@
 import { PartialType } from "@nestjs/mapped-types";
-import { IsIn, IsInt, IsNumber, IsOptional, IsPositive, Max, Min } from "class-validator";
+import { Type } from "class-transformer";
+import { IsIn, ValidateIf, IsInt, IsNumber, IsOptional, IsPositive, Max, Min } from "class-validator";
 import {
   Count,
   IsoDate,
@@ -167,6 +168,30 @@ export class UpsertContributionDto {
   weightKg!: number;
 }
 
+export class TraceLogQueryDto {
+  @OptionalText(100)
+  lotCode?: string;
+
+  @OptionalText(100)
+  q?: string;
+
+  @IsOptional()
+  @IsIn(["true", "false"])
+  scopeGranted?: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(10000)
+  page = 1;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  limit = 60;
+}
+
 export class UpdateGrowingZoneStatusDto {
   @IsIn(["active", "suspended", "revoked", "pending"])
   status!: "active" | "suspended" | "revoked" | "pending";
@@ -183,8 +208,9 @@ export class UpdateGrowingZoneStatusDto {
   @OptionalIsoDate()
   gaccApprovedOn?: string | null;
 
-  @OptionalIsoDate()
-  validUntil?: string | null;
+  @ValidateIf((_dto, value) => value !== undefined)
+  @IsoDate()
+  validUntil?: string;
 }
 
 export class NotifyHarvestPlanDto {

@@ -4,12 +4,16 @@ import { AuditService } from "../../audit/audit.service";
 import { BaseCrudService, type WriteContext } from "../../common/crud/base-crud.service";
 import { assertHouseholdInScope, isStaffInCuneCoopScope, villageScope } from "../../common/crud/village-scope";
 import { badRequest, forbidden, notFound } from "../../common/errors/app.exception";
-import { attachmentUrlSql, attachmentUrlsSql, nowClockVn, publicAttachmentUrlSql, todayVn } from "../../common/sql/rows";
+import { attachmentUrlSql, attachmentUrlsSql, camelRow, camelRows, nowClockVn, publicAttachmentUrlSql, todayVn } from "../../common/sql/rows";
 import { DatabaseService } from "../../database/database.service";
 import { NotificationsService } from "../../notifications/notifications.service";
 import { assertPlotOwned } from "../../portal/common/portal-context";
 import { UploadsService } from "../../uploads/uploads.service";
-import type { VerifyJournalDto } from "./journal.dto";
+import { can } from "../../auth/permissions";
+import { diaryEventsSql } from "../../common/sql/diary";
+import { hasPublicTable } from "../../common/sql/schema-cache";
+import { SPRAY_FIELDS } from "../spray/spray-fields";
+import type { DiaryQueryDto, VerifyJournalDto } from "./journal.dto";
 
 const DIARY_VERIFIER_ROLES: ReadonlySet<string> = new Set([
   "admin",
@@ -67,6 +71,76 @@ export class JournalService extends BaseCrudService {
       scope: villageScope("h.village_id"),
       virtual: ["_notifyHouseholdEdit", "_notifyJournalChange"],
     });
+  }
+
+  /** Phân trang theo lần khai báo, giữ chi tiết phun liên kết để cán bộ vẫn có thể xác minh. */
+  async diary(user: AuthUser, { page, pageSize, householdId, q }: DiaryQueryDto) {
+    if (!can(user.role, "journal", "read") || !can(user.role, "spray", "read")) {
+      throw forbidden("Bạn không có quyền xem nhật ký nông hộ.");
+    }
+    const hasCare = await hasPublicTable(this.db, "care_milestone_declarations");
+    const params: unknown[] = [pageSize, (page - 1) * pageSize];
+    const conditions = [villageScope("h.village_id")(user, params) || "true"];
+    if (householdId) conditions.push(`e.household_id = $${params.push(householdId)}`);
+    const sprayIds = hasCare ? `CASE WHEN e.kind = 'journal' THEN ARRAY(
+      SELECT m.spray_record_id FROM care_milestone_declarations m
+      WHERE m.household_id = e.household_id AND m.journal_entry_id = e.id AND m.spray_record_id IS NOT NULL
+    ) WHEN e.kind = 'spray' THEN ARRAY[e.id] ELSE '{}'::bigint[] END` : "ARRAY[e.id]";
+    const sprayMatch = `t.household_id = e.household_id AND t.id = ANY(${sprayIds})${hasCare ? "" : " AND e.kind = 'spray'"}`;
+    if (q?.trim()) {
+      params.push(`%${q.trim().replace(/[\\%_]/g, "\\$&")}%`);
+      const match = `ILIKE $${params.length}`;
+      conditions.push(`(h.name ${match} OR to_char(e.entry_on, 'DD/MM/YYYY') ${match}
+        OR (e.kind = 'journal' AND EXISTS (
+          SELECT 1 FROM journal_entries j WHERE j.id = e.id AND
+            concat_ws(' ', j.plot_code, j.activity, j.detail, j.late_reason, j.updated_by_name) ${match}))
+        OR EXISTS (SELECT 1 FROM spray_records t JOIN pesticides p ON p.id = t.pesticide_id
+          WHERE ${sprayMatch} AND concat_ws(' ', t.plot_code, p.name, t.source, t.note, t.late_reason, t.updated_by_name) ${match})
+        ${hasCare ? `OR (e.kind = 'care' AND EXISTS (
+          SELECT 1 FROM care_milestone_declarations c WHERE c.id = e.id AND
+            concat_ws(' ', 'Chăm sóc vườn', c.plot_code, c.milestone_code, c.actual_tree_state, c.actual_dosage, c.farmer_note) ${match}))` : ""}
+      )`);
+    }
+    const { rows } = await this.db.query<{
+      total: number; kind: string | null; ledger_day: string;
+      entry: Record<string, unknown> | null; sprays: Record<string, unknown>[];
+    }>(
+      `WITH events AS (
+         SELECT e.*, greatest(e.entry_on, (e.recorded_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date) AS ledger_day
+         FROM (${diaryEventsSql(hasCare)}) e JOIN households h ON h.id = e.household_id
+         WHERE ${conditions.join(" AND ")}
+       ), entries AS (SELECT * FROM events ORDER BY ledger_day DESC, recorded_at DESC, id DESC, kind LIMIT $1 OFFSET $2)
+       SELECT counts.total, e.kind, e.ledger_day,
+         CASE WHEN e.kind = 'journal' THEN (
+           SELECT row_to_json(diary_row) FROM (SELECT ${this.config.fields}
+             FROM journal_entries t WHERE t.id = e.id AND t.household_id = h.id) diary_row
+         )
+         ${hasCare ? `WHEN e.kind = 'care' THEN (
+           SELECT row_to_json(diary_row) FROM (
+             SELECT c.id, c.performed_on AS entry_on, c.household_id, h.name AS household_name,
+                    ${publicAttachmentUrlSql("h.avatar_id")} AS household_avatar_url, c.plot_code,
+                    'Chăm sóc vườn' AS activity, h.name AS recorder, c.gps_verified, c.gps_distance_m::float8 AS gps_distance_m,
+                    c.latitude::float8 AS latitude, c.longitude::float8 AS longitude,
+                    greatest(0, e.ledger_day - c.performed_on) AS late_declaration_days,
+                    concat_ws(', ', c.milestone_code, c.actual_tree_state, c.actual_dosage, NULLIF(c.farmer_note, '')) AS detail,
+                    e.recorded_at AS server_recorded_at, c.field_photo_id IS NOT NULL AS has_photo,
+                    ${attachmentUrlsSql("c.field_photo_ids", "c.field_photo_id")} AS photo_urls
+             FROM care_milestone_declarations c WHERE c.id = e.id AND c.household_id = h.id
+           ) diary_row
+         )` : ""} END AS entry,
+         ARRAY(SELECT row_to_json(diary_row) FROM (
+           SELECT ${SPRAY_FIELDS} FROM spray_records t JOIN pesticides p ON p.id = t.pesticide_id
+           WHERE ${sprayMatch} ORDER BY t.id
+         ) diary_row) AS sprays
+       FROM (SELECT count(*)::int AS total FROM events) counts
+       LEFT JOIN entries e ON true LEFT JOIN households h ON h.id = e.household_id
+       ORDER BY e.ledger_day DESC, e.recorded_at DESC, e.id DESC, e.kind`,
+      params,
+    );
+    const data = rows.filter((r) => r.kind).map((r) => ({
+      kind: r.kind, date: r.ledger_day, entry: r.entry ? camelRow(r.entry) : null, sprays: camelRows(r.sprays),
+    }));
+    return { data, total: rows[0].total, page, pageSize };
   }
 
   protected override auditAction(method: "POST" | "PATCH"): string | undefined {
