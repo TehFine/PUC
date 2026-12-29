@@ -4,6 +4,14 @@ Tệp quy tắc gốc này luôn được tự động nạp cho toàn bộ kho 
 
 ---
 
+## Tra cứu mã nguồn bằng CodeGraph
+
+- Khi tìm hiểu luồng qua nhiều tệp hoặc chuẩn bị sửa hàm dùng chung, ưu tiên dùng MCP `codegraph_explore` với tên hàm hoặc đường dẫn cụ thể. Đối chiếu mã nguồn, đặc biệt với SQL động, SSE và phân quyền.
+- Nếu chưa có MCP nhưng đã cài CLI, chạy `python3 scripts/codegraph.py sync` tại gốc kho mã rồi dùng `python3 scripts/codegraph.py explore "TraceabilityService"` hoặc `python3 scripts/codegraph.py impact refreshMountedApiQueries`. Thay tên theo nhiệm vụ. Nếu chưa có chỉ mục, dùng `rg` và đọc mã nguồn trực tiếp.
+- Cài trên máy phát triển bằng `python3 scripts/codegraph.py setup` (Python 3.11 trở lên, Node.js và npm), rồi mở phiên Codex mới tại thư mục PUC. Giữ chỉ mục và công cụ cục bộ ngoài Git và Docker. Kết quả phân tích không thay thế các kiểm tra tại mục 7.
+
+---
+
 ## 1. Chống Thiết kế Rập khuôn AI và Kỷ luật Thị giác (Zero AI-Slop Policy)
 
 1. **Cấm dùng icon và emoji vô tội vạ**:

@@ -1,0 +1,23 @@
+{
+  "exclude": [
+    ".codegraph-tools/",
+    ".codegraph/",
+    ".codex/",
+    ".aws/",
+    ".env",
+    ".env.*",
+    "secrets/",
+    "credentials*.json",
+    "service-account*.json",
+    "Data_PUC/",
+    "data_PUC/",
+    ".local-db/",
+    "backups/",
+    "/uploads/",
+    "/backend/uploads/",
+    "uiux/",
+    "images/",
+    "scratch/",
+    "frontend/public/pdf.worker.min.js"
+  ]
+}

@@ -19,6 +19,10 @@ data_PUC/
 *.bak
 
 # Thư mục làm việc cục bộ, không thuộc mã nguồn
+/.codegraph/
+/.codegraph-tools/
+/.codex/config.toml
+/.aws/
 uiux/
 /images/
 scratch/
