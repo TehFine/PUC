@@ -203,6 +203,62 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
     }
   });
 
+  it("đồng bộ phun thuốc từ cổng hộ dân vào hồ sơ, tổng quan và đúng phạm vi thôn", async () => {
+    const [{ agent: admin, user }, { agent: farmer }, { agent: officer }] = await Promise.all([
+      loggedIn(USERS.admin), loggedIn(USERS.farmerAn), loggedIn(USERS.villageOfficer),
+    ]);
+    const path = "/api/households/1/diary";
+    const combined = "/api/journal/diary";
+    await farmer.get(combined).expect(403);
+    await admin.get(combined + "?unexpected=1").expect(400);
+    await admin.get("/api/accounts/role-counts").expect(200);
+    await farmer.get("/api/accounts/role-counts").expect(403);
+    await farmer.get("/api/harvest/trace-access-logs").expect(403);
+    const other = await db.query("SELECT id FROM households WHERE village_id <> 1 LIMIT 1");
+    expect((await officer.get(`/api/households/${other.rows[0].id}/diary`)).status).toBe(404);
+    expect((await officer.get(combined + "?householdId=" + other.rows[0].id).expect(200)).body.total).toBe(0);
+    expect((await farmer.get(path)).status).toBe(403);
+    expect((await admin.get(path + "?householdId=2")).status).toBe(400);
+    expect((await admin.get(path + "?pageSize=101")).status).toBe(400);
+
+    const [before, dashboard, overview, allowed] = await Promise.all([
+      admin.get(path).expect(200),
+      admin.get("/api/dashboard/summary").expect(200),
+      farmer.get("/api/portal/overview").expect(200),
+      db.query("SELECT id FROM pesticides WHERE status = 'allowed' ORDER BY id LIMIT 1"),
+    ]);
+    const events: RealtimeStreamEvent[] = [];
+    const unsubscribe = notifications.subscribeUserStream(user.id, "admin", (event) => events.push(event));
+    let sprayId: number | undefined;
+    try {
+      const created = await farmer.post("/api/portal/spray").send({
+        pesticideId: allowed.rows[0].id, dose: "0.6 lít/ha", areaHa: 1.2,
+        source: "Cửa hàng HTX", plotCode: "TH1-002",
+      }).expect(201);
+      sprayId = created.body.id;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(events.some((event) => event.type === "data-sync" && event.tags.includes("dashboard"))).toBe(true);
+      const [diary, profile, summary, home] = await Promise.all([
+        admin.get(path + "?pageSize=1").expect(200),
+        officer.get("/api/households/1").expect(200),
+        admin.get("/api/dashboard/summary").expect(200),
+        farmer.get("/api/portal/overview").expect(200),
+      ]);
+      expect(diary.body.total).toBe(before.body.total + 1);
+      expect(diary.body.data).toMatchObject([{ kind: "spray", id: sprayId, plotCode: "TH1-002" }]);
+      const ledger = await admin.get(combined + "?householdId=1&pageSize=1").expect(200);
+      expect(ledger.body.total).toBe(diary.body.total);
+      expect(ledger.body.data).toMatchObject([{ kind: "spray", sprays: [{ id: sprayId }] }]);
+      expect(profile.body.diaryCount).toBe(diary.body.total);
+      expect(summary.body.counts.journalLast30Days).toBe(dashboard.body.counts.journalLast30Days + 1);
+      expect(home.body.stats.journalLast30Days).toBe(overview.body.stats.journalLast30Days + 1);
+    } finally {
+      unsubscribe();
+      if (sprayId) await db.query("DELETE FROM spray_records WHERE id = $1", [sprayId]);
+    }
+    expect((await admin.get(path).expect(200)).body.total).toBe(before.body.total);
+  });
+
   it("nông hộ cập nhật trên cổng hộ dân -> cán bộ giám sát nhận SSE tức thì đúng phân quyền RBAC; nông hộ nhận SSE khi cán bộ xử lý", async () => {
     const [htxSession, villageSession, inspectorSession, farmerSession] = await Promise.all([
       loggedIn(USERS.htx),
@@ -283,6 +339,10 @@ describe("luồng thông báo và đồng bộ pending thời gian thực (SSE R
       createdJournalId = Number(journalRes.body.id);
 
       const expectedMediaUrl = `/api/uploads/${jPhotoRes.body.id}`;
+      const diary = await htxSession.agent.get("/api/households/1/diary").expect(200);
+      expect(diary.body.data).toContainEqual(expect.objectContaining({
+        kind: "journal", id: createdJournalId, photoUrls: [expectedMediaUrl],
+      }));
       const htxDiaryPush = htxEvents.find(
         (e): e is Extract<RealtimeStreamEvent, { type: "notification" }> =>
           e.type === "notification" && e.item.kind === "protocol" && e.item.link === "/admin?section=journal",

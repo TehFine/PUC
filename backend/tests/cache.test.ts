@@ -68,6 +68,25 @@ describe("AppCacheService (Singleflight, chống Race Đọc-Ghi & phân miền 
     }
   });
 
+  it("Tổng quan sau khi ghi nhật ký không dùng chung lượt đọc trước khi ghi", async () => {
+    const cache = new AppCacheService();
+    const key = "dashboard:summary:admin";
+    let finishOld!: (value: number) => void;
+    try {
+      const old = cache.getOrLoad(key, 15_000, ["dashboard"], () =>
+        new Promise<number>((resolve) => { finishOld = resolve; }),
+      );
+      cache.onSqlMutation("INSERT INTO spray_records (household_id) VALUES (1)");
+      const current = cache.getOrLoad(key, 15_000, ["dashboard"], async () => 2);
+      finishOld(1);
+      expect(await old).toBe(1);
+      expect(await current).toBe(2);
+      expect(cache.get(key)).toBe(2);
+    } finally {
+      cache.onApplicationShutdown();
+    }
+  });
+
   it("ghi bảng nhật ký truy vết (audit_logs, trace_scan_logs) không làm mất đệm nghiệp vụ", async () => {
     const cache = new AppCacheService(200);
     try {

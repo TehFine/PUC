@@ -73,10 +73,12 @@ export type RealtimeStreamEvent =
   | { type: "notifications-sync"; readIds?: number[]; readAll?: boolean }
   | { type: "system-alert"; audience: "all" | "farmer" | "staff"; active: boolean }
   | { type: "data-sync"; tags: CacheTag[] }
+  | { type: "system-alerts-sync" }
   | { type: "session-revoked"; reason: SessionRevokedReason; sessionId?: number | null }
   | { type: "sessions-sync" };
 
 interface ActiveStreamSub {
+  inCuneScope: boolean;
   role: Role;
   sessionId?: number | null;
   onEvict?: () => void;
@@ -117,6 +119,9 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
           tag === "plots" ||
           tag === "catalog" ||
           tag === "news" ||
+          tag === "partner-inquiries" ||
+          tag === "audit-log" ||
+          tag === "trace-logs" ||
           tag === "portal"
         ) {
           this.pendingDataSyncTags.add(tag);
@@ -169,8 +174,15 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
               ? enterpriseEvent
               : staffEvent;
         if (!event) continue;
+        const visible = event.tags.filter((tag) => {
+          if (tag === "partner-inquiries") return sub.inCuneScope && can(sub.role, "partner-inquiries", "read");
+          if (tag === "audit-log") return can(sub.role, "audit-log", "read");
+          if (tag === "trace-logs") return can(sub.role, "approvals", "read");
+          return true;
+        });
+        if (!visible.length) continue;
         try {
-          sub.send(event);
+          sub.send(visible.length === event.tags.length ? event : { type: "data-sync", tags: visible });
         } catch {
           // Bỏ qua nếu kết nối vừa đóng
         }
@@ -183,7 +195,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     userId: number,
     role: Role,
     send: (event: RealtimeStreamEvent) => void,
-    options?: { sessionId?: number | null; onEvict?: () => void },
+    options?: { sessionId?: number | null; onEvict?: () => void; inCuneScope?: boolean },
   ): () => void {
     let bucket = this.streamsByUser.get(userId);
     if (!bucket) {
@@ -222,6 +234,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       role,
       sessionId: options?.sessionId ?? null,
       onEvict: options?.onEvict,
+      inCuneScope: options?.inCuneScope === true,
       send,
     };
     bucket.add(entry);
@@ -336,9 +349,10 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
           audience === "all" ||
           (audience === "farmer" && sub.role === "farmer") ||
           (audience === "staff" && sub.role !== "farmer" && sub.role !== "enterprise");
-        if (!matches) continue;
+        // Người quản lý chỉ cần cập nhật danh sách, không nhận dải thông báo dành cho hộ.
+        if (!matches && !can(sub.role, "system-alerts", "read")) continue;
         try {
-          sub.send(event);
+          sub.send(matches ? event : { type: "system-alerts-sync" });
         } catch {
           // Bỏ qua nếu kết nối vừa đóng
         }
@@ -827,6 +841,8 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     const mediaJoinSql = hasMediaCol ? "\n             LEFT JOIN users u_act ON u_act.id = combined.actor_user_id" : "";
 
     // Tải song song tối đa $2 thông báo chưa đọc mới nhất, 100 thông báo vừa đọc gần nhất cùng tổng đếm thực tế toàn bảng
+    // Chỉ lấy thông tin điều hướng để tính số chưa đọc từng tab, không tải nội dung và ảnh cũ.
+    const includeTargets = typeof userOrId !== "number" && userOrId.role !== "farmer";
     const [listRes, countsRes] = await Promise.all([
       this.db.query(
         `WITH unread_part AS (
@@ -859,10 +875,12 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
          ORDER BY combined.created_at DESC, combined.id DESC`,
         [userId, limit],
       ),
-      this.db.query<{ unread_cnt: number; read_cnt: number }>(
+      this.db.query<{ unread_cnt: number; read_cnt: number; targets?: { id: number; kind: string; link: string | null }[] }>(
         `SELECT
            COUNT(*) FILTER (WHERE read_at IS NULL)::int AS unread_cnt,
            COUNT(*) FILTER (WHERE read_at IS NOT NULL)::int AS read_cnt
+           ${includeTargets ? `, json_agg(json_build_object('id', id, 'kind', kind, 'link', link) ORDER BY id DESC)
+             FILTER (WHERE read_at IS NULL) AS targets` : ""}
          FROM notifications
          WHERE user_id = $1${rbacFilterSql}`,
         [userId],
@@ -870,6 +888,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
     ]);
     return {
       data: camelRows(listRes.rows),
+      ...(includeTargets ? { unreadTargets: countsRes.rows[0]?.targets ?? [] } : {}),
       unread: countsRes.rows[0]?.unread_cnt ?? 0,
       read: countsRes.rows[0]?.read_cnt ?? 0,
     };

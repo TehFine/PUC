@@ -3,6 +3,7 @@ import { SkipThrottle, Throttle } from "@nestjs/throttler";
 import type { Request, Response } from "express";
 import type { AuthUser } from "../auth/auth-user";
 import { CurrentUser } from "../auth/auth.decorators";
+import { isStaffInCuneCoopScope } from "../common/crud/village-scope";
 import { ParseRecordIdPipe } from "../common/pipes/validation.pipes";
 import { RateLimitTier } from "../common/throttler/rate-limit.policy";
 import { MarkNotificationsReadBatchDto } from "./notifications.dto";
@@ -69,6 +70,7 @@ export class NotificationsController {
       {
         sessionId: user.sessionId ?? null,
         onEvict: cleanup,
+        inCuneScope: isStaffInCuneCoopScope(user),
       },
     );
 
